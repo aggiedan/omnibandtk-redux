@@ -1,0 +1,38 @@
+if $(NT)
+{
+	if $(TOOLSET) = BORLANDC { LOCATE_TARGET = Build.borland ; }
+	if $(TOOLSET) = LCC { LOCATE_TARGET = Build.lcc ; }
+	if $(TOOLSET) = MINGW { LOCATE_TARGET = Build.mingw ; }
+}
+else if $(OS) = CYGWIN { LOCATE_TARGET = Build.cygwin ; }
+else { LOCATE_TARGET = Build.unix ; }
+
+if $(NT) { code = execwin.c filent.c pathunix.c ; } 
+else { code = execunix.c fileunix.c pathunix.c ; }
+
+if $(OS) = NT { CCFLAGS += -DNT ; }
+
+if $(YACC) { code += jamgram.y ; }
+else { code += jamgram.c ; }
+
+if $(UNIX) && $(YACC)
+{
+	if $(OS) = CYGWIN { SUFEXE = "" ; }
+	GenFile jamgram.y jamgramtab.h : yyacc jamgram.yy ;
+	if $(OS) = CYGWIN { SUFEXE = .exe ; }
+}
+
+Main mkjambase : mkjambase.c ;
+
+Main jam : jam.c jambase.c ;
+LinkLibraries jam : libjam.a ;
+GenFile jambase.c : mkjambase Jambase ;
+
+Library libjam.a : 
+	command.c compile.c $(code) expand.c glob.c
+	hash.c headers.c lists.c make.c make1.c newstr.c
+	option.c parse.c regexp.c rules.c scan.c search.c
+	split.c timestamp.c variable.c ;
+
+LOCATE on jam$(SUFEXE) = [ FDirName $(JAMTK_DIR:T) bin $(BUILD_SUFFIX) ] ;
+

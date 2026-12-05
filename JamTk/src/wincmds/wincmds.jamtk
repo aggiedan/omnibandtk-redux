@@ -1,0 +1,9 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAM_RULES_DIR)/Jambase ;
+
+# Can't call MkDir yet, so use existing subdirectory
+LOCATE_TARGET = [ FDirName $(BUILD_NAME) ] ;
+
+Main wincmds : wincmds.c ;
+LOCATE on wincmds$(SUFEXE) = [ FDirName $(JAMTK_DIR) bin $(BUILD_SUFFIX) ] ;
+

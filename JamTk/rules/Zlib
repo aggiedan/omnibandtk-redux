@@ -1,0 +1,16 @@
+# The main.tcl script will set ZLIB_DIR if
+# the Zlib sources were found. If ZLIB_DIR is not set,
+# all we get from this is "ZLIB_LINKLIBS = -lz" which
+# should find any installed libz.
+
+if ! $(ZLIB_LIB_SH_NAME)
+{
+	ZLIB_LINKLIBS = -L$(ZLIB_DIR) -lz ;
+}
+ZLIB_HDRS = $(ZLIB_DIR) ;
+
+# Hack -- Make pathnames relative to $(PWD)
+ZLIB_HDRS = [ FRelPathsFromCWD $(ZLIB_HDRS) ] ;
+
+HDRS += $(ZLIB_HDRS) ;
+

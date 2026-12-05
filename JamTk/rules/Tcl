@@ -1,0 +1,17 @@
+if $(PLATFORM) = PLATFORM_X11
+{
+	include $(JAM_RULES_DIR)/TclConfig ;
+}
+
+TCL_HDRS = [ FDirName $(TCL_SRC_DIR) generic ]
+	[ FDirName $(TCL_SRC_DIR) $(TCL_PLAT) ] ;
+
+# Hack -- Make pathnames relative to $(PWD)
+TCL_HDRS = [ FRelPathsFromCWD $(TCL_HDRS) ] ;
+
+if $(TOOLSET) = LCC
+{
+	# First works around macro bug in LCC
+	TCL_DEFS += -DTCL_NO_DEPRECATED -DVOID=void ;
+}
+

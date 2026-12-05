@@ -1,0 +1,65 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAM_RULES_DIR)/Jambase ;
+include $(JAM_RULES_DIR)/Tcl ;
+include $(JAM_RULES_DIR)/Tk ;
+
+if $(OS) = NT && $(TOOLSET) != MINGW
+{
+	if $(TOOLSET) = BORLANDC
+	{
+		ImportLib $(TCL_LIB_NAME) : [ FDirName $(TCL_BIN_DIR) tcl83.dll ] ;
+		ImportLib $(TK_LIB_NAME) : [ FDirName $(TCL_BIN_DIR) tk83.dll ] ;
+		ImportLib $(ZLIB_LIB_SH_NAME) : [ FDirName $(ROOT) CommonTk lib zlib.dll ] ;
+	}
+	if $(TOOLSET) = LCC
+	{
+		rule BuildLib
+		{
+			DEPENDS $(<) : $(>) ;
+		}
+		actions BuildLib
+		{
+			buildlib $(>:T) $(<:T)
+		}
+		BuildLib $(TCL_LIB_NAME) : [ FDirName $(EXTRA_DIR) tcl83.exp ] ;
+		BuildLib $(TK_LIB_NAME) : [ FDirName $(EXTRA_DIR) tk83.exp ] ;
+		BuildLib $(ZLIB_LIB_NAME) : [ FDirName $(EXTRA_DIR) zlib.exp ] ;
+
+		MIDAS_LIB_NAME = midas.lib ;
+		LOCATE on $(MIDAS_LIB_NAME) = $(EXTRA_DIR) ;
+		BuildLib $(MIDAS_LIB_NAME) : [ FDirName $(EXTRA_DIR) midas.exp ] ;
+	}
+
+	# Hack -- Build tclstub83.lib
+	Library $(TCL_STUB_LIB_NAME) : tclStubLib.c ;
+	LOCATE on tclStubLib.c = [ FDirName $(TCL_SRC_DIR) generic ] ;
+	CCFLAGS on tclStubLib.obj += -DBUILD_tcl -DSTATIC_BUILD ;
+	LOCATE on tclStubLib.obj = $(TCL_LIB_DIR) ;
+
+	# Hack -- Build tkstub83.lib
+	Library $(TK_STUB_LIB_NAME) : tkStubLib.c ;
+	LOCATE on tkStubLib.c = [ FDirName $(TK_SRC_DIR) generic ] ;
+	LOCATE on tkStubLib.obj = $(TK_LIB_DIR) ;
+	HDRS on tkStubLib.obj += $(TCL_HDRS) $(TK_HDRS) ;
+}
+
+if $(OS) = CYGWIN || $(TOOLSET) = MINGW
+{
+	# Hack -- Build tclstub83.a
+	Library $(TCL_STUB_LIB_NAME) : tclStubLib.c ;
+	LOCATE on tclStubLib.c = [ FDirName $(TCL_SRC_DIR) generic ] ;
+	CCFLAGS on tclStubLib.o += -DBUILD_tcl -DSTATIC_BUILD ;
+	HDRS on tclStubLib.o += $(TCL_HDRS) ;
+
+	# Important: .o and lib(member.o)
+	LOCATE on tclStubLib.o $(TCL_STUB_LIB_NAME)(tclStubLib.o) = $(EXTRA_DIR) ;
+
+	# Hack -- Build tkstub83.a
+	Library $(TK_STUB_LIB_NAME) : tkStubLib.c ;
+	LOCATE on tkStubLib.c = [ FDirName $(TK_SRC_DIR) generic ] ;
+	HDRS on tkStubLib.o += $(TCL_HDRS) $(TK_HDRS) ;
+
+	# Important: .o and lib(member.o)
+	LOCATE on tkStubLib.o $(TK_STUB_LIB_NAME)(tkStubLib.o) = $(EXTRA_DIR) ;
+}
+

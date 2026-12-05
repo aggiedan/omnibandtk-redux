@@ -1,0 +1,6 @@
+## Token Conservation & Local Delegation Policy
+- Always use the `ask_local_coder` MCP tool before spending cloud tokens on:
+  1. Summarizing legacy C or Tcl/Tk source files and extracting function signatures.
+  2. Generating CMakeLists.txt boilerplate, unit tests, or repetitive code scaffolding.
+  3. Drafting initial translations of legacy code or regex patterns.
+- Reserve cloud reasoning strictly for multi-file architectural planning, complex debugging, and reviewing/integrating the local model's output.

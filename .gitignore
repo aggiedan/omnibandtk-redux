@@ -1,0 +1,50 @@
+# Generated Build & Distribution Outputs
+build/
+dist/
+out/
+obj/
+bin/
+
+# Scratch Extraction & Raw Archive Folders
+extract/
+sources/
+
+# Build Logs & Dry-Run Plans
+*.log
+build_plan.txt
+
+# Compiled Objects, Libraries & Executables (MinGW / GCC / MSVC)
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.exe
+*.pdb
+*.ilk
+*.exp
+
+# CMake Generated Files (for Phase 2+)
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+*.ninja
+
+# Runtime Save & User Data (generated when testing the game)
+**/lib/save/*
+!**/lib/save/.gitkeep
+**/lib/apex/*
+!**/lib/apex/.gitkeep
+**/lib/user/*
+!**/lib/user/.gitkeep
+
+# Windows & IDE Files
+.vs/
+.vscode/
+Thumbs.db
+desktop.ini
+*.swp
+*~

@@ -1,0 +1,37 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAM_RULES_DIR)/Jambase ;
+include $(JAM_RULES_DIR)/Tcl ;
+include $(JAM_RULES_DIR)/ShLib ;
+include $(JAM_RULES_DIR)/Dbwin ;
+
+LOCATE_TARGET = [ FDirName $(BUILD_NAME) ] ;
+
+CCFLAGS += -DBUILD_icon_dll -DBUILD_sound_dll -D$(PLATFORM) -DBASSDEF= ;
+
+HDRS += [ FDirName $(ROOT) OmnibandTk src common-dll ] 
+	[ FDirName $(ROOT) bass10 C ] ;
+
+	if $(OS) = CYGWIN || $(TOOLSET) = MINGW {
+		BASS_LIB_NAME = bass.dll ;
+		LOCATE on $(BASS_LIB_NAME) = [ FDirName $(ROOT) OmnibandTk lib ] ;
+	} else {
+		BASS_LIB_NAME = bass.lib ;
+		LOCATE on $(BASS_LIB_NAME) = $(EXTRA_DIR) ;
+	}
+
+if $(OS) = CYGWIN || $(TOOLSET) = MINGW
+{
+	# FIXME: get DirectX from somewhere
+	HDRS += /Programming/DirectSound/dx5/include ;
+}
+
+NAME = sound-bass-stream ;
+
+makeSuffixed SHLIB $(SHLIB_SUF) : $(NAME) ;
+
+ShLib $(SHLIB) : bass.c $(BASS_LIB_NAME) $(DBWIN_LIB) ;
+
+SetSubsystem $(SHLIB) : windows ;
+
+InstallLib [ FDirName $(ROOT) OmnibandTk lib ] : $(SHLIB) ;
+

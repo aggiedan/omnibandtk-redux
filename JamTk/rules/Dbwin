@@ -1,0 +1,11 @@
+DBWIN_DIR ?= [ FDirName $(ROOT) dbwin lib ] ;
+
+DBWIN_LIB = [ FDirName $(DBWIN_DIR) $(BUILD_NAME) libdbwin$(SUFLIB) ] ;
+DBWIN_LIB_SH = [ FDirName $(DBWIN_DIR) $(BUILD_NAME) libdbwin.sh$(SUFLIB) ] ;
+DBWIN_HDRS = $(DBWIN_DIR) ;
+
+# Hack -- Make pathnames relative to $(PWD)
+DBWIN_HDRS = [ FRelPathsFromCWD $(DBWIN_HDRS) ] ;
+
+HDRS += $(DBWIN_HDRS) ;
+

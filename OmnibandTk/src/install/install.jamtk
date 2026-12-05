@@ -1,0 +1,20 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAM_RULES_DIR)/Jambase ;
+include $(JAM_RULES_DIR)/Zlib ;
+include $(JAM_RULES_DIR)/Dbwin ;
+
+LOCATE_TARGET = [ FDirName $(BUILD_NAME) ] ;
+
+if $(TOOLSET) = BORLANDC { RCFLAGS += -i$(BORLANDC)\\include ; }
+RCDIRS on install.rc$(SUFRES) = [ FDirName $(ROOT) CommonTk tk image ] ;
+
+makeSuffixed APP $(SUFEXE) : install ;
+Main $(APP) : main.c variant.c dir_download.c dir_install.c
+	download.c install.c options.c progress.c net.c socket.c think.c
+	util.c unzip.c install.rc $(DBWIN_LIB) $(ZLIB_LIB_NAME) ;
+SetSubsystem $(APP) : windows ;
+
+if $(TOOLSET) = LCC { LIBS = shell32.lib wsock32.lib ; }
+if $(OS) = CYGWIN || $(TOOLSET) = MINGW { LIBS = -lwsock32 ; }
+LINKLIBS on $(APP) += $(LIBS) ;
+

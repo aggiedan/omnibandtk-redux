@@ -1,0 +1,17 @@
+# On windows add tk\xlib to HDRS + HDRS.
+# On unix, add TK_XINCLUDES to CCFLAGS
+
+if $(PLATFORM) = PLATFORM_X11 {
+	include $(JAM_RULES_DIR)/TkConfig ;
+}
+
+TK_HDRS = [ FDirName $(TK_SRC_DIR) generic ]
+	[ FDirName $(TK_SRC_DIR) $(TK_PLAT) ] ;
+
+if $(PLATFORM) = PLATFORM_WIN {
+	TK_HDRS += [ FDirName $(TK_SRC_DIR) xlib ] ;
+}
+
+# Hack -- Make pathnames relative to $(PWD)
+TK_HDRS = [ FRelPathsFromCWD $(TK_HDRS) ] ;
+

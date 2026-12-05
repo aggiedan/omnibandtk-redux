@@ -1,0 +1,256 @@
+static char const rcsid[] = "@(#) $Id: htmlimage.c,v 1.13 2000/11/10 23:01:38 drh Exp $";
+/*
+** Routines used for processing <IMG> markup
+**
+** Copyright (C) 1997-2000 D. Richard Hipp
+**
+** This library is free software; you can redistribute it and/or
+** modify it under the terms of the GNU Library General Public
+** License as published by the Free Software Foundation; either
+** version 2 of the License, or (at your option) any later version.
+**
+** This library is distributed in the hope that it will be useful,
+** but WITHOUT ANY WARRANTY; without even the implied warranty of
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+** Library General Public License for more details.
+** 
+** You should have received a copy of the GNU Library General Public
+** License along with this library; if not, write to the
+** Free Software Foundation, Inc., 59 Temple Place - Suite 330,
+** Boston, MA  02111-1307, USA.
+**
+** Author contact information:
+**   drh@acm.org
+**   http://www.hwaci.com/drh/
+*/
+
+#include <tk.h>
+#include <string.h>
+#include <stdlib.h>
+#include "htmlimage.h"
+
+int tkhtmlexiting=0;
+
+#ifdef _TCLHTML_
+HtmlImage *HtmlGetImage(HtmlWidget *htmlPtr, HtmlElement *p){ return 0; }
+#else
+/*
+** Find the alignment for an image
+*/
+int HtmlGetImageAlignment(HtmlElement *p){
+  char *z;
+  int i;
+  int result;
+
+  static struct {
+     char *zName;
+     int iValue;
+  } aligns[] = {
+    { "bottom",     IMAGE_ALIGN_Bottom    },
+    { "baseline",   IMAGE_ALIGN_Bottom    },
+    { "middle",     IMAGE_ALIGN_Middle    },
+    { "top",        IMAGE_ALIGN_Top       },
+    { "absbottom",  IMAGE_ALIGN_AbsBottom },
+    { "absmiddle",  IMAGE_ALIGN_AbsMiddle },
+    { "texttop",    IMAGE_ALIGN_TextTop   },
+    { "left",       IMAGE_ALIGN_Left      },
+    { "right",      IMAGE_ALIGN_Right     },
+  };
+
+  z = HtmlMarkupArg(p, "align", 0);
+  result = IMAGE_ALIGN_Bottom;
+  if( z ){
+    for(i=0; i<sizeof(aligns)/sizeof(aligns[0]); i++){
+      if( stricmp(aligns[i].zName,z)==0 ){
+        result = aligns[i].iValue;
+        break;
+      }else{
+      }
+    }
+  }else{
+  }
+  return result;
+}
+/*
+** This routine is called when an image changes.  If the size of the
+** images changes, then we need to completely redo the layout.  If
+** only the appearance changes, then this works like an expose event.
+*/
+static void ImageChangeProc(
+  ClientData clientData,    /* Pointer to an HtmlImage structure */
+  int x,                    /* Left edge of region that changed */
+  int y,                    /* Top edge of region that changed */
+  int w,                    /* Width of region that changes.  Maybe 0 */
+  int h,                    /* Height of region that changed.  Maybe 0 */
+  int newWidth,             /* New width of the image */
+  int newHeight             /* New height of the image */
+){
+  HtmlImage *pImage;
+  HtmlWidget *htmlPtr;
+  HtmlElement *pElem;
+
+  if (tkhtmlexiting) return;
+  pImage = (HtmlImage*)clientData;
+  htmlPtr = pImage->htmlPtr;
+  if( pImage->w!=newWidth || pImage->h!=newHeight ){
+    /* We have to completely redo the layout after adjusting the size
+    ** of the images */
+    for(pElem = pImage->pList; pElem; pElem = pElem->image.pNext){
+      pElem->image.w = newWidth;
+      pElem->image.h = newHeight;
+    }
+    htmlPtr->flags |= RELAYOUT;
+    pImage->w = newWidth;
+    pImage->h = newHeight;
+    HtmlRedrawEverything(htmlPtr);
+  }else{
+    for(pElem = pImage->pList; pElem; pElem = pElem->image.pNext){
+      pElem->image.redrawNeeded = 1;
+    }
+    htmlPtr->flags |= REDRAW_IMAGES;
+    HtmlScheduleRedraw(htmlPtr);
+  }
+}
+
+void HtmlAddImages(HtmlWidget *htmlPtr, HtmlElement *p, HtmlImage *pImage, char *str, int append){
+  int argc, code, doupdate=0;  char **argv;
+ HtmlElement* pElem;
+
+  if (!str[0]) {
+#ifdef DEBUG
+    fprintf(stderr,"OOPS null string\n"); 
+#endif
+    return; 
+  }
+  code = Tcl_SplitList(htmlPtr->interp,str, &argc, &argv);
+  if ((code!=TCL_OK || argc==1) && (!append)) {
+    if (pImage->image)  Tk_FreeImage(pImage->image);
+      pImage->image = Tk_GetImage(htmlPtr->interp, htmlPtr->clipwin,
+                              str, ImageChangeProc, pImage);
+    doupdate=1;
+  } else {
+    int i, m=argc; struct HtmlImageAnim* pi, *pl=0;
+    if (append) {
+      pImage->num+=argc;
+      pl=pImage->anims;
+      while (pl && pl->next) pl=pl->next;
+      doupdate=1;
+      pImage->cur++;
+    } else {
+      pImage->cur=0; pImage->num=argc;
+    }
+    if (!pImage->image) {
+      pImage->image = Tk_GetImage(htmlPtr->interp, htmlPtr->clipwin,
+                              argv[0], ImageChangeProc, pImage);
+      m--;
+    }
+    for (i=0; i<m; i++) {
+      pi=(struct HtmlImageAnim*)HtmlAlloc(sizeof(struct HtmlImageAnim));
+      pi->next=0;
+      pi->image = Tk_GetImage(htmlPtr->interp, htmlPtr->clipwin,
+                              argv[i], ImageChangeProc, pImage);
+      if (pl) pl->next=pi; else pImage->anims=pi;
+      pl=pi;
+    }
+  }
+  if (doupdate) {
+    for(pElem = pImage->pList; pElem; pElem = pElem->image.pNext)
+      pElem->image.redrawNeeded = 1;
+    htmlPtr->flags |= REDRAW_IMAGES;
+    HtmlScheduleRedraw(htmlPtr);
+  }
+  HtmlFree((char *) argv);
+}
+/*
+** Given an <IMG> markup, find or create an appropriate HtmlImage
+** structure and return a pointer to that structure.  NULL might
+** be returned.
+**
+** This routine may invoke a callback procedure which could delete
+** the HTML widget.  Use HtmlLock() if necessary to preserve the
+** widget structure.
+*/
+HtmlImage *HtmlGetImage(HtmlWidget *htmlPtr, HtmlElement *p){
+  char zId[30];
+  char *zWidth;
+  char *zHeight;
+  char *zSrc;
+  char *zImageName;
+  HtmlImage *pImage;
+  int result;
+  Tcl_DString cmd;
+  int lenSrc, lenW, lenH;   /* Lengths of various strings */
+
+  if( p->base.type!=Html_IMG ){ CANT_HAPPEN; return 0; }
+  if( htmlPtr->zGetImage==0 || htmlPtr->zGetImage[0]==0 ){
+    return 0;
+  }
+  zSrc = HtmlMarkupArg(p, "src", 0);
+  if( zSrc==0 ){
+    return 0;
+  }
+  HtmlLock(htmlPtr);
+  zSrc = HtmlResolveUri(htmlPtr, zSrc);
+  if( HtmlUnlock(htmlPtr) || zSrc==0 ) return 0;
+  zWidth = HtmlMarkupArg(p, "width", "");
+  zHeight = HtmlMarkupArg(p, "height", "");
+  for(pImage=htmlPtr->imageList; pImage; pImage=pImage->pNext){
+    if( strcmp(pImage->zUrl,zSrc)==0 
+    &&  strcmp(pImage->zWidth, zWidth)==0
+    &&  strcmp(pImage->zHeight, zHeight)==0 ){
+      HtmlFree(zSrc);
+      return pImage;
+    }
+  }
+  Tcl_DStringInit(&cmd);
+  Tcl_DStringAppend(&cmd, htmlPtr->zGetImage, -1);
+  Tcl_DStringAppendElement(&cmd,zSrc);
+  Tcl_DStringAppendElement(&cmd,zWidth);
+  Tcl_DStringAppendElement(&cmd,zHeight);
+  Tcl_DStringStartSublist(&cmd);
+  HtmlAppendArglist(&cmd, p);
+  Tcl_DStringEndSublist(&cmd);
+  sprintf(zId,"%d", HtmlTokenNumber(p));
+  Tcl_DStringAppendElement(&cmd,zId);
+  HtmlLock(htmlPtr);
+  result = Tcl_GlobalEval(htmlPtr->interp, Tcl_DStringValue(&cmd));
+  Tcl_DStringFree(&cmd);
+  if( HtmlUnlock(htmlPtr) ){
+    HtmlFree(zSrc);
+  }
+  zImageName = htmlPtr->interp->result;
+  lenSrc = strlen(zSrc);
+  lenW = strlen(zWidth);
+  lenH = strlen(zHeight);
+  pImage = HtmlAlloc( sizeof(HtmlImage) + lenSrc + lenW + lenH + 3 );
+  memset(pImage,0,sizeof(HtmlImage));
+  pImage->htmlPtr = htmlPtr;
+  pImage->zUrl = (char*)&pImage[1];
+  strcpy(pImage->zUrl,zSrc);
+  HtmlFree(zSrc);
+  pImage->zWidth = &pImage->zUrl[lenSrc+1];
+  strcpy(pImage->zWidth, zWidth);
+  pImage->zHeight = &pImage->zWidth[lenW+1];
+  strcpy(pImage->zHeight, zHeight);
+  pImage->w = 0;
+  pImage->h = 0;
+  if( result==TCL_OK ){
+    HtmlAddImages(htmlPtr, p, pImage, htmlPtr->interp->result, 0);
+  }else{
+    Tcl_AddErrorInfo(htmlPtr->interp,
+      "\n    (\"-imagecommand\" command executed by html widget)");
+    Tcl_BackgroundError(htmlPtr->interp);
+    pImage->image = 0;
+  }
+  if( pImage->image==0 ){
+    HtmlFree((char*)pImage);
+    return 0;
+  }
+  pImage->pNext = htmlPtr->imageList;
+  htmlPtr->imageList = pImage;
+  Tcl_ResetResult(htmlPtr->interp);
+  return pImage;
+}
+
+#endif /* _TCLHTML_ */
+

@@ -1,0 +1,31 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAM_RULES_DIR)/Jambase ;
+include $(JAM_RULES_DIR)/Tcl ;
+include $(JAM_RULES_DIR)/ShLib ;
+include $(JAM_RULES_DIR)/Dbwin ;
+
+LOCATE_TARGET = [ FDirName $(BUILD_NAME) ] ;
+
+OPENAL_DIR ?= /home/tnb/openal ;
+
+CCFLAGS += -DBUILD_icon_dll -DBUILD_sound_dll -D$(PLATFORM) ;
+
+HDRS += [ FDirName $(ROOT) OmnibandTk src common-dll ] ;
+
+HDRS += [ FDirName $(OPENAL_DIR) include ] ;
+
+NAME = sound-openal ;
+
+makeSuffixed SHLIB $(SHLIB_SUF) : $(NAME) ;
+
+ShLib $(SHLIB) : openal.c $(DBWIN_LIB_SH) ;
+
+SetSubsystem $(SHLIB) : windows ;
+
+LinkSearchPath $(SHLIB) : $(OPENAL_DIR)/lib ;
+
+# LINKFLAGS on $(SHLIB) += -rdynamic ;
+
+LINKLIBS on $(SHLIB) += -L$(OPENAL_DIR)/lib -lopenal -lpthread ;
+
+InstallLib [ FDirName $(ROOT) OmnibandTk lib ] : $(SHLIB) ;

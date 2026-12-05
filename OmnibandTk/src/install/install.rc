@@ -1,0 +1,68 @@
+#include <windows.h>
+#include "resource.h"
+
+/* Cygwin commctrl.h bug */
+#ifndef PROGRESS_CLASS
+#ifdef UNICODE
+#define PROGRESS_CLASS PROGRESS_CLASSW
+#else 
+#define PROGRESS_CLASS PROGRESS_CLASSA
+#endif
+#endif /* PROGRESS_CLASS */
+
+#define WIDTH 215
+#define HEIGHT 95
+#define BWID 45
+#define BHGT 15
+#define LEFT 40
+
+IDD_DIALOG DIALOG DISCARDABLE  0, 0, WIDTH, HEIGHT
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "InstallTk"
+FONT 8, "MS Sans Serif"
+BEGIN
+    /*
+     * Common controls
+     */
+    ICON            IDI_INSTALL,-1,5,5,20,20
+    PUSHBUTTON      "<-- &Back",IDC_BACK,(WIDTH-(BWID+BWID+BWID+15)),(HEIGHT-(BHGT+5)),BWID,BHGT,WS_DISABLED
+    DEFPUSHBUTTON   "&Next -->",IDC_NEXT,(WIDTH-(BWID+BWID+15)),(HEIGHT-(BHGT+5)),BWID,BHGT
+    PUSHBUTTON      "Cancel",IDCANCEL,(WIDTH-(BWID+5)),(HEIGHT-(BHGT+5)),BWID,BHGT
+
+    /*
+     * Screen 1: Options
+     */
+    CONTROL         "Download and install",IDC_OPT_DANDS,"Button",BS_AUTORADIOBUTTON,LEFT+20,10,150,10
+    CONTROL         "Download only",IDC_OPT_DOWNLOAD,"Button",BS_AUTORADIOBUTTON,LEFT+20,25,150,10
+    CONTROL         "Install from directory",IDC_OPT_INSTALL,"Button",BS_AUTORADIOBUTTON,LEFT+20,40,150,10
+
+    /*
+     * Screen 2: Variant
+     */
+    CONTROL         "AngbandTk",IDC_VARIANT_A,"Button",BS_AUTOCHECKBOX,LEFT+20,10,152,10
+    CONTROL         "KAngbandTk",IDC_VARIANT_K,"Button",BS_AUTOCHECKBOX,LEFT+20,25,75,10
+    CONTROL         "OAngbandTk",IDC_VARIANT_O,"Button",BS_AUTOCHECKBOX,LEFT+20,40,104,10
+    CONTROL         "ZAngbandTk",IDC_VARIANT_Z,"Button",BS_AUTOCHECKBOX,LEFT+20,55,104,10
+
+    /*
+     * Screen 3 + 4: Download
+     */
+    LTEXT           "Select download &directory",IDC_DIR_LABEL,LEFT,14,85,11
+    EDITTEXT        IDC_DIR_TEXT,LEFT,25,(WIDTH-(LEFT+BWID+10)),12,ES_AUTOHSCROLL
+    PUSHBUTTON      "B&rowse...",IDC_DIR_BROWSE,(WIDTH-(BWID+5)),24,BWID,BHGT
+
+    /*
+     * Screen 5: Progress
+     */
+    LTEXT           "Downloading foo...",IDC_PROGRESS_TEXT,LEFT,15,(WIDTH-(LEFT+5)),8
+    CONTROL         "Progress1",IDC_PROGRESS_BAR,PROGRESS_CLASS,PBS_SMOOTH | WS_BORDER,LEFT,25,(WIDTH-(LEFT+5)),8
+    LTEXT           "(RATE)",IDC_PROGRESS_RATE,LEFT,35,150,8
+
+    /*
+     * Screen 6: Info
+     */
+    EDITTEXT        IDC_INFO_TEXT,LEFT,5,(WIDTH-(LEFT+5)),(HEIGHT-(BHGT+15)),ES_MULTILINE | ES_READONLY | WS_VSCROLL
+END
+
+IDI_INSTALL ICON DISCARDABLE "angbandtk.ico"
+

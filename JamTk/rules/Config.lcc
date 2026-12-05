@@ -1,0 +1,73 @@
+# Should be automatically generated after choosing the toolset.
+# Should ask user where Tcl, Tk, Zlib are then write.
+
+PLATFORM = PLATFORM_WIN ;
+
+# Name of sub-directory of the project directory to build into.
+# Can change this to Build\Debug or Build\Release etc for all projects.
+BUILD_NAME = Build.lcc ;
+BUILD_SUFFIX = lcc ;
+
+JAM_TOOLSET = LCC ;
+
+CCFLAGS_ANSI = -ANSI ;
+
+# Set the desired debug level here
+CCFLAGS_DEBUG = ; # -g2 ; # -g3 fails on link for DLLs
+LINKFLAGS_DEBUG = ;
+
+# Set the desired optimization level here
+# Note: I got a crash with cave.c and -O
+CCFLAGS_OPTIMIZE = ;
+
+CCFLAGS_WARN = -A ;
+
+rule LinkSearchPath
+{
+}
+rule ShLib_LinkSearchPath
+{
+}
+
+EXTRA_DIR = [ FDirName $(JAMTK_DIR) extra $(BUILD_SUFFIX) ] ;
+
+TCL_PLAT = win ;
+TCL_BIN_DIR = [ FDirName $(ROOT) tcl$(TCL_VER1) bin ] ;
+TCL_SRC_DIR = [ FDirName $(ROOT) tcl$(TCL_VER1) ] ;
+TCL_LIB_NAME = tcl$(TCL_VER3).lib ;
+TCL_LIB_DIR = $(EXTRA_DIR) ;
+LOCATE on $(TCL_LIB_NAME) = $(TCL_LIB_DIR) ;
+TCL_STUB_LIB_NAME = tclstub$(TCL_VER3).lib ;
+TCL_STUB_LIB_DIR = $(TCL_LIB_DIR) ;
+LOCATE on $(TCL_STUB_LIB_NAME) = $(TCL_STUB_LIB_DIR) ;
+
+TK_PLAT = win ;
+TK_SRC_DIR = [ FDirName $(ROOT) tk$(TCL_VER1) ] ;
+# TK_XINCLUDES = -I$(TK_SRC_DIR)\\xlib ;
+TK_LIB_NAME = tk$(TCL_VER3).lib ;
+TK_LIB_DIR = $(EXTRA_DIR) ;
+LOCATE on $(TK_LIB_NAME) = $(TK_LIB_DIR) ;
+TK_STUB_LIB_NAME = tkstub$(TCL_VER3).lib ;
+TK_STUB_LIB_DIR = $(TK_LIB_DIR) ;
+LOCATE on $(TK_STUB_LIB_NAME) = $(TK_STUB_LIB_DIR) ;
+
+ZLIB_DIR = [ FDirName $(ROOT) zlib-113 ] ;
+ZLIB_LIB_SH_NAME = zlib.dll.lib ;
+ZLIB_LIB_SH_DIR = $(EXTRA_DIR) ;
+LOCATE on $(ZLIB_LIB_SH_NAME) = $(ZLIB_LIB_SH_DIR) ;
+ZLIB_LIB_NAME = zlib.lib ;
+ZLIB_LIB_DIR = [ FDirName $(ZLIB_DIR) $(BUILD_NAME) ] ;
+LOCATE on $(ZLIB_LIB_NAME) = $(ZLIB_LIB_DIR) ;
+
+COMMON_LIB_DIR = [ FDirName $(ROOT) CommonTk src common-dll ] ;
+COMMON_LIB_HDRS = $(COMMON_LIB_DIR) ;
+COMMON_LIB_NAME = common.dll.lib ;
+COMMON_LIB_DIR = [ FDirName $(COMMON_LIB_DIR) $(BUILD_NAME) ] ;
+LOCATE on $(COMMON_LIB_NAME) = $(COMMON_LIB_DIR) ;
+
+MISC_LIB_HDRS = [ FDirName $(ROOT) CommonTk src misc ] ;
+MISC_LIB_NAME = libmisc.lib ;
+MISC_LIB_SH_NAME = libmisc.sh.lib ;
+MISC_LIB_DIR = [ FDirName $(ROOT) CommonTk src misc $(BUILD_NAME) ] ;
+LOCATE on $(MISC_LIB_NAME) $(MISC_LIB_SH_NAME) = $(MISC_LIB_DIR) ;
+

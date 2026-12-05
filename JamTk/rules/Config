@@ -1,0 +1,37 @@
+JAMTK_DIR = $(JAMTK_DIR:T) ;
+ROOT = $(ROOT:T) ;
+
+rule FDirName
+{
+	local _s _i ;
+
+	if ! $(<)
+	{
+	    _s = $(DOT) ;
+	}
+	else
+	{
+	    _s = $(<[1]) ; 
+
+	    for _i in $(<[2-])
+	    {
+		_s = $(_i:R=$(_s)) ;
+	    }
+	}
+
+	return $(_s) ;
+}
+
+TCL_MAJ = 8 ;
+TCL_MIN = 3 ;
+TCL_PAT = 3 ;
+TCL_VER1 = $(TCL_MAJ).$(TCL_MIN).$(TCL_PAT) ;
+TCL_VER2 = $(TCL_MAJ).$(TCL_MIN) ;
+TCL_VER3 = $(TCL_MAJ)$(TCL_MIN) ;
+
+if $(JAM_TOOLSET) = BORLANDC { include $(JAM_RULES_DIR)/Config.borland ; }
+else if $(JAM_TOOLSET) = LCC { include $(JAM_RULES_DIR)/Config.lcc ; }
+else if $(JAM_TOOLSET) = MINGW { include $(JAM_RULES_DIR)/Config.mingw ; }
+else if $(JAM_TOOLSET) = CYGWIN { include $(JAM_RULES_DIR)/Config.cygwin ; }
+else { include $(JAM_RULES_DIR)/Config.unix ; }
+

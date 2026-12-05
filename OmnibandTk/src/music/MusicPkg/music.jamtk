@@ -1,0 +1,29 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAM_RULES_DIR)/Jambase ;
+include $(JAM_RULES_DIR)/Tcl ;
+include $(JAM_RULES_DIR)/ShLib ;
+
+LOCATE_TARGET = [ FDirName $(BUILD_NAME) ] ;
+
+CCFLAGS += -DUSE_TCL_STUBS ;
+
+HDRS += $(TCL_HDRS) [ FDirName $(ROOT) MIDAS include ] ;
+
+	MIDAS_LIB_NAME = midas.lib ;
+	LOCATE on $(MIDAS_LIB_NAME) = $(EXTRA_DIR) ;
+
+	if $(OS) = CYGWIN || $(TOOLSET) = MINGW {
+		MIDAS_LIB_NAME = midas.dll ;
+		LOCATE on $(MIDAS_LIB_NAME) = [ FDirName $(ROOT) OmnibandTk lib ] ;
+	}
+
+NAME = music-midas ;
+
+makeSuffixed SHLIB $(SHLIB_SUF) : $(NAME) ;
+
+ShLib $(SHLIB) : music.c $(TCL_STUB_LIB_NAME) $(MIDAS_LIB_NAME) ;
+
+SetSubsystem $(SHLIB) : windows ;
+
+InstallLib [ FDirName $(ROOT) OmnibandTk lib ] : $(SHLIB) ;
+

@@ -1,0 +1,43 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAM_RULES_DIR)/Jambase ;
+include $(JAM_RULES_DIR)/Tcl ;
+include $(JAM_RULES_DIR)/ShLib ;
+include $(JAM_RULES_DIR)/Dbwin ;
+
+LOCATE_TARGET = [ FDirName $(BUILD_NAME) ] ;
+
+CCFLAGS += -DBUILD_icon_dll -DBUILD_sound_dll -D$(PLATFORM) ;
+
+HDRS += [ FDirName $(ROOT) OmnibandTk src common-dll ] ;
+
+if $(OS) = CYGWIN || $(TOOLSET) = MINGW
+{
+	# FIXME: get DirectX from somewhere
+	HDRS += /Programming/DirectSound/dx5/include ;
+}
+
+NAME = sound-directsound ;
+
+# DEF = $(NAME).def ;
+
+makeSuffixed SHLIB $(SHLIB_SUF) : $(NAME) ;
+
+ShLib $(SHLIB) : directsound.c $(DBWIN_LIB) $(DEF) ;
+
+SetSubsystem $(SHLIB) : windows ;
+
+if $(TOOLSET) = BORLANDC
+{
+	LINKLIBS on $(SHLIB) += dsound.lib ;
+}
+if $(OS) = CYGWIN || $(TOOLSET) = MINGW
+{
+	LINKLIBS on $(SHLIB) += -ldsound -lwinmm ;
+}
+if $(TOOLSET) = LCC
+{
+	LINKLIBS on $(SHLIB) += dsound.lib winmm.lib ;
+}
+
+InstallLib [ FDirName $(ROOT) OmnibandTk lib ] : $(SHLIB) ;
+

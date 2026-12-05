@@ -1,0 +1,24 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAMBASE) ;
+
+LOCATE_TARGET = [ FDirName $(BUILD_NAME) ] ;
+
+if $(PLATFORM) = PLATFORM_WIN
+{
+	Main execit0 : execit-win.c ;
+
+	Main execit-start0 : execit-start.c ;
+# LINKFLAGS on execit-start0.exe += -Wl,-Map,map.txt ;
+
+	Main execit-stop : execit-stop.c ;
+	LOCATE on execit-stop.exe = $(JAMTK_DIR)/bin/$(BUILD_SUFFIX) ;
+
+	Main execit-test : execit-test.c ;
+	LOCATE on execit-test.exe = $(JAMTK_DIR)/bin/$(BUILD_SUFFIX) ;
+
+}
+if $(PLATFORM) = PLATFORM_X11
+{
+	Main execit0 : execit-unix.c ;
+}
+

@@ -1,0 +1,10 @@
+Dry Run
+-------
+When "Dry Run" is checked, the build actions are printed but are not
+executed. This is like "make --dry-run" or "jam -n".
+
+Force Build
+-----------
+When "Force Build" is checked, all targets are built even if they
+are up-to-date.
+

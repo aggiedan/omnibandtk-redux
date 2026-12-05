@@ -1,0 +1,33 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAM_RULES_DIR)/Jambase ;
+include $(JAM_RULES_DIR)/Tcl ;
+include $(JAM_RULES_DIR)/Tk ;
+include $(JAM_RULES_DIR)/ShLib ;
+
+LOCATE_TARGET = [ FDirName $(BUILD_NAME) ] ;
+
+# Use strcasecmp() on Unix
+if ! $(UNIX) { FLAG = -DHAVE_STRICMP ; }
+
+CCFLAGS += $(FLAG) -DUSE_TCL_STUBS -DUSE_TK_STUBS $(TK_XINCLUDES) ;
+
+HDRS += $(TCL_HDRS) $(TK_HDRS) ;
+
+makeDirName SEARCH_SOURCE : src ;
+
+# if $(OS) = CYGWIN { DEF = tkhtml.def ; }
+
+makeSuffixed SHLIB $(SHLIB_SUF) : tkhtml ;
+
+ShLib $(SHLIB) : htmlcmd.c htmldraw.c htmlextra-tnb.c htmlexts.c
+	htmlform.c htmlimage.c htmlindex.c  htmllayout.c htmlparse.c
+	htmlsizer.c htmltable.c htmltcl.c htmltest.c htmltokens.c htmlurl.c
+	htmlwidget.c $(DEF) $(TCL_STUB_LIB_NAME) $(TK_STUB_LIB_NAME) ;
+
+SetSubsystem $(SHLIB) : windows ;
+
+LINKLIBS on $(SHLIB) += $(TCL_STUB_LIB_SPEC) $(TK_STUB_LIB_SPEC) $(TK_XLIBSW) ;
+
+# LINKFLAGS on $(SHLIB) += -Wl,-Bsymbolic ;
+
+InstallLib [ FDirName $(ROOT) CommonTk lib TkHtml ] : $(SHLIB) ;

@@ -1,0 +1,22 @@
+include $(JAM_RULES_DIR)/Config ;
+include $(JAM_RULES_DIR)/Jambase ;
+
+Main lccwrap : lccwrap.c ;
+
+# Can't use lccwrap to build itself
+LINK on lccwrap.exe = lcclnk ;
+
+LOCATE on lccwrap.exe = [ FDirName $(JAMTK_DIR) bin lcc ] ;
+
+if "" {
+
+ShLib struct.dll : struct-bug-dll.c ;
+Main struct.exe : struct-bug-exe.c struct.lib ;
+
+ShLib declspec.dll : declspec-dll.c ;
+Main declspec.exe : declspec-exe.c declspec.lib ;
+
+Main environ.exe : environ-bug.c ;
+
+}
+
