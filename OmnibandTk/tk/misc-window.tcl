@@ -784,7 +784,11 @@ proc NSMiscWindow::MiscSet {} {
 	}
 	eval bind_Py_ac [angband player armor_class]
 
-	foreach tag [list gold level name race class title] {
+	foreach tag [list race class] {
+		bind_Py_value $tag [mc [angband player $tag]]
+	}
+
+	foreach tag [list gold level name title] {
 		bind_Py_value $tag [angband player $tag]
 	}
 
@@ -1293,7 +1297,7 @@ proc NSMiscWindow::ToggleProgress {which} {
 	ConfigProgress
 
 	foreach option {hitpoints mana food} {
-		eval Update_HP_SP_FD hitpoints [angband player $option]
+		eval UpdateHP_SP_FD hitpoints [angband player $option]
 	}
 
 	return

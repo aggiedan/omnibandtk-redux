@@ -617,6 +617,7 @@ proc NSValueManager::Write {name} {
 				set list [StripCommon $path [CPath]]
 				return [concat CPath $list]
 			}
+			return $value
 		}
 	}
 
