@@ -7,26 +7,25 @@
 
 ---
 
-## Phase 1: 32-Bit Baseline (Jam + Tcl 8.3.3)
-*Goal: Reproduce Tim Baker’s original 2001 environment as a known-good reference build.*
+## Phase 1: 32-Bit Baseline (JamTk + Tcl 8.3.3)
+*Goal: Reproduce Tim Baker’s original 2001 multi-variant environment as a known-good reference build.*
 
-- [ ] Initialize local Git repository and commit untouched source files
-- [ ] Configure 32-bit (`x86` / `Win32`) compiler toolchain matching Tcl/Tk 8.3.3
-- [ ] Add C runtime compatibility flags (e.g., `_CRT_SECURE_NO_WARNINGS`)
-- [ ] Guard 32-bit MIDAS audio calls behind `#ifdef USE_SOUND` if blocking compilation
-- [ ] Compile and run **AngbandTk 2.9.2r2** with graphics
-- [ ] Integrate **KAngbandTk**, **OAngbandTk**, and **ZAngbandTk** into the 32-bit Jam build
+- [x] Initialize local Git repository (`C:\Dev\omnibandtk-redux`) and commit source baseline
+- [x] Configure 32-bit compiler toolchain matching Tcl/Tk 8.3.3 (`build.cmd` / `JamTk`)
+- [x] Verify shared DLL extensions (`common.dll`, `zlib.dll`, `tclzip.dll`, `tkhtml.dll`, `dbwin.dll`) and audio plugins (`sound-directsound.dll`, `sound-nocard.dll`) compile cleanly
+- [x] Compile, package (`dist/OmnibandTk`), and run **AngbandTk 2.9.2r2** with graphics
+- [ ] Verify audio playback (`sound-directsound.dll`) and basic gameplay in `AngbandTk`
+- [ ] Integrate **KAngbandTk**, **OAngbandTk**, and **ZAngbandTk** from `sources/` into `dist/OmnibandTk/variant/`
 - [ ] Capture exact build blueprint (`jam -n -dx > build_plan.txt`)
 - [ ] Tag release: `v2.9.2-baseline`
 
 ---
 
-## Phase 2: Build System Modernization (Jam → CMake)
-*Goal: Replace Perforce Jam with CMake while maintaining identical 32-bit Tcl 8.3.3 behavior.*
+## Phase 2: Build System Modernization (JamTk → CMake)
+*Goal: Replace Perforce Jam (`jam-2.2.5`) with CMake while maintaining identical 32-bit Tcl 8.3.3 behavior.*
 
-- [ ] Extract shared files (`commontk`, `z-rand.c`, `z-virt.c`, `z-util.c`, `z-form.c`, Tcl glue) into a shared CMake target (`libomniband_core`)
-- [ ] Translate `build_plan.txt` into modular `CMakeLists.txt` files
-- [ ] Compile all 4 variants via CMake (32-bit, Tcl 8.3.3)
+- [ ] Translate `JamTk` rules (`common.dll`, `tclzip.dll`, `tkhtml.dll`, `dbwin.dll`, `sound-*.dll`, `angband.exe`, and variant `.dll` plugins) into modular `CMakeLists.txt` files using `build_plan.txt`
+- [ ] Compile all 4 variants + shared DLLs via CMake (32-bit, Tcl 8.3.3)
 - [ ] Verify runtime parity against `v2.9.2-baseline`
 - [ ] Tag release: `v2.9.2-cmake32`
 
