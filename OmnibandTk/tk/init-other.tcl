@@ -1134,7 +1134,7 @@ proc CorrectSoundAssign {soundList} {
 # lose the input focus. This is not needed for DirectSound, which
 # thankfully recognizes child windows.
 
-proc SoundSuspend {} {
+proc SoundSuspend {} { if {![Value sound,wants]} return;
 
 	Global sound,afterId ""
 	if {[Global sound,suspended]} return
@@ -1148,7 +1148,7 @@ dbwin SoundSuspend\n
 	return
 }
 
-proc SoundResume {} {
+proc SoundResume {} { if {![Value sound,wants]} return;
 
 	after cancel [Global sound,afterId]
 	Global sound,afterId ""
@@ -1166,7 +1166,7 @@ dbwin SoundResume\n
 # Initialize sound, telling the game which DLL the user wants to use.
 # I still don't know how to detect if a computer actually has a
 # sound card.
-proc InitSound {} {
+proc InitSound {} { Value sound,wants 0; Setting use_sound 0; Value use_sound 0; return;
 
 	global Angband
 
@@ -1188,7 +1188,7 @@ proc InitSound {} {
 
 	set ext [info sharedlibextension]
 
-	if {[Value sound,wants]} {
+	Value sound,wants 0; Setting use_sound 0; Value use_sound 0; if {0} {
 		set soundDll sound-[Value sound,dll]$ext
 
 	# The user doesn't want any sound
@@ -1203,7 +1203,7 @@ proc InitSound {} {
 	angband sound init [CPath lib $soundDll]
 
 	# We want sound
-	if {[Value sound,wants]} {
+	Value sound,wants 0; Setting use_sound 0; Value use_sound 0; if {0} {
 
 		# Read tk\config\sound
 		if {[file exists [PathTk config sound]]} {
@@ -1293,7 +1293,7 @@ proc InitModules {} {
 proc LoadMusic {} {
 
 	# The user wants music
-	if {[Value music,wants]} {
+	Value music,wants 0; if {0} {
 
 		# The call to "music resume" is harmless; the purpose is
 		# to actually load the DLL (or fail to do so).

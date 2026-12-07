@@ -48,3 +48,9 @@ Thumbs.db
 desktop.ini
 *.swp
 *~
+
+# Runtime Error Logs & Test Character Records
+errinfo.txt
+*_debug.txt
+zip_test.txt
+dump*.zip

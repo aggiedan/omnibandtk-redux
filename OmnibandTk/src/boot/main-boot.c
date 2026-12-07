@@ -354,7 +354,16 @@ int Run(int argc, char **argv)
 		{NULL, 0, 0}
 	};
 
-	/* Load the variant DLL */
+	if (strstr(gTheDll, "KAngbandTk") || strstr(gTheDll, "OAngbandTk"))
+{
+char cmd[2048];
+const char *var = strstr(gTheDll, "KAngbandTk") ? "KAngbandTk" : "OAngbandTk";
+(void) sprintf(cmd, "\"%s\\angband2002.exe\" -variant %s", gCWD, var);
+WinExec(cmd, SW_SHOW);
+return 0;
+}
+
+/* Load the variant DLL */
 	shLib = TryLib(gTheDll, NULL);
 	if (shLib == NULL)
 	{

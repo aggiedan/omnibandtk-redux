@@ -1,16 +1,21 @@
 # OmnibandTk Redux
 
-A preservation and modernization project reviving **Tim Baker's OmnibandTk** multi-variant Tcl/Tk graphical frontend for classic Angband roguelikes on modern 64-bit Windows and Linux systems.
+A preservation and modernization project reviving **Tim Baker's OmnibandTk** multi-variant Tcl/Tk graphical frontend for classic Angband roguelikes on modern Windows (and eventually Linux/macOS) systems.
 
-## Current Status (Phase 1: 32-Bit Baseline)
+## Current Status (Beta — Phase 1: 32-Bit Multi-Variant Baseline)
 
 * **Build System:** Replaced the legacy 2001 `Jam`/`JamTk` build with a reproducible GNU `Makefile` and `build.cmd` wrapper targeting 32-bit MSYS2 MinGW-w64 (`i686`).
-* **Working Variants:**
+* **All 4 Variants Launch & Play:**
   * **AngbandTk 2.9.2r2** (`angband.dll` + optional `borg.dll` APWBorg)
   * **ZAngbandTk 2.4.0r5** (`angband.dll` + Tim Baker's Oct 2001 `commontk` patches)
-* **Verified Features:** Boots natively on Windows 11 with 16x16 tiles, isometric/canvas widgets, persistent window layouts, and DirectSound audio (`sound-directsound.dll`).
+  * **KAngbandTk** (`angband.dll` + quests and arena)
+  * **OAngbandTk** (`angband.dll` + OAngband combat and specialties)
+* **Verified Features:**
+  * Boots natively on Windows 11 with 16x16 tiles, isometric/canvas widgets, and persistent window layouts.
+  * Full character lifecycle: creation, dungeon exploration, tombstone screen, zipped character record dumps (`TclZip`), and Hall of Fame.
+  * DirectSound audio (`sound-directsound.dll`) works consistently in **AngbandTk** and **ZAngbandTk** (full cross-variant audio unification is slated for Phase 2 via `SDL2_mixer`).
 
-See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap (adding `KAngbandTk` and `OAngbandTk`, migrating to CMake, porting to 64-bit, upgrading Tcl/Tk 8.3.3 to modern Tcl/Tk, and replacing legacy DirectSound/GDI backends).
+See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—next up is unifying the Tcl/Tk frontend onto **Tcl/Tk 8.6** and migrating audio to **SDL2 / SDL2_mixer**, followed by 64-bit native builds and incremental Angband engine updates.
 
 ---
 
@@ -27,8 +32,10 @@ From PowerShell in the repository root:
 # Build core launcher, shared DLLs, and AngbandTk into ./dist/OmnibandTk
 .\build.cmd dist
 
-# Build and stage ZAngbandTk into ./dist/OmnibandTk/variant/ZAngbandTk
+# Build and stage additional variants into ./dist/OmnibandTk/variant/
 .\build.cmd zang
+.\build.cmd kang
+.\build.cmd oang
 
 # Launch OmnibandTk
 cd .\dist\OmnibandTk
@@ -39,6 +46,12 @@ cd .\dist\OmnibandTk
 
 ## Credits & License
 
-* **Original OmnibandTk / AngbandTk / ZAngbandTk Architecture:** Tim Baker (1997–2001)
-* **Upstream Game Engines:** Robert A. Koeneke, James E. Wilson, Ben Harrison (Angband); Topi Ylinen, Robert Ruehlmann, and the ZAngband team (ZAngband)
+* **Original OmnibandTk / AngbandTk / ZAngbandTk / KAngbandTk / OAngbandTk Tk Architecture:** Tim Baker (1997–2002)
+* **Upstream Game Engines:** Robert A. Koeneke, James E. Wilson, Ben Harrison (Angband); Topi Ylinen, Robert Ruehlmann, and the ZAngband team (ZAngband); Ken Wigle (KAngband); Leon Marrick and Bahman Rabii (OAngband)
 * **License:** See [`LICENSE.md`](LICENSE.md) for complete licensing and third-party asset attributions.
+
+---
+
+## Development & AI Assistance
+
+This repository is maintained by a human developer with AI assistance (Google Gemini / local LLMs) used for build-system modernization (`Jam` to GNU `Makefile`), legacy C/Tcl compatibility debugging, and documentation. All builds, gameplay behavior, and architectural decisions are verified and tested by the maintainer.

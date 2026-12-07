@@ -293,3 +293,59 @@ zang: $(B)/zangband/angband.dll
 	mkdir -p $(DIST)/variant/ZAngbandTk
 	cp -r ZAngbandTk/lib ZAngbandTk/tk ZAngbandTk/ReadMe $(DIST)/variant/ZAngbandTk/
 	cp $(B)/zangband/angband.dll $(DIST)/variant/ZAngbandTk/
+
+# common2002.dll -> dist/common2002.dll (for KAngbandTk and OAngbandTk)
+COMMONTK2002 := OmnibandTk2002
+COMMON2002_FLAGS := $(BASE) -DBUILD_icon_dll -DZLIB_LIB_SH_NAME=\"zlib.dll\" -I$(COMMONTK2002)/src/common-dll -I$(COMMONTK2002)/src/misc $(DBWIN_INC) $(TCL_INC) $(TK_INC)
+COMMON2002_SRCS := cmdinfo-dll.c icon-dll.c map-dll.c memory-dll.c plat-dll.c qebind-dll.c struct-dll.c TclTk-dll.c util-dll.c widget1-dll.c widget2-dll.c
+
+$(B)/common2002/%.o: $(COMMONTK2002)/src/common-dll/%.c
+	mkdir -p $(B)/common2002 && $(CC) -c $(COMMON2002_FLAGS) -o $@ $<
+$(B)/common2002.dll: $(call objs,common2002,$(COMMON2002_SRCS)) $(B)/libmisc.a $(B)/libdbwin.a
+	$(CC) $(LDFLAGS_DLL) -Wl,--out-implib,$(B)/libcommon2002.dll.a -o $@ $^ $(TCL_DLL) $(TK_DLL)
+$(B)/libcommon2002.dll.a: $(B)/common2002.dll
+
+# KAngbandTk -> build/kangband/angband.dll
+KANG_FLAGS := $(BASE) -DKANGBANDTK -DTNB_BACKUP -DTNB_SQUELCH -IKAngbandTk/src -I$(COMMONTK2002)/src/common -I$(COMMONTK2002)/src/misc -I$(COMMONTK2002)/src/common-dll $(DBWIN_INC) $(TCL_INC) $(TK_INC)
+LIBKANGBAND_SRCS := birth.c bldg.c cave.c cmd1.c cmd2.c cmd3.c cmd4.c cmd5.c cmd6.c dungeon.c files.c generate.c init1.c init2.c init3.c load2.c melee1.c melee2.c melee3.c monster1.c monster2.c object1.c object2.c randart.c save.c spells1.c spells2.c spells3.c store.c tables.c util.c variable.c wizard1.c wizard2.c xtra1.c xtra2.c z-form.c z-rand.c z-term.c z-util.c z-virt.c
+LIBKANGTK_SRCS := bind.c birth-tnb.c canv-widget.c const.c debug.c describe.c file_character.c icon1.c icon2.c interp1.c interp2.c map.c mon_memory.c plat.c r_info.c savefile.c setting.c sound.c struct.c town.c util-tnb.c widget.c widget-iso.c wor.c treectrl.c
+
+$(B)/kangband/%.o: KAngbandTk/src/%.c
+	mkdir -p $(B)/kangband && $(CC) -c $(KANG_FLAGS) -o $@ $<
+$(B)/kangtk/%.o: $(COMMONTK2002)/src/common/%.c
+	mkdir -p $(B)/kangtk && $(CC) -c $(KANG_FLAGS) -o $@ $<
+$(B)/kangband/angband.dll: $(call objs,kangtk,$(LIBKANGTK_SRCS) main-tnb.c) $(call objs,kangband,$(LIBKANGBAND_SRCS)) $(B)/libcommon2002.dll.a $(B)/libmisc.a $(B)/libdbwin.a
+	$(CC) $(LDFLAGS_DLL) -o $@ $^ $(TCL_DLL) $(TK_DLL) -lcomdlg32
+kang: $(B)/common2002.dll $(B)/kangband/angband.dll
+	mkdir -p $(DIST)/variant/KAngbandTk
+	cp $(B)/common2002.dll $(DIST)/lib/
+	cp -r KAngbandTk/lib KAngbandTk/tk $(DIST)/variant/KAngbandTk/
+	cp $(B)/kangband/angband.dll $(DIST)/variant/KAngbandTk/
+
+# OAngbandTk -> build/oangband/angband.dll
+OANG_FLAGS := $(BASE) -DOANGBANDTK -DTNB_BACKUP -IOAngbandTk/src -I$(COMMONTK2002)/src/common -I$(COMMONTK2002)/src/misc -I$(COMMONTK2002)/src/common-dll $(DBWIN_INC) $(TCL_INC) $(TK_INC)
+LIBOANGBAND_SRCS := attack.c birth.c cave.c cmd1.c cmd2.c cmd3.c cmd4.c cmd5.c cmd6.c dungeon.c files.c generate.c info.c init1.c init2.c load1.c load2.c melee1.c melee2.c monster1.c monster2.c object1.c object2.c randart.c save.c spells1.c spells2.c squelch.c store.c tables.c util.c variable.c wizard1.c wizard2.c xtra1.c xtra2.c z-form.c z-rand.c z-term.c z-util.c z-virt.c
+LIBOANGTK_SRCS := bind.c birth-tnb.c canv-widget.c const.c debug.c describe.c file_character.c icon1.c icon2.c interp1.c interp2.c map.c mon_memory-o.c plat.c r_info-o.c savefile.c setting.c sound.c struct.c town.c util-tnb.c widget.c widget-iso.c wor.c treectrl.c
+
+$(B)/oangband/%.o: OAngbandTk/src/%.c
+	mkdir -p $(B)/oangband && $(CC) -c $(OANG_FLAGS) -o $@ $<
+$(B)/oangtk/%.o: $(COMMONTK2002)/src/common/%.c
+	mkdir -p $(B)/oangtk && $(CC) -c $(OANG_FLAGS) -o $@ $<
+$(B)/oangband/angband.dll: $(call objs,oangtk,$(LIBOANGTK_SRCS) main-tnb.c) $(call objs,oangband,$(LIBOANGBAND_SRCS)) $(B)/libcommon2002.dll.a $(B)/libmisc.a $(B)/libdbwin.a
+	$(CC) $(LDFLAGS_DLL) -o $@ $^ $(TCL_DLL) $(TK_DLL) -lcomdlg32
+oang: $(B)/common2002.dll $(B)/oangband/angband.dll
+	mkdir -p $(DIST)/variant/OAngbandTk
+	cp $(B)/common2002.dll $(DIST)/lib/
+	cp -r OAngbandTk/lib OAngbandTk/tk $(DIST)/variant/OAngbandTk/
+	cp $(B)/oangband/angband.dll $(DIST)/variant/OAngbandTk/
+
+
+$(B)/boot2002/main-boot.o: $(COMMONTK2002)/src/boot/main-boot.c
+	mkdir -p $(B)/boot2002 && $(CC) -c $(BASE) -DUSE_TCL_STUBS '-DSHLIB_SUF=".dll"' -I$(COMMONTK2002)/src/misc $(DBWIN_INC) $(TCL_INC) -o $@ $<
+$(B)/angband2002.exe: $(B)/boot2002/main-boot.o $(B)/boot/angband.rc.o $(B)/libmisc.a $(B)/tclstub83.a $(B)/libdbwin.a
+	$(CC) $(LDFLAGS_EXE) -o $@ $^
+boot2002: $(B)/angband.exe $(B)/angband2002.exe
+	cp $(B)/angband.exe $(DIST)/
+	cp $(B)/angband2002.exe $(DIST)/
+	mkdir -p $(DIST)/CommonTk2002
+	cp -r $(COMMONTK2002)/lib $(COMMONTK2002)/tk $(DIST)/CommonTk2002/
