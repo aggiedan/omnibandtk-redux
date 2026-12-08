@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "local-coder": {
+      "command": "python",
+      "args": ["C:\\AI\\local_coder_mcp.py"]
+    }
+  }
+}

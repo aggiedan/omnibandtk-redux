@@ -1,0 +1,20 @@
+Tag arena.txt 
+Tag attack.txt {* 0 0} {DistanceAttack 1170 1194} {AttackWalls 2340 2361} {Bashing 2934 2951} {MeleeWeapons 3668 3690} {MissileLaunch 5441 5464} {EgoArtifact 7910 7931} {MagicalAids 19461 19482} {DamageCalc 19845 19865} {MeleeCalc 21062 21081} {BareHandCalc 21896 21918} {FireCalc 22231 22249} {ThrowCalc 23240 23259} {MonkAttacks 25468 25489} {MonkAttackTypes 26154 26179} {MeleeTactics 27045 27067}
+Tag birth.txt {* 0 0} {StartUp 1141 1158} {CharAttributes 1640 1664} {RaceClassComb 2920 2944} {ChoosingMagic 6892 6915} {Restrictions 8031 8053} {RandomQuests 9439 9461} {AutoRoller 9799 9819} {LifeRating 11913 11933} {CharName 12604 12622} {StartInventory 13123 13147}
+Tag bldg.txt 
+Tag charattr.txt {* 0 0} {TheRaces 5022 5040} {TheClasses 21448 21468} {PrimaryStats 35975 35997} {PrimarySkills 39938 39961} {StatBonusTable 43825 43849} {SkillBonusTable 47034 47059}
+Tag command.txt {* 0 0} {OriginalKeyset 4847 4871} {RogueKeyset 8323 8344} {SpecialKeys 11957 11978} {CommandCounts 14235 14258} {ObjectSelection 15596 15621}
+Tag commdesc.txt {* 0 0} {Inventory 929 948} {Movement 3849 3867} {Resting 6507 6524} {Searching 7834 7853} {Alter 8970 8985} {SpellPrayer 12635 12656} {ObjectManip 15061 15082} {MagicalObject 18054 18077} {ThrowFire 20029 20048} {Looking 24391 24416} {Message 26491 26508} {GameStatus 27011 27031} {SaveExit 28449 28467} {UserPref 29223 29241} {Help 29409 29424} {Extra 31321 31336}
+Tag defend.txt {* 0 0} {Armor 2282 2297} {ResistingMagic 4322 4346} {EgoArtifact 6958 6979} {Resistances 13470 13491} {Unresistable 20331 20353} {Immunities 21242 21262} {Miscellaneous 21805 21828} {Recovering 22493 22513}
+Tag dungeon.txt {* 0 0} {MapSymbols 446 466} {WithinDungeon 2062 2085} {Objects 4167 4184} {Mining 5903 5919} {StairsDoorsEtc 8125 8149} {RandomQuests 9713 9735}
+Tag gambling.txt 
+Tag general.txt {* 0 0} {Overview 290 308} {Winning 1145 1162} {UponDeath 2899 2918} {DevTeam 3653 3670} {Web 4287 4300} {VersionNumber 7586 7609}
+Tag helpinfo.txt 
+Tag magic.txt {* 0 0} {ClassSpellAbil 3173 3197} {MagicRealms 8947 8968} {CastingSpells 14371 14394} {SpellTypes 16909 16929} {Pets 18396 18410} {Hints 20150 20165} {SpellLists 21164 21184}
+Tag objects.txt {* 0 0} {ObjectSymbols 755 778} {EquipInvent 1409 1430} {Stacking 3664 3682} {Generation 4211 4231} {Compaction 5851 5871} {CursedObjects 6738 6761} {AncientCurse 8879 8901} {ObjectFlavors 10364 10387} {PseudoID 11253 11271} {Identifying 13277 13298} {EgoObjects 14792 14812} {Artifacts 15667 15686} {RandomAbilities 18486 18511} {Inscriptions 20013 20035} {ObjectTypes 21115 21136}
+Tag option.txt {* 0 0} {UserInterface 878 901} {Disturbance 5201 5222} {GamePlay 7450 7468} {Efficiency 12467 12487} {Zangband 19668 19686} {Stacking 26672 26690} {BaseDealy 27120 27139} {Hitpoint 27412 27430} {Autosave 27672 27690} {Window 28861 28877} {Cheating 28969 28987} {StartUp 29907 29924}
+Tag pref.txt {* 0 0} {Commands 2848 2866} {Macros 4257 4273} {KeyMaps 6234 6251} {Visuals 7384 7401} {Colors 8655 8671} {Options 9198 9215}
+Tag readme.txt 
+Tag tang.txt 
+Tag town.txt {* 0 0} {MapSymbols 372 392} {TownLevel 1937 1956} {StandardTown 3345 3367} {LiteTown 4414 4432} {VanillaTown 4925 4946} {Townspeople 5235 5256} {Shopping 6421 6439} {Bartering 8446 8465} {ObjectPricing 9572 9595} {TheShops 10782 10800} {Buildings 12393 12412} {FixedQuests 13354 13375}
+Tag version.txt 

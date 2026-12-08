@@ -1,0 +1,7 @@
+## Token Conservation & Local Delegation Policy
+- Always use `analyze_local_file` (instead of reading raw files into cloud context) when summarizing legacy C, Tcl/Tk, or `.jamtk` files, listing `#define` macros, or extracting function signatures.
+- Always use `ask_local_coder` before spending cloud tokens on:
+  1. Generating `CMakeLists.txt` boilerplate, unit tests, or repetitive code scaffolding.
+  2. Drafting initial translations of legacy code or regex patterns.
+  3. Triaging small compiler error logs.
+- Reserve cloud reasoning strictly for multi-file architectural planning, complex debugging, and reviewing/integrating the local model's output.

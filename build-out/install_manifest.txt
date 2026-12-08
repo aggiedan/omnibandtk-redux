@@ -1,0 +1,11 @@
+C:/Dev/AngbandPlus-OmnibandTk/angband.exe
+C:/Dev/AngbandPlus-OmnibandTk/install-out/lib/common.dll
+C:/Dev/AngbandPlus-OmnibandTk/install-out/lib/dbwin/dbwin.dll
+C:/Dev/AngbandPlus-OmnibandTk/install-out/lib/music-bass.dll
+C:/Dev/AngbandPlus-OmnibandTk/install-out/lib/sound-bass-stream.dll
+C:/Dev/AngbandPlus-OmnibandTk/install-out/lib/sound-nocard.dll
+C:/Dev/AngbandPlus-OmnibandTk/install-out/variant/AngbandTk/angband.dll
+C:/Dev/AngbandPlus-OmnibandTk/install-out/variant/AngbandTk/borg/apw292/borg.dll
+C:/Dev/AngbandPlus-OmnibandTk/install-out/variant/KAngbandTk/angband.dll
+C:/Dev/AngbandPlus-OmnibandTk/install-out/variant/OAngbandTk/angband.dll
+C:/Dev/AngbandPlus-OmnibandTk/install-out/variant/ZAngbandTk/angband.dll
