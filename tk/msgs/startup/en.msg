@@ -116,6 +116,9 @@ if {"Tahoma" in [font families]} {
 ::msgcat::mcset $loc music-no-libs "No music libraries are installed."
 
 # Platform: windows
+::msgcat::mcset $loc music-use-sdl3 "SDL3_mixer"
+::msgcat::mcset $loc music-prompt-sdl3 \
+"Cross-platform music playback using SDL3 and SDL3_mixer."
 ::msgcat::mcset $loc music-use-bass "BASS"
 ::msgcat::mcset $loc music-prompt-bass \
 "Requires DirectX 3 or above."
@@ -136,6 +139,9 @@ if {"Tahoma" in [font families]} {
 ::msgcat::mcset $loc sound-no-libs "No sound libraries are installed."
 
 # Platform: windows
+::msgcat::mcset $loc sound-use-sdl3 "SDL3_mixer"
+::msgcat::mcset $loc sound-prompt-sdl3 \
+	"Cross-platform sound effects using SDL3 and SDL3_mixer."
 ::msgcat::mcset $loc sound-use-directsound "DirectSound"
 ::msgcat::mcset $loc sound-prompt-directsound \
 	"DirectSound starts playing sounds quickly, and plays\

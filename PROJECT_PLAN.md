@@ -23,8 +23,8 @@
 
 ---
 
-## Phase 2: Tcl/Tk 8.6 Migration & SDL2 Audio Unification
-*Goal: Upgrade from Tcl/Tk 8.5.7 to modern Tcl/Tk 8.6.x and replace legacy BASS/DirectSound/MCI audio backends with cross-platform `SDL2_mixer`.*
+## Phase 2: Tcl/Tk 8.6 Migration & SDL3 Audio Unification
+*Goal: Upgrade from Tcl/Tk 8.5.7 to modern Tcl/Tk 8.6.x and replace legacy BASS/DirectSound/MCI audio backends with cross-platform `SDL3` / `SDL3_mixer`.*
 
 - [x] Upgrade C extensions and Tcl/Tk runtime from **8.5.7** to **8.6.18** (with **zlib 1.4**):
   - [x] Replace direct `interp->result` access with `Tcl_SetObjResult` / `Tcl_GetStringResult` APIs (`canv-widget.c`, `TclTk-dll.c`)
@@ -32,12 +32,12 @@
   - [x] Replace legacy native `tclzip.dll` with pure-Tcl 8.6 `TclZip` using built-in `zlib` (`lib/TclZip/tclzip.tcl`)
   - [x] Automate Windows builds via `CMakeLists.txt` + `CMakePresets.json` (`mingw32` preset)
   - [x] Verify full character lifecycle (birth, gameplay, tombstone, zipped character dumps, Hall of Fame) on Tcl/Tk 8.6.18
-  - [ ] Tag milestone: `v0.1.5-beta`
-- [ ] Rework audio layer with **SDL2 / SDL2_mixer**:
-  - [ ] Isolate `BASS` / `MIDAS_*` / DirectSound / MCI calls behind a unified C abstraction layer (`Sound_Init`, `Sound_LoadSample`, `Sound_PlaySample`, `Music_Play`)
-  - [ ] Implement `SDL2_mixer` backend for `.WAV` sound effects and tracker/MIDI music across all 4 variants
-  - [ ] Drop `deps/src/bass24` once `SDL2_mixer` is verified
-- [ ] Tag release: `v0.2.0-beta`
+  - [x] Tag milestone: `v0.1.5-beta`
+- [x] Rework audio layer with **SDL3 3.4.22 / SDL3_mixer 3.2.6**:
+  - [x] Build 32-bit `SDL3.dll` and `SDL3_mixer.dll` (with built-in WAV, MP3, OGG/Vorbis, FLAC, AIFF, VOC, AU, and TiMidity MIDI decoders) into `deps/SDL3/`
+  - [x] Implement unified `sound-sdl3.dll` (`src/sound/SDL3/sdl3-sound.c`) and `music-sdl3.dll` (`src/music/SDL3/sdl3-music.c`) plugins and make `sdl3` the default audio backend in Setup / `value-manager.tcl`
+  - [x] Verify in-game audio playback and drop legacy proprietary BASS (`deps/src/bass24`, `src/sound/BASS-stream`, `src/music/BASS`, `lib/bass.dll`)
+- [x] Tag release: `v0.2.0-beta`
 
 ---
 

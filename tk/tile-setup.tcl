@@ -35,10 +35,10 @@ proc NSSetup::InitModule {} {
 
 	# Get a list of sound libraries
 	if {[Platform unix]} {
-		set libs [list bass-stream openal sdl]
+		set libs [list sdl3]
 	}
 	if {[Platform windows]} {
-		set libs [list bass bass-stream directsound fmod openal wavemix]
+		set libs [list sdl3]
 	}
 	set Priv(sound-libs) {}
 	set Priv(has-sound-libs) 0
@@ -55,7 +55,7 @@ proc NSSetup::InitModule {} {
 		set libs {}
 	}
 	if {[Platform windows]} {
-		set libs [list bass fmod midas]
+		set libs [list sdl3]
 	}
 	set Priv(music-libs) {}
 	set Priv(has-music-libs) 0

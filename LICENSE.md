@@ -6,7 +6,9 @@ This repository (`omnibandtk-redux`) preserves and modernizes Tim Baker's **Omni
 
 ## 1. New Build System & Modernization Work
 
-Original contributions created for **omnibandtk-redux**—including build scripts (`Makefile`, `build.cmd`, `CMakeLists.txt`), `PROJECT_PLAN.md`, documentation, and new C/Tcl modernization patches—are dual-licensed so they remain compatible with both legacy Angband variants and modern GPLv2 Angband releases:
+> Copyright © 2026 Dan Luera and `omnibandtk-redux` contributors
+
+Original contributions created for **omnibandtk-redux**—including build configuration and scripts (`CMakeLists.txt`, `CMakePresets.json`, `scripts/`), `PROJECT_PLAN.md`, documentation, the SDL3/SDL3_mixer audio plugins (`src/sound/SDL3/`, `src/music/SDL3/`), the pure-Tcl 8.6 `TclZip` implementation (`lib/TclZip/tclzip.tcl`), and new C/Tcl modernization patches—are dual-licensed so they remain compatible with both legacy Angband variants and modern GPLv2 Angband releases:
 
 * **GNU General Public License, version 2 (GPL-2.0)**, or
 * **MIT License**
@@ -17,11 +19,12 @@ Original contributions created for **omnibandtk-redux**—including build script
 
 The C and Tcl/Tk source files written by Tim Baker (`OmnibandTk/`, `AngbandTk/`, `ZAngbandTk/`, `KAngbandTk/`, `OAngbandTk/`, `dbwin/`), subsequent community maintenance from **angbandplus-omnibandtk**, and the upstream game engines are distributed under the traditional **Angband Licence**:
 
-> Copyright © 1997–2002 Tim Baker  
+> Copyright © 1997–2009 Tim Baker  
 > Copyright © 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke  
 > Copyright © 1997–2001 Topi Ylinen, Robert Ruehlmann, and the ZAngband Development Team  
 > Copyright © Ken Wigle (KAngband)  
 > Copyright © Leon Marrick, Bahman Rabii (OAngband)  
+> Copyright © Andrew White (APWBorg)  
 >
 > This software may be copied and distributed for educational, research, and not for profit purposes provided that this copyright and statement are included in all such copies. Other copyrights may also apply.
 
@@ -29,10 +32,12 @@ The C and Tcl/Tk source files written by Tim Baker (`OmnibandTk/`, `AngbandTk/`,
 
 ## 3. Third-Party Libraries & Extensions
 
-* **Tcl/Tk 8.5.7:** Licensed under the open-source Tcl/Tk BSD-style license (Copyright © Regents of the University of California, Sun Microsystems, Inc., Scriptics Corporation, ActiveState Corporation, and other parties).
-* **TkHTML (`TkHTML/`):** Copyright © D. Richard Hipp; distributed under open-source BSD/public-domain-style terms as noted in the source headers.
-* **TclZip (`TclZip/`):** Distributed under open-source Tcl/zlib terms; uses `zlib` (Copyright © Jean-loup Gailly and Mark Adler).
-* **Togl / OpenGL & Audio Extensions (if bundled):** Governed by their respective open-source licenses in their subdirectory headers.
+* **Tcl/Tk 8.6.18:** Licensed under the open-source Tcl/Tk BSD-style license (Copyright © Regents of the University of California, Sun Microsystems, Inc., Scriptics Corporation, ActiveState Corporation, and other parties; see `deps/src/tcl8.6.18/license.terms` and `deps/src/tk8.6.18/license.terms`).
+* **zlib 1.4:** Licensed under the **zlib License** (Copyright © 1995–2026 Jean-loup Gailly and Mark Adler; see `deps/src/zlib-1.4/LICENSE`).
+* **SDL3 3.4.22 & SDL3_mixer 3.2.6:** Licensed under the **zlib License** (Copyright © 1997–2026 Sam Lantinga and SDL contributors; see `deps/src/SDL3-3.4.22/LICENSE.txt` and `deps/src/SDL3_mixer-3.2.6/LICENSE.txt`). Includes built-in public-domain / MIT-0 decoders (`dr_mp3`, `dr_flac`, `stb_vorbis`) and TiMidity MIDI support.
+* **TkTreeCtrl 2.2.9:** Licensed under the open-source Tcl/Tk BSD-style license (Copyright © Tim Baker and other parties; see `deps/src/tktreectrl-2.2.9/license.terms`).
+* **Tkhtml 3.0 (`hv3` / `Tkhtml30`):** Licensed under the **BSD 3-Clause License** (Copyright © 2005 Dan Kennedy, with financial support from Eolas Technologies Inc.; upstream maintenance via `olebole/tkhtml3`; see `deps/src/tkhtml3-main/COPYRIGHT`).
+* **TclZip 1.0 (`lib/TclZip/tclzip.tcl`):** Pure-Tcl 8.6 replacement created for `omnibandtk-redux` using Tcl 8.6's built-in `zlib` command (dual-licensed GPL-2.0 / MIT as part of Section 1).
 
 ---
 

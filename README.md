@@ -2,9 +2,10 @@
 
 A preservation and modernization project reviving **Tim Baker's OmnibandTk** multi-variant Tcl/Tk graphical frontend—built upon the archived **angbandplus-omnibandtk** distribution—for modern Windows (and eventually Linux/macOS) systems.
 
-## Current Status (Beta — Phase 2a: Tcl/Tk 8.6.18 + zlib 1.4)
+## Current Status (Beta — Phase 2: Tcl/Tk 8.6.18 + zlib 1.4 + SDL3 Audio)
 
 * **Modernized Tcl/Tk 8.6.18 Runtime:** Migrated from Tcl/Tk 8.5.7 to **Tcl/Tk 8.6.18** and **zlib 1.4**, including `CONST86`/Stubs C compatibility, `msgcat` 1.6 support, and a pure-Tcl 8.6 `TclZip` implementation using built-in `zlib` (removing the legacy `tclzip.dll` binary dependency).
+* **Cross-Platform SDL3 Audio:** Integrated **SDL3 3.4.22** and **SDL3_mixer 3.2.6** (`sound-sdl3.dll` and `music-sdl3.dll`) with built-in WAV, MP3, OGG/Vorbis, FLAC, and MIDI decoding, replacing proprietary BASS completely.
 * **Automated Build System:** Uses **CMake** (`CMakeLists.txt` + `CMakePresets.json`) with out-of-source builds (`build-out/`) and automatic runtime staging (`install-out/`).
 * **All 4 Variants Launch & Play:**
   * **AngbandTk** (`angband.dll` + optional `borg.dll` APWBorg)
@@ -15,7 +16,7 @@ A preservation and modernization project reviving **Tim Baker's OmnibandTk** mul
   * Boots natively on Windows 11 with 16x16/32x32 tiles, isometric/canvas widgets, HTML help (`Tkhtml 3.0`), tree lists (`TkTreeCtrl 2.2.9`), and persistent window layouts.
   * Full character lifecycle: creation, dungeon exploration, tombstone screen, zipped character record dumps (`TclZip`), and Hall of Fame.
 
-See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—next up is unifying audio with **SDL2 / SDL2_mixer** (`v0.2.0-beta`), followed by 64-bit native builds and incremental Angband engine updates.
+See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—next up is Phase 3 (**64-bit native builds** and **Tcl/Tk 9.x readiness**), followed by incremental Angband engine updates.
 
 ---
 
@@ -48,15 +49,31 @@ cd .\install-out
 
 You can also launch a specific variant directly: `.\angband.exe -variant AngbandTk` (or `KAngbandTk`, `OAngbandTk`, `ZAngbandTk`).
 
-> **Rebuilding third-party dependencies (`deps/`):** Pre-built 32-bit dependencies (`Tcl/Tk 8.6.18`, `zlib 1.4`, `TkTreeCtrl 2.2.9`, `Tkhtml 3.0`, and `BASS 2.4`) are already included under `deps/`. If you ever need to rebuild them from scratch, run `./scripts/build-deps-86-mingw32.sh` from the **MSYS2 MINGW32** shell (requires `make`, `curl`, `unzip`, and `patch`).
+> **Rebuilding third-party dependencies (`deps/`):** Pre-built 32-bit dependencies (`Tcl/Tk 8.6.18`, `zlib 1.4`, `SDL3 3.4.22`, `SDL3_mixer 3.2.6`, `TkTreeCtrl 2.2.9`, and `Tkhtml 3.0`) are already included under `deps/`. If you ever need to rebuild the Tcl/Tk stack from scratch, run `./scripts/build-deps-86-mingw32.sh` from the **MSYS2 MINGW32** shell (requires `make`, `curl`, `unzip`, and `patch`).
+
+---
+
+## Runtime & Dependency Versions
+
+| Component | Version | License |
+| :--- | :--- | :--- |
+| **Tcl / Tk** | 8.6.18 | Tcl/Tk License (BSD-style) |
+| **zlib** | 1.4 | zlib License |
+| **SDL3** | 3.4.22 | zlib License |
+| **SDL3_mixer** | 3.2.6 | zlib License |
+| **TkTreeCtrl** | 2.2.9 | Tcl/Tk License (BSD-style) |
+| **Tkhtml** | 3.0 (`olebole/tkhtml3`) | BSD 3-Clause License |
+| **TclZip** | 1.0 (pure-Tcl 8.6 `zlib`) | GPL-2.0 / MIT |
 
 ---
 
 ## Credits & License
 
-* **Original OmnibandTk / AngbandTk / ZAngbandTk / KAngbandTk / OAngbandTk Tk Architecture:** Tim Baker (1997–2002)
+* **OmnibandTk Redux Maintainer & Modernization:** Dan Luera (2026)
+* **Original OmnibandTk / AngbandTk / ZAngbandTk / KAngbandTk / OAngbandTk Tk Architecture:** Tim Baker (1997–2009)
 * **Upstream Archive & Tcl 8.5.7 Port:** `angbandplus-omnibandtk` contributors
-* **Upstream Game Engines:** Robert A. Koeneke, James E. Wilson, Ben Harrison (Angband); Topi Ylinen, Robert Ruehlmann, and the ZAngband team (ZAngband); Ken Wigle (KAngband); Leon Marrick and Bahman Rabii (OAngband)
+* **Upstream Game Engines:** Robert A. Koeneke, James E. Wilson, Ben Harrison (Angband); Topi Ylinen, Robert Ruehlmann, and the ZAngband team (ZAngband); Ken Wigle (KAngband); Leon Marrick and Bahman Rabii (OAngband); Andrew White (APWBorg)
+* **Third-Party Libraries:** Tcl/Tk Core Team; Jean-loup Gailly & Mark Adler (`zlib`); Sam Lantinga & the SDL Contributors (`SDL3`, `SDL3_mixer`); Tim Baker (`TkTreeCtrl`); Dan Kennedy & `olebole/tkhtml3` (`Tkhtml 3.0`)
 * **License:** See [`LICENSE.md`](LICENSE.md) for complete licensing and third-party asset attributions.
 
 ---

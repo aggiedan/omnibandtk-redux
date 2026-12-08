@@ -421,10 +421,10 @@ if 0 {
 
 	# Note: default lib should come *last*
 	if {[Platform windows]} {
-		set libs [list wavemix directsound bass-stream bass]
+		set libs [list sdl3]
 	}
 	if {[Platform unix]} {
-		set libs [list sdl openal]
+		set libs [list sdl3]
 	}
 	foreach lib $libs {
 		set shlib sound-$lib[info sharedlibextension]
@@ -436,10 +436,10 @@ if 0 {
 
 	# Note: default lib should come *last*
 	if {[Platform windows]} {
-		set libs [list midas bass fmod]
+		set libs [list sdl3]
 	}
 	if {[Platform unix]} {
-		set libs {}
+		set libs [list sdl3]
 	}
 	foreach lib $libs {
 		set shlib music-$lib[info sharedlibextension]
