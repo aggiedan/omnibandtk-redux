@@ -44,7 +44,11 @@ proc MsgCatInit {args} {
 	# Delete all translations for calling namespace (helps when reloading modules)
 	set ns [uplevel {namespace current}]
 	foreach loc $::msgcat::Loclist {
-		if {[info tclversion] >= 8.5} {
+		if {[info tclversion] >= 8.6} {
+			if {[dict exists $::msgcat::Msgs $ns $loc]} {
+				dict unset ::msgcat::Msgs $ns $loc
+			}
+		} elseif {[info tclversion] >= 8.5} {
 			if {[dict exists $::msgcat::Msgs $loc $ns]} {
 				dict unset ::msgcat::Msgs $loc $ns
 			}

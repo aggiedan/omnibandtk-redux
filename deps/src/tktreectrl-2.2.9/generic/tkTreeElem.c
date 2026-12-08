@@ -3443,7 +3443,10 @@ TreeElement_GetSortData(
 		}
 	    }
 	    if (elemX->textCfg != NULL) {
-		if (TclGetLong(tree->interp, elemX->textCfg, lv) != TCL_OK)
+		Tcl_Obj *tmpObj = Tcl_NewStringObj(elemX->textCfg, -1);
+		int status = Tcl_GetLongFromObj(tree->interp, tmpObj, lv);
+		Tcl_DecrRefCount(tmpObj);
+		if (status != TCL_OK)
 		    return TCL_ERROR;
 		break;
 	    }

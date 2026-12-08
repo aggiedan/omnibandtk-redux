@@ -48,7 +48,8 @@ int objcmd_fontdesc(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CON
 
 	(void) sprintf(buf, "-family {%s} -size %d -weight %s -slant %s "
 		"-underline %d -overstrike %d",
-		fontPtr->fa.family, fontPtr->fa.size,
+		fontPtr->fa.family ? fontPtr->fa.family : "",
+		(int) fontPtr->fa.size,
 		(fontPtr->fa.weight == TK_FW_BOLD) ? "bold" : "normal",
 		(fontPtr->fa.slant == TK_FS_ITALIC) ? "italic" : "roman",
 		fontPtr->fa.underline,

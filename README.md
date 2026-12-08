@@ -2,44 +2,53 @@
 
 A preservation and modernization project reviving **Tim Baker's OmnibandTk** multi-variant Tcl/Tk graphical frontend—built upon the archived **angbandplus-omnibandtk** distribution—for modern Windows (and eventually Linux/macOS) systems.
 
-## Current Status (Beta — Phase 1: Tcl/Tk 8.5.7 Multi-Variant Baseline)
+## Current Status (Beta — Phase 2a: Tcl/Tk 8.6.18 + zlib 1.4)
 
-* **Unified Base:** Built on the unified **Tcl/Tk 8.5.7** codebase from `angbandplus-omnibandtk`, eliminating the split Tcl 8.3.3/8.5.7 shims from earlier experiments.
-* **Build System:** Uses **CMake** (`CMakeLists.txt`) with out-of-source builds (`build-out/`) and staging (`install-out/`).
+* **Modernized Tcl/Tk 8.6.18 Runtime:** Migrated from Tcl/Tk 8.5.7 to **Tcl/Tk 8.6.18** and **zlib 1.4**, including `CONST86`/Stubs C compatibility, `msgcat` 1.6 support, and a pure-Tcl 8.6 `TclZip` implementation using built-in `zlib` (removing the legacy `tclzip.dll` binary dependency).
+* **Automated Build System:** Uses **CMake** (`CMakeLists.txt` + `CMakePresets.json`) with out-of-source builds (`build-out/`) and automatic runtime staging (`install-out/`).
 * **All 4 Variants Launch & Play:**
   * **AngbandTk** (`angband.dll` + optional `borg.dll` APWBorg)
   * **ZAngbandTk** (`angband.dll`)
   * **KAngbandTk** (`angband.dll` + quests and arena)
   * **OAngbandTk** (`angband.dll` + OAngband combat and specialties)
 * **Verified Features:**
-  * Boots natively on Windows 11 with 16x16/32x32 tiles, isometric/canvas widgets, and persistent window layouts.
+  * Boots natively on Windows 11 with 16x16/32x32 tiles, isometric/canvas widgets, HTML help (`Tkhtml 3.0`), tree lists (`TkTreeCtrl 2.2.9`), and persistent window layouts.
   * Full character lifecycle: creation, dungeon exploration, tombstone screen, zipped character record dumps (`TclZip`), and Hall of Fame.
 
-See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—next up is migrating the runtime to **Tcl/Tk 8.6.18** and unifying audio with **SDL2 / SDL2_mixer**, followed by 64-bit native builds and incremental Angband engine updates.
+See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—next up is unifying audio with **SDL2 / SDL2_mixer** (`v0.2.0-beta`), followed by 64-bit native builds and incremental Angband engine updates.
 
 ---
 
 ## Building on Windows
 
+Current builds target **32-bit Windows** using **CMake**, **Ninja**, and the **MSYS2 MINGW32** (`i686`) GCC toolchain. All dependency paths, compiler flags, and runtime staging rules are automated in `CMakeLists.txt` and `CMakePresets.json`.
+
 ### Prerequisites
-1. **CMake** (3.15 or newer) and a C/C++ compiler toolchain (e.g., MSYS2 MinGW-w64 or MSVC).
-2. Local **Tcl/Tk 8.5.7** headers and libraries configured in `deps/` (or passed via CMake prefix variables).
+
+1. Install [MSYS2](https://www.msys2.org/) (default path `C:\msys64`) and install the 32-bit toolchain packages from an MSYS2 terminal:
+   ```bash
+   pacman -S --needed --noconfirm mingw-w64-i686-gcc mingw-w64-i686-cmake mingw-w64-i686-ninja
+   ```
+2. **CMake** 3.21+ on your `PATH` (either MSYS2's `C:\msys64\mingw32\bin\cmake.exe` or standard Windows CMake).
 
 ### Build & Run
-From PowerShell in the repository root:
+
+From **PowerShell** (or an MSYS2 MINGW32 terminal) in the repository root:
 
 ```powershell
-# Configure and build into ./build-out
-cmake -S . -B build-out
-cmake --build build-out --config Release
-
-# Stage the runnable distribution into ./install-out
-cmake --install build-out --prefix install-out
+# Configure, build, and stage the standalone distribution into ./install-out
+cmake --preset mingw32
+cmake --build --preset mingw32
+cmake --install build-out
 
 # Launch OmnibandTk
 cd .\install-out
 .\angband.exe
 ```
+
+You can also launch a specific variant directly: `.\angband.exe -variant AngbandTk` (or `KAngbandTk`, `OAngbandTk`, `ZAngbandTk`).
+
+> **Rebuilding third-party dependencies (`deps/`):** Pre-built 32-bit dependencies (`Tcl/Tk 8.6.18`, `zlib 1.4`, `TkTreeCtrl 2.2.9`, `Tkhtml 3.0`, and `BASS 2.4`) are already included under `deps/`. If you ever need to rebuild them from scratch, run `./scripts/build-deps-86-mingw32.sh` from the **MSYS2 MINGW32** shell (requires `make`, `curl`, `unzip`, and `patch`).
 
 ---
 

@@ -1267,7 +1267,7 @@ Global tclCompiler 0
 
 	if {$Angband(platform) eq "windows"} {
 		# Set the default window icon
-		if {[string compare [info patchlevel] 8.3.3] >= 0} {
+		if {[package vcompare [info patchlevel] 8.3.3] >= 0} {
 			wm iconbitmap . -default [file join $Angband(dir,common,tk) image angbandtk.ico]
 		}
 	}
@@ -1523,7 +1523,7 @@ Global tclCompiler 0
 	# BUG in tkWinMenu.c:SetDefaults menuFontDString stomps TkMenuFont.
 	# Note that TkMenuFont does not affect drawing of the menubar; that
 	# is handled by the OS DrawMenubar function.
-	if {[Platform windows] && [string compare [info patchlevel] 8.5.7] <= 0} {
+	if {[Platform windows] && [package vcompare [info patchlevel] 8.5.7] <= 0} {
 		option add *Menu.font TkMenuFont widgetDefault
 	}
 

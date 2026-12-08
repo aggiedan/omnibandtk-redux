@@ -63,11 +63,15 @@ typedef struct WidgetCanvas {
 static WidgetCanvas *WidgetCanvasList = NULL;
 static int WidgetCanvasCount = 0;
 
+#ifndef CONST86
+#define CONST86
+#endif
+
 static int Assign_ParseProc _ANSI_ARGS_((
 				ClientData clientData, Tcl_Interp *interp,
 				Tk_Window tkwin, CONST char *value, char *widgRec,
 				int offset));
-static char *Assign_PrintProc _ANSI_ARGS_((
+static CONST86 char *Assign_PrintProc _ANSI_ARGS_((
 				ClientData clientData, Tk_Window tkwin,
 				char *widgRec, int offset,
 				Tcl_FreeProc **freeProcPtr));
@@ -132,7 +136,7 @@ TkStateParseProc(
 }
 
 /* Not exported from tk.dll in 8.5+ */
-char *
+CONST86 char *
 TkStatePrintProc(
     ClientData clientData,	/* Ignored. */
     Tk_Window tkwin,		/* Window containing canvas widget. */
@@ -170,7 +174,7 @@ TkStatePrintProc(
 extern int TkStateParseProc _ANSI_ARGS_((ClientData clientData,
 	Tcl_Interp *interp, Tk_Window tkwin, CONST char *value,
 	char *widgRec, int offset));
-extern char *TkStatePrintProc _ANSI_ARGS_((ClientData clientData,
+extern CONST86 char *TkStatePrintProc _ANSI_ARGS_((ClientData clientData,
 	Tk_Window tkwin, char *widgRec, int offset,
 	Tcl_FreeProc **freeProcPtr));
 #endif
@@ -218,7 +222,7 @@ static Tk_CustomOption stateOption = {
 extern int Tk_CanvasTagsParseProc _ANSI_ARGS_((ClientData clientData,
 	Tcl_Interp *interp, Tk_Window tkwin, CONST char *value, 
 	char *widgRec, int offset));
-extern char *Tk_CanvasTagsPrintProc _ANSI_ARGS_((ClientData clientData,
+extern CONST86 char *Tk_CanvasTagsPrintProc _ANSI_ARGS_((ClientData clientData,
 	Tk_Window tkwin, char *widgRec, int offset, 
 	Tcl_FreeProc ** freeProcPtr));
 #endif
@@ -498,8 +502,8 @@ WidgetCoords(
     }
     else
     {
-		sprintf(interp->result,
-			"wrong # coordinates: expected 0 or 2, got %d", argc);
+		Tcl_SetObjResult(interp, Tcl_ObjPrintf(
+			"wrong # coordinates: expected 0 or 2, got %d", argc));
 		return TCL_ERROR;
     }
     return TCL_OK;
@@ -1111,7 +1115,7 @@ Assign_ParseProc(ClientData clientData, Tcl_Interp *interp,
     return TCL_OK;
 }
 
-static char *
+static CONST86 char *
 Assign_PrintProc(ClientData clientData, Tk_Window tkwin, char *widgRec,
 	int offset, Tcl_FreeProc **freeProcPtr)
 {

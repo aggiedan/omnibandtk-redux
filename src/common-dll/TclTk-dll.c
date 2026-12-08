@@ -192,7 +192,7 @@ Tcl_CreateExitHandler(ExitProc_db_dump_allocs, NULL);
 	return interp;
 
 error:
-	WishPanic(interp->result);
+	WishPanic("%s", Tcl_GetStringResult(interp));
 	return NULL;
 }
 

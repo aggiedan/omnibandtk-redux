@@ -1,7 +1,7 @@
 # OmnibandTk Redux — Master Project Plan
 
 ## Workflow & AI Delegation Rules
-- **Version Control:** Tag every completed phase and milestone checkpoint using project SemVer (`v0.1.0-beta`, `v0.2.0-beta`, `v0.3.0-beta`, `v0.4.0-beta`–`v0.7.0-beta`, `v1.0.0`).
+- **Version Control:** Tag every completed phase and milestone checkpoint using project SemVer (`v0.1.0-beta`, `v0.1.5-beta`, `v0.2.0-beta`, `v0.3.0-beta`, `v0.4.0-beta`–`v0.7.0-beta`, `v1.0.0`).
 - **Local LLM (`antigravity-coder` via MCP):** Use for file summaries, listing `#define` macros, drafting build boilerplate, and triaging 5–10 line compiler error batches.
 - **Cloud Orchestrator (Antigravity Pro):** Reserve for multi-file refactoring, cross-platform linker errors, designing the C-to-Tcl state adapter, and architectural planning.
 
@@ -19,20 +19,24 @@
   - [x] **KAngbandTk** (`angband.dll` + quests/arena)
   - [x] **OAngbandTk** (`angband.dll` + OAngband combat/specialties)
 - [x] Verify character creation, gameplay, tombstone, zipped character record dumps (`TclZip`), and Hall of Fame across variants
-- [ ] Tag release: `v0.1.0-beta`
+- [x] Tag release: `v0.1.0-beta`
 
 ---
 
 ## Phase 2: Tcl/Tk 8.6 Migration & SDL2 Audio Unification
-*Goal: Upgrade from Tcl/Tk 8.5.7 to modern Tcl/Tk 8.6.x and replace legacy DirectSound/MCI audio backends with cross-platform `SDL2_mixer`.*
+*Goal: Upgrade from Tcl/Tk 8.5.7 to modern Tcl/Tk 8.6.x and replace legacy BASS/DirectSound/MCI audio backends with cross-platform `SDL2_mixer`.*
 
-- [ ] Upgrade C extensions and Tcl/Tk runtime from **8.5.7** to **8.6.18**:
-  - [ ] Replace direct `interp->result` access with `Tcl_SetResult` / `Tcl_GetStringResult` / `Tcl_Obj` APIs
-  - [ ] Replace legacy `treectrl` or custom widget shims with native `ttk::treeview`, `ttk::spinbox`, and `ttk::panedwindow` where applicable
-  - [ ] Standardize character creation, birth options, and window geometry persistence across all 4 variants
+- [x] Upgrade C extensions and Tcl/Tk runtime from **8.5.7** to **8.6.18** (with **zlib 1.4**):
+  - [x] Replace direct `interp->result` access with `Tcl_SetObjResult` / `Tcl_GetStringResult` APIs (`canv-widget.c`, `TclTk-dll.c`)
+  - [x] Fix Tk 8.6 `CONST86` option-proc signatures, `TkFontAttributes.size` (`double` → `int`), `TkTreeCtrl` `Tcl_GetLongFromObj`, and `msgcat` 1.6 `$ns $loc` dictionary layout
+  - [x] Replace legacy native `tclzip.dll` with pure-Tcl 8.6 `TclZip` using built-in `zlib` (`lib/TclZip/tclzip.tcl`)
+  - [x] Automate Windows builds via `CMakeLists.txt` + `CMakePresets.json` (`mingw32` preset)
+  - [x] Verify full character lifecycle (birth, gameplay, tombstone, zipped character dumps, Hall of Fame) on Tcl/Tk 8.6.18
+  - [ ] Tag milestone: `v0.1.5-beta`
 - [ ] Rework audio layer with **SDL2 / SDL2_mixer**:
-  - [ ] Isolate `MIDAS_*` / DirectSound / MCI calls behind a unified C abstraction layer (`Sound_Init`, `Sound_LoadSample`, `Sound_PlaySample`, `Music_Play`)
+  - [ ] Isolate `BASS` / `MIDAS_*` / DirectSound / MCI calls behind a unified C abstraction layer (`Sound_Init`, `Sound_LoadSample`, `Sound_PlaySample`, `Music_Play`)
   - [ ] Implement `SDL2_mixer` backend for `.WAV` sound effects and tracker/MIDI music across all 4 variants
+  - [ ] Drop `deps/src/bass24` once `SDL2_mixer` is verified
 - [ ] Tag release: `v0.2.0-beta`
 
 ---

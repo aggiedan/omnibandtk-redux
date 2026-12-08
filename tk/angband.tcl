@@ -264,7 +264,7 @@ if {[Global borg,active]} return
 
 							# No longer transient to the Main Window
 							wm transient [Window highscore] ""
-							if {[string compare [info patchlevel] 8.3.3] < 0} {
+							if {[package vcompare [info patchlevel] 8.3.3] < 0} {
 								unset ::WindowIcon([Window highscore])
 							}
 							wm geometry [Window highscore] ""

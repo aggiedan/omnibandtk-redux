@@ -13,10 +13,15 @@ INCLUDE_DIRECTORIES (
 )
 
 IF( MINGW )
-    # resource compilation for MinGW
+    # resource compilation for MinGW (resolve windres alongside the C compiler so PATH isn't required)
+    GET_FILENAME_COMPONENT (_MINGW_BIN_DIR "${CMAKE_C_COMPILER}" DIRECTORY)
+    FIND_PROGRAM (WINDRES_EXECUTABLE NAMES windres windres.exe HINTS "${_MINGW_BIN_DIR}")
+    IF (NOT WINDRES_EXECUTABLE)
+        SET (WINDRES_EXECUTABLE windres)
+    ENDIF ()
     SET (RCOBJ ${CMAKE_CURRENT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/boot.dir/angband.rc${CMAKE_C_OUTPUT_EXTENSION})
     ADD_CUSTOM_COMMAND( OUTPUT ${RCOBJ}
-                        COMMAND windres
+                        COMMAND "${WINDRES_EXECUTABLE}"
 			    -I${CMAKE_CURRENT_SOURCE_DIR}
 			    -I${COMMONTK}/tk/image
 			    -i${CMAKE_CURRENT_SOURCE_DIR}/angband.rc
@@ -66,5 +71,5 @@ IF (CMAKE_HOST_UNIX AND NOT CYGWIN)
     )
 ENDIF (CMAKE_HOST_UNIX AND NOT CYGWIN)
 
-INSTALL (TARGETS boot RUNTIME DESTINATION ${CMAKE_SOURCE_DIR})
+INSTALL (TARGETS boot RUNTIME DESTINATION .)
 

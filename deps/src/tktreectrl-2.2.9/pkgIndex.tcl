@@ -1,4 +1,4 @@
-if {[catch {package require Tcl 8.5}]} return
+if {[catch {package require Tcl 8.6}]} return
 set script ""
 if {![info exists ::env(TREECTRL_LIBRARY)]
     && [file exists [file join $dir treectrl.tcl]]} {

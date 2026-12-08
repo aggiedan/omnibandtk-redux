@@ -174,7 +174,7 @@ proc SetWindowIcon {win} {
 	return
 }
 
-if {[string compare [info patchlevel] 8.3.3] < 0} {
+if {[package vcompare [info patchlevel] 8.3.3] < 0} {
 
 bind Toplevel <Map> {+
 	SetWindowIcon %W

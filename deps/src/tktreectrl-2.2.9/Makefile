@@ -66,8 +66,8 @@ BINARIES	= $(lib_BINARIES)
 SHELL		= /bin/sh
 
 srcdir		= .
-prefix		= /c/Dev/AngbandPlus-OmnibandTk/deps/TclTk-8.5.7
-exec_prefix	= /c/Dev/AngbandPlus-OmnibandTk/deps/TclTk-8.5.7
+prefix		= /c/Dev/omnibandtk-redux/deps/TclTk-8.6.18
+exec_prefix	= /c/Dev/omnibandtk-redux/deps/TclTk-8.6.18
 
 bindir		= ${exec_prefix}/bin
 libdir		= ${exec_prefix}/lib
@@ -108,16 +108,16 @@ RANLIB		= :
 RANLIB_STUB	= :
 SHLIB_CFLAGS	= 
 SHLIB_LD	= gcc -pipe -shared
-SHLIB_LD_LIBS	= ${LIBS} "C:\Dev\AngbandPlus-OmnibandTk\deps\TclTk-8.5.7\lib\libtclstub85.a" "C:\Dev\AngbandPlus-OmnibandTk\deps\TclTk-8.5.7\lib\libtkstub85.a"
+SHLIB_LD_LIBS	= ${LIBS} "C:\Dev\omnibandtk-redux\deps\TclTk-8.6.18\lib\libtclstub86.a" "C:\Dev\omnibandtk-redux\deps\TclTk-8.6.18\lib\libtkstub86.a"
 STLIB_LD	= ${AR} cr
-TCL_DEFS	= -DPACKAGE_NAME=\"\" -DPACKAGE_TARNAME=\"\" -DPACKAGE_VERSION=\"\" -DPACKAGE_STRING=\"\" -DPACKAGE_BUGREPORT=\"\" -DHAVE_NO_SEH=1 -DHAVE_NO_LPFN_DECLS=1 -DHAVE_ALLOCA_GCC_INLINE=1 -DHAVE_CAST_TO_UNION=1 -DTCL_THREADS=1 -DUSE_THREAD_ALLOC=1 -DTCL_CFGVAL_ENCODING=\"cp1252\" -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 -DTCL_CFG_OPTIMIZED=1 -DTCL_CFG_DEBUG=1 
-TCL_SRC_DIR	= /c/Dev/AngbandPlus-OmnibandTk/deps/src/tcl8.5.7
-TCL_BIN_DIR	= /c/Dev/AngbandPlus-OmnibandTk/deps/TclTk-8.5.7/lib
-TK_SRC_DIR	= /c/Dev/AngbandPlus-OmnibandTk/deps/src/tk8.5.7
-TK_BIN_DIR	= /c/Dev/AngbandPlus-OmnibandTk/deps/TclTk-8.5.7/lib
+TCL_DEFS	= -DPACKAGE_NAME=\"tcl\" -DPACKAGE_TARNAME=\"tcl\" -DPACKAGE_VERSION=\"8.6\" -DPACKAGE_STRING=\"tcl\ 8.6\" -DPACKAGE_BUGREPORT=\"\" -DSTDC_HEADERS=1 -DTCL_THREADS=1 -DUSE_THREAD_ALLOC=1 -DTCL_CFGVAL_ENCODING=\"cp1252\" -DMODULE_SCOPE=extern -DHAVE_NO_SEH=1 -DHAVE_CAST_TO_UNION=1 -DHAVE_ZLIB=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 -DHAVE_INTPTR_T=1 -DHAVE_UINTPTR_T=1 -DHAVE_INTRIN_H=1 -DHAVE_CPUID_H=1 -DHAVE_WSPIAPI_H=1 -DNDEBUG=1 -DTCL_CFG_OPTIMIZED=1 
+TCL_SRC_DIR	= C:/Dev/omnibandtk-redux/deps/src/tcl8.6.18
+TCL_BIN_DIR	= /c/Dev/omnibandtk-redux/deps/TclTk-8.6.18/lib
+TK_SRC_DIR	= C:/Dev/omnibandtk-redux/deps/src/tk8.6.18
+TK_BIN_DIR	= /c/Dev/omnibandtk-redux/deps/TclTk-8.6.18/lib
 # Not used, but retained for reference of what libs Tcl required
-TCL_LIBS	= -lws2_32
-TK_LIBS		= -lws2_32 -lgdi32 -lcomdlg32 -limm32 -lcomctl32 -lshell32 -luuid -lole32 -loleaut32
+TCL_LIBS	= -lnetapi32 -lkernel32 -luser32 -ladvapi32 -luserenv -lws2_32
+TK_LIBS		= -lnetapi32 -lkernel32 -luser32 -ladvapi32 -luserenv -lws2_32 -lgdi32 -lcomdlg32 -limm32 -lcomctl32 -lshell32 -luuid -lole32 -loleaut32
 
 #========================================================================
 # TCLLIBPATH seeds the auto_path in Tcl's init.tcl so we can test our
@@ -133,15 +133,15 @@ TCLSH_ENV	= TCL_LIBRARY=`cygpath -w $(TCL_SRC_DIR)/library` \
 		  LD_LIBRARY_PATH="$(EXTRA_PATH):$(LD_LIBRARY_PATH)" \
 		  PATH="$(EXTRA_PATH):$(PATH)" \
 		  TCLLIBPATH="$(top_builddir)"
-TCLSH_PROG	= /c/Dev/AngbandPlus-OmnibandTk/deps/TclTk-8.5.7/bin/tclsh85.exe
-WISH_PROG	= /c/Dev/AngbandPlus-OmnibandTk/deps/TclTk-8.5.7/bin/wish85.exe
+TCLSH_PROG	= /c/Dev/omnibandtk-redux/deps/TclTk-8.6.18/bin/tclsh86.exe
+WISH_PROG	= /c/Dev/omnibandtk-redux/deps/TclTk-8.6.18/bin/wish86.exe
 TCLSH		= $(TCLSH_ENV) $(TCLSH_PROG)
 WISH		= $(TCLSH_ENV) $(WISH_PROG)
 
 # The local includes must come first, because the TK_XINCLUDES can be
 # just a comment
 INCLUDES	=  \
-		  -I"C:\Dev\AngbandPlus-OmnibandTk\deps\src\tcl8.5.7/generic" -I"C:\Dev\AngbandPlus-OmnibandTk\deps\src\tcl8.5.7/win" -I"C:\Dev\AngbandPlus-OmnibandTk\deps\src\tk8.5.7/generic" -I"C:\Dev\AngbandPlus-OmnibandTk\deps\src\tk8.5.7/win" -I"C:\Dev\AngbandPlus-OmnibandTk\deps\src\tk8.5.7/xlib" 
+		  -I"C:\Dev\omnibandtk-redux\deps\src\tcl8.6.18/generic" -I"C:\Dev\omnibandtk-redux\deps\src\tcl8.6.18/win" -I"C:\Dev\omnibandtk-redux\deps\src\tk8.6.18/generic" -I"C:\Dev\omnibandtk-redux\deps\src\tk8.6.18/win" -I"C:\Dev\omnibandtk-redux\deps\src\tk8.6.18/xlib" 
 
 PKG_CFLAGS	=  
 
@@ -152,7 +152,7 @@ CONFIG_CLEAN_FILES = Makefile
 CPPFLAGS	= 
 LIBS		=  -lgdi32 -luser32 
 AR		= ar
-CFLAGS		= -O2 -std=gnu89 -D_TIMEZONE_DEFINED ${CFLAGS_DEFAULT} ${CFLAGS_WARNING} ${SHLIB_CFLAGS}
+CFLAGS		= -O2 -std=gnu89 -fcommon -DUSE_INTERP_RESULT -D_TIMEZONE_DEFINED -DWINVER=0x0501 -D_WIN32_WINNT=0x0501 ${CFLAGS_DEFAULT} ${CFLAGS_WARNING} ${SHLIB_CFLAGS}
 COMPILE		= $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 
 #========================================================================
@@ -281,7 +281,7 @@ $(PKG_LIB_FILE): $(PKG_OBJECTS)
 #========================================================================
 
 # I added leading $(srcdir) because autoconf 2.53 strips it off
-VPATH = $(srcdir)/generic:$(srcdir)/unix:$(srcdir)/win:$(srcdir)/win:$(srcdir)/win/rc
+VPATH = $(srcdir)/generic:$(srcdir)/unix:$(srcdir)/win
 
 .c.o:
 	$(COMPILE) -c `cygpath -w $<` -o $@
@@ -295,7 +295,7 @@ VPATH = $(srcdir)/generic:$(srcdir)/unix:$(srcdir)/win:$(srcdir)/win:$(srcdir)/w
 
 pkgIndex.tcl:
 	(\
-	echo 'if {[catch {package require Tcl 8.5}]} return';\
+	echo 'if {[catch {package require Tcl 8.6}]} return';\
 	echo 'set script ""';\
 	echo 'if {![info exists ::env(TREECTRL_LIBRARY)]';\
 	echo '    && [file exists [file join $$dir treectrl.tcl]]} {';\
@@ -396,7 +396,7 @@ dist: dist-clean
 
 DIST_WIN_NAME	= treectrl$(PACKAGE_PATCHLEVEL)
 DIST_WIN_DIR	= $(DIST_ROOT)/$(DIST_WIN_NAME)
-DIST_WIN_ARC	= tktreectrl-$(PACKAGE_PATCHLEVEL)-Tk8.5-win32.zip
+DIST_WIN_ARC	= tktreectrl-$(PACKAGE_PATCHLEVEL)-Tk8.6-win32.zip
 COMPRESS_WIN	= zip -r -v -9 $(DIST_WIN_ARC) $(DIST_WIN_NAME)
 UPX		= upx -9 $(DIST_WIN_DIR)/$(PKG_LIB_FILE)
 

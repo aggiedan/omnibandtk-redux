@@ -1429,7 +1429,7 @@ proc NSInventory::AlwaysOnTop {oop} {
 		wm transient $win ""
 		raise $win
 
-		if {[string compare [info patchlevel] 8.3.3] < 0} {
+		if {[package vcompare [info patchlevel] 8.3.3] < 0} {
 			# Hack -- Set the application icon again
 			angband system windowicon $win
 		}
@@ -1449,7 +1449,7 @@ proc NSInventory::AlwaysOnTop {oop} {
 			wm transient [Window inventory2] [Window main]
 
 			# Work around a Tk bug (can't remember actual version)
-			if {[string compare [info patchlevel] 8.3.3] < 0} {
+			if {[package vcompare [info patchlevel] 8.3.3] < 0} {
 				wm withdraw [Window inventory]
 			}
 		} else {

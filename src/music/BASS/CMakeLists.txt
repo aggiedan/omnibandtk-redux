@@ -15,7 +15,7 @@ IF (FALSE)
 		--def ${CMAKE_CURRENT_SOURCE_DIR}/bass24.def
 		--output-lib ${BASS_LIBRARY}
 	)
-ENDIF (CYGWIN OR MINGW)
+ENDIF ()
 
 SET_PROPERTY (
     DIRECTORY

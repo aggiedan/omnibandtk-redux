@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "mingw32",
+      "displayName": "Windows 32-bit (MSYS2 MINGW32 + Ninja)",
+      "description": "32-bit Windows build using MSYS2 MINGW32 GCC and Ninja (works from PowerShell or MSYS2 MINGW32)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-out",
+      "environment": {
+        "PATH": "C:/msys64/mingw32/bin;$penv{PATH}"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "C:/msys64/mingw32/bin/gcc.exe",
+        "CMAKE_MAKE_PROGRAM": "C:/msys64/mingw32/bin/ninja.exe",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/install-out"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "mingw32",
+      "configurePreset": "mingw32"
+    }
+  ]
+}

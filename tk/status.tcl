@@ -51,7 +51,14 @@ proc NSStatus::InitModule {} {
 	if {[info tclversion] >= 8.5} {
 		foreach loc $::msgcat::Loclist {
 			if {$loc eq ""} continue
-			dict for {key value} [dict get $::msgcat::Msgs $loc ::NSStatus] {
+			if {[dict exists $::msgcat::Msgs ::NSStatus $loc]} {
+				set nsDict [dict get $::msgcat::Msgs ::NSStatus $loc]
+			} elseif {[dict exists $::msgcat::Msgs $loc ::NSStatus]} {
+				set nsDict [dict get $::msgcat::Msgs $loc ::NSStatus]
+			} else {
+				continue
+			}
+			dict for {key value} $nsDict {
 				lappend strings $value
 				set Trans($key) $value
 			}
@@ -541,7 +548,14 @@ proc NSStatus::InitStatusMessage {} {
 	foreach loc $::msgcat::Loclist {
 		if {[info tclversion] >= 8.5} {
 			if {$loc eq ""} continue
-			dict for {key value} [dict get $::msgcat::Msgs $loc ::NSStatus] {
+			if {[dict exists $::msgcat::Msgs ::NSStatus $loc]} {
+				set nsDict [dict get $::msgcat::Msgs ::NSStatus $loc]
+			} elseif {[dict exists $::msgcat::Msgs $loc ::NSStatus]} {
+				set nsDict [dict get $::msgcat::Msgs $loc ::NSStatus]
+			} else {
+				continue
+			}
+			dict for {key value} $nsDict {
 				lappend strings $value
 			}
 		} else {
@@ -693,7 +707,14 @@ proc NSStatus::ValueChanged_font_status {} {
 	foreach loc $::msgcat::Loclist {
 		if {[info tclversion] >= 8.5} {
 			if {$loc eq ""} continue
-			dict for {key value} [dict get $::msgcat::Msgs $loc ::NSStatus] {
+			if {[dict exists $::msgcat::Msgs ::NSStatus $loc]} {
+				set nsDict [dict get $::msgcat::Msgs ::NSStatus $loc]
+			} elseif {[dict exists $::msgcat::Msgs $loc ::NSStatus]} {
+				set nsDict [dict get $::msgcat::Msgs $loc ::NSStatus]
+			} else {
+				continue
+			}
+			dict for {key value} $nsDict {
 				set string $value
 				lappend strings [format $string 9999]
 			}
