@@ -1,0 +1,30 @@
+# Build & staging outputs
+build/
+build-out/
+dist/
+install-out/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.exe
+*.exp
+*.pdb
+
+# Local AI / Antigravity / MCP workspace configs (keep local, do not push)
+.agents/
+.antigravity/
+.gemini/
+mcp_config.json
+*.code-workspace
+
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.vs/
