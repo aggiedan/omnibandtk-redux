@@ -1285,18 +1285,18 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 	*pGlove = *pArmor = 0;
 
 	/* Hack -- Must be literate */
-	if (!mp_ptr->spell_book)
+	if (!SPELL_BOOK)
 		return;
 
 	/* Extract "effective" player level */
-	levels = (p_ptr->lev - mp_ptr->spell_first) + 1;
+	levels = (p_ptr->lev - SPELL_FIRST) + 1;
 
 	/* Hack -- no negative mana */
 	if (levels < 0)
 		levels = 0;
 
 	/* Extract total mana */
-	msp = adj_mag_mana[p_ptr->stat_ind[mp_ptr->spell_stat]] * levels / 2;
+	msp = adj_mag_mana[p_ptr->stat_ind[SPELL_STAT]] * levels / 2;
 
 	/* Hack -- usually add one mana */
 	if (msp)
@@ -1321,7 +1321,7 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 	cur_wgt += inventory[INVEN_FEET].weight;
 
 	/* Determine the weight allowance */
-	max_wgt = mp_ptr->spell_weight;
+	max_wgt = SPELL_WEIGHT;
 
 	/* Heavy armor penalizes mana */
 	if (p_ptr->cumber_armor)
@@ -1393,7 +1393,7 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 	cur_wgt += inventory[INVEN_FEET].weight;
 
 	/* Determine the weight allowance */
-	max_wgt = mp_ptr->spell_weight;
+	max_wgt = SPELL_WEIGHT;
 
 	/* Heavy armor penalizes mana by a percentage. */
 	if (p_ptr->cumber_armor)
@@ -1500,7 +1500,7 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 	cur_wgt += inventory[INVEN_FEET].weight;
 
 	/* Determine the weight allowance */
-	max_wgt = mp_ptr->spell_weight;
+	max_wgt = SPELL_WEIGHT;
 
 	/* Heavy armor penalizes mana by a percentage.  -LM- */
 	if (p_ptr->cumber_armor)
@@ -1747,7 +1747,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		}
 
 		case IDX_CLASS: /* class */
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+			StaticResult(interp, (char *) CLASS_NAME(p_ptr->pclass));
+#else
 			StaticResult(interp, (char *) cp_ptr->title);
+#endif
 			break;
 
 		case IDX_DEPTH: /* depth */
@@ -1932,9 +1936,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		case IDX_SPELL_BOOK: /* spell_book */
 			listObjPtr = Tcl_NewListObj(0, NULL);
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
-			if (mp_ptr->spell_book)
+			if (SPELL_BOOK)
 			{
-				(void) angtk_tval_string(&cstr, mp_ptr->spell_book);
+				(void) angtk_tval_string(&cstr, SPELL_BOOK);
 				Tcl_ListObjAppendElement(interp, listObjPtr,
 					Tcl_NewStringObj((char *) cstr,
 					-1));
@@ -2052,7 +2056,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 		case IDX_TITLE: /* title */
 			ExtToUtf_SetResult(interp,
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+				(char *) PLAYER_TITLE());
+#else
 				(char *) player_title[p_ptr->pclass][(p_ptr->lev-1)/5]);
+#endif
 			break;
 
 		case IDX_TO_DAM: /* to_dam */
@@ -2158,7 +2166,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 		case IDX_NEW_SPELLS: /* new_spells */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
-			if (!mp_ptr->spell_book)
+			if (!SPELL_BOOK)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
 			if (!p_ptr->realm1)
@@ -2180,7 +2188,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 		case IDX_PRAYER_OR_SPELL: /* prayer_or_spell */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
-			if (!mp_ptr->spell_book)
+			if (!SPELL_BOOK)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
 			if (!p_ptr->realm1)
@@ -2189,7 +2197,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 				StaticResult(interp, "character cannot read books");
 				return TCL_ERROR;
 			}
-			switch (mp_ptr->spell_book)
+			switch (SPELL_BOOK)
 			{
 #if defined(ANGBANDTK)
 				case TV_MAGIC_BOOK: t = "spell"; break;
@@ -2215,7 +2223,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			if (t == NULL)
 			{
 				quit_fmt("unhandled mp_ptr->spell_book %d",
-					mp_ptr->spell_book);
+					SPELL_BOOK);
 			}
 			StaticResult(interp, t);
 			break;
@@ -3095,7 +3103,7 @@ static int GetBookFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, int *bookNum)
 
 	/* Verify the tval */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
-	if (tval != mp_ptr->spell_book)
+	if (tval != SPELL_BOOK)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
 	if ((tval != p_ptr->realm1 + (TV_LIFE_BOOK - 1)) &&
@@ -3197,7 +3205,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 	}
 
 	/* The character is not a magic user */
-	if (!mp_ptr->spell_book)
+	if (!SPELL_BOOK)
 	{
 		/* Set the error */
 		StaticResult(interp, "character cannot read books");
@@ -4080,7 +4088,11 @@ static void init_keyword_misc(void)
 	C_MAKE(keyword_class, MAX_CLASS + 1, cptr);
 	for (i = 0; i < MAX_CLASS; i++)
 	{
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+		keyword_class[i] = (char *) CLASS_NAME(i);
+#else
 		keyword_class[i] = (char *) class_info[i].title;
+#endif
 	}
 	keyword_class[MAX_CLASS] = NULL;
 
@@ -4925,7 +4937,7 @@ void HandleError(void)
 	/* Display a message and quit */
 	sprintf(message, "The following error occurred:\n\n%s\n\n",
 		Tcl_GetStringResult(g_interp));
-	strcat(message, "Please send the errors.txt file to omnibandtk@shaw.ca");
+	strcat(message, "Error details have been written to errors.txt.");
 	quit(message);
 }
 
@@ -6001,8 +6013,13 @@ bool player_test_feature(int y, int x, int mode)
 		case FEAT_TREES:
 #if 1
 			/* This behaviour is from ZAngband */
+#ifdef KANGBANDTK
+			if (streq(CLASS_NAME(p_ptr->pclass), "Ranger") ||
+				streq(CLASS_NAME(p_ptr->pclass), "Druid"))
+#else
 			if ((p_ptr->pclass == CLASS_RANGER) ||
 				(p_ptr->pclass == CLASS_DRUID))
+#endif
 			{
 				if (doMsg) p_ptr->energy_use += 10;
 			}

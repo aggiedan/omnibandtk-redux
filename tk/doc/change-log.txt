@@ -2892,3 +2892,37 @@ when the "Allow cast/pray when mana is too low" option is off.
 .variant ZAngbandTk
 2.4.0r6
 .stop
+
+.date 2026
+.type code
+OmnibandTk Redux: Upgraded embedded runtime to Tcl/Tk 8.6.18 and zlib 1.4,
+replaced legacy tclzip.dll with pure-Tcl 8.6 TclZip, replaced proprietary BASS
+audio with cross-platform SDL3 3.4.22 / SDL3_mixer 3.2.6, and migrated builds
+from Cygwin/Jam to CMake + MSYS2 MINGW32.
+.stop
+
+.date 2026
+.type feature
+.variant KAngbandTk
+Upgraded KAngbandTk to final upstream Kangband 2.9.3r1 (Angband 2.9.3 rebase
+with p_class.txt / c_info, lib/quest/ plot quests, and 2.9.3r1 bugfixes).
+.stop
+
+.date 2026
+.type release
+.variant KAngbandTk
+2.9.3r1
+.stop
+
+.date 2026
+.type feature
+.variant AngbandTk
+Merged Vanilla Angband 2.9.3 into AngbandTk (p_class.txt / c_info, cost_adj.txt,
+updated lib/edit and lib/help files, and APWBorg 2.9.3 compatibility).
+.stop
+
+.date 2026
+.type release
+.variant AngbandTk
+2.9.3r1
+.stop

@@ -13,6 +13,48 @@ versions first).
 <P>
 
 <h1>
+<a name="293r1">
+KAngbandTk 2.9.3r1 (OmnibandTk Redux, 2026)
+</a>
+</h1>
+
+<h3>Engine Upgrade (Kangband 2.9.3r1)</h3>
+<ul>
+<li>
+Upgraded KAngbandTk from Kangband 2.9.2r2 to the final upstream Kangband
+2.9.3r1 release (rebased onto Angband 2.9.3).
+</li>
+<li>
+Adopted the 2.9.3 externalized class definitions
+(<code>p_class.txt</code> / <code>c_info</code>), updated
+<code>lib/edit/*.txt</code> and <code>lib/help/*.txt</code>, and added the
+new <code>lib/quest/</code> plot quest definitions and 2.9.3r1 bugfixes.
+</li>
+<li>
+Fixed character class name lookup under the 2.9.3 <code>c_info</code> layout
+so player character icons resolve properly in all tile sets.
+</li>
+</ul>
+
+<h3>OmnibandTk Redux Modernization</h3>
+<ul>
+<li>
+Upgraded the embedded runtime from Tcl/Tk 8.5.7 to Tcl/Tk 8.6.18 and zlib 1.4,
+including Tcl 8.6 C API compatibility, <code>msgcat</code> 1.6 support, and a
+pure-Tcl 8.6 <code>TclZip</code> implementation using built-in zlib.
+</li>
+<li>
+Replaced the legacy proprietary BASS audio backend with cross-platform
+SDL3 3.4.22 and SDL3_mixer 3.2.6 (<code>sound-sdl3.dll</code> and
+<code>music-sdl3.dll</code>), supporting WAV, MP3, OGG/Vorbis, FLAC, and MIDI
+playback out of the box.
+</li>
+<li>
+Migrated the Windows build system from Cygwin/Jam to CMake and MSYS2 MINGW32.
+</li>
+</ul>
+
+<h1>
 <a name="292r3">
 KAngbandTk 2.9.2r3 (May 8, 2009)
 </a>

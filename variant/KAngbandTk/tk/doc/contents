@@ -6,7 +6,7 @@
 .book "About AngbandTk" about.html
 .page "Why AngbandTk?" about.html#why-angbandtk?
 .page "Why Tcl/Tk?" about.html#why-tcl/tk?
-.page "Contact" about.html#contact
+.page "OmnibandTk Redux & Copyright" about.html#contact
 .stop
 .book "The Interface" interface.html
 .page "Using The Interface" interface.html#using-the-interface
@@ -17,6 +17,8 @@
 .page "The tk\config Directory" files.html#tk_config
 .stop
 .book "List of Changes" changes.html
+.page "KAngbandTk 2.9.3r1" changes.html#293r1
+.page "KAngbandTk 2.9.2r3" changes.html#292r3
 .page "KAngbandTk 2.9.2r2" changes.html#292r2
 .page "KAngbandTk 2.9.2r1" changes.html#292r1
 .page "KAngbandTk 2.9.1r2" changes.html#291r2

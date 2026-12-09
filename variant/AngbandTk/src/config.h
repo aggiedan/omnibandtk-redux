@@ -41,13 +41,6 @@
 
 
 /*
- * OPTION: define "SPECIAL_BSD" for using certain versions of UNIX
- * that use the 4.4BSD Lite version of Curses in "main-gcu.c"
- */
-/* #define SPECIAL_BSD */
-
-
-/*
  * OPTION: Use the POSIX "termios" methods in "main-gcu.c"
  */
 /* #define USE_TPOSIX */
@@ -594,17 +587,6 @@
 #endif /* not BORG_TK */
 
 /*
- * OPTION: Enable some old code for compatibility with weird systems.
- * 
- * Switch on when your system doesn't support some ANSI-C functions
- * like memset(), strstr(), strchr(), and strrchr().
- *
- * Please send a mail to rr9@angband.org if you have to use this
- * switch.  If nobody uses the code then it will be removed.
- */
-/* #define OLD_CRUFT */
-
-/*
  * OPTION: Make item sensing easy -- TNB
  */
 #define ALLOW_EASY_SENSE
@@ -633,4 +615,3 @@
  * Option: Pure spellcasting monsters won't melee -- TNB
  */
 #define ALLOW_SPELLCASTER_PATCH
-

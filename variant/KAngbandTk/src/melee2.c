@@ -151,50 +151,22 @@ static void remove_bad_spells(int m_idx, u32b * f4p, u32b * f5p,
 			smart2 |= (SM2_OPP_NETHR);
 
 		/* Know resistances */
-		if (p_ptr->resist_acid)
-			smart |= (SM_RES_ACID);
-		if (p_ptr->resist_elec)
-			smart |= (SM_RES_ELEC);
-		if (p_ptr->resist_fire)
-			smart |= (SM_RES_FIRE);
-		if (p_ptr->resist_cold)
-			smart |= (SM_RES_COLD);
-		if (p_ptr->resist_pois)
-			smart |= (SM_RES_POIS);
-		if (p_ptr->resist_fear)
-			smart |= (SM_RES_FEAR);
-		if (p_ptr->resist_lite)
-			smart |= (SM_RES_LITE);
-		if (p_ptr->resist_dark)
-			smart |= (SM_RES_DARK);
-		if (p_ptr->resist_blind)
-			smart |= (SM_RES_BLIND);
-		if (p_ptr->resist_confu)
-			smart |= (SM_RES_CONFU);
-		if (p_ptr->resist_sound)
-			smart |= (SM_RES_SOUND);
-		if (p_ptr->resist_shard)
-			smart |= (SM_RES_SHARD);
-		if (p_ptr->resist_nexus)
-			smart |= (SM_RES_NEXUS);
-		if (p_ptr->resist_nethr)
-			smart |= (SM_RES_NETHR);
-		if (p_ptr->resist_chaos)
-			smart |= (SM_RES_CHAOS);
-		if (p_ptr->resist_disen)
-			smart |= (SM_RES_DISEN);
-
-		/* Know susceptabilities */
-		if (p_ptr->hurt_lite)
-			smart2 &= ~(SM2_OPP_LITE);
-		if (p_ptr->hurt_acid)
-			smart &= ~(SM_OPP_ACID);
-		if (p_ptr->hurt_elec)
-			smart &= ~(SM_OPP_ELEC);
-		if (p_ptr->hurt_fire)
-			smart &= ~(SM_OPP_FIRE);
-		if (p_ptr->hurt_cold)
-			smart &= ~(SM_OPP_COLD);
+		if (p_ptr->resist_acid) smart |= (SM_RES_ACID);
+		if (p_ptr->resist_elec) smart |= (SM_RES_ELEC);
+		if (p_ptr->resist_fire) smart |= (SM_RES_FIRE);
+		if (p_ptr->resist_cold) smart |= (SM_RES_COLD);
+		if (p_ptr->resist_pois) smart |= (SM_RES_POIS);
+		if (p_ptr->resist_fear) smart |= (SM_RES_FEAR);
+		if (p_ptr->resist_lite) smart |= (SM_RES_LITE);
+		if (p_ptr->resist_dark) smart |= (SM_RES_DARK);
+		if (p_ptr->resist_blind) smart |= (SM_RES_BLIND);
+		if (p_ptr->resist_confu) smart |= (SM_RES_CONFU);
+		if (p_ptr->resist_sound) smart |= (SM_RES_SOUND);
+		if (p_ptr->resist_shard) smart |= (SM_RES_SHARD);
+		if (p_ptr->resist_nexus) smart |= (SM_RES_NEXUS);
+		if (p_ptr->resist_nethr) smart |= (SM_RES_NETHR);
+		if (p_ptr->resist_chaos) smart |= (SM_RES_CHAOS);
+		if (p_ptr->resist_disen) smart |= (SM_RES_DISEN);
 	}
 
 
@@ -906,9 +878,13 @@ bool make_attack_spell(int m_idx)
 	}
 
 	/* Cannot cast spells at invisible targets */
-	if ((p_ptr->invisible) && (!(r_ptr->flags3 & (RF3_UNDEAD))) &&
-		(!(r_ptr->flags3 & (RF3_DEMON))) &&
-		(!(r_ptr->flags2 & (RF2_INVISIBLE))))
+	if ((p_ptr->invisible) &&
+	    (!(r_ptr->flags3 & (RF3_DRAGON))) &&
+	    (!(r_ptr->flags3 & (RF3_UNDEAD))) &&
+	    (!(r_ptr->flags3 & (RF3_DEMON))) &&
+	    (!(r_ptr->flags2 & (RF2_SMART))) &&
+	    (!(r_ptr->flags2 & (RF2_INVISIBLE))) &&
+	    (!(r_ptr->flags1 & (RF1_UNIQUE))))
 	{
 		return FALSE;
 	}
@@ -1446,7 +1422,7 @@ bool make_attack_spell(int m_idx)
 			else
 				msg_format("%^s breathes mana.", m_name);
 			breath(m_idx, GF_MANA,
-				((m_ptr->hp / 6) > 400 ? 400 : (m_ptr->hp / 6)));
+			       ((m_ptr->hp / 6) > 250 ? 250 : (m_ptr->hp / 6)));
 			break;
 			break;
 		}
@@ -2820,10 +2796,14 @@ static int mon_will_run(int m_idx)
 		return (FALSE);
 
 	/* Not scared of the player if we can't see him */
-	if ((p_ptr->invisible) && (!(r_ptr->flags3 & (RF3_UNDEAD))) &&
-		(!(r_ptr->flags3 & (RF3_DEMON))) &&
-		(!(r_ptr->flags2 & (RF2_INVISIBLE))))
-		return (FALSE);
+	if ((p_ptr->invisible) &&
+	    (!(r_ptr->flags3 & (RF3_DRAGON))) &&
+	    (!(r_ptr->flags3 & (RF3_UNDEAD))) &&
+	    (!(r_ptr->flags3 & (RF3_DEMON))) &&
+	    (!(r_ptr->flags2 & (RF2_SMART))) &&
+	    (!(r_ptr->flags2 & (RF2_INVISIBLE))) &&
+	    (!(r_ptr->flags1 & (RF1_UNIQUE))))
+		return(FALSE);
 
 	/* Examine player power (level) */
 	p_lev = p_ptr->lev;
@@ -3477,11 +3457,10 @@ static bool get_moves(int m_idx, int mm[5])
 		/* Try to find safe place */
 		if (find_safety(m_idx, &y, &x))
 		{
-#if 0
 			/* This is not a very "smart" method XXX XXX */
 			y = (-y);
 			x = (-x);
-#endif
+
 			done = TRUE;
 		}
 
@@ -4246,9 +4225,8 @@ static void process_monster(int m_idx)
 			}
 		}
 
-		/* Still stunned -- but not helpless!! From GJW     -KMW- */
-		if (m_ptr->stunned && (rand_int(100) < 40))
-			return;
+		/* Still stunned */
+		if (m_ptr->stunned) return;
 	}
 
 
@@ -4440,9 +4418,13 @@ static void process_monster(int m_idx)
 	}
 
 	/* Handle player invisibility */
-	if ((p_ptr->invisible) && (!(r_ptr->flags3 & (RF3_UNDEAD))) &&
-		(!(r_ptr->flags3 & (RF3_DEMON))) &&
-		(!(r_ptr->flags2 & (RF2_INVISIBLE))))
+	if ((p_ptr->invisible) &&
+	    (!(r_ptr->flags3 & (RF3_DRAGON))) &&
+	    (!(r_ptr->flags3 & (RF3_UNDEAD))) &&
+	    (!(r_ptr->flags3 & (RF3_DEMON))) &&
+	    (!(r_ptr->flags2 & (RF2_SMART))) &&
+	    (!(r_ptr->flags2 & (RF2_INVISIBLE))) &&
+	    (!(r_ptr->flags1 & (RF1_UNIQUE))))
 	{
 		stagger = TRUE;
 	}

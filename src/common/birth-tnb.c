@@ -2014,7 +2014,11 @@ static const byte player_init[MAX_CLASS][3][2] =
 
 	{
 		/* Warrior */
+#ifdef SV_POTION_BERSERK_STRENGTH
+		{ TV_POTION, SV_POTION_BERSERK_STRENGTH },
+#else
 		{ TV_POTION, SV_POTION_BESERK_STRENGTH },
+#endif
 		{ TV_SWORD, SV_BROAD_SWORD },
 		{ TV_HARD_ARMOR, SV_CHAIN_MAIL }
 	},
@@ -2828,8 +2832,13 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
     
 	/* Set class */
 	p_ptr->pclass = class;
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+	cp_ptr = &c_info[p_ptr->pclass];
+	mp_ptr = &cp_ptr->spells;
+#else
 	cp_ptr = &class_info[p_ptr->pclass];
 	mp_ptr = &magic_info[p_ptr->pclass];
+#endif
 
 #if defined(ANGBANDTK) || defined(OANGBANDTK)
 	birth_ptr->stage = BIRTH_GENERATE;

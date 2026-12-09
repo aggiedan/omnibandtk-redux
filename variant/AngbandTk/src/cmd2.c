@@ -526,11 +526,14 @@ static bool do_cmd_disarm_chest(int y, int x, s16b o_idx)
 
 #if defined(ALLOW_EASY_OPEN)
 
+/*
+ * Return TRUE if the given feature is an open (or broken) door
+ */
 static bool is_open(int feat)
 {
 	return ((feat == FEAT_OPEN) || (feat == FEAT_BROKEN));
 }
- 
+
 
 /*
  * Return TRUE if the given feature is a closed door
@@ -2649,8 +2652,7 @@ void do_cmd_rest(void)
 		strcpy(out_val, "&");
 
 		/* Ask for duration */
-		if (!get_string(p, out_val, 4))
-			return;
+		if (!get_string(p, out_val, 5)) return;
 
 		/* Rest until done */
 		if (out_val[0] == '&')

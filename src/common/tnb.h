@@ -74,15 +74,27 @@
 #define p_ptr_maximize adult_maximize
 #define p_ptr_preserve adult_preserve
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
-#define mp_ptr_spell_type mp_ptr->spell_type
+#define mp_ptr_spell_type cp_ptr->spell_type
 #define MAX_VALID_R_IDX (MAX_R_IDX - 1)
-#endif /* */
+#define CLASS_NAME(i) (c_name + c_info[i].name)
+#define PLAYER_TITLE() (c_text + cp_ptr->title[(p_ptr->lev - 1) / 5])
+#define SPELL_BOOK cp_ptr->spell_book
+#define SPELL_FIRST cp_ptr->spell_first
+#define SPELL_STAT cp_ptr->spell_stat
+#define SPELL_WEIGHT cp_ptr->spell_weight
+#endif /* ANGBANDTK, KANGBANDTK */
 #if defined(OANGBANDTK)
 #define mp_ptr_spell_type (mp_ptr->spell_book - TV_MAGIC_BOOK)
 #define easy_floor 1
 #define MAX_SHAPE 11
 #define MAX_VALID_R_IDX MAX_R_IDX
-#endif /* */
+#define CLASS_NAME(i) (class_info[i].title)
+#define PLAYER_TITLE() (player_title[p_ptr->pclass][(p_ptr->lev - 1) / 5])
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#endif /* OANGBANDTK */
 #define set_user_inscription(o,q) o->note = q
 #define get_user_inscription(o) o->note
 #define player_is_here(y,x) \
@@ -112,6 +124,10 @@
 #endif
 
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 #define MAX_A_IDX max_a_idx
 #define MAX_F_IDX max_f_idx
 #define MAX_K_IDX max_k_idx
@@ -184,6 +200,10 @@
 #define LF(f) f
 #endif
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 #define LORE_NTH(n) r_info[n]
 #define LORE_TYPE monster_race
 #define LF(f) r_##f
@@ -207,6 +227,10 @@
 #define monster_is_friend(m) ((m)->is_friendly || (m)->is_pet)
 #endif /* KANGBANDTK */
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 #define monster_is_friend(m) (is_friendly(m) || is_pet(m))
 #endif /* ZANGBANDTK */
 
@@ -227,6 +251,10 @@
 #define CHEAT_MAX 6
 #endif /* */
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 #define CHEAT_MAX 6
 extern option_type cheat_info[];
 #endif /* */
@@ -236,6 +264,10 @@ extern bool sense_chance(int *mage, int *warrior);
 
 /* files.c */
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 extern void player_flags(u32b *f1, u32b *f2, u32b *f3);
 #endif
 
@@ -248,6 +280,10 @@ extern cptr r_info_flags1[], r_info_flags2[], r_info_flags3[],
 	r_info_flags4[], r_info_flags5[], r_info_flags6[];
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 	r_info_flags4[], r_info_flags5[], r_info_flags6[], r_info_flags7[],
 	r_info_flags8[], r_info_flags9[];
 
@@ -445,6 +481,10 @@ extern bool player_test_feature(int y, int x, int mode);
 extern char *player_status(int status, int *value);
 
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 extern void blows_per_round(int *_blows, int *_muta_att);
 extern void shots_per_round(int *shots, int *shots_frac);
 #endif
@@ -480,6 +520,10 @@ extern bool target_vis;
 #define INKEY_ELE_ATTACK 9
 #endif
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 #define INKEY_MINDCRAFT 9
 #define INKEY_POWER 10
 #define INKEY_CMD_PET 11
@@ -591,6 +635,10 @@ KEYWORD_STATUS_MAX
 #define KEYWORD_CHOOSE_ELE_ATTACK 2
 #endif
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 #define KEYWORD_CHOOSE_POWER 2
 #define KEYWORD_CHOOSE_MINDCRAFT 3
 #define KEYWORD_CHOOSE_CMD_PET 4
@@ -615,6 +663,10 @@ KEYWORD_STATUS_MAX
 #define KEYWORD_PY_TITLE 8
 #define KEYWORD_PY_GOLD 9
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 #define KEYWORD_PY_RACE 10
 #endif /* ZANGBANDTK */
 
@@ -748,6 +800,10 @@ extern void widget_setup(void);
 #endif
 
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 
 /*
  * Hack -- When using the Trump Tower to teleport to a level, ignore the
@@ -881,6 +937,10 @@ enum {
 	PR_STEALTH,
 #endif /* OANGBANDTK */
 #if defined(ZANGBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
 	PR_TIM_ESP,
 	PR_WRAITH,
 #endif /* ZANGBANDTK */

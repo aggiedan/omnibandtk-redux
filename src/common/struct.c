@@ -372,7 +372,9 @@ t_field struct_object_kind[] = {
 {FIELD_DESC(x_attr, object_kind), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(x_char, object_kind), FLD_CHAR, EDIT_NO},
 {FIELD_DESC(flavor, object_kind), FLD_INT8U, EDIT_NO},
+#if !defined(ANGBANDTK) && !defined(KANGBANDTK)
 {FIELD_DESC(easy_know, object_kind), FLD_BOOL, EDIT_NO},
+#endif
 {FIELD_DESC(aware, object_kind), FLD_BOOL, EDIT_NO},
 {FIELD_DESC(tried, object_kind), FLD_BOOL, EDIT_NO},
 #if defined(OANGBANDTK) || defined(TNB_SQUELCH)
@@ -909,7 +911,11 @@ static Tcl_Obj *struct_get_player_RC_X_adj(Tcl_Interp *interp, t_field *info,
 
 static t_field struct_player_class[] =
 {
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+{ FIELD_DESC(name, player_class), FLD_INT32U, EDIT_NO},
+#else
 { FIELD_DESC(title, player_class), FLD_STRINGPTR, EDIT_NO},
+#endif
 { FIELD_DESC(c_adj, player_class), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
 { FIELD_DESC(c_dis, player_class), FLD_INT16, EDIT_NO},
 { FIELD_DESC(c_dev, player_class), FLD_INT16, EDIT_NO},
@@ -2449,9 +2455,15 @@ void struct_init(void)
 	Struct_AddType(g_interp, &type);
 
 	type.name = "player_class";
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+	type.elem = (unsigned char *) c_info;
+	type.elem_size = sizeof(player_class);
+	type.max = z_info->c_max;
+#else
 	type.elem = (unsigned char *) class_info;
 	type.elem_size = sizeof(player_class);
 	type.max = MAX_CLASS;
+#endif
 	type.info = struct_player_class;
 	type.infoProc = NULL;
 	type.findProc = NULL;

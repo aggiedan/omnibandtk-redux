@@ -36,7 +36,7 @@ proc bgerror {err} {
 
 	set message "The following error occurred:\n\n$err\n\n"
 	append message "You might be able to continue playing.\n"
-	append message "Please send the errors.txt file to omnibandtk@shaw.ca"
+	append message "Error details have been written to errors.txt."
 	tk_messageBox -title "Error in $Angband(name)" \
 		-message $message -icon info -parent $parent
 
@@ -79,7 +79,7 @@ proc HandleError {err {prompt ""}} {
 	} else {
 		set message "The following error occurred:\n\n$err\n\n"
 	}
-	append message "Please send the errors.txt file to omnibandtk@shaw.ca"
+	append message "Error details have been written to errors.txt."
 	if {$::DEBUG} {
 		append message "\nQuit now?"
 		set type yesno

@@ -665,7 +665,7 @@ void do_cmd_quaff_potion(void)
 			break;
 		}
 
-		case SV_POTION_BESERK_STRENGTH:
+		case SV_POTION_BERSERK_STRENGTH:
 		{
 			if (hp_player(30))
 				ident = TRUE;
@@ -755,19 +755,24 @@ void do_cmd_quaff_potion(void)
 		{
 			msg_print("You feel life flow through your body!");
 			restore_level();
+			(void)set_poisoned(0);
+			(void)set_blind(0);
+			(void)set_confused(0);
+			(void)set_image(0);
+			(void)set_stun(0);
+			(void)set_cut(0);
+			(void)do_res_stat(A_STR);
+			(void)do_res_stat(A_CON);
+			(void)do_res_stat(A_DEX);
+			(void)do_res_stat(A_WIS);
+			(void)do_res_stat(A_INT);
+			(void)do_res_stat(A_CHR);
+
+			/* Recalculate max. hitpoints */
+			update_stuff();
+
 			hp_player(5000);
-			(void) set_poisoned(0);
-			(void) set_blind(0);
-			(void) set_confused(0);
-			(void) set_image(0);
-			(void) set_stun(0);
-			(void) set_cut(0);
-			(void) do_res_stat(A_STR);
-			(void) do_res_stat(A_CON);
-			(void) do_res_stat(A_DEX);
-			(void) do_res_stat(A_WIS);
-			(void) do_res_stat(A_INT);
-			(void) do_res_stat(A_CHR);
+
 			ident = TRUE;
 			break;
 		}

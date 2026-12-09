@@ -225,7 +225,11 @@ errr file_character(cptr name, bool full)
 	replace_sym("name", op_ptr->full_name, FALSE);
 	replace_sym("sex", sp_ptr->title, FALSE);
 	replace_sym("race", p_name + rp_ptr->name, FALSE);
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+	replace_sym("clas", CLASS_NAME(p_ptr->pclass), FALSE);
+#else
 	replace_sym("clas", cp_ptr->title, FALSE);
+#endif
 
 	/* Fighting Skill (with current weapon) */
 	o_ptr = &inventory[INVEN_WIELD];
@@ -537,8 +541,13 @@ errr file_character(cptr name, bool full)
 #if defined(ZANGBANDTK)
 	replace_sym("race", rp_ptr->title, FALSE);
 #endif
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+	replace_sym("class", CLASS_NAME(p_ptr->pclass), FALSE);
+	replace_sym("title", PLAYER_TITLE(), FALSE);
+#else
 	replace_sym("class", cp_ptr->title, FALSE);
 	replace_sym("title", player_title[p_ptr->pclass][(p_ptr->lev-1)/5], FALSE);
+#endif
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 	replace_sym("hp", format("%d/%d", p_ptr->chp, p_ptr->mhp), FALSE);
 	replace_sym("sp", format("%d/%d", p_ptr->csp, p_ptr->msp), FALSE);

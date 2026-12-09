@@ -47,15 +47,15 @@
 /*
  * Current version string
  */
-#define VERSION_STRING	"2.9.2r2"
+#define VERSION_STRING	"2.9.3r1"
 
 /*
  * Current version numbers
  */
 #define VERSION_MAJOR	2
 #define VERSION_MINOR	9
-#define VERSION_PATCH	2
-#define VERSION_EXTRA	2
+#define VERSION_PATCH	3
+#define VERSION_EXTRA	1
 
 
 /*
@@ -267,6 +267,13 @@
  */
 #define MAX_SEXES            2
 
+
+/*
+ * Maximum amount of starting equipment
+ */
+#define MAX_START_ITEMS	4
+
+
 /*
  * Maximum number of player "race" types (only used in "types.h")
  */
@@ -276,6 +283,14 @@
  * Maximum number of player "class" types (see "table.c", etc)
  */
 #define MAX_CLASS		8 /* Added illusionist & druid -KMW- */
+#define CLASS_WARRIOR		0
+#define CLASS_MAGE		1
+#define CLASS_PRIEST		2
+#define CLASS_ROGUE		3
+#define CLASS_RANGER		4
+#define CLASS_PALADIN		5
+#define CLASS_ILLUSIONIST	6
+#define CLASS_DRUID		7
 
 
 
@@ -365,13 +380,13 @@
 /*
  * Misc constants
  */
-#define TOWN_DAWN		10000 /* Number of turns from dawn to dawn XXX */
-#define BREAK_GLYPH		550	/* Rune of protection resistance */
-#define BTH_PLUS_ADJ    3 /* Adjust BTH per plus-to-hit */
-#define MON_MULT_ADJ	8 /* High value slows multiplication */
-#define MON_SUMMON_ADJ	2 /* Adjust level of summoned creatures */
-#define MON_DRAIN_LIFE	2 /* Percent of player exp drained per hit */
-#define USE_DEVICE      3 /* x> Harder devices x< Easier devices     */
+#define TOWN_DAWN		10000	/* Number of turns from dawn to dawn XXX */
+#define BREAK_GLYPH		550		/* Rune of protection resistance */
+#define BTH_PLUS_ADJ    3       /* Adjust BTH per plus-to-hit */
+#define MON_MULT_ADJ	8		/* High value slows multiplication */
+#define MON_SUMMON_ADJ	2		/* Adjust level of summoned creatures */
+#define MON_DRAIN_LIFE	2		/* Percent of player exp drained per hit */
+#define USE_DEVICE      3		/* x> Harder devices x< Easier devices */
 
 
 /*** AI constants ***/
@@ -908,19 +923,6 @@
 #define SEX_MALE		1
 
 
-/*
- * Player class constants (hard-coded by save-files, arrays, etc)
- */
-#define CLASS_WARRIOR	0
-#define CLASS_MAGE		1
-#define CLASS_PRIEST	2
-#define CLASS_ROGUE		3
-#define CLASS_RANGER	4
-#define CLASS_PALADIN	5
-#define CLASS_ILLUSIONIST	6 /* Added -KMW- */
-#define CLASS_DRUID		7 /* Added -KMW- */
-
-
 
 /*** Screen Locations ***/
 
@@ -1035,7 +1037,7 @@
 /*
  * Spell types used by project(), and related functions.
  */
-#define GF_XXX1 		1
+#define GF_XXX1         1
 #define GF_ARROW        2
 #define GF_MISSILE      3
 #define GF_MANA         4
@@ -1138,7 +1140,7 @@
 #define KEYMAP_MODE_ROGUE	1
 
 
-/*** Feature Indexes (see "lib/edit/f_info.txt") ***/
+/*** Feature Indexes (see "lib/edit/feature.txt") ***/
 
 /* Nothing */
 #define FEAT_NONE		0x00
@@ -1216,7 +1218,7 @@
 
 
 
-/*** Artifact indexes (see "lib/edit/a_info.txt") ***/
+/*** Artifact indexes (see "lib/edit/artifact.txt") ***/
 
 
 /* Lites */
@@ -1376,7 +1378,7 @@
 
 
 
-/*** Ego-Item indexes (see "lib/edit/e_info.txt") ***/
+/*** Ego-Item indexes (see "lib/edit/ego_item.txt") ***/
 
 
 /* Nothing */
@@ -1985,7 +1987,7 @@
 #define SV_POTION_RESIST_HEAT		30
 #define SV_POTION_RESIST_COLD		31
 #define SV_POTION_HEROISM			32
-#define SV_POTION_BESERK_STRENGTH	33
+#define SV_POTION_BERSERK_STRENGTH	33
 #define SV_POTION_CURE_LIGHT		34
 #define SV_POTION_CURE_SERIOUS		35
 #define SV_POTION_CURE_CRITICAL		36
@@ -2489,9 +2491,9 @@
 #define TR1_SLAY_GIANT		0x00400000L	/* Weapon slays giant */
 #define TR1_SLAY_DRAGON		0x00800000L	/* Weapon slays dragon */
 #define TR1_KILL_DRAGON		0x01000000L	/* Weapon kills dragon */
-#define TR1_VORPAL		0x02000000L	/* -KMW- */
-#define TR1_FORCE			0x04000000L	/* -KMW- */
-#define TR1_BRAND_POIS		0x08000000L	/* added by GJW  -KMW- */
+#define TR1_VORPAL		0x02000000L /* -KMW- */
+#define TR1_FORCE			0x04000000L /* -KMW- */
+#define TR1_BRAND_POIS		0x08000000L /* Weapon has poison brand */
 #define TR1_BRAND_ACID		0x10000000L	/* Weapon has acid brand */
 #define TR1_BRAND_ELEC		0x20000000L	/* Weapon has elec brand */
 #define TR1_BRAND_FIRE		0x40000000L	/* Weapon has fire brand */
@@ -2611,6 +2613,41 @@
 #define OBJECT_XTRA_SIZE_POWER		8
 
 
+/*** Class flags ***/
+
+#define CF_EXTRA_SHOT		0x00000001L	/* Extra shots */
+#define CF_BRAVERY_30		0x00000002L	/* Gains resist fear at plev 30 */
+#define CF_BLESS_WEAPON		0x00000004L	/* Requires blessed/hafted weapons */
+#define CF_CUMBER_GLOVE		0x00000008L	/* Gloves disturb spellcasting */
+#define CF_ZERO_FAIL		0x00000010L /* Fail rates can reach 0% */
+#define CF_BEAM				0x00000020L /* Higher chance of spells beaming */
+#define CF_CHOOSE_SPELLS	0x00000040L	/* Allow choice of spells */
+#define CF_PSEUDO_ID_HEAVY	0x00000080L /* Allow heavy pseudo-id */
+#define CF_PSEUDO_ID_IMPROV	0x00000100L /* Pseudo-id improves quicker with player-level */
+#define CF_XXX10			0x00000200L
+#define CF_XXX11			0x00000400L
+#define CF_XXX12			0x00000800L
+#define CF_XXX13			0x00001000L
+#define CF_XXX14			0x00002000L
+#define CF_XXX15			0x00004000L
+#define CF_XXX16			0x00008000L
+#define CF_XXX17			0x00010000L
+#define CF_XXX18			0x00020000L
+#define CF_XXX19			0x00040000L
+#define CF_XXX20			0x00080000L
+#define CF_XXX21			0x00100000L
+#define CF_XXX22			0x00200000L
+#define CF_XXX23			0x00400000L
+#define CF_XXX24			0x00800000L
+#define CF_XXX25			0x01000000L
+#define CF_XXX26			0x02000000L
+#define CF_XXX27			0x04000000L
+#define CF_XXX28			0x08000000L
+#define CF_XXX29			0x10000000L
+#define CF_XXX30			0x20000000L
+#define CF_XXX31			0x40000000L
+#define CF_XXX32			0x80000000L
+
 
 /*** Monster flags ***/
 
@@ -2701,38 +2738,38 @@
 /*
  * New monster race bit flags
  */
-#define RF3_ORC				0x00000001 /* Orc */
-#define RF3_TROLL			0x00000002 /* Troll */
-#define RF3_GIANT			0x00000004 /* Giant */
-#define RF3_DRAGON			0x00000008 /* Dragon */
-#define RF3_DEMON			0x00000010 /* Demon */
-#define RF3_UNDEAD			0x00000020 /* Undead */
-#define RF3_EVIL			0x00000040 /* Evil */
-#define RF3_ANIMAL			0x00000080 /* Animal */
-#define RF3_GOOD			0x00000100 /* Good */
-#define RF3_XXX2			0x00000200 /* (?) */
-#define RF3_XXX3			0x00000400 /* Non-Vocal (?) */
-#define RF3_NONLIVING		0x00000800 /* Non-Living -KMW- */
-#define RF3_HURT_LITE		0x00001000 /* Hurt by lite */
-#define RF3_HURT_ROCK		0x00002000 /* Hurt by rock remover */
-#define RF3_HURT_FIRE		0x00004000 /* Hurt badly by fire */
-#define RF3_HURT_COLD		0x00008000 /* Hurt badly by cold */
-#define RF3_IM_ACID			0x00010000 /* Resist acid a lot */
-#define RF3_IM_ELEC			0x00020000 /* Resist elec a lot */
-#define RF3_IM_FIRE			0x00040000 /* Resist fire a lot */
-#define RF3_IM_COLD			0x00080000 /* Resist cold a lot */
-#define RF3_IM_POIS			0x00100000 /* Resist poison a lot */
-#define RF3_XXX5			0x00200000 /* Immune to (?) */
-#define RF3_RES_NETH		0x00400000 /* Resist nether a lot */
-#define RF3_RES_WATE		0x00800000 /* Resist water */
-#define RF3_RES_PLAS		0x01000000 /* Resist plasma */
-#define RF3_RES_NEXU		0x02000000 /* Resist nexus */
-#define RF3_RES_DISE		0x04000000 /* Resist disenchantment */
-#define RF3_XXX6			0x08000000 /* Resist (?) */
-#define RF3_NO_FEAR			0x10000000 /* Cannot be scared */
-#define RF3_NO_STUN			0x20000000 /* Cannot be stunned */
-#define RF3_NO_CONF			0x40000000 /* Cannot be confused */
-#define RF3_NO_SLEEP		0x80000000 /* Cannot be slept */
+#define RF3_ORC				0x00000001	/* Orc */
+#define RF3_TROLL			0x00000002	/* Troll */
+#define RF3_GIANT			0x00000004	/* Giant */
+#define RF3_DRAGON			0x00000008	/* Dragon */
+#define RF3_DEMON			0x00000010	/* Demon */
+#define RF3_UNDEAD			0x00000020	/* Undead */
+#define RF3_EVIL			0x00000040	/* Evil */
+#define RF3_ANIMAL			0x00000080	/* Animal */
+#define RF3_GOOD			0x00000100	/* Good */
+#define RF3_XXX2			0x00000200	/* (?) */
+#define RF3_XXX3			0x00000400	/* Non-Vocal (?) */
+#define RF3_NONLIVING		0x00000800	/* Non-Living (?) */
+#define RF3_HURT_LITE		0x00001000	/* Hurt by lite */
+#define RF3_HURT_ROCK		0x00002000	/* Hurt by rock remover */
+#define RF3_HURT_FIRE		0x00004000	/* Hurt badly by fire */
+#define RF3_HURT_COLD		0x00008000	/* Hurt badly by cold */
+#define RF3_IM_ACID			0x00010000	/* Resist acid a lot */
+#define RF3_IM_ELEC			0x00020000	/* Resist elec a lot */
+#define RF3_IM_FIRE			0x00040000	/* Resist fire a lot */
+#define RF3_IM_COLD			0x00080000	/* Resist cold a lot */
+#define RF3_IM_POIS			0x00100000	/* Resist poison a lot */
+#define RF3_XXX5			0x00200000	/* Immune to (?) */
+#define RF3_RES_NETH		0x00400000	/* Resist nether a lot */
+#define RF3_RES_WATE		0x00800000	/* Resist water */
+#define RF3_RES_PLAS		0x01000000	/* Resist plasma */
+#define RF3_RES_NEXU		0x02000000	/* Resist nexus */
+#define RF3_RES_DISE		0x04000000	/* Resist disenchantment */
+#define RF3_XXX6			0x08000000	/* Resist (?) */
+#define RF3_NO_FEAR			0x10000000	/* Cannot be scared */
+#define RF3_NO_STUN			0x20000000	/* Cannot be stunned */
+#define RF3_NO_CONF			0x40000000	/* Cannot be confused */
+#define RF3_NO_SLEEP		0x80000000	/* Cannot be slept */
 
 /*
  * New monster race bit flags
@@ -2809,47 +2846,47 @@
 /*
  * New monster race bit flags
  */
-#define RF6_HASTE			0x00000001 /* Speed self */
-#define RF6_XXX1			0x00000002 /* Speed a lot (?) */
-#define RF6_HEAL			0x00000004 /* Heal self */
-#define RF6_XXX2			0x00000008 /* Heal a lot (?) */
-#define RF6_BLINK			0x00000010 /* Teleport Short */
-#define RF6_TPORT			0x00000020 /* Teleport Long */
-#define RF6_XXX3			0x00000040 /* Move to Player (?) */
-#define RF6_XXX4			0x00000080 /* Move to Monster (?) */
-#define RF6_TELE_TO			0x00000100 /* Move player to monster */
-#define RF6_TELE_AWAY		0x00000200 /* Move player far away */
-#define RF6_TELE_LEVEL		0x00000400 /* Move player vertically */
-#define RF6_XXX5			0x00000800 /* Move player (?) */
-#define RF6_DARKNESS		0x00001000 /* Create Darkness */
-#define RF6_TRAPS			0x00002000 /* Create Traps */
-#define RF6_FORGET			0x00004000 /* Cause amnesia */
-#define RF6_XXX6			0x00008000 /* ??? */
-#define RF6_S_KIN			0x00010000 /* Summon Kin */
-#define RF6_S_HI_DEMON		0x00020000 /* Summon Greater Demons */
-#define RF6_S_MONSTER		0x00040000 /* Summon Monster */
-#define RF6_S_MONSTERS		0x00080000 /* Summon Monsters */
-#define RF6_S_ANT			0x00100000 /* Summon Ants */
-#define RF6_S_SPIDER		0x00200000 /* Summon Spiders */
-#define RF6_S_HOUND			0x00400000 /* Summon Hounds */
-#define RF6_S_HYDRA			0x00800000 /* Summon Hydras */
-#define RF6_S_ANGEL			0x01000000 /* Summon Angel */
-#define RF6_S_DEMON			0x02000000 /* Summon Demon */
-#define RF6_S_UNDEAD		0x04000000 /* Summon Undead */
-#define RF6_S_DRAGON		0x08000000 /* Summon Dragon */
-#define RF6_S_HI_UNDEAD		0x10000000 /* Summon Greater Undead */
-#define RF6_S_HI_DRAGON		0x20000000 /* Summon Ancient Dragon */
-#define RF6_S_WRAITH		0x40000000 /* Summon Unique Wraith */
-#define RF6_S_UNIQUE		0x80000000 /* Summon Unique Monster */
+#define RF6_HASTE			0x00000001	/* Speed self */
+#define RF6_XXX1			0x00000002	/* Speed a lot (?) */
+#define RF6_HEAL			0x00000004	/* Heal self */
+#define RF6_XXX2			0x00000008	/* Heal a lot (?) */
+#define RF6_BLINK			0x00000010	/* Teleport Short */
+#define RF6_TPORT			0x00000020	/* Teleport Long */
+#define RF6_XXX3			0x00000040	/* Move to Player (?) */
+#define RF6_XXX4			0x00000080	/* Move to Monster (?) */
+#define RF6_TELE_TO			0x00000100	/* Move player to monster */
+#define RF6_TELE_AWAY		0x00000200	/* Move player far away */
+#define RF6_TELE_LEVEL		0x00000400	/* Move player vertically */
+#define RF6_XXX5			0x00000800	/* Move player (?) */
+#define RF6_DARKNESS		0x00001000	/* Create Darkness */
+#define RF6_TRAPS			0x00002000	/* Create Traps */
+#define RF6_FORGET			0x00004000	/* Cause amnesia */
+#define RF6_XXX6			0x00008000	/* (?) */
+#define RF6_S_KIN			0x00010000	/* Summon Kin */
+#define RF6_S_HI_DEMON		0x00020000	/* Summon Greater Demons */
+#define RF6_S_MONSTER		0x00040000	/* Summon Monster */
+#define RF6_S_MONSTERS		0x00080000	/* Summon Monsters */
+#define RF6_S_ANT			0x00100000	/* Summon Ants */
+#define RF6_S_SPIDER		0x00200000	/* Summon Spiders */
+#define RF6_S_HOUND			0x00400000	/* Summon Hounds */
+#define RF6_S_HYDRA			0x00800000	/* Summon Hydras */
+#define RF6_S_ANGEL			0x01000000	/* Summon Angel */
+#define RF6_S_DEMON			0x02000000	/* Summon Demon */
+#define RF6_S_UNDEAD		0x04000000	/* Summon Undead */
+#define RF6_S_DRAGON		0x08000000	/* Summon Dragon */
+#define RF6_S_HI_UNDEAD		0x10000000	/* Summon Greater Undead */
+#define RF6_S_HI_DRAGON		0x20000000	/* Summon Ancient Dragon */
+#define RF6_S_WRAITH		0x40000000	/* Summon Unique Wraith */
+#define RF6_S_UNIQUE		0x80000000	/* Summon Unique Monster */
 
 
-
-/*
- * Hack -- choose "intelligent" spells when desperate
- */
 
 /*
  * Hack -- Bit masks to control what spells are considered
+ */
+
+/*
+ * Choose "intelligent" spells when desperate
  */
 
 #define RF4_INT_MASK \
@@ -3339,7 +3376,8 @@
  */
 #define object_known_p(T) \
 	(((T)->ident & (IDENT_KNOWN)) || \
-	 (k_info[(T)->k_idx].easy_know && k_info[(T)->k_idx].aware))
+	 ((k_info[(T)->k_idx].flags3 & (TR3_EASY_KNOW)) && \
+	  k_info[(T)->k_idx].aware))
 
 
 /*
@@ -3703,8 +3741,11 @@ extern int PlayerUID;
 #define MSG_LOCKPICK_FAIL   27
 #define MSG_STAIRS          28
 #define MSG_HITPOINT_WARN   29
+#define MSG_QUEST_DISCOVER  30
+#define MSG_QUEST_COMPLETE  31
+#define MSG_QUEST_FAILED    32
 
-#define MSG_MAX             30
+#define MSG_MAX             33
 
 #ifndef ALLOW_SOUND	/* TNB */
 

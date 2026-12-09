@@ -3212,8 +3212,13 @@ proc NSBirth::ReadPlots {} {
 	global Angband
 	variable Detail
 
-	# Parse each lib/edit/q0000*.txt file
-	foreach fileName [glob -directory [Path lib edit] q0000*.txt] {
+	set questDir [Path lib quest]
+	if {![file isdirectory $questDir]} {
+		set questDir [Path lib edit]
+	}
+
+	# Parse each q0000*.txt file
+	foreach fileName [glob -nocomplain -directory $questDir q0000*.txt] {
 		set fileId -1
 		catch {
 
@@ -3237,8 +3242,8 @@ proc NSBirth::ReadPlots {} {
 		}
 	}
 
-	# Parse each lib/edit/t0000*.txt file
-	foreach fileName [glob -directory [Path lib edit] t0000*.txt] {
+	# Parse each t0000*.txt file
+	foreach fileName [glob -nocomplain -directory $questDir t0000*.txt] {
 		set fileId -1
 		catch {
 

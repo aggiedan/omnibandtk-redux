@@ -3211,7 +3211,7 @@ bool borg_caution(void)
         if (borg_prayer(0, 3) ||
             borg_quaff_potion(SV_POTION_BOLDNESS) ||
             borg_quaff_potion(SV_POTION_HEROISM) ||
-            borg_quaff_potion(SV_POTION_BESERK_STRENGTH) ||
+            borg_quaff_potion(SV_POTION_BERSERK_STRENGTH) ||
             borg_spell(7, 2) ||
             borg_spell(7, 0) ||
             borg_activate_artifact(ART_DAL,INVEN_FEET) )
@@ -8137,7 +8137,7 @@ static int borg_defend_aux_berserk( int p1 )
         return (0);
 
     if ( !borg_spell_okay_fail(7, 2, fail_allowed ) &&
-        -1 == borg_slot(TV_POTION, SV_POTION_BESERK_STRENGTH))
+        -1 == borg_slot(TV_POTION, SV_POTION_BERSERK_STRENGTH))
         return (0);
 
     /* if we are in some danger but not much, go for a quick bless */
@@ -8150,7 +8150,7 @@ static int borg_defend_aux_berserk( int p1 )
 
         /* do it! */
         if (borg_spell(7, 2 ) ||
-            borg_quaff_potion(SV_POTION_BESERK_STRENGTH))
+            borg_quaff_potion(SV_POTION_BERSERK_STRENGTH))
              return 2;
     }
 
@@ -10000,7 +10000,7 @@ static int borg_perma_aux_berserk_potion(void)
         return (0);
 
     /* do I have any? */
-    if (-1 == borg_slot(TV_POTION,SV_POTION_BESERK_STRENGTH))
+    if (-1 == borg_slot(TV_POTION,SV_POTION_BERSERK_STRENGTH))
         return (0);
 
     /* Simulation */
@@ -10008,7 +10008,7 @@ static int borg_perma_aux_berserk_potion(void)
     if (auto_simulate) return (2);
 
     /* do it! */
-    if (borg_quaff_potion(SV_POTION_BESERK_STRENGTH))
+    if (borg_quaff_potion(SV_POTION_BERSERK_STRENGTH))
           return (2);
 
 
@@ -10609,7 +10609,7 @@ bool borg_recover(void)
         if (borg_eat_food(SV_FOOD_CURE_PARANOIA) ||
             borg_quaff_potion(SV_POTION_BOLDNESS) ||
             borg_quaff_potion(SV_POTION_HEROISM) ||
-            borg_quaff_potion(SV_POTION_BESERK_STRENGTH) ||
+            borg_quaff_potion(SV_POTION_BERSERK_STRENGTH) ||
             borg_activate_artifact(ART_DAL, INVEN_FEET))
         {
             return (TRUE);

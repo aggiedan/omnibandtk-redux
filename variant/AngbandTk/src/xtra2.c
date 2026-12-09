@@ -2337,8 +2337,8 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 				m_name);
 		}
 
-		/* Maximum player level */
-		div = p_ptr->max_lev;
+		/* Player level */
+		div = p_ptr->lev;
 
 		/* Give some experience for the kill */
 		new_exp = ((long) r_ptr->mexp * r_ptr->level) / div;
@@ -2433,7 +2433,7 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		 * or (usually) when hit for half its current hit points
 		 */
 		if ((randint(10) >= percentage) ||
-			((dam >= m_ptr->hp) && (rand_int(100) < 80)))
+		    ((dam >= m_ptr->hp) && (rand_int(100) < 80)))
 		{
 			/* Hack -- note fear */
 			(*fear) = TRUE;
@@ -2444,7 +2444,7 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		}
 	}
 
-#endif
+#endif /* ALLOW_FEAR */
 
 
 	/* Not dead yet */

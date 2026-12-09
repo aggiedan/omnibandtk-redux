@@ -1343,7 +1343,7 @@ errr angtk_savefile_info(char *filename, char *varName)
 			SetArrayValueLong(varName, "depth", s_info->depth);
 			SetArrayValueLong(varName, "max_depth", s_info->max_depth);
 			ExtToUtf_SetArrayValueString(varName, "class",
-				(char *) class_info[s_info->pclass].title);
+				(char *) CLASS_NAME(s_info->pclass));
 			ExtToUtf_SetArrayValueString(varName, "race",
 				(char *) p_name + p_info[s_info->prace].name);
 			SetArrayValueLong(varName, "turn", s_info->turn);

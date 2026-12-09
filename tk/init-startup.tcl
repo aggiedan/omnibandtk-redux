@@ -515,11 +515,10 @@ proc NSInitStartup::InitStartupScreen {} {
 	# Program info
 	set info [format [mc copyright] $Angband(name)]\n
 if 1 {
-	append info [mc newsgroup]\n
+	append info [mc newsgroup]
 } else {
-	append info "$Angband(copy)\n"
+	append info "$Angband(copy)"
 }
-	append info [mc email]
 	label .info \
 		-text $info -justify left
 
@@ -1010,7 +1009,7 @@ proc InitLoadWindow {} {
 	$canvas create text $x $y -font $font -anchor $anchor -fill gray \
 		-text "$Angband(name) $Angband(vers)"
 	$canvas create text $x [expr {$y + $lineSpace}] -font $font2 \
-		-text "Copyright (c) 1997-2009 Tim Baker" -anchor $anchor -fill gray
+		-text "Copyright (c) 1997-2009 Tim Baker\nCopyright (c) 2026 Dan Luera" -anchor $anchor -fill gray
 
 	# Draw text over the shadow created above
 	incr x -1
@@ -1018,7 +1017,7 @@ proc InitLoadWindow {} {
 	$canvas create text $x $y -text "$Angband(name) $Angband(vers)" \
 		-font $font -anchor $anchor -fill $fg
 	$canvas create text $x [expr {$y + $lineSpace}] -font $font2 \
-		-text "Copyright (c) 1997-2009 Tim Baker" -anchor $anchor -fill $fg \
+		-text "Copyright (c) 1997-2009 Tim Baker\nCopyright (c) 2026 Dan Luera" -anchor $anchor -fill $fg \
 		-tags copyright
 
 	# Scrolling text

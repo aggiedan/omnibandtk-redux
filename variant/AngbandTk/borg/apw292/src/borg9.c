@@ -587,7 +587,7 @@ static bool borg_think(void)
             auto_item *item = &auto_items[i];
 
             /* Skip non-books */
-            if (item->tval != mb_ptr->spell_book) continue;
+            if (item->tval != cb_ptr->spell_book) continue;
 
             /* Note book locations */
             auto_book[item->sval] = i;
@@ -3237,7 +3237,7 @@ static byte player_init_borg[MAX_CLASS][3][2] =
 {
     {
         /* Warrior */
-        { TV_POTION, SV_POTION_BESERK_STRENGTH },
+        { TV_POTION, SV_POTION_BERSERK_STRENGTH },
         { TV_SWORD, SV_BROAD_SWORD },
         { TV_HARD_ARMOR, SV_CHAIN_MAIL }
     },
@@ -3356,7 +3356,7 @@ void resurrect_borg(void)
 #endif /* BORG_TK */
 
     /* remove the spell counters */
-    if (mb_ptr->spell_book)
+    if (cb_ptr->spell_book)
     {
         for (i = 0; i < 9; i++ )
         {
@@ -3383,7 +3383,7 @@ void resurrect_borg(void)
     /* Randomize the artifacts */
     if (adult_rand_artifacts)
     {
-        do_randart(seed_randart);
+        do_randart(seed_randart, TRUE);
     }
 #endif
 
@@ -3503,8 +3503,8 @@ void resurrect_borg(void)
     {
         p_ptr->pclass = auto_respawn_class;
     }
-    cp_ptr = &class_info[p_ptr->pclass];
-    mp_ptr = &magic_info[p_ptr->pclass];
+    cp_ptr = &c_info[p_ptr->pclass];
+    mp_ptr = &cp_ptr->spells;
 
 
    if (auto_respawn_race == -1)
@@ -3570,10 +3570,10 @@ void resurrect_borg(void)
     auto_class = p_ptr->pclass;
 
     /* Extract the class pointer */
-    cb_ptr = &class_info[auto_class];
+    cb_ptr = &c_info[auto_class];
 
     /* Extract the magic pointer */
-    mb_ptr = &magic_info[auto_class];
+    mb_ptr = &cb_ptr->spells;
 
 
     /*** Hack -- react to race and class ***/
@@ -3884,7 +3884,7 @@ void borg_log_death(void)
 
    fprintf(borg_log_file, "%s the %s %s, Level %d/%d\n", op_ptr->full_name,
            p_name + p_info[p_ptr->prace].name,
-           class_info[p_ptr->pclass].title,
+           c_name + c_info[p_ptr->pclass].name,
            p_ptr->lev, p_ptr->max_lev);
 
    fprintf(borg_log_file, "Exp: %lu  Gold: %lu  Turn: %lu\n", (long)total_points(), (long)p_ptr->au, (long)turn);
@@ -3928,7 +3928,7 @@ void borg_log_death_data(void)
 
     /* dump stuff for easy import to database */
    fprintf(borg_log_file, "%s, %s, %s, %d, %d, %s\n",borg_engine_date, p_name + p_info[p_ptr->prace].name,
-   class_info[p_ptr->pclass].title, p_ptr->lev, p_ptr->depth, p_ptr->died_from);
+   c_name + c_info[p_ptr->pclass].name, p_ptr->lev, p_ptr->depth, p_ptr->died_from);
 
    my_fclose(borg_log_file);
 }
@@ -5579,7 +5579,7 @@ void borg_init_9(void)
         for (i = 0; i < MAX_CLASS; i++)
         {
             /* Check the race */
-            if (prefix(buf, class_info[i].title))
+            if (prefix(buf, c_name + c_info[i].name))
             {
                 /* We got one */
                 auto_class = i;
@@ -5589,10 +5589,10 @@ void borg_init_9(void)
     }
 #endif /* not BORG_TK */
     /* Extract the class pointer */
-    cb_ptr = &class_info[auto_class];
+    cb_ptr = &c_info[auto_class];
 
     /* Extract the magic pointer */
-    mb_ptr = &magic_info[auto_class];
+    mb_ptr = &cb_ptr->spells;
 
 
     /*** Hack -- react to race and class ***/
@@ -5699,7 +5699,7 @@ void borg_write_map(bool ask)
 
    fprintf(borg_map_file, "%s the %s %s, Level %d/%d\n", op_ptr->full_name,
            p_name + p_info[p_ptr->prace].name,
-           class_info[p_ptr->pclass].title,
+           c_name + c_info[p_ptr->pclass].name,
            p_ptr->lev, p_ptr->max_lev);
 
    fprintf(borg_map_file, "Exp: %lu  Gold: %lu  Turn: %lu\n", (long)total_points(), (long)p_ptr->au, (long)turn);
@@ -5949,7 +5949,7 @@ void borg_write_map(bool ask)
 
 
     /* Dump the spells */
-    if (mb_ptr->spell_book)
+    if (cb_ptr->spell_book)
     {
         fprintf(borg_map_file,"\n\n   [ Spells ] \n\n");
         fprintf(borg_map_file,"Name                           Legal Times cast\n");
@@ -5962,7 +5962,7 @@ void borg_write_map(bool ask)
 
                 if (as->level <99)
                 {
-                    if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+                    if (cb_ptr->spell_book == TV_PRAYER_BOOK)
                     {
                         legal = (borg_prayer_legal(i, j) ? "Yes" : "No ");
                     }
@@ -7580,7 +7580,7 @@ void do_cmd_borg(void)
             Term_save();
 
             /* Dump the spells */
-            if (mb_ptr->spell_book)
+            if (cb_ptr->spell_book)
             {
 
             int i,j;
@@ -7599,7 +7599,7 @@ void do_cmd_borg(void)
 
                     if (as->level <99)
                     {
-                        if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+                        if (cb_ptr->spell_book == TV_PRAYER_BOOK)
                         {
                             legal = (borg_prayer_legal(i, j) ? "Legal" : "Not Legal ");
                         }

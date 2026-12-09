@@ -12,6 +12,48 @@ of AngbandTk to the next, in reverse-chronological order (most recent
 versions first).
 
 <h1>
+<a name="293r1">
+AngbandTk 2.9.3r1 (OmnibandTk Redux, 2026)
+</a>
+</h1>
+
+<h3>Engine Upgrade (Angband 2.9.3)</h3>
+<ul>
+<li>
+Merged Vanilla Angband 2.9.3 into AngbandTk, updating all 42 changed engine
+source files while preserving the Tk frontend hooks and extensions.
+</li>
+<li>
+Adopted the Angband 2.9.3 externalized class and pricing tables
+(<code>p_class.txt</code> / <code>c_info</code> and <code>cost_adj.txt</code>)
+along with all updated <code>lib/edit/*.txt</code>, <code>lib/help/*.txt</code>,
+and <code>lib/file/news.txt</code> files.
+</li>
+<li>
+Updated APWBorg (<code>borg.dll</code>) and DLL exports
+(<code>angband.def</code>) for Angband 2.9.3 compatibility.
+</li>
+</ul>
+
+<h3>OmnibandTk Redux Modernization</h3>
+<ul>
+<li>
+Upgraded the embedded runtime from Tcl/Tk 8.5.7 to Tcl/Tk 8.6.18 and zlib 1.4,
+including Tcl 8.6 C API compatibility, <code>msgcat</code> 1.6 support, and a
+pure-Tcl 8.6 <code>TclZip</code> implementation using built-in zlib.
+</li>
+<li>
+Replaced the legacy proprietary BASS audio backend with cross-platform
+SDL3 3.4.22 and SDL3_mixer 3.2.6 (<code>sound-sdl3.dll</code> and
+<code>music-sdl3.dll</code>), supporting WAV, MP3, OGG/Vorbis, FLAC, and MIDI
+playback out of the box.
+</li>
+<li>
+Migrated the Windows build system from Cygwin/Jam to CMake and MSYS2 MINGW32.
+</li>
+</ul>
+
+<h1>
 <a name="292r3">
 AngbandTk 2.9.2r3 (May 8, 2009)
 </a>

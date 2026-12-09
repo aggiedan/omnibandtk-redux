@@ -16,6 +16,9 @@ cmake_install.cmake
 *.exp
 *.pdb
 
+# Local upstream reference sources (for diffing/porting, do not push)
+reference/
+
 # Local AI / Antigravity / MCP workspace configs (keep local, do not push)
 .agents/
 .antigravity/

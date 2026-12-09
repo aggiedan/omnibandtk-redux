@@ -302,8 +302,7 @@ static void roff_aux(int r_idx)
 			/* But we've also killed it */
 			if (dead)
 			{
-				roff(format(", but you have avenged %s!  ",
-						plural(l_ptr->r_deaths, "him", "them")));
+				roff(", but you have taken revenge!  ");
 			}
 
 			/* Unavenged (ever) */
@@ -391,7 +390,7 @@ static void roff_aux(int r_idx)
 		int fd;
 
 		/* Build the filename */
-		path_build(buf, 1024, ANGBAND_DIR_DATA, "r_info.raw");
+		path_build(buf, 1024, ANGBAND_DIR_DATA, "monster.raw");
 
 		/* Open the "raw" file */
 		fd = fd_open(buf, O_RDONLY);
@@ -606,10 +605,9 @@ static void roff_aux(int r_idx)
 		i = (long) r_ptr->mexp * r_ptr->level / p_ptr->lev;
 
 		/* calculate the fractional exp part scaled by 100, */
-		/* must use long arithmetic to avoid overflow  */
-		j =
-			((((long) r_ptr->mexp * r_ptr->level % p_ptr->lev) *
-				(long) 1000 / p_ptr->lev + 5) / 10);
+		/* must use long arithmetic to avoid overflow */
+		j = ((((long)r_ptr->mexp * r_ptr->level % p_ptr->lev) *
+			  (long)1000 / p_ptr->lev + 5) / 10);
 
 		/* Mention the experience */
 		roff(format(" is worth %ld.%02ld point%s", (long) i, (long) j,

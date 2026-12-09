@@ -379,14 +379,14 @@ static void borg_notice_aux1(void)
         (((adj_con_mhp[my_stat_ind[A_CON]] -128) * borg_skill[BI_CLEVEL]) / 2);
 
     /* 'Mana' is actually the 'mana adjustment' */
-    if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+    if (cb_ptr->spell_book == TV_PRAYER_BOOK)
     {
         borg_skill[BI_SP_ADJ] =
             ((adj_mag_mana[my_stat_ind[A_WIS]] * borg_skill[BI_CLEVEL]) / 2);
         borg_skill[BI_FAIL1] = adj_mag_stat[my_stat_ind[A_WIS]];
         borg_skill[BI_FAIL2] = adj_mag_fail[my_stat_ind[A_WIS]];
     }
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK)
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK)
     {
         borg_skill[BI_SP_ADJ] =
             ((adj_mag_mana[my_stat_ind[A_INT]] * borg_skill[BI_CLEVEL]) / 2);
@@ -878,7 +878,7 @@ static void borg_notice_aux2(void)
             case TV_MAGIC_BOOK:
             case TV_PRAYER_BOOK:
             /* Skip incorrect books */
-            if (item->tval != mb_ptr->spell_book) break;
+            if (item->tval != cb_ptr->spell_book) break;
             /* Count the books */
             amt_book[item->sval] += item->iqty;
             break;
@@ -3035,7 +3035,7 @@ static void borg_notice_home_aux2(auto_item *in_item, bool no_items)
                 num_gloves += item->iqty;
 
                 /* most gloves hurt magic for spell-casters */
-                if (mb_ptr->spell_book == TV_MAGIC_BOOK && auto_msp > 3)
+                if (cb_ptr->spell_book == TV_MAGIC_BOOK && auto_msp > 3)
                 {
                     /* Penalize non-usable gloves */
                     if (item->iqty &&
@@ -3194,7 +3194,7 @@ static void borg_notice_home_aux2(auto_item *in_item, bool no_items)
             case TV_PRAYER_BOOK:
 
             /* Skip incorrect books */
-            if (item->tval != mb_ptr->spell_book) break;
+            if (item->tval != cb_ptr->spell_book) break;
 
             /* Count the books */
             num_book[item->sval] += item->iqty;
@@ -3321,7 +3321,7 @@ static void borg_notice_home_aux2(auto_item *in_item, bool no_items)
                 if (!in_item && !no_items) num_ez_heal_true += item->iqty;
                 break;
 
-                case SV_POTION_BESERK_STRENGTH:
+                case SV_POTION_BERSERK_STRENGTH:
                 num_berserk += item->iqty;
                 break;
 
@@ -3733,10 +3733,10 @@ static s32b borg_power_aux2(void)
     cur_wgt += auto_items[INVEN_FEET].weight;
 
     /* Determine the weight allowance */
-    max_wgt = mb_ptr->spell_weight;
+    max_wgt = cb_ptr->spell_weight;
 
     /* Hack -- heavy armor hurts magic */
-    if (mb_ptr->spell_book &&
+    if (cb_ptr->spell_book &&
         (((cur_wgt - max_wgt) / 10) > 0) &&
         ((adj_mag_mana[my_stat_ind[A_INT]] * borg_skill[BI_CLEVEL]) / 2) < 150)
     {
@@ -3773,13 +3773,13 @@ static s32b borg_power_aux2(void)
     if (borg_worships_mana)
     {
         /* Priests / paladins */
-        if (mb_ptr->spell_book == TV_PRAYER_BOOK &&
+        if (cb_ptr->spell_book == TV_PRAYER_BOOK &&
             my_stat_ind[A_WIS] <= 37 )
             {
                 value += (my_stat_ind[A_WIS] * 250L);
             }
          /* Mages / Rogues / Rangers */
-        if (mb_ptr->spell_book == TV_MAGIC_BOOK &&
+        if (cb_ptr->spell_book == TV_MAGIC_BOOK &&
             my_stat_ind[A_INT] <= 37 )
             {
                 value += (my_stat_ind[A_INT] * 250L);
@@ -3811,7 +3811,7 @@ static s32b borg_power_aux2(void)
     /*** Penalize bad magic ***/
 
     /* Hack -- most gloves hurt magic for spell-casters */
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK && auto_class == CLASS_MAGE)
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK && auto_class == CLASS_MAGE)
     {
         item = &auto_items[INVEN_HANDS];
 
@@ -3826,7 +3826,7 @@ static s32b borg_power_aux2(void)
     }
 
     /* Hack -- most gloves hurt magic for spell-casters */
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK && (auto_class == CLASS_RANGER ||
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK && (auto_class == CLASS_RANGER ||
         auto_class == CLASS_ROGUE))
     {
         item = &auto_items[INVEN_HANDS];
@@ -4003,11 +4003,11 @@ static s32b borg_power_aux2(void)
     /* Hack -- Reward add stat */
     if (amt_add_stat[A_STR]) value += 50000;
     if (amt_add_stat[A_INT]) value += 20000;
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK)
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK)
         if (amt_add_stat[A_INT]) value += 75000;
 
     if (amt_add_stat[A_WIS]) value += 20000;
-    if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+    if (cb_ptr->spell_book == TV_PRAYER_BOOK)
         if (amt_add_stat[A_WIS]) value += 75000;
     if (amt_add_stat[A_DEX]) value += 50000;
     if (amt_add_stat[A_CON]) value += 50000;
@@ -4409,7 +4409,7 @@ static s32b borg_power_aux3(void)
     value += (my_stat_ind[A_STR] * 100L);
 
     /* Hack -- Reward intelligence bonus */
-    if ((mb_ptr->spell_book == TV_MAGIC_BOOK) &&
+    if ((cb_ptr->spell_book == TV_MAGIC_BOOK) &&
         (my_stat_ind[A_INT] <= 37 ))
     {
         value += (my_stat_ind[A_INT] * 500L);
@@ -4441,7 +4441,7 @@ static s32b borg_power_aux3(void)
     }
 
     /* Hack -- Reward wisdom bonus */
-    if ((mb_ptr->spell_book == TV_PRAYER_BOOK) &&
+    if ((cb_ptr->spell_book == TV_PRAYER_BOOK) &&
         (my_stat_ind[A_WIS] <= 37 ))
     {
         value += (my_stat_ind[A_WIS] * 200L);
@@ -4724,10 +4724,10 @@ static s32b borg_power_aux3(void)
     cur_wgt += auto_items[INVEN_FEET].weight;
 
     /* Determine the weight allowance */
-    max_wgt = mb_ptr->spell_weight;
+    max_wgt = cb_ptr->spell_weight;
 
     /* Hack -- heavy armor hurts magic */
-    if (mb_ptr->spell_book &&
+    if (cb_ptr->spell_book &&
         (((cur_wgt - max_wgt) / 10) > 0) &&
         ((adj_mag_mana[my_stat_ind[A_INT]] * borg_skill[BI_CLEVEL]) / 2) < 150)
     {
@@ -4739,7 +4739,7 @@ static s32b borg_power_aux3(void)
     /*** Penalize bad magic ***/
 
     /* Hack -- most gloves hurt magic for spell-casters */
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK && auto_class == CLASS_MAGE)
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK && auto_class == CLASS_MAGE)
     {
         item = &auto_items[INVEN_HANDS];
 
@@ -4775,9 +4775,9 @@ static s32b borg_power_aux3(void)
         /* protect from stat drain */
         if (borg_skill[BI_SSTR]) value += 35000L;
         /* extra bonus for spell casters */
-        if (mb_ptr->spell_book == TV_MAGIC_BOOK && borg_skill[BI_SINT]) value += 45000L;
+        if (cb_ptr->spell_book == TV_MAGIC_BOOK && borg_skill[BI_SINT]) value += 45000L;
         /* extra bonus for spell casters */
-        if (mb_ptr->spell_book == TV_PRAYER_BOOK && borg_skill[BI_SWIS]) value += 35000L;
+        if (cb_ptr->spell_book == TV_PRAYER_BOOK && borg_skill[BI_SWIS]) value += 35000L;
         if (borg_skill[BI_SCON]) value += 55000L;
         if (borg_skill[BI_SDEX]) value += 15000L;
         if (borg_skill[BI_WS_EVIL])  value += 15000L;
@@ -5420,11 +5420,11 @@ static s32b borg_power_aux4(void)
     /* Hack -- Reward add stat */
     if (amt_add_stat[A_STR]) value += 50000;
     if (amt_add_stat[A_INT]) value += 20000;
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK)
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK)
         if (amt_add_stat[A_INT]) value += 50000;
 
     if (amt_add_stat[A_WIS]) value += 20000;
-    if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+    if (cb_ptr->spell_book == TV_PRAYER_BOOK)
         if (amt_add_stat[A_WIS]) value += 50000;
     if (amt_add_stat[A_DEX]) value += 50000;
     if (amt_add_stat[A_CON]) value += 50000;
@@ -5871,7 +5871,7 @@ static s32b borg_power_home_aux1(void)
             value += 15 * 300L + 6 * 200L + (home_stat_add[A_CON] - 21) * 1L;
 
     /* int and wis are only bonused for spell casters. */
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK)
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK)
     {
         if (home_stat_add[A_INT] < 20)
             value += home_stat_add[A_INT] * 400L;
@@ -5883,7 +5883,7 @@ static s32b borg_power_home_aux1(void)
                          (home_stat_add[A_INT] - 26) * 5L;
     }
 
-    if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+    if (cb_ptr->spell_book == TV_PRAYER_BOOK)
     {
         if (home_stat_add[A_WIS] < 20)
             value += home_stat_add[A_WIS] * 400L;
@@ -6487,7 +6487,7 @@ static int borg_danger_aux1(int i)
             if (borg_prayer_legal(6, 3)) break;
             z += 150;
             /* extra scary for spell caster */
-            if (mb_ptr->spell_book == TV_MAGIC_BOOK)
+            if (cb_ptr->spell_book == TV_MAGIC_BOOK)
                 z += 350;
             if ((pfe) && !borg_attacking)
                 z /= 2;
@@ -6503,7 +6503,7 @@ static int borg_danger_aux1(int i)
             if (borg_prayer_legal(6, 3)) break;
             z += 150;
             /* extra scary for pray'er */
-            if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+            if (cb_ptr->spell_book == TV_PRAYER_BOOK)
                 z += 350;
             if ((pfe) && !borg_attacking)
                 z /= 2;
@@ -8741,11 +8741,11 @@ static cptr borg_prepared_aux2(int depth)
     /* have some minimal stats */
     if (auto_stat[A_STR] < 7) return ("low STR");
 
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK)
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK)
     {
         if (auto_stat[A_INT] < 7) return ("low INT");
     }
-    if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+    if (cb_ptr->spell_book == TV_PRAYER_BOOK)
     {
         if (auto_stat[A_WIS] < 7) return ("low WIS");
     }
@@ -8827,11 +8827,11 @@ static cptr borg_prepared_aux2(int depth)
 
     if (auto_stat[A_STR] < 16) return ("low STR");
 
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK)
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK)
     {
         if (auto_stat[A_INT] < 16) return ("low INT");
     }
-    if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+    if (cb_ptr->spell_book == TV_PRAYER_BOOK)
     {
         if (auto_stat[A_WIS] < 16) return ("low WIS");
     }
@@ -8867,11 +8867,11 @@ static cptr borg_prepared_aux2(int depth)
     /* High stats XXX XXX XXX */
     if (auto_stat[A_STR] < 18+40) return ("low STR");
 
-    if (mb_ptr->spell_book == TV_MAGIC_BOOK)
+    if (cb_ptr->spell_book == TV_MAGIC_BOOK)
     {
         if (auto_stat[A_INT] < 18+100) return ("low INT");
     }
-    if (mb_ptr->spell_book == TV_PRAYER_BOOK)
+    if (cb_ptr->spell_book == TV_PRAYER_BOOK)
     {
         if (auto_stat[A_WIS] < 18+100) return ("low WIS");
     }

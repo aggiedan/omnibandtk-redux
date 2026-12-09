@@ -59,7 +59,7 @@
 *Goal: Advance Vanilla Angband through minor-version checkpoints without breaking the Tk frontend.*
 
 - [ ] Build headless Tcl regression test suite using fixed RNG seeds (dungeon gen, monsters, combat, save/load)
-- [ ] Advance Vanilla Angband to `2.9.3` → run regression suite → tag `v0.4.0-beta`
+- [x] Advance Vanilla Angband to `2.9.3` (`AngbandTk 2.9.3r1` + `borg.dll` updated for `p_class.txt`/`c_info`)
 - [ ] Advance Vanilla Angband to `3.0.9` → run regression suite → tag `v0.5.0-beta`
 - [ ] Advance Vanilla Angband to `3.5.1` (updating `player_type`/`object_type` accessors) → run regression suite → tag `v0.6.0-beta`
 - [ ] Build thin C state-adapter layer (static pointers for active `struct player *` and `struct chunk *`) to bridge the 4.0 global-array removal
@@ -71,6 +71,7 @@
 *Goal: Bring modern QoL features into KAngband, OAngband, and ZAngband while preserving their unique mechanics.*
 
 - [ ] Backport modern subsystems into **ZAngbandTk** (preserving wilderness, chaos patrons, mutations) → tag `v0.8.0-beta`
+- [x] Upgrade **KAngbandTk** to final upstream **Kangband 2.9.3r1** (Angband 2.9.3 rebase: `p_class.txt`/`c_info`, `lib/quest/`, new plot quests, and 2.9.3/2.9.3r1 bugfixes)
 - [ ] Backport modern subsystems into **KAngbandTk** (preserving quests, arena) → tag `v0.9.0-beta`
 - [ ] Backport modern subsystems into **OAngbandTk** (preserving combat math, specialties) → tag `v0.9.5-rc1`
 - [ ] Final cross-platform packaging, documentation, and stability pass → tag **`v1.0.0`**

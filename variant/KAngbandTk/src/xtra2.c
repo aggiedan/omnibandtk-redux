@@ -937,6 +937,9 @@ bool set_oppose_acid(int v)
 {
 	bool notice = FALSE;
 
+	/* Suceptibility */
+	if (p_ptr->hurt_acid) return (FALSE);
+
 	/* Hack -- Force good values */
 	v = (v > 10000) ? 10000 : (v < 0) ? 0 : v;
 
@@ -989,6 +992,9 @@ bool set_oppose_acid(int v)
 bool set_oppose_elec(int v)
 {
 	bool notice = FALSE;
+
+	/* Suceptibility */
+	if (p_ptr->hurt_elec) return (FALSE);
 
 	/* Hack -- Force good values */
 	v = (v > 10000) ? 10000 : (v < 0) ? 0 : v;
@@ -1043,6 +1049,9 @@ bool set_oppose_fire(int v)
 {
 	bool notice = FALSE;
 
+	/* Suceptibility */
+	if (p_ptr->hurt_fire) return (FALSE);
+
 	/* Hack -- Force good values */
 	v = (v > 10000) ? 10000 : (v < 0) ? 0 : v;
 
@@ -1095,6 +1104,9 @@ bool set_oppose_fire(int v)
 bool set_oppose_cold(int v)
 {
 	bool notice = FALSE;
+
+	/* Suceptibility */
+	if (p_ptr->hurt_cold) return (FALSE);
 
 	/* Hack -- Force good values */
 	v = (v > 10000) ? 10000 : (v < 0) ? 0 : v;
@@ -1767,6 +1779,9 @@ bool set_tim_sus_chr(int v)
 bool set_oppose_ld(int v)
 {
 	bool notice = FALSE;
+
+	/* Suceptibility */
+	if (p_ptr->hurt_lite) return (FALSE);
 
 	/* Hack -- Force good values */
 	v = (v > 10000) ? 10000 : (v < 0) ? 0 : v;
@@ -3104,8 +3119,8 @@ void monster_death(int m_idx)
 
 					if (!(quest[i].flags & QUEST_FLAG_SILENT))
 					{
-						sound(SNDGRP_EVENT, SND_QUEST_DONE, 0);	/* ALLOW_SOUND */
-						msg_print("You have completed your quest!");
+						message(MSG_QUEST_COMPLETE, 0,
+						        "You have completed your quest!");
 						message_flush();
 					}
 
@@ -3144,8 +3159,8 @@ void monster_death(int m_idx)
 					else
 					{
 						quest[i].status = QUEST_STATUS_COMPLETED;
-						sound(SNDGRP_EVENT, SND_QUEST_DONE, 0);	/* ALLOW_SOUND */
-						msg_print("You just completed your quest!");
+						message(MSG_QUEST_COMPLETE, 0,
+						        "You have completed your quest!");
 						message_flush();
 					}
 				}
@@ -3169,8 +3184,8 @@ void monster_death(int m_idx)
 
 					if (!(quest[i].flags & QUEST_FLAG_SILENT))
 					{
-						sound(SNDGRP_EVENT, SND_QUEST_DONE, 0);	/* ALLOW_SOUND */
-						msg_print("You just completed your quest!");
+						message(MSG_QUEST_COMPLETE, 0,
+						        "You have completed your quest!");
 						message_flush();
 					}
 
@@ -3192,8 +3207,8 @@ void monster_death(int m_idx)
 
 					if (!(quest[i].flags & QUEST_FLAG_SILENT))
 					{
-						sound(SNDGRP_EVENT, SND_QUEST_DONE, 0);	/* ALLOW_SOUND */
-						msg_print("You just completed your quest!");
+						message(MSG_QUEST_COMPLETE, 0,
+						        "You just completed your quest!");
 						message_flush();
 					}
 					quest[i].cur_num = 0;
@@ -3334,8 +3349,8 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note, bool bypet)
 				m_name);
 		}
 
-		/* Maximum player level */
-		div = p_ptr->max_lev;
+		/* Player level */
+		div = p_ptr->lev;
 
 		/* Give some experience for the kill */
 		new_exp = ((long) r_ptr->mexp * r_ptr->level) / div;
@@ -3419,7 +3434,7 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note, bool bypet)
 	}
 
 	/* Sometimes a monster gets scared by damage */
-	if (!m_ptr->monfear && !(r_ptr->flags3 & (RF3_NO_FEAR)))
+	if (!m_ptr->monfear && !(r_ptr->flags3 & (RF3_NO_FEAR)) && (dam > 0))
 	{
 		int percentage;
 
@@ -3430,8 +3445,8 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note, bool bypet)
 		 * Run (sometimes) if at 10% or less of max hit points,
 		 * or (usually) when hit for half its current hit points
 		 */
-		if (((percentage <= 10) && (rand_int(10) < percentage)) ||
-			((dam >= m_ptr->hp) && (rand_int(100) < 80)))
+		if ((randint(10) >= percentage) ||
+		    ((dam >= m_ptr->hp) && (rand_int(100) < 80)))
 		{
 			/* Hack -- note fear */
 			(*fear) = TRUE;
@@ -3442,7 +3457,7 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note, bool bypet)
 		}
 	}
 
-#endif
+#endif /* ALLOW_FEAR */
 
 
 	/* Not dead yet */

@@ -1,6 +1,6 @@
 set loc ja
 
-::msgcat::mcset $loc copyright "%s: Copyright (c) 2009 Tim Baker"
+::msgcat::mcset $loc copyright "%s: Copyright (c) 1997-2009 Tim Baker, 2026 Dan Luera"
 
 ::msgcat::mcset $loc original-a "Based on Angband: Copyright (c) 2000 R. Ruehlmann"
 ::msgcat::mcset $loc original-k "Based on KAngband: Copyright (c) 2000 John I'anson-Holton"
@@ -8,7 +8,6 @@ set loc ja
 ::msgcat::mcset $loc original-z "Based on ZAngband (c) the ZAngband Dev Team"
 
 ::msgcat::mcset $loc newsgroup "Newsgroup: rec.games.roguelike.angband"
-::msgcat::mcset $loc email "Send comments to omnibandtk@shaw.ca"
 
 # Fonts
 if {[Platform unix]} {

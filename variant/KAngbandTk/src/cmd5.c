@@ -51,13 +51,13 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known)
 #if 1 /* BUG -- TNB */
 	cptr p = "prayer";
 
-	if ((mp_ptr->spell_book == TV_ILLUSION_BOOK) ||
-		(mp_ptr->spell_book == TV_MAGIC_BOOK))
+	if ((cp_ptr->spell_book == TV_ILLUSION_BOOK) ||
+		(cp_ptr->spell_book == TV_MAGIC_BOOK))
 	{
 		p = "spell";
 	}
 #else /* BUG -- TNB */
-	cptr p = ((mp_ptr->spell_book == TV_MAGIC_BOOK) ? "spell" : "prayer");
+	cptr p = ((cp_ptr->spell_book == TV_MAGIC_BOOK) ? "spell" : "prayer");
 #endif /* BUG -- TNB */
 
 #ifdef ALLOW_REPEAT
@@ -69,8 +69,8 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known)
 
 		/* Verify the spell is in this book */
 		if ((spell < 32)
-			? (spell_flags[mp_ptr->spell_type][sval][0] & (1L << spell))
-			: (spell_flags[mp_ptr->spell_type][sval][1] & (1L << (spell -
+			? (spell_flags[cp_ptr->spell_type][sval][0] & (1L << spell))
+			: (spell_flags[cp_ptr->spell_type][sval][1] & (1L << (spell -
 				32))))
 		{
 			/* Verify the spell is okay */
@@ -90,11 +90,9 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known)
 	for (spell = 0; spell < PY_MAX_SPELLS; spell++)
 	{
 		/* Check for this spell */
-		if ((spell <
-				32) ? (spell_flags[mp_ptr->
-			   spell_type][sval][0] & (1L << spell))
-			: (spell_flags[mp_ptr->spell_type][sval][1] & (1L << (spell -
-						32))))
+		if ((spell < 32) ?
+		    (spell_flags[cp_ptr->spell_type][sval][0] & (1L << spell)) :
+		    (spell_flags[cp_ptr->spell_type][sval][1] & (1L << (spell - 32))))
 		{
 			/* Collect this spell */
 			spells[num++] = spell;
@@ -256,9 +254,9 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known)
 			s_ptr = &mp_ptr->info[spell];
 
 			/* Prompt */
-			strnfmt(tmp_val, 78, "%^s %s (%d mana, %d%% fail)? ", prompt,
-				spell_names[mp_ptr->spell_type][spell], s_ptr->smana,
-				spell_chance(spell));
+			strnfmt(tmp_val, 78, "%^s %s (%d mana, %d%% fail)? ",
+			        prompt, spell_names[cp_ptr->spell_type][spell],
+			        s_ptr->smana, spell_chance(spell));
 
 			/* Belay that order */
 			if (!get_check(tmp_val))
@@ -318,7 +316,7 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known)
 void do_cmd_browse(void)
 {
 	/* Warriors are illiterate */
-	if (!mp_ptr->spell_book)
+	if (!cp_ptr->spell_book)
 	{
 		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 		msg_print("You cannot read books!");
@@ -376,7 +374,7 @@ void do_cmd_browse(void)
 	sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 
 	/* Warriors are illiterate */
-	if (!mp_ptr->spell_book)
+	if (!cp_ptr->spell_book)
 	{
 		msg_print("You cannot read books!");
 		return;
@@ -401,7 +399,7 @@ void do_cmd_browse(void)
 #endif
 
 	/* Restrict choices to "useful" books */
-	item_tester_tval = mp_ptr->spell_book;
+	item_tester_tval = cp_ptr->spell_book;
 
 	/* Get an item */
 	q = "Browse which book? ";
@@ -436,11 +434,9 @@ void do_cmd_browse(void)
 	for (spell = 0; spell < PY_MAX_SPELLS; spell++)
 	{
 		/* Check for this spell */
-		if ((spell <
-				32) ? (spell_flags[mp_ptr->
-			   spell_type][sval][0] & (1L << spell))
-			: (spell_flags[mp_ptr->spell_type][sval][1] & (1L << (spell -
-						32))))
+		if ((spell < 32) ?
+		    (spell_flags[cp_ptr->spell_type][sval][0] & (1L << spell)) :
+		    (spell_flags[cp_ptr->spell_type][sval][1] & (1L << (spell - 32))))
 		{
 			/* Collect this spell */
 			spells[num++] = spell;
@@ -491,7 +487,7 @@ static bool item_tester_hook_book(const object_type * o_ptr, bool known)
 	int spell;
 
 	/* Require the right kind of book */
-	if (o_ptr->tval != mp_ptr->spell_book)
+	if (o_ptr->tval != cp_ptr->spell_book)
 		return (FALSE);
 
 	/* Extract spells */
@@ -499,8 +495,8 @@ static bool item_tester_hook_book(const object_type * o_ptr, bool known)
 	{
 		/* Check for this spell */
 		if ((spell <
-				32) ? (spell_flags[mp_ptr->spell_type][o_ptr->
-			   sval][0] & (1L << spell)) : (spell_flags[mp_ptr->
+				32) ? (spell_flags[cp_ptr->spell_type][o_ptr->
+			   sval][0] & (1L << spell)) : (spell_flags[cp_ptr->
 					spell_type][o_ptr->sval][1] & (1L << (spell - 32))))
 		{
 			/* Look for "okay" spells */
@@ -541,7 +537,7 @@ void do_cmd_study(void)
 	int spell = -1;
 
 #if 0 /* BUG -- TNB */
-	cptr p = ((mp_ptr->spell_book == TV_MAGIC_BOOK) ? "spell" : "prayer");
+	cptr p = ((cp_ptr->spell_book == TV_MAGIC_BOOK) ? "spell" : "prayer");
 #endif /* BUG -- TNB */
 
 	cptr q, s;
@@ -551,14 +547,14 @@ void do_cmd_study(void)
 #if 1 /* BUG -- TNB */
 	cptr p = "prayer";
 
-	if ((mp_ptr->spell_book == TV_ILLUSION_BOOK) ||
-		(mp_ptr->spell_book == TV_MAGIC_BOOK))
+	if ((cp_ptr->spell_book == TV_ILLUSION_BOOK) ||
+		(cp_ptr->spell_book == TV_MAGIC_BOOK))
 	{
 		p = "spell";
 	}
 #endif /* BUG -- TNB */
 
-	if (!mp_ptr->spell_book)
+	if (!cp_ptr->spell_book)
 	{
 		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 		msg_print("You cannot read books!");
@@ -591,7 +587,7 @@ void do_cmd_study(void)
 #if 1 /* TNB */
 	item_tester_hook = item_tester_hook_study;
 #else /* TNB */
-	item_tester_tval = mp_ptr->spell_book;
+	item_tester_tval = cp_ptr->spell_book;
 #endif /* TNB */
 
 	/* Get an item */
@@ -623,8 +619,8 @@ void do_cmd_study(void)
 	handle_stuff();
 
 
-	/* Mage & Illusionist -- Learn a selected spell */
-	if ((mp_ptr->spell_book == TV_MAGIC_BOOK) || (mp_ptr->spell_book == TV_ILLUSION_BOOK)) /* added -KMW- */
+	/* Mage -- Learn a selected spell */
+	if (cp_ptr->flags & CF_CHOOSE_SPELLS)
 	{
 		/* Ask for a spell, allow cancel */
 #if 1 /* TNB */
@@ -635,10 +631,7 @@ void do_cmd_study(void)
 			return;
 #endif /* TNB */
 	}
-
-	/* Priest & Druid -- Learn a random prayer */
-	if ((mp_ptr->spell_book == TV_PRAYER_BOOK) ||
-		(mp_ptr->spell_book == TV_NATURE_BOOK))
+	else
 	{
 		int k = 0;
 
@@ -648,11 +641,9 @@ void do_cmd_study(void)
 		for (spell = 0; spell < PY_MAX_SPELLS; spell++)
 		{
 			/* Check spells in the book */
-			if ((spell <
-					32) ? (spell_flags[mp_ptr->
-				   spell_type][sval][0] & (1L << spell))
-				: (spell_flags[mp_ptr->
-spell_type][sval][1] & (1L << (spell - 32))))
+			if ((spell < 32) ?
+			    (spell_flags[cp_ptr->spell_type][sval][0] & (1L << spell)) :
+			    (spell_flags[cp_ptr->spell_type][sval][1] & (1L << (spell - 32))))
 			{
 				/* Skip non "okay" prayers */
 				if (!spell_okay(spell, FALSE))
@@ -708,9 +699,8 @@ spell_type][sval][1] & (1L << (spell - 32))))
 	p_ptr->spell_order[i] = spell;
 
 	/* Mention the result */
-	sound(SNDGRP_EVENT, SND_SPELL_LEARN, 0); /* ALLOW_SOUND */
-	message_format(MSG_STUDY, 0, "You have learned the %s of %s.", p,
-		spell_names[mp_ptr->spell_type][spell]);
+	message_format(MSG_STUDY, 0, "You have learned the %s of %s.",
+	           p, spell_names[cp_ptr->spell_type][spell]);
 
 	/* One less spell available */
 	p_ptr->new_spells--;
@@ -780,7 +770,7 @@ static void do_cmd_cast_spell(void)
 #if 1 /* TNB */
 	item_tester_hook = item_tester_hook_cast;
 #else /* TNB */
-	item_tester_tval = mp_ptr->spell_book;
+	item_tester_tval = cp_ptr->spell_book;
 #endif /* TNB */
 
 	/* Get an item */
@@ -875,9 +865,9 @@ static void do_cmd_cast_spell(void)
 		sound(SNDGRP_EVENT, SND_SPELL_CAST, 0);	/* ALLOW_SOUND */
 
 		/* Hack -- chance of "beam" instead of "bolt" */
-		beam = ((p_ptr->pclass == CLASS_MAGE) ? plev : (plev / 2));
+		beam = ((cp_ptr->flags & CF_BEAM) ? plev : (plev / 2));
 
-		/* Spells.  */
+		/* Spells. */
 		switch (spell)
 		{
 			case SPELL_MAGIC_MISSILE:
@@ -1536,7 +1526,7 @@ static void do_cmd_pray_priest(void)
 
 
 	/* Restrict choices */
-	item_tester_tval = mp_ptr->spell_book;
+	item_tester_tval = cp_ptr->spell_book;
 
 	/* Get an item */
 	q = "Use which book? ";
@@ -1742,11 +1732,10 @@ static void do_cmd_pray_priest(void)
 
 			case PRAYER_ORB_OF_DRAINING:
 			{
-				if (!get_aim_dir(&dir))
-					return;
-				fire_ball(GF_HOLY_ORB, dir, (damroll(3,
-							6) + plev + (plev / ((p_ptr->pclass ==
-									2) ? 2 : 4))), ((plev < 30) ? 2 : 3));
+				if (!get_aim_dir(&dir)) return;
+				fire_ball(GF_HOLY_ORB, dir, (damroll(3, 6) + plev +
+				     (plev / ((cp_ptr->flags & CF_BLESS_WEAPON) ? 2 : 4))),
+				     ((plev < 30) ? 2 : 3));
 				break;
 			}
 
@@ -2177,7 +2166,7 @@ static void do_cmd_cast_illusion(void)
 
 
 	/* Restrict choices to spell books */
-	item_tester_tval = mp_ptr->spell_book;
+	item_tester_tval = cp_ptr->spell_book;
 
 	/* Get an item */
 	q = "Use which book? ";
@@ -2271,9 +2260,9 @@ static void do_cmd_cast_illusion(void)
 		sound(SNDGRP_EVENT, SND_SPELL_CAST, 0);	/* ALLOW_SOUND */
 
 		/* Hack -- chance of "beam" instead of "bolt" */
-		beam = ((p_ptr->pclass == CLASS_ILLUSIONIST) ? plev : (plev / 2));
+		beam = ((cp_ptr->flags & CF_BEAM) ? plev : (plev / 2));
 
-		/* Spells.  */
+		/* Spells. */
 		switch (spell)
 		{
 			case ILLUS_CONFUSION_BOLT:
@@ -2884,7 +2873,7 @@ static void do_cmd_pray_druid(void)
 #if 1 /* TNB */
 	item_tester_hook = item_tester_hook_cast;
 #else /* TNB */
-	item_tester_tval = mp_ptr->spell_book;
+	item_tester_tval = cp_ptr->spell_book;
 #endif /* TNB */
 
 	/* Get an item */
@@ -2979,7 +2968,7 @@ static void do_cmd_pray_druid(void)
 		sound(SNDGRP_EVENT, SND_SPELL_CAST, 0);	/* ALLOW_SOUND */
 
 		/* Hack -- chance of "beam" instead of "bolt" */
-		beam = ((p_ptr->pclass == CLASS_DRUID) ? plev : (plev / 2));
+		beam = ((cp_ptr->flags & CF_BEAM) ? plev : (plev / 2));
 
 		switch (spell)
 		{
@@ -3522,23 +3511,23 @@ static void do_cmd_pray_druid(void)
 void do_cmd_cast(void)
 {
 	/* Require spell ability */
-	if (mp_ptr->spell_book == TV_MAGIC_BOOK)
+	if (cp_ptr->spell_book == TV_MAGIC_BOOK)
 	{
 		do_cmd_cast_spell();
 		return;
 	}
-	else if (mp_ptr->spell_book == TV_ILLUSION_BOOK)
+	else if (cp_ptr->spell_book == TV_ILLUSION_BOOK)
 	{
 		do_cmd_cast_illusion();
 		return;
 	}
 #if 1 /* TNB */
-	if (mp_ptr->spell_book == TV_PRAYER_BOOK)
+	if (cp_ptr->spell_book == TV_PRAYER_BOOK)
 	{
 		do_cmd_pray_priest();
 		return;
 	}
-	if (mp_ptr->spell_book == TV_NATURE_BOOK)
+	if (cp_ptr->spell_book == TV_NATURE_BOOK)
 	{
 		do_cmd_pray_druid();
 		return;
@@ -3559,23 +3548,23 @@ void do_cmd_cast(void)
 void do_cmd_pray(void)
 {
 	/* Must use prayer books */
-	if (mp_ptr->spell_book == TV_PRAYER_BOOK)
+	if (cp_ptr->spell_book == TV_PRAYER_BOOK)
 	{
 		do_cmd_pray_priest();
 		return;
 	}
-	if (mp_ptr->spell_book == TV_NATURE_BOOK)
+	else if (cp_ptr->spell_book == TV_NATURE_BOOK)
 	{
 		do_cmd_pray_druid();
 		return;
 	}
 #if 1 /* TNB */
-	if (mp_ptr->spell_book == TV_MAGIC_BOOK)
+	if (cp_ptr->spell_book == TV_MAGIC_BOOK)
 	{
 		do_cmd_cast_spell();
 		return;
 	}
-	if (mp_ptr->spell_book == TV_ILLUSION_BOOK)
+	if (cp_ptr->spell_book == TV_ILLUSION_BOOK)
 	{
 		do_cmd_cast_illusion();
 		return;

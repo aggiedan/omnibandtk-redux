@@ -39,8 +39,7 @@ static void do_cmd_wiz_hack_ben(void)
 				byte a = TERM_RED;
 
 				/* Display proper cost */
-				if (cave_cost[y][x] != i)
-					continue;
+				if (cave_cost[y][x] != i) continue;
 
 				/* Reliability in yellow */
 				if (cave_when[y][x] == cave_when[py][px])
@@ -68,8 +67,7 @@ static void do_cmd_wiz_hack_ben(void)
 		prt(format("Depth %d: ", i), 0, 0);
 
 		/* Get key */
-		if (inkey() == ESCAPE)
-			break;
+		if (inkey() == ESCAPE) break;
 
 		/* Redraw map */
 		prt_map();
@@ -159,17 +157,14 @@ static void do_cmd_wiz_change_aux(void)
 		sprintf(tmp_val, "%d", p_ptr->stat_max[i]);
 
 		/* Query */
-		if (!get_string(ppp, tmp_val, 3))
-			return;
+		if (!get_string(ppp, tmp_val, 4)) return;
 
 		/* Extract */
 		tmp_int = atoi(tmp_val);
 
 		/* Verify */
-		if (tmp_int > 18 + 100)
-			tmp_int = 18 + 100;
-		else if (tmp_int < 3)
-			tmp_int = 3;
+		if (tmp_int > 18+100) tmp_int = 18+100;
+		else if (tmp_int < 3) tmp_int = 3;
 
 		/* Save it */
 		p_ptr->stat_cur[i] = p_ptr->stat_max[i] = tmp_int;
@@ -177,36 +172,32 @@ static void do_cmd_wiz_change_aux(void)
 
 
 	/* Default */
-	sprintf(tmp_val, "%ld", (long) (p_ptr->au));
+	sprintf(tmp_val, "%ld", (long)(p_ptr->au));
 
 	/* Query */
-	if (!get_string("Gold: ", tmp_val, 9))
-		return;
+	if (!get_string("Gold: ", tmp_val, 10)) return;
 
 	/* Extract */
 	tmp_long = atol(tmp_val);
 
 	/* Verify */
-	if (tmp_long < 0)
-		tmp_long = 0L;
+	if (tmp_long < 0) tmp_long = 0L;
 
 	/* Save */
 	p_ptr->au = tmp_long;
 
 
 	/* Default */
-	sprintf(tmp_val, "%ld", (long) (p_ptr->exp));
+	sprintf(tmp_val, "%ld", (long)(p_ptr->exp));
 
 	/* Query */
-	if (!get_string("Experience: ", tmp_val, 9))
-		return;
+	if (!get_string("Experience: ", tmp_val, 10)) return;
 
 	/* Extract */
 	tmp_long = atol(tmp_val);
 
 	/* Verify */
-	if (tmp_long < 0)
-		tmp_long = 0L;
+	if (tmp_long < 0) tmp_long = 0L;
 
 	/* Save */
 	p_ptr->exp = tmp_long;
@@ -215,18 +206,16 @@ static void do_cmd_wiz_change_aux(void)
 	check_experience();
 
 	/* Default */
-	sprintf(tmp_val, "%ld", (long) (p_ptr->max_exp));
+	sprintf(tmp_val, "%ld", (long)(p_ptr->max_exp));
 
 	/* Query */
-	if (!get_string("Max Exp: ", tmp_val, 9))
-		return;
+	if (!get_string("Max Exp: ", tmp_val, 10)) return;
 
 	/* Extract */
 	tmp_long = atol(tmp_val);
 
 	/* Verify */
-	if (tmp_long < 0)
-		tmp_long = 0L;
+	if (tmp_long < 0) tmp_long = 0L;
 
 	/* Save */
 	p_ptr->max_exp = tmp_long;
@@ -302,7 +291,7 @@ static void do_cmd_wiz_change(void)
 /*
  * Display an item's properties
  */
-static void wiz_display_item(object_type * o_ptr)
+static void wiz_display_item(const object_type *o_ptr)
 {
 	int j = 0;
 
@@ -322,49 +311,143 @@ static void wiz_display_item(object_type * o_ptr)
 	prt(buf, 2, j);
 
 	prt(format("kind = %-5d  level = %-4d  tval = %-5d  sval = %-5d",
-			o_ptr->k_idx, k_info[o_ptr->k_idx].level, o_ptr->tval,
-			o_ptr->sval), 4, j);
+	           o_ptr->k_idx, k_info[o_ptr->k_idx].level,
+	           o_ptr->tval, o_ptr->sval), 4, j);
 
 	prt(format("number = %-3d  wgt = %-6d  ac = %-5d    damage = %dd%d",
-			o_ptr->number, o_ptr->weight, o_ptr->ac, o_ptr->dd, o_ptr->ds),
-		5, j);
+	           o_ptr->number, o_ptr->weight,
+	           o_ptr->ac, o_ptr->dd, o_ptr->ds), 5, j);
 
 	prt(format("pval = %-5d  toac = %-5d  tohit = %-4d  todam = %-4d",
-			o_ptr->pval, o_ptr->to_a, o_ptr->to_h, o_ptr->to_d), 6, j);
+	           o_ptr->pval, o_ptr->to_a, o_ptr->to_h, o_ptr->to_d), 6, j);
 
-	prt(format("name1 = %-4d  name2 = %-4d  cost = %ld", o_ptr->name1,
-			o_ptr->name2, (long) object_value(o_ptr)), 7, j);
+	prt(format("name1 = %-4d  name2 = %-4d  cost = %ld",
+	           o_ptr->name1, o_ptr->name2, (long)object_value(o_ptr)), 7, j);
 
-	prt(format("ident = %04x  timeout = %-d", o_ptr->ident,
-			o_ptr->timeout), 8, j);
+	prt(format("ident = %04x  timeout = %-d",
+	           o_ptr->ident, o_ptr->timeout), 8, j);
 
 	prt("+------------FLAGS1------------+", 10, j);
 	prt("AFFECT..........SLAY......BRAND.", 11, j);
-	prt("                ae      x qpaefc", 12, j);	/* Added flag for poison -KMW- */
-	prt("siwdcc  ssidsa  nvudotgdd uoclio", 13, j);	/* Added flag for venom -KMW- */
-	prt("tnieoh  trnipt  iinmrrnrr a ierl", 14, j);
-	prt("rtsxna..lcfgdk..mldncltgg.k.dced", 15, j);
+	prt("                ae      xvfpaefc", 12, j);
+	prt("siwdcc  ssidsasmnvudotgddrroclio", 13, j);
+	prt("tnieoh  trnipthgiinmrrnrrpciierl", 14, j);
+	prt("rtsxna..lcfgdkttmldncltgglesdced", 15, j);
 	prt_binary(f1, 16, j);
 
 	prt("+------------FLAGS2------------+", 17, j);
-	prt("SUST....IMMUN.RESIST............", 18, j);
-	prt("        aefcp psaefcp ldbc sn   ", 19, j);
-	prt("siwdcc  clioo atclioo ialoshtncd", 20, j);
-	prt("tnieoh  ierli raierli trnnnrhehi", 21, j);
-	prt("rtsxna..dceds.atdceds.ekdfddrxss", 22, j);
+	prt("SUST..HURT..IMM.RESIST..........", 18, j);
+	prt("      l aefcaefcaefcpfldbc sn   ", 19, j);
+	prt("siwdcci cliocliocliooeialoshtncd", 20, j);
+	prt("tnieoht ierlierlierliatrnnnrhehi", 21, j);
+	prt("rtsxnae dceddceddcedsrekdfddrxss", 22, j);
 	prt_binary(f2, 23, j);
 
-	prt("+------------FLAGS3------------+", 10, j + 32);
-	prt("        ehsi  st    iiiiadta  hp", 11, j + 32);
-	prt("        aihnf ee    ggggcregb vr", 12, j + 32);
-	prt("        sdose eld   nnnntalrl ym", 13, j + 32);
-	prt("        yewta ieirmsrrrriieaeccc", 14, j + 32);
-	prt("        ktmatlnpgeihaefcvnpvsuuu", 15, j + 32);
-	prt("        nyoahivaeggoclioaeoasrrr", 16, j + 32);
-	prt("        opdretitsehtierltxrtesss", 17, j + 32);
-	prt("        westreshtntsdcedeptedeee", 18, j + 32);
-	prt_binary(f3, 19, j + 32);
+	prt("+------------FLAGS3------------+", 10, j+32);
+	prt("s   ts h vol tadiiii i aiehs  hp", 11, j+32);
+	prt("lf  eefo ace egrgggggnbcnaih  vr", 12, j+32);
+	prt("we  lerl mhvilgannnnhvltssdo  ym", 13, j+32);
+	prt("da reied paimerirrrroieityew ccc", 14, j+32);
+	prt("itlepnel iotppanaefcsssvaktm uuu", 15, j+32);
+	prt("ghigavai rtaaovecliotbsaanyo rrr", 16, j+32);
+	prt("seteticf iitcraxierllletropd sss", 17, j+32);
+	prt("trenhste ccetttpdcedyedetwes eee", 18, j+32);
+	prt_binary(f3, 19, j+32);
 }
+
+
+/*
+ * A structure to hold a tval and its description
+ */
+#if 0 /* Already defined in types.h */
+typedef struct tval_desc
+{
+	int tval;
+	cptr desc;
+} tval_desc;
+#endif
+
+/*
+ * A list of tvals and their textual names
+ */
+static const tval_desc tvals[] =
+{
+	{ TV_SWORD,             "Sword"                },
+	{ TV_POLEARM,           "Polearm"              },
+	{ TV_HAFTED,            "Hafted Weapon"        },
+	{ TV_BOW,               "Bow"                  },
+	{ TV_ARROW,             "Arrows"               },
+	{ TV_BOLT,              "Bolts"                },
+	{ TV_SHOT,              "Shots"                },
+	{ TV_SHIELD,            "Shield"               },
+	{ TV_CROWN,             "Crown"                },
+	{ TV_HELM,              "Helm"                 },
+	{ TV_GLOVES,            "Gloves"               },
+	{ TV_BOOTS,             "Boots"                },
+	{ TV_CLOAK,             "Cloak"                },
+	{ TV_DRAG_ARMOR,        "Dragon Scale Mail"    },
+	{ TV_HARD_ARMOR,        "Hard Armor"           },
+	{ TV_SOFT_ARMOR,        "Soft Armor"           },
+	{ TV_RING,              "Ring"                 },
+	{ TV_AMULET,            "Amulet"               },
+	{ TV_LITE,              "Lite"                 },
+	{ TV_POTION,            "Potion"               },
+	{ TV_SCROLL,            "Scroll"               },
+	{ TV_WAND,              "Wand"                 },
+	{ TV_STAFF,             "Staff"                },
+	{ TV_ROD,               "Rod"                  },
+	{ TV_PRAYER_BOOK,       "Priest Book"          },
+	{ TV_MAGIC_BOOK,        "Magic Book"           },
+	{ TV_ILLUSION_BOOK,     "Illusion Book"        }, /* -KMW- */
+	{ TV_NATURE_BOOK,       "Druid Book"           }, /* -KMW- */
+	{ TV_SPIKE,             "Spikes"               },
+	{ TV_DIGGING,           "Digger"               },
+	{ TV_CHEST,             "Chest"                },
+	{ TV_FOOD,              "Food"                 },
+	{ TV_FLASK,             "Flask"                },
+	{ TV_SKELETON,          "Skeletons"            },
+	{ TV_BOTTLE,            "Empty bottle"         },
+	{ TV_JUNK,              "Junk"                 },
+	{ 0,                    NULL                   }
+};
+
+
+/*
+ * Strip an "object name" into a buffer
+ */
+static void strip_name(char *buf, int k_idx)
+{
+	char *t;
+
+	object_kind *k_ptr = &k_info[k_idx];
+
+	cptr str = (k_name + k_ptr->name);
+
+
+	/* Skip past leading characters */
+	while ((*str == ' ') || (*str == '&')) str++;
+
+	/* Copy useful chars */
+	for (t = buf; *str; str++)
+	{
+		if (*str != '~') *t++ = *str;
+	}
+
+	/* Terminate the new name */
+	*t = '\0';
+}
+
+
+/*
+ * Hack -- title for each column
+ *
+ * This will not work with "EBCDIC", I would think.  XXX XXX XXX
+ *
+ * The third column head overlaps the first after 17 items are
+ * listed.  XXX XXX XXX
+ */
+static char head[3] =
+{ 'a', 'A', '0' };
 
 
 /*
@@ -394,29 +477,24 @@ static int wiz_create_itemtype(void)
 	{
 		row = 2 + (num % 20);
 		col = 30 * (num / 20);
-		ch = head[num / 20] + (num % 20);
+		ch = head[num/20] + (num%20);
 		prt(format("[%c] %s", ch, tvals[num].desc), row, col);
 	}
 
-	/* Me need to know the maximal possible tval_index */
+	/* We need to know the maximal possible tval_index */
 	max_num = num;
 
 	/* Choose! */
-	if (!get_com("Get what type of object? ", &ch))
-		return (0);
+	if (!get_com("Get what type of object? ", &ch)) return (0);
 
 	/* Analyze choice */
 	num = -1;
-	if ((ch >= head[0]) && (ch < head[0] + 20))
-		num = ch - head[0];
-	if ((ch >= head[1]) && (ch < head[1] + 20))
-		num = ch - head[1] + 20;
-	if ((ch >= head[2]) && (ch < head[2] + 17))
-		num = ch - head[2] + 40;
+	if ((ch >= head[0]) && (ch < head[0] + 20)) num = ch - head[0];
+	if ((ch >= head[1]) && (ch < head[1] + 20)) num = ch - head[1] + 20;
+	if ((ch >= head[2]) && (ch < head[2] + 17)) num = ch - head[2] + 40;
 
 	/* Bail out if choice is illegal */
-	if ((num < 0) || (num >= max_num))
-		return (0);
+	if ((num < 0) || (num >= max_num)) return (0);
 
 	/* Base object type chosen, fill in tval */
 	tval = tvals[num].tval;
@@ -437,13 +515,12 @@ static int wiz_create_itemtype(void)
 		if (k_ptr->tval == tval)
 		{
 			/* Hack -- Skip instant artifacts */
-			if (k_ptr->flags3 & (TR3_INSTA_ART))
-				continue;
+			if (k_ptr->flags3 & (TR3_INSTA_ART)) continue;
 
 			/* Prepare it */
 			row = 2 + (num % 20);
 			col = 30 * (num / 20);
-			ch = head[num / 20] + (num % 20);
+			ch = head[num/20] + (num%20);
 
 			/* Get the "name" of object "i" */
 			strip_name(buf, i);
@@ -460,21 +537,16 @@ static int wiz_create_itemtype(void)
 	max_num = num;
 
 	/* Choose! */
-	if (!get_com(format("What Kind of %s? ", tval_desc), &ch))
-		return (0);
+	if (!get_com(format("What Kind of %s? ", tval_desc), &ch)) return (0);
 
 	/* Analyze choice */
 	num = -1;
-	if ((ch >= head[0]) && (ch < head[0] + 20))
-		num = ch - head[0];
-	if ((ch >= head[1]) && (ch < head[1] + 20))
-		num = ch - head[1] + 20;
-	if ((ch >= head[2]) && (ch < head[2] + 17))
-		num = ch - head[2] + 40;
+	if ((ch >= head[0]) && (ch < head[0] + 20)) num = ch - head[0];
+	if ((ch >= head[1]) && (ch < head[1] + 20)) num = ch - head[1] + 20;
+	if ((ch >= head[2]) && (ch < head[2] + 17)) num = ch - head[2] + 40;
 
 	/* Bail out if choice is "illegal" */
-	if ((num < 0) || (num >= max_num))
-		return (0);
+	if ((num < 0) || (num >= max_num)) return (0);
 
 	/* And return successful */
 	return (choice[num]);
@@ -484,41 +556,36 @@ static int wiz_create_itemtype(void)
 /*
  * Tweak an item
  */
-static void wiz_tweak_item(object_type * o_ptr)
+static void wiz_tweak_item(object_type *o_ptr)
 {
 	cptr p;
 	char tmp_val[80];
 
 
 	/* Hack -- leave artifacts alone */
-	if (artifact_p(o_ptr))
-		return;
+	if (artifact_p(o_ptr)) return;
 
 	p = "Enter new 'pval' setting: ";
 	sprintf(tmp_val, "%d", o_ptr->pval);
-	if (!get_string(p, tmp_val, 5))
-		return;
+	if (!get_string(p, tmp_val, 6)) return;
 	o_ptr->pval = atoi(tmp_val);
 	wiz_display_item(o_ptr);
 
 	p = "Enter new 'to_a' setting: ";
 	sprintf(tmp_val, "%d", o_ptr->to_a);
-	if (!get_string(p, tmp_val, 5))
-		return;
+	if (!get_string(p, tmp_val, 6)) return;
 	o_ptr->to_a = atoi(tmp_val);
 	wiz_display_item(o_ptr);
 
 	p = "Enter new 'to_h' setting: ";
 	sprintf(tmp_val, "%d", o_ptr->to_h);
-	if (!get_string(p, tmp_val, 5))
-		return;
+	if (!get_string(p, tmp_val, 6)) return;
 	o_ptr->to_h = atoi(tmp_val);
 	wiz_display_item(o_ptr);
 
 	p = "Enter new 'to_d' setting: ";
 	sprintf(tmp_val, "%d", o_ptr->to_d);
-	if (!get_string(p, tmp_val, 5))
-		return;
+	if (!get_string(p, tmp_val, 6)) return;
 	o_ptr->to_d = atoi(tmp_val);
 	wiz_display_item(o_ptr);
 }
@@ -527,7 +594,7 @@ static void wiz_tweak_item(object_type * o_ptr)
 /*
  * Apply magic to an item or turn it into an artifact. -Bernd-
  */
-static void wiz_reroll_item(object_type * o_ptr)
+static void wiz_reroll_item(object_type *o_ptr)
 {
 	object_type *i_ptr;
 	object_type object_type_body;
@@ -538,8 +605,7 @@ static void wiz_reroll_item(object_type * o_ptr)
 
 
 	/* Hack -- leave artifacts alone */
-	if (artifact_p(o_ptr))
-		return;
+	if (artifact_p(o_ptr)) return;
 
 
 	/* Get local object */
@@ -629,7 +695,7 @@ static void wiz_reroll_item(object_type * o_ptr)
  * counter flags to prevent weirdness.  We use the items to collect
  * statistics on item creation relative to the initial item.
  */
-static void wiz_statistics(object_type * o_ptr)
+static void wiz_statistics(object_type *o_ptr)
 {
 	long i, matches, better, worse, other;
 
@@ -641,13 +707,11 @@ static void wiz_statistics(object_type * o_ptr)
 	object_type *i_ptr;
 	object_type object_type_body;
 
-	cptr q =
-		"Rolls: %ld, Matches: %ld, Better: %ld, Worse: %ld, Other: %ld";
+	cptr q = "Rolls: %ld, Matches: %ld, Better: %ld, Worse: %ld, Other: %ld";
 
 
 	/* Mega-Hack -- allow multiple artifacts XXX XXX XXX */
-	if (artifact_p(o_ptr))
-		a_info[o_ptr->name1].cur_num = 0;
+	if (artifact_p(o_ptr)) a_info[o_ptr->name1].cur_num = 0;
 
 
 	/* Interact */
@@ -659,8 +723,7 @@ static void wiz_statistics(object_type * o_ptr)
 		wiz_display_item(o_ptr);
 
 		/* Get choices */
-		if (!get_com(pmt, &ch))
-			break;
+		if (!get_com(pmt, &ch)) break;
 
 		if (ch == 'n' || ch == 'N')
 		{
@@ -690,8 +753,8 @@ static void wiz_statistics(object_type * o_ptr)
 		}
 
 		/* Let us know what we are doing */
-		msg_format("Creating a lot of %s items. Base level = %d.", quality,
-			p_ptr->depth);
+		msg_format("Creating a lot of %s items. Base level = %d.",
+		           quality, p_ptr->depth);
 		message_flush();
 
 		/* Set counters to zero */
@@ -733,39 +796,36 @@ static void wiz_statistics(object_type * o_ptr)
 
 
 			/* Mega-Hack -- allow multiple artifacts XXX XXX XXX */
-			if (artifact_p(i_ptr))
-				a_info[i_ptr->name1].cur_num = 0;
+			if (artifact_p(i_ptr)) a_info[i_ptr->name1].cur_num = 0;
 
 
 			/* Test for the same tval and sval. */
-			if ((o_ptr->tval) != (i_ptr->tval))
-				continue;
-			if ((o_ptr->sval) != (i_ptr->sval))
-				continue;
+			if ((o_ptr->tval) != (i_ptr->tval)) continue;
+			if ((o_ptr->sval) != (i_ptr->sval)) continue;
 
 			/* Check for match */
 			if ((i_ptr->pval == o_ptr->pval) &&
-				(i_ptr->to_a == o_ptr->to_a) &&
-				(i_ptr->to_h == o_ptr->to_h) &&
-				(i_ptr->to_d == o_ptr->to_d))
+			    (i_ptr->to_a == o_ptr->to_a) &&
+			    (i_ptr->to_h == o_ptr->to_h) &&
+			    (i_ptr->to_d == o_ptr->to_d))
 			{
 				matches++;
 			}
 
 			/* Check for better */
 			else if ((i_ptr->pval >= o_ptr->pval) &&
-				(i_ptr->to_a >= o_ptr->to_a) &&
-				(i_ptr->to_h >= o_ptr->to_h) &&
-				(i_ptr->to_d >= o_ptr->to_d))
+			         (i_ptr->to_a >= o_ptr->to_a) &&
+			         (i_ptr->to_h >= o_ptr->to_h) &&
+			         (i_ptr->to_d >= o_ptr->to_d))
 			{
 				better++;
 			}
 
 			/* Check for worse */
 			else if ((i_ptr->pval <= o_ptr->pval) &&
-				(i_ptr->to_a <= o_ptr->to_a) &&
-				(i_ptr->to_h <= o_ptr->to_h) &&
-				(i_ptr->to_d <= o_ptr->to_d))
+			         (i_ptr->to_a <= o_ptr->to_a) &&
+			         (i_ptr->to_h <= o_ptr->to_h) &&
+			         (i_ptr->to_d <= o_ptr->to_d))
 			{
 				worse++;
 			}
@@ -784,15 +844,14 @@ static void wiz_statistics(object_type * o_ptr)
 
 
 	/* Hack -- Normally only make a single artifact */
-	if (artifact_p(o_ptr))
-		a_info[o_ptr->name1].cur_num = 1;
+	if (artifact_p(o_ptr)) a_info[o_ptr->name1].cur_num = 1;
 }
 
 
 /*
  * Change the quantity of a the item
  */
-static void wiz_quantity_item(object_type * o_ptr, bool carried)
+static void wiz_quantity_item(object_type *o_ptr, bool carried)
 {
 	int tmp_int;
 
@@ -800,24 +859,21 @@ static void wiz_quantity_item(object_type * o_ptr, bool carried)
 
 
 	/* Never duplicate artifacts */
-	if (artifact_p(o_ptr))
-		return;
+	if (artifact_p(o_ptr)) return;
 
 
 	/* Default */
 	sprintf(tmp_val, "%d", o_ptr->number);
 
 	/* Query */
-	if (get_string("Quantity: ", tmp_val, 2))
+	if (get_string("Quantity: ", tmp_val, 3))
 	{
 		/* Extract */
 		tmp_int = atoi(tmp_val);
 
 		/* Paranoia */
-		if (tmp_int < 1)
-			tmp_int = 1;
-		if (tmp_int > 99)
-			tmp_int = 99;
+		if (tmp_int < 1) tmp_int = 1;
+		if (tmp_int > 99) tmp_int = 99;
 
 		/* Adjust total weight being carried */
 		if (carried)
@@ -862,8 +918,7 @@ static void do_cmd_wiz_play(void)
 	/* Get an item */
 	q = "Play with which object? ";
 	s = "You have nothing to play with.";
-	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -896,8 +951,7 @@ static void do_cmd_wiz_play(void)
 		wiz_display_item(i_ptr);
 
 		/* Get choice */
-		if (!get_com("[a]ccept [s]tatistics [r]eroll [t]weak [q]uantity? ",
-				&ch))
+		if (!get_com("[a]ccept [s]tatistics [r]eroll [t]weak [q]uantity? ", &ch))
 			break;
 
 		if (ch == 'A' || ch == 'a')
@@ -990,8 +1044,7 @@ static void wiz_create_item(void)
 
 
 	/* Return if failed */
-	if (!k_idx)
-		return;
+	if (!k_idx) return;
 
 	/* Get local object */
 	i_ptr = &object_type_body;
@@ -1022,8 +1075,7 @@ static void wiz_create_artifact(int a_idx)
 	artifact_type *a_ptr = &a_info[a_idx];
 
 	/* Ignore "empty" artifacts */
-	if (!a_ptr->name)
-		return;
+	if (!a_ptr->name) return;
 
 	/* Get local object */
 	i_ptr = &object_type_body;
@@ -1035,8 +1087,7 @@ static void wiz_create_artifact(int a_idx)
 	k_idx = lookup_kind(a_ptr->tval, a_ptr->sval);
 
 	/* Oops */
-	if (!k_idx)
-		return;
+	if (!k_idx) return;
 
 	/* Create the artifact */
 	object_prep(i_ptr, k_idx);
@@ -1068,18 +1119,18 @@ static void wiz_create_artifact(int a_idx)
 static void do_cmd_wiz_cure_all(void)
 {
 	/* Remove curses */
-	(void) remove_all_curse();
+	(void)remove_all_curse();
 
 	/* Restore stats */
-	(void) res_stat(A_STR);
-	(void) res_stat(A_INT);
-	(void) res_stat(A_WIS);
-	(void) res_stat(A_CON);
-	(void) res_stat(A_DEX);
-	(void) res_stat(A_CHR);
+	(void)res_stat(A_STR);
+	(void)res_stat(A_INT);
+	(void)res_stat(A_WIS);
+	(void)res_stat(A_CON);
+	(void)res_stat(A_DEX);
+	(void)res_stat(A_CHR);
 
 	/* Restore the level */
-	(void) restore_level();
+	(void)restore_level();
 
 	/* Heal the player */
 	p_ptr->chp = p_ptr->mhp;
@@ -1090,18 +1141,18 @@ static void do_cmd_wiz_cure_all(void)
 	p_ptr->csp_frac = 0;
 
 	/* Cure stuff */
-	(void) set_blind(0);
-	(void) set_confused(0);
-	(void) set_poisoned(0);
-	(void) set_afraid(0);
-	(void) set_paralyzed(0);
-	(void) set_image(0);
-	(void) set_stun(0);
-	(void) set_cut(0);
-	(void) set_slow(0);
+	(void)set_blind(0);
+	(void)set_confused(0);
+	(void)set_poisoned(0);
+	(void)set_afraid(0);
+	(void)set_paralyzed(0);
+	(void)set_image(0);
+	(void)set_stun(0);
+	(void)set_cut(0);
+	(void)set_slow(0);
 
 	/* No longer hungry */
-	(void) set_food(PY_FOOD_MAX - 1);
+	(void)set_food(PY_FOOD_MAX - 1);
 
 	/* Redraw everything */
 	do_cmd_redraw();
@@ -1121,26 +1172,23 @@ static void do_cmd_wiz_jump(void)
 		char tmp_val[160];
 
 		/* Prompt */
-		sprintf(ppp, "Jump to level (0-%d): ", MAX_DEPTH - 1);
+		sprintf(ppp, "Jump to level (0-%d): ", MAX_DEPTH-1);
 
 		/* Default */
 		sprintf(tmp_val, "%d", p_ptr->depth);
 
 		/* Ask for a level */
-		if (!get_string(ppp, tmp_val, 10))
-			return;
+		if (!get_string(ppp, tmp_val, 11)) return;
 
 		/* Extract request */
 		p_ptr->command_arg = atoi(tmp_val);
 	}
 
 	/* Paranoia */
-	if (p_ptr->command_arg < 0)
-		p_ptr->command_arg = 0;
+	if (p_ptr->command_arg < 0) p_ptr->command_arg = 0;
 
 	/* Paranoia */
-	if (p_ptr->command_arg > MAX_DEPTH - 1)
-		p_ptr->command_arg = MAX_DEPTH - 1;
+	if (p_ptr->command_arg > MAX_DEPTH - 1) p_ptr->command_arg = MAX_DEPTH - 1;
 
 	/* Accept request */
 	msg_format("You jump to dungeon level %d.", p_ptr->command_arg);
@@ -1214,14 +1262,11 @@ static void do_cmd_rerate(void)
 
 		/* Legal values */
 		if ((p_ptr->player_hp[PY_MAX_LEVEL - 1] >= min_value) &&
-			(p_ptr->player_hp[PY_MAX_LEVEL - 1] <= max_value))
-			break;
+		    (p_ptr->player_hp[PY_MAX_LEVEL - 1] <= max_value)) break;
 	}
 
-	percent =
-		(int) (((long) p_ptr->player_hp[PY_MAX_LEVEL -
-		  1] * 200L) / (p_ptr->hitdie + ((PY_MAX_LEVEL -
-					1) * p_ptr->hitdie)));
+	percent = (int)(((long)p_ptr->player_hp[PY_MAX_LEVEL - 1] * 200L) /
+	                (p_ptr->hitdie + ((PY_MAX_LEVEL - 1) * p_ptr->hitdie)));
 
 	/* Update and redraw hitpoints */
 	p_ptr->update |= (PU_HP);
@@ -1250,7 +1295,7 @@ static void do_cmd_wiz_summon(int num)
 
 	for (i = 0; i < num; i++)
 	{
-		(void) summon_specific(py, px, p_ptr->depth, 0, FALSE);
+		(void)summon_specific(py, px, p_ptr->depth, 0, FALSE);
 	}
 }
 
@@ -1268,10 +1313,8 @@ static void do_cmd_wiz_named(int r_idx, bool slp)
 	int i, x, y;
 
 	/* Paranoia */
-	if (!r_idx)
-		return;
-	if (r_idx >= z_info->r_max - 1)
-		return;
+	if (!r_idx) return;
+	if (r_idx >= z_info->r_max-1) return;
 
 	/* Try 10 times */
 	for (i = 0; i < 10; i++)
@@ -1282,12 +1325,10 @@ static void do_cmd_wiz_named(int r_idx, bool slp)
 		scatter(&y, &x, py, px, d, 0);
 
 		/* Require empty grids */
-		if (!cave_empty_bold(y, x))
-			continue;
+		if (!cave_empty_bold(y, x)) continue;
 
 		/* Place it (allow groups) */
-		if (place_monster_aux(y, x, r_idx, slp, TRUE, 0))
-			break;
+		if (place_monster_aux(y, x, r_idx, slp, TRUE, 0)) break;
 	}
 }
 
@@ -1306,12 +1347,10 @@ static void do_cmd_wiz_zap(int d)
 		monster_type *m_ptr = &m_list[i];
 
 		/* Skip dead monsters */
-		if (!m_ptr->r_idx)
-			continue;
+		if (!m_ptr->r_idx) continue;
 
 		/* Skip distant monsters */
-		if (m_ptr->cdis > d)
-			continue;
+		if (m_ptr->cdis > d) continue;
 
 		/* Delete the monster */
 		delete_monster_idx(i);
@@ -1332,12 +1371,10 @@ static void do_cmd_wiz_unhide(int d)
 		monster_type *m_ptr = &m_list[i];
 
 		/* Skip dead monsters */
-		if (!m_ptr->r_idx)
-			continue;
+		if (!m_ptr->r_idx) continue;
 
 		/* Skip distant monsters */
-		if (m_ptr->cdis > d)
-			continue;
+		if (m_ptr->cdis > d) continue;
 
 		/* Optimize -- Repair flags */
 		repair_mflag_mark = repair_mflag_show = TRUE;
@@ -1367,61 +1404,28 @@ static void do_cmd_wiz_query(void)
 
 
 	/* Get a "debug command" */
-	if (!get_com("Debug Command Query: ", &cmd))
-		return;
+	if (!get_com("Debug Command Query: ", &cmd)) return;
 
 	/* Extract a flag */
 	switch (cmd)
 	{
-		case '0':
-			mask = (1 << 0);
-			break;
-		case '1':
-			mask = (1 << 1);
-			break;
-		case '2':
-			mask = (1 << 2);
-			break;
-		case '3':
-			mask = (1 << 3);
-			break;
-		case '4':
-			mask = (1 << 4);
-			break;
-		case '5':
-			mask = (1 << 5);
-			break;
-		case '6':
-			mask = (1 << 6);
-			break;
-		case '7':
-			mask = (1 << 7);
-			break;
+		case '0': mask = (1 << 0); break;
+		case '1': mask = (1 << 1); break;
+		case '2': mask = (1 << 2); break;
+		case '3': mask = (1 << 3); break;
+		case '4': mask = (1 << 4); break;
+		case '5': mask = (1 << 5); break;
+		case '6': mask = (1 << 6); break;
+		case '7': mask = (1 << 7); break;
 
-		case 'm':
-			mask |= (CAVE_MARK);
-			break;
-		case 'g':
-			mask |= (CAVE_GLOW);
-			break;
-		case 'r':
-			mask |= (CAVE_ROOM);
-			break;
-		case 'i':
-			mask |= (CAVE_ICKY);
-			break;
-		case 's':
-			mask |= (CAVE_SEEN);
-			break;
-		case 'v':
-			mask |= (CAVE_VIEW);
-			break;
-		case 't':
-			mask |= (CAVE_TEMP);
-			break;
-		case 'w':
-			mask |= (CAVE_WALL);
-			break;
+		case 'm': mask |= (CAVE_MARK); break;
+		case 'g': mask |= (CAVE_GLOW); break;
+		case 'r': mask |= (CAVE_ROOM); break;
+		case 'i': mask |= (CAVE_ICKY); break;
+		case 's': mask |= (CAVE_SEEN); break;
+		case 'v': mask |= (CAVE_VIEW); break;
+		case 't': mask |= (CAVE_TEMP); break;
+		case 'w': mask |= (CAVE_WALL); break;
 	}
 
 	/* Scan map */
@@ -1432,16 +1436,13 @@ static void do_cmd_wiz_query(void)
 			byte a = TERM_RED;
 
 			/* Given mask, show only those grids */
-			if (mask && !(cave_info[y][x] & mask))
-				continue;
+			if (mask && !(cave_info[y][x] & mask)) continue;
 
 			/* Given no mask, show unknown grids */
-			if (!mask && (cave_info[y][x] & (CAVE_MARK)))
-				continue;
+			if (!mask && (cave_info[y][x] & (CAVE_MARK))) continue;
 
 			/* Color */
-			if (cave_floor_bold(y, x))
-				a = TERM_YELLOW;
+			if (cave_floor_bold(y, x)) a = TERM_YELLOW;
 
 			/* Display player/floors/walls */
 			if ((y == py) && (x == px))
@@ -1494,13 +1495,12 @@ void do_cmd_debug(void)
 
 
 	/* Get a "debug command" */
-	if (!get_com("Debug Command: ", &cmd))
-		return;
+	if (!get_com("Debug Command: ", &cmd)) return;
 
 	/* Analyze the command */
 	switch (cmd)
 	{
-			/* Ignore */
+		/* Ignore */
 		case ESCAPE:
 		case ' ':
 		case '\n':
@@ -1511,7 +1511,7 @@ void do_cmd_debug(void)
 
 #ifdef ALLOW_SPOILERS
 
-			/* Hack -- Generate Spoilers */
+		/* Hack -- Generate Spoilers */
 		case '"':
 		{
 			do_cmd_spoilers();
@@ -1521,183 +1521,179 @@ void do_cmd_debug(void)
 #endif
 
 
-			/* Hack -- Help */
+		/* Hack -- Help */
 		case '?':
 		{
 			do_cmd_help();
 			break;
 		}
 
-			/* Cure all maladies */
+		/* Cure all maladies */
 		case 'a':
 		{
 			do_cmd_wiz_cure_all();
 			break;
 		}
 
-			/* Teleport to target */
+		/* Teleport to target */
 		case 'b':
 		{
 			do_cmd_wiz_bamf();
 			break;
 		}
 
-			/* Create any object */
+		/* Create any object */
 		case 'c':
 		{
 			wiz_create_item();
 			break;
 		}
 
-			/* Create an artifact */
+		/* Create an artifact */
 		case 'C':
 		{
 			wiz_create_artifact(p_ptr->command_arg);
 			break;
 		}
 
-			/* Detect everything */
+		/* Detect everything */
 		case 'd':
 		{
 			detect_all();
 			break;
 		}
 
-			/* Edit character */
+		/* Edit character */
 		case 'e':
 		{
 			do_cmd_wiz_change();
 			break;
 		}
 
-			/* View item info */
+		/* View item info */
 		case 'f':
 		{
-			(void) identify_fully();
+			(void)identify_fully();
 			break;
 		}
 
-			/* Good Objects */
+		/* Good Objects */
 		case 'g':
 		{
-			if (p_ptr->command_arg <= 0)
-				p_ptr->command_arg = 1;
+			if (p_ptr->command_arg <= 0) p_ptr->command_arg = 1;
 			acquirement(py, px, p_ptr->command_arg, FALSE);
 			break;
 		}
 
-			/* Hitpoint rerating */
+		/* Hitpoint rerating */
 		case 'h':
 		{
 			do_cmd_rerate();
 			break;
 		}
 
-			/* Identify */
+		/* Identify */
 		case 'i':
 		{
-			(void) ident_spell();
+			(void)ident_spell();
 			break;
 		}
 
-			/* Go up or down in the dungeon */
+		/* Go up or down in the dungeon */
 		case 'j':
 		{
 			do_cmd_wiz_jump();
 			break;
 		}
 
-			/* Self-Knowledge */
+		/* Self-Knowledge */
 		case 'k':
 		{
 			self_knowledge();
 			break;
 		}
 
-			/* Learn about objects */
+		/* Learn about objects */
 		case 'l':
 		{
 			do_cmd_wiz_learn();
 			break;
 		}
 
-			/* Magic Mapping */
+		/* Magic Mapping */
 		case 'm':
 		{
 			map_area();
 			break;
 		}
 
-			/* Summon Named Monster */
+		/* Summon Named Monster */
 		case 'n':
 		{
 			do_cmd_wiz_named(p_ptr->command_arg, TRUE);
 			break;
 		}
 
-			/* Object playing routines */
+		/* Object playing routines */
 		case 'o':
 		{
 			do_cmd_wiz_play();
 			break;
 		}
 
-			/* Phase Door */
+		/* Phase Door */
 		case 'p':
 		{
 			teleport_player(10);
 			break;
 		}
 
-			/* Query the dungeon */
+		/* Query the dungeon */
 		case 'q':
 		{
 			do_cmd_wiz_query();
 			break;
 		}
 
-			/* Summon Random Monster(s) */
+		/* Summon Random Monster(s) */
 		case 's':
 		{
-			if (p_ptr->command_arg <= 0)
-				p_ptr->command_arg = 1;
+			if (p_ptr->command_arg <= 0) p_ptr->command_arg = 1;
 			do_cmd_wiz_summon(p_ptr->command_arg);
 			break;
 		}
 
-			/* Teleport */
+		/* Teleport */
 		case 't':
 		{
 			teleport_player(100);
 			break;
 		}
 
-			/* Un-hide all monsters */
+		/* Un-hide all monsters */
 		case 'u':
 		{
-			if (p_ptr->command_arg <= 0)
-				p_ptr->command_arg = 255;
+			if (p_ptr->command_arg <= 0) p_ptr->command_arg = 255;
 			do_cmd_wiz_unhide(p_ptr->command_arg);
 			break;
 		}
 
-			/* Very Good Objects */
+		/* Very Good Objects */
 		case 'v':
 		{
-			if (p_ptr->command_arg <= 0)
-				p_ptr->command_arg = 1;
+			if (p_ptr->command_arg <= 0) p_ptr->command_arg = 1;
 			acquirement(py, px, p_ptr->command_arg, TRUE);
 			break;
 		}
 
-			/* Wizard Light the Level */
+		/* Wizard Light the Level */
 		case 'w':
 		{
 			wiz_lite();
 			break;
 		}
 
-			/* Increase Experience */
+		/* Increase Experience */
 		case 'x':
 		{
 			if (p_ptr->command_arg)
@@ -1711,23 +1707,22 @@ void do_cmd_debug(void)
 			break;
 		}
 
-			/* Zap Monsters (Genocide) */
+		/* Zap Monsters (Genocide) */
 		case 'z':
 		{
-			if (p_ptr->command_arg <= 0)
-				p_ptr->command_arg = MAX_SIGHT;
+			if (p_ptr->command_arg <= 0) p_ptr->command_arg = MAX_SIGHT;
 			do_cmd_wiz_zap(p_ptr->command_arg);
 			break;
 		}
 
-			/* Hack */
+		/* Hack */
 		case '_':
 		{
 			do_cmd_wiz_hack_ben();
 			break;
 		}
 
-			/* Oops */
+		/* Oops */
 		default:
 		{
 			msg_print("That is not a valid debug command.");
@@ -1744,3 +1739,5 @@ static int i = 0;
 #endif
 
 #endif
+
+

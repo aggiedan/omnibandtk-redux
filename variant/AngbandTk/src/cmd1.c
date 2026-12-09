@@ -286,8 +286,9 @@ sint tot_dam_aux(const object_type * o_ptr, int tdam,
 					mult = 3;
 			}
 
-			/* Slay Dragon  */
-			if ((f1 & (TR1_SLAY_DRAGON)) && (r_ptr->flags3 & (RF3_DRAGON)))
+			/* Slay Dragon */
+			if ((f1 & (TR1_SLAY_DRAGON)) &&
+			    (r_ptr->flags3 & (RF3_DRAGON)))
 			{
 				if (m_ptr->ml)
 				{
@@ -1945,7 +1946,7 @@ static const byte chome[] = { 0, 8, 9, 10, 7, 0, 11, 6, 5, 4 };
  *
  * Blunt Corridor -- If there is a wall two spaces ahead and
  * we seem to be in a corridor, then force a turn into the side
- * corridor, must be moving straight into a corridor here. ???
+ * corridor, must be moving straight into a corridor here. (?)
  *
  * Diagonal Corridor    Blunt Corridor (?)
  *       # #                  #

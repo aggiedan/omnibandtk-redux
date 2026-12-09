@@ -33,11 +33,13 @@ arg_graphics
 Bind_Generic
 blows_table
 borg_enter_score
+c_info
+c_name
+c_text
 cave_feat
 cave_m_idx
 cave_o_idx
 chest_traps
-class_info
 cp_ptr
 ddx_ddd
 ddy
@@ -69,7 +71,6 @@ k_name
 l_list
 lookup_kind
 m_list
-magic_info
 Main
 map_info
 message_add

@@ -2086,16 +2086,14 @@ bool highscore_predict = FALSE;
 
 static bool highscore_tester_class(high_score *the_score)
 {
-	int arena_number, cur_lev, p_c;
+	int cur_lev, p_c;
 	int building = highscore_tester_param;
 
 	p_c = atoi(the_score->p_c);
 	cur_lev = atoi(the_score->cur_lev);
-	arena_number = atoi(the_score->arena_number);
 
 	if (((p_c == (building - 10)) && (building != 1) && (building != 2)) ||
-		((building == 1) && (cur_lev >= PY_MAX_LEVEL)) ||
-		((building == 2) && (arena_number > MAX_ARENA_MONS)))
+		((building == 1) && (cur_lev >= PY_MAX_LEVEL)))
 	{
 		return (TRUE);
 	}
@@ -2487,9 +2485,9 @@ int HighScoreToArray(char *arrayName, high_score *the_score)
 		(char *) keyword_class[atoi(the_score->p_c)]);
 
 #if defined(KANGBANDTK)
-	(void) SetArrayValueLong(arrayName, "arena_number", atoi(the_score->arena_number));
-	(void) SetArrayValueLong(arrayName, "inside_arena", atoi(the_score->inside_arena));
-	(void) SetArrayValueLong(arrayName, "exit_bldg", atoi(the_score->exit_bldg));
+	(void) SetArrayValueLong(arrayName, "arena_number", 0);
+	(void) SetArrayValueLong(arrayName, "inside_arena", 0);
+	(void) SetArrayValueLong(arrayName, "exit_bldg", 0);
 #endif /* KANGBANDTK */
 
 	return TCL_OK;

@@ -39,8 +39,7 @@ bool suffix(cptr s, cptr t)
 	int slen = strlen(s);
 
 	/* Check for incompatible lengths */
-	if (tlen > slen)
-		return (FALSE);
+	if (tlen > slen) return (FALSE);
 
 	/* Compare "t" to the end of "s" */
 	return (!strcmp(s + slen - tlen, t));
@@ -56,8 +55,7 @@ bool prefix(cptr s, cptr t)
 	while (*t)
 	{
 		/* Compare content and length */
-		if (*t++ != *s++)
-			return (FALSE);
+		if (*t++ != *s++) return (FALSE);
 	}
 
 	/* Matched, we have a prefix */
@@ -69,7 +67,7 @@ bool prefix(cptr s, cptr t)
 /*
  * Redefinable "plog" action
  */
-void (*plog_aux) (cptr) = NULL;
+void (*plog_aux)(cptr) = NULL;
 
 /*
  * Print (or log) a "warning" message (ala "perror()")
@@ -78,12 +76,10 @@ void (*plog_aux) (cptr) = NULL;
 void plog(cptr str)
 {
 	/* Use the "alternative" function if possible */
-	if (plog_aux)
-		(*plog_aux) (str);
+	if (plog_aux) (*plog_aux)(str);
 
 	/* Just do a labeled fprintf to stderr */
-	else
-		(void) (fprintf(stderr, "%s: %s\n", argv0 ? argv0 : "?", str));
+	else (void)(fprintf(stderr, "%s: %s\n", argv0 ? argv0 : "?", str));
 }
 
 
@@ -91,7 +87,7 @@ void plog(cptr str)
 /*
  * Redefinable "quit" action
  */
-void (*quit_aux) (cptr) = NULL;
+void (*quit_aux)(cptr) = NULL;
 
 /*
  * Exit (ala "exit()").  If 'str' is NULL, do "exit(0)".
@@ -102,22 +98,19 @@ void (*quit_aux) (cptr) = NULL;
 void quit(cptr str)
 {
 	/* Attempt to use the aux function */
-	if (quit_aux)
-		(*quit_aux) (str);
+	if (quit_aux) (*quit_aux)(str);
 
 	/* Success */
-	if (!str)
-		(void) (exit(0));
+	if (!str) (void)(exit(0));
 
 	/* Extract a "special error code" */
-	if ((str[0] == '-') || (str[0] == '+'))
-		(void) (exit(atoi(str)));
+	if ((str[0] == '-') || (str[0] == '+')) (void)(exit(atoi(str)));
 
 	/* Send the string to plog() */
 	plog(str);
 
 	/* Failure */
-	(void) (exit(-1));
+	(void)(exit(EXIT_FAILURE));
 }
 
 
@@ -125,7 +118,7 @@ void quit(cptr str)
 /*
  * Redefinable "core" action
  */
-void (*core_aux) (cptr) = NULL;
+void (*core_aux)(cptr) = NULL;
 
 /*
  * Dump a core file, after printing a warning message
@@ -136,12 +129,10 @@ void core(cptr str)
 	char *crash = NULL;
 
 	/* Use the aux function */
-	if (core_aux)
-		(*core_aux) (str);
+	if (core_aux) (*core_aux)(str);
 
 	/* Dump the warning string */
-	if (str)
-		plog(str);
+	if (str) plog(str);
 
 	/* Attempt to Crash */
 	(*crash) = (*crash);
@@ -149,3 +140,7 @@ void core(cptr str)
 	/* Be sure we exited */
 	quit("core() failed");
 }
+
+
+
+

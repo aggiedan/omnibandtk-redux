@@ -1642,7 +1642,7 @@ static s16b m_bonus(int max, int level)
 /*
  * Cheat -- describe a created object for the user
  */
-static void object_mention(object_type * o_ptr)
+static void object_mention(const object_type *o_ptr)
 {
 	char o_name[O_NAME_MAX];
 
@@ -1674,10 +1674,13 @@ static void object_mention(object_type * o_ptr)
 
 /*
  * Attempt to change an object into an ego-item -MWK-
- * Better only called by apply_magic()
- * The return value is currently unused, but a wizard might be interested in it.
+ * Better only called by apply_magic().
+ * The return value says if we picked a cursed item (if allowed) and is
+ * passed on to a_m_aux1/2().
+ * If no legal ego item is found, this routine returns 0, resulting in
+ * an unenchanted item.
  */
-static bool make_ego_item(object_type * o_ptr, bool cursed)
+static int make_ego_item(object_type *o_ptr, bool only_good)
 {
 	int i, j, level;
 
@@ -1709,16 +1712,6 @@ static bool make_ego_item(object_type * o_ptr, bool cursed)
 		}
 	}
 
-	/*
-	 * Hack - *Cursed* items have a totally different level distribution
-	 * This is needed to obtain the old Weapons of Morgul distribution.
-	 */
-	if (cursed)
-	{
-		/* Probability goes linear with level */
-		level = object_level + rand_int(MAX_DEPTH - 1);
-	}
-
 	/* Reset total */
 	total = 0L;
 
@@ -1738,11 +1731,8 @@ static bool make_ego_item(object_type * o_ptr, bool cursed)
 		/* Get the actual kind */
 		e_ptr = &e_info[e_idx];
 
-		/* Test if this is a possible ego-item for value of (cursed) */
-		if (!cursed && (e_ptr->flags3 & TR3_LIGHT_CURSE))
-			continue;
-		if (cursed && !(e_ptr->flags3 & TR3_LIGHT_CURSE))
-			continue;
+		/* If we force good/great, don't create cursed */
+		if (only_good && (e_ptr->flags3 & TR3_LIGHT_CURSE)) continue;
 
 		/* Test if this is a legal ego-item type for this object */
 		for (j = 0; j < 3; j++)
@@ -1767,9 +1757,8 @@ static bool make_ego_item(object_type * o_ptr, bool cursed)
 		total += table[i].prob3;
 	}
 
-	/* No legal ego-items */
-	if (total <= 0)
-		return (FALSE);
+	/* No legal ego-items -- create a normal unenchanted one */
+	if (total == 0) return (0);
 
 
 	/* Pick an ego-item */
@@ -1787,9 +1776,10 @@ static bool make_ego_item(object_type * o_ptr, bool cursed)
 	}
 
 	/* We have one */
-	o_ptr->name2 = (byte) table[i].index;
+	e_idx = (byte)table[i].index;
+	o_ptr->name2 = e_idx;
 
-	return (TRUE);
+	return ((e_info[e_idx].flags3 & TR3_LIGHT_CURSE) ? -2 : 2);
 }
 
 
@@ -2675,6 +2665,10 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
  */
 static void a_m_aux_4(object_type * o_ptr, int level, int power)
 {
+	/* Unused parameters */
+	(void)level;
+	(void)power;
+
 	/* Apply magic (good or bad) according to type */
 	switch (o_ptr->tval)
 	{
@@ -2896,12 +2890,17 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		case TV_ARROW:
 		case TV_BOLT:
 		{
-			if (power)
-				a_m_aux_1(o_ptr, lev, power);
-			if (((power > 1) ? TRUE : FALSE) ||
-				((power < -1) ? TRUE : FALSE))
-				(void) make_ego_item(o_ptr,
-					(bool) ((power < 0) ? TRUE : FALSE));
+			if ((power > 1) || (power < -1))
+			{
+				int ego_power;
+
+				ego_power = make_ego_item(o_ptr, (bool)(good || great));
+
+				if (ego_power) power = ego_power;
+			}
+
+			if (power) a_m_aux_1(o_ptr, lev, power);
+
 			break;
 		}
 
@@ -2915,11 +2914,17 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		case TV_GLOVES:
 		case TV_BOOTS:
 		{
-			if (power)
-				a_m_aux_2(o_ptr, lev, power);
-			if (((power > 1) ? TRUE : FALSE) || (power < -1))
-				(void) make_ego_item(o_ptr,
-					(bool) ((power < 0) ? TRUE : FALSE));
+			if ((power > 1) || (power < -1))
+			{
+				int ego_power;
+
+				ego_power = make_ego_item(o_ptr, (bool)(good || great));
+
+				if (ego_power) power = ego_power;
+			}
+
+			if (power) a_m_aux_2(o_ptr, lev, power);
+
 			break;
 		}
 
@@ -4187,10 +4192,10 @@ s16b inven_carry(object_type * o_ptr)
 				break;
 
 			/* Hack -- readable books always come first */
-			if ((o_ptr->tval == mp_ptr->spell_book) &&
-				(j_ptr->tval != mp_ptr->spell_book)) break;
-			if ((j_ptr->tval == mp_ptr->spell_book) &&
-				(o_ptr->tval != mp_ptr->spell_book)) continue;
+			if ((o_ptr->tval == cp_ptr->spell_book) &&
+			    (j_ptr->tval != cp_ptr->spell_book)) break;
+			if ((j_ptr->tval == cp_ptr->spell_book) &&
+			    (o_ptr->tval != cp_ptr->spell_book)) continue;
 
 			/* Objects sort by decreasing type */
 			if (o_ptr->tval > j_ptr->tval)
@@ -4582,10 +4587,10 @@ void reorder_pack(void)
 				break;
 
 			/* Hack -- readable books always come first */
-			if ((o_ptr->tval == mp_ptr->spell_book) &&
-				(j_ptr->tval != mp_ptr->spell_book)) break;
-			if ((j_ptr->tval == mp_ptr->spell_book) &&
-				(o_ptr->tval != mp_ptr->spell_book)) continue;
+			if ((o_ptr->tval == cp_ptr->spell_book) &&
+			    (j_ptr->tval != cp_ptr->spell_book)) break;
+			if ((j_ptr->tval == cp_ptr->spell_book) &&
+			    (o_ptr->tval != cp_ptr->spell_book)) continue;
 
 			/* Objects sort by decreasing type */
 			if (o_ptr->tval > j_ptr->tval)
@@ -4693,8 +4698,7 @@ s16b spell_chance(int spell)
 
 
 	/* Paranoia -- must be literate */
-	if (!mp_ptr->spell_book)
-		return (100);
+	if (!cp_ptr->spell_book) return (100);
 
 	/* Get the spell */
 	s_ptr = &mp_ptr->info[spell];
@@ -4706,7 +4710,7 @@ s16b spell_chance(int spell)
 	chance -= 3 * (p_ptr->lev - s_ptr->slevel);
 
 	/* Reduce failure rate by INT/WIS adjustment */
-	chance -= 3 * (adj_mag_stat[p_ptr->stat_ind[mp_ptr->spell_stat]] - 1);
+	chance -= 3 * (adj_mag_stat[p_ptr->stat_ind[cp_ptr->spell_stat]] - 1);
 
 	/* Not enough mana to cast */
 	if (s_ptr->smana > p_ptr->csp)
@@ -4715,17 +4719,17 @@ s16b spell_chance(int spell)
 	}
 
 	/* Extract the minimum failure rate */
-	minfail = adj_mag_fail[p_ptr->stat_ind[mp_ptr->spell_stat]];
+	minfail = adj_mag_fail[p_ptr->stat_ind[cp_ptr->spell_stat]];
 
 	/* Non mage/priest characters never get better than 5 percent */
-	if ((p_ptr->pclass != CLASS_MAGE) && (p_ptr->pclass != CLASS_PRIEST))
+	if (!(cp_ptr->flags & CF_ZERO_FAIL))
 	{
 		if (minfail < 5)
 			minfail = 5;
 	}
 
 	/* Priest prayer penalty for "edged" weapons (before minfail) */
-	if ((p_ptr->pclass == CLASS_PRIEST) && (p_ptr->icky_wield))
+	if (p_ptr->icky_wield)
 	{
 		chance += 25;
 	}
@@ -4810,7 +4814,7 @@ void spell_info(char *p, int spell)
 	strcpy(p, "");
 
 	/* Mage spells */
-	if (mp_ptr->spell_book == TV_MAGIC_BOOK)
+	if (cp_ptr->spell_book == TV_MAGIC_BOOK)
 	{
 		int plev = p_ptr->lev;
 
@@ -4905,12 +4909,9 @@ void spell_info(char *p, int spell)
 	}
 
 	/* Priest spells */
-	if (mp_ptr->spell_book == TV_PRAYER_BOOK)
+	if (cp_ptr->spell_book == TV_PRAYER_BOOK)
 	{
 		int plev = p_ptr->lev;
-
-		/* See below */
-		int orb = (plev / ((p_ptr->pclass == CLASS_PRIEST) ? 2 : 4));
 
 		/* Analyze the spell */
 		switch (spell)
@@ -4934,7 +4935,8 @@ void spell_info(char *p, int spell)
 				strcpy(p, " dur 10+d10");
 				break;
 			case PRAYER_ORB_OF_DRAINING:
-				sprintf(p, " %d+3d6", plev + orb);
+				sprintf(p, " %d+3d6", plev +
+				        (plev / ((cp_ptr->flags & CF_BLESS_WEAPON) ? 2 : 4)));
 				break;
 			case PRAYER_CURE_CRITICAL_WOUNDS:
 				strcpy(p, " heal 6d10");
@@ -5074,9 +5076,9 @@ void print_spells(const byte * spells, int num, int y, int x)
 		}
 
 		/* Dump the spell --(-- */
-		sprintf(out_val, "  %c) %-30s%2d %4d %3d%%%s", I2A(i),
-			spell_names[mp_ptr->spell_type][spell], s_ptr->slevel,
-			s_ptr->smana, spell_chance(spell), comment);
+		sprintf(out_val, "  %c) %-30s%2d %4d %3d%%%s",
+		        I2A(i), spell_names[cp_ptr->spell_type][spell],
+		        s_ptr->slevel, s_ptr->smana, spell_chance(spell), comment);
 		c_prt(line_attr, out_val, y + i + 1, x);
 	}
 
@@ -5131,11 +5133,10 @@ void display_koff(int k_idx)
 
 
 	/* Warriors are illiterate */
-	if (!mp_ptr->spell_book)
-		return;
+	if (!cp_ptr->spell_book) return;
 
 	/* Display spells in readible books */
-	if (i_ptr->tval == mp_ptr->spell_book)
+	if (i_ptr->tval == cp_ptr->spell_book)
 	{
 		int sval;
 
@@ -5152,11 +5153,9 @@ void display_koff(int k_idx)
 		for (spell = 0; spell < PY_MAX_SPELLS; spell++)
 		{
 			/* Check for this spell */
-			if ((spell <
-					32) ? (spell_flags[mp_ptr->
-				   spell_type][sval][0] & (1L << spell))
-				: (spell_flags[mp_ptr->
-spell_type][sval][1] & (1L << (spell - 32))))
+			if ((spell < 32) ?
+			    (spell_flags[cp_ptr->spell_type][sval][0] & (1L << spell)) :
+			    (spell_flags[cp_ptr->spell_type][sval][1] & (1L << (spell - 32))))
 			{
 				/* Collect this spell */
 				spells[num++] = spell;

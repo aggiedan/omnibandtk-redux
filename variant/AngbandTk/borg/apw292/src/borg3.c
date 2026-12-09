@@ -3456,7 +3456,7 @@ bool borg_spell_legal(int book, int what)
     auto_magic *as = &auto_magics[book][what];
 
     /* The borg must be able to "cast" spells */
-    if (mb_ptr->spell_book != TV_MAGIC_BOOK) return (FALSE);
+    if (cb_ptr->spell_book != TV_MAGIC_BOOK) return (FALSE);
 
     /* The book must be possessed */
     if (amt_book[book] <= 0) return (FALSE);
@@ -3634,7 +3634,7 @@ bool borg_prayer_legal(int book, int what)
     auto_magic *as = &auto_magics[book][what];
 
     /* The borg must be able to "pray" prayers */
-    if (mb_ptr->spell_book != TV_PRAYER_BOOK) return (FALSE);
+    if (cb_ptr->spell_book != TV_PRAYER_BOOK) return (FALSE);
 
     /* Look for the book */
     if (amt_book[book] <= 0) return (FALSE);
@@ -4187,7 +4187,7 @@ void borg_cheat_spell(int book)
 
 
     /* Can we use spells/prayers? */
-    if (!mb_ptr->spell_book) return;
+    if (!cb_ptr->spell_book) return;
 
 
     /* Process the spells */
@@ -4260,7 +4260,7 @@ void borg_parse_spell(int book)
 
 
     /* Can we use spells/prayers? */
-    if (!mb_ptr->spell_book) return;
+    if (!cb_ptr->spell_book) return;
 
 
     /* Process the spells */
@@ -4358,7 +4358,7 @@ static void prepare_book_info(int book)
 
 
     /* Can we use spells/prayers? */
-    if (!mb_ptr->spell_book) return;
+    if (!cb_ptr->spell_book) return;
 
 
     /* Extract spells */
@@ -4366,8 +4366,8 @@ static void prepare_book_info(int book)
     {
         /* Check for this spell */
         if ((i < 32) ?
-            (spell_flags[mb_ptr->spell_type][book][0] & (1L << i)) :
-            (spell_flags[mb_ptr->spell_type][book][1] & (1L << (i - 32))))
+            (spell_flags[cb_ptr->spell_type][book][0] & (1L << i)) :
+            (spell_flags[cb_ptr->spell_type][book][1] & (1L << (i - 32))))
         {
             /* Collect this spell */
             spell[num++] = i;
@@ -4386,7 +4386,7 @@ static void prepare_book_info(int book)
         if (s_ptr->slevel == 99) continue;
 
         /* Save the spell name */
-        as->name = spell_names[mb_ptr->spell_type][spell[what]];
+        as->name = spell_names[cb_ptr->spell_type][spell[what]];
 
         /* Save the spell index */
         as->cheat = spell[what];
@@ -4395,10 +4395,10 @@ static void prepare_book_info(int book)
         as->status = BORG_MAGIC_HIGH;
 
         /* Access the correct "method" */
-        as->method = auto_magic_method[mb_ptr->spell_type][book][what];
+        as->method = auto_magic_method[cb_ptr->spell_type][book][what];
 
         /* Access the correct "rating" */
-        as->rating = auto_magic_rating[mb_ptr->spell_type][book][what];
+        as->rating = auto_magic_rating[cb_ptr->spell_type][book][what];
 
         /* Extract the level and power */
         as->level = s_ptr->slevel;

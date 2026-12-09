@@ -964,7 +964,7 @@ bool lose_all_info(void)
 
 
 /*
- *  Set word of recall as appropriate
+ * Set word of recall as appropriate
  */
 void set_recall(void)
 {
@@ -3321,6 +3321,9 @@ void destroy_area(int y1, int x1, int r, bool full)
 	bool flag = FALSE;
 
 	angtk_destroy_area(1); /* TNB */
+
+	/* Unused parameter */
+	(void)full;
 
 	/* Big area of affect */
 	for (y = (y1 - r); y <= (y1 + r); y++)

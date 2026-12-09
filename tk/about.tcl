@@ -4,6 +4,7 @@
 
 #
 # Copyright (c) 1997-2009 Tim Baker
+# Copyright (c) 2026 Dan Luera
 #
 # This software may be copied and distributed for educational, research, and
 # not for profit purposes provided that this copyright and statement are
@@ -95,7 +96,7 @@ proc NSAbout::InitWindow {} {
 	bind $win <KeyPress-Escape> "NSAbout::Close"
 
 	set width 350
-	set height 250
+	set height 265
 	set height2 40
 
 	set fg Black
@@ -134,7 +135,7 @@ proc NSAbout::InitWindow {} {
 	$canvas create text $x $y -font $font -anchor $anchor -fill gray \
 		-text "$Angband(name) $Angband(vers)"
 	$canvas create text $x [expr {$y + $lineSpace}] -font $font2 \
-		-text "Copyright (c) 1997-2009 Tim Baker" -anchor $anchor -fill gray
+		-text "Copyright (c) 1997-2009 Tim Baker\nCopyright (c) 2026 Dan Luera" -anchor $anchor -fill gray
 
 	# Draw text over the shadow created above
 	incr x -1
@@ -142,7 +143,7 @@ proc NSAbout::InitWindow {} {
 	$canvas create text $x $y -text "$Angband(name) $Angband(vers)" \
 		-font $font -anchor $anchor -fill $fg
 	$canvas create text $x [expr {$y + $lineSpace}] -font $font2 \
-		-text "Copyright (c) 1997-2009 Tim Baker" -anchor $anchor -fill $fg \
+		-text "Copyright (c) 1997-2009 Tim Baker\nCopyright (c) 2026 Dan Luera" -anchor $anchor -fill $fg \
 		-tags copyright
 
 	# Scrolling text
@@ -177,7 +178,8 @@ proc NSAbout::InitWindow {} {
 
 	if {[variant ANGBANDTK]} {
 		set data [list \
-			h1 AngbandTk \
+			h1 "AngbandTk (OmnibandTk Redux)" \
+			txt "Dan Luera" \
 			txt "Tim Baker" \
 			br {} \
 			h1 Angband \
@@ -189,7 +191,8 @@ proc NSAbout::InitWindow {} {
 	}
 	if {[variant KANGBANDTK]} {
 		set data [list \
-			h1 KAngbandTk \
+			h1 "KAngbandTk (OmnibandTk Redux)" \
+			txt "Dan Luera" \
 			txt "Tim Baker" \
 			br {} \
 			h1 KAngband \
@@ -200,7 +203,8 @@ proc NSAbout::InitWindow {} {
 	}
 	if {[variant OANGBANDTK]} {
 		set data [list \
-			h1 OAngbandTk \
+			h1 "OAngbandTk (OmnibandTk Redux)" \
+			txt "Dan Luera" \
 			txt "Tim Baker" \
 			br {} \
 			h1 OAngband \
@@ -210,7 +214,8 @@ proc NSAbout::InitWindow {} {
 	}
 	if {[variant ZANGBANDTK]} {
 		set data [list \
-			h1 ZAngbandTk \
+			h1 "ZAngbandTk (OmnibandTk Redux)" \
+			txt "Dan Luera" \
 			txt "Tim Baker" \
 			br {} \
 			h1 ZAngband \
@@ -226,19 +231,23 @@ proc NSAbout::InitWindow {} {
 		txt "Aaron Funk" \
 		br {} \
 		h1 "Sound Effects" \
-		txt "???" \
+		txt "Egg & Community Sound Sets" \
 		br {} \
 		h1 "Tcl and Tk" \
-		txt "ActiveState" \
-		txt "http://www.activestate.com/"
+		txt "Tcl/Tk Core Team" \
+		txt "https://www.tcl-lang.org/" \
+		br {} \
+		h1 "SDL3 & SDL3_mixer" \
+		txt "Simple DirectMedia Layer" \
+		txt "https://libsdl.org/" \
+		br {} \
+		h1 "zlib" \
+		txt "Jean-loup Gailly & Mark Adler"
 	if {[Platform windows]} {
 		lappend data \
 			br {} \
-			h1 "The Cygwin Project" \
-			txt "http://cygwin.com/" \
-			br {} \
-			h1 "BASS Audio Library" \
-			txt "http://www.un4seen.com/"
+			h1 "MSYS2 / MinGW-w64" \
+			txt "https://www.msys2.org/"
 	}
 
 	set y 0

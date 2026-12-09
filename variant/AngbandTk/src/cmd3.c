@@ -1456,6 +1456,9 @@ void ang_sort_swap_hook(vptr u, vptr v, int a, int b)
 
 	u16b holder;
 
+	/* Unused parameter */
+	(void)v;
+
 	/* Swap */
 	holder = who[a];
 	who[a] = who[b];

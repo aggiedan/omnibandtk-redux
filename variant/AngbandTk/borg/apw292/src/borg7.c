@@ -1598,7 +1598,7 @@ static bool borg_consume(int i)
             case SV_POTION_RESTORE_EXP:
             case SV_POTION_RESTORE_MANA:
             case SV_POTION_HEROISM:
-            case SV_POTION_BESERK_STRENGTH:
+            case SV_POTION_BERSERK_STRENGTH:
             case SV_POTION_RESIST_HEAT:
             case SV_POTION_RESIST_COLD:
             case SV_POTION_INFRAVISION:
@@ -1708,7 +1708,7 @@ bool borg_crush_junk(void)
 #endif
 
         /* dont crush our spell books */
-        if (item->tval == mb_ptr->spell_book) continue;
+        if (item->tval == cb_ptr->spell_book) continue;
 
         /* save the items value */
         value = item->value;
@@ -1933,7 +1933,7 @@ bool borg_crush_hole(void)
         if (i == armour_swap) continue;
 
         /* dont crush our spell books */
-        if (item->tval == mb_ptr->spell_book) continue;
+        if (item->tval == cb_ptr->spell_book) continue;
 
         /* Dont crush weapons if we are weilding a digger */
         if (item->tval >=TV_DIGGING && item->tval <= TV_SWORD &&
@@ -4092,7 +4092,7 @@ bool borg_play_magic(bool bored)
 
 
     /* Hack -- must use magic or prayers */
-    if (!mb_ptr->spell_book) return (FALSE);
+    if (!cb_ptr->spell_book) return (FALSE);
 
 
     /* Hack -- blind/confused */
@@ -4157,7 +4157,7 @@ bool borg_play_magic(bool bored)
         borg_keypress(I2A(b_i));
 
         /* Specify the spell (but not the prayer) */
-        if (mb_ptr->spell_book == TV_MAGIC_BOOK)
+        if (cb_ptr->spell_book == TV_MAGIC_BOOK)
         {
             /* Specify the spell */
             borg_keypress(I2A(b_j));
