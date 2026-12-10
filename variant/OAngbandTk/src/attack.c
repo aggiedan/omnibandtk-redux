@@ -17,6 +17,8 @@
 
 
 #include "angband.h"
+#include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
 
 
 /*
@@ -1882,14 +1884,13 @@ bool do_cmd_fire(int mode)
 			y = ny;
 
 			/* Only do visuals if the player can "see" the missile */
-			if (panel_contains(y, x) && player_can_see_bold(y, x))
+			if (player_can_see_bold(y, x))
 			{
-				/* Visual effects */
-				print_rel(missile_char, missile_attr, y, x);
-				move_cursor_relative(y, x);
+				/* Visual effects -- TNB */
+				angtk_effect_ammo(y, x, i_ptr, dir);
 				if (fresh_before) Term_fresh();
 				Term_xtra(TERM_XTRA_DELAY, msec);
-				lite_spot(y, x);
+				angtk_effect_clear(y, x);
 				if (fresh_before) Term_fresh();
 			}
 
@@ -2334,14 +2335,13 @@ bool do_cmd_throw(int mode)
 		y = ny;
 
 		/* Only do visuals if the player can "see" the missile */
-		if (panel_contains(y, x) && player_can_see_bold(y, x))
+		if (player_can_see_bold(y, x))
 		{
-			/* Visual effects */
-			print_rel(missile_char, missile_attr, y, x);
-			move_cursor_relative(y, x);
+			/* Visual effects -- TNB */
+			angtk_effect_object(y, x, i_ptr);
 			if (fresh_before) Term_fresh();
 			Term_xtra(TERM_XTRA_DELAY, msec);
-			lite_spot(y, x);
+			angtk_effect_clear(y, x);
 			if (fresh_before) Term_fresh();
 		}
 

@@ -32,6 +32,7 @@ proc NSChooseGame::InitModule {} {
 	variable Priv
 
 	package require treectrl
+	NSUtils::EnableHoverMouseWheel
 	option add *TreeCtrl.UseTheme 1
 
 	MsgCatInit startup

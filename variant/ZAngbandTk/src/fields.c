@@ -1058,6 +1058,14 @@ s16b place_field(int y, int x, s16b t_idx)
 	f_ptr->fy = y;
 	f_ptr->fx = x;	
 
+	if (character_dungeon && in_bounds2(y, x)) /* TNB */
+	{
+		extern void angtk_feat_changed(int y, int x);
+		angtk_feat_changed(y - min_hgt, x - min_wid);
+		note_spot(y, x);
+		lite_spot(y, x);
+	}
+
 	return (fld_idx);
 }
 
@@ -3107,7 +3115,7 @@ void make_lockjam_door(int y, int x, int power, bool jam)
 	int old_power = 0;
 	
 	/* Hack - Make a closed door on the square */
-	c_ptr->feat = FEAT_CLOSED;
+	cave_set_feat(y, x, FEAT_CLOSED); /* TNB */
 	
 	/* look for a door field on the square */
 	if (fld_idx)

@@ -44,6 +44,14 @@ the viewport tracks the player smoothly, and updated
 <code>scan_floor()</code> and <code>player_can_see_bold()</code>.
 </li>
 <li>
+Wired <code>angtk_feat_changed()</code> into <code>place_field()</code> and
+<code>make_lockjam_door()</code> (<code>fields.c</code>) so newly discovered
+locked/jammed secret doors and placed fields immediately update their main-map
+icon as well as the minimap, wired Tk spell and fired/thrown projectile
+animations (<code>spells1.c</code>, <code>cmd2.c</code>), and added global
+hover-to-scroll mouse wheel support across all scrollable UI panes.
+</li>
+<li>
 Mapped Zangband 2.6.2's field-based stores, buildings, locked doors, glyphs,
 and visible traps (<code>tnb_field_feat()</code> / <code>tnb_field_name()</code>)
 to OmnibandTk tile icons and tooltips, and wired the Tk Store Window hooks

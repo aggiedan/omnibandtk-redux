@@ -2975,3 +2975,25 @@ map-update, sound, and clean-exit hooks into Oangband 1.1.0; updated Options
 .variant OAngbandTk
 1.1.0r1
 .stop
+
+.date 2026
+.type feature
+Added global hover-to-scroll mouse wheel support (NSUtils::HoverMouseWheel)
+across all scrollable Tk panes (birth lists/descriptions, Help, lists,
+canvases, and scrollbars) without requiring a click to focus first.
+.stop
+
+.date 2026
+.type fix
+.variant ZAngbandTk
+Wired angtk_feat_changed() into place_field() and make_lockjam_door()
+(fields.c) so newly discovered locked/jammed secret doors and placed fields
+immediately update their main-map icon as well as the minimap.
+.stop
+
+.date 2026
+.type fix
+Wired Tk spell bolt/beam/ball and fired/thrown projectile animations
+(angtk_effect_spell, angtk_effect_ammo, angtk_effect_object, angtk_effect_clear)
+into ZAngbandTk (spells1.c, cmd2.c) and OAngbandTk (spells1.c, attack.c).
+.stop

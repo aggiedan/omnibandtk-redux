@@ -11,6 +11,8 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* TNB */
+#define sound(val) z262_sound(val)
 
 /*
  * Array of monsters who have died from the result of a spell effect.
@@ -4240,34 +4242,27 @@ bool project(int who, int rad, int y, int x, int dam, int typ, u16b flg)
 		{
 
 			/* Only do visuals if the player can "see" the bolt */
-			if (panel_contains(y, x) && player_has_los_grid(c_ptr))
+			if (player_has_los_grid(c_ptr))
 			{
-				byte a, c;
+				int bt; /* TNB */
+				if ((oy == y) && (ox == x)) bt = 1;
+				else if (ox == x) bt = 1;
+				else if (oy == y) bt = 2;
+				else if ((oy - y) == (x - ox)) bt = 3;
+				else if ((ny - y) == (nx - x)) bt = 4;
+				else bt = 1;
 
-				/* Obtain the bolt pict */
-				bolt_pict(oy, ox, y, x, typ, &a, &c);
-
-				/* Visual effects */
-				print_rel(c, a, y, x);
-				move_cursor_relative(y, x);
-				
+				/* Visual effects -- TNB */
+				(void) angtk_effect_spell(y - min_hgt, x - min_wid, typ, bt);
 				if (fresh_before) Term_fresh();
-				
-				/* Delay */
 				Term_xtra(TERM_XTRA_DELAY, msec);
-				
-				/* Show it */
-				lite_spot(y, x);
+				angtk_effect_clear(y - min_hgt, x - min_wid);
 				if (fresh_before) Term_fresh();
 
 				/* Display "beam" grids */
 				if (flg & (PROJECT_BEAM))
 				{
-					/* Obtain the explosion pict */
-					bolt_pict(y, x, y, x, typ, &a, &c);
-
-					/* Visual effects */
-					print_rel(c, a, y, x);
+					(void) angtk_effect_spell(y - min_hgt, x - min_wid, typ, 0);
 				}
 
 				/* Hack -- Activate delay */
@@ -4472,17 +4467,12 @@ bool project(int who, int rad, int y, int x, int dam, int typ, u16b flg)
 				c_ptr = area(y, x);
 
 				/* Only do visuals if the player can "see" the blast */
-				if (panel_contains(y, x) && player_has_los_grid(c_ptr))
+				if (player_has_los_grid(c_ptr))
 				{
-					byte a, c;
-
 					drawn = TRUE;
 
-					/* Obtain the explosion pict */
-					bolt_pict(y, x, y, x, typ, &a, &c);
-
-					/* Visual effects -- Display */
-					print_rel(c, a, y, x);
+					/* Visual effects -- Display (TNB) */
+					(void) angtk_effect_spell(y - min_hgt, x - min_wid, typ, 0);
 				}
 			}
 
@@ -4512,9 +4502,9 @@ bool project(int who, int rad, int y, int x, int dam, int typ, u16b flg)
 				c_ptr = area(y, x);
 
 				/* Hack -- Erase if needed */
-				if (panel_contains(y, x) && player_has_los_grid(c_ptr))
+				if (player_has_los_grid(c_ptr))
 				{
-					lite_spot(y, x);
+					angtk_effect_clear(y - min_hgt, x - min_wid); /* TNB */
 				}
 			}
 

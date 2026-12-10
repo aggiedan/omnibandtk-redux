@@ -719,7 +719,8 @@ if {[TKHTMLVERSION 3]} {
 		-yscrollcommand "$frame.yscroll set"
 
 	bind $frame.text <MouseWheel> {
-		%W yview scroll [expr {- (%D / 120) * 4}] units
+		NSUtils::HoverMouseWheel %W %X %Y %D
+		break
 	}
 }
 	scrollbar $frame.yscroll \

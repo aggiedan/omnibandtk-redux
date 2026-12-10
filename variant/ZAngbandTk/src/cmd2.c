@@ -11,6 +11,8 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* TNB */
+#define sound(val) z262_sound(val)
 
 
 /*
@@ -2695,18 +2697,14 @@ void do_cmd_fire_aux(int item, object_type *j_ptr)
 
 
 		/* The player can see the (on screen) missile */
-		if (panel_contains(ny, nx) && player_can_see_bold(ny, nx))
+		if (player_can_see_bold(ny, nx))
 		{
-			char c = object_char(i_ptr);
-			byte a = object_attr(i_ptr);
-
-			/* Draw, Hilite, Fresh, Pause, Erase */
-			print_rel(c, a, ny, nx);
-			move_cursor_relative(ny, nx);
-			Term_fresh();
+			/* Draw, Fresh, Pause, Erase -- TNB */
+			angtk_effect_ammo(ny - min_hgt, nx - min_wid, i_ptr, dir);
+			if (fresh_before) Term_fresh();
 			Term_xtra(TERM_XTRA_DELAY, msec);
-			lite_spot(ny, nx);
-			Term_fresh();
+			angtk_effect_clear(ny - min_hgt, nx - min_wid);
+			if (fresh_before) Term_fresh();
 		}
 
 		/* The player cannot see the missile */
@@ -3130,18 +3128,14 @@ void do_cmd_throw_aux(int mult)
 		cur_dis++;
 
 		/* The player can see the (on screen) missile */
-		if (panel_contains(ny, nx) && player_can_see_bold(ny, nx))
+		if (player_can_see_bold(ny, nx))
 		{
-			char c = object_char(q_ptr);
-			byte a = object_attr(q_ptr);
-
-			/* Draw, Hilite, Fresh, Pause, Erase */
-			print_rel(c, a, ny, nx);
-			move_cursor_relative(ny, nx);
-			Term_fresh();
+			/* Draw, Fresh, Pause, Erase -- TNB */
+			angtk_effect_object(ny - min_hgt, nx - min_wid, q_ptr);
+			if (fresh_before) Term_fresh();
 			Term_xtra(TERM_XTRA_DELAY, msec);
-			lite_spot(ny, nx);
-			Term_fresh();
+			angtk_effect_clear(ny - min_hgt, nx - min_wid);
+			if (fresh_before) Term_fresh();
 		}
 
 		/* The player cannot see the missile */

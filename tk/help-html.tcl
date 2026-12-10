@@ -492,7 +492,8 @@ if {[TKHTMLVERSION 3]} {
 		bind $whtml <Motion> \
 			"NSHelp::Motion1 $oop %x %y"
 		bind $whtml <MouseWheel> {
-			%W yview scroll [expr {- (%D / 120) * 4}] units
+			NSUtils::HoverMouseWheel %W %X %Y %D
+			break
 		}
 }
 	$win.splitterH add $win.frameList

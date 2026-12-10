@@ -817,3 +817,61 @@ switch -- [tk windowingsystem] {
 	}
 }
 
+# NSUtils::HoverMouseWheel --
+#
+#	Scroll the scrollable widget currently under the mouse pointer,
+#	rather than requiring keyboard focus first (modern Windows UX).
+#
+proc NSUtils::HoverMouseWheel {w x y D} {
+	set target [winfo containing $x $y]
+	if {$target eq ""} { return }
+
+	set delta [expr {-($D / 120) * 4}]
+	if {$delta == 0} {
+		set delta [expr {$D > 0 ? -1 : 1}]
+	}
+
+	# If hovering directly over a vertical scrollbar, scroll its associated widget
+	if {[winfo class $target] eq "Scrollbar"} {
+		if {[catch {$target cget -orient} orient] == 0 && $orient eq "vertical"} {
+			if {[catch {$target cget -command} cmd] == 0 && [llength $cmd] > 0} {
+				catch {uplevel #0 [concat $cmd [list scroll $delta units]]}
+				return -code break
+			}
+		}
+	}
+
+	# Walk up from the hovered widget to find a scrollable pane
+	while {$target ne "" && $target ne "."} {
+		set cls [winfo class $target]
+		if {$cls in {TreeCtrl Html Text Listbox}} {
+			catch {$target yview scroll $delta units}
+			return -code break
+		}
+		if {$cls eq "Canvas"} {
+			if {[catch {$target cget -yscrollcommand} ysc] == 0 && $ysc ne ""} {
+				catch {$target yview scroll $delta units}
+				return -code break
+			}
+		}
+		if {$cls eq "Toplevel"} { break }
+		set target [winfo parent $target]
+	}
+	return
+}
+
+# NSUtils::EnableHoverMouseWheel --
+#
+#	Install hover-to-scroll <MouseWheel> bindings on standard scrollable
+#	widget classes (call again after loading packages such as treectrl).
+#
+proc NSUtils::EnableHoverMouseWheel {} {
+	foreach cls {TreeCtrl Html Text Listbox Canvas Scrollbar all} {
+		bind $cls <MouseWheel> {NSUtils::HoverMouseWheel %W %X %Y %D; break}
+	}
+	return
+}
+
+NSUtils::EnableHoverMouseWheel
+
+

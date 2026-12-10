@@ -25,6 +25,7 @@ namespace eval NSList {
 proc NSList::InitModule {} {
 
 	package require treectrl
+	NSUtils::EnableHoverMouseWheel
 	option add *TreeCtrl.UseTheme 1
 
 	InitImageIfNeeded Image_Checked checked.gif

@@ -18,6 +18,8 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
 
 
 
@@ -6777,41 +6779,27 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 			{
 
 				/* Only do visuals if the player can "see" the bolt */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
-					u16b p;
+					int bt; /* TNB */
+					if ((oy == y) && (ox == x)) bt = 1;
+					else if (ox == x) bt = 1;
+					else if (oy == y) bt = 2;
+					else if ((oy - y) == (x - ox)) bt = 3;
+					else if ((ny - y) == (nx - x)) bt = 4;
+					else bt = 1;
 
-					byte a;
-					char c;
-
-					/* Obtain the bolt pict */
-					p = bolt_pict(oy, ox, y, x, typ);
-
-					/* Extract attr/char */
-					a = PICT_A(p);
-					c = PICT_C(p);
-
-					/* Visual effects */
-					print_rel(c, a, y, x);
-					move_cursor_relative(y, x);
+					/* Visual effects -- TNB */
+					(void) angtk_effect_spell(y, x, typ, bt);
 					if ((op_ptr->delay_factor) || (fresh_before)) Term_fresh();
 					Term_xtra(TERM_XTRA_DELAY, msec);
-					lite_spot(y, x);
+					angtk_effect_clear(y, x);
 					if ((op_ptr->delay_factor) || (fresh_before)) Term_fresh();
 
 					/* Display "beam" grids */
 					if (flg & (PROJECT_BEAM))
 					{
-
-						/* Obtain the explosion pict */
-						p = bolt_pict(y, x, y, x, typ);
-
-						/* Extract attr/char */
-						a = PICT_A(p);
-						c = PICT_C(p);
-
-						/* Visual effects */
-						print_rel(c, a, y, x);
+						(void) angtk_effect_spell(y, x, typ, 0);
 					}
 
 					/* Hack -- Activate delay */
@@ -7047,24 +7035,12 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 			x = gx[i];
 
 			/* Only do visuals if the player can "see" the blast */
-			if (panel_contains(y, x) && player_has_los_bold(y, x))
+			if (player_has_los_bold(y, x))
 			{
-				u16b p;
-
-				byte a;
-				char c;
-
 				drawn = TRUE;
 
-				/* Obtain the explosion pict */
-				p = bolt_pict(y, x, y, x, typ);
-
-				/* Extract attr/char */
-				a = PICT_A(p);
-				c = PICT_C(p);
-
-				/* Visual effects -- Display */
-				print_rel(c, a, y, x);
+				/* Visual effects -- Display (TNB) */
+				(void) angtk_effect_spell(y, x, typ, 0);
 			}
 
 			/* Hack -- center the cursor */
@@ -7095,9 +7071,9 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 				x = gx[i];
 
 				/* Hack -- Erase if needed */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
-					lite_spot(y, x);
+					angtk_effect_clear(y, x); /* TNB */
 				}
 			}
 

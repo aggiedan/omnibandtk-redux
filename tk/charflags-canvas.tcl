@@ -272,7 +272,8 @@ proc NSCharFlagsCanvas::NSCharFlagsCanvas {oop parent} {
 #		"eval %W set \[$canvas yview]"
 
 	bind $canvas <MouseWheel> {
-		%W yview scroll [expr {- (%D / 120) * 4}] units
+		NSUtils::HoverMouseWheel %W %X %Y %D
+		break
 	}
 
 	NSUtils::SynchScrollBar $canvas $parent.yscroll
