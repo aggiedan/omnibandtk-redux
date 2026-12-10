@@ -14,6 +14,9 @@
 
 #include "angband.h"
 #include "tnb.h"
+#if defined(OANGBANDTK)
+#define s_info sf_savefile_info
+#endif
 
 static byte s_vers_major;			/* Savefile's "version_major" */
 static byte s_vers_minor;			/* Savefile's "version_minor" */

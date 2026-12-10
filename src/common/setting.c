@@ -562,6 +562,30 @@ void settings_init(void)
 	setting.proc = SettingProc_autosave_freq;
 	setting.data = 0;
 	Setting_Add(g_setting, &setting);
+
+	{
+		static struct { cptr name; cptr desc; bool val; } o110_compat[] = {
+			{ "birth_maximize", "Maximize stats (always enabled in Oangband 1.1.0)", TRUE },
+			{ "adult_maximize", "Maximize stats (always enabled in Oangband 1.1.0)", TRUE },
+			{ "easy_alter", "Open/disarm/tunnel by walking into grid", TRUE },
+			{ "remember_recall", "Remember deepest dungeon depth", TRUE },
+			{ "pickup_similar", "Pick up items similar to those in pack", FALSE },
+			{ "easy_sense", "Automatically sense objects", TRUE },
+			{ "verify_mana", "Verify mana before casting", TRUE },
+			{ NULL, NULL, FALSE }
+		};
+		int j, dummy_idx;
+		for (j = 0; o110_compat[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) o110_compat[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = o110_compat[j].name;
+			setting.desc = o110_compat[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) &o110_compat[j].val;
+			Setting_Add(g_setting, &setting);
+		}
+	}
 #endif /* OANGBANDTK */
 
 #if defined(ZANGBANDTK)

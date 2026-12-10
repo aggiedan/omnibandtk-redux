@@ -31,15 +31,14 @@
  * There are three special flags to assist in the parsing of extremely old
  * savefiles, "arg_stupid", which allows parsing of certain "compressed"
  * fields, "arg_colour", which allows parsing of some obsolete "colour"
- * info, and "arg_crappy", which induces "maximize" mode, since some old
- * versions used something similar to this special mode.
+ * info.
  *
- * Old "PCAngband 1.4" savefiles need "arg_stupid" and "arg_colour" and
- * "arg_crappy".  Old "MacAngband 1.0" and "MacAngband 2.0.3" savefiles
- * need "arg_stupid" and "arg_colour".  Old "Archimedes Angband" savefiles
- * need "arg_stupid" and "arg_crappy".  These flags are extracted for the
- * savefiles which *might* need them by asking the user to identify the
- * origin of the savefile, if the savefile is extremely obsolete.
+ * Old "PCAngband 1.4" savefiles need "arg_stupid" and "arg_colour".
+ * Old "MacAngband 1.0" and "MacAngband 2.0.3" savefiles need
+ * "arg_stupid" and "arg_colour".  Old "Archimedes Angband" savefiles
+ * need "arg_stupid".  These flags are extracted for the savefiles
+ * which *might* need them by asking the user to identify the origin
+ * of the savefile, if the savefile is extremely obsolete.
  *
  * We attempt to prevent corrupt savefiles from inducing memory errors.
  *
@@ -48,8 +47,7 @@
  * is initialized *after* or *during* the "load character" function.
  *
  * This file assumes that many global variables, including the "dungeon"
- * arrays, are initialized to all zeros.
- */
+ * arrays, are initialized to all zeros.  */
 
 
 #ifdef ALLOW_OLD_SAVEFILES
@@ -59,28 +57,22 @@
 /*
  * Handle for the savefile
  */
-static FILE *fff;
+static FILE	*fff;
 
 /*
  * Hack -- simple encryption byte
  */
-static byte xor_byte;
+static byte	xor_byte;
 
 /*
  * Hack -- parse old "compressed" fields
  */
-static bool arg_stupid;
+static bool	arg_stupid;
 
 /*
  * Hack -- parse old "colour" info
  */
-static bool arg_colour;
-
-/*
- * Hack -- force "maximize" mode
- */
-static bool arg_crappy;
-
+static bool	arg_colour;
 
 
 /*
@@ -90,22 +82,16 @@ static bool arg_crappy;
 static bool older_than(byte x, byte y, byte z)
 {
 	/* Much older, or much more recent */
-	if (sf_major < x)
-		return (TRUE);
-	if (sf_major > x)
-		return (FALSE);
+	if (sf_major < x) return (TRUE);
+	if (sf_major > x) return (FALSE);
 
 	/* Distinctly older, or distinctly more recent */
-	if (sf_minor < y)
-		return (TRUE);
-	if (sf_minor > y)
-		return (FALSE);
+	if (sf_minor < y) return (TRUE);
+	if (sf_minor > y) return (FALSE);
 
 	/* Barely older, or barely more recent */
-	if (sf_patch < z)
-		return (TRUE);
-	if (sf_patch > z)
-		return (FALSE);
+	if (sf_patch < z) return (TRUE);
+	if (sf_patch > z) return (FALSE);
 
 	/* Identical versions */
 	return (FALSE);
@@ -126,8 +112,7 @@ static void note(cptr msg)
 	prt(msg, y, 0);
 
 	/* Advance one line (wrap if needed) */
-	if (++y >= 24)
-		y = 2;
+	if (++y >= 24) y = 2;
 
 	/* Flush it */
 	Term_fresh();
@@ -137,7 +122,7 @@ static void note(cptr msg)
 /*
  * Hack -- determine if an item is "wearable" (or a missile)
  */
-static bool wearable_p(object_type * o_ptr)
+static bool wearable_p(object_type *o_ptr)
 {
 	/* Valid "tval" codes */
 	switch (o_ptr->tval)
@@ -186,19 +171,18 @@ static byte sf_get(void)
 	xor_byte = c;
 
 	/* Hack */
-	if (feof(fff))
-		v = 0;
+	if (feof(fff)) v = 0;
 
 	/* Return the value */
 	return (v);
 }
 
-static void rd_byte(byte * ip)
+static void rd_byte(byte *ip)
 {
 	*ip = sf_get();
 }
 
-static void rd_u16b(u16b * ip)
+static void rd_u16b(u16b *ip)
 {
 	u16b t1, t2;
 	t1 = sf_get();
@@ -206,12 +190,12 @@ static void rd_u16b(u16b * ip)
 	(*ip) = (t1 | (t2 << 8));
 }
 
-static void rd_s16b(s16b * ip)
+static void rd_s16b(s16b *ip)
 {
-	rd_u16b((u16b *) ip);
+	rd_u16b((u16b*)ip);
 }
 
-static void rd_u32b(u32b * ip)
+static void rd_u32b(u32b *ip)
 {
 	u32b t1, t2, t3, t4;
 	t1 = sf_get();
@@ -221,9 +205,9 @@ static void rd_u32b(u32b * ip)
 	(*ip) = (t1 | (t2 << 8) | (t3 << 16) | (t4 << 24));
 }
 
-static void rd_s32b(s32b * ip)
+static void rd_s32b(s32b *ip)
 {
-	rd_u32b((u32b *) ip);
+	rd_u32b((u32b*)ip);
 }
 
 
@@ -243,16 +227,14 @@ static void rd_string(char *str, int max)
 		rd_byte(&tmp8u);
 
 		/* Collect string while legal */
-		if (i < max)
-			str[i] = tmp8u;
+		if (i < max) str[i] = tmp8u;
 
 		/* End of string */
-		if (!tmp8u)
-			break;
+		if (!tmp8u) break;
 	}
 
 	/* Terminate */
-	str[max - 1] = '\0';
+	str[max-1] = '\0';
 }
 
 
@@ -264,8 +246,7 @@ static void strip_bytes(int n)
 	byte tmp8u;
 
 	/* Strip the bytes */
-	while (n--)
-		rd_byte(&tmp8u);
+	while (n--) rd_byte(&tmp8u);
 }
 
 
@@ -273,7 +254,8 @@ static void strip_bytes(int n)
  * Owner Conversion -- pre-2.7.8 to 2.7.8
  * Shop is column, Owner is Row, see "tables.c"
  */
-static byte convert_owner[24] = {
+static byte convert_owner[24] =
+{
 	1, 3, 1, 0, 2, 3, 2, 0,
 	0, 1, 3, 1, 0, 1, 1, 0,
 	3, 2, 0, 2, 1, 2, 3, 0
@@ -304,32 +286,20 @@ static s16b convert_slot(int old)
 	/* Move slots */
 	switch (old)
 	{
-		case OLD_INVEN_WIELD:
-			return (INVEN_WIELD);
-		case OLD_INVEN_HEAD:
-			return (INVEN_HEAD);
-		case OLD_INVEN_NECK:
-			return (INVEN_NECK);
-		case OLD_INVEN_BODY:
-			return (INVEN_BODY);
-		case OLD_INVEN_ARM:
-			return (INVEN_ARM);
-		case OLD_INVEN_HANDS:
-			return (INVEN_HANDS);
-		case OLD_INVEN_RIGHT:
-			return (INVEN_RIGHT);
-		case OLD_INVEN_LEFT:
-			return (INVEN_LEFT);
-		case OLD_INVEN_FEET:
-			return (INVEN_FEET);
-		case OLD_INVEN_OUTER:
-			return (INVEN_OUTER);
-		case OLD_INVEN_LITE:
-			return (INVEN_LITE);
+		case OLD_INVEN_WIELD: return (INVEN_WIELD);
+		case OLD_INVEN_HEAD: return (INVEN_HEAD);
+		case OLD_INVEN_NECK: return (INVEN_NECK);
+		case OLD_INVEN_BODY: return (INVEN_BODY);
+		case OLD_INVEN_ARM: return (INVEN_ARM);
+		case OLD_INVEN_HANDS: return (INVEN_HANDS);
+		case OLD_INVEN_RIGHT: return (INVEN_RIGHT);
+		case OLD_INVEN_LEFT: return (INVEN_LEFT);
+		case OLD_INVEN_FEET: return (INVEN_FEET);
+		case OLD_INVEN_OUTER: return (INVEN_OUTER);
+		case OLD_INVEN_LITE: return (INVEN_LITE);
 
-			/* Hack -- "hold" old aux items */
-		case OLD_INVEN_AUX:
-			return (INVEN_WIELD - 1);
+		/* Hack -- "hold" old aux items */
+		case OLD_INVEN_AUX: return (INVEN_WIELD - 1);
 	}
 
 	/* Default */
@@ -346,193 +316,194 @@ static s16b convert_slot(int old)
  * Note that this code relies on the fact that there are only 256 ego-items
  * and only 256 artifacts in the new system.
  */
-static const u16b convert_old_names[180] = {
-	0, /* 0 = SN_NULL */
-	EGO_RESISTANCE,	/* 1 = SN_R */
-	EGO_RESIST_ACID, /* 2 = SN_RA */
-	EGO_RESIST_FIRE, /* 3 = SN_RF */
-	EGO_RESIST_COLD, /* 4 = SN_RC */
-	EGO_RESIST_ELEC, /* 5 = SN_RL */
-	EGO_HA,	/* 6 = SN_HA */
-	EGO_DF,	/* 7 = SN_DF */
-	EGO_SLAY_ANIMAL, /* 8 = SN_SA */
-	EGO_SLAY_DRAGON, /* 9 = SN_SD */
-	EGO_SLAY_EVIL, /* 10 = SN_SE */
-	EGO_SLAY_UNDEAD, /* 11 = SN_SU */
-	EGO_BRAND_FIRE,	/* 12 = SN_FT */
-	EGO_BRAND_COLD,	/* 13 = SN_FB */
-	EGO_FREE_ACTION, /* 14 = SN_FREE_ACTION */
-	EGO_SLAYING, /* 15 = SN_SLAYING */
-	EGO_CLUMSINESS,	/* 16 = SN_CLUMSINESS */
-	EGO_WEAKNESS, /* 17 = SN_WEAKNESS */
-	EGO_SLOW_DESCENT, /* 18 = SN_SLOW_DESCENT */
-	EGO_SPEED, /* 19 = SN_SPEED */
-	EGO_STEALTH, /* 20 = SN_STEALTH */
-	EGO_SLOWNESS, /* 21 = SN_SLOWNESS */
-	EGO_NOISE, /* 22 = SN_NOISE */
-	EGO_TORMENT, /* 23 = SN_GREAT_MASS */
-	EGO_INTELLIGENCE, /* 24 = SN_INTELLIGENCE */
-	EGO_WISDOM,	/* 25 = SN_WISDOM */
-	EGO_SERENITY, /* 26 = SN_INFRAVISION */
-	EGO_MIGHT, /* 27 = SN_MIGHT */
-	EGO_LORDLINESS,	/* 28 = SN_LORDLINESS */
-	EGO_MAGI, /* 29 = SN_MAGI */
-	EGO_BEAUTY,	/* 30 = SN_BEAUTY */
-	EGO_SEEING,	/* 31 = SN_SEEING */
-	EGO_REGENERATION, /* 32 = SN_REGENERATION */
-	EGO_STUPIDITY, /* 33 = SN_STUPIDITY */
-	EGO_NAIVETY, /* 34 = SN_DULLNESS */
-	0, /* 35 = SN_BLINDNESS */
-	0, /* 36 = SN_TIMIDNESS */
-	0, /* 37 = SN_TELEPORTATION */
-	EGO_UGLINESS, /* 38 = SN_UGLINESS */
-	EGO_PROTECTION,	/* 39 = SN_PROTECTION */
-	EGO_IRRITATION,	/* 40 = SN_IRRITATION */
-	EGO_VULNERABILITY, /* 41 = SN_VULNERABILITY */
-	EGO_ENVELOPING,	/* 42 = SN_ENVELOPING */
-	EGO_BRAND_FIRE,	/* 43 = SN_FIRE */
-	EGO_HURT_EVIL, /* 44 = SN_SLAY_EVIL */
-	EGO_HURT_DRAGON, /* 45 = SN_DRAGON_SLAYING */
-	0, /* 46 = SN_EMPTY */
-	0, /* 47 = SN_LOCKED */
-	0, /* 48 = SN_POISON_NEEDLE */
-	0, /* 49 = SN_GAS_TRAP */
-	0, /* 50 = SN_EXPLOSION_DEVICE */
-	0, /* 51 = SN_SUMMONING_RUNES */
-	0, /* 52 = SN_MULTIPLE_TRAPS */
-	0, /* 53 = SN_DISARMED */
-	0, /* 54 = SN_UNLOCKED */
-	EGO_HURT_ANIMAL, /* 55 = SN_SLAY_ANIMAL */
-	ART_GROND + 256, /* 56 = SN_GROND */
-	ART_RINGIL + 256, /* 57 = SN_RINGIL */
-	ART_AEGLOS + 256, /* 58 = SN_AEGLOS */
-	ART_ARUNRUTH + 256,	/* 59 = SN_ARUNRUTH */
-	ART_MORMEGIL + 256,	/* 60 = SN_MORMEGIL */
-	EGO_MORGUL,	/* 61 = SN_MORGUL */
-	ART_ANGRIST + 256, /* 62 = SN_ANGRIST */
-	ART_GURTHANG + 256,	/* 63 = SN_GURTHANG */
-	ART_CALRIS + 256, /* 64 = SN_CALRIS */
-	EGO_ACCURACY, /* 65 = SN_ACCURACY */
-	ART_ANDURIL + 256, /* 66 = SN_ANDURIL */
-	EGO_SLAY_ORC, /* 67 = SN_SO */
-	EGO_POWER, /* 68 = SN_POWER */
-	ART_DURIN + 256, /* 69 = SN_DURIN */
-	ART_AULE + 256,	/* 70 = SN_AULE */
-	EGO_WEST, /* 71 = SN_WEST */
-	EGO_BLESS_BLADE, /* 72 = SN_BLESS_BLADE */
-	EGO_SLAY_DEMON,	/* 73 = SN_SDEM */
-	EGO_SLAY_TROLL,	/* 74 = SN_ST */
-	ART_BLOODSPIKE + 256, /* 75 = SN_BLOODSPIKE */
-	ART_THUNDERFIST + 256, /* 76 = SN_THUNDERFIST */
-	EGO_WOUNDING, /* 77 = SN_WOUNDING */
-	ART_ORCRIST + 256, /* 78 = SN_ORCRIST */
-	ART_GLAMDRING + 256, /* 79 = SN_GLAMDRING */
+static const u16b convert_old_names[180] =
+{
+	0,			       	/* 0 = SN_NULL */
+	EGO_RESISTANCE,		       	/* 1 = SN_R */
+	EGO_RESIST_ACID,		/* 2 = SN_RA */
+	EGO_RESIST_FIRE,		/* 3 = SN_RF */
+	EGO_RESIST_COLD,		/* 4 = SN_RC */
+	EGO_RESIST_ELEC,		/* 5 = SN_RL */
+	EGO_HA,				/* 6 = SN_HA */
+	EGO_DF,				/* 7 = SN_DF */
+	EGO_SLAY_ANIMAL,		/* 8 = SN_SA */
+	EGO_SLAY_DRAGON,		/* 9 = SN_SD */
+	EGO_SLAY_EVIL,			/* 10 = SN_SE */
+	EGO_SLAY_UNDEAD,		/* 11 = SN_SU */
+	EGO_BRAND_FIRE,			/* 12 = SN_FT */
+	EGO_BRAND_COLD,			/* 13 = SN_FB */
+	EGO_FREE_ACTION,		/* 14 = SN_FREE_ACTION */
+	EGO_SLAYING,			/* 15 = SN_SLAYING */
+	EGO_CLUMSINESS,			/* 16 = SN_CLUMSINESS */
+	EGO_WEAKNESS,			/* 17 = SN_WEAKNESS */
+	EGO_SLOW_DESCENT,		/* 18 = SN_SLOW_DESCENT */
+	EGO_SPEED,			/* 19 = SN_SPEED */
+	EGO_STEALTH,			/* 20 = SN_STEALTH */
+	EGO_SLOWNESS,			/* 21 = SN_SLOWNESS */
+	EGO_NOISE,			/* 22 = SN_NOISE */
+	EGO_TORMENT,			/* 23 = SN_GREAT_MASS */
+	EGO_INTELLIGENCE,		/* 24 = SN_INTELLIGENCE */
+	EGO_WISDOM,			/* 25 = SN_WISDOM */
+	EGO_SERENITY,			/* 26 = SN_INFRAVISION */
+	EGO_MIGHT,			/* 27 = SN_MIGHT */
+	EGO_LORDLINESS,			/* 28 = SN_LORDLINESS */
+	EGO_MAGI,		      	/* 29 = SN_MAGI */
+	EGO_BEAUTY,			/* 30 = SN_BEAUTY */
+	EGO_SEEING,			/* 31 = SN_SEEING */
+	EGO_REGENERATION,		/* 32 = SN_REGENERATION */
+	EGO_STUPIDITY,			/* 33 = SN_STUPIDITY */
+	EGO_NAIVETY,			/* 34 = SN_DULLNESS */
+	0,		       		/* 35 = SN_BLINDNESS */
+	0,		       		/* 36 = SN_TIMIDNESS */
+	0,			      	/* 37 = SN_TELEPORTATION */
+	EGO_UGLINESS,			/* 38 = SN_UGLINESS */
+	EGO_PROTECTION,			/* 39 = SN_PROTECTION */
+	EGO_IRRITATION,			/* 40 = SN_IRRITATION */
+	EGO_VULNERABILITY,		/* 41 = SN_VULNERABILITY */
+	EGO_ENVELOPING,			/* 42 = SN_ENVELOPING */
+	EGO_BRAND_FIRE,			/* 43 = SN_FIRE */
+	EGO_HURT_EVIL,			/* 44 = SN_SLAY_EVIL */
+	EGO_HURT_DRAGON,		/* 45 = SN_DRAGON_SLAYING */
+	0,				/* 46 = SN_EMPTY */
+	0,				/* 47 = SN_LOCKED */
+	0,				/* 48 = SN_POISON_NEEDLE */
+	0,				/* 49 = SN_GAS_TRAP */
+	0,				/* 50 = SN_EXPLOSION_DEVICE */
+	0,				/* 51 = SN_SUMMONING_RUNES */
+	0,				/* 52 = SN_MULTIPLE_TRAPS */
+	0,				/* 53 = SN_DISARMED */
+	0,				/* 54 = SN_UNLOCKED */
+	EGO_HURT_ANIMAL,		/* 55 = SN_SLAY_ANIMAL */
+	ART_GROND + 256,		/* 56 = SN_GROND */
+	ART_RINGIL + 256,		/* 57 = SN_RINGIL */
+	ART_AEGLOS + 256,		/* 58 = SN_AEGLOS */
+	ART_ARUNRUTH + 256,		/* 59 = SN_ARUNRUTH */
+	ART_MORMEGIL + 256,		/* 60 = SN_MORMEGIL */
+	EGO_MORGUL,			/* 61 = SN_MORGUL */
+	ART_ANGRIST + 256,		/* 62 = SN_ANGRIST */
+	ART_GURTHANG + 256,		/* 63 = SN_GURTHANG */
+	ART_CALRIS + 256,		/* 64 = SN_CALRIS */
+	EGO_ACCURACY,			/* 65 = SN_ACCURACY */
+	ART_ANDURIL + 256,		/* 66 = SN_ANDURIL */
+	EGO_SLAY_ORC,			/* 67 = SN_SO */
+	EGO_POWER,			/* 68 = SN_POWER */
+	ART_DURIN + 256,		/* 69 = SN_DURIN */
+	ART_AULE + 256,			/* 70 = SN_AULE */
+	EGO_WEST,			/* 71 = SN_WEST */
+	EGO_BLESS_BLADE,		/* 72 = SN_BLESS_BLADE */
+	EGO_SLAY_DEMON,			/* 73 = SN_SDEM */
+	EGO_SLAY_TROLL,			/* 74 = SN_ST */
+	ART_BLOODSPIKE + 256,		/* 75 = SN_BLOODSPIKE */
+	ART_THUNDERFIST + 256,		/* 76 = SN_THUNDERFIST */
+	EGO_WOUNDING,			/* 77 = SN_WOUNDING */
+	ART_ORCRIST + 256,		/* 78 = SN_ORCRIST */
+	ART_GLAMDRING + 256,		/* 79 = SN_GLAMDRING */
 
-	ART_STING + 256, /* 80 = SN_STING */
-	EGO_LITE, /* 81 = SN_LITE */
-	EGO_AGILITY, /* 82 = SN_AGILITY */
-	EGO_BACKBITING,	/* 83 = SN_BACKBITING */
-	ART_DOOMCALLER + 256, /* 84 = SN_DOOMCALLER */
-	EGO_SLAY_GIANT,	/* 85 = SN_SG */
-	EGO_TELEPATHY, /* 86 = SN_TELEPATHY */
-	0, /* 87 = SN_DRAGONKIND */
-	0, /* 88 = SN_NENYA */
-	0, /* 89 = SN_NARYA */
-	0, /* 90 = SN_VILYA */
-	EGO_AMAN, /* 91 = SN_AMAN */
-	ART_BELEGENNON + 256, /* 92 = SN_BELEGENNON */
-	ART_FEANOR + 256, /* 93 = SN_FEANOR */
-	ART_ANARION + 256, /* 94 = SN_ANARION */
-	ART_ISILDUR + 256, /* 95 = SN_ISILDUR */
-	ART_FINGOLFIN + 256, /* 96 = SN_FINGOLFIN */
-	EGO_ELVENKIND + 256, /* 97 = SN_ELVENKIND */
-	ART_SOULKEEPER + 256, /* 98 = SN_SOULKEEPER */
-	ART_DOR + 256, /* 99 = SN_DOR_LOMIN */
-	ART_MORGOTH + 256, /* 100 = SN_MORGOTH */
-	ART_BELTHRONDING + 256,	/* 101 = SN_BELTHRONDING */
-	ART_DAL + 256, /* 102 = SN_DAL */
-	ART_EOL + 256, /* 103 = SN_PAURHACH */
-	ART_PAURNIMMEN + 256, /* 104 = SN_PAURNIMMEN */
-	ART_PAURAEGEN + 256, /* 105 = SN_PAURAEGEN */
-	ART_CAMMITHRIM + 256, /* 106 = SN_CAMMITHRIM */
-	ART_CAMBELEG + 256,	/* 107 = SN_CAMBELEG */
-	ART_HOLHENNETH + 256, /* 108 = SN_HOLHENNETH */
-	ART_PAURNEN + 256, /* 109 = SN_PAURNEN */
+	ART_STING + 256,		/* 80 = SN_STING */
+	EGO_LITE,			/* 81 = SN_LITE */
+	EGO_AGILITY,			/* 82 = SN_AGILITY */
+	EGO_BACKBITING,			/* 83 = SN_BACKBITING */
+	ART_DOOMCALLER + 256,		/* 84 = SN_DOOMCALLER */
+	EGO_SLAY_GIANT,			/* 85 = SN_SG */
+	EGO_TELEPATHY,			/* 86 = SN_TELEPATHY */
+	0,				/* 87 = SN_DRAGONKIND */
+	0,				/* 88 = SN_NENYA */
+	0,				/* 89 = SN_NARYA */
+	0,				/* 90 = SN_VILYA */
+	EGO_AMAN,			/* 91 = SN_AMAN */
+	ART_BELEGENNON + 256,		/* 92 = SN_BELEGENNON */
+	ART_FEANOR + 256,		/* 93 = SN_FEANOR */
+	ART_ANARION + 256,		/* 94 = SN_ANARION */
+	ART_ISILDUR + 256,		/* 95 = SN_ISILDUR */
+	ART_FINGOLFIN + 256,		/* 96 = SN_FINGOLFIN */
+	EGO_ELVENKIND + 256,		/* 97 = SN_ELVENKIND */
+	ART_SOULKEEPER + 256,		/* 98 = SN_SOULKEEPER */
+	ART_DOR + 256,			/* 99 = SN_DOR_LOMIN */
+	ART_MORGOTH + 256,		/* 100 = SN_MORGOTH */
+	ART_BELTHRONDING + 256,		/* 101 = SN_BELTHRONDING */
+	ART_DAL + 256,			/* 102 = SN_DAL */
+	ART_EOL + 256,			/* 103 = SN_PAURHACH */
+	ART_PAURNIMMEN + 256,		/* 104 = SN_PAURNIMMEN */
+	ART_PAURAEGEN + 256,		/* 105 = SN_PAURAEGEN */
+	ART_CAMMITHRIM + 256,		/* 106 = SN_CAMMITHRIM */
+	ART_CAMBELEG + 256,		/* 107 = SN_CAMBELEG */
+	ART_HOLHENNETH + 256,		/* 108 = SN_HOLHENNETH */
+	ART_PAURNEN + 256,		/* 109 = SN_PAURNEN */
 
-	ART_AEGLIN + 256, /* 110 = SN_AEGLIN */
-	ART_CAMLOST + 256, /* 111 = SN_CAMLOST */
-	ART_NIMLOTH + 256, /* 112 = SN_NIMLOTH */
-	ART_NAR + 256, /* 113 = SN_NAR */
-	ART_BERUTHIEL + 256, /* 114 = SN_BERUTHIEL */
+	ART_AEGLIN + 256,		/* 110 = SN_AEGLIN */
+	ART_CAMLOST + 256,		/* 111 = SN_CAMLOST */
+	ART_NIMLOTH + 256,		/* 112 = SN_NIMLOTH */
+	ART_NAR + 256,			/* 113 = SN_NAR */
+	ART_BERUTHIEL + 256,		/* 114 = SN_BERUTHIEL */
 
-	ART_GORLIM + 256, /* 115 = SN_GORLIM */
-	ART_NARTHANC + 256,	/* 116 = SN_NARTHANC */
-	ART_NIMTHANC + 256,	/* 117 = SN_NIMTHANC */
-	ART_DETHANC + 256, /* 118 = SN_DETHANC */
-	ART_GILETTAR + 256,	/* 119 = SN_GILETTAR */
+	ART_GORLIM + 256,		/* 115 = SN_GORLIM */
+	ART_NARTHANC + 256,		/* 116 = SN_NARTHANC */
+	ART_NIMTHANC + 256,		/* 117 = SN_NIMTHANC */
+	ART_DETHANC + 256,		/* 118 = SN_DETHANC */
+	ART_GILETTAR + 256,		/* 119 = SN_GILETTAR */
 
 
-	ART_RILIA + 256, /* 120 = SN_RILIA */
-	ART_BELANGIL + 256,	/* 121 = SN_BELANGIL */
-	ART_BALLI + 256, /* 122 = SN_BALLI */
-	ART_LOTHARANG + 256, /* 123 = SN_LOTHARANG */
-	ART_FIRESTAR + 256,	/* 124 = SN_FIRESTAR */
-	ART_ERIRIL + 256, /* 125 = SN_ERIRIL */
+	ART_RILIA + 256,		/* 120 = SN_RILIA */
+	ART_BELANGIL + 256,		/* 121 = SN_BELANGIL */
+	ART_BALLI + 256,		/* 122 = SN_BALLI */
+	ART_LOTHARANG + 256,		/* 123 = SN_LOTHARANG */
+	ART_FIRESTAR + 256,		/* 124 = SN_FIRESTAR */
+	ART_ERIRIL + 256,		/* 125 = SN_ERIRIL */
 
-	ART_CUBRAGOL + 256,	/* 126 = SN_CUBRAGOL */
-	ART_BARD + 256,	/* 127 = SN_BARD */
-	ART_VALINOR + 256, /* 128 = SN_COLLUIN */
-	ART_HOLCOLLETH + 256, /* 129 = SN_HOLCOLLETH */
-	ART_TOTILA + 256, /* 130 = SN_TOTILA */
-	ART_PAIN + 256,	/* 131 = SN_PAIN */
-	ART_ELVAGIL + 256, /* 132 = SN_ELVAGIL */
-	ART_AGLARANG + 256,	/* 133 = SN_AGLARANG */
-	ART_ROHIRRIM + 256,	/* 134 = SN_ROHIRRIM */
-	ART_EORLINGAS + 256, /* 135 = SN_EORLINGAS */
-	ART_BARUKKHELED + 256, /* 136 = SN_BARUKKHELED */
-	ART_WRATH + 256, /* 137 = SN_WRATH */
-	ART_HARADEKKET + 256, /* 138 = SN_HARADEKKET */
-	ART_MUNDWINE + 256,	/* 139 = SN_MUNDWINE */
-	ART_GONDRICAM + 256, /* 140 = SN_GONDRICAM */
-	ART_ZARCUTHRA + 256, /* 141 = SN_ZARCUTHRA */
-	ART_CARETH + 256, /* 142 = SN_CARETH */
-	ART_FORASGIL + 256,	/* 143 = SN_FORASGIL */
-	ART_CRISDURIAN + 256, /* 144 = SN_CRISDURIAN */
-	ART_COLANNON + 256,	/* 145 = SN_COLANNON */
-	ART_HITHLOMIR + 256, /* 146 = SN_HITHLOMIR */
-	ART_THALKETTOTH + 256, /* 147 = SN_THALKETTOTH */
-	ART_ARVEDUI + 256, /* 148 = SN_ARVEDUI */
-	ART_THRANDUIL + 256, /* 149 = SN_THRANDUIL */
-	ART_THENGEL + 256, /* 150 = SN_THENGEL */
-	ART_HAMMERHAND + 256, /* 151 = SN_HAMMERHAND */
-	ART_CELEGORM + 256,	/* 152 = SN_CELEGORM */
-	ART_THROR + 256, /* 153 = SN_THROR */
-	ART_MAEDHROS + 256,	/* 154 = SN_MAEDHROS */
-	ART_OLORIN + 256, /* 155 = SN_OLORIN */
-	ART_ANGUIREL + 256,	/* 156 = SN_ANGUIREL */
-	ART_THORIN + 256, /* 157 = SN_THORIN */
-	ART_CELEBORN + 256,	/* 158 = SN_CELEBORN */
-	ART_OROME + 256, /* 159 = SN_OROME */
-	ART_EONWE + 256, /* 160 = SN_EONWE */
-	ART_GONDOR + 256, /* 161 = SN_GONDOR */
-	ART_THEODEN + 256, /* 162 = SN_THEODEN */
-	ART_THINGOL + 256, /* 163 = SN_THINGOL */
-	ART_THORONGIL + 256, /* 164 = SN_THORONGIL */
-	ART_LUTHIEN + 256, /* 165 = SN_LUTHIEN */
-	ART_TUOR + 256,	/* 166 = SN_TUOR */
-	ART_ULMO + 256,	/* 167 = SN_ULMO */
-	ART_OSONDIR + 256, /* 168 = SN_OSONDIR */
-	ART_TURMIL + 256, /* 169 = SN_TURMIL */
-	ART_CASPANION + 256, /* 170 = SN_CASPANION */
-	ART_TIL + 256, /* 171 = SN_TIL */
-	ART_DEATHWREAKER + 256,	/* 172 = SN_DEATHWREAKER */
-	ART_AVAVIR + 256, /* 173 = SN_AVAVIR */
-	ART_TARATOL + 256, /* 174 = SN_TARATOL */
-	ART_RAZORBACK + 256, /* 175 = SN_RAZORBACK */
-	ART_BLADETURNER + 256, /* 176 = SN_BLADETURNER */
-	0, /* 177 = SN_SHATTERED */
-	0, /* 178 = SN_BLASTED */
-	0, /* Used to be ego_attacks */
+	ART_CUBRAGOL + 256,		/* 126 = SN_CUBRAGOL */
+	ART_BARD + 256,			/* 127 = SN_BARD */
+	ART_VALINOR + 256,		/* 128 = SN_COLLUIN */
+	ART_HOLCOLLETH + 256,	        /* 129 = SN_HOLCOLLETH */
+	ART_TOTILA + 256,		/* 130 = SN_TOTILA */
+	ART_PAIN + 256,			/* 131 = SN_PAIN */
+	ART_ELVAGIL + 256,		/* 132 = SN_ELVAGIL */
+	ART_AGLARANG + 256,		/* 133 = SN_AGLARANG */
+	ART_ROHIRRIM + 256,		/* 134 = SN_ROHIRRIM */
+	ART_EORLINGAS + 256,	        /* 135 = SN_EORLINGAS */
+	ART_BARUKKHELED + 256, 	        /* 136 = SN_BARUKKHELED */
+	ART_WRATH + 256,		/* 137 = SN_WRATH */
+	ART_HARADEKKET + 256,	        /* 138 = SN_HARADEKKET */
+	ART_MUNDWINE + 256,		/* 139 = SN_MUNDWINE */
+	ART_GONDRICAM + 256,	        /* 140 = SN_GONDRICAM */
+	ART_ZARCUTHRA + 256,	        /* 141 = SN_ZARCUTHRA */
+	ART_CARETH + 256,		/* 142 = SN_CARETH */
+	ART_FORASGIL + 256,		/* 143 = SN_FORASGIL */
+	ART_CRISDURIAN + 256,		/* 144 = SN_CRISDURIAN */
+	ART_COLANNON + 256,		/* 145 = SN_COLANNON */
+	ART_HITHLOMIR + 256,		/* 146 = SN_HITHLOMIR */
+	ART_THALKETTOTH + 256, 	        /* 147 = SN_THALKETTOTH */
+	ART_ARVEDUI + 256,		/* 148 = SN_ARVEDUI */
+	ART_THRANDUIL + 256,		/* 149 = SN_THRANDUIL */
+	ART_THENGEL + 256,		/* 150 = SN_THENGEL */
+	ART_HAMMERHAND + 256,		/* 151 = SN_HAMMERHAND */
+	ART_CELEGORM + 256,		/* 152 = SN_CELEGORM */
+	ART_THROR + 256,		/* 153 = SN_THROR */
+	ART_MAEDHROS + 256,		/* 154 = SN_MAEDHROS */
+	ART_OLORIN + 256,		/* 155 = SN_OLORIN */
+	ART_ANGUIREL + 256,		/* 156 = SN_ANGUIREL */
+	ART_THORIN + 256,		/* 157 = SN_THORIN */
+	ART_CELEBORN + 256,		/* 158 = SN_CELEBORN */
+	ART_OROME + 256,		/* 159 = SN_OROME */
+	ART_EONWE + 256,		/* 160 = SN_EONWE */
+	ART_GONDOR + 256,		/* 161 = SN_GONDOR */
+	ART_THEODEN + 256,		/* 162 = SN_THEODEN */
+	ART_THINGOL + 256,		/* 163 = SN_THINGOL */
+	ART_THORONGIL + 256,		/* 164 = SN_THORONGIL */
+	ART_LUTHIEN + 256,		/* 165 = SN_LUTHIEN */
+	ART_TUOR + 256,			/* 166 = SN_TUOR */
+	ART_ULMO + 256,			/* 167 = SN_ULMO */
+	ART_OSONDIR + 256,		/* 168 = SN_OSONDIR */
+	ART_TURMIL + 256,		/* 169 = SN_TURMIL */
+	ART_CASPANION + 256,		/* 170 = SN_CASPANION */
+	ART_TIL + 256,			/* 171 = SN_TIL */
+	ART_DEATHWREAKER + 256,	        /* 172 = SN_DEATHWREAKER */
+	ART_AVAVIR + 256,		/* 173 = SN_AVAVIR */
+	ART_TARATOL + 256,		/* 174 = SN_TARATOL */
+	ART_RAZORBACK + 256,		/* 175 = SN_RAZORBACK */
+	ART_BLADETURNER + 256,	        /* 176 = SN_BLADETURNER */
+	0,				/* 177 = SN_SHATTERED */
+	0,				/* 178 = SN_BLASTED */
+	0,				/* Used to be ego_attacks */
 };
 
 
@@ -542,527 +513,529 @@ static const u16b convert_old_names[180] = {
  *
  * Note the hard-coded use of the new object kind indexes.  XXX XXX XXX
  */
-static s16b convert_old_kinds_normal[501] = {
-	15,	/* Move: Mushroom of poison */
-	1, /* a Mushroom of Blindness */
-	2, /* a Mushroom of Paranoia */
-	3, /* a Mushroom of Confusion */
-	4, /* a Mushroom of Hallucination */
-	5, /* a Mushroom of Cure Poison */
-	6, /* a Mushroom of Cure Blindness */
-	7, /* a Mushroom of Cure Paranoia */
-	8, /* a Mushroom of Cure Confusion */
-	9, /* a Mushroom of Weakness */
-	10,	/* a Mushroom of Unhealth */
-	11,	/* a Mushroom of Restore Constitution */
-	12,	/* a Mushroom of Restoring */
-	12,	/* Move: Mushrooms of restoring (extra) */
-	12,	/* Move: Mushrooms of restoring (extra) */
-	15,	/* a Mushroom of Poison */
-	15,	/* Move: Hairy Mold of poison */
-	17,	/* a Mushroom of Paralysis */
-	18,	/* a Mushroom of Restore Strength */
-	19,	/* a Mushroom of Disease */
-	20,	/* a Mushroom of Cure Serious Wounds */
-	21,	/* a Ration of Food */
-	21,	/* Move: Ration of Food (extra) */
-	21,	/* Move: Ration of Food (extra) */
-	24,	/* a Slime Mold */
-	25,	/* a Piece of Elvish Waybread */
-	25,	/* Move: Piece of Elvish Waybread (extra) */
-	25,	/* Move: Piece of Elvish Waybread (extra) */
-	38,	/* Move: Main Gauche */
-	43,	/* Move: Dagger */
-	30,	/* a Broken Dagger */
-	31,	/* a Bastard Sword */
-	32,	/* a Scimitar */
-	33,	/* a Tulwar */
-	34,	/* a Broad Sword */
-	34,	/* Move: Broad-sword */
-	36,	/* a Blade of Chaos */
-	37,	/* a Two-Handed Sword */
-	37,	/* Move: Two-Handed Sword */
-	39,	/* a Cutlass */
-	40,	/* an Executioner's Sword */
-	41,	/* a Katana */
-	42,	/* a Long Sword */
-	42,	/* Move: Long sword */
-	44,	/* a Rapier */
-	45,	/* a Sabre */
-	46,	/* a Small Sword */
-	47,	/* a Broken Sword */
-	48,	/* a Ball-and-Chain */
-	49,	/* a Whip */
-	50,	/* a Flail */
-	51,	/* a Two-Handed Flail */
-	52,	/* a Morning Star */
-	53,	/* a Mace */
-	54,	/* a Quarterstaff */
-	55,	/* a War Hammer */
-	56,	/* a Lead-Filled Mace */
-	57,	/* a Mace of Disruption */
-	62,	/* Move: Awl-Pike */
-	59,	/* a Beaked Axe */
-	60,	/* a Glaive */
-	61,	/* a Halberd */
-	58,	/* Move: Lucern Hammer */
-	63,	/* a Pike */
-	64,	/* a Spear */
-	65,	/* a Trident */
-	66,	/* a Lance */
-	67,	/* a Great Axe */
-	68,	/* a Battle Axe */
-	69,	/* a Lochaber Axe */
-	70,	/* a Broad Axe */
-	71,	/* a Scythe */
-	72,	/* a Scythe of Slicing */
-	73,	/* a Short Bow */
-	74,	/* a Long Bow */
-	75,	/* a Light Crossbow */
-	76,	/* a Heavy Crossbow */
-	77,	/* a Sling */
-	78,	/* an Arrow */
-	79,	/* a Seeker Arrow */
-	80,	/* a Bolt */
-	81,	/* a Seeker Bolt */
-	82,	/* a Rounded Pebble */
-	83,	/* an Iron Shot */
-	345, /* Move: Spike */
-	347, /* Move: Lantern */
-	346, /* Move: Torch */
-	88,	/* Move: Orcish Pick */
-	89,	/* Move: Dwarven Pick */
-	85,	/* Move: Gnomish Shovel */
-	86,	/* Move: Dwarven shovel */
-	91,	/* a Pair of Soft Leather Boots */
-	92,	/* a Pair of Hard Leather Boots */
-	93,	/* a Pair of Metal Shod Boots */
-	94,	/* a Hard Leather Cap */
-	95,	/* a Metal Cap */
-	96,	/* an Iron Helm */
-	97,	/* a Steel Helm */
-	98,	/* an Iron Crown */
-	99,	/* a Golden Crown */
-	100, /* a Jewel Encrusted Crown */
-	101, /* a Robe */
-	101, /* Move: Robe */
-	103, /* Soft Leather Armour */
-	104, /* Soft Studded Leather */
-	105, /* Hard Leather Armour */
-	106, /* Hard Studded Leather */
-	107, /* Leather Scale Mail */
-	108, /* Metal Scale Mail */
-	109, /* Chain Mail */
-	110, /* Rusty Chain Mail */
-	111, /* Augmented Chain Mail */
-	112, /* Bar Chain Mail */
-	113, /* Metal Brigandine Armour */
-	114, /* Partial Plate Armour */
-	115, /* Metal Lamellar Armour */
-	116, /* Full Plate Armour */
-	117, /* Ribbed Plate Armour */
-	118, /* Adamantite Plate Mail */
-	119, /* Mithril Plate Mail */
-	120, /* Mithril Chain Mail */
-	121, /* Double Chain Mail */
-	122, /* a Shield of Deflection */
-	123, /* a Cloak */
-	124, /* a Shadow Cloak */
-	125, /* a Set of Leather Gloves */
-	126, /* a Set of Gauntlets */
-	127, /* a Set of Cesti */
-	128, /* a Small Leather Shield */
-	129, /* a Large Leather Shield */
-	130, /* a Small Metal Shield */
-	131, /* a Large Metal Shield */
-	132, /* a Ring of Strength */
-	133, /* a Ring of Dexterity */
-	134, /* a Ring of Constitution */
-	135, /* a Ring of Intelligence */
-	136, /* a Ring of Speed */
-	137, /* a Ring of Searching */
-	138, /* a Ring of Teleportation */
-	139, /* a Ring of Slow Digestion */
-	140, /* a Ring of Resist Fire */
-	141, /* a Ring of Resist Cold */
-	142, /* a Ring of Feather Falling */
-	143, /* a Ring of Poison Resistance */
-	78,	/* Move: Arrow */
-	145, /* a Ring of Weakness */
-	146, /* a Ring of Flames */
-	147, /* a Ring of Acid */
-	148, /* a Ring of Ice */
-	149, /* a Ring of Woe */
-	150, /* a Ring of Stupidity */
-	151, /* a Ring of Damage */
-	152, /* a Ring of Accuracy */
-	153, /* a Ring of Protection */
-	154, /* a Ring of Aggravate Monster */
-	155, /* a Ring of See Invisible */
-	156, /* a Ring of Sustain Strength */
-	157, /* a Ring of Sustain Intelligence */
-	158, /* a Ring of Sustain Wisdom */
-	159, /* a Ring of Sustain Constitution */
-	160, /* a Ring of Sustain Dexterity */
-	161, /* a Ring of Sustain Charisma */
-	162, /* a Ring of Slaying */
-	163, /* an Amulet of Wisdom */
-	164, /* an Amulet of Charisma */
-	165, /* an Amulet of Searching */
-	166, /* an Amulet of Teleportation */
-	167, /* an Amulet of Slow Digestion */
-	168, /* an Amulet of Resist Acid */
-	169, /* an Amulet of Adornment */
-	80,	/* Move: Bolt */
-	171, /* an Amulet of the Magi */
-	172, /* an Amulet of DOOM */
-	173, /* a Scroll of Enchant Weapon To-Hit */
-	174, /* a Scroll of Enchant Weapon To-Dam */
-	175, /* a Scroll of Enchant Armor */
-	176, /* a Scroll of Identify */
-	176, /* Move: Scroll of Identify (extra) */
-	176, /* Move: Scroll of Identify (extra) */
-	176, /* Move: Scroll of Identify (extra) */
-	180, /* a Scroll of Remove Curse */
-	181, /* a Scroll of Light */
-	181, /* Move: Scroll of Light (extra) */
-	181, /* Move: Scroll of Light (extra) */
-	184, /* a Scroll of Summon Monster */
-	185, /* a Scroll of Phase Door */
-	186, /* a Scroll of Teleportation */
-	187, /* a Scroll of Teleport Level */
-	188, /* a Scroll of Monster Confusion */
-	189, /* a Scroll of Magic Mapping */
-	190, /* a Scroll of Rune of Protection */
-	190, /* Move: Scroll of Rune of Protection */
-	192, /* a Scroll of Treasure Detection */
-	193, /* a Scroll of Object Detection */
-	194, /* a Scroll of Trap Detection */
-	194, /* Move: Scroll of Trap Detection (extra) */
-	352, /* Move: Rod of Trap Location (Hack!) */
-	197, /* a Scroll of Door/Stair Location */
-	197, /* Move: Scroll of Door/Stair Location (extra) */
-	197, /* Move: Scroll of Door/Stair Location (extra) */
-	200, /* a Scroll of Mass Genocide */
-	201, /* a Scroll of Detect Invisible */
-	202, /* a Scroll of Aggravate Monster */
-	203, /* a Scroll of Trap Creation */
-	204, /* a Scroll of Trap/Door Destruction */
-	214, /* Move: Scroll of *Enchant Armor* */
-	206, /* a Scroll of Recharging */
-	207, /* a Scroll of Genocide */
-	208, /* a Scroll of Darkness */
-	209, /* a Scroll of Protection from Evil */
-	210, /* a Scroll of Satisfy Hunger */
-	211, /* a Scroll of Dispel Undead */
-	212, /* a Scroll of *Enchant Weapon* */
-	213, /* a Scroll of Curse Weapon */
-	214, /* a Scroll of *Enchant Armor* */
-	215, /* a Scroll of Curse Armor */
-	216, /* a Scroll of Summon Undead */
-	217, /* a Scroll of Blessing */
-	218, /* a Scroll of Holy Chant */
-	219, /* a Scroll of Holy Prayer */
-	220, /* a Scroll of Word of Recall */
-	221, /* a Scroll of *Destruction* */
-	222, /* a Potion of Slime Mold Juice */
-	223, /* a Potion of Apple Juice */
-	224, /* a Potion of Water */
-	225, /* a Potion of Strength */
-	226, /* a Potion of Weakness */
-	227, /* a Potion of Restore Strength */
-	228, /* a Potion of Intelligence */
-	229, /* a Potion of Stupidity */
-	230, /* a Potion of Restore Intelligence */
-	231, /* a Potion of Wisdom */
-	232, /* a Potion of Naivety */
-	233, /* a Potion of Restore Wisdom */
-	234, /* a Potion of Charisma */
-	235, /* a Potion of Ugliness */
-	236, /* a Potion of Restore Charisma */
-	237, /* a Potion of Cure Light Wounds */
-	237, /* Move: Potion of Cure Light Wounds (extra) */
-	237, /* Move: Potion of Cure Light Wounds (extra) */
-	240, /* a Potion of Cure Serious Wounds */
-	241, /* a Potion of Cure Critical Wounds */
-	242, /* a Potion of Healing */
-	243, /* a Potion of Constitution */
-	244, /* a Potion of Experience */
-	245, /* a Potion of Sleep */
-	246, /* a Potion of Blindness */
-	247, /* a Potion of Confusion */
-	248, /* a Potion of Poison */
-	249, /* a Potion of Speed */
-	250, /* a Potion of Slowness */
-	251, /* a Potion of Dexterity */
-	252, /* a Potion of Restore Dexterity */
-	253, /* a Potion of Restore Constitution */
-	254, /* a Potion of Lose Memories */
-	255, /* a Potion of Salt Water */
-	249, /* Move: Potion of Speed (extra) */
-	257, /* a Potion of Heroism */
-	258, /* a Potion of Berserk Strength */
-	259, /* a Potion of Boldness */
-	260, /* a Potion of Restore Life Levels */
-	261, /* a Potion of Resist Heat */
-	262, /* a Potion of Resist Cold */
-	263, /* a Potion of Detect Invisible */
-	264, /* a Potion of Slow Poison */
-	265, /* a Potion of Neutralize Poison */
-	266, /* a Potion of Restore Mana */
-	267, /* a Potion of Infra-vision */
-	348, /* Move: Flask of oil */
-	269, /* a Wand of Light */
-	270, /* a Wand of Lightning Bolts */
-	271, /* a Wand of Frost Bolts */
-	272, /* a Wand of Fire Bolts */
-	273, /* a Wand of Stone to Mud */
-	274, /* a Wand of Polymorph */
-	275, /* a Wand of Heal Monster */
-	276, /* a Wand of Haste Monster */
-	277, /* a Wand of Slow Monster */
-	278, /* a Wand of Confuse Monster */
-	279, /* a Wand of Sleep Monster */
-	280, /* a Wand of Drain Life */
-	281, /* a Wand of Trap/Door Destruction */
-	282, /* a Wand of Magic Missile */
-	283, /* a Wand of Clone Monster */
-	283, /* Move: Wand of Clone Monster */
-	285, /* a Wand of Teleport Other */
-	286, /* a Wand of Disarming */
-	287, /* a Wand of Lightning Balls */
-	288, /* a Wand of Cold Balls */
-	289, /* a Wand of Fire Balls */
-	290, /* a Wand of Stinking Cloud */
-	291, /* a Wand of Acid Balls */
-	292, /* a Wand of Wonder */
-	306, /* Move: Staff of Light */
-	294, /* a Wand of Acid Bolts */
-	295, /* a Wand of Dragon's Flame */
-	296, /* a Wand of Dragon's Frost */
-	297, /* a Wand of Dragon's Breath */
-	298, /* a Wand of Annihilation */
-	316, /* Move: Staff of Door/Stair Location */
-	300, /* a Staff of Trap Location */
-	301, /* a Staff of Treasure Location */
-	302, /* a Staff of Object Location */
-	303, /* a Staff of Teleportation */
-	304, /* a Staff of Earthquakes */
-	305, /* a Staff of Summoning */
-	305, /* Move: Staff of Summoning (extra) */
-	307, /* a Staff of *Destruction* */
-	308, /* a Staff of Starlight */
-	309, /* a Staff of Haste Monsters */
-	310, /* a Staff of Slow Monsters */
-	311, /* a Staff of Sleep Monsters */
-	312, /* a Staff of Cure Light Wounds */
-	313, /* a Staff of Detect Invisible */
-	314, /* a Staff of Speed */
-	315, /* a Staff of Slowness */
-	307, /* Move: Staff of *Destruction* */
-	317, /* a Staff of Remove Curse */
-	318, /* a Staff of Detect Evil */
-	319, /* a Staff of Curing */
-	320, /* a Staff of Dispel Evil */
-	322, /* Move: Staff of Darkness */
-	322, /* a Staff of Darkness */
-	323, /* a Staff of Genocide */
-	324, /* a Staff of Power */
-	325, /* a Staff of the Magi */
-	326, /* a Staff of Perception */
-	327, /* a Staff of Holiness */
-	328, /* a Staff of Enlightenment */
-	329, /* a Staff of Healing */
-	330, /* a Book of Magic Spells [Magic for Beginners] */
-	331, /* a Book of Magic Spells [Conjurings and Tricks] */
-	332, /* a Book of Magic Spells [Incantations and Illusions] */
-	333, /* a Book of Magic Spells [Sorcery and Evocations] */
-	334, /* a Holy Book of Prayers [Beginners Handbook] */
-	335, /* a Holy Book of Prayers [Words of Wisdom] */
-	336, /* a Holy Book of Prayers [Chants and Blessings] */
-	337, /* a Holy Book of Prayers [Exorcism and Dispelling] */
-	344, /* Move: Chests become ruined chests */
-	344, /* Move: Chests become ruined chests */
-	344, /* Move: Chests become ruined chests */
-	344, /* Move: Chests become ruined chests */
-	344, /* Move: Chests become ruined chests */
-	344, /* Move: Chests become ruined chests */
-	394, /* Move: Junk and Skeletons */
-	393, /* Move: Junk and Skeletons */
-	102, /* Move: Filthy Rag */
-	349, /* Move: Junk and Skeletons */
-	389, /* Move: Junk and Skeletons */
-	395, /* Move: Junk and Skeletons */
-	396, /* Move: Junk and Skeletons */
-	397, /* Move: Junk and Skeletons */
-	398, /* Move: Junk and Skeletons */
-	391, /* Move: Junk and Skeletons */
-	392, /* Move: Junk and Skeletons */
-	390, /* Move: Junk and Skeletons */
-	356, /* a Rod of Light */
-	357, /* a Rod of Lightning Bolts */
-	358, /* a Rod of Frost Bolts */
-	359, /* a Rod of Fire Bolts */
-	360, /* a Rod of Polymorph */
-	361, /* a Rod of Slow Monster */
-	362, /* a Rod of Sleep Monster */
-	363, /* a Rod of Drain Life */
-	364, /* a Rod of Teleport Other */
-	365, /* a Rod of Disarming */
-	366, /* a Rod of Lightning Balls */
-	367, /* a Rod of Cold Balls */
-	368, /* a Rod of Fire Balls */
-	369, /* a Rod of Acid Balls */
-	370, /* a Rod of Acid Bolts */
-	371, /* a Rod of Enlightenment */
-	372, /* a Rod of Perception */
-	373, /* a Rod of Curing */
-	374, /* a Rod of Healing */
-	375, /* a Rod of Detection */
-	376, /* a Rod of Restoration */
-	377, /* a Rod of Speed */
-	191, /* Move: Scroll of *Remove Curse* */
-	379, /* a Book of Magic Spells [Resistance of Scarabtarices] */
-	380, /* a Book of Magic Spells [Mordenkainen's Escapes] */
-	381, /* a Book of Magic Spells [Kelek's Grimoire of Power] */
-	382, /* a Book of Magic Spells [Tenser's Transformations] */
-	383, /* a Book of Magic Spells [Raal's Tome of Destruction] */
-	384, /* a Holy Book of Prayers [Ethereal Openings] */
-	385, /* a Holy Book of Prayers [Godly Insights] */
-	386, /* a Holy Book of Prayers [Purifications and Healing] */
-	387, /* a Holy Book of Prayers [Holy Infusions] */
-	388, /* a Holy Book of Prayers [Wrath of God] */
-	401, /* Move: Blue Dragon Scale Mail */
-	402, /* Move: White Dragon Scale Mail */
-	400, /* Move: Black Dragon Scale Mail */
-	404, /* Move: Green Dragon Scale Mail */
-	403, /* Move: Red Dragon Scale Mail */
-	405, /* Move: Multi-Hued Dragon Scale Mail */
-	43,	/* Move: Daggers (ancient artifacts?) */
-	43,	/* Move: Daggers (ancient artifacts?) */
-	43,	/* Move: Daggers (ancient artifacts?) */
-	35,	/* Move: Short Sword */
-	422, /* Move: Potion of *Enlightenment* */
-	417, /* Move: Potion of Detonations */
-	415, /* Move: Potion of Death */
-	420, /* Move: Potion of Life */
-	418, /* Move: Potion of Augmentation */
-	416, /* Move: Potion of Ruination */
-	355, /* Move: Rod of Illumination */
-	353, /* Move: Rod of Probing */
-	321, /* Move: Staff of Probing */
-	408, /* Move: Bronze Dragon Scale Mail */
-	409, /* Move: Gold Dragon Scale Mail */
-	354, /* Move: Rod of Recall */
-	123, /* Move: Cloak (extra) */
-	198, /* Move: Scroll of Acquirement */
-	199, /* Move: Scroll of *Acquirement* */
-	144, /* Move: Ring of Free Action */
-	410, /* Move: Chaos Dragon Scale Mail */
-	407, /* Move: Law Dragon Scale Mail */
-	411, /* Move: Balance Dragon Scale Mail */
-	406, /* Move: Shining Dragon Scale Mail */
-	412, /* Move: Power Dragon Scale Mail */
-	256, /* Move: Potion of Enlightenment */
-	421, /* Move: Potion of Self Knowledge */
-	419, /* Move: Postion of *Healing* */
-	21,	/* Move: Food ration (extra) */
-	22,	/* Move: Hard Biscuit */
-	23,	/* Move: Strip of Beef Jerky */
-	26,	/* Move: Pint of Fine Ale */
-	27,	/* Move: Pint of Fine Wine */
-	87,	/* Move: Pick */
-	84,	/* Move: Shovel */
-	176, /* Move: Scrolls of Identify (store) */
-	181, /* Move: Scrolls of Light (store) */
-	185, /* Move: Scrolls of Phase Door (store) */
-	189, /* Move: Scrolls of Mapping (store) */
-	192, /* Move: Scrolls of Treasure Detection (store) */
-	193, /* Move: Scrolls of Object Detection (store) */
-	201, /* Move: Scrolls of Detect Invisible (store) */
-	217, /* Move: Scrolls of Blessing (store) */
-	220, /* Move: Scrolls of Word of Recall (store) */
-	237, /* Move: Potions of Cure Light Wounds (store) */
-	257, /* Move: Potions of Heroism (store) */
-	259, /* Move: Potions of Boldness (store) */
-	264, /* Move: Potions of Slow Poison (store) */
-	347, /* Move: Lantern (store) */
-	346, /* Move: Torches (store) */
-	348, /* Move: Flasks of Oil (store) */
-	446, /* Hack: TERRAIN */
-	447, /* Hack: TERRAIN */
-	448, /* Hack: TERRAIN */
-	449, /* Hack: TERRAIN */
-	450, /* Hack: TERRAIN */
-	451, /* Hack: TERRAIN */
-	452, /* Hack: TERRAIN */
-	453, /* Hack: TERRAIN */
-	454, /* Hack: TERRAIN */
-	455, /* Hack: TERRAIN */
-	456, /* Hack: TERRAIN */
-	457, /* Hack: TERRAIN */
-	458, /* Hack: TERRAIN */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	0, /* Move: Traps -- delete them all */
-	445, /* Move: Rubble */
-	21,	/* Move: Mush -> Food Ration */
-	459, /* Move: Glyph of Warding */
-	480, /* copper */
-	481, /* copper */
-	482, /* copper */
-	483, /* silver */
-	484, /* silver */
-	485, /* silver */
-	486, /* garnets */
-	487, /* garnets */
-	488, /* gold */
-	489, /* gold */
-	490, /* gold */
-	491, /* opals */
-	492, /* sapphires */
-	493, /* rubies */
-	494, /* diamonds */
-	495, /* emeralds */
-	496, /* mithril */
-	497, /* adamantite */
-	0, /* Move: Nothing -- delete it */
-	344, /* Move: Ruined Chest */
-	0 /* Move: Broken object -- delete it */
+static s16b convert_old_kinds_normal[501] =
+{
+	15,			/* Move: Mushroom of poison */
+	1,			/* a Mushroom of Blindness */
+	2,			/* a Mushroom of Paranoia */
+	3,			/* a Mushroom of Confusion */
+	4,			/* a Mushroom of Hallucination */
+	5,			/* a Mushroom of Cure Poison */
+	6,			/* a Mushroom of Cure Blindness */
+	7,			/* a Mushroom of Cure Paranoia */
+	8,			/* a Mushroom of Cure Confusion */
+	9,			/* a Mushroom of Weakness */
+	10,			/* a Mushroom of Unhealth */
+	11,			/* a Mushroom of Restore Constitution */
+	12,			/* a Mushroom of Restoring */
+	12,			/* Move: Mushrooms of restoring (extra) */
+	12,			/* Move: Mushrooms of restoring (extra) */
+	15,			/* a Mushroom of Poison */
+	15,			/* Move: Hairy Mold of poison */
+	17,			/* a Mushroom of Paralysis */
+	18,			/* a Mushroom of Restore Strength */
+	19,			/* a Mushroom of Disease */
+	20,			/* a Mushroom of Cure Serious Wounds */
+	21,			/* a Ration of Food */
+	21,			/* Move: Ration of Food (extra) */
+	21,			/* Move: Ration of Food (extra) */
+	24,			/* a Slime Mold */
+	25,			/* a Piece of Elvish Waybread */
+	25,			/* Move: Piece of Elvish Waybread (extra) */
+	25,			/* Move: Piece of Elvish Waybread (extra) */
+	38,			/* Move: Main Gauche */
+	43,			/* Move: Dagger */
+	30,			/* a Broken Dagger */
+	31,			/* a Bastard Sword */
+	32,			/* a Scimitar */
+	33,			/* a Tulwar */
+	34,			/* a Broad Sword */
+	34,			/* Move: Broad-sword */
+	36,			/* a Blade of Chaos */
+	37,			/* a Two-Handed Sword */
+	37,			/* Move: Two-Handed Sword */
+	39,			/* a Cutlass */
+	40,			/* an Executioner's Sword */
+	41,			/* a Katana */
+	42,			/* a Long Sword */
+	42,			/* Move: Long sword */
+	44,			/* a Rapier */
+	45,			/* a Sabre */
+	46,			/* a Small Sword */
+	47,			/* a Broken Sword */
+	48,			/* a Ball-and-Chain */
+	49,			/* a Whip */
+	50,			/* a Flail */
+	51,			/* a Two-Handed Flail */
+	52,			/* a Morning Star */
+	53,			/* a Mace */
+	54,			/* a Quarterstaff */
+	55,			/* a War Hammer */
+	56,			/* a Lead-Filled Mace */
+	57,			/* a Mace of Disruption */
+	62,			/* Move: Awl-Pike */
+	59,			/* a Beaked Axe */
+	60,			/* a Glaive */
+	61,			/* a Halberd */
+	58,			/* Move: Lucern Hammer */
+	63,			/* a Pike */
+	64,			/* a Spear */
+	65,			/* a Trident */
+	66,			/* a Lance */
+	67,			/* a Great Axe */
+	68,			/* a Battle Axe */
+	69,			/* a Lochaber Axe */
+	70,			/* a Broad Axe */
+	71,			/* a Scythe */
+	72,			/* a Scythe of Slicing */
+	73,			/* a Short Bow */
+	74,			/* a Long Bow */
+	75,			/* a Light Crossbow */
+	76,			/* a Heavy Crossbow */
+	77,			/* a Sling */
+	78,			/* an Arrow */
+	79,			/* a Seeker Arrow */
+	80,			/* a Bolt */
+	81,			/* a Seeker Bolt */
+	82,			/* a Rounded Pebble */
+	83,			/* an Iron Shot */
+	345,		/* Move: Spike */
+	347,		/* Move: Lantern */
+	346,		/* Move: Torch */
+	88,			/* Move: Orcish Pick */
+	89,			/* Move: Dwarven Pick */
+	85,			/* Move: Gnomish Shovel */
+	86,			/* Move: Dwarven shovel */
+	91,			/* a Pair of Soft Leather Boots */
+	92,			/* a Pair of Hard Leather Boots */
+	93,			/* a Pair of Metal Shod Boots */
+	94,			/* a Hard Leather Cap */
+	95,			/* a Metal Cap */
+	96,			/* an Iron Helm */
+	97,			/* a Steel Helm */
+	98,			/* an Iron Crown */
+	99,			/* a Golden Crown */
+	100,		/* a Jewel Encrusted Crown */
+	101,		/* a Robe */
+	101,		/* Move: Robe */
+	103,		/* Soft Leather Armour */
+	104,		/* Soft Studded Leather */
+	105,		/* Hard Leather Armour */
+	106,		/* Hard Studded Leather */
+	107,		/* Leather Scale Mail */
+	108,		/* Metal Scale Mail */
+	109,		/* Chain Mail */
+	110,		/* Rusty Chain Mail */
+	111,		/* Augmented Chain Mail */
+	112,		/* Bar Chain Mail */
+	113,		/* Metal Brigandine Armour */
+	114,		/* Partial Plate Armour */
+	115,		/* Metal Lamellar Armour */
+	116,		/* Full Plate Armour */
+	117,		/* Ribbed Plate Armour */
+	118,		/* Adamantite Plate Mail */
+	119,		/* Mithril Plate Mail */
+	120,		/* Mithril Chain Mail */
+	121,		/* Double Chain Mail */
+	122,		/* a Shield of Deflection */
+	123,		/* a Cloak */
+	124,		/* a Shadow Cloak */
+	125,		/* a Set of Leather Gloves */
+	126,		/* a Set of Gauntlets */
+	127,		/* a Set of Cesti */
+	128,		/* a Small Leather Shield */
+	129,		/* a Large Leather Shield */
+	130,		/* a Small Metal Shield */
+	131,		/* a Large Metal Shield */
+	132,		/* a Ring of Strength */
+	133,		/* a Ring of Dexterity */
+	134,		/* a Ring of Constitution */
+	135,		/* a Ring of Intelligence */
+	136,		/* a Ring of Speed */
+	137,		/* a Ring of Searching */
+	138,		/* a Ring of Teleportation */
+	139,		/* a Ring of Slow Digestion */
+	140,		/* a Ring of Resist Fire */
+	141,		/* a Ring of Resist Cold */
+	142,		/* a Ring of Feather Falling */
+	143,		/* a Ring of Poison Resistance */
+	78,			/* Move: Arrow */
+	145,		/* a Ring of Weakness */
+	146,		/* a Ring of Flames */
+	147,		/* a Ring of Acid */
+	148,		/* a Ring of Ice */
+	149,		/* a Ring of Woe */
+	150,		/* a Ring of Stupidity */
+	151,		/* a Ring of Damage */
+	152,		/* a Ring of Accuracy */
+	153,		/* a Ring of Protection */
+	154,		/* a Ring of Aggravate Monster */
+	155,		/* a Ring of See Invisible */
+	156,		/* a Ring of Sustain Strength */
+	157,		/* a Ring of Sustain Intelligence */
+	158,		/* a Ring of Sustain Wisdom */
+	159,		/* a Ring of Sustain Constitution */
+	160,		/* a Ring of Sustain Dexterity */
+	161,		/* a Ring of Sustain Charisma */
+	162,		/* a Ring of Slaying */
+	163,		/* an Amulet of Wisdom */
+	164,		/* an Amulet of Charisma */
+	165,		/* an Amulet of Searching */
+	166,		/* an Amulet of Teleportation */
+	167,		/* an Amulet of Slow Digestion */
+	168,		/* an Amulet of Resist Acid */
+	169,		/* an Amulet of Adornment */
+	80,			/* Move: Bolt */
+	171,		/* an Amulet of the Magi */
+	172,		/* an Amulet of DOOM */
+	173,		/* a Scroll of Enchant Weapon To-Hit */
+	174,		/* a Scroll of Enchant Weapon To-Dam */
+	175,		/* a Scroll of Enchant Armor */
+	176,		/* a Scroll of Identify */
+	176,		/* Move: Scroll of Identify (extra) */
+	176,		/* Move: Scroll of Identify (extra) */
+	176,		/* Move: Scroll of Identify (extra) */
+	180,		/* a Scroll of Remove Curse */
+	181,		/* a Scroll of Light */
+	181,		/* Move: Scroll of Light (extra) */
+	181,		/* Move: Scroll of Light (extra) */
+	184,		/* a Scroll of Summon Monster */
+	185,		/* a Scroll of Phase Door */
+	186,		/* a Scroll of Teleportation */
+	187,		/* a Scroll of Teleport Level */
+	188,		/* a Scroll of Monster Confusion */
+	189,		/* a Scroll of Magic Mapping */
+	190,		/* a Scroll of Rune of Protection */
+	190,		/* Move: Scroll of Rune of Protection */
+	192,		/* a Scroll of Treasure Detection */
+	193,		/* a Scroll of Object Detection */
+	194,		/* a Scroll of Trap Detection */
+	194,		/* Move: Scroll of Trap Detection (extra) */
+	352,		/* Move: Rod of Trap Location (Hack!) */
+	197,		/* a Scroll of Door/Stair Location */
+	197,		/* Move: Scroll of Door/Stair Location (extra) */
+	197,		/* Move: Scroll of Door/Stair Location (extra) */
+	200,		/* a Scroll of Mass Genocide */
+	201,		/* a Scroll of Detect Invisible */
+	202,		/* a Scroll of Aggravate Monster */
+	203,		/* a Scroll of Trap Creation */
+	204,		/* a Scroll of Trap/Door Destruction */
+	214,		/* Move: Scroll of *Enchant Armor* */
+	206,		/* a Scroll of Recharging */
+	207,		/* a Scroll of Genocide */
+	208,		/* a Scroll of Darkness */
+	209,		/* a Scroll of Protection from Evil */
+	210,		/* a Scroll of Satisfy Hunger */
+	211,		/* a Scroll of Dispel Undead */
+	212,		/* a Scroll of *Enchant Weapon* */
+	213,		/* a Scroll of Curse Weapon */
+	214,		/* a Scroll of *Enchant Armor* */
+	215,		/* a Scroll of Curse Armor */
+	216,		/* a Scroll of Summon Undead */
+	217,		/* a Scroll of Blessing */
+	218,		/* a Scroll of Holy Chant */
+	219,		/* a Scroll of Holy Prayer */
+	220,		/* a Scroll of Word of Recall */
+	221,		/* a Scroll of *Destruction* */
+	222,		/* a Potion of Slime Mold Juice */
+	223,		/* a Potion of Apple Juice */
+	224,		/* a Potion of Water */
+	225,		/* a Potion of Strength */
+	226,		/* a Potion of Weakness */
+	227,		/* a Potion of Restore Strength */
+	228,		/* a Potion of Intelligence */
+	229,		/* a Potion of Stupidity */
+	230,		/* a Potion of Restore Intelligence */
+	231,		/* a Potion of Wisdom */
+	232,		/* a Potion of Naivety */
+	233,		/* a Potion of Restore Wisdom */
+	234,		/* a Potion of Charisma */
+	235,		/* a Potion of Ugliness */
+	236,		/* a Potion of Restore Charisma */
+	237,		/* a Potion of Cure Light Wounds */
+	237,		/* Move: Potion of Cure Light Wounds (extra) */
+	237,		/* Move: Potion of Cure Light Wounds (extra) */
+	240,		/* a Potion of Cure Serious Wounds */
+	241,		/* a Potion of Cure Critical Wounds */
+	242,		/* a Potion of Healing */
+	243,		/* a Potion of Constitution */
+	244,		/* a Potion of Experience */
+	245,		/* a Potion of Sleep */
+	246,		/* a Potion of Blindness */
+	247,		/* a Potion of Confusion */
+	248,		/* a Potion of Poison */
+	249,		/* a Potion of Speed */
+	250,		/* a Potion of Slowness */
+	251,		/* a Potion of Dexterity */
+	252,		/* a Potion of Restore Dexterity */
+	253,		/* a Potion of Restore Constitution */
+	254,		/* a Potion of Lose Memories */
+	255,		/* a Potion of Salt Water */
+	249,		/* Move: Potion of Speed (extra) */
+	257,		/* a Potion of Heroism */
+	258,		/* a Potion of Berserk Strength */
+	259,		/* a Potion of Boldness */
+	260,		/* a Potion of Restore Life Levels */
+	261,		/* a Potion of Resist Heat */
+	262,		/* a Potion of Resist Cold */
+	263,		/* a Potion of Detect Invisible */
+	264,		/* a Potion of Slow Poison */
+	265,		/* a Potion of Neutralize Poison */
+	266,		/* a Potion of Restore Mana */
+	267,		/* a Potion of Infra-vision */
+	348,		/* Move: Flask of oil */
+	269,		/* a Wand of Light */
+	270,		/* a Wand of Lightning Bolts */
+	271,		/* a Wand of Frost Bolts */
+	272,		/* a Wand of Fire Bolts */
+	273,		/* a Wand of Stone to Mud */
+	274,		/* a Wand of Polymorph */
+	275,		/* a Wand of Heal Monster */
+	276,		/* a Wand of Haste Monster */
+	277,		/* a Wand of Slow Monster */
+	278,		/* a Wand of Confuse Monster */
+	279,		/* a Wand of Sleep Monster */
+	280,		/* a Wand of Drain Life */
+	281,		/* a Wand of Trap/Door Destruction */
+	282,		/* a Wand of Magic Missile */
+	283,		/* a Wand of Clone Monster */
+	283,		/* Move: Wand of Clone Monster */
+	285,		/* a Wand of Teleport Other */
+	286,		/* a Wand of Disarming */
+	287,		/* a Wand of Lightning Balls */
+	288,		/* a Wand of Cold Balls */
+	289,		/* a Wand of Fire Balls */
+	290,		/* a Wand of Stinking Cloud */
+	291,		/* a Wand of Acid Balls */
+	292,		/* a Wand of Wonder */
+	306,		/* Move: Staff of Light */
+	294,		/* a Wand of Acid Bolts */
+	295,		/* a Wand of Dragon's Flame */
+	296,		/* a Wand of Dragon's Frost */
+	297,		/* a Wand of Dragon's Breath */
+	298,		/* a Wand of Annihilation */
+	316,		/* Move: Staff of Door/Stair Location */
+	300,		/* a Staff of Trap Location */
+	301,		/* a Staff of Treasure Location */
+	302,		/* a Staff of Object Location */
+	303,		/* a Staff of Teleportation */
+	304,		/* a Staff of Earthquakes */
+	305,		/* a Staff of Summoning */
+	305,		/* Move: Staff of Summoning (extra) */
+	307,		/* a Staff of *Destruction* */
+	308,		/* a Staff of Starlight */
+	309,		/* a Staff of Haste Monsters */
+	310,		/* a Staff of Slow Monsters */
+	311,		/* a Staff of Sleep Monsters */
+	312,		/* a Staff of Cure Light Wounds */
+	313,		/* a Staff of Detect Invisible */
+	314,		/* a Staff of Speed */
+	315,		/* a Staff of Slowness */
+	307,		/* Move: Staff of *Destruction* */
+	317,		/* a Staff of Remove Curse */
+	318,		/* a Staff of Detect Evil */
+	319,		/* a Staff of Curing */
+	320,		/* a Staff of Dispel Evil */
+	322,		/* Move: Staff of Darkness */
+	322,		/* a Staff of Darkness */
+	323,		/* a Staff of Genocide */
+	324,		/* a Staff of Power */
+	325,		/* a Staff of the Magi */
+	326,		/* a Staff of Perception */
+	327,		/* a Staff of Holiness */
+	328,		/* a Staff of Enlightenment */
+	329,		/* a Staff of Healing */
+	330,		/* a Book of Magic Spells [Magic for Beginners] */
+	331,		/* a Book of Magic Spells [Conjurings and Tricks] */
+	332,		/* a Book of Magic Spells [Incantations and Illusions] */
+	333,		/* a Book of Magic Spells [Sorcery and Evocations] */
+	334,		/* a Holy Book of Prayers [Beginners Handbook] */
+	335,		/* a Holy Book of Prayers [Words of Wisdom] */
+	336,		/* a Holy Book of Prayers [Chants and Blessings] */
+	337,		/* a Holy Book of Prayers [Exorcism and Dispelling] */
+	344,		/* Move: Chests become ruined chests */
+	344,		/* Move: Chests become ruined chests */
+	344,		/* Move: Chests become ruined chests */
+	344,		/* Move: Chests become ruined chests */
+	344,		/* Move: Chests become ruined chests */
+	344,		/* Move: Chests become ruined chests */
+	394,		/* Move: Junk and Skeletons */
+	393,		/* Move: Junk and Skeletons */
+	102,		/* Move: Filthy Rag */
+	349,		/* Move: Junk and Skeletons */
+	389,		/* Move: Junk and Skeletons */
+	395,		/* Move: Junk and Skeletons */
+	396,		/* Move: Junk and Skeletons */
+	397,		/* Move: Junk and Skeletons */
+	398,		/* Move: Junk and Skeletons */
+	391,		/* Move: Junk and Skeletons */
+	392,		/* Move: Junk and Skeletons */
+	390,		/* Move: Junk and Skeletons */
+	356,		/* a Rod of Light */
+	357,		/* a Rod of Lightning Bolts */
+	358,		/* a Rod of Frost Bolts */
+	359,		/* a Rod of Fire Bolts */
+	360,		/* a Rod of Polymorph */
+	361,		/* a Rod of Slow Monster */
+	362,		/* a Rod of Sleep Monster */
+	363,		/* a Rod of Drain Life */
+	364,		/* a Rod of Teleport Other */
+	365,		/* a Rod of Disarming */
+	366,		/* a Rod of Lightning Balls */
+	367,		/* a Rod of Cold Balls */
+	368,		/* a Rod of Fire Balls */
+	369,		/* a Rod of Acid Balls */
+	370,		/* a Rod of Acid Bolts */
+	371,		/* a Rod of Enlightenment */
+	372,		/* a Rod of Perception */
+	373,		/* a Rod of Curing */
+	374,		/* a Rod of Healing */
+	375,		/* a Rod of Detection */
+	376,		/* a Rod of Restoration */
+	377,		/* a Rod of Speed */
+	191,		/* Move: Scroll of *Remove Curse* */
+	379,		/* a Book of Magic Spells [Resistance of Scarabtarices] */
+	380,		/* a Book of Magic Spells [Mordenkainen's Escapes] */
+	381,		/* a Book of Magic Spells [Kelek's Grimoire of Power] */
+	382,		/* a Book of Magic Spells [Tenser's Transformations] */
+	383,		/* a Book of Magic Spells [Raal's Tome of Destruction] */
+	384,		/* a Holy Book of Prayers [Ethereal Openings] */
+	385,		/* a Holy Book of Prayers [Godly Insights] */
+	386,		/* a Holy Book of Prayers [Purifications and Healing] */
+	387,		/* a Holy Book of Prayers [Holy Infusions] */
+	388,		/* a Holy Book of Prayers [Wrath of God] */
+	401,		/* Move: Blue Dragon Scale Mail */
+	402,		/* Move: White Dragon Scale Mail */
+	400,		/* Move: Black Dragon Scale Mail */
+	404,		/* Move: Green Dragon Scale Mail */
+	403,		/* Move: Red Dragon Scale Mail */
+	405,		/* Move: Multi-Hued Dragon Scale Mail */
+	43,			/* Move: Daggers (ancient artifacts?) */
+	43,			/* Move: Daggers (ancient artifacts?) */
+	43,			/* Move: Daggers (ancient artifacts?) */
+	35,			/* Move: Short Sword */
+	422,		/* Move: Potion of *Enlightenment* */
+	417,		/* Move: Potion of Detonations */
+	415,		/* Move: Potion of Death */
+	420,		/* Move: Potion of Life */
+	418,		/* Move: Potion of Augmentation */
+	416,		/* Move: Potion of Ruination */
+	355,		/* Move: Rod of Illumination */
+	353,		/* Move: Rod of Probing */
+	321,		/* Move: Staff of Probing */
+	408,		/* Move: Bronze Dragon Scale Mail */
+	409,		/* Move: Gold Dragon Scale Mail */
+	354,		/* Move: Rod of Recall */
+	123,		/* Move: Cloak (extra) */
+	198,		/* Move: Scroll of Acquirement */
+	199,		/* Move: Scroll of *Acquirement* */
+	144,		/* Move: Ring of Free Action */
+	410,		/* Move: Chaos Dragon Scale Mail */
+	407,		/* Move: Law Dragon Scale Mail */
+	411,		/* Move: Balance Dragon Scale Mail */
+	406,		/* Move: Shining Dragon Scale Mail */
+	412,		/* Move: Power Dragon Scale Mail */
+	256,		/* Move: Potion of Enlightenment */
+	421,		/* Move: Potion of Self Knowledge */
+	419,		/* Move: Postion of *Healing* */
+	21,			/* Move: Food ration (extra) */
+	22,			/* Move: Hard Biscuit */
+	23,			/* Move: Strip of Beef Jerky */
+	26,			/* Move: Pint of Fine Ale */
+	27,			/* Move: Pint of Fine Wine */
+	87,			/* Move: Pick */
+	84,			/* Move: Shovel */
+	176,		/* Move: Scrolls of Identify (store) */
+	181,		/* Move: Scrolls of Light (store) */
+	185,		/* Move: Scrolls of Phase Door (store) */
+	189,		/* Move: Scrolls of Mapping (store) */
+	192,		/* Move: Scrolls of Treasure Detection (store) */
+	193,		/* Move: Scrolls of Object Detection (store) */
+	201,		/* Move: Scrolls of Detect Invisible (store) */
+	217,		/* Move: Scrolls of Blessing (store) */
+	220,		/* Move: Scrolls of Word of Recall (store) */
+	237,		/* Move: Potions of Cure Light Wounds (store) */
+	257,		/* Move: Potions of Heroism (store) */
+	259,		/* Move: Potions of Boldness (store) */
+	264,		/* Move: Potions of Slow Poison (store) */
+	347,		/* Move: Lantern (store) */
+	346,		/* Move: Torches (store) */
+	348,		/* Move: Flasks of Oil (store) */
+	446,		/* Hack: TERRAIN */
+	447,		/* Hack: TERRAIN */
+	448,		/* Hack: TERRAIN */
+	449,		/* Hack: TERRAIN */
+	450,		/* Hack: TERRAIN */
+	451,		/* Hack: TERRAIN */
+	452,		/* Hack: TERRAIN */
+	453,		/* Hack: TERRAIN */
+	454,		/* Hack: TERRAIN */
+	455,		/* Hack: TERRAIN */
+	456,		/* Hack: TERRAIN */
+	457,		/* Hack: TERRAIN */
+	458,		/* Hack: TERRAIN */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	0,			/* Move: Traps -- delete them all */
+	445,		/* Move: Rubble */
+	21,			/* Move: Mush -> Food Ration */
+	459,		/* Move: Glyph of Warding */
+	480,		/* copper */
+	481,		/* copper */
+	482,		/* copper */
+	483,		/* silver */
+	484,		/* silver */
+	485,		/* silver */
+	486,		/* garnets */
+	487,		/* garnets */
+	488,		/* gold */
+	489,		/* gold */
+	490,		/* gold */
+	491,		/* opals */
+	492,		/* sapphires */
+	493,		/* rubies */
+	494,		/* diamonds */
+	495,		/* emeralds */
+	496,		/* mithril */
+	497,		/* adamantite */
+	0,			/* Move: Nothing -- delete it */
+	344,		/* Move: Ruined Chest */
+	0			/* Move: Broken object -- delete it */
 };
 
 
 /*
  * Convert old kinds (501-512) into special artifacts
  */
-static const byte convert_old_kinds_special[12] = {
-	ART_NARYA, /* Old 501 */
-	ART_NENYA, /* Old 502 */
-	ART_VILYA, /* Old 503 */
-	ART_POWER, /* Old 504 */
-	ART_GALADRIEL, /* Old 505 */
-	ART_INGWE, /* Old 506 */
-	ART_CARLAMMAS, /* Old 507 */
-	ART_ELENDIL, /* Old 508 */
-	ART_THRAIN,	/* Old 509 */
-	ART_TULKAS,	/* Old 510 */
-	ART_DWARVES, /* Old 511 */
-	ART_BARAHIR	/* Old 512 */
+static const byte convert_old_kinds_special[12] =
+{
+	ART_NARYA,		/* Old 501 */
+	ART_NENYA,		/* Old 502 */
+	ART_VILYA,		/* Old 503 */
+	ART_POWER,		/* Old 504 */
+	ART_GALADRIEL,	/* Old 505 */
+	ART_INGWE,		/* Old 506 */
+	ART_CARLAMMAS,	/* Old 507 */
+	ART_ELENDIL,	/* Old 508 */
+	ART_THRAIN,		/* Old 509 */
+	ART_TULKAS,		/* Old 510 */
+	ART_DWARVES,	/* Old 511 */
+	ART_BARAHIR		/* Old 512 */
 };
 
 
@@ -1070,7 +1043,7 @@ static const byte convert_old_kinds_special[12] = {
 /*
  * Read an old-version "item" structure
  */
-static errr rd_item_old(object_type * o_ptr)
+static errr rd_item_old(object_type *o_ptr)
 {
 	byte old_ident;
 	byte old_names;
@@ -1089,7 +1062,7 @@ static errr rd_item_old(object_type * o_ptr)
 
 
 	/* Hack -- wipe */
-	(void) WIPE(o_ptr, object_type);
+	(void)WIPE(o_ptr, object_type);
 
 	/* Old kind index */
 	rd_s16b(&old_k_idx);
@@ -1101,8 +1074,7 @@ static errr rd_item_old(object_type * o_ptr)
 	rd_string(old_note, 128);
 
 	/* Save the inscription */
-	if (old_note[0])
-		o_ptr->note = quark_add(old_note);
+	if (old_note[0]) o_ptr->note = quark_add(old_note);
 
 	/* Ignore "f1", "tval", "tchar" */
 	strip_bytes(6);
@@ -1142,8 +1114,7 @@ static errr rd_item_old(object_type * o_ptr)
 	strip_bytes(6);
 
 	/* Ignore "color" data */
-	if (arg_colour)
-		strip_bytes(1);
+	if (arg_colour) strip_bytes(1);
 
 
 	/* Paranoia */
@@ -1160,8 +1131,7 @@ static errr rd_item_old(object_type * o_ptr)
 		o_ptr->k_idx = convert_old_kinds_normal[old_k_idx];
 
 		/* Mega-Hack -- handle "dungeon objects" later */
-		if ((o_ptr->k_idx >= 445) && (o_ptr->k_idx <= 479))
-			return (0);
+		if ((o_ptr->k_idx >= 445) && (o_ptr->k_idx <= 479)) return (0);
 	}
 
 	/* Special objects */
@@ -1187,14 +1157,14 @@ static errr rd_item_old(object_type * o_ptr)
 	if (convert_old_names[old_names] >= 256)
 	{
 		/* Extract the artifact index */
-		o_ptr->name1 = (byte) (convert_old_names[old_names] - 256);
+		o_ptr->name1 = (byte)(convert_old_names[old_names] - 256);
 	}
 
 	/* It is an ego-item (or a normal item) */
 	else
 	{
 		/* Extract the ego-item index */
-		o_ptr->name2 = (byte) (convert_old_names[old_names]);
+		o_ptr->name2 = (byte)(convert_old_names[old_names]);
 	}
 
 
@@ -1208,12 +1178,10 @@ static errr rd_item_old(object_type * o_ptr)
 	o_ptr->sval = k_ptr->sval;
 
 	/* Hack -- notice "broken" items */
-	if (k_ptr->cost <= 0)
-		o_ptr->ident |= (IDENT_BROKEN);
+	if (k_ptr->cost <= 0) o_ptr->ident |= (IDENT_BROKEN);
 
 	/* Hack -- assume "cursed" items */
-	if (k_ptr->flags3 & (TR3_LIGHT_CURSE))
-		o_ptr->ident |= (IDENT_CURSED);
+	if (k_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 
 
 	/*** Hack -- repair ego-item names ***/
@@ -1222,8 +1190,9 @@ static errr rd_item_old(object_type * o_ptr)
 	if (o_ptr->name2)
 	{
 		/* Hack -- fix some "ego-missiles" */
-		if ((o_ptr->tval == TV_BOLT) || (o_ptr->tval == TV_ARROW) ||
-			(o_ptr->tval == TV_SHOT))
+		if ((o_ptr->tval == TV_BOLT) ||
+		    (o_ptr->tval == TV_ARROW) ||
+		    (o_ptr->tval == TV_SHOT))
 		{
 			/* Special ego-item indexes */
 			if (o_ptr->name2 == EGO_BRAND_FIRE)
@@ -1252,16 +1221,14 @@ static errr rd_item_old(object_type * o_ptr)
 		if (o_ptr->tval == TV_BOW)
 		{
 			/* Special ego-item indexes */
-			if (o_ptr->name2 == EGO_MIGHT)
-				o_ptr->name2 = EGO_VELOCITY;
+			if (o_ptr->name2 == EGO_MIGHT) o_ptr->name2 = EGO_VELOCITY;
 		}
 
 		/* Hack -- fix "Robes" */
 		if (o_ptr->tval == TV_SOFT_ARMOR)
 		{
 			/* Special ego-item indexes */
-			if (o_ptr->name2 == EGO_MAGI)
-				o_ptr->name2 = EGO_PERMANENCE;
+			if (o_ptr->name2 == EGO_MAGI) o_ptr->name2 = EGO_PERMANENCE;
 		}
 
 		/* Hack -- fix "Boots" */
@@ -1313,28 +1280,22 @@ static errr rd_item_old(object_type * o_ptr)
 	/*** Convert old flags ***/
 
 	/* Convert "store-bought" to "aware" */
-	if (old_ident & 0x10)
-		k_ptr->aware = TRUE;
+	if (old_ident & 0x10) k_ptr->aware = TRUE;
 
 	/* Convert "identified" to "aware" */
-	if (old_ident & 0x08)
-		k_ptr->aware = TRUE;
+	if (old_ident & 0x08) k_ptr->aware = TRUE;
 
 	/* Convert "store-bought" to "known" */
-	if (old_ident & 0x10)
-		o_ptr->ident |= (IDENT_KNOWN);
+	if (old_ident & 0x10) o_ptr->ident |= (IDENT_KNOWN);
 
 	/* Convert "identified" to "known" */
-	if (old_ident & 0x08)
-		o_ptr->ident |= (IDENT_KNOWN);
+	if (old_ident & 0x08) o_ptr->ident |= (IDENT_KNOWN);
 
 	/* Convert "ID_DAMD" to "ID_SENSE" */
-	if (old_ident & 0x02)
-		o_ptr->ident |= (IDENT_SENSE);
+	if (old_ident & 0x02) o_ptr->ident |= (IDENT_SENSE);
 
 	/* Convert "ID_FELT" to "ID_SENSE" */
-	if (old_ident & 0x01)
-		o_ptr->ident |= (IDENT_SENSE);
+	if (old_ident & 0x01) o_ptr->ident |= (IDENT_SENSE);
 
 
 	/*** Acquire standard values ***/
@@ -1365,14 +1326,11 @@ static errr rd_item_old(object_type * o_ptr)
 		o_ptr->pval = k_ptr->pval;
 
 		/* Hack -- wands/staffs use "pval" for "charges" */
-		if (o_ptr->tval == TV_WAND)
-			o_ptr->pval = old_pval;
-		if (o_ptr->tval == TV_STAFF)
-			o_ptr->pval = old_pval;
+		if (o_ptr->tval == TV_WAND) o_ptr->pval = old_pval;
+		if (o_ptr->tval == TV_STAFF) o_ptr->pval = old_pval;
 
 		/* Hack -- Gold uses "pval" for "value" */
-		if (o_ptr->tval == TV_GOLD)
-			o_ptr->pval = (s16b) old_cost;
+		if (o_ptr->tval == TV_GOLD) o_ptr->pval = (s16b)old_cost;
 
 		/* Success */
 		return (0);
@@ -1391,8 +1349,7 @@ static errr rd_item_old(object_type * o_ptr)
 		if (f1 & (TR1_SPEED))
 		{
 			/* Paranoia -- only expand small bonuses */
-			if (old_pval < 3)
-				old_pval = old_pval * 10;
+			if (old_pval < 3) old_pval = old_pval * 10;
 		}
 
 		/* Hack -- Adapt to the new "searching" code */
@@ -1424,8 +1381,7 @@ static errr rd_item_old(object_type * o_ptr)
 		artifact_type *a_ptr = &a_info[o_ptr->name1];
 
 		/* Acquire "broken" code */
-		if (!a_ptr->cost)
-			o_ptr->ident |= (IDENT_BROKEN);
+		if (!a_ptr->cost) o_ptr->ident |= (IDENT_BROKEN);
 
 		/* Acquire artifact pval */
 		o_ptr->pval = a_ptr->pval;
@@ -1439,8 +1395,7 @@ static errr rd_item_old(object_type * o_ptr)
 		o_ptr->weight = a_ptr->weight;
 
 		/* Assume current "curse" */
-		if (a_ptr->flags3 & (TR3_LIGHT_CURSE))
-			o_ptr->ident |= (IDENT_CURSED);
+		if (a_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 	}
 
 
@@ -1450,15 +1405,13 @@ static errr rd_item_old(object_type * o_ptr)
 		ego_item_type *e_ptr = &e_info[o_ptr->name2];
 
 		/* Acquire "broken" code */
-		if (!e_ptr->cost)
-			o_ptr->ident |= (IDENT_BROKEN);
+		if (!e_ptr->cost) o_ptr->ident |= (IDENT_BROKEN);
 
 		/* Hack -- Adapt to the new "speed" code */
 		if (f1 & (TR1_SPEED))
 		{
 			/* Paranoia -- only expand small bonuses */
-			if (old_pval < 3)
-				old_pval = old_pval * 10;
+			if (old_pval < 3) old_pval = old_pval * 10;
 		}
 
 		/* Hack -- Adapt to the new "searching" code */
@@ -1476,8 +1429,7 @@ static errr rd_item_old(object_type * o_ptr)
 		}
 
 		/* Assume current "curse" */
-		if (e_ptr->flags3 & (TR3_LIGHT_CURSE))
-			o_ptr->ident |= (IDENT_CURSED);
+		if (e_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 	}
 
 
@@ -1581,7 +1533,8 @@ static errr rd_store_old(int n)
 /*
  * Hack -- array of old artifact index order
  */
-static byte old_art_order[] = {
+static byte old_art_order[] =
+{
 	ART_GROND,
 	ART_RINGIL,
 	ART_AEGLOS,
@@ -1714,8 +1667,7 @@ static void rd_artifacts_old(void)
 		a_idx = old_art_order[i];
 
 		/* All done */
-		if (!a_idx)
-			break;
+		if (!a_idx) break;
 
 		/* Read "created" flag */
 		if (arg_stupid)
@@ -1730,8 +1682,7 @@ static void rd_artifacts_old(void)
 		}
 
 		/* Process the flag */
-		if (tmp32u)
-			a_info[a_idx].creat_stat = 1;
+		if (tmp32u) a_info[a_idx].creat_stat = 1;
 	}
 }
 
@@ -1773,19 +1724,17 @@ static void rd_extra_old(void)
 	rd_byte(&p_ptr->pclass);
 	rd_byte(&p_ptr->prace);
 	rd_byte(&p_ptr->hitdie);
-	rd_byte(&p_ptr->expfact);
+	strip_bytes(1);
 	rd_s16b(&p_ptr->csp);
 	rd_u16b(&p_ptr->csp_frac);
 	rd_s16b(&p_ptr->chp);
 	rd_u16b(&p_ptr->chp_frac);
 
 	/* Hack -- Repair maximum player level */
-	if (p_ptr->max_lev < p_ptr->lev)
-		p_ptr->max_lev = p_ptr->lev;
+	if (p_ptr->max_lev < p_ptr->lev) p_ptr->max_lev = p_ptr->lev;
 
 	/* Hack -- Repair maximum dungeon level */
-	if (p_ptr->max_depth < 0)
-		p_ptr->max_depth = 1;
+	if (p_ptr->max_depth < 0) p_ptr->max_depth = 1;
 
 	/* Read the history */
 	for (i = 0; i < 4; i++)
@@ -1794,14 +1743,13 @@ static void rd_extra_old(void)
 	}
 
 	/* Read the "maximum" stats */
-	for (i = 0; i < 6; i++)
+	for (i = 0; i < A_MAX; i++)
 	{
 		/* Read the maximal stat */
 		rd_s16b(&p_ptr->stat_max[i]);
 
 		/* Paranoia -- Make sure the stat is legal */
-		if (p_ptr->stat_max[i] > 18 + 100)
-			p_ptr->stat_max[i] = 18 + 100;
+		if (p_ptr->stat_max[i] > 18+100) p_ptr->stat_max[i] = 18+100;
 
 		/* Fully restore the stat */
 		p_ptr->stat_cur[i] = p_ptr->stat_max[i];
@@ -1827,12 +1775,12 @@ static void rd_extra_old(void)
 	strip_bytes(12);
 
 	/* Read some stuff */
-	strip_bytes(6);	/* old "status" and "rest" */
+	strip_bytes(6); /* old "status" and "rest" */
 	rd_s16b(&p_ptr->blind);
 	rd_s16b(&p_ptr->paralyzed);
 	rd_s16b(&p_ptr->confused);
 	rd_s16b(&p_ptr->food);
-	strip_bytes(6);	/* old "digestion", "protection", "speed" */
+	strip_bytes(6); /* old "digestion", "protection", "speed" */
 	rd_s16b(&p_ptr->fast);
 	rd_s16b(&p_ptr->slow);
 	rd_s16b(&p_ptr->afraid);
@@ -1858,16 +1806,14 @@ static void rd_extra_old(void)
 	strip_bytes(38); /* temporary stuff */
 
 	/* Oops -- old "resist fear" code */
-	if (!older_than(2, 6, 0))
-		strip_bytes(1);
+	if (!older_than(2, 6, 0)) strip_bytes(1);
 
 	/* Old "missile counter */
 	strip_bytes(2);
 
 	/* Current turn */
 	rd_s32b(&turn);
-	if (turn < 0)
-		turn = 0;
+	if (turn < 0) turn = 0;
 
 	/* Last turn */
 	if (older_than(2, 6, 0))
@@ -1877,8 +1823,7 @@ static void rd_extra_old(void)
 	else
 	{
 		rd_s32b(&old_turn);
-		if (old_turn < 0)
-			old_turn = 0;
+		if (old_turn < 0) old_turn = 0;
 	}
 }
 
@@ -1905,8 +1850,7 @@ static void rd_messages_old(void)
 		rd_string(buf, 128);
 
 		/* Save (most of) the messages */
-		if (buf[0] && (i <= last_msg))
-			message_add(buf, MSG_GENERIC);
+		if (buf[0] && (i <= last_msg)) message_add(buf, MSG_GENERIC);
 	}
 }
 
@@ -1981,8 +1925,7 @@ static errr rd_dungeon_old(void)
 	{
 		/* Read location */
 		rd_byte(&tmp8u);
-		if (tmp8u == 0xFF)
-			break;
+		if (tmp8u == 0xFF) break;
 		ychar = tmp8u;
 		rd_byte(&xchar);
 
@@ -2020,8 +1963,7 @@ static errr rd_dungeon_old(void)
 	{
 		/* Read location */
 		rd_byte(&tmp8u);
-		if (tmp8u == 0xFF)
-			break;
+		if (tmp8u == 0xFF) break;
 		ychar = tmp8u;
 		rd_byte(&xchar);
 
@@ -2077,12 +2019,9 @@ static errr rd_dungeon_old(void)
 			}
 
 			/* Extract the old "info" flags */
-			if ((tmp8u >> 4) & 0x1)
-				info |= (CAVE_ROOM);
-			if ((tmp8u >> 5) & 0x1)
-				info |= (CAVE_MARK);
-			if ((tmp8u >> 6) & 0x1)
-				info |= (CAVE_GLOW);
+			if ((tmp8u >> 4) & 0x1) info |= (CAVE_ROOM);
+			if ((tmp8u >> 5) & 0x1) info |= (CAVE_MARK);
+			if ((tmp8u >> 6) & 0x1) info |= (CAVE_GLOW);
 
 			/* Hack -- process old style "light" */
 			if (info & (CAVE_GLOW))
@@ -2099,26 +2038,26 @@ static errr rd_dungeon_old(void)
 			/* Process the "floor type" */
 			switch (tmp8u & 0xF)
 			{
-					/* Lite Room Floor */
+				/* Lite Room Floor */
 				case 2:
 				{
 					info |= (CAVE_GLOW);
 				}
 
-					/* Dark Room Floor */
+				/* Dark Room Floor */
 				case 1:
 				{
 					info |= (CAVE_ROOM);
 					break;
 				}
 
-					/* Lite Vault Floor */
+				/* Lite Vault Floor */
 				case 4:
 				{
 					info |= (CAVE_GLOW);
 				}
 
-					/* Dark Vault Floor */
+				/* Dark Vault Floor */
 				case 3:
 				{
 					info |= (CAVE_ROOM);
@@ -2126,34 +2065,34 @@ static errr rd_dungeon_old(void)
 					break;
 				}
 
-					/* Corridor Floor */
+				/* Corridor Floor */
 				case 5:
 				{
 					break;
 				}
 
-					/* Perma-wall */
+				/* Perma-wall */
 				case 15:
 				{
 					feat = FEAT_PERM_SOLID;
 					break;
 				}
 
-					/* Granite wall */
+				/* Granite wall */
 				case 12:
 				{
 					feat = FEAT_WALL_EXTRA;
 					break;
 				}
 
-					/* Quartz vein */
+				/* Quartz vein */
 				case 13:
 				{
 					feat = FEAT_QUARTZ;
 					break;
 				}
 
-					/* Magma vein */
+				/* Magma vein */
 				case 14:
 				{
 					feat = FEAT_MAGMA;
@@ -2225,8 +2164,7 @@ static errr rd_dungeon_old(void)
 		rd_item_old(i_ptr);
 
 		/* Skip dead objects */
-		if (!i_ptr->k_idx)
-			continue;
+		if (!i_ptr->k_idx) continue;
 
 
 		/* Save location */
@@ -2249,105 +2187,105 @@ static errr rd_dungeon_old(void)
 			/* Analyze the "dungeon objects" */
 			switch (i_ptr->k_idx)
 			{
-					/* Rubble */
+				/* Rubble */
 				case 445:
 				{
 					feat = FEAT_RUBBLE;
 					break;
 				}
 
-					/* Open Door */
+				/* Open Door */
 				case 446:
 				{
 					feat = FEAT_OPEN;
 					break;
 				}
 
-					/* Closed Door */
+				/* Closed Door */
 				case 447:
 				{
 					feat = FEAT_DOOR_HEAD;
 					break;
 				}
 
-					/* Secret Door */
+				/* Secret Door */
 				case 448:
 				{
 					feat = FEAT_SECRET;
 					break;
 				}
 
-					/* Up Stairs */
+				/* Up Stairs */
 				case 449:
 				{
 					feat = FEAT_LESS;
 					break;
 				}
 
-					/* Down Stairs */
+				/* Down Stairs */
 				case 450:
 				{
 					feat = FEAT_MORE;
 					break;
 				}
 
-					/* Store '1' */
+				/* Store '1' */
 				case 451:
 				{
 					feat = FEAT_SHOP_HEAD + 0x00;
 					break;
 				}
 
-					/* Store '2' */
+				/* Store '2' */
 				case 452:
 				{
 					feat = FEAT_SHOP_HEAD + 0x01;
 					break;
 				}
 
-					/* Store '3' */
+				/* Store '3' */
 				case 453:
 				{
 					feat = FEAT_SHOP_HEAD + 0x02;
 					break;
 				}
 
-					/* Store '4' */
+				/* Store '4' */
 				case 454:
 				{
 					feat = FEAT_SHOP_HEAD + 0x03;
 					break;
 				}
 
-					/* Store '5' */
+				/* Store '5' */
 				case 455:
 				{
 					feat = FEAT_SHOP_HEAD + 0x04;
 					break;
 				}
 
-					/* Store '6' */
+				/* Store '6' */
 				case 456:
 				{
 					feat = FEAT_SHOP_HEAD + 0x05;
 					break;
 				}
 
-					/* Store '7' */
+				/* Store '7' */
 				case 457:
 				{
 					feat = FEAT_SHOP_HEAD + 0x06;
 					break;
 				}
 
-					/* Store '8' */
+				/* Store '8' */
 				case 458:
 				{
 					feat = FEAT_SHOP_HEAD + 0x07;
 					break;
 				}
 
-					/* Glyph of Warding */
+				/* Glyph of Warding */
 				case 459:
 				{
 					feat = FEAT_GLYPH;
@@ -2368,7 +2306,7 @@ static errr rd_dungeon_old(void)
 		{
 			/* Quartz or Magma with treasure */
 			if ((cave_feat[y][x] == FEAT_QUARTZ) ||
-				(cave_feat[y][x] == FEAT_MAGMA))
+			    (cave_feat[y][x] == FEAT_MAGMA))
 			{
 				/* Add treasure */
 				cave_set_feat(y, x, cave_feat[y][x] + 0x04);
@@ -2413,14 +2351,13 @@ static errr rd_dungeon_old(void)
 		n_ptr = &monster_type_body;
 
 		/* Hack -- wipe */
-		(void) WIPE(n_ptr, monster_type);
+		(void)WIPE(n_ptr, monster_type);
 
 		/* Read the current hitpoints */
 		rd_s16b(&n_ptr->hp);
 
 		/* Strip max hitpoints */
-		if (!older_than(2, 6, 0))
-			strip_bytes(2);
+		if (!older_than(2, 6, 0)) strip_bytes(2);
 
 		/* Current sleep counter */
 		rd_s16b(&n_ptr->csleep);
@@ -2443,21 +2380,17 @@ static errr rd_dungeon_old(void)
 		strip_bytes(4);
 
 		/* Fear */
-		if (!older_than(2, 6, 0))
-			strip_bytes(1);
+		if (!older_than(2, 6, 0)) strip_bytes(1);
 
 		/* Old "color" data */
-		if (arg_colour)
-			strip_bytes(1);
+		if (arg_colour) strip_bytes(1);
 
 
 		/* Hack -- ignore "broken" monsters */
-		if (n_ptr->r_idx <= 0)
-			continue;
+		if (n_ptr->r_idx <= 0) continue;
 
 		/* Hack -- ignore old-style "player ghosts" */
-		if (n_ptr->r_idx >= MAX_R_IDX - 1)
-			continue;
+		if (n_ptr->r_idx >= MAX_R_IDX-1) continue;
 
 
 		/* Invalid cave location */
@@ -2518,8 +2451,7 @@ static void rd_options_old(void)
 	p_ptr->is_dead = (tmp32u & 0x80000000) ? TRUE : FALSE;
 
 	/* Hack -- Unused options */
-	if (!older_than(2, 6, 0))
-		strip_bytes(12);
+	if (!older_than(2, 6, 0)) strip_bytes(12);
 }
 
 
@@ -2589,8 +2521,7 @@ static errr rd_inventory_old(void)
 		object_aware(i_ptr);
 
 		/* Skip "empty" slots */
-		if (!i_ptr->tval)
-			continue;
+		if (!i_ptr->tval) continue;
 
 		/* Hack -- convert old slot numbers */
 		n = convert_slot(i);
@@ -2621,8 +2552,7 @@ static errr rd_inventory_old(void)
 		object_aware(i_ptr);
 
 		/* Skip "empty" slots */
-		if (!i_ptr->tval)
-			continue;
+		if (!i_ptr->tval) continue;
 
 		/* Get the next slot */
 		n = slot++;
@@ -2660,8 +2590,8 @@ static errr rd_savefile_old_aux(void)
 
 
 	/* Mention the savefile version */
-	note(format("Loading a %d.%d.%d savefile...", sf_major, sf_minor,
-			sf_patch));
+	note(format("Loading a %d.%d.%d savefile...",
+	            sf_major, sf_minor, sf_patch));
 
 
 	/* Mega-Hack */
@@ -2678,14 +2608,14 @@ static errr rd_savefile_old_aux(void)
 		else if (get_check("Are you using an old PC savefile? "))
 		{
 			/* Set a flag */
-			arg_stupid = arg_colour = arg_crappy = TRUE;
+			arg_stupid = arg_colour = TRUE;
 		}
 
 		/* Allow use of old Archimedes Angband 1.2 savefiles */
 		else if (get_check("Are you using an old Archimedes savefile? "))
 		{
 			/* Set a flag */
-			arg_stupid = arg_crappy = TRUE;
+			arg_stupid = TRUE;
 		}
 	}
 
@@ -2740,16 +2670,13 @@ static errr rd_savefile_old_aux(void)
 		r_ptr->max_num = 100;
 
 		/* Only one unique monster */
-		if (r_ptr->flags1 & (RF1_UNIQUE))
-			r_ptr->max_num = 1;
+		if (r_ptr->flags1 & (RF1_UNIQUE)) r_ptr->max_num = 1;
 
 		/* Hack -- No old-style ghosts */
-		if (i == MAX_R_IDX - 1)
-			r_ptr->max_num = 0;
+		if (i == MAX_R_IDX-1) r_ptr->max_num = 0;
 
 		/* Note death */
-		if (tmp32u)
-			r_ptr->max_num = 0;
+		if (tmp32u) r_ptr->max_num = 0;
 	}
 	note("Loaded Unique Beasts");
 
@@ -2765,8 +2692,7 @@ static errr rd_savefile_old_aux(void)
 
 		/* Read some info, check for sentinal */
 		rd_u16b(&tmp16u);
-		if (tmp16u == 0xFFFF)
-			break;
+		if (tmp16u == 0xFFFF) break;
 
 		/* Incompatible save files */
 		if (tmp16u >= MAX_R_IDX)
@@ -2786,8 +2712,7 @@ static errr rd_savefile_old_aux(void)
 		if (r_ptr->flags1 & (RF1_UNIQUE))
 		{
 			/* Hack -- Note living uniques */
-			if (r_ptr->max_num != 0)
-				l_ptr->pkills = 0;
+			if (r_ptr->max_num != 0) l_ptr->pkills = 0;
 		}
 	}
 	note("Loaded Monster Memory");
@@ -2810,11 +2735,14 @@ static errr rd_savefile_old_aux(void)
 	sp_ptr = &sex_info[p_ptr->psex];
 
 	/* Initialize the race/class */
-	rp_ptr = &p_info[p_ptr->prace];
-	cp_ptr = &class_info[p_ptr->pclass];
+	rp_ptr = &rp_info[p_ptr->prace];
+	cp_ptr = &cp_info[p_ptr->pclass];
 
 	/* Initialize the magic */
-	mp_ptr = &magic_info[p_ptr->pclass];
+	mp_ptr = &mp_info[p_ptr->pclass];
+
+	/* Initialize the chest_drops */
+	ch_ptr = &ch_info[p_ptr->pclass];
 
 
 	/* Fake some "item awareness" */
@@ -2823,8 +2751,7 @@ static errr rd_savefile_old_aux(void)
 		object_kind *k_ptr = &k_info[i];
 
 		/* Hack -- learn about "obvious" items */
-		if (k_ptr->level < p_ptr->max_depth)
-			k_ptr->aware = TRUE;
+		if (k_ptr->level < p_ptr->max_depth) k_ptr->aware = TRUE;
 	}
 
 
@@ -2833,18 +2760,11 @@ static errr rd_savefile_old_aux(void)
 
 
 	/* Read spell flags */
-	rd_u32b(&p_ptr->spell_learned1);
+	strip_bytes(4);
 	rd_u32b(&p_ptr->spell_worked1);
-	rd_u32b(&p_ptr->spell_forgotten1);
-	rd_u32b(&p_ptr->spell_learned2);
+	strip_bytes(8);
 	rd_u32b(&p_ptr->spell_worked2);
-	rd_u32b(&p_ptr->spell_forgotten2);
-
-	/* Read spell order */
-	for (i = 0; i < 64; i++)
-	{
-		rd_byte(&p_ptr->spell_order[i]);
-	}
+	strip_bytes(68);
 
 	note("Loaded spell information");
 
@@ -2865,15 +2785,15 @@ static errr rd_savefile_old_aux(void)
 	rd_u16b(&p_ptr->noscore);
 
 	/* Read the player_hp array */
-	for (i = 0; i < 50; i++)
-		rd_s16b(&p_ptr->player_hp[i]);
+	for (i = 0; i < 50; i++) rd_s16b(&p_ptr->player_hp[i]);
 
 	/* Strip silly hitpoint information */
-	if (!older_than(2, 6, 2))
-		strip_bytes(98);
+	if (!older_than(2, 6, 2)) strip_bytes(98);
+
+	/* Clear specialty abilities */
+	for (i = 0; i < MAX_SPECIALTIES; i++) p_ptr->specialty_order[i] = SP_NO_SPECIALTY;
 
 	note("Loaded some more information");
-
 
 	/* Read the stores */
 	for (i = 0; i < MAX_STORES; i++)
@@ -2914,25 +2834,25 @@ static errr rd_savefile_old_aux(void)
 	character_dungeon = FALSE;
 	wipe_m_list();
 	wipe_o_list();
-	p_ptr->depth = 0;
+	p_ptr->depth=0;
 	generate_cave();
 
 	/* Hack -- no old-style ghosts */
-	r_info[MAX_R_IDX - 1].max_num = 0;
+	r_info[MAX_R_IDX-1].max_num = 0;
 
 
 	/* Hack -- reset morgoth */
-	r_info[MAX_R_IDX - 2].max_num = 1;
+	r_info[MAX_R_IDX-2].max_num = 1;
 
 	/* Hack -- reset sauron */
-	r_info[MAX_R_IDX - 3].max_num = 1;
+	r_info[MAX_R_IDX-3].max_num = 1;
 
 
 	/* Hack -- reset morgoth */
-	l_list[MAX_R_IDX - 2].pkills = 0;
+	l_list[MAX_R_IDX-2].pkills = 0;
 
 	/* Hack -- reset sauron */
-	l_list[MAX_R_IDX - 3].pkills = 0;
+	l_list[MAX_R_IDX-3].pkills = 0;
 
 
 	/* Add first quest */
@@ -2947,18 +2867,12 @@ static errr rd_savefile_old_aux(void)
 	/* Reset fourth quest */
 	q_list[3].level = 0;
 
-
-	/* Hack -- maximize mode */
-	if (arg_crappy)
-		adult_maximize = TRUE;
-
-
 	/* Assume success */
 	return (0);
 }
 
 
-#endif /* ALLOW_OLD_SAVEFILES */
+#endif	/* ALLOW_OLD_SAVEFILES */
 
 
 /*
@@ -2974,15 +2888,13 @@ errr rd_savefile_old(void)
 	fff = my_fopen(savefile, "rb");
 
 	/* Paranoia */
-	if (!fff)
-		return (-1);
+	if (!fff) return (-1);
 
 	/* Call the sub-function */
 	err = rd_savefile_old_aux();
 
 	/* Check for errors */
-	if (ferror(fff))
-		err = -1;
+	if (ferror(fff)) err = -1;
 
 	/* Close the file */
 	my_fclose(fff);
@@ -2992,3 +2904,7 @@ errr rd_savefile_old(void)
 	/* Result */
 	return (err);
 }
+
+
+
+

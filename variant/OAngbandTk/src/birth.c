@@ -1,7 +1,5 @@
 /* File: birth.c */
 
-#if 0 /* TNB */
-
 /*
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  *
@@ -17,6 +15,7 @@
  * Forward declare
  */
 typedef struct birther birther;
+typedef struct birth_menu birth_menu;
 
 /*
  * A structure to hold "rolled" information
@@ -30,12 +29,19 @@ struct birther
 
 	s32b au;
 
-	s16b stat[6];
+	s16b stat[A_MAX];
 
 	char history[4][60];
 };
 
-
+/*
+ * A structure to hold the menus
+ */
+struct birth_menu
+{
+	bool ghost;
+	cptr name;
+};
 
 /*
  * The last character displayed
@@ -46,7 +52,7 @@ static birther prev;
 /*
  * Current stats (when rolling a character).
  */
-static s16b stat_use[6];
+static s16b stat_use[A_MAX];
 
 
 
@@ -90,7 +96,6 @@ static void load_prev_data(void)
 
 	birther temp;
 
-
 	/*** Save the current data ***/
 
 	/* Save the data */
@@ -111,7 +116,6 @@ static void load_prev_data(void)
 	{
 		strcpy(temp.history[i], p_ptr->history[i]);
 	}
-
 
 	/*** Load the previous data ***/
 
@@ -134,7 +138,6 @@ static void load_prev_data(void)
 	{
 		strcpy(p_ptr->history[i], prev.history[i]);
 	}
-
 
 	/*** Save the current data ***/
 
@@ -159,60 +162,19 @@ static void load_prev_data(void)
 }
 
 
-
-
 /*
  * Adjust a stat by an amount.
  *
- * This just uses "modify_stat_value()" unless "maximize" mode is false,
- * and a positive bonus is being applied, in which case, a special hack
- * is used, with the "auto_roll" flag affecting the result.
+ * This just uses "modify_stat_value()".
  *
  * The "auto_roll" flag selects "maximal" changes for use with the
- * auto-roller initialization code.  Otherwise, if "maximize" mode
- * is being used, the changes are fixed.  Otherwise, semi-random
- * changes will occur, with larger changes at lower values.
+ * auto-roller initialization code.  Otherwise, the changes are
+ * fixed.
  */
 static int adjust_stat(int value, int amount, int auto_roll)
 {
-	/* Negative amounts or maximize mode */
-	if ((amount < 0) || adult_maximize)
-	{
-		return (modify_stat_value(value, amount));
-	}
-
-	/* Special hack */
-	else
-	{
-		int i;
-
-		/* Apply reward */
-		for (i = 0; i < amount; i++)
-		{
-			if (value < 18)
-			{
-				value++;
-			}
-			else if (value < 18 + 70)
-			{
-				value += ((auto_roll ? 15 : randint(15)) + 5);
-			}
-			else if (value < 18 + 90)
-			{
-				value += ((auto_roll ? 6 : randint(6)) + 2);
-			}
-			else if (value < 18 + 100)
-			{
-				value++;
-			}
-		}
-	}
-
-	/* Return the result */
-	return (value);
+	return (modify_stat_value(value, amount));
 }
-
-
 
 
 /*
@@ -223,17 +185,18 @@ static int adjust_stat(int value, int amount, int auto_roll)
 static void get_stats(void)
 {
 	int i, j;
-
 	int bonus;
 
-	int dice[18];
+	int dice[3 * A_MAX];
 
+	int min = 7 * A_MAX;
+	int max = 9 * A_MAX;
 
 	/* Roll and verify some stats */
 	while (TRUE)
 	{
 		/* Roll some dice */
-		for (j = i = 0; i < 18; i++)
+		for (j = i = 0; i < 3 * A_MAX; i++)
 		{
 			/* Roll the dice */
 			dice[i] = randint(3 + i % 3);
@@ -243,15 +206,14 @@ static void get_stats(void)
 		}
 
 		/* Verify totals */
-		if ((j > 42) && (j < 54))
-			break;
+		if ((j > min) && (j < max)) break;
 	}
 
 	/* Roll the stats */
 	for (i = 0; i < A_MAX; i++)
 	{
 		/* Extract 5 + 1d3 + 1d4 + 1d5 */
-		j = 5 + dice[3 * i] + dice[3 * i + 1] + dice[3 * i + 2];
+		j = 5 + dice[3*i] + dice[3*i+1] + dice[3*i+2];
 
 		/* Save that value */
 		p_ptr->stat_max[i] = j;
@@ -259,25 +221,11 @@ static void get_stats(void)
 		/* Obtain a "bonus" for "race" and "class" */
 		bonus = rp_ptr->r_adj[i] + cp_ptr->c_adj[i];
 
-		/* Variable stat maxes */
-		if (adult_maximize)
-		{
-			/* Start fully healed */
-			p_ptr->stat_cur[i] = p_ptr->stat_max[i];
+		/* Start fully healed */
+		p_ptr->stat_cur[i] = p_ptr->stat_max[i];
 
-			/* Efficiency -- Apply the racial/class bonuses */
-			stat_use[i] = modify_stat_value(p_ptr->stat_max[i], bonus);
-		}
-
-		/* Fixed stat maxes */
-		else
-		{
-			/* Apply the bonus to the stat (somewhat randomly) */
-			stat_use[i] = adjust_stat(p_ptr->stat_max[i], bonus, FALSE);
-
-			/* Save the resulting stat maximum */
-			p_ptr->stat_cur[i] = p_ptr->stat_max[i] = stat_use[i];
-		}
+		/* Efficiency -- Apply the racial/class bonuses */
+		stat_use[i] = modify_stat_value(p_ptr->stat_max[i], bonus);
 	}
 }
 
@@ -298,10 +246,6 @@ static void get_extra(void)
 	/* Level one */
 	p_ptr->max_lev = p_ptr->lev = 1;
 
-	/* Experience factor */
-	p_ptr->expfact = rp_ptr->r_exp + cp_ptr->c_exp;
-
-
 	/* Hitdice */
 	p_ptr->hitdie = rp_ptr->r_mhp + cp_ptr->c_mhp;
 
@@ -309,8 +253,7 @@ static void get_extra(void)
 	p_ptr->mhp = p_ptr->hitdie;
 
 	/* Final hitpoints = hitdice + (49 * (average roll)) */
-	final_hps =
-		p_ptr->hitdie + (((PY_MAX_LEVEL + 1) * (p_ptr->hitdie + 1)) / 2);
+	final_hps = p_ptr->hitdie + (((PY_MAX_LEVEL + 1) * (p_ptr->hitdie + 1))/ 2);
 
 	/* Pre-calculate level 1 hitdice */
 	p_ptr->player_hp[0] = p_ptr->hitdie;
@@ -320,32 +263,28 @@ static void get_extra(void)
 	for (i = 1; i < PY_MAX_LEVEL - 1; i++)
 	{
 		/* Expected previous level's HPs. */
-		int average =
-			p_ptr->hitdie + (((i - 1) * (p_ptr->hitdie + 1)) / 2);
+		int average = p_ptr->hitdie + (((i-1) * (p_ptr->hitdie + 1)) / 2);
 
 		/* Difference between previous level's HPs and the average */
-		int diff = average - p_ptr->player_hp[i - 1];
+		int diff = average - p_ptr->player_hp[i-1];
 
 		/* Make adjustments near the end or where necessary */
-		if (i >= (PY_MAX_LEVEL - 6) ||
-			rand_int(p_ptr->hitdie * 2) < ABS(diff))
+		if (i >= (PY_MAX_LEVEL - 6) || rand_int(p_ptr->hitdie * 2) < ABS(diff))
 		{
 			/* If previous level's HPs < average, bias for a large gain. */
-			if (average > p_ptr->player_hp[i - 1])
+			if (average > p_ptr->player_hp[i-1])
 			{
 				/* Strong bias if needed. */
-				if (ABS(diff) >= p_ptr->hitdie)
+			       if (ABS(diff) >= p_ptr->hitdie)
 					j = p_ptr->hitdie;
 
 				/* Relatively small one otherwise. */
 				else
-					j =
-						p_ptr->hitdie - rand_int(p_ptr->hitdie -
-						ABS(diff));
+					j = p_ptr->hitdie - rand_int(p_ptr->hitdie - ABS(diff));
 			}
 
 			/* If previous level's HPs > average, bias for a small gain. */
-			else if (average < p_ptr->player_hp[i - 1])
+			else if (average < p_ptr->player_hp[i-1])
 			{
 				/* Strong bias if needed. */
 				if (ABS(diff) >= p_ptr->hitdie)
@@ -357,22 +296,20 @@ static void get_extra(void)
 			}
 
 			/* No bias necessary. */
-			else
-				j = randint(p_ptr->hitdie - 1);
+			else j = randint(p_ptr->hitdie - 1);
 		}
 
 		/* Usually no bias -- average gain of half the hitdice. */
-		else
-			j = randint(p_ptr->hitdie - 1);
+		else j = randint(p_ptr->hitdie - 1);
 
 		/* Add this level's HP gain to the previous level's HPs. */
-		p_ptr->player_hp[i] = p_ptr->player_hp[i - 1] + j;
+		p_ptr->player_hp[i] = p_ptr->player_hp[i-1] + j;
 	}
 
-	/* 
-	 * Final HPs are always constant. 
+	/*
+	 * Final HPs are always constant.
 	 */
-	p_ptr->player_hp[PY_MAX_LEVEL - 1] = final_hps;
+	p_ptr->player_hp[PY_MAX_LEVEL-1] = final_hps;
 }
 
 /*
@@ -389,8 +326,7 @@ static void get_history(void)
 
 
 	/* Clear the previous history strings */
-	for (i = 0; i < 4; i++)
-		p_ptr->history[i][0] = '\0';
+	for (i = 0; i < 4; i++) p_ptr->history[i][0] = '\0';
 
 
 	/* Clear the history text */
@@ -412,14 +348,13 @@ static void get_history(void)
 		roll = randint(100);
 
 		/* Get the proper entry in the table */
-		while ((chart != h_info[i].chart) || (roll > h_info[i].roll))
-			i++;
+		while ((chart != h_info[i].chart) || (roll > h_info[i].roll)) i++;
 
 		/* Get the textual history */
 		strcat(buf, (h_text + h_info[i].text));
 
 		/* Add in the social class */
-		social_class += (int) (h_info[i].bonus) - 50;
+		social_class += (int)(h_info[i].bonus) - 50;
 
 		/* Enter the next chart */
 		chart = h_info[i].next;
@@ -428,24 +363,21 @@ static void get_history(void)
 
 
 	/* Verify social class */
-	if (social_class > 100)
-		social_class = 100;
-	else if (social_class < 1)
-		social_class = 1;
+	if (social_class > 100) social_class = 100;
+	else if (social_class < 1) social_class = 1;
 
 	/* Save the social class */
 	p_ptr->sc = social_class;
 
 
 	/* Skip leading spaces */
-	for (s = buf; *s == ' '; s++) /* loop */ ;
+	for (s = buf; *s == ' '; s++) /* loop */;
 
 	/* Get apparent length */
 	n = strlen(s);
 
 	/* Kill trailing spaces */
-	while ((n > 0) && (s[n - 1] == ' '))
-		s[--n] = '\0';
+	while ((n > 0) && (s[n-1] == ' ')) s[--n] = '\0';
 
 
 	/* Start at first line */
@@ -468,20 +400,19 @@ static void get_history(void)
 		}
 
 		/* Find a reasonable break-point */
-		for (n = 60; ((n > 0) && (s[n - 1] != ' ')); n--) /* loop */ ;
+		for (n = 60; ((n > 0) && (s[n-1] != ' ')); n--) /* loop */;
 
 		/* Save next location */
 		t = s + n;
 
 		/* Wipe trailing spaces */
-		while ((n > 0) && (s[n - 1] == ' '))
-			s[--n] = '\0';
+		while ((n > 0) && (s[n-1] == ' ')) s[--n] = '\0';
 
 		/* Save one line of history */
 		strcpy(p_ptr->history[i++], s);
 
 		/* Start next line */
-		for (s = t; *s == ' '; s++) /* loop */ ;
+		for (s = t; *s == ' '; s++) /* loop */;
 	}
 }
 
@@ -528,24 +459,18 @@ static void get_money(void)
 	for (i = 0; i < A_MAX; i++)
 	{
 		/* Mega-Hack -- reduce gold for high stats */
-		if (stat_use[i] >= 18 + 50)
-			gold -= 300;
-		else if (stat_use[i] >= 18 + 20)
-			gold -= 200;
-		else if (stat_use[i] > 18)
-			gold -= 150;
-		else
-			gold -= (stat_use[i] - 8) * 10;
+		if (stat_use[i] >= 18+50) gold -= 300;
+		else if (stat_use[i] >= 18+20) gold -= 200;
+		else if (stat_use[i] > 18) gold -= 150;
+		else gold -= (stat_use[i] - 8) * 10;
 	}
 
 	/* Minimum 100 gold */
-	if (gold < 100)
-		gold = 100;
+	if (gold < 100) gold = 100;
 
 	/* She charmed the banker into it! -CJS- */
 	/* Mum and Dad figure she won't blow it on beer! -LM- */
-	if (p_ptr->psex == SEX_FEMALE)
-		gold += 50;	/* restored in Oangband. */
+	if (p_ptr->psex == SEX_FEMALE) gold += 50; /* restored in Oangband. */
 
 	/* Save the gold */
 	p_ptr->au = gold;
@@ -562,7 +487,7 @@ static void player_wipe(void)
 
 
 	/* Wipe the player */
-	(void) WIPE(p_ptr, player_type);
+	(void)WIPE(p_ptr, player_type);
 
 
 	/* Clear the inventory */
@@ -619,8 +544,7 @@ static void player_wipe(void)
 		r_ptr->max_num = 100;
 
 		/* Hack -- Reset the max counter */
-		if (r_ptr->flags1 & (RF1_UNIQUE))
-			r_ptr->max_num = 1;
+		if (r_ptr->flags1 & (RF1_UNIQUE)) r_ptr->max_num = 1;
 
 		/* Clear player kills */
 		l_ptr->pkills = 0;
@@ -630,81 +554,9 @@ static void player_wipe(void)
 	/* Hack -- Well fed player */
 	p_ptr->food = PY_FOOD_FULL - 1;
 
-
-	/* None of the spells have been learned yet */
-	for (i = 0; i < 64; i++)
-		p_ptr->spell_order[i] = 99;
+	/* Clear Specialty Abilities */
+	for (i = 0; i < MAX_SPECIALTIES; i++) p_ptr->specialty_order[i] = SP_NO_SPECIALTY;
 }
-
-/*
- * Each player starts out with a few items, given as tval/sval pairs.
- * In addition, he always has some food and a few torches.
- */
-
-static byte player_init[MAX_CLASS][3][2] = {
-	{
-			/* Warrior */
-			{TV_POTION, SV_POTION_BERSERK_STR},
-			{TV_SWORD, SV_LONG_SWORD},
-			{TV_HARD_ARMOR, SV_CHAIN_MAIL}
-		},
-
-	{
-			/* Mage */
-			{TV_MAGIC_BOOK, 0},
-			{TV_SCROLL, SV_SCROLL_TELEPORT},
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL}
-		},
-
-	{
-			/* Priest */
-			{TV_PRAYER_BOOK, 0},
-			{TV_HAFTED, SV_MACE},
-			{TV_POTION, SV_POTION_HEALING}
-		},
-
-	{
-			/* Rogue */
-			{TV_MAGIC_BOOK, 0},
-			{TV_SWORD, SV_DAGGER},
-			{TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR}
-		},
-
-	{
-			/* Ranger */
-			{TV_DRUID_BOOK, 0},
-			{TV_SWORD, SV_SMALL_SWORD},
-			{TV_BOW, SV_SHORT_BOW}
-		},
-
-	{
-			/* Paladin */
-			{TV_PRAYER_BOOK, 0},
-			{TV_HAFTED, SV_MACE},
-			{TV_POTION, SV_POTION_HEROISM}
-		},
-
-	{
-			/* Druid */
-			{TV_DRUID_BOOK, 0},
-			{TV_POTION, SV_POTION_CURE_POISON},
-			{TV_POTION, SV_POTION_HEALING}
-		},
-
-	{
-			/* Necromancer */
-			{TV_NECRO_BOOK, 0},
-			{TV_HAFTED, SV_WHIP},
-			{TV_CLOAK, SV_CLOAK}
-		},
-
-	{
-			/* Assassin */
-			{TV_NECRO_BOOK, 0},
-			{TV_SWORD, SV_MAIN_GAUCHE},
-			{TV_BOW, SV_SLING}
-		}
-};
 
 
 
@@ -715,8 +567,8 @@ static byte player_init[MAX_CLASS][3][2] = {
  */
 static void player_outfit(void)
 {
-	int i, tv, sv;
-
+	int i;
+	const start_item *e_ptr;
 	object_type *i_ptr;
 	object_type object_type_body;
 
@@ -726,10 +578,10 @@ static void player_outfit(void)
 
 	/* Hack -- Give the player some food */
 	object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
-	i_ptr->number = (byte) rand_range(3, 7);
+	i_ptr->number = (byte)rand_range(3, 7);
 	object_aware(i_ptr);
 	object_known(i_ptr);
-	(void) inven_carry(i_ptr);
+	(void)inven_carry(i_ptr);
 
 
 	/* Get local object */
@@ -737,39 +589,553 @@ static void player_outfit(void)
 
 	/* Hack -- Give the player some torches */
 	object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
-	i_ptr->number = (byte) rand_range(3, 7);
+	i_ptr->number = (byte)rand_range(3, 7);
 	i_ptr->pval = rand_range(3, 7) * 500;
 	object_aware(i_ptr);
 	object_known(i_ptr);
-	(void) inven_carry(i_ptr);
+	(void)inven_carry(i_ptr);
 
-	/* Hack -- Give the player three useful objects */
-	for (i = 0; i < 3; i++)
+	/* Hack -- Give the player his equipment */
+	for (i = 0; i < MAX_START_ITEMS; i++)
 	{
-		/* Look up standard equipment */
-		tv = player_init[p_ptr->pclass][i][0];
-		sv = player_init[p_ptr->pclass][i][1];
+		/* Access the item */
+		e_ptr = &(cp_ptr->start_items[i]);
 
 		/* Get local object */
 		i_ptr = &object_type_body;
 
-		/* Hack -- Give the player an object */
-		object_prep(i_ptr, lookup_kind(tv, sv));
-		object_aware(i_ptr);
-		object_known(i_ptr);
-		(void) inven_carry(i_ptr);
-	}
+		/* Hack	-- Give the player an object */
+		if (e_ptr->tval > 0)
+		{
+			/* Get the object_kind */
+			int k_idx = lookup_kind(e_ptr->tval, e_ptr->sval);
 
-	/* Hack - Rangers start off with some arrows. */
-	if (p_ptr->pclass == CLASS_RANGER)
+			/* Valid item? */
+			if (!k_idx) continue;
+
+			/* Prepare the item */
+			object_prep(i_ptr, k_idx);
+			i_ptr->number = (byte)rand_range(e_ptr->min, e_ptr->max);
+
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			(void)inven_carry(i_ptr);
+		}
+	}
+}
+
+/* Locations of the tables on the screen */
+#define HEADER_ROW              1
+#define INSTRUCT_ROW    3
+#define QUESTION_ROW    7
+#define TABLE_ROW               10
+
+#define QUESTION_COL    2
+#define SEX_COL                 2
+#define RACE_COL                14
+#define RACE_AUX_COL    29
+#define CLASS_COL               29
+#define CLASS_AUX_COL   50
+
+#define INVALID_CHOICE 255
+
+
+/*
+ * Clear the previous question
+ */
+static void clear_question(void)
+{
+	int i;
+
+	for (i = QUESTION_ROW; i < TABLE_ROW; i++)
 	{
-		object_prep(i_ptr, lookup_kind(TV_ARROW, SV_AMMO_NORMAL));
-		i_ptr->number = 25;
-		object_aware(i_ptr);
-		object_known(i_ptr);
-		(void) inven_carry(i_ptr);
+		/* Clear line, position cursor */
+		Term_erase(0, i, 255);
+	}
+}
+
+
+/*
+ * Generic "get choice from menu" function
+ */
+static int get_player_choice(birth_menu *choices, int num, int col, int wid,
+                             cptr helpfile, void (*hook)(birth_menu))
+{
+	int top = 0, cur = 0;
+	int i, dir;
+	char c;
+	char buf[80];
+	bool done = FALSE;
+	int hgt;
+	byte attr;
+
+	/* Autoselect if able */
+	if (num == 1) done = TRUE;
+
+	/* Clear */
+	for (i = TABLE_ROW; i < Term->hgt; i++)
+	{
+		/* Clear */
+		Term_erase(col, i, Term->wid - wid);
 	}
 
+	/* Choose */
+	while (TRUE)
+	{
+		hgt = Term->hgt - TABLE_ROW - 1;
+
+		/* Redraw the list */
+		for (i = 0; ((i + top < num) && (i <= hgt)); i++)
+		{
+			if (i + top < 26)
+			{
+				sprintf(buf, "%c) %s", I2A(i + top), choices[i + top].name);
+			}
+                        else
+			{
+				/* ToDo: Fix the ASCII dependency */
+				sprintf(buf, "%c) %s", 'A' + (i + top - 26), choices[i + top].name);
+			}
+
+			/* Clear */
+			Term_erase(col, i + TABLE_ROW, wid);
+
+			/* Display */
+			if (i == (cur - top))
+			{
+				/* Highlight the current selection */
+				if (choices[i + top].ghost) attr = TERM_BLUE;
+				else attr = TERM_L_BLUE;
+			}
+			else
+			{
+				if (choices[i + top].ghost) attr = TERM_SLATE;
+				else attr = TERM_WHITE;
+			}
+
+			Term_putstr(col, i + TABLE_ROW, wid, attr, buf);
+		}
+
+		if (done) return (cur);
+
+		/* Display auxiliary information if any is available. */
+		if (hook) hook(choices[cur]);
+
+		/* Move the cursor */
+		put_str("", TABLE_ROW + cur - top, col);
+
+		c = inkey();
+
+		if (c == KTRL('X'))
+		{
+			quit(NULL);
+		}
+		if (c == 'S')
+		{
+			/* Mega Hack - go back. */
+			return (INVALID_CHOICE);
+		}
+		if (c == '*')
+		{
+			/* Select at random */
+			cur = rand_int(num);
+
+			/* Move it onto the screen */
+			if ((cur < top) || (cur > top + hgt))
+			{
+				top = cur;
+			}
+
+			/* Done */
+			done = TRUE;
+		}
+		else if (c == '?')
+		{
+		  //sprintf(buf, "%s#%s", helpfile, choices[cur].name);
+
+			screen_save();
+			//(void)show_file(buf, NULL, 0, 0);
+(void)show_file("raceclas.txt", NULL, 0, 0);
+			screen_load();
+		}
+		else if (c == '=')
+		{
+			/* Interact with options */
+			do_cmd_options();
+
+			/* Set adult options from birth options */
+			for (i = OPT_birth_start; i < OPT_birth_end + 1; i++)
+			{
+				op_ptr->opt[OPT_adult_start + (i - OPT_birth_start)] = op_ptr->opt[i];
+			}
+
+		}
+		else if ((c == '\n') || (c == '\r'))
+		{
+			/* Done */
+			return (cur);
+			}
+		else if (isdigit(c))
+		{
+			/* Get a direction from the key */
+			dir = target_dir(c);
+
+			/* Going up? */
+			if (dir == 8)
+			{
+				if (cur != 0)
+				{
+					/* Move selection */
+					cur--;
+				}
+
+				if ((top > 0) && ((cur - top) < 4))
+				{
+					/* Scroll up */
+					top--;
+				}
+			}
+
+			/* Going down? */
+			if (dir == 2)
+			{
+				if (cur != (num - 1))
+				{
+					/* Move selection */
+					cur++;
+				}
+
+				if ((top + hgt < (num - 1)) && ((top + hgt - cur) < 4))
+				{
+				/* Scroll down */
+				top++;
+				}
+			}
+		}
+
+		else if (isalpha(c))
+		{
+			int choice;
+
+			if (islower(c))
+			{
+				choice = A2I(c);
+			}
+			else
+			{
+				choice = c - 'A' + 26;
+			}
+
+			/* Validate input */
+			if ((choice > -1) && (choice < num))
+			{
+				cur = choice;
+
+				/* Move it onto the screen */
+				if ((cur < top) || (cur > top + hgt))
+				{
+					top = cur;
+				}
+
+				/* Done */
+				done = TRUE;
+			}
+
+			else
+			{
+				bell("Illegal response to question!");
+			}
+
+		}
+		/* Invalid input */
+		else bell("Illegal response to question!");
+	}
+
+	return (INVALID_CHOICE);
+}
+
+/*
+ * Display additional information about each race during the selection.
+ */
+static void race_aux_hook(birth_menu r_str)
+{
+	int race, i;
+	char s[50];
+
+	/* Extract the proper race index from the string. */
+	for (race = 0; race < MAX_P_IDX; race++)
+	{
+		if (!strcmp(r_str.name, rp_name + rp_info[race].name)) break;
+	}
+
+	if (race == MAX_P_IDX) return;
+
+	/* Display relevant details. */
+	for (i = 0; i < A_MAX; i++)
+	{
+		sprintf(s, "%s%+d", stat_names_reduced[i],
+		rp_info[race].r_adj[i]);
+		Term_putstr(RACE_AUX_COL, TABLE_ROW + i, -1, TERM_WHITE, s);
+	}
+
+	sprintf(s, "Hit die: %d ", rp_info[race].r_mhp);
+	Term_putstr(RACE_AUX_COL, TABLE_ROW + A_MAX, -1, TERM_WHITE, s);
+	sprintf(s, "Infravision: %d ft ", rp_info[race].infra * 10);
+	Term_putstr(RACE_AUX_COL, TABLE_ROW + A_MAX + 1, -1, TERM_WHITE, s);
+
+	sprintf(s, "Difficulty: ");
+	Term_putstr(RACE_AUX_COL, TABLE_ROW + A_MAX + 3, -1, TERM_WHITE, s);
+
+	/* Race difficulty factor */
+	if (rp_info[race].difficulty == 1)      sprintf(s, "Lowest       ");
+	else if (rp_info[race].difficulty == 2) sprintf(s, "Low          ");
+	else if (rp_info[race].difficulty == 3) sprintf(s, "Moderate/Low ");
+	else if (rp_info[race].difficulty == 4) sprintf(s, "Moderate/High");
+	else if (rp_info[race].difficulty == 5) sprintf(s, "High         ");
+	else                                   sprintf(s, "??           ");
+
+	/* Color code difficulty factor */
+	/*if (rp_info[race].difficulty < 3) color = TERM_GREEN;
+	else if (rp_info[race].difficulty < 5) color = TERM_WHITE;
+	else color = TERM_RED;*/
+
+	Term_putstr(RACE_AUX_COL + 12, TABLE_ROW + A_MAX + 3, -1, TERM_WHITE, s);
+}
+
+/*
+ * Player race
+ */
+static bool get_player_race()
+{
+	int i;
+	birth_menu races[MAX_P_IDX];
+
+	/* Extra info */
+	Term_putstr(QUESTION_COL, QUESTION_ROW, -1, TERM_YELLOW,
+		  "Your 'race' determines various intrinsic factors and bonuses.");
+
+	/* Tabulate races */
+	for (i = 0; i < MAX_P_IDX; i++)
+	{
+		races[i].name = rp_name + rp_info[i].name;
+		races[i].ghost = FALSE;
+	}
+
+        p_ptr->prace = get_player_choice(races, MAX_P_IDX, RACE_COL, 15,
+		"raceclas.txt", race_aux_hook);
+
+	/* No selection? */
+	if (p_ptr->prace == INVALID_CHOICE)
+	{
+		p_ptr->prace = 0;
+		return (FALSE);
+	}
+
+	/* Save the race pointer */
+	rp_ptr = &rp_info[p_ptr->prace];
+
+	/* Success */
+	return (TRUE);
+}
+
+/*
+ * Display additional information about each class during the selection.
+ */
+static void class_aux_hook(birth_menu c_str)
+{
+	int class, i;
+	char s[128];
+
+
+	/* Extract the proper class index from the string. */
+	for (class = 0; class < MAX_CLASS; class++)
+	{
+		if (!strcmp(c_str.name, cp_name + cp_info[class].name)) break;
+	}
+
+	if (class == MAX_CLASS) return;
+
+	/* Display relevant details. */
+	for (i = 0; i < A_MAX; i++)
+	{
+		sprintf(s, "%s%+d", stat_names_reduced[i],
+		cp_info[class].c_adj[i]);
+		Term_putstr(CLASS_AUX_COL, TABLE_ROW + i, -1, TERM_WHITE, s);
+	}
+
+	sprintf(s, "Hit die: %d ", cp_info[class].c_mhp);
+	Term_putstr(CLASS_AUX_COL, TABLE_ROW + A_MAX, -1, TERM_WHITE, s);
+}
+
+/*
+ * Player class
+ */
+static bool get_player_class(void)
+{
+	int  i;
+	birth_menu classes[MAX_CLASS];
+
+	/* Extra info */
+	Term_putstr(QUESTION_COL, QUESTION_ROW, -1, TERM_YELLOW,
+		"Your 'class' determines various intrinsic abilities and bonuses.");
+	Term_putstr(QUESTION_COL, QUESTION_ROW + 1, -1, TERM_YELLOW,
+		"Greyed-out entries are disfavored by your 'race'.");
+
+	/* Tabulate classes */
+	for (i = 0; i < MAX_CLASS; i++)
+	{
+		classes[i].name = cp_name + cp_info[i].name;
+		classes[i].ghost = FALSE;
+	}
+
+	p_ptr->pclass = get_player_choice(classes, MAX_CLASS, CLASS_COL, 20,
+                              "raceclas.txt", class_aux_hook);
+
+	/* No selection? */
+	if (p_ptr->pclass == INVALID_CHOICE)
+	{
+		p_ptr->pclass = 0;
+
+		return (FALSE);
+	}
+
+	/* Save the class pointer */
+	cp_ptr = &cp_info[p_ptr->pclass];
+
+	/* Set class */
+	mp_ptr = &mp_info[p_ptr->pclass];
+	ch_ptr = &ch_info[p_ptr->pclass];
+
+	return (TRUE);
+}
+
+/*
+ * Player sex
+ */
+static bool get_player_sex(void)
+{
+	int i;
+	birth_menu genders[MAX_SEXES];
+
+	/* Extra info */
+	Term_putstr(QUESTION_COL, QUESTION_ROW, -1, TERM_YELLOW,
+	      "Females start with slightly more gold.  Males are heavier.");
+
+	/* Tabulate genders */
+	for (i = 0; i < MAX_SEXES; i++)
+	{
+		genders[i].name = sex_info[i].title;
+		genders[i].ghost = FALSE;
+	}
+
+	p_ptr->psex = get_player_choice(genders, MAX_SEXES, SEX_COL, 15,
+				  "birth.txt", NULL);
+
+	/* No selection? */
+	if (p_ptr->psex == INVALID_CHOICE)
+	{
+		p_ptr->psex = 0;
+		return (FALSE);
+	}
+
+	/* Save the sex pointer */
+	sp_ptr = &sex_info[p_ptr->psex];
+
+	return (TRUE);
+}
+
+
+/*
+ * Clear all the global "character" data
+ */
+void player_clear(bool full)
+{
+	int i;
+	int y, x;
+
+	/* Hack -- no player in dungeon */
+	if (full) cave_m_idx[p_ptr->py][p_ptr->px] = 0;
+
+	/* Wipe the player */
+	WIPE(p_ptr, player_type);
+
+	/* Clear the inventory */
+	for (i = 0; i < INVEN_TOTAL; i++)
+	{
+		object_wipe(&inventory[i]);
+	}
+
+
+	/* Start with no artifacts made yet */
+	for (i = 0; i < MAX_A_IDX; i++)
+	{
+		artifact_type *a_ptr = &a_info[i];
+		a_ptr->creat_stat = 0;
+	}
+
+	/* Reset the quests */
+	for (i = 0; i < MAX_Q_IDX; i++)
+	{
+		quest *q_ptr = &q_list[i];
+
+		q_ptr->level = 0;
+		q_ptr->r_idx = 0;
+		q_ptr->cur_num = 0;
+		q_ptr->max_num = 0;
+	}
+
+
+	/* Reset the "monsters" */
+	for (i = 1; i < MAX_R_IDX; i++)
+	{
+		monster_race *r_ptr = &r_info[i];
+		monster_lore *l_ptr = &l_list[i];
+
+		/* Hack -- Reset the counter */
+		r_ptr->cur_num = 0;
+
+		/* Hack -- Reset the max counter */
+		r_ptr->max_num = 100;
+
+		/* Hack -- Reset the max counter */
+		if (r_ptr->flags1 & (RF1_UNIQUE)) r_ptr->max_num = 1;
+
+		/* Clear monster memory */
+		if (!character_existed) WIPE(l_ptr, monster_lore);
+		else                    l_ptr->pkills = 0;
+	}
+
+	/* The below is only done when needed */
+	if (!full) return;
+
+	/* Clear flags and flow information. */
+	for (y = 0; y < DUNGEON_HGT; y++)
+	{
+		for (x = 0; x < DUNGEON_WID; x++)
+		{
+			/* No flags */
+			cave_info[y][x] = 0;
+
+			cave_m_idx[y][x] = 0;
+			cave_o_idx[y][x] = 0;
+
+			/* No flow */
+			cave_cost[y][x] = 0;
+			cave_when[y][x] = 0;
+		}
+	}
+
+	/* Hack -- seed for flavors */
+	seed_flavor = rand_int(0x10000000);
+
+	/* Hack -- seed for town layout */
+	seed_town = rand_int(0x10000000);
+
+	/* Wipe the objects */
+	wipe_o_list();
+
+	/* Wipe the monsters */
+	wipe_m_list();
 }
 
 
@@ -781,280 +1147,65 @@ static void player_outfit(void)
  */
 static bool player_birth_aux_1(void)
 {
-	int k, n, i;
-
-	cptr str;
-
-	char ch;
-
-#if 0
-	char p1 = '(';
-#endif
-	char p2 = ')';
-
-	char buf[80];
-
-
 	/*** Instructions ***/
 
 	/* Clear screen */
 	Term_clear();
 
 	/* Display some helpful information */
-	Term_putstr(5, 10, -1, TERM_WHITE,
-		"Please answer the following questions.  Most of the questions");
-	Term_putstr(5, 11, -1, TERM_WHITE,
-		"display a set of standard answers, and many will also accept");
-	Term_putstr(5, 12, -1, TERM_WHITE,
-		"some special responses, including 'Q' to quit, 'S' to restart,");
-	Term_putstr(5, 13, -1, TERM_WHITE,
-		"and '?' for help.  Note that 'Q' and 'S' must be capitalized.");
+	Term_putstr(QUESTION_COL, HEADER_ROW, -1, TERM_L_BLUE,
+		"Please select your character from the menu below:");
+	Term_putstr(QUESTION_COL, INSTRUCT_ROW, -1, TERM_WHITE,
+		"Use the movement keys to scroll the menu, Enter to select the current");
+	Term_putstr(QUESTION_COL, INSTRUCT_ROW + 1, -1, TERM_WHITE,
+		"menu item, '*' for a random menu item, 'S' to restart the character");
+	Term_putstr(QUESTION_COL, INSTRUCT_ROW + 2, -1, TERM_WHITE,
+		"selection, '=' to set options, '?' for help, or 'Ctrl-X' to quit.");
 
+	/* Hack - highlight the key names */
+	Term_putstr(QUESTION_COL + 8, INSTRUCT_ROW, - 1, TERM_L_GREEN, "movement keys");
+	Term_putstr(QUESTION_COL + 42, INSTRUCT_ROW, - 1, TERM_L_GREEN, "Enter");
+	Term_putstr(QUESTION_COL + 12, INSTRUCT_ROW + 1, - 1, TERM_L_GREEN, "*");
+	Term_putstr(QUESTION_COL + 40, INSTRUCT_ROW + 1, - 1, TERM_L_GREEN, "S");
+	Term_putstr(QUESTION_COL + 12, INSTRUCT_ROW + 2, - 1, TERM_L_GREEN, "=");
+	Term_putstr(QUESTION_COL + 32, INSTRUCT_ROW + 2, - 1, TERM_L_GREEN, "?");
+	Term_putstr(QUESTION_COL + 49, INSTRUCT_ROW + 2, - 1, TERM_L_GREEN, "Ctrl-X");
 
-	/*** Player sex ***/
-
-	/* Extra info. */
-	Term_putstr(5, 15, -1, TERM_WHITE,
-		"Females start with more money, and weigh less, but otherwise");
-	Term_putstr(5, 16, -1, TERM_WHITE,
-		"your 'sex' does not have any significant gameplay effects.");
-
-	/* Prompt for "Sex" */
-	for (n = 0; n < MAX_SEXES; n++)
-	{
-		/* Analyze */
-		p_ptr->psex = n;
-		sp_ptr = &sex_info[p_ptr->psex];
-		str = sp_ptr->title;
-
-		/* Display */
-		sprintf(buf, "%c%c %s", I2A(n), p2, str);
-		put_str(buf, 21 + (n / 5), 2 + 15 * (n % 5));
-	}
-
-	/* Choose */
-	while (1)
-	{
-		sprintf(buf, "Choose a sex (%c-%c, or * for random): ", I2A(0),
-			I2A(n - 1));
-		put_str(buf, 20, 2);
-		ch = inkey();
-		if (ch == 'Q')
-			quit(NULL);
-		if (ch == 'S')
-			return (FALSE);
-		k = (islower(ch) ? A2I(ch) : -1);
-		if (ch == ESCAPE)
-			ch = '*';
-		if (ch == '*')
-			k = rand_int(MAX_SEXES);
-		if ((k >= 0) && (k < n))
-			break;
-		if (ch == '?')
-			do_cmd_help();
-		else
-			bell("Illegal sex!");
-	}
-
-	/* Set sex */
-	p_ptr->psex = k;
-	sp_ptr = &sex_info[p_ptr->psex];
-
-	/* Sex */
-	put_str("Sex", 3, 1);
-	c_put_str(TERM_L_BLUE, sp_ptr->title, 3, 8);
+	/* Choose the player's sex */
+	if (!get_player_sex()) return (FALSE);
 
 	/* Clean up */
-	clear_from(15);
+	clear_question();
 
-
-	/*** Player race ***/
-
-	/* Extra info */
-	Term_putstr(5, 15, -1, TERM_WHITE,
-		"Your 'race' determines various intrinsic factors and bonuses.");
-
-	/* Dump races */
-	for (n = 0; n < MAX_P_IDX; n++)
-	{
-		/* Analyze */
-		p_ptr->prace = n;
-		rp_ptr = &p_info[p_ptr->prace];
-		str = p_name + rp_ptr->name;
-
-		/* Display */
-		sprintf(buf, "%c%c %s", I2A(n), p2, str);
-		put_str(buf, 20 + (n / 4), 2 + 17 * (n % 4));
-	}
-
-	/* Choose */
-	while (1)
-	{
-		sprintf(buf, "Choose a race (%c-%c, or * for random): ", I2A(0),
-			I2A(n - 1));
-		put_str(buf, 19, 2);
-		ch = inkey();
-		if (ch == 'Q')
-			quit(NULL);
-		if (ch == 'S')
-			return (FALSE);
-		k = (islower(ch) ? A2I(ch) : -1);
-		if (ch == ESCAPE)
-			ch = '*';
-		if (ch == '*')
-			k = rand_int(MAX_P_IDX);
-		if ((k >= 0) && (k < n))
-			break;
-		if (ch == '?')
-			do_cmd_help();
-		else
-			bell("Illegal race!");
-	}
-
-	/* Set race */
-	p_ptr->prace = k;
-	rp_ptr = &p_info[p_ptr->prace];
-
-	/* Race */
-	put_str("Race", 4, 1);
-	c_put_str(TERM_L_BLUE, p_name + rp_ptr->name, 4, 8);
+	/* Choose the player's race */
+	if (!get_player_race()) return (FALSE);
 
 	/* Clean up */
-	clear_from(15);
+	clear_question();
 
+	/* Choose the player's class */
+	if (!get_player_class()) return (FALSE);
 
-	/*** Player class ***/
-
-	/* Extra info */
-	Term_putstr(5, 15, -1, TERM_WHITE,
-		"Your 'class' determines various intrinsic abilities and bonuses.");
-	Term_putstr(5, 16, -1, TERM_WHITE,
-		"Any entries with a (*) should only be used by advanced players.");
-
-	/* Dump classes */
-	for (n = 0; n < MAX_CLASS; n++)
-	{
-		cptr mod = "";
-
-		/* Analyze */
-		p_ptr->pclass = n;
-		cp_ptr = &class_info[p_ptr->pclass];
-		mp_ptr = &magic_info[p_ptr->pclass];
-		str = cp_ptr->title;
-
-		/* Verify legality */
-		if (!(rp_ptr->choice & (1L << n)))
-			mod = " (*)";
-
-		/* Display */
-		sprintf(buf, "%c%c %s%s", I2A(n), p2, str, mod);
-		put_str(buf, 21 + (n / 3), 2 + 20 * (n % 3));
-	}
-
-	/* Get a class */
-	while (1)
-	{
-		sprintf(buf, "Choose a class (%c-%c, or * for random): ", I2A(0),
-			I2A(n - 1));
-		put_str(buf, 20, 2);
-		ch = inkey();
-		if (ch == 'Q')
-			quit(NULL);
-		if (ch == 'S')
-			return (FALSE);
-		k = (islower(ch) ? A2I(ch) : -1);
-		if (ch == ESCAPE)
-			ch = '*';
-		if (ch == '*')
-			k = rand_int(MAX_CLASS);
-		if ((k >= 0) && (k < n))
-			break;
-		if (ch == '?')
-			do_cmd_help();
-		else
-			bell("Illegal class!");
-	}
-
-	/* Set class */
-	p_ptr->pclass = k;
-	cp_ptr = &class_info[p_ptr->pclass];
-	mp_ptr = &magic_info[p_ptr->pclass];
-
-	/* Class */
-	put_str("Class", 5, 1);
-	c_put_str(TERM_L_BLUE, cp_ptr->title, 5, 8);
-
-	/* Clean up */
-	clear_from(15);
-
-
-	/*** Birth options ***/
-
-	/* Extra info */
-	Term_putstr(5, 15, -1, TERM_WHITE,
-		"You can change your options at any time, but the 'Birth' options");
-	Term_putstr(5, 16, -1, TERM_WHITE,
-		"must be changed now to affect the birth of this character.");
-
-	/* Verify birth options */
-	while (1)
-	{
-		sprintf(buf, "Modify options (y/n)? ");
-		put_str(buf, 20, 2);
-		ch = inkey();
-		if (ch == 'Q')
-			quit(NULL);
-		if (ch == 'S')
-			return (FALSE);
-		if (ch == ESCAPE)
-			break;
-		if (ch == 'y' || ch == 'n')
-			break;
-		if (ch == '?')
-			do_cmd_help();
-		else
-			bell("Illegal answer!");
-	}
-
-	/* Verify */
-	if (ch == 'y')
-	{
-		/* Interact with options */
-		do_cmd_options();
-	}
-
-	/* Set adult options from birth options */
-	for (i = OPT_birth_start; i < OPT_birth_end + 1; i++)
-	{
-		op_ptr->opt[OPT_adult_start + (i - OPT_birth_start)] =
-			op_ptr->opt[i];
-	}
-
-	/* Reset cheat options */
-	for (i = OPT_cheat_start; i <= OPT_cheat_end; i++)
-	{
-		op_ptr->opt[i] = 0;
-	}
-
-	/* Reset cheat options */
-	for (i = OPT_score_start; i <= OPT_score_end; i++)
-	{
-		op_ptr->opt[i] = 0;
-	}
-
-	/* Clean up */
-	clear_from(10);
+	/* Clear */
+	Term_clear();
 
 	/* Done */
 	return (TRUE);
 }
 
 
+
 /*
  * Initial stat costs (initial stats always range from 10 to 18 inclusive).
  */
-static int birth_stat_costs[(18 - 10) + 1] =
-	{ 0, 1, 2, 4, 7, 11, 16, 22, 30 };
+#define MIN_POINT_STAT_VALUE 10 /* Minimum stat value - no points used */
+#define MAX_POINT_STAT_VALUE 18 /* Maximum stat value - full points used */
+#define BUY_POINTS 48 /* Number of points available to buy stats */
+
+ /*
+  * Initial stat costs (initial stats always range from 10 to 18 inclusive).
+  */
+static int birth_stat_costs[(MAX_POINT_STAT_VALUE-MIN_POINT_STAT_VALUE)+1] = { 0, 1, 2, 4, 7, 11, 16, 22, 30 };
 
 
 /*
@@ -1062,8 +1213,8 @@ static int birth_stat_costs[(18 - 10) + 1] =
  *
  * This function handles "point-based" character creation.
  *
- * The player selects, for each stat, a value from 10 to 18 (inclusive),
- * each costing a certain amount of points (as above), from a pool of 48
+ * each costing a certain amount of points (as above), from a pool of
+ * BUY_POINTS available points, to which race/class modifiers are then applied.
  * available points, to which race/class modifiers are then applied.
  *
  * Each unused point is converted into 50 gold pieces.
@@ -1090,9 +1241,8 @@ static bool player_birth_aux_2(void)
 	for (i = 0; i < A_MAX; i++)
 	{
 		/* Initial stats */
-		stats[i] = 10;
+		stats[i] = MIN_POINT_STAT_VALUE;
 	}
-
 
 	/* Roll for base hitpoints */
 	get_extra();
@@ -1103,7 +1253,6 @@ static bool player_birth_aux_2(void)
 	/* Roll for social class */
 	get_history();
 
-
 	/* Interact */
 	while (1)
 	{
@@ -1113,31 +1262,15 @@ static bool player_birth_aux_2(void)
 		/* Process stats */
 		for (i = 0; i < A_MAX; i++)
 		{
-			/* Variable stat maxes */
-			if (adult_maximize)
-			{
-				/* Reset stats */
-				p_ptr->stat_cur[i] = p_ptr->stat_max[i] = stats[i];
-
-			}
-
-			/* Fixed stat maxes */
-			else
-			{
-				/* Obtain a "bonus" for "race" and "class" */
-				int bonus = rp_ptr->r_adj[i] + cp_ptr->c_adj[i];
-
-				/* Apply the racial/class bonuses */
-				p_ptr->stat_cur[i] = p_ptr->stat_max[i] =
-					modify_stat_value(stats[i], bonus);
-			}
+			/* Reset stats */
+			p_ptr->stat_cur[i] = p_ptr->stat_max[i] = stats[i];
 
 			/* Total cost */
-			cost += birth_stat_costs[stats[i] - 10];
+			cost += birth_stat_costs[stats[i] - MIN_POINT_STAT_VALUE];
 		}
 
 		/* Restrict cost */
-		if (cost > 48)
+		if (cost > BUY_POINTS)
 		{
 			/* Warning */
 			bell("Excessive stats!");
@@ -1150,12 +1283,11 @@ static bool player_birth_aux_2(void)
 		}
 
 		/* Gold is inversely proportional to cost */
-		p_ptr->au = (50 * (48 - cost)) + 100;
+		p_ptr->au = (50 * (BUY_POINTS - cost)) + 100;
 
 		/* She charmed the banker into it! */
 		/* Mum and Dad figure she won't blow it on beer! */
-		if (p_ptr->psex == SEX_FEMALE)
-			p_ptr->au += 50; /* restored in Oangband. */
+		if (p_ptr->psex == SEX_FEMALE) p_ptr->au += 50; /* restored in Oangband. */
 
 		/* Calculate the bonuses and hitpoints */
 		p_ptr->update |= (PU_BONUS | PU_HP);
@@ -1179,15 +1311,13 @@ static bool player_birth_aux_2(void)
 		for (i = 0; i < A_MAX; i++)
 		{
 			/* Display cost */
-			sprintf(buf, "%4d", birth_stat_costs[stats[i] - 10]);
+			sprintf(buf, "%4d", birth_stat_costs[stats[i] - MIN_POINT_STAT_VALUE]);
 			put_str(buf, row + i, col + 32);
 		}
 
 
 		/* Prompt XXX XXX XXX */
-		sprintf(buf,
-			"Total Cost %2d/48.  Use 2/8 to move, 4/6 to modify, ESC to accept.",
-			cost);
+		sprintf(buf, "Total Cost %2d/%2d.  Use 2/8 to move, 4/6 to modify, ESC to accept.", cost, BUY_POINTS);
 		prt(buf, 0, 0);
 
 		/* Place cursor just after cost of current stat */
@@ -1197,16 +1327,13 @@ static bool player_birth_aux_2(void)
 		ch = inkey();
 
 		/* Quit */
-		if (ch == 'Q')
-			quit(NULL);
+		if (ch == 'Q') quit(NULL);
 
 		/* Start over */
-		if (ch == 'S')
-			return (FALSE);
+		if (ch == 'S') return (FALSE);
 
 		/* Done */
-		if (ch == ESCAPE)
-			break;
+		if (ch == ESCAPE) break;
 
 		/* Prev stat */
 		if (ch == '8')
@@ -1221,13 +1348,13 @@ static bool player_birth_aux_2(void)
 		}
 
 		/* Decrease stat */
-		if ((ch == '4') && (stats[stat] > 10))
+		if ((ch == '4') && (stats[stat] > MIN_POINT_STAT_VALUE))
 		{
 			stats[stat]--;
 		}
 
 		/* Increase stat */
-		if ((ch == '6') && (stats[stat] < 18))
+		if ((ch == '6') && (stats[stat] < MAX_POINT_STAT_VALUE))
 		{
 			stats[stat]++;
 		}
@@ -1265,9 +1392,9 @@ static bool player_birth_aux_3(void)
 
 #ifdef ALLOW_AUTOROLLER
 
-	s16b stat_limit[6];
+	s16b stat_limit[A_MAX];
 
-	s32b stat_match[6];
+	s32b stat_match[A_MAX];
 
 	s32b auto_round = 0L;
 
@@ -1279,20 +1406,20 @@ static bool player_birth_aux_3(void)
 	/* Initialize */
 	if (adult_auto_roller)
 	{
-		int mval[6];
+		int mval[A_MAX];
 
 		char inp[80];
 
 
 		/* Extra info */
 		Term_putstr(5, 10, -1, TERM_WHITE,
-			"The auto-roller will automatically ignore characters which do");
+			    "The auto-roller will automatically ignore characters which do");
 		Term_putstr(5, 11, -1, TERM_WHITE,
-			"not meet the minimum values for any stats specified below.");
+			    "not meet the minimum values for any stats specified below.");
 		Term_putstr(5, 12, -1, TERM_WHITE,
-			"Note that stats are not independant, so it is not possible to");
+			    "Note that stats are not independant, so it is not possible to");
 		Term_putstr(5, 13, -1, TERM_WHITE,
-			"get perfect (or even high) values for all your stats.");
+			    "get perfect (or even high) values for all your stats.");
 
 		/* Prompt for the minimum stats */
 		put_str("Enter minimum value for: ", 15, 2);
@@ -1349,8 +1476,7 @@ static bool player_birth_aux_3(void)
 				strcpy(inp, "");
 
 				/* Get a response (or escape) */
-				if (!askfor_aux(inp, 8))
-					inp[0] = '\0';
+				if (!askfor_aux(inp, 9)) inp[0] = '\0';
 
 				/* Hack -- add a fake slash */
 				strcat(inp, "/");
@@ -1365,8 +1491,7 @@ static bool player_birth_aux_3(void)
 				v = atoi(inp) + atoi(s);
 
 				/* Break on valid input */
-				if (v <= mval[i])
-					break;
+				if (v <= mval[i]) break;
 			}
 
 			/* Save the minimum stat */
@@ -1393,33 +1518,33 @@ static bool player_birth_aux_3(void)
 			Term_clear();
 
 			/* Label */
-			put_str(" Limit", 2, col + 5);
+			put_str(" Limit", 2, col+5);
 
 			/* Label */
-			put_str("  Freq", 2, col + 13);
+			put_str("  Freq", 2, col+13);
 
 			/* Label */
-			put_str("  Roll", 2, col + 24);
+			put_str("  Roll", 2, col+24);
 
 			/* Put the minimal stats */
 			for (i = 0; i < A_MAX; i++)
 			{
 				/* Label stats */
-				put_str(stat_names[i], 3 + i, col);
+				put_str(stat_names[i], 3+i, col);
 
 				/* Put the stat */
 				cnv_stat(stat_limit[i], buf);
-				c_put_str(TERM_L_BLUE, buf, 3 + i, col + 5);
+				c_put_str(TERM_L_BLUE, buf, 3+i, col+5);
 			}
 
 			/* Note when we started */
 			last_round = auto_round;
 
 			/* Label count */
-			put_str("Round:", 10, col + 13);
+			put_str("Round:", 10, col+13);
 
 			/* Indicate the state */
-			put_str("(Hit ESC to stop)", 12, col + 13);
+			put_str("(Hit ESC to stop)", 12, col+13);
 
 			/* Auto-roll */
 			while (1)
@@ -1433,8 +1558,7 @@ static bool player_birth_aux_3(void)
 				auto_round++;
 
 				/* Hack -- Prevent overflow */
-				if (auto_round >= 1000000L)
-					break;
+				if (auto_round >= 1000000L) break;
 
 				/* Check and count acceptable stats */
 				for (i = 0; i < A_MAX; i++)
@@ -1453,8 +1577,7 @@ static bool player_birth_aux_3(void)
 				}
 
 				/* Break if "happy" */
-				if (accept)
-					break;
+				if (accept) break;
 
 				/* Take note every 25 rolls */
 				flag = (!(auto_round % 25L));
@@ -1467,41 +1590,38 @@ static bool player_birth_aux_3(void)
 					{
 						/* Put the stat */
 						cnv_stat(stat_use[i], buf);
-						c_put_str(TERM_L_GREEN, buf, 3 + i, col + 24);
+						c_put_str(TERM_L_GREEN, buf, 3+i, col+24);
 
 						/* Put the percent */
 						if (stat_match[i])
 						{
 							int p = 1000L * stat_match[i] / auto_round;
-							byte attr =
-								(p < 100) ? TERM_YELLOW : TERM_L_GREEN;
-							sprintf(buf, "%3d.%d%%", p / 10, p % 10);
-							c_put_str(attr, buf, 3 + i, col + 13);
+							byte attr = (p < 100) ? TERM_YELLOW : TERM_L_GREEN;
+							sprintf(buf, "%3d.%d%%", p/10, p%10);
+							c_put_str(attr, buf, 3+i, col+13);
 						}
 
 						/* Never happened */
 						else
 						{
-							c_put_str(TERM_RED, "(NONE)", 3 + i, col + 13);
+							c_put_str(TERM_RED, "(NONE)", 3+i, col+13);
 						}
 					}
 
 					/* Dump round */
-					put_str(format("%10ld", auto_round), 10, col + 20);
+					put_str(format("%10ld", auto_round), 10, col+20);
 
 					/* Make sure they see everything */
 					Term_fresh();
 
 					/* Delay 1/10 second */
-					if (flag)
-						Term_xtra(TERM_XTRA_DELAY, 100);
+					if (flag) Term_xtra(TERM_XTRA_DELAY, 100);
 
 					/* Do not wait for a key */
 					inkey_scan = TRUE;
 
 					/* Check for a keypress */
-					if (inkey())
-						break;
+					if (inkey()) break;
 				}
 			}
 		}
@@ -1553,8 +1673,7 @@ static bool player_birth_aux_3(void)
 			Term_gotoxy(2, 23);
 			Term_addch(TERM_WHITE, b1);
 			Term_addstr(-1, TERM_WHITE, "'r' to reroll");
-			if (prev)
-				Term_addstr(-1, TERM_WHITE, ", 'p' for prev");
+			if (prev) Term_addstr(-1, TERM_WHITE, ", 'p' for prev");
 			Term_addstr(-1, TERM_WHITE, ", or ESC to accept");
 			Term_addch(TERM_WHITE, b2);
 
@@ -1562,20 +1681,16 @@ static bool player_birth_aux_3(void)
 			ch = inkey();
 
 			/* Quit */
-			if (ch == 'Q')
-				quit(NULL);
+			if (ch == 'Q') quit(NULL);
 
 			/* Start over */
-			if (ch == 'S')
-				return (FALSE);
+			if (ch == 'S') return (FALSE);
 
 			/* Escape accepts the roll */
-			if (ch == ESCAPE)
-				break;
+			if (ch == ESCAPE) break;
 
 			/* Reroll this character */
-			if ((ch == ' ') || (ch == 'r'))
-				break;
+			if ((ch == ' ') || (ch == 'r')) break;
 
 			/* Previous character */
 			if (prev && (ch == 'p'))
@@ -1596,8 +1711,7 @@ static bool player_birth_aux_3(void)
 		}
 
 		/* Are we done? */
-		if (ch == ESCAPE)
-			break;
+		if (ch == ESCAPE) break;
 
 		/* Save this for the "previous" character */
 		save_prev_data();
@@ -1623,24 +1737,24 @@ static bool player_birth_aux(void)
 {
 	char ch;
 
+	/* Wipe the player */
+	player_wipe();
+
 	/* Ask questions */
-	if (!player_birth_aux_1())
-		return (FALSE);
+	if (!player_birth_aux_1()) return (FALSE);
 
 	/* Point-based */
 	if (adult_point_based)
 	{
 		/* Point based */
-		if (!player_birth_aux_2())
-			return (FALSE);
+		if (!player_birth_aux_2()) return (FALSE);
 	}
 
 	/* Random */
 	else
 	{
 		/* Auto-roll */
-		if (!player_birth_aux_3())
-			return (FALSE);
+		if (!player_birth_aux_3()) return (FALSE);
 	}
 
 	/* Get a name, prepare savefile */
@@ -1656,12 +1770,10 @@ static bool player_birth_aux(void)
 	ch = inkey();
 
 	/* Quit */
-	if (ch == 'Q')
-		quit(NULL);
+	if (ch == 'Q') quit(NULL);
 
 	/* Start over */
-	if (ch == 'S')
-		return (FALSE);
+	if (ch == 'S') return (FALSE);
 
 	/* Accept */
 	return (TRUE);
@@ -1674,23 +1786,37 @@ static bool player_birth_aux(void)
  * Note that we may be called with "junk" leftover in the various
  * fields, so we must be sure to clear them first.
  */
+#if 0 /* TNB: provided by src/common/birth-tnb.c */
 void player_birth(void)
 {
 	int i, n;
 
-
-	/* Create a new character */
-	while (1)
+	/* Set adult options from birth options */
+	for (i = OPT_birth_start; i < OPT_birth_end + 1; i++)
 	{
-		/* Wipe the player */
-		player_wipe();
-
-		/* Roll up a new character */
-		if (player_birth_aux())
-			break;
+		op_ptr->opt[OPT_adult_start + (i - OPT_birth_start)] = op_ptr->opt[i];
 	}
 
-	/* Now that the player information is available, we are able to generate 
+	/* Reset cheat options */
+	for (i = OPT_cheat_start; i <= OPT_cheat_end; i++)
+	{
+		op_ptr->opt[i]=0;
+	}
+
+	/* Reset score options */
+	for (i = OPT_score_start; i <= OPT_score_end; i++)
+	{
+		op_ptr->opt[i]=0;
+	}
+
+	/* Create a new character */
+	while (TRUE)
+	{
+		/* Roll up a new character */
+		if (player_birth_aux()) break;
+	}
+
+	/* Now that the player information is available, we are able to generate
 	 * random artifacts.
 	 */
 	initialize_random_artifacts();
@@ -1705,7 +1831,6 @@ void player_birth(void)
 	/* Hack -- outfit the player */
 	player_outfit();
 
-
 	/* Shops */
 	for (n = 0; n < MAX_STORES; n++)
 	{
@@ -1713,26 +1838,22 @@ void player_birth(void)
 		store_init(n);
 
 		/* Ignore home */
-		if (n == STORE_HOME)
-			continue;
+		if (n == STORE_HOME) continue;
 
 		/* Save for last */
-		if (n == STORE_BLACKM)
-			continue;
+		if (n == STORE_BLACKM) continue;
 
-		/* Maintain the shop (ten times) */
-		for (i = 0; i < 10; i++)
-			store_maint(n);
+	/* Maintain the shop (ten times) */
+	for (i = 0; i < 10; i++) store_maint(n);
 	}
 
-	/* Maintain the black market (ten times) */
-	for (i = 0; i < 10; i++)
-		store_maint(STORE_BLACKM);
+       	/* Maintain the black market (ten times) */
+	for (i = 0; i < 10; i++) store_maint(STORE_BLACKM);
 
 	/* Unsquelch all items */
-	for (n = 0; n < k_head->info_num; n++)
-		k_info[n].squelch = FALSE;
-
+	for (n = 0; n < k_head->info_num; n++) k_info[n].squelch = FALSE;
 }
+#endif /* TNB */
 
-#endif /* 0 -- TNB */
+
+

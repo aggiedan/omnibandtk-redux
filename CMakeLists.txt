@@ -20,9 +20,6 @@ SET (DEPS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps")
 IF (EXISTS "${DEPS_DIR}/TclTk-8.6.18")
 	SET (_DEFAULT_TCL_INSTALL_DIR "${DEPS_DIR}/TclTk-8.6.18")
 	SET (_TCL_RUNTIME_DIR_NAME "TclTk-8.6.18")
-ELSEIF (EXISTS "${DEPS_DIR}/TclTk-8.5.7")
-	SET (_DEFAULT_TCL_INSTALL_DIR "${DEPS_DIR}/TclTk-8.5.7")
-	SET (_TCL_RUNTIME_DIR_NAME "TclTk-8.5.7")
 ELSE ()
 	SET (_DEFAULT_TCL_INSTALL_DIR "${ROOT}/TclTk-8.6.18")
 	SET (_TCL_RUNTIME_DIR_NAME "TclTk-8.6.18")
@@ -30,16 +27,12 @@ ENDIF ()
 
 IF (EXISTS "${DEPS_DIR}/src/tcl8.6.18")
 	SET (_DEFAULT_TCL_SOURCE_DIR "${DEPS_DIR}/src/tcl8.6.18")
-ELSEIF (EXISTS "${DEPS_DIR}/src/tcl8.5.7")
-	SET (_DEFAULT_TCL_SOURCE_DIR "${DEPS_DIR}/src/tcl8.5.7")
 ELSE ()
 	SET (_DEFAULT_TCL_SOURCE_DIR "${ROOT}/tcl8.6.18")
 ENDIF ()
 
 IF (EXISTS "${DEPS_DIR}/src/tk8.6.18")
 	SET (_DEFAULT_TK_SOURCE_DIR "${DEPS_DIR}/src/tk8.6.18")
-ELSEIF (EXISTS "${DEPS_DIR}/src/tk8.5.7")
-	SET (_DEFAULT_TK_SOURCE_DIR "${DEPS_DIR}/src/tk8.5.7")
 ELSE ()
 	SET (_DEFAULT_TK_SOURCE_DIR "${ROOT}/tk8.6.18")
 ENDIF ()
@@ -57,7 +50,7 @@ SET (TCL_SOURCE_DIR
 
 IF (PLATFORM_SDL)
 	SET (TK_SOURCE_DIR
-		${ROOT}/SDLTk-8.5.7
+		${ROOT}/SDLTk-8.6.18
 		CACHE PATH
 		"Path to Tk sources"
 	)
@@ -71,7 +64,7 @@ ENDIF (PLATFORM_SDL)
 
 FIND_LIBRARY (TCL_LIBRARY
     NAMES
-    tcl86 tcl86g tcl8.6 tcl8.6g tcl85 tcl85g tcl8.5 tcl8.5g
+    tcl86 tcl86g tcl8.6 tcl8.6g
     PATHS
     "${TCL_INSTALL_DIR}/lib"
     NO_DEFAULT_PATH
@@ -80,7 +73,7 @@ FIND_LIBRARY (TCL_LIBRARY
 IF (PLATFORM_SDL)
 	FIND_LIBRARY (TK_LIBRARY
 		NAMES
-		sdltk86 sdltk86g sdltk8.6 sdltk8.6g sdltk85 sdltk85g sdltk8.5 sdltk8.5g
+		sdltk86 sdltk86g sdltk8.6 sdltk8.6g
 		PATHS
 		"${TCL_INSTALL_DIR}/lib"
 		NO_DEFAULT_PATH
@@ -88,7 +81,7 @@ IF (PLATFORM_SDL)
 ELSE (PLATFORM_SDL)
 	FIND_LIBRARY (TK_LIBRARY
 		NAMES
-		tk86 tk86g tk8.6 tk8.6g tk85 tk85g tk8.5 tk8.5g
+		tk86 tk86g tk8.6 tk8.6g
 		PATHS
 		"${TCL_INSTALL_DIR}/lib"
 		NO_DEFAULT_PATH
@@ -97,7 +90,7 @@ ENDIF (PLATFORM_SDL)
 
 FIND_LIBRARY (TCL_STUB_LIBRARY
     NAMES
-    tclstub86 tclstub86g tclstub8.6 tclstub8.6g tclstub85 tclstub85g tclstub8.5 tclstub8.5.g
+    tclstub86 tclstub86g tclstub8.6 tclstub8.6g
     PATHS
     "${TCL_INSTALL_DIR}/lib"
     NO_DEFAULT_PATH
@@ -106,7 +99,7 @@ FIND_LIBRARY (TCL_STUB_LIBRARY
 IF (PLATFORM_SDL)
 	FIND_LIBRARY (TK_STUB_LIBRARY
 		NAMES
-		sdltkstub86 sdltkstub86g sdltkstub8.6 sdltkstub8.6g sdltkstub85 sdltkstub85g sdltkstub8.5 sdltkstub8.5g
+		sdltkstub86 sdltkstub86g sdltkstub8.6 sdltkstub8.6g
 		PATHS
 		"${TCL_INSTALL_DIR}/lib"
 		NO_DEFAULT_PATH
@@ -114,7 +107,7 @@ IF (PLATFORM_SDL)
 ELSE (PLATFORM_SDL)
 	FIND_LIBRARY (TK_STUB_LIBRARY
 		NAMES
-		tkstub86 tkstub86g tkstub8.6 tkstub8.6g tkstub85 tkstub85g tkstub8.5 tkstub8.5g
+		tkstub86 tkstub86g tkstub8.6 tkstub8.6g
 		PATHS
 		"${TCL_INSTALL_DIR}/lib"
 		NO_DEFAULT_PATH
@@ -123,7 +116,7 @@ ENDIF (PLATFORM_SDL)
 
 FIND_PROGRAM (TCL_TCLSH
     NAMES
-    tclsh86 tclsh86g tclsh8.6 tclsh8.6g tclsh85 tclsh85g tclsh8.5 tclsh8.5g
+    tclsh86 tclsh86g tclsh8.6 tclsh8.6g
     PATHS
     "${TCL_INSTALL_DIR}/bin"
     NO_DEFAULT_PATH
@@ -131,7 +124,7 @@ FIND_PROGRAM (TCL_TCLSH
 
 FIND_PROGRAM (TK_WISH
     NAMES
-    wish86 wish86g wish8.6 wish8.6g wish85 wish85g wish8.5 wish8.5g
+    wish86 wish86g wish8.6 wish8.6g
     PATHS
     "${TCL_INSTALL_DIR}/bin"
     NO_DEFAULT_PATH

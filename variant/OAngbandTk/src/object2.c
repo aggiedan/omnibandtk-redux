@@ -1,8 +1,8 @@
 /* File: object2.c */
 
-/* Object stacks, compaction, generation, IDing, "trying", pricing, 
- * stacking.  Creating special artifacts, Adding charges to wands and 
- * staffs, bonuses to weapons and armour, powers and higher pvals to 
+/* Object stacks, compaction, generation, IDing, "trying", pricing,
+ * stacking.  Creating special artifacts, Adding charges to wands and
+ * staffs, bonuses to weapons and armour, powers and higher pvals to
  * amulets and rings, fuel to lights, trap difficulty to chests, creating
  * ego items, what consititutes "cursed", "good", and "great" items,
  * generate objects (inc. Acquirement code) and treasures, object &
@@ -16,9 +16,6 @@
  */
 
 #include "angband.h"
-
-
-#include "tnb.h" /* TNB */
 
 
 /*
@@ -45,8 +42,7 @@ void excise_object_idx(int o_idx)
 		m_ptr = &m_list[j_ptr->held_m_idx];
 
 		/* Scan all objects in the grid */
-		for (this_o_idx = m_ptr->hold_o_idx; this_o_idx;
-			this_o_idx = next_o_idx)
+		for (this_o_idx = m_ptr->hold_o_idx; this_o_idx; this_o_idx = next_o_idx)
 		{
 			object_type *o_ptr;
 
@@ -97,8 +93,7 @@ void excise_object_idx(int o_idx)
 		int x = j_ptr->ix;
 
 		/* Scan all objects in the grid */
-		for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-			this_o_idx = next_o_idx)
+		for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 		{
 			object_type *o_ptr;
 
@@ -116,9 +111,6 @@ void excise_object_idx(int o_idx)
 				{
 					/* Remove from list */
 					cave_o_idx[y][x] = next_o_idx;
-
-					if (g_grid[y][x].o_idx)
-						g_grid[y][x].o_idx = next_o_idx; /* TNB */
 				}
 
 				/* Real previous */
@@ -192,13 +184,11 @@ void delete_object(int y, int x)
 
 
 	/* Paranoia */
-	if (!in_bounds(y, x))
-		return;
+	if (!in_bounds(y, x)) return;
 
 
 	/* Scan all objects in the grid */
-	for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -235,8 +225,7 @@ static void compact_objects_aux(int i1, int i2)
 
 
 	/* Do nothing */
-	if (i1 == i2)
-		return;
+	if (i1 == i2) return;
 
 
 	/* Repair objects */
@@ -246,8 +235,7 @@ static void compact_objects_aux(int i1, int i2)
 		o_ptr = &o_list[i];
 
 		/* Skip "dead" objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Repair "next" pointers */
 		if (o_ptr->next_o_idx == i1)
@@ -292,9 +280,6 @@ static void compact_objects_aux(int i1, int i2)
 		{
 			/* Repair */
 			cave_o_idx[y][x] = i2;
-
-			if (g_grid[y][x].o_idx)
-				g_grid[y][x].o_idx = i2; /* TNB */
 		}
 	}
 
@@ -314,9 +299,9 @@ static void compact_objects_aux(int i1, int i2)
  *
  * When actually "compacting" objects, we base the saving throw on a
  * combination of object level, distance from player, and current
- * "desperation".  
+ * "desperation".
  *
- * Worthless, aware objects are always deleted in the 
+ * Worthless, aware objects are always deleted in the
  * first round. -LM-
  *
  * After "compacting" (if needed), we "reorder" the objects into a more
@@ -363,11 +348,10 @@ void compact_objects(int size)
 			object_kind *k_ptr = &k_info[o_ptr->k_idx];
 
 			/* Skip dead objects */
-			if (!o_ptr->k_idx)
-				continue;
+			if (!o_ptr->k_idx) continue;
 
-			/* Hack -- immediately delete all intrinsically worthless (or 
-			 * almost worthless) objects that the player is already aware 
+			/* Hack -- immediately delete all intrinsically worthless (or
+			 * almost worthless) objects that the player is already aware
 			 * of.  This statement emphasizes speed over smarts. -LM-
 			 */
 			if ((cnt == 1) && (object_aware_p(o_ptr)) && (k_ptr->cost < 3))
@@ -383,8 +367,7 @@ void compact_objects(int size)
 			}
 
 			/* Hack -- High level objects start out "immune" */
-			if (k_ptr->level > cur_lev)
-				continue;
+			if (k_ptr->level > cur_lev) continue;
 
 			/* Monster */
 			if (o_ptr->held_m_idx)
@@ -399,8 +382,7 @@ void compact_objects(int size)
 				x = m_ptr->fx;
 
 				/* Monsters protect their objects */
-				if (rand_int(100) < 90)
-					continue;
+				if (rand_int(100) < 90) continue;
 			}
 
 			/* Dungeon */
@@ -412,19 +394,16 @@ void compact_objects(int size)
 			}
 
 			/* Nearby objects start out "immune" */
-			if ((cur_dis > 0) && (distance(py, px, y, x) < cur_dis))
-				continue;
+			if ((cur_dis > 0) && (distance(py, px, y, x) < cur_dis)) continue;
 
 			/* Saving throw */
 			chance = 90;
 
 			/* Hack -- only compact artifacts in emergencies */
-			if (artifact_p(o_ptr) && (cnt < 1000))
-				chance = 100;
+			if (artifact_p(o_ptr) && (cnt < 1000)) chance = 100;
 
 			/* Apply the saving throw */
-			if (rand_int(100) < chance)
-				continue;
+			if (rand_int(100) < chance) continue;
 
 			/* Delete the object */
 			delete_object_idx(i);
@@ -441,8 +420,7 @@ void compact_objects(int size)
 		object_type *o_ptr = &o_list[i];
 
 		/* Skip real objects */
-		if (o_ptr->k_idx)
-			continue;
+		if (o_ptr->k_idx) continue;
 
 		/* Move last object into open hole */
 		compact_objects_aux(o_max - 1, i);
@@ -474,8 +452,7 @@ void wipe_o_list(void)
 		object_type *o_ptr = &o_list[i];
 
 		/* Skip dead objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Mega-Hack -- preserve artifacts */
 		if (!character_dungeon || adult_preserve)
@@ -512,7 +489,7 @@ void wipe_o_list(void)
 		}
 
 		/* Wipe the object */
-		(void) WIPE(o_ptr, object_type);
+		(void)WIPE(o_ptr, object_type);
 	}
 
 	/* Reset "o_max" */
@@ -560,8 +537,7 @@ s16b o_pop(void)
 		o_ptr = &o_list[i];
 
 		/* Skip live objects */
-		if (o_ptr->k_idx)
-			continue;
+		if (o_ptr->k_idx) continue;
 
 		/* Count objects */
 		o_cnt++;
@@ -572,8 +548,7 @@ s16b o_pop(void)
 
 
 	/* Warn the player (except during dungeon creation) */
-	if (character_dungeon)
-		msg_print("Too many objects!");
+	if (character_dungeon) msg_print("Too many objects!");
 
 	/* Oops */
 	return (0);
@@ -594,7 +569,7 @@ errr get_obj_num_prep(void)
 	for (i = 0; i < alloc_kind_size; i++)
 	{
 		/* Accept objects which pass the restriction, if any */
-		if (!get_obj_num_hook || (*get_obj_num_hook) (table[i].index))
+		if (!get_obj_num_hook || (*get_obj_num_hook)(table[i].index))
 		{
 			/* Accept this object */
 			table[i].prob2 = table[i].prob1;
@@ -646,8 +621,7 @@ s16b get_obj_num(int level)
 	if (level > 0)
 	{
 		/* Occasional boost to allowed level.  Less generous in Oangband. */
-		if (rand_int(GREAT_OBJ) == 0)
-			level += randint(20) + randint(level / 2);
+		if (rand_int(GREAT_OBJ) == 0) level += randint(20) + randint(level / 2);
 	}
 
 
@@ -657,9 +631,11 @@ s16b get_obj_num(int level)
 	/* Process probabilities */
 	for (i = 0; i < alloc_kind_size; i++)
 	{
+		/* Calculate how "out of depth" the item is */
+		int level_diff = level - table[i].level;
+
 		/* Objects are sorted by depth */
-		if (table[i].level > level)
-			break;
+		if (level_diff < 0) break;
 
 		/* Default */
 		table[i].prob3 = 0;
@@ -671,19 +647,18 @@ s16b get_obj_num(int level)
 		k_ptr = &k_info[k_idx];
 
 		/* Hack -- prevent embedded chests */
-		if (opening_chest && (k_ptr->tval == TV_CHEST))
-			continue;
+		if (opening_chest && (k_ptr->tval == TV_CHEST)) continue;
 
-		/* Accept */
-		table[i].prob3 = table[i].prob2;
+		/* Accept the item */
+		/* Hack -- reduce the probability of lower level items */
+		table[i].prob3 = (table[i].prob2 * (200 - level_diff)) / 200;
 
 		/* Total */
 		total += table[i].prob3;
 	}
 
 	/* No legal objects */
-	if (total <= 0)
-		return (0);
+	if (total <= 0) return (0);
 
 
 	/* Pick an object */
@@ -693,8 +668,7 @@ s16b get_obj_num(int level)
 	for (i = 0; i < alloc_kind_size; i++)
 	{
 		/* Found the entry */
-		if (value < table[i].prob3)
-			break;
+		if (value < table[i].prob3) break;
 
 		/* Decrement */
 		value = value - table[i].prob3;
@@ -704,12 +678,10 @@ s16b get_obj_num(int level)
 	/* Power boost */
 	p = rand_int(100);
 
-	/* Hack -- chests should have decent stuff, and chests should themselves 
+	/* Hack -- chests should have decent stuff, and chests should themselves
 	 * be decent, so we guarantee two more tries for better objects. -LM-
 	 */
-	if ((opening_chest) || (required_tval == TV_CHEST))
-		p = 0;
-
+	if ((opening_chest) || (required_tval == TV_CHEST))  p = 0;
 
 	/* Try for a "better" object once (60%) or twice (10%) */
 	if (p < 60)
@@ -724,16 +696,14 @@ s16b get_obj_num(int level)
 		for (i = 0; i < alloc_kind_size; i++)
 		{
 			/* Found the entry */
-			if (value < table[i].prob3)
-				break;
+			if (value < table[i].prob3) break;
 
 			/* Decrement */
 			value = value - table[i].prob3;
 		}
 
 		/* Keep the "best" one */
-		if (table[i].level < table[j].level)
-			i = j;
+		if (table[i].level < table[j].level) i = j;
 	}
 
 	/* Try for a "better" object twice (10%) */
@@ -749,16 +719,14 @@ s16b get_obj_num(int level)
 		for (i = 0; i < alloc_kind_size; i++)
 		{
 			/* Found the entry */
-			if (value < table[i].prob3)
-				break;
+			if (value < table[i].prob3) break;
 
 			/* Decrement */
 			value = value - table[i].prob3;
 		}
 
 		/* Keep the "best" one */
-		if (table[i].level < table[j].level)
-			i = j;
+		if (table[i].level < table[j].level) i = j;
 	}
 
 	/* Result */
@@ -787,7 +755,7 @@ s16b get_obj_num(int level)
  *
  * This routine also removes any inscriptions generated by "feelings".
  */
-void object_known(object_type * o_ptr)
+void object_known(object_type *o_ptr)
 {
 	/* Forget the feeling */
 	o_ptr->feel = FEEL_NONE;
@@ -809,7 +777,7 @@ void object_known(object_type * o_ptr)
 /*
  * The player is now aware of the effects of the given object.
  */
-void object_aware(object_type * o_ptr)
+void object_aware(object_type *o_ptr)
 {
 	/* Fully aware of the effects */
 	k_info[o_ptr->k_idx].aware = TRUE;
@@ -820,7 +788,7 @@ void object_aware(object_type * o_ptr)
 /*
  * Something has been "sampled"
  */
-void object_tried(object_type * o_ptr)
+void object_tried(object_type *o_ptr)
 {
 	/* Mark it as tried (even if "aware") */
 	k_info[o_ptr->k_idx].tried = TRUE;
@@ -832,14 +800,14 @@ void object_tried(object_type * o_ptr)
  * Return the "value" of an "unknown" item
  * Make a guess at the value of non-aware items
  */
-static s32b object_value_base(object_type * o_ptr)
+static s32b object_value_base(object_type *o_ptr)
 {
 	object_kind *k_ptr = &k_info[o_ptr->k_idx];
 
 	/* For most items, the "aware" value is simply that of the object kind. */
 	s32b aware_cost = k_ptr->cost;
 
-	/* Because weapons and ammo may have enhanced damage dice, 
+	/* Because weapons and ammo may have enhanced damage dice,
 	 * their aware value may vary. -LM-
 	 */
 	switch (o_ptr->tval)
@@ -850,9 +818,8 @@ static s32b object_value_base(object_type * o_ptr)
 		{
 			if (o_ptr->ds > k_ptr->ds)
 			{
-				aware_cost +=
-					(1 + o_ptr->ds - k_ptr->ds) * (2 + o_ptr->ds -
-					k_ptr->ds) * 1L;
+				aware_cost += (1 + o_ptr->ds - k_ptr->ds) *
+					(2 + o_ptr->ds - k_ptr->ds) * 1L;
 			}
 			break;
 		}
@@ -863,52 +830,43 @@ static s32b object_value_base(object_type * o_ptr)
 		{
 			if (o_ptr->ds > k_ptr->ds)
 			{
-				aware_cost +=
-					(o_ptr->ds - k_ptr->ds) * (o_ptr->ds -
-					k_ptr->ds) * o_ptr->dd * o_ptr->dd * 16L;
+				aware_cost += (o_ptr->ds - k_ptr->ds) *
+					(o_ptr->ds - k_ptr->ds) *
+					o_ptr->dd * o_ptr->dd * 16L;
 			}
 			break;
 		}
 	}
 
 	/* Aware item -- use template cost, modified by enhanced dice if needed. */
-	if (object_aware_p(o_ptr))
-		return (aware_cost);
+	if (object_aware_p(o_ptr)) return (aware_cost);
 
 	/* Analyze the type */
 	switch (o_ptr->tval)
 	{
-			/* Un-aware Food */
-		case TV_FOOD:
-			return (5L);
+		/* Un-aware Food */
+		case TV_FOOD: return (5L);
 
-			/* Un-aware Potions */
-		case TV_POTION:
-			return (20L);
+		/* Un-aware Potions */
+		case TV_POTION: return (20L);
 
-			/* Un-aware Scrolls */
-		case TV_SCROLL:
-			return (20L);
+		/* Un-aware Scrolls */
+		case TV_SCROLL: return (20L);
 
-			/* Un-aware Staffs */
-		case TV_STAFF:
-			return (80L);
+		/* Un-aware Staffs */
+		case TV_STAFF: return (80L);
 
-			/* Un-aware Wands */
-		case TV_WAND:
-			return (80L);
+		/* Un-aware Wands */
+		case TV_WAND: return (80L);
 
-			/* Un-aware Rods */
-		case TV_ROD:
-			return (200L);
+		/* Un-aware Rods */
+		case TV_ROD: return (200L);
 
-			/* Un-aware Rings */
-		case TV_RING:
-			return (45L);
+		/* Un-aware Rings */
+		case TV_RING: return (45L);
 
-			/* Un-aware Amulets */
-		case TV_AMULET:
-			return (45L);
+		/* Un-aware Amulets */
+		case TV_AMULET: return (45L);
 	}
 
 	/* Paranoia -- Oops */
@@ -937,7 +895,7 @@ static s32b object_value_base(object_type * o_ptr)
  *
  * Every wearable item with a "pval" bonus is worth extra (see below).
  */
-static s32b object_value_real(object_type * o_ptr)
+static s32b object_value_real(object_type *o_ptr)
 {
 	s32b value;
 
@@ -947,8 +905,7 @@ static s32b object_value_real(object_type * o_ptr)
 
 
 	/* Hack -- "worthless" items */
-	if (!k_ptr->cost)
-		return (0L);
+	if (!k_ptr->cost) return (0L);
 
 	/* Base cost */
 	value = k_ptr->cost;
@@ -964,8 +921,7 @@ static s32b object_value_real(object_type * o_ptr)
 		artifact_type *a_ptr = &a_info[o_ptr->name1];
 
 		/* Hack -- "worthless" artifacts */
-		if (!a_ptr->cost)
-			return (0L);
+		if (!a_ptr->cost) return (0L);
 
 		/* Hack -- Use the artifact cost instead */
 		value = a_ptr->cost;
@@ -977,8 +933,7 @@ static s32b object_value_real(object_type * o_ptr)
 		ego_item_type *e_ptr = &e_info[o_ptr->name2];
 
 		/* Hack -- "worthless" ego-items */
-		if (!e_ptr->cost)
-			return (0L);
+		if (!e_ptr->cost) return (0L);
 
 		/* Hack -- Reward the ego-item with a bonus */
 		value += e_ptr->cost;
@@ -1010,62 +965,45 @@ static s32b object_value_real(object_type * o_ptr)
 		case TV_RING:
 		{
 			/* Hack -- Negative "pval" is always bad */
-			if (o_ptr->pval < 0)
-				return (0L);
+			if (o_ptr->pval < 0) return (0L);
 
 			/* No pval */
-			if (!o_ptr->pval)
-				break;
+			if (!o_ptr->pval) break;
 
 			/* Give credit for stat bonuses.  Formula slightly reworked
 			 * to make +6 STR items as valuable as they should be.
 			 */
-			if (f1 & (TR1_STR))
-				value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
-			if (f1 & (TR1_INT))
-				value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
-			if (f1 & (TR1_WIS))
-				value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
-			if (f1 & (TR1_DEX))
-				value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
-			if (f1 & (TR1_CON))
-				value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
-			if (f1 & (TR1_CHR))
-				value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
+			if (f1 & (TR1_STR)) value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
+			if (f1 & (TR1_INT)) value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
+			if (f1 & (TR1_WIS)) value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
+			if (f1 & (TR1_DEX)) value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
+			if (f1 & (TR1_CON)) value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
+			if (f1 & (TR1_CHR)) value += (((o_ptr->pval + 1) * (o_ptr->pval + 1)) * 40L);
 
 			/* Give credit for magic items bonus. */
-			if (f1 & (TR1_MAGIC_MASTERY))
-				value += (o_ptr->pval * 600L);
+			if (f1 & (TR1_MAGIC_MASTERY)) value += (o_ptr->pval * 600L);
 
 			/* Give credit for stealth and searching */
-			if (f1 & (TR1_STEALTH))
-				value += (o_ptr->pval * 100L);
-			if (f1 & (TR1_SEARCH))
-				value += (o_ptr->pval * 100L);
+			if (f1 & (TR1_STEALTH)) value += (o_ptr->pval * 100L);
+			if (f1 & (TR1_SEARCH)) value += (o_ptr->pval * 100L);
 
 			/* Give credit for infra-vision */
-			if (f1 & (TR1_INFRA))
-				value += (o_ptr->pval * 50L);
+			if (f1 & (TR1_INFRA)) value += (o_ptr->pval * 50L);
 
 			if (f1 & (TR1_TUNNEL))
 			{
-				/* Give credit for tunneling bonus above that which a   
+				/* Give credit for tunneling bonus above that which a
 				 * digger possesses intrinsically.
 				 */
 				if ((o_ptr->tval != TV_DIGGING) ||
 					(o_ptr->pval > k_ptr->pval))
-					value += (o_ptr->pval * 50L);
+				value += (o_ptr->pval * 50L);
 			}
-
-			/* Give credit for perfect balance. */
-			if (f1 & (TR1_PERFECT_BALANCE))
-				value += o_ptr->dd * 200L;
 
 			/* Give credit for speed bonus.   Formula changed to avoid
 			 * excessively valuable low-speed items.
 			 */
-			if (f1 & (TR1_SPEED))
-				value += (o_ptr->pval * o_ptr->pval * 5000L);
+			if (f1 & (TR1_SPEED)) value += (o_ptr->pval * o_ptr->pval * 5000L);
 
 			break;
 		}
@@ -1075,22 +1013,21 @@ static s32b object_value_real(object_type * o_ptr)
 	/* Analyze the item */
 	switch (o_ptr->tval)
 	{
-			/* Wands/Staffs */
+		/* Wands/Staffs */
 		case TV_WAND:
 		{
-			/* Pay extra for charges, depending on standard number of 
+			/* Pay extra for charges, depending on standard number of
 			 * charges.  Handle new-style wands correctly.
 			 */
-			value +=
-				(value * o_ptr->pval / o_ptr->number / (k_ptr->pval * 2));
+			value += (value * o_ptr->pval / o_ptr->number / (k_ptr->pval * 2));
 
 			/* Done */
 			break;
 		}
 		case TV_STAFF:
 		{
-			/* Pay extra for charges, depending on standard number of 
-			 * charges. 
+			/* Pay extra for charges, depending on standard number of
+			 * charges.
 			 */
 			value += (value * o_ptr->pval / (k_ptr->pval * 2));
 
@@ -1098,17 +1035,14 @@ static s32b object_value_real(object_type * o_ptr)
 			break;
 		}
 
-			/* Rings/Amulets */
+		/* Rings/Amulets */
 		case TV_RING:
 		case TV_AMULET:
 		{
 			/* Hack -- negative bonuses are bad */
-			if (o_ptr->to_a < 0)
-				return (0L);
-			if (o_ptr->to_h < 0)
-				return (0L);
-			if (o_ptr->to_d < 0)
-				return (0L);
+			if (o_ptr->to_a < 0) return (0L);
+			if (o_ptr->to_h < 0) return (0L);
+			if (o_ptr->to_d < 0) return (0L);
 
 			/* Give credit for bonuses */
 			value += ((o_ptr->to_h + o_ptr->to_d + o_ptr->to_a) * 100L);
@@ -1117,7 +1051,7 @@ static s32b object_value_real(object_type * o_ptr)
 			break;
 		}
 
-			/* Armor */
+		/* Armor */
 		case TV_BOOTS:
 		case TV_GLOVES:
 		case TV_CLOAK:
@@ -1129,16 +1063,14 @@ static s32b object_value_real(object_type * o_ptr)
 		case TV_DRAG_ARMOR:
 		{
 			/* Hack -- negative armor bonus */
-			if (o_ptr->to_a < 0)
-				return (0L);
+			if (o_ptr->to_a < 0) return (0L);
 
-			/* If it differs from the object kind's base armour Skill penalty 
-			 * (this penalty must be in the range +0 to -12), give a debit or 
+			/* If it differs from the object kind's base armour Skill penalty
+			 * (this penalty must be in the range +0 to -12), give a debit or
 			 * credit for any modification to Skill. -LM-
 			 */
 			if ((o_ptr->to_h != k_ptr->to_h) || (o_ptr->to_h < -12) ||
-				(o_ptr->to_h > 0))
-				value += (o_ptr->to_h * 100L);
+				(o_ptr->to_h > 0)) value += (o_ptr->to_h * 100L);
 
 			/* Standard debit or credit for to_d and to_a bonuses. */
 			value += ((o_ptr->to_d + o_ptr->to_a) * 100L);
@@ -1147,7 +1079,7 @@ static s32b object_value_real(object_type * o_ptr)
 			break;
 		}
 
-			/* Bows/Weapons */
+		/* Bows/Weapons */
 		case TV_BOW:
 		case TV_DIGGING:
 		case TV_HAFTED:
@@ -1155,8 +1087,7 @@ static s32b object_value_real(object_type * o_ptr)
 		case TV_POLEARM:
 		{
 			/* Hack -- negative hit/damage bonuses */
-			if (o_ptr->to_h + o_ptr->to_d < 0)
-				return (0L);
+			if (o_ptr->to_h + o_ptr->to_d < 0) return (0L);
 
 			else
 			{
@@ -1165,10 +1096,8 @@ static s32b object_value_real(object_type * o_ptr)
 				 * yields results that match the increase in the weapon's
 				 * combat power.  -LM-
 				 */
-				value +=
-					(((o_ptr->to_h + 10) * (o_ptr->to_d + 10) -
-				   100) * (k_ptr->cost + 1000L) / 250) +
-					(o_ptr->to_a * 100);
+				value += (((o_ptr->to_h + 10) * (o_ptr->to_d + 10) - 100)
+					 * (k_ptr->cost + 1000L) / 250) + (o_ptr->to_a * 100);
 			}
 
 			/* Hack -- Factor in improved damage dice.  If you want to buy
@@ -1176,45 +1105,45 @@ static s32b object_value_real(object_type * o_ptr)
 			 */
 			if ((o_ptr->ds > k_ptr->ds) && (o_ptr->dd == k_ptr->dd))
 			{
-				value +=
-					(o_ptr->ds - k_ptr->ds) * (o_ptr->ds -
-					k_ptr->ds) * o_ptr->dd * o_ptr->dd * 16L;
+				value += (o_ptr->ds - k_ptr->ds) * (o_ptr->ds - k_ptr->ds)
+					* o_ptr->dd * o_ptr->dd * 16L;
 
-				/* Naturally, ego-items with high base dice should be very expensive. */
+			/* Naturally, ego-items with high base dice should be very expensive. */
 				if (o_ptr->name2)
 				{
-					value += (5 * value / 2);
+				value += (5 * value / 2);
 				}
 			}
+
+			/* Give credit for perfect balance. */
+			if (f1 & (TR1_PERFECT_BALANCE)) value += o_ptr->dd * 200L;
 
 			/* Done */
 			break;
 		}
 
-			/* Ammo */
+		/* Ammo */
 		case TV_SHOT:
 		case TV_ARROW:
 		case TV_BOLT:
 		{
 			/* Hack -- negative hit/damage bonuses */
-			if (o_ptr->to_h + o_ptr->to_d < 0)
-				return (0L);
+			if (o_ptr->to_h + o_ptr->to_d < 0) return (0L);
 
 			/* Factor in the bonuses */
-			value += ((o_ptr->to_h + o_ptr->to_d) * 5L);
+			value += ((o_ptr->to_h + o_ptr->to_d) * 2L);
 
 
 			/* Hack -- Factor in improved damage dice. -LM- */
 			if (o_ptr->ds > k_ptr->ds)
 			{
-				value +=
-					(1 + o_ptr->ds - k_ptr->ds) * (2 + o_ptr->ds -
-					k_ptr->ds) * 1L;
+				value += (1 + o_ptr->ds - k_ptr->ds) *
+					(2 + o_ptr->ds - k_ptr->ds) * 1L;
 
-				/* Naturally, ego-items with high base dice should be expensive. */
+			/* Naturally, ego-items with high base dice should be expensive. */
 				if (o_ptr->name2)
 				{
-					value += (5 * value / 2);
+				value += (5 * value / 2);
 				}
 			}
 
@@ -1222,11 +1151,10 @@ static s32b object_value_real(object_type * o_ptr)
 			break;
 		}
 
-			/* Who wants an empty chest?  */
+		/* Who wants an empty chest?  */
 		case TV_CHEST:
 		{
-			if (o_ptr->pval == 0)
-				return (0L);
+			if (o_ptr->pval == 0) return (0L);
 			break;
 		}
 	}
@@ -1244,7 +1172,7 @@ static s32b object_value_real(object_type * o_ptr)
  * q_ptr = target item, must be of the same type as o_ptr
  * amt	 = number of items that are transfered
  */
-void distribute_charges(object_type * o_ptr, object_type * q_ptr, int amt)
+void distribute_charges(object_type *o_ptr, object_type *q_ptr, int amt)
 {
 	/*
 	 * Hack -- If rods or wands are dropped, the total maximum timeout or
@@ -1276,7 +1204,7 @@ void distribute_charges(object_type * o_ptr, object_type * q_ptr, int amt)
 }
 
 
-void reduce_charges(object_type * o_ptr, int amt)
+void reduce_charges(object_type *o_ptr, int amt)
 {
 	/*
 	 * Hack -- If rods or wand are destroyed, the total maximum timeout or
@@ -1302,7 +1230,7 @@ void reduce_charges(object_type * o_ptr, int amt)
  * Note that discounted items stay discounted forever, even if
  * the discount is "forgotten" by the player via memory loss.
  */
-s32b object_value(object_type * o_ptr)
+s32b object_value(object_type *o_ptr)
 {
 	s32b value;
 
@@ -1311,12 +1239,10 @@ s32b object_value(object_type * o_ptr)
 	if (object_known_p(o_ptr))
 	{
 		/* Broken items -- worthless */
-		if (broken_p(o_ptr))
-			return (0L);
+		if (broken_p(o_ptr)) return (0L);
 
 		/* Cursed items -- worthless */
-		if (cursed_p(o_ptr))
-			return (0L);
+		if (cursed_p(o_ptr)) return (0L);
 
 		/* Real value (see above) */
 		value = object_value_real(o_ptr);
@@ -1325,27 +1251,11 @@ s32b object_value(object_type * o_ptr)
 	/* Unknown items -- acquire a base value */
 	else
 	{
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
 		/* Hack -- Felt broken items */
-		if (sensed_p(o_ptr) && broken_p(o_ptr))
-			return (0L);
+		if ((o_ptr->ident & (IDENT_SENSE)) && broken_p(o_ptr)) return (0L);
 
 		/* Hack -- Felt cursed items */
-		if (sensed_p(o_ptr) && cursed_p(o_ptr))
-			return (0L);
-
-#else /* ALLOW_EASY_SENSE -- TNB */
-
-		/* Hack -- Felt broken items */
-		if ((o_ptr->ident & (IDENT_SENSE)) && broken_p(o_ptr))
-			return (0L);
-
-		/* Hack -- Felt cursed items */
-		if ((o_ptr->ident & (IDENT_SENSE)) && cursed_p(o_ptr))
-			return (0L);
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
+		if ((o_ptr->ident & (IDENT_SENSE)) && cursed_p(o_ptr)) return (0L);
 
 		/* Base value (see above) */
 		value = object_value_base(o_ptr);
@@ -1353,8 +1263,7 @@ s32b object_value(object_type * o_ptr)
 
 
 	/* Apply discount (if any) */
-	if (o_ptr->discount)
-		value -= (value * o_ptr->discount / 100L);
+	if (o_ptr->discount) value -= (value * o_ptr->discount / 100L);
 
 
 	/* Return the final value */
@@ -1370,43 +1279,42 @@ s32b object_value(object_type * o_ptr)
  *
  * See "object_absorb()" for the actual "absorption" code.
  *
- * If permitted, we allow staffs (if they are known to have equal charges 
- * and both are either known or confirmed empty) and wands (if both are 
- * either known or confirmed empty) and rods (in all cases) to combine. 
- * Staffs will unstack (if necessary) when they are used, but wands and 
+ * If permitted, we allow staffs (if they are known to have equal charges
+ * and both are either known or confirmed empty) and wands (if both are
+ * either known or confirmed empty) and rods (in all cases) to combine.
+ * Staffs will unstack (if necessary) when they are used, but wands and
  * rods will only unstack if one is dropped. -LM-
  *
  * If permitted, we allow weapons/armor to stack, if fully "known".
  *
- * Missiles combine if both stacks have the same "known" status.  This 
- * helps make unidentified stacks of missiles useful.  Stacks of missiles 
+ * Missiles combine if both stacks have the same "known" status.  This
+ * helps make unidentified stacks of missiles useful.  Stacks of missiles
  * without plusses will combine if both are at least sensed. -LM-
  *
  * Food, potions, scrolls, rods, and "easy know" items always stack.
  *
  * Chests, and activatable items, never stack (for various reasons).
  */
-bool object_similar(object_type * o_ptr, object_type * j_ptr)
+bool object_similar(object_type *o_ptr, object_type *j_ptr)
 {
 	int total = o_ptr->number + j_ptr->number;
 
 
 	/* Require identical object types */
-	if (o_ptr->k_idx != j_ptr->k_idx)
-		return (0);
+	if (o_ptr->k_idx != j_ptr->k_idx) return (0);
 
 
 	/* Analyze the items */
 	switch (o_ptr->tval)
 	{
-			/* Chests */
+		/* Chests */
 		case TV_CHEST:
 		{
 			/* Never okay */
 			return (0);
 		}
 
-			/* Food and Potions and Scrolls */
+		/* Food and Potions and Scrolls */
 		case TV_FOOD:
 		case TV_POTION:
 		case TV_SCROLL:
@@ -1415,28 +1323,29 @@ bool object_similar(object_type * o_ptr, object_type * j_ptr)
 			break;
 		}
 
-			/* Staffs */
+		/* Staffs */
 		case TV_STAFF:
 		{
 			/* Require either knowledge or known empty for both staffs. */
-			if ((!(o_ptr->ident & (IDENT_EMPTY)) && !object_known_p(o_ptr))
-				|| (!(j_ptr->ident & (IDENT_EMPTY)) &&
-					!object_known_p(j_ptr))) return (0);
+			if ((!(o_ptr->ident & (IDENT_EMPTY)) &&
+				!object_known_p(o_ptr)) ||
+				(!(j_ptr->ident & (IDENT_EMPTY)) &&
+				!object_known_p(j_ptr))) return(0);
 
 			/* Require identical charges, since staffs are bulky. */
-			if (o_ptr->pval != j_ptr->pval)
-				return (0);
+			if (o_ptr->pval != j_ptr->pval) return (0);
 
 			/* Assume okay */
 			break;
 		}
-			/* Wands */
+		/* Wands */
 		case TV_WAND:
 		{
 			/* Require either knowledge or known empty for both wands. */
-			if ((!(o_ptr->ident & (IDENT_EMPTY)) && !object_known_p(o_ptr))
-				|| (!(j_ptr->ident & (IDENT_EMPTY)) &&
-					!object_known_p(j_ptr))) return (0);
+			if ((!(o_ptr->ident & (IDENT_EMPTY)) &&
+				!object_known_p(o_ptr)) ||
+				(!(j_ptr->ident & (IDENT_EMPTY)) &&
+				!object_known_p(j_ptr))) return(0);
 
 			/* Wand charges combine in Oangband.  */
 
@@ -1444,14 +1353,14 @@ bool object_similar(object_type * o_ptr, object_type * j_ptr)
 			break;
 		}
 
-			/* Rods */
+		/* Rods */
 		case TV_ROD:
 		{
 			/* Asssume okay. */
 			break;
 		}
 
-			/* Weapons and Armor */
+		/* Weapons and Armor */
 		case TV_BOW:
 		case TV_DIGGING:
 		case TV_HAFTED:
@@ -1470,19 +1379,18 @@ bool object_similar(object_type * o_ptr, object_type * j_ptr)
 			/* Fall through */
 		}
 
-			/* Rings, Amulets, Lites */
+		/* Rings, Amulets, Lites */
 		case TV_RING:
 		case TV_AMULET:
 		case TV_LITE:
 		{
 			/* Require full knowledge of both items */
-			if (!object_known_p(o_ptr) || !object_known_p(j_ptr))
-				return (0);
+			if (!object_known_p(o_ptr) || !object_known_p(j_ptr)) return (0);
 
 			/* Fall through */
 		}
 
-			/* Missiles */
+		/* Missiles */
 		case TV_BOLT:
 		case TV_ARROW:
 		case TV_SHOT:
@@ -1491,95 +1399,75 @@ bool object_similar(object_type * o_ptr, object_type * j_ptr)
 			if (object_known_p(o_ptr) != object_known_p(j_ptr))
 			{
 				/*
-				 * Hack - Allow pseudo and fully-IDed ammo without 
+				 * Hack - Allow pseudo and fully-IDed ammo without
 				 * plusses to stack together.
 				 */
-				if ((o_ptr->tval == TV_BOLT) || (o_ptr->tval == TV_ARROW)
-					|| (o_ptr->tval == TV_SHOT))
+				if ((o_ptr->tval == TV_BOLT) || (o_ptr->tval == TV_ARROW) ||
+					(o_ptr->tval == TV_SHOT))
 				{
-#ifdef ALLOW_EASY_SENSE
-					if (((sensed_p(o_ptr) && object_known_p(j_ptr)) ||
-						(sensed_p(j_ptr) && object_known_p(o_ptr))) &&
+					if (((o_ptr->ident & (IDENT_SENSE) &&
+						object_known_p(j_ptr)) ||
+						(j_ptr->ident & (IDENT_SENSE) &&
+						object_known_p(o_ptr))) &&
 						o_ptr->to_h == 0 && o_ptr->to_d == 0 &&
 						j_ptr->to_h == 0 && j_ptr->to_d == 0)
-#else /* ALLOW_EASY_SENSE */
-					if (((o_ptr->ident & (IDENT_SENSE) &&
-								object_known_p(j_ptr)) ||
-							(j_ptr->ident & (IDENT_SENSE) &&
-								object_known_p(o_ptr))) && o_ptr->to_h == 0
-						&& o_ptr->to_d == 0 && j_ptr->to_h == 0 &&
-						j_ptr->to_d == 0)
-#endif /* ALLOW_EASY_SENSE */
-
 					{
 						/* Fall through */
 					}
 
 					/* Usually don't stack. */
-					else
-						return (FALSE);
+					else return (FALSE);
 				}
 
 				/* Usually don't stack. */
-				else
-					return (FALSE);
+				else return (FALSE);
 			}
 
+			/* Require identical pseudo ID for un-IDed items */
+			if ((!object_known_p(o_ptr)) && ((o_ptr->ident & (IDENT_SENSE)) != (j_ptr->ident & (IDENT_SENSE)))) return (FALSE);
+
 			/* Require identical "bonuses" */
-			if (o_ptr->to_h != j_ptr->to_h)
-				return (FALSE);
-			if (o_ptr->to_d != j_ptr->to_d)
-				return (FALSE);
-			if (o_ptr->to_a != j_ptr->to_a)
-				return (FALSE);
+			if (o_ptr->to_h != j_ptr->to_h) return (FALSE);
+			if (o_ptr->to_d != j_ptr->to_d) return (FALSE);
+			if (o_ptr->to_a != j_ptr->to_a) return (FALSE);
 
 			/* Require identical "pval" code */
-			if (o_ptr->pval != j_ptr->pval)
-				return (FALSE);
+			if (o_ptr->pval != j_ptr->pval) return (FALSE);
 
 			/* Require identical "artifact" names */
-			if (o_ptr->name1 != j_ptr->name1)
-				return (FALSE);
+			if (o_ptr->name1 != j_ptr->name1) return (FALSE);
 
 			/* Require identical "ego-item" names */
-			if (o_ptr->name2 != j_ptr->name2)
-				return (FALSE);
+			if (o_ptr->name2 != j_ptr->name2) return (FALSE);
 
 			/* Hack -- Never stack items with different 'powers' */
-			if ((o_ptr->xtra1 != j_ptr->xtra1) ||
-				(o_ptr->xtra2 != j_ptr->xtra2))
+			if ((o_ptr->xtra1 != j_ptr->xtra1) || (o_ptr->xtra2 != j_ptr->xtra2))
 				return (FALSE);
 
 			/* Hack -- Never stack powerful items except throwing weapons */
 			if (o_ptr->xtra1)
 			{
 				object_kind *k_ptr = &k_info[o_ptr->k_idx];
-				if (!(k_ptr->flags1 & (TR1_THROWING)))
-					return (FALSE);
+				if (!(k_ptr->flags1 & (TR1_THROWING))) return (FALSE);
 			}
 
 			/* Hack -- Never stack recharging items */
-			if (o_ptr->timeout || j_ptr->timeout)
-				return (FALSE);
+			if (o_ptr->timeout || j_ptr->timeout) return (FALSE);
 
 			/* Require identical "values" */
-			if (o_ptr->ac != j_ptr->ac)
-				return (FALSE);
-			if (o_ptr->dd != j_ptr->dd)
-				return (FALSE);
-			if (o_ptr->ds != j_ptr->ds)
-				return (FALSE);
+			if (o_ptr->ac != j_ptr->ac) return (FALSE);
+			if (o_ptr->dd != j_ptr->dd) return (FALSE);
+			if (o_ptr->ds != j_ptr->ds) return (FALSE);
 
 			/* Probably okay */
 			break;
 		}
 
-			/* Various */
+		/* Various */
 		default:
 		{
 			/* Require knowledge */
-			if (!object_known_p(o_ptr) || !object_known_p(j_ptr))
-				return (0);
+			if (!object_known_p(o_ptr) || !object_known_p(j_ptr)) return (0);
 
 			/* Probably okay */
 			break;
@@ -1588,30 +1476,24 @@ bool object_similar(object_type * o_ptr, object_type * j_ptr)
 
 
 	/* Hack -- Require identical "cursed" status */
-	if ((o_ptr->ident & (IDENT_CURSED)) != (j_ptr->ident & (IDENT_CURSED)))
-		return (0);
+	if ((o_ptr->ident & (IDENT_CURSED)) != (j_ptr->ident & (IDENT_CURSED))) return (0);
 
 	/* Hack -- Require identical "broken" status */
-	if ((o_ptr->ident & (IDENT_BROKEN)) != (j_ptr->ident & (IDENT_BROKEN)))
-		return (0);
+	if ((o_ptr->ident & (IDENT_BROKEN)) != (j_ptr->ident & (IDENT_BROKEN))) return (0);
 
 
 	/* Hack -- require semi-matching "inscriptions" */
-	if (o_ptr->note && j_ptr->note && (o_ptr->note != j_ptr->note))
-		return (0);
+	if (o_ptr->note && j_ptr->note && (o_ptr->note != j_ptr->note)) return (0);
 
 	/* Hack -- normally require matching "inscriptions" */
-	if (!stack_force_notes && (o_ptr->note != j_ptr->note))
-		return (0);
+	if (!stack_force_notes && (o_ptr->note != j_ptr->note)) return (0);
 
 	/* Hack -- normally require matching "discounts" */
-	if (!stack_force_costs && (o_ptr->discount != j_ptr->discount))
-		return (0);
+	if (!stack_force_costs && (o_ptr->discount != j_ptr->discount)) return (0);
 
 
 	/* Maximal "stacking" limit */
-	if (total >= MAX_STACK_SIZE)
-		return (0);
+	if (total >= MAX_STACK_SIZE) return (0);
 
 
 	/* They match, so they must be similar */
@@ -1624,38 +1506,31 @@ bool object_similar(object_type * o_ptr, object_type * j_ptr)
  *
  * Handle new wands/rods -LM-
  */
-void object_absorb(object_type * o_ptr, object_type * j_ptr)
+void object_absorb(object_type *o_ptr, object_type *j_ptr)
 {
 	int total = o_ptr->number + j_ptr->number;
 
 	/* Add together the item counts */
-	o_ptr->number =
-		((total < MAX_STACK_SIZE) ? total : (MAX_STACK_SIZE - 1));
+	o_ptr->number = ((total < MAX_STACK_SIZE) ? total : (MAX_STACK_SIZE - 1));
 
 	/* Hack -- blend "known" status */
-	if (object_known_p(j_ptr))
-		object_known(o_ptr);
+	if (object_known_p(j_ptr)) object_known(o_ptr);
 
 	/* Hack -- blend "rumour" status */
-	if (j_ptr->ident & (IDENT_RUMOUR))
-		o_ptr->ident |= (IDENT_RUMOUR);
+	if (j_ptr->ident & (IDENT_RUMOUR)) o_ptr->ident |= (IDENT_RUMOUR);
 
 	/* Hack -- blend "mental" status */
-	if (j_ptr->ident & (IDENT_MENTAL))
-		o_ptr->ident |= (IDENT_MENTAL);
+	if (j_ptr->ident & (IDENT_MENTAL)) o_ptr->ident |= (IDENT_MENTAL);
 
 	/* Hack -- blend "feelings" */
-	if (j_ptr->feel)
-		o_ptr->feel = j_ptr->feel;
+	if (j_ptr->feel) o_ptr->feel = j_ptr->feel;
 
 	/* Hack -- blend "inscriptions" */
-	if (j_ptr->note)
-		o_ptr->note = j_ptr->note;
+	if (j_ptr->note) o_ptr->note = j_ptr->note;
 
 	/* Hack -- could average discounts XXX XXX XXX */
 	/* Hack -- save largest discount XXX XXX XXX */
-	if (o_ptr->discount < j_ptr->discount)
-		o_ptr->discount = j_ptr->discount;
+	if (o_ptr->discount < j_ptr->discount) o_ptr->discount = j_ptr->discount;
 
 	/* Hack -- if rods are stacking, add the pvals (maximum timeouts) and current timeouts together. */
 	if (o_ptr->tval == TV_ROD)
@@ -1686,8 +1561,7 @@ s16b lookup_kind(int tval, int sval)
 		object_kind *k_ptr = &k_info[k];
 
 		/* Found a match */
-		if ((k_ptr->tval == tval) && (k_ptr->sval == sval))
-			return (k);
+		if ((k_ptr->tval == tval) && (k_ptr->sval == sval)) return (k);
 	}
 
 	/* Oops */
@@ -1701,17 +1575,17 @@ s16b lookup_kind(int tval, int sval)
 /*
  * Wipe an object clean.
  */
-void object_wipe(object_type * o_ptr)
+void object_wipe(object_type *o_ptr)
 {
 	/* Wipe the structure */
-	(void) WIPE(o_ptr, object_type);
+	(void)WIPE(o_ptr, object_type);
 }
 
 
 /*
  * Prepare an object based on an existing object
  */
-void object_copy(object_type * o_ptr, object_type * j_ptr)
+void object_copy(object_type *o_ptr, object_type *j_ptr)
 {
 	/* Copy the structure */
 	COPY(o_ptr, j_ptr, object_type);
@@ -1721,12 +1595,12 @@ void object_copy(object_type * o_ptr, object_type * j_ptr)
 /*
  * Prepare an object based on an object kind.
  */
-void object_prep(object_type * o_ptr, int k_idx)
+void object_prep(object_type *o_ptr, int k_idx)
 {
 	object_kind *k_ptr = &k_info[k_idx];
 
 	/* Clear the record */
-	(void) WIPE(o_ptr, object_type);
+	(void)WIPE(o_ptr, object_type);
 
 	/* Save the kind index */
 	o_ptr->k_idx = k_idx;
@@ -1755,12 +1629,10 @@ void object_prep(object_type * o_ptr, int k_idx)
 	o_ptr->ds = k_ptr->ds;
 
 	/* Hack -- worthless items are always "broken" */
-	if (k_ptr->cost <= 0)
-		o_ptr->ident |= (IDENT_BROKEN);
+	if (k_ptr->cost <= 0) o_ptr->ident |= (IDENT_BROKEN);
 
 	/* Hack -- cursed items are always "cursed" */
-	if (k_ptr->flags3 & (TR3_LIGHT_CURSE))
-		o_ptr->ident |= (IDENT_CURSED);
+	if (k_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 }
 
 
@@ -1809,8 +1681,7 @@ static s16b m_bonus(int max, int level)
 
 
 	/* Paranoia -- enforce maximal "level" */
-	if (level > MAX_DEPTH - 1)
-		level = MAX_DEPTH - 1;
+	if (level > MAX_DEPTH - 1) level = MAX_DEPTH - 1;
 
 
 	/* The "bonus" moves towards the max */
@@ -1820,8 +1691,7 @@ static s16b m_bonus(int max, int level)
 	extra = ((max * level) % MAX_DEPTH);
 
 	/* Hack -- simulate floating point computations */
-	if (rand_int(MAX_DEPTH) < extra)
-		bonus++;
+	if (rand_int(MAX_DEPTH) < extra) bonus++;
 
 
 	/* The "stand" is equal to one quarter of the max */
@@ -1831,20 +1701,17 @@ static s16b m_bonus(int max, int level)
 	extra = (max % 4);
 
 	/* Hack -- simulate floating point computations */
-	if (rand_int(4) < extra)
-		stand++;
+	if (rand_int(4) < extra) stand++;
 
 
 	/* Choose an "interesting" value */
 	value = Rand_normal(bonus, stand);
 
 	/* Enforce the minimum value */
-	if (value < 0)
-		return (0);
+	if (value < 0) return (0);
 
 	/* Enforce the maximum value */
-	if (value > max)
-		return (max);
+	if (value > max) return (max);
 
 	/* Result */
 	return (value);
@@ -1856,9 +1723,9 @@ static s16b m_bonus(int max, int level)
 /*
  * Cheat -- describe a created object for the user
  */
-static void object_mention(object_type * o_ptr)
+static void object_mention(object_type *o_ptr)
 {
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	/* Describe */
 	object_desc_store(o_name, o_ptr, FALSE, 0);
@@ -1886,10 +1753,124 @@ static void object_mention(object_type * o_ptr)
 }
 
 /*
+ * Attempt to change an object into an ego-item -MWK-
+ * Better only called by apply_magic().
+ * The return value says if we picked a cursed item (if allowed) and is
+ * passed on to a_m_aux1/2().
+ * If no legal ego item is found, this routine returns 0, resulting in
+ * an unenchanted item.
+ *
+ * Modified for Oangband to specifically create cursed/non-cursed egos.
+ * This is to keep the probabilities separate between cursed and
+ * non-cursed ego types.
+ */
+static int make_ego_item(object_type *o_ptr, int power)
+{
+	int i, j, level;
+
+	int e_idx;
+
+	long value, total;
+
+	ego_item_type *e_ptr;
+
+	alloc_entry *table = alloc_ego_table;
+
+
+	/* Fail if object already is ego or artifact */
+	if (o_ptr->name1) return (FALSE);
+	if (o_ptr->name2) return (FALSE);
+
+	level = object_level;
+
+	/* Boost level (like with object base types) */
+	if (level > 0)
+	{
+	  //		if (rand_int(GREAT_OBJ) == 0) level += randint(20) + randint(level / 2);
+		/* Occasional "boost" */
+		if (rand_int(GREAT_EGO) == 0)
+		{
+			/* The bizarre calculation again */
+			level = 1 + (level * MAX_DEPTH / randint(MAX_DEPTH));
+		}
+	}
+
+	/* Reset total */
+	total = 0L;
+
+	/* Process probabilities */
+	for (i = 0; i < alloc_ego_size; i++)
+	{
+		/* Default */
+		table[i].prob3 = 0;
+
+		/* Objects are sorted by depth */
+		if (table[i].level > level) continue;
+
+		/* Get the index */
+		e_idx = table[i].index;
+
+		/* Get the actual kind */
+		e_ptr = &e_info[e_idx];
+
+		/* If we force good/great, don't create cursed */
+		if ((power > 0) && (e_ptr->flags3 & TR3_LIGHT_CURSE)) continue;
+
+		/* If we force cursed, don't create good */
+		if ((power < 0) && !(e_ptr->flags3 & TR3_LIGHT_CURSE)) continue;
+
+		/* Test if this is a legal ego-item type for this object */
+		for (j = 0; j < EGO_TVALS_MAX; j++)
+		{
+			/* Require identical base type */
+			if (o_ptr->tval == e_ptr->tval[j])
+			{
+				/* Require sval in bounds, lower */
+				if (o_ptr->sval >= e_ptr->min_sval[j])
+				{
+					/* Require sval in bounds, upper */
+					if (o_ptr->sval <= e_ptr->max_sval[j])
+					{
+						/* Accept */
+						table[i].prob3 = table[i].prob2;
+					}
+				}
+			}
+		}
+
+		/* Total */
+		total += table[i].prob3;
+	}
+
+	/* No legal ego-items -- create a normal unenchanted one */
+	if (total == 0) return (0);
+
+
+	/* Pick an ego-item */
+	value = rand_int(total);
+
+	/* Find the object */
+	for (i = 0; i < alloc_ego_size; i++)
+	{
+		/* Found the entry */
+		if (value < table[i].prob3) break;
+
+		/* Decrement */
+		value = value - table[i].prob3;
+	}
+
+	/* We have one */
+	e_idx = (byte)table[i].index;
+	o_ptr->name2 = e_idx;
+
+	return ((e_info[e_idx].flags3 & TR3_LIGHT_CURSE) ? -2 : 2);
+}
+
+/*
  * Mega-Hack -- Attempt to create one of the "Special Objects".
  *
- * This function now does not run down the list sequentially, which 
- * favored some artifacts at the expense of others, but starts at 
+ * This function now does not run down the list sequentially, which
+ * favored some artifacts at the expense of others, but starts at
  * a random index, and then wraps around.
  *
  * We are only called from "make_object()", and we assume that
@@ -1897,15 +1878,14 @@ static void object_mention(object_type * o_ptr)
  *
  * Note -- see "make_artifact()" and "apply_magic()"
  */
-static bool make_artifact_special(object_type * o_ptr)
+static bool make_artifact_special(object_type *o_ptr)
 {
 	int i, first_pick;
 
 	int k_idx = 0;
 
 	/* No artifacts in the town */
-	if (!p_ptr->depth)
-		return (FALSE);
+	if (!p_ptr->depth) return (FALSE);
 
 	first_pick = rand_int(artifact_special_cnt);
 
@@ -1916,12 +1896,10 @@ static bool make_artifact_special(object_type * o_ptr)
 		artifact_type *a_ptr = &a_info[choice];
 
 		/* Skip "empty" artifacts */
-		if (!a_ptr->name)
-			continue;
+		if (!a_ptr->name) continue;
 
 		/* Cannot make an artifact twice */
-		if (a_ptr->creat_stat == 1)
-			continue;
+		if (a_ptr->creat_stat==1) continue;
 
 		/* Enforce minimum "depth" (loosely) */
 		if (a_ptr->level > p_ptr->depth)
@@ -1930,13 +1908,11 @@ static bool make_artifact_special(object_type * o_ptr)
 			int d = (a_ptr->level - p_ptr->depth) * 2;
 
 			/* Roll for out-of-depth creation */
-			if (rand_int(d) != 0)
-				continue;
+			if (rand_int(d) != 0) continue;
 		}
 
 		/* Artifact "rarity roll" */
-		if (rand_int(a_ptr->rarity) != 0)
-			continue;
+		if (rand_int(a_ptr->rarity) != 0) continue;
 
 		/* Find the base object */
 		k_idx = lookup_kind(a_ptr->tval, a_ptr->sval);
@@ -1948,8 +1924,7 @@ static bool make_artifact_special(object_type * o_ptr)
 			int d = (k_info[k_idx].level - object_level) * 5;
 
 			/* Roll for out-of-depth creation */
-			if (rand_int(d) != 0)
-				continue;
+			if (rand_int(d) != 0) continue;
 		}
 
 		/* Assign the template */
@@ -1974,18 +1949,16 @@ static bool make_artifact_special(object_type * o_ptr)
  *
  * Note -- see "make_artifact_special()" and "apply_magic()"
  */
-static bool make_artifact(object_type * o_ptr)
+static bool make_artifact(object_type *o_ptr)
 {
 	int i;
 
 
 	/* No artifacts in the town */
-	if (!p_ptr->depth)
-		return (FALSE);
+	if (!p_ptr->depth) return (FALSE);
 
 	/* Paranoia -- no "plural" artifacts */
-	if (o_ptr->number != 1)
-		return (FALSE);
+	if (o_ptr->number != 1) return (FALSE);
 
 	/* Check the artifact list (skip the "specials") */
 	for (i = 0; i < artifact_normal_cnt; i++)
@@ -1994,18 +1967,14 @@ static bool make_artifact(object_type * o_ptr)
 		artifact_type *a_ptr = &a_info[choice];
 
 		/* Skip "empty" items */
-		if (!a_ptr->name)
-			continue;
+		if (!a_ptr->name) continue;
 
 		/* Cannot make an artifact twice */
-		if (a_ptr->creat_stat == 1)
-			continue;
+		if (a_ptr->creat_stat==1) continue;
 
 		/* Must have the correct fields */
-		if (a_ptr->tval != o_ptr->tval)
-			continue;
-		if (a_ptr->sval != o_ptr->sval)
-			continue;
+		if (a_ptr->tval != o_ptr->tval) continue;
+		if (a_ptr->sval != o_ptr->sval) continue;
 
 		/* XXX XXX Enforce minimum "depth" (loosely) */
 		if (a_ptr->level > p_ptr->depth)
@@ -2014,13 +1983,11 @@ static bool make_artifact(object_type * o_ptr)
 			int d = (a_ptr->level - p_ptr->depth) * 2;
 
 			/* Roll for out-of-depth creation */
-			if (rand_int(d) != 0)
-				continue;
+			if (rand_int(d) != 0) continue;
 		}
 
 		/* We must make the "rarity roll" */
-		if (rand_int(a_ptr->rarity) != 0)
-			continue;
+		if (rand_int(a_ptr->rarity) != 0) continue;
 
 		/* Hack -- mark the item as an artifact */
 		o_ptr->name1 = choice;
@@ -2041,7 +2008,7 @@ static bool make_artifact(object_type * o_ptr)
  * Hack -- note special processing for weapon/digger
  * Hack -- note special rating boost for dragon scale mail
  */
-static void a_m_aux_1(object_type * o_ptr, int level, int power)
+static void a_m_aux_1(object_type *o_ptr, int level, int power)
 {
 	int tohit1 = randint(5) + m_bonus(5, level);
 	int todam1 = randint(5) + m_bonus(5, level);
@@ -2081,8 +2048,7 @@ static void a_m_aux_1(object_type * o_ptr, int level, int power)
 		}
 
 		/* Cursed (if "bad") */
-		if (o_ptr->to_h + o_ptr->to_d < 0)
-			o_ptr->ident |= (IDENT_CURSED);
+		if (o_ptr->to_h + o_ptr->to_d < 0) o_ptr->ident |= (IDENT_CURSED);
 	}
 
 
@@ -2091,15 +2057,8 @@ static void a_m_aux_1(object_type * o_ptr, int level, int power)
 	{
 		case TV_DIGGING:
 		{
-			/* Very good */
-			if (power > 1)
-			{
-				/* Special Ego-item */
-				o_ptr->name2 = EGO_DIGGING;
-			}
-
 			/* Very bad */
-			else if (power < -1)
+			if (power < -1)
 			{
 				/* Hack -- Horrible digging bonus */
 				o_ptr->pval = 0 - (5 + randint(5));
@@ -2120,229 +2079,14 @@ static void a_m_aux_1(object_type * o_ptr, int level, int power)
 		case TV_POLEARM:
 		case TV_SWORD:
 		{
-			/* Very Good */
-			if (power > 1)
-			{
-				/* Hack - try for whips of the balrog. */
-				if ((o_ptr->tval == TV_HAFTED) && (o_ptr->sval == SV_WHIP)
-					&& (randint(8) == 1))
-				{
-					o_ptr->name2 = EGO_BALROG;
-					break;
-				}
-
-				/* Roll for an ego-item */
-				switch (randint(30))
-				{
-					case 1:
-					{
-						o_ptr->name2 = EGO_HA;
-						break;
-					}
-
-					case 2:
-					{
-						o_ptr->name2 = EGO_DF;
-						break;
-					}
-
-					case 3:
-					case 4:
-					{
-						o_ptr->name2 = EGO_BRAND_ACID;
-						break;
-					}
-
-					case 5:
-					case 6:
-					{
-						o_ptr->name2 = EGO_BRAND_ELEC;
-						break;
-					}
-
-					case 7:
-					case 8:
-					{
-						o_ptr->name2 = EGO_BRAND_FIRE;
-						break;
-					}
-
-					case 9:
-					case 10:
-					{
-						o_ptr->name2 = EGO_BRAND_COLD;
-						break;
-					}
-
-					case 11:
-					case 12:
-					{
-						o_ptr->name2 = EGO_BRAND_POIS;
-						break;
-					}
-
-					case 13:
-					case 14:
-					{
-						o_ptr->name2 = EGO_SLAY_ANIMAL;
-						if (randint(6) == 1)
-						{
-							o_ptr->name2 = EGO_KILL_ANIMAL;
-						}
-						break;
-					}
-
-					case 15:
-					case 16:
-					{
-						o_ptr->name2 = EGO_SLAY_DRAGON;
-						if (randint(6) == 1)
-						{
-							o_ptr->name2 = EGO_KILL_DRAGON;
-						}
-						break;
-					}
-
-					case 17:
-					case 18:
-					{
-						o_ptr->name2 = EGO_SLAY_EVIL;
-						if (rand_int(6) == 1)
-						{
-							o_ptr->name2 = EGO_KILL_EVIL;
-						}
-						break;
-					}
-
-					case 19:
-					case 20:
-					{
-						o_ptr->name2 = EGO_SLAY_UNDEAD;
-						if (randint(6) == 1)
-						{
-							o_ptr->name2 = EGO_KILL_UNDEAD;
-						}
-						break;
-					}
-
-					case 21:
-					case 22:
-					{
-						o_ptr->name2 = EGO_SLAY_ORC;
-						if (randint(6) == 1)
-						{
-							o_ptr->name2 = EGO_KILL_ORC;
-						}
-						break;
-					}
-
-					case 23:
-					case 24:
-					{
-						o_ptr->name2 = EGO_SLAY_TROLL;
-						if (randint(6) == 1)
-						{
-							o_ptr->name2 = EGO_KILL_TROLL;
-						}
-						break;
-					}
-
-					case 25:
-					case 26:
-					{
-						o_ptr->name2 = EGO_SLAY_GIANT;
-						if (randint(6) == 1)
-						{
-							o_ptr->name2 = EGO_KILL_GIANT;
-						}
-						break;
-					}
-
-					case 27:
-					case 28:
-					{
-						o_ptr->name2 = EGO_SLAY_DEMON;
-						if (randint(6) == 1)
-						{
-							o_ptr->name2 = EGO_KILL_DEMON;
-						}
-						break;
-					}
-
-					case 29:
-					{
-						o_ptr->name2 = EGO_WEST;
-						break;
-					}
-
-					case 30:
-					{
-						o_ptr->name2 = EGO_BLESS_BLADE;
-						break;
-					}
-				}
-			}
-
 			/* Very cursed */
-			else if (power < -1)
+			if (power < -1)
 			{
-				/* Roll for ego-item */
-				if (rand_int(MAX_DEPTH) < level)
-				{
-					o_ptr->name2 = EGO_MORGUL;
-					if (o_ptr->to_d < 0)
-						o_ptr->to_d -= o_ptr->to_d;
-				}
+				if (o_ptr->to_d < 0) o_ptr->to_d *= 2;
 			}
 
 			break;
 		}
-
-
-		case TV_BOW:
-		{
-			/* Very good */
-			if (power > 1)
-			{
-				/* Roll for ego-item */
-				switch (randint(8))
-				{
-					case 1:
-					{
-						if (randint(4) == 1)
-							o_ptr->name2 = EGO_EXTRA_MIGHT2;
-						else
-							o_ptr->name2 = EGO_EXTRA_MIGHT1;
-						break;
-					}
-
-					case 2:
-					{
-						o_ptr->name2 = EGO_EXTRA_SHOTS;
-						break;
-					}
-
-					case 3:
-					case 4:
-					case 5:
-					{
-						o_ptr->name2 = EGO_VELOCITY;
-						break;
-					}
-
-					case 6:
-					case 7:
-					case 8:
-					{
-						o_ptr->name2 = EGO_ACCURACY;
-						break;
-					}
-				}
-			}
-
-			break;
-		}
-
 
 		case TV_BOLT:
 		case TV_ARROW:
@@ -2357,115 +2101,6 @@ static void a_m_aux_1(object_type * o_ptr, int level, int power)
 				o_ptr->to_d -= o_ptr->to_d / 2;
 
 			}
-
-			/* Very good */
-			if (power > 1)
-			{
-				/* Roll for ego-item */
-				switch (randint(21))
-				{
-					case 1:
-					case 2:
-					{
-						o_ptr->name2 = EGO_HURT_ANIMAL;
-						break;
-					}
-
-					case 3:
-					case 4:
-					{
-						o_ptr->name2 = EGO_HURT_EVIL;
-						break;
-					}
-
-					case 5:
-					{
-						o_ptr->name2 = EGO_HURT_UNDEAD;
-						break;
-					}
-
-					case 6:
-					{
-						o_ptr->name2 = EGO_HURT_DEMON;
-						break;
-					}
-
-					case 7:
-					{
-						o_ptr->name2 = EGO_HURT_ORC;
-						break;
-					}
-
-					case 8:
-					{
-						o_ptr->name2 = EGO_HURT_TROLL;
-						break;
-					}
-
-					case 9:
-					{
-						o_ptr->name2 = EGO_HURT_GIANT;
-						break;
-					}
-
-					case 10:
-					{
-						o_ptr->name2 = EGO_HURT_DRAGON;
-						break;
-					}
-
-					case 11:
-					case 12:
-					{
-						o_ptr->name2 = EGO_FLAME;
-						break;
-					}
-
-					case 13:
-					case 14:
-					{
-						o_ptr->name2 = EGO_FROST;
-						break;
-					}
-
-					case 15:
-					{
-						o_ptr->name2 = EGO_POISON;
-						break;
-					}
-
-					case 16:
-					{
-						o_ptr->name2 = EGO_ELECT;
-						break;
-					}
-
-					case 17:
-					{
-						o_ptr->name2 = EGO_ACIDIC;
-						break;
-					}
-
-					default: /* case 18-21 */
-					{
-						o_ptr->name2 = EGO_WOUNDING;
-						break;
-					}
-				}
-
-			}
-
-			/* Very cursed */
-			else if (power < -1)
-			{
-				/* Roll for ego-item */
-				if (rand_int(MAX_DEPTH) < level)
-				{
-					o_ptr->name2 = EGO_BACKBITING;
-				}
-			}
-
-			break;
 		}
 	}
 }
@@ -2477,7 +2112,7 @@ static void a_m_aux_1(object_type * o_ptr, int level, int power)
  * Hack -- note special processing for crown/helm
  * Hack -- note special processing for robe of permanence
  */
-static void a_m_aux_2(object_type * o_ptr, int level, int power)
+static void a_m_aux_2(object_type *o_ptr, int level, int power)
 {
 	int toac1, toac2;
 
@@ -2522,8 +2157,7 @@ static void a_m_aux_2(object_type * o_ptr, int level, int power)
 		}
 
 		/* Cursed (if "bad") */
-		if (o_ptr->to_a < 0)
-			o_ptr->ident |= (IDENT_CURSED);
+		if (o_ptr->to_a < 0) o_ptr->ident |= (IDENT_CURSED);
 	}
 
 
@@ -2536,8 +2170,7 @@ static void a_m_aux_2(object_type * o_ptr, int level, int power)
 			rating += 20;
 
 			/* Mention the item */
-			if (cheat_peek)
-				object_mention(o_ptr);
+			if (cheat_peek) object_mention(o_ptr);
 
 			break;
 		}
@@ -2545,522 +2178,13 @@ static void a_m_aux_2(object_type * o_ptr, int level, int power)
 
 		case TV_HARD_ARMOR:
 		case TV_SOFT_ARMOR:
-		{
-			/* Very good */
-			if (power > 1)
-			{
-				/* Hack -- Try for "Robes of the Magi" */
-				if ((o_ptr->tval == TV_SOFT_ARMOR) &&
-					(o_ptr->sval == SV_ROBE) && (rand_int(100) < 10))
-				{
-					o_ptr->name2 = EGO_PERMANENCE;
-					break;
-				}
-
-				/* Roll for ego-item */
-				switch (randint(17))
-				{
-					case 1:
-					case 2:
-					case 3:
-					{
-						o_ptr->name2 = EGO_RESIST_ACID;
-						break;
-					}
-
-					case 4:
-					case 5:
-					case 6:
-					{
-						o_ptr->name2 = EGO_RESIST_ELEC;
-						break;
-					}
-
-					case 7:
-					case 8:
-					case 9:
-					{
-						o_ptr->name2 = EGO_RESIST_FIRE;
-						break;
-					}
-
-					case 10:
-					case 11:
-					case 12:
-					{
-						o_ptr->name2 = EGO_RESIST_COLD;
-						break;
-					}
-
-					case 13:
-					case 14:
-					{
-						o_ptr->name2 = EGO_RESISTANCE;
-						break;
-					}
-
-					case 15:
-					case 16:
-					{
-						o_ptr->name2 = EGO_DWARVEN;
-						break;
-					}
-
-					default:
-					{
-						o_ptr->name2 = EGO_ELVENKIND;
-						break;
-					}
-				}
-			}
-
-			break;
-		}
-
-
 		case TV_SHIELD:
-		{
-			/* Very good */
-			if (power > 1)
-			{
-				/* Roll for ego-item */
-				switch (randint(10))
-				{
-					case 1:
-					case 2:
-					{
-						o_ptr->name2 = EGO_ENDURE_ACID;
-						break;
-					}
-
-					case 3:
-					case 4:
-					{
-						o_ptr->name2 = EGO_ENDURE_ELEC;
-						break;
-					}
-
-					case 5:
-					case 6:
-					{
-						o_ptr->name2 = EGO_ENDURE_FIRE;
-						break;
-					}
-
-					case 7:
-					case 8:
-					{
-						o_ptr->name2 = EGO_ENDURE_COLD;
-						break;
-					}
-
-					case 9:
-					{
-						o_ptr->name2 = EGO_NIGHT_DAY;
-						break;
-					}
-
-					default:
-					{
-						o_ptr->name2 = EGO_ENDURANCE;
-						break;
-					}
-				}
-			}
-
-			break;
-		}
-
-
 		case TV_GLOVES:
-		{
-			/* Very good */
-			if (power > 1)
-			{
-				/* Roll for ego-item */
-				switch (randint(11))
-				{
-					case 1:
-					case 2:
-					case 3:
-					case 4:
-					{
-						o_ptr->name2 = EGO_FREE_ACTION;
-						break;
-					}
-
-					case 5:
-					case 6:
-					case 7:
-					{
-						o_ptr->name2 = EGO_SLAYING;
-						break;
-					}
-
-					case 8:
-					case 9:
-					{
-						o_ptr->name2 = EGO_AGILITY;
-						break;
-					}
-
-					case 10:
-					{
-						o_ptr->name2 = EGO_POWER;
-						break;
-					}
-					case 11:
-					{
-						o_ptr->name2 = EGO_MAGIC_MASTERY;
-						break;
-					}
-				}
-			}
-
-			/* Very cursed */
-			else if (power < -1)
-			{
-				/* Roll for ego-item */
-				switch (randint(2))
-				{
-					case 1:
-					{
-						o_ptr->name2 = EGO_CLUMSINESS;
-						break;
-					}
-					default:
-					{
-						o_ptr->name2 = EGO_WEAKNESS;
-						break;
-					}
-				}
-			}
-
-			break;
-		}
-
-
 		case TV_BOOTS:
-		{
-			/* Very good */
-			if (power > 1)
-			{
-				/* Roll for ego-item */
-				switch (randint(24))
-				{
-					case 1:
-					{
-						o_ptr->name2 = EGO_SPEED;
-						break;
-					}
-
-					case 2:
-					case 3:
-					case 4:
-					case 5:
-					{
-						o_ptr->name2 = EGO_MOTION;
-						break;
-					}
-
-					case 6:
-					case 7:
-					case 8:
-					case 9:
-					case 10:
-					case 11:
-					case 12:
-					{
-						o_ptr->name2 = EGO_QUIET;
-						break;
-					}
-
-					case 13:
-					case 14:
-					case 15:
-					{
-						o_ptr->name2 = EGO_STABILITY;
-						break;
-					}
-
-					default:
-					{
-						o_ptr->name2 = EGO_SLOW_DESCENT;
-						break;
-					}
-				}
-			}
-
-			/* Very cursed */
-			else if (power < -1)
-			{
-				/* Roll for ego-item */
-				switch (randint(5))
-				{
-					case 1:
-					case 2:
-					{
-						o_ptr->name2 = EGO_NOISE;
-						break;
-					}
-					case 3:
-					case 4:
-					{
-						o_ptr->name2 = EGO_SLOWNESS;
-						break;
-					}
-					case 5:
-					{
-						o_ptr->name2 = EGO_TORMENT;
-						break;
-					}
-				}
-			}
-
-			break;
-		}
-
-
 		case TV_CROWN:
-		{
-			/* Very good */
-			if (power > 1)
-			{
-				/* Roll for ego-item */
-				switch (randint(8))
-				{
-					case 1:
-					{
-						o_ptr->name2 = EGO_MAGI;
-						break;
-					}
-					case 2:
-					{
-						o_ptr->name2 = EGO_MIGHT;
-						break;
-					}
-					case 3:
-					{
-						o_ptr->name2 = EGO_TELEPATHY;
-						break;
-					}
-					case 4:
-					{
-						o_ptr->name2 = EGO_REGENERATION;
-						break;
-					}
-					case 5:
-					case 6:
-					{
-						o_ptr->name2 = EGO_LORDLINESS;
-						break;
-					}
-					default:
-					{
-						o_ptr->name2 = EGO_SEEING;
-						break;
-					}
-				}
-			}
-
-			/* Very cursed */
-			else if (power < -1)
-			{
-				/* Roll for ego-item */
-				switch (randint(7))
-				{
-					case 1:
-					case 2:
-					{
-						o_ptr->name2 = EGO_STUPIDITY;
-						break;
-					}
-					case 3:
-					case 4:
-					{
-						o_ptr->name2 = EGO_NAIVETY;
-						break;
-					}
-					case 5:
-					{
-						o_ptr->name2 = EGO_UGLINESS;
-						break;
-					}
-					case 6:
-					{
-						o_ptr->name2 = EGO_SICKLINESS;
-						break;
-					}
-					case 7:
-					{
-						o_ptr->name2 = EGO_TELEPORTATION;
-						break;
-					}
-				}
-			}
-
-			break;
-		}
-
-
 		case TV_HELM:
-		{
-			/* Very good */
-			if (power > 1)
-			{
-				/* Roll for ego-item */
-				switch (randint(12))
-				{
-					case 1:
-					case 2:
-					{
-						o_ptr->name2 = EGO_INTELLIGENCE;
-						break;
-					}
-					case 3:
-					case 4:
-					{
-						o_ptr->name2 = EGO_WISDOM;
-						break;
-					}
-					case 5:
-					case 6:
-					{
-						o_ptr->name2 = EGO_BEAUTY;
-						break;
-					}
-					case 7:
-					case 8:
-					{
-						o_ptr->name2 = EGO_SEEING;
-						break;
-					}
-					case 9:
-					case 10:
-					case 11:
-					{
-						o_ptr->name2 = EGO_LITE;
-						break;
-					}
-					default:
-					{
-						o_ptr->name2 = EGO_SERENITY;
-						break;
-					}
-				}
-			}
-
-			/* Very cursed */
-			else if (power < -1)
-			{
-				/* Roll for ego-item */
-				switch (randint(7))
-				{
-					case 1:
-					case 2:
-					{
-						o_ptr->name2 = EGO_STUPIDITY;
-						break;
-					}
-					case 3:
-					case 4:
-					{
-						o_ptr->name2 = EGO_NAIVETY;
-						break;
-					}
-					case 5:
-					{
-						o_ptr->name2 = EGO_UGLINESS;
-						break;
-					}
-					case 6:
-					{
-						o_ptr->name2 = EGO_SICKLINESS;
-						break;
-					}
-					case 7:
-					{
-						o_ptr->name2 = EGO_TELEPORTATION;
-						break;
-					}
-				}
-			}
-
-			break;
-		}
-
-
 		case TV_CLOAK:
 		{
-			/* Very good */
-			if (power > 1)
-			{
-				/* Roll for ego-item */
-				switch (randint(17))
-				{
-					case 1:
-					case 2:
-					case 3:
-					case 4:
-					case 5:
-					case 6:
-					case 7:
-					{
-						o_ptr->name2 = EGO_PROTECTION;
-						break;
-					}
-
-					case 8:
-					case 9:
-					case 10:
-					case 11:
-					case 12:
-					case 13:
-					case 14:
-					{
-						o_ptr->name2 = EGO_STEALTH;
-						break;
-					}
-
-					case 15:
-					case 16:
-					{
-						o_ptr->name2 = EGO_SHARD_PROT;
-						break;
-					}
-
-					case 17:
-					{
-						o_ptr->name2 = EGO_AMAN;
-						break;
-					}
-				}
-			}
-
-			/* Very cursed */
-			else if (power < -1)
-			{
-				/* Choose some damage */
-				switch (randint(3))
-				{
-					case 1:
-					{
-						o_ptr->name2 = EGO_IRRITATION;
-						break;
-					}
-					case 2:
-					{
-						o_ptr->name2 = EGO_VULNERABILITY;
-						break;
-					}
-					case 3:
-					{
-						o_ptr->name2 = EGO_ENVELOPING;
-						break;
-					}
-				}
-			}
-
 			break;
 		}
 	}
@@ -3076,7 +2200,7 @@ static void a_m_aux_2(object_type * o_ptr, int level, int power)
  * Hack -- note special "pval boost" code for ring of speed
  * Hack -- note that some items must be cursed (or blessed)
  */
-static void a_m_aux_3(object_type * o_ptr, int level, int power)
+static void a_m_aux_3(object_type *o_ptr, int level, int power)
 {
 	/* Apply magic (good or bad) according to type */
 	switch (o_ptr->tval)
@@ -3086,7 +2210,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 			/* Analyze */
 			switch (o_ptr->sval)
 			{
-					/* Strength, Constitution, Dexterity */
+				/* Strength, Constitution, Dexterity*/
 				case SV_RING_STR:
 				case SV_RING_CON:
 				case SV_RING_DEX:
@@ -3110,15 +2234,14 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Ring of Speed! */
+				/* Ring of Speed! */
 				case SV_RING_SPEED:
 				{
 					/* Base speed (1 to 10) */
 					o_ptr->pval = randint(5) + m_bonus(5, level);
 
 					/* Super-charge the ring */
-					while (rand_int(100) < 50)
-						o_ptr->pval++;
+					while (rand_int(100) < 50) o_ptr->pval++;
 
 					/* Cursed Ring */
 					if (power < 0)
@@ -3139,13 +2262,60 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					rating += 25;
 
 					/* Mention the item */
-					if (cheat_peek)
-						object_mention(o_ptr);
+					if (cheat_peek) object_mention(o_ptr);
 
 					break;
 				}
 
-					/* Searching */
+				/* Ring of Eregion */
+				case SV_RING_EREGION:
+				{
+					/* Speed (1 to 7) */
+					o_ptr->pval = randint(3) + m_bonus(4, level);
+
+					/* Maybe Extra Power */
+					if (randint(2) == 1)
+					{
+						o_ptr->xtra1 = OBJECT_XTRA_TYPE_POWER;
+						o_ptr->xtra2 = (byte)rand_int(OBJECT_XTRA_SIZE_POWER);
+					}
+
+					/* Or Else Random Resist */
+					else
+					{
+						o_ptr->xtra1 = OBJECT_XTRA_TYPE_RESIST;
+						o_ptr->xtra2 = (byte)rand_int(OBJECT_XTRA_SIZE_RESIST);
+					}
+
+					/* Rating boost */
+					rating += 25;
+
+					/* Mention the item */
+					if (cheat_peek) object_mention(o_ptr);
+
+					break;
+				}
+
+				/* Ring of Warfare */
+				case SV_RING_WARFARE:
+				{
+					/* Speed (1 to 7) */
+					o_ptr->pval = randint(3) + m_bonus(4, level);
+
+					/* Bonus to both Deadliness and to Skill */
+					o_ptr->to_d = 3 + randint(2) + m_bonus(5, level);
+					o_ptr->to_h = 3 + randint(2) + m_bonus(5, level);
+
+					/* Rating boost */
+					rating += 25;
+
+					/* Mention the item */
+					if (cheat_peek) object_mention(o_ptr);
+
+					break;
+				}
+
+				/* Searching */
 				case SV_RING_SEARCHING:
 				{
 					/* Bonus to searching */
@@ -3167,7 +2337,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Rings of Flames, Acid, Ice, and Electricity. -LM- */
+				/* Rings of Flames, Acid, Ice, and Electricity. -LM- */
 				case SV_RING_FLAMES:
 				{
 					/* Assign an activation. */
@@ -3209,7 +2379,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Weakness, Stupidity */
+				/* Weakness, Stupidity */
 				case SV_RING_WEAKNESS:
 				case SV_RING_STUPIDITY:
 				{
@@ -3225,7 +2395,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* WOE, Stupidity */
+				/* WOE, Stupidity */
 				case SV_RING_WOE:
 				{
 					/* Broken */
@@ -3241,7 +2411,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Ring of Deadliness */
+				/* Ring of Deadliness */
 				case SV_RING_DEADLINESS:
 				{
 					/* Bonus to Deadliness */
@@ -3263,7 +2433,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Ring of Skill */
+				/* Ring of Skill */
 				case SV_RING_SKILL:
 				{
 					/* Bonus to Skill */
@@ -3285,7 +2455,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Ring of Protection */
+				/* Ring of Protection */
 				case SV_RING_PROTECTION:
 				{
 					/* Bonus to armor class */
@@ -3307,7 +2477,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Ring of Combat */
+				/* Ring of Combat */
 				case SV_RING_COMBAT:
 				{
 					/* Bonus to both Deadliness and to Skill */
@@ -3340,7 +2510,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 			/* Analyze */
 			switch (o_ptr->sval)
 			{
-					/* Amulet of wisdom/charisma/intelligence. */
+				/* Amulet of wisdom/charisma/intelligence. */
 				case SV_AMULET_WISDOM:
 				case SV_AMULET_CHARISMA:
 				case SV_AMULET_INTELLIGENCE:
@@ -3363,7 +2533,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Amulet of the Magi -- never cursed */
+				/* Amulet of the Magi -- never cursed */
 				case SV_AMULET_THE_MAGI:
 				{
 					o_ptr->pval = randint(5) + m_bonus(5, level);
@@ -3373,13 +2543,12 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					rating += 20;
 
 					/* Mention the item */
-					if (cheat_peek)
-						object_mention(o_ptr);
+					if (cheat_peek) object_mention(o_ptr);
 
 					break;
 				}
 
-					/* Amulets of Escaping. */
+				/* Amulets of Escaping. */
 				case SV_AMULET_ESCAPING:
 				{
 					/* Assign an activation. */
@@ -3389,7 +2558,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Amulets of the Lion. -BR- */
+				/* Amulets of the Lion. -BR- */
 				case SV_AMULET_LION:
 				{
 					/* Assign an activation. */
@@ -3399,7 +2568,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Amulet of Doom -- always cursed */
+				/* Amulet of Doom -- always cursed */
 				case SV_AMULET_DOOM:
 				{
 					/* Broken */
@@ -3415,7 +2584,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
 					break;
 				}
 
-					/* Amulet of magical item mastery. */
+				/* Amulet of magical item mastery. */
 				case SV_AMULET_MAGIC_MASTERY:
 				{
 					o_ptr->pval = 1 + m_bonus(4, level);
@@ -3448,7 +2617,7 @@ static void a_m_aux_3(object_type * o_ptr, int level, int power)
  *
  * Hack -- note the special code for various items
  */
-static void a_m_aux_4(object_type * o_ptr, int level, int power)
+static void a_m_aux_4(object_type *o_ptr, int level, int power)
 {
 	object_kind *k_ptr = &k_info[o_ptr->k_idx];
 
@@ -3460,15 +2629,13 @@ static void a_m_aux_4(object_type * o_ptr, int level, int power)
 			/* Hack -- Torches -- random fuel */
 			if (o_ptr->sval == SV_LITE_TORCH)
 			{
-				if (o_ptr->pval > 0)
-					o_ptr->pval = randint(o_ptr->pval);
+				if (o_ptr->pval > 0) o_ptr->pval = randint(o_ptr->pval);
 			}
 
 			/* Hack -- Lanterns -- random fuel */
 			if (o_ptr->sval == SV_LITE_LANTERN)
 			{
-				if (o_ptr->pval > 0)
-					o_ptr->pval = randint(o_ptr->pval);
+				if (o_ptr->pval > 0) o_ptr->pval = randint(o_ptr->pval);
 			}
 
 			break;
@@ -3477,7 +2644,7 @@ static void a_m_aux_4(object_type * o_ptr, int level, int power)
 		case TV_WAND:
 		case TV_STAFF:
 		{
-			/* The wand or staff gets a number of initial charges equal 
+			/* The wand or staff gets a number of initial charges equal
 			 * to between 1/2 (+1) and the full object kind's pval.
 			 */
 			o_ptr->pval = k_ptr->pval / 2 + randint((k_ptr->pval + 1) / 2);
@@ -3495,20 +2662,17 @@ static void a_m_aux_4(object_type * o_ptr, int level, int power)
 		{
 			/* Hack -- pick a "value/difficulty", capable of being
 			 * as little as chest level - 16... */
-			o_ptr->pval =
-				(k_info[o_ptr->k_idx].level) + 20 - damroll(4, 9);
+			o_ptr->pval = (k_info[o_ptr->k_idx].level) + 20 - damroll(4, 9);
 
 			/* ...and never exceeding chest level + 4. */
 			if (o_ptr->pval > k_info[o_ptr->k_idx].level)
-				o_ptr->pval = k_info[o_ptr->k_idx].level + randint(4);
+				 o_ptr->pval = k_info[o_ptr->k_idx].level + randint(4);
 
 			/* Value/difficulty cannot be less than 5. */
-			if (o_ptr->pval < 5)
-				o_ptr->pval = 5;
+			if (o_ptr->pval < 5) o_ptr->pval = 5;
 
 			/* Never exceed "value/difficulty" of 99. */
-			if (o_ptr->pval > 99)
-				o_ptr->pval = 99;
+			if (o_ptr->pval > 99) o_ptr->pval = 99;
 
 			break;
 		}
@@ -3549,29 +2713,26 @@ static void a_m_aux_4(object_type * o_ptr, int level, int power)
  * true, then the item gets 3 extra "attempts" to become an artifact.
  *
  */
-void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
-	bool great)
+void apply_magic(object_type *o_ptr, int lev, bool okay, bool good, bool great)
 {
 	int i, rolls, good_percent, great_percent, power;
 
+	object_kind *k_ptr = &k_info[o_ptr->k_idx];
+
 	/* Maximum "level" for various things */
-	if (lev > MAX_DEPTH - 1)
-		lev = MAX_DEPTH - 1;
+	if (lev > MAX_DEPTH - 1) lev = MAX_DEPTH - 1;
 
+	/* Base chance of being "good". */
+	good_percent = lev + 15;
 
-	/* Base chance of being "good".   Reduced in Oangband. */
-	good_percent = 2 * lev / 3 + 10;
-
-	/* Maximal chance of being "good".  Reduced in Oangband. */
-	if (good_percent > 60)
-		good_percent = 60;
+	/* Maximal chance of being "good". */
+	if (good_percent > 80) good_percent = 80;
 
 	/* Base chance of being "great".  Increased in Oangband. */
 	great_percent = (good_percent / 2) + 5;
 
 	/* Maximal chance of being "great".  Increased in Oangband. */
-	if (great_percent > 30)
-		great_percent = 30;
+	if (great_percent > 35) great_percent = 35;
 
 
 	/* Assume normal */
@@ -3584,8 +2745,7 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		power = 1;
 
 		/* Roll for "great" */
-		if (great || (rand_int(100) < great_percent))
-			power = 2;
+		if (great || (rand_int(100) < great_percent)) power = 2;
 	}
 
 	/* Roll for "cursed" */
@@ -3595,8 +2755,7 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		power = -1;
 
 		/* Roll for "broken" */
-		if (rand_int(100) < great_percent)
-			power = -2;
+		if (rand_int(100) < great_percent) power = -2;
 	}
 
 
@@ -3604,23 +2763,19 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 	rolls = 0;
 
 	/* Get one roll if excellent */
-	if (power >= 2)
-		rolls = 1;
+	if (power >= 2) rolls = 1;
 
 	/* Hack -- Get four rolls if forced great */
-	if (great)
-		rolls = 4;
+	if (great) rolls = 4;
 
 	/* Hack -- Get no rolls if not allowed */
-	if (!okay || o_ptr->name1)
-		rolls = 0;
+	if (!okay || o_ptr->name1) rolls = 0;
 
 	/* Roll for artifacts if allowed */
 	for (i = 0; i < rolls; i++)
 	{
 		/* Roll for an artifact */
-		if (make_artifact(o_ptr))
-			break;
+		if (make_artifact(o_ptr)) break;
 	}
 
 
@@ -3643,12 +2798,10 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		o_ptr->weight = a_ptr->weight;
 
 		/* Hack -- extract the "broken" flag */
-		if (!a_ptr->cost)
-			o_ptr->ident |= (IDENT_BROKEN);
+		if (!a_ptr->cost) o_ptr->ident |= (IDENT_BROKEN);
 
 		/* Hack -- extract the "cursed" flag */
-		if (a_ptr->flags3 & (TR3_LIGHT_CURSE))
-			o_ptr->ident |= (IDENT_CURSED);
+		if (a_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 
 		/* Transfer the activation information. */
 		if (a_ptr->activation)
@@ -3661,15 +2814,13 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		rating += 10;
 
 		/* Mega-Hack -- increase the rating again */
-		if (a_ptr->cost > 50000L)
-			rating += 10;
+		if (a_ptr->cost > 50000L) rating += 10;
 
 		/* Set the good item flag */
 		good_item_flag = TRUE;
 
 		/* Cheat -- peek at the item */
-		if (cheat_peek)
-			object_mention(o_ptr);
+		if (cheat_peek) object_mention(o_ptr);
 
 		/* Done */
 		return;
@@ -3684,25 +2835,24 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		case TV_SWORD:
 		{
 			/* All melee weapons get a chance to improve their base
-			 * damage dice.   Note the maximum value for dd*ds of 40.
+			 * damage dice.
 			 */
+			/* Reduced values and removed hard limit on (ds*dd) -BR- */
 			int newdicesides = 0;
 
-			if ((rand_int(3 * (o_ptr->dd + 1) * (o_ptr->ds + 1)) == 0) &&
-				((o_ptr->dd * 3 * o_ptr->ds / 2) < 41))
+			if (rand_int(3 * (o_ptr->dd + 1) * (o_ptr->ds + 1)) == 0)
 			{
-				newdicesides = 3 * o_ptr->ds / 2;
+				newdicesides = 4 * o_ptr->ds / 3;
 
-				if ((rand_int((o_ptr->dd + 2) * (o_ptr->ds + 2) / 4) == 0)
-					&& (o_ptr->dd * 2 * o_ptr->ds < 41))
+				if (rand_int((o_ptr->dd + 2) *
+					(o_ptr->ds + 2) / 4) == 0)
 				{
-					newdicesides = 2 * o_ptr->ds;
+					newdicesides = 3 * o_ptr->ds / 2;
 				}
 				/* If at least the first test succeeded, improve
 				 * the damage dice.
 				 */
-				if (newdicesides != 0)
-					o_ptr->ds = newdicesides;
+				if (newdicesides != 0) o_ptr->ds = newdicesides;
 			}
 			break;
 		}
@@ -3713,15 +2863,15 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		case TV_BOLT:
 		{
 			/* Up to three chances to enhance damage dice. */
-			if (randint(12) == 1)
+			if (randint(8) == 1)
 			{
-				o_ptr->ds += 2;
+				o_ptr->ds += 1;
 				if (randint(6) == 1)
 				{
-					o_ptr->ds += 2;
+					o_ptr->ds += 1;
 					if (randint(6) == 1)
 					{
-						o_ptr->ds += 2;
+						 o_ptr->ds += 1;
 					}
 				}
 			}
@@ -3741,8 +2891,16 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		case TV_ARROW:
 		case TV_BOLT:
 		{
-			if (power)
-				a_m_aux_1(o_ptr, lev, power);
+			if ((power > 1) || (power < -1))
+			{
+				int ego_power;
+
+				ego_power = make_ego_item(o_ptr, power);
+
+				if (ego_power) power = ego_power;
+			}
+
+			if (power) a_m_aux_1(o_ptr, lev, power);
 			break;
 		}
 
@@ -3833,16 +2991,23 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		case TV_GLOVES:
 		case TV_BOOTS:
 		{
-			if (power)
-				a_m_aux_2(o_ptr, lev, power);
+			if ((power > 1) || (power < -1))
+			{
+				int ego_power;
+
+				ego_power = make_ego_item(o_ptr, power);
+
+				if (ego_power) power = ego_power;
+			}
+
+			if (power) a_m_aux_2(o_ptr, lev, power);
 			break;
 		}
 
 		case TV_RING:
 		case TV_AMULET:
 		{
-			if (!power && (rand_int(100) < 50))
-				power = -1;
+			if (!power && (rand_int(100) < 50)) power = -1;
 			a_m_aux_3(o_ptr, lev, power);
 			break;
 		}
@@ -3855,6 +3020,25 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 	}
 
 
+	/*
+	 * Throwing weapons, especially ego-items may sometimes be
+	 * perfectly  balanced.  Takes precedence over standard
+	 * ego-item "extra" powers.
+	 */
+	if ((k_ptr->flags1 & (TR1_THROWING)) && (o_ptr->xtra1 == 0))
+	{
+		int j;
+
+		/* 22% of standard items, 44% of ego items */
+		j = (o_ptr->name2) ? 4 : 2;
+
+		if (rand_int(9) < j)
+		{
+			o_ptr->xtra1 = OBJECT_XTRA_TYPE_BALANCE;
+			o_ptr->xtra2 = (byte)rand_int(OBJECT_XTRA_SIZE_BALANCE);
+		}
+	}
+
 	/* Hack -- analyze ego-items */
 	if (o_ptr->name2)
 	{
@@ -3865,18 +3049,9 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		/* Extract the flags */
 		object_flags(o_ptr, &f1, &f2, &f3);
 
-
 		/* Extra powers and modifications */
 		switch (o_ptr->name2)
 		{
-			case EGO_HA:
-			case EGO_DF:
-			{
-				o_ptr->xtra1 = OBJECT_XTRA_TYPE_SUSTAIN;
-				o_ptr->xtra2 = (byte) rand_int(OBJECT_XTRA_SIZE_SUSTAIN);
-				break;
-			}
-
 			case EGO_BALROG:
 			{
 				o_ptr->weight = k_info[o_ptr->k_idx].weight * 3;
@@ -3885,52 +3060,47 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 				o_ptr->xtra2 = ACT_BALROG_WHIP;
 				break;
 			}
-
-			case EGO_PERMANENCE:
-			case EGO_ELVENKIND:
-			case EGO_AMAN:
-			{
-				o_ptr->xtra1 = OBJECT_XTRA_TYPE_RESIST;
-				o_ptr->xtra2 = (byte) rand_int(OBJECT_XTRA_SIZE_RESIST);
-				break;
-			}
-
-			case EGO_BLESS_BLADE:
-			case EGO_MAGI:
-			{
-				o_ptr->xtra1 = OBJECT_XTRA_TYPE_POWER;
-				o_ptr->xtra2 = (byte) rand_int(OBJECT_XTRA_SIZE_POWER);
-				break;
-			}
-
-				/* Dwarven armour is strong and light. */
+			/* Dwarven armour is strong and light. */
 			case EGO_DWARVEN:
 			{
 				o_ptr->weight = (2 * k_info[o_ptr->k_idx].weight / 3);
 				o_ptr->ac = k_info[o_ptr->k_idx].ac + 5;
 				break;
 			}
-
 		}
 
-		/* Ego-item throwing weapons may sometimes be perfectly 
-		 * balanced, unless they have some other extra power.
-		 */
-		if ((f1 & (TR1_THROWING)) && (randint(3) == 1) &&
-			(o_ptr->xtra1 == 0))
+		/* Extra powers */
+		/* Don't override perfect balance */
+		if ((e_ptr->xtra != 0) && (o_ptr->xtra1 == 0))
 		{
-			o_ptr->xtra1 = OBJECT_XTRA_TYPE_BALANCE;
-			o_ptr->xtra2 = (byte) rand_int(OBJECT_XTRA_SIZE_BALANCE);
-		}
+			o_ptr->xtra1 = e_ptr->xtra;
+			switch (o_ptr->xtra1)
+			{
+				case OBJECT_XTRA_TYPE_SUSTAIN:
+				{
+					o_ptr->xtra2 = (byte)rand_int(OBJECT_XTRA_SIZE_SUSTAIN);
+					break;
+				}
 
+				case OBJECT_XTRA_TYPE_RESIST:
+				{
+					o_ptr->xtra2 = (byte)rand_int(OBJECT_XTRA_SIZE_RESIST);
+					break;
+				}
+
+				case OBJECT_XTRA_TYPE_POWER:
+				{
+					o_ptr->xtra2 = (byte)rand_int(OBJECT_XTRA_SIZE_POWER);
+					break;
+				}
+			}
+		}
 
 		/* Hack -- acquire "broken" flag */
-		if (!e_ptr->cost)
-			o_ptr->ident |= (IDENT_BROKEN);
+		if (!e_ptr->cost) o_ptr->ident |= (IDENT_BROKEN);
 
 		/* Hack -- acquire "cursed" flag */
-		if (e_ptr->flags3 & (TR3_LIGHT_CURSE))
-			o_ptr->ident |= (IDENT_CURSED);
+		if (e_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 
 		/* Apply extra bonuses or penalties. */
 		if ((e_ptr->max_to_h > 0) && (e_ptr->max_to_h < 129))
@@ -3954,14 +3124,12 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 			o_ptr->pval -= randint(e_ptr->max_pval - 128);
 
 
-		/* Hack -- Frequently neaten missile to_h and to_d, for improved 
+		/* Hack -- Frequently neaten missile to_h and to_d, for improved
 		 * stacking qualities.
 		 */
 		{
-			if ((o_ptr->to_h % 2 == 1) && (randint(4) != 1))
-				o_ptr->to_h++;
-			if ((o_ptr->to_d % 2 == 1) && (randint(4) != 1))
-				o_ptr->to_d++;
+			if ((o_ptr->to_h % 2 == 1) && (randint(4) != 1)) o_ptr->to_h++;
+			if ((o_ptr->to_d % 2 == 1) && (randint(4) != 1)) o_ptr->to_d++;
 		}
 
 
@@ -3969,8 +3137,7 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		rating += e_ptr->rating;
 
 		/* Cheat -- describe the item */
-		if (cheat_peek)
-			object_mention(o_ptr);
+		if (cheat_peek) object_mention(o_ptr);
 
 		/* Done */
 		return;
@@ -3982,12 +3149,10 @@ void apply_magic(object_type * o_ptr, int lev, bool okay, bool good,
 		object_kind *k_ptr = &k_info[o_ptr->k_idx];
 
 		/* Hack -- acquire "broken" flag */
-		if (!k_ptr->cost)
-			o_ptr->ident |= (IDENT_BROKEN);
+		if (!k_ptr->cost) o_ptr->ident |= (IDENT_BROKEN);
 
 		/* Hack -- acquire "cursed" flag */
-		if (k_ptr->flags3 & (TR3_LIGHT_CURSE))
-			o_ptr->ident |= (IDENT_CURSED);
+		if (k_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 	}
 }
 
@@ -4000,10 +3165,8 @@ static bool kind_is_right_kind(int k_idx)
 	object_kind *k_ptr = &k_info[k_idx];
 
 	/* We are only looking for non-worthless items of the tval asked for. */
-	if ((k_ptr->tval == required_tval) && (k_ptr->cost > 0))
-		return (TRUE);
-	else
-		return (FALSE);
+	if ((k_ptr->tval == required_tval) && (k_ptr->cost > 0)) return (TRUE);
+	else return (FALSE);
 }
 
 /*
@@ -4017,7 +3180,7 @@ static bool kind_is_good(int k_idx)
 	/* Analyze the item type */
 	switch (k_ptr->tval)
 	{
-			/* Armor -- Good unless damaged */
+		/* Armor -- Good unless damaged */
 		case TV_HARD_ARMOR:
 		case TV_SOFT_ARMOR:
 		case TV_DRAG_ARMOR:
@@ -4028,25 +3191,22 @@ static bool kind_is_good(int k_idx)
 		case TV_HELM:
 		case TV_CROWN:
 		{
-			if (k_ptr->to_a < 0)
-				return (FALSE);
+			if (k_ptr->to_a < 0) return (FALSE);
 			return (TRUE);
 		}
 
-			/* Weapons -- Good unless damaged.  Diggers are no longer good. */
+		/* Weapons -- Good unless damaged.  Diggers are no longer good. */
 		case TV_BOW:
 		case TV_SWORD:
 		case TV_HAFTED:
 		case TV_POLEARM:
 		{
-			if (k_ptr->to_h < 0)
-				return (FALSE);
-			if (k_ptr->to_d < 0)
-				return (FALSE);
+			if (k_ptr->to_h < 0) return (FALSE);
+			if (k_ptr->to_d < 0) return (FALSE);
 			return (TRUE);
 		}
 
-			/* Ammo -- Shots/Arrows/Bolts are good. */
+		/* Ammo -- Shots/Arrows/Bolts are good. */
 		case TV_SHOT:
 		case TV_BOLT:
 		case TV_ARROW:
@@ -4054,136 +3214,106 @@ static bool kind_is_good(int k_idx)
 			return (TRUE);
 		}
 
-			/* Books -- High level books are good */
+		/* Books -- High level books are good */
 		case TV_MAGIC_BOOK:
 		case TV_PRAYER_BOOK:
 		case TV_DRUID_BOOK:
 		case TV_NECRO_BOOK:
 		{
-			if (k_ptr->sval >= SV_BOOK_MIN_GOOD)
-				return (TRUE);
+			if (k_ptr->sval >= SV_BOOK_MIN_GOOD) return (TRUE);
 			return (FALSE);
 		}
 
-			/* Rings -- Rings of Speed and of Telepathy are good, as are any with a high enough value.
-			 */
+		/* Rings -- Rings of Speed and of Telepathy are good, as are any with a high enough value.
+		 */
 		case TV_RING:
 		{
 
-			if (k_ptr->sval == SV_RING_SPEED)
-				return (TRUE);
-			if (k_ptr->sval == SV_RING_ESP)
-				return (TRUE);
+			if (k_ptr->sval == SV_RING_SPEED) return (TRUE);
+			if (k_ptr->sval == SV_RING_ESP) return (TRUE);
 
-			if (k_ptr->cost >= 500 + p_ptr->depth * 90)
-				return (TRUE);
+			if (k_ptr->cost >= 500 + p_ptr->depth * 90) return (TRUE);
 
 			return (FALSE);
 		}
 
-			/* Amulets -- Amulets of the Magi, of Escaping and of the Lion are 
-			 * good, as are any with a high enough value.
-			 */
+		/* Amulets -- Amulets of the Magi, of Escaping and of the Lion are
+		 * good, as are any with a high enough value.
+		 */
 		case TV_AMULET:
 		{
-			if (k_ptr->sval == SV_AMULET_THE_MAGI)
-				return (TRUE);
-			if (k_ptr->sval == SV_AMULET_ESCAPING)
-				return (TRUE);
-			if (k_ptr->sval == SV_AMULET_LION)
-				return (TRUE);
+			if (k_ptr->sval == SV_AMULET_THE_MAGI) return (TRUE);
+			if (k_ptr->sval == SV_AMULET_ESCAPING) return (TRUE);
+			if (k_ptr->sval == SV_AMULET_LION) return (TRUE);
 
-			if (k_ptr->cost >= 500 + p_ptr->depth * 90)
-				return (TRUE);
+			if (k_ptr->cost >= 500 + p_ptr->depth * 90) return (TRUE);
 
 			return (FALSE);
 		}
 
-			/* Chests are always good. */
+		/* Chests are always good. */
 		case TV_CHEST:
 		{
 			return (TRUE);
 		}
 
-			/* Wands of Dragon Fire, Cold, and Breath, and of Annihilation
-			 * are good, as are any with a high enough value.
-			 */
+		/* Wands of Dragon Fire, Cold, and Breath, and of Annihilation
+		 * are good, as are any with a high enough value.
+		 */
 		case TV_WAND:
 		{
-			if (k_ptr->sval == SV_WAND_DRAGON_FIRE)
-				return (TRUE);
-			if (k_ptr->sval == SV_WAND_DRAGON_COLD)
-				return (TRUE);
-			if (k_ptr->sval == SV_WAND_DRAGON_BREATH)
-				return (TRUE);
-			if (k_ptr->sval == SV_WAND_ANNIHILATION)
-				return (TRUE);
+			if (k_ptr->sval == SV_WAND_DRAGON_FIRE) return (TRUE);
+			if (k_ptr->sval == SV_WAND_DRAGON_COLD) return (TRUE);
+			if (k_ptr->sval == SV_WAND_DRAGON_BREATH) return (TRUE);
+			if (k_ptr->sval == SV_WAND_ANNIHILATION) return (TRUE);
 
-			if (k_ptr->cost >= 400 + p_ptr->depth * 60)
-				return (TRUE);
+			if (k_ptr->cost >= 400 + p_ptr->depth * 60) return (TRUE);
 
 			return (FALSE);
 		}
 
-			/* Staffs of Power, Holiness, Mana Storm, and Starburst are good, 
-			 * as are any with a high enough value.
-			 */
+		/* Staffs of Power, Holiness, Mana Storm, and Starburst are good,
+		 * as are any with a high enough value.
+		 */
 		case TV_STAFF:
 		{
-			if (k_ptr->sval == SV_STAFF_POWER)
-				return (TRUE);
-			if (k_ptr->sval == SV_STAFF_HOLINESS)
-				return (TRUE);
-			if (k_ptr->sval == SV_STAFF_MSTORM)
-				return (TRUE);
-			if (k_ptr->sval == SV_STAFF_STARBURST)
-				return (TRUE);
+			if (k_ptr->sval == SV_STAFF_POWER) return (TRUE);
+			if (k_ptr->sval == SV_STAFF_HOLINESS) return (TRUE);
+			if (k_ptr->sval == SV_STAFF_MSTORM) return (TRUE);
+			if (k_ptr->sval == SV_STAFF_STARBURST) return (TRUE);
 
-			if (k_ptr->cost >= 500 + p_ptr->depth * 60)
-				return (TRUE);
+			if (k_ptr->cost >= 500 + p_ptr->depth * 60) return (TRUE);
 
 			return (FALSE);
 		}
 
-			/* Rods of ID, Curing, Restoration, Speed, Healing, Lighting
-			 * Strike, Northwinds, Dragonfire, and Glaurung's Blood are all
-			 * good, as are any with a high enough value.
-			 */
+		/* Rods of ID, Curing, Restoration, Speed, Healing, Lighting
+		 * Strike, Northwinds, Dragonfire, and Glaurung's Blood are all
+		 * good, as are any with a high enough value.
+		 */
 		case TV_ROD:
 		{
-			if (k_ptr->sval == SV_ROD_IDENTIFY)
-				return (TRUE);
-			if (k_ptr->sval == SV_ROD_CURING)
-				return (TRUE);
-			if (k_ptr->sval == SV_ROD_RESTORATION)
-				return (TRUE);
-			if (k_ptr->sval == SV_ROD_SPEED)
-				return (TRUE);
-			if (k_ptr->sval == SV_ROD_HEALING)
-				return (TRUE);
-			if (k_ptr->sval == SV_ROD_LIGHTINGSTRIKE)
-				return (TRUE);
-			if (k_ptr->sval == SV_ROD_NORTHWINDS)
-				return (TRUE);
-			if (k_ptr->sval == SV_ROD_DRAGONFIRE)
-				return (TRUE);
-			if (k_ptr->sval == SV_ROD_GLAURUNGS)
-				return (TRUE);
+			if (k_ptr->sval == SV_ROD_IDENTIFY) return (TRUE);
+			if (k_ptr->sval == SV_ROD_CURING) return (TRUE);
+			if (k_ptr->sval == SV_ROD_RESTORATION) return (TRUE);
+			if (k_ptr->sval == SV_ROD_SPEED) return (TRUE);
+			if (k_ptr->sval == SV_ROD_HEALING) return (TRUE);
+			if (k_ptr->sval == SV_ROD_LIGHTINGSTRIKE) return (TRUE);
+			if (k_ptr->sval == SV_ROD_NORTHWINDS) return (TRUE);
+			if (k_ptr->sval == SV_ROD_DRAGONFIRE) return (TRUE);
+			if (k_ptr->sval == SV_ROD_GLAURUNGS) return (TRUE);
 
-			if (k_ptr->cost >= 500 + p_ptr->depth * 100)
-				return (TRUE);
+			if (k_ptr->cost >= 500 + p_ptr->depth * 100) return (TRUE);
 
 			return (FALSE);
 		}
 
-			/*  Any potion or scroll that costs a certain amount or more must be good. */
+		/*  Any potion or scroll that costs a certain amount or more must be good. */
 		case TV_POTION:
 		case TV_SCROLL:
 		{
-			if (k_ptr->cost >= 10000)
-				return (TRUE);
-			if (k_ptr->cost >= 500 + p_ptr->depth * 110)
-				return (TRUE);
+			if (k_ptr->cost >= 10000) return (TRUE);
+			if (k_ptr->cost >= 500 + p_ptr->depth * 110) return (TRUE);
 			return (FALSE);
 		}
 	}
@@ -4203,28 +3333,31 @@ static bool kind_is_good(int k_idx)
  *
  * Reject some poor items -LM-
  */
-bool make_object(object_type * j_ptr, bool good, bool great,
-	bool exact_kind)
+bool make_object(object_type *j_ptr, bool good, bool great, bool exact_kind)
 {
 	int prob, base;
 
 	object_kind *k_ptr;
 
-	bool sq_flag = FALSE;
+	/* Chance of "special object" - now depth dependant */
+	prob = (1000 - (6 * object_level));
 
-	/* Chance of "special object" */
-	prob = ((good) ? 10 : 1000);
+	/* Limit base chance of "special object" */
+	if (prob < 700) prob = 700;
 
-	/* Base level for the object.  Only "great" objects get this bonus 
+	/* Increase chance of "special object" for good items */
+	if (good) prob = 10;
+
+	/* Base level for the object.  Only "great" objects get this bonus
 	 * in Oangband.
 	 */
 	base = (great ? (object_level + 10) : object_level);
 
 
-	/* If an object is rejected because it is sufficiently low-level and 
+	/* If an object is rejected because it is sufficiently low-level and
 	 * cheap to be of little possible interest, try again.
 	 */
-  try_again:
+	try_again:
 	;
 
 
@@ -4245,7 +3378,7 @@ bool make_object(object_type * j_ptr, bool good, bool great,
 			get_obj_num_prep();
 		}
 
-		/* Objects with a particular tval.  Only activate if there is a 
+		/* Objects with a particular tval.  Only activate if there is a
 		 * valid tval to restrict to. */
 		if (exact_kind && required_tval)
 		{
@@ -4267,11 +3400,11 @@ bool make_object(object_type * j_ptr, bool good, bool great,
 			 */
 			if (get_obj_num_hook)
 			{
-				/* Clear restriction */
-				get_obj_num_hook = NULL;
+				   /* Clear restriction */
+				   get_obj_num_hook = NULL;
 
-				/* Prepare allocation table */
-				get_obj_num_prep();
+				   /* Prepare allocation table */
+				   get_obj_num_prep();
 			}
 
 			/* No object was created. */
@@ -4281,21 +3414,21 @@ bool make_object(object_type * j_ptr, bool good, bool great,
 		/* Get the object kind. */
 		k_ptr = &k_info[k_idx];
 
-		/* Usually (67% chance) forbid very low-level objects that are 
+		/* Usually (67% chance) forbid very low-level objects that are
 		 * intrinsically worthless.
 		 */
-		if ((k_ptr->level < object_level / 4) && (k_ptr->cost < 1) &&
-			(randint(3) != 1))
-			goto try_again;
+		if ((k_ptr->level < object_level / 4) &&
+			(k_ptr->cost < 1) &&
+			(randint(3) != 1)) goto try_again;
 
-		/* Sometimes (33% chance) forbid very low-level objects that aren't 
+		/* Sometimes (33% chance) forbid very low-level objects that aren't
 		 * worth very much.
 		 */
 		else if ((k_ptr->level < object_level / 4) &&
-			(k_ptr->cost < object_level - 20) && (randint(3) == 1))
-			goto try_again;
+			(k_ptr->cost < object_level - 20) &&
+			(randint(3) == 1)) goto try_again;
 
-		/* Hack -- If a chest is specifically asked for, almost always 
+		/* Hack -- If a chest is specifically asked for, almost always
 		 * winnow out any not sufficiently high-level.
 		 */
 		if (required_tval == TV_CHEST)
@@ -4304,11 +3437,10 @@ bool make_object(object_type * j_ptr, bool good, bool great,
 			int tmp = object_level > 100 ? 100 : object_level;
 
 			if ((k_ptr->level < 2 * (tmp + 3) / 4 + randint(tmp / 4)) &&
-				(randint(10) != 1))
-				goto try_again;
+				(randint(10) != 1)) goto try_again;
 		}
 
-		/* Clear any special object restriction, and prepare the standard 
+		/* Clear any special object restriction, and prepare the standard
 		 * object allocation table.
 		 */
 		if (get_obj_num_hook)
@@ -4319,17 +3451,6 @@ bool make_object(object_type * j_ptr, bool good, bool great,
 			/* Prepare allocation table */
 			get_obj_num_prep();
 		}
-
-		/* Squelch it? */
-		/* Extra Paranoia about squelch non-'squelch on creation'
-		 * type items.  -BR-
-		 */
-		if ((k_info[k_idx].tval < 16) || (k_info[k_idx].tval > 38))
-#if 1 /* BUG -- TNB */
-			sq_flag = (k_info[k_idx].squelch && k_info[k_idx].aware);
-#else /* BUG -- TNB */
-			sq_flag = (k_info[k_idx].squelch & k_info[k_idx].aware);
-#endif /* BUG -- TNB */
 
 		/* Prepare the object */
 		object_prep(j_ptr, k_idx);
@@ -4345,11 +3466,15 @@ bool make_object(object_type * j_ptr, bool good, bool great,
 	switch (j_ptr->tval)
 	{
 		case TV_SPIKE:
+		{
+			j_ptr->number = damroll(6, 7);
+			break;
+		}
 		case TV_SHOT:
 		case TV_ARROW:
 		case TV_BOLT:
 		{
-			j_ptr->number = damroll(6, 7);
+			j_ptr->number = damroll(10, 7);
 			break;
 		}
 		case TV_FOOD:
@@ -4358,11 +3483,12 @@ bool make_object(object_type * j_ptr, bool good, bool great,
 				j_ptr->number = damroll(2, 3);
 			break;
 		}
+		case TV_HAFTED:
+		case TV_SWORD:
 		case TV_POLEARM:
 		{
-			if ((k_ptr->sval == SV_DART) && (!j_ptr->name1) &&
-				(randint(2) == 1))
-				j_ptr->number = damroll(2, 2);
+			if ((k_ptr->flags1 & (TR1_THROWING)) && (!j_ptr->name1) &&
+				(randint(2) == 1)) j_ptr->number = damroll(2, 2);
 			break;
 		}
 		default:
@@ -4373,42 +3499,33 @@ bool make_object(object_type * j_ptr, bool good, bool great,
 
 	/* Notice "okay" out-of-depth objects */
 	if (!cursed_p(j_ptr) && !broken_p(j_ptr) &&
-		(k_info[j_ptr->k_idx].level > p_ptr->depth))
+	    (k_info[j_ptr->k_idx].level > p_ptr->depth))
 	{
 		/* Rating increase */
 		rating += (k_info[j_ptr->k_idx].level - p_ptr->depth);
 
 		/* Cheat -- peek at items */
-		if (cheat_peek)
-			object_mention(j_ptr);
+		if (cheat_peek) object_mention(j_ptr);
 	}
 
-	/* Do not squelch artifacts */
-	if (j_ptr->name1)
-		sq_flag = FALSE;
-
-	if (sq_flag)
-		do_squelch_item(j_ptr);
-
 	/* Return */
-	return (TRUE);
+	return(TRUE);
 }
 
 
 
 /*
- * Make a treasure object.  This function has been reworked in Oangband, 
+ * Make a treasure object.  This function has been reworked in Oangband,
  * but is still a bit of a hack.
  */
-bool make_gold(object_type * j_ptr)
+bool make_gold(object_type *j_ptr)
 {
 	int i;
 	int treasure = 0;
 	int gold_depth, first_gold_idx;
 
 	/* Hack -- Creeping Coins only generate "themselves" */
-	if (coin_type)
-		treasure = coin_type;
+	if (coin_type) treasure = coin_type;
 
 
 	else
@@ -4420,19 +3537,16 @@ bool make_gold(object_type * j_ptr)
 		gold_depth = (object_level / 2) + randint((object_level + 1) / 2);
 
 		/* Apply "extra" magic. */
-		if (rand_int(GREAT_OBJ) == 0)
-			gold_depth += randint(gold_depth);
+		if (rand_int(GREAT_OBJ) == 0) gold_depth += randint(gold_depth);
 
 		/* Find the highest-level legal gold object. */
 		for (i = first_gold_idx; i < first_gold_idx + SV_GOLD_MAX; i++)
 		{
 			/* Paranoia -- Skip objects without value. */
-			if (!k_info[i].cost)
-				continue;
+			if (!k_info[i].cost) continue;
 
 			/* Stop if we're going too deep. */
-			if (k_info[i].level > gold_depth)
-				break;
+			if (k_info[i].level > gold_depth) break;
 
 			/* Otherwise, keep this index. */
 			treasure = i;
@@ -4440,17 +3554,15 @@ bool make_gold(object_type * j_ptr)
 	}
 
 	/* Report failure.  This should not happen. */
-	if (!treasure)
-		return (FALSE);
+	if (!treasure) return (FALSE);
 
 
 	/* Prepare a gold object */
 	object_prep(j_ptr, treasure);
 
 	/* Treasure can be worth between 1/2 and the full maximal value. */
-	j_ptr->pval =
-		k_info[treasure].cost / 2 + randint((k_info[treasure].cost +
-			1) / 2);
+	j_ptr->pval = k_info[treasure].cost / 2 +
+			randint((k_info[treasure].cost + 1) / 2);
 
 	/* Success */
 	return (TRUE);
@@ -4461,7 +3573,7 @@ bool make_gold(object_type * j_ptr)
 /*
  * Let the floor carry an object
  */
-s16b floor_carry(int y, int x, object_type * j_ptr)
+s16b floor_carry(int y, int x, object_type *j_ptr)
 {
 	int n = 0;
 
@@ -4471,8 +3583,7 @@ s16b floor_carry(int y, int x, object_type * j_ptr)
 
 
 	/* Scan objects in that grid for combination */
-	for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -4487,14 +3598,6 @@ s16b floor_carry(int y, int x, object_type * j_ptr)
 		{
 			/* Combine the items */
 			object_absorb(o_ptr, j_ptr);
-
-#if 1 /* Icons may change based on number in a group! -- TNB */
-			/* Notice */
-			note_spot(y, x);
-
-			/* Redraw */
-			lite_spot(y, x);
-#endif /* TNB */
 
 			/* Result */
 			return (this_o_idx);
@@ -4559,7 +3662,7 @@ s16b floor_carry(int y, int x, object_type * j_ptr)
  * the object can combine, stack, or be placed.   Artifacts will try very
  * hard to be placed, including "teleporting" to a useful grid if needed.
  */
-void drop_near(object_type * j_ptr, int chance, int y, int x)
+void drop_near(object_type *j_ptr, int chance, int y, int x)
 {
 	int i, k, d, s;
 
@@ -4570,7 +3673,7 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 
 	s16b this_o_idx, next_o_idx = 0;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	bool flag = FALSE;
 
@@ -4578,8 +3681,7 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 
 
 	/* Extract plural */
-	if (j_ptr->number != 1)
-		plural = TRUE;
+	if (j_ptr->number != 1) plural = TRUE;
 
 	/* Describe object */
 	object_desc(o_name, j_ptr, FALSE, 0);
@@ -4589,11 +3691,11 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 	if (!artifact_p(j_ptr) && (rand_int(100) < chance))
 	{
 		/* Message */
-		msg_format("The %s disappear%s.", o_name, (plural ? "" : "s"));
+		msg_format("The %s disappear%s.",
+			   o_name, (plural ? "" : "s"));
 
 		/* Debug */
-		if (p_ptr->wizard)
-			msg_print("Breakage (breakage).");
+		if (p_ptr->wizard) msg_print("Breakage (breakage).");
 
 		/* Failure */
 		return;
@@ -4622,31 +3724,26 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 			d = (dy * dy) + (dx * dx);
 
 			/* Ignore distant grids */
-			if (d > 10)
-				continue;
+			if (d > 10) continue;
 
 			/* Location */
 			ty = y + dy;
 			tx = x + dx;
 
 			/* Skip illegal grids */
-			if (!in_bounds_fully(ty, tx))
-				continue;
+			if (!in_bounds_fully(ty, tx)) continue;
 
 			/* Require line of sight */
-			if (!los(y, x, ty, tx))
-				continue;
+			if (!los(y, x, ty, tx)) continue;
 
 			/* Require floor space */
-			if (cave_feat[ty][tx] != FEAT_FLOOR)
-				continue;
+			if (cave_feat[ty][tx] != FEAT_FLOOR) continue;
 
 			/* No objects */
 			k = 0;
 
 			/* Scan objects in that grid */
-			for (this_o_idx = cave_o_idx[ty][tx]; this_o_idx;
-				this_o_idx = next_o_idx)
+			for (this_o_idx = cave_o_idx[ty][tx]; this_o_idx; this_o_idx = next_o_idx)
 			{
 				object_type *o_ptr;
 
@@ -4657,23 +3754,20 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 				next_o_idx = o_ptr->next_o_idx;
 
 				/* Check for possible combination */
-				if (object_similar(o_ptr, j_ptr))
-					comb = TRUE;
+				if (object_similar(o_ptr, j_ptr)) comb = TRUE;
 
 				/* Count objects */
 				k++;
 			}
 
 			/* Add new object */
-			if (!comb)
-				k++;
+			if (!comb) k++;
 
 			/* Paranoia */
-			if (k > 99)
-				continue;
+			if (k > 99) continue;
 
-			/* Calculate goodness of location, given distance from source of 
-			 * drop and number of objects.  Hack - If the player is dropping 
+			/* Calculate goodness of location, given distance from source of
+			 * drop and number of objects.  Hack - If the player is dropping
 			 * the item, encourage it to pile with up to 19 other items.
 			 */
 			if (cave_m_idx[y][x] < 0)
@@ -4686,16 +3780,13 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 			}
 
 			/* Skip bad values */
-			if (s < bs)
-				continue;
+			if (s < bs) continue;
 
 			/* New best value */
-			if (s > bs)
-				bn = 0;
+			if (s > bs) bn = 0;
 
 			/* Apply the randomizer to equivalent values */
-			if ((++bn >= 2) && (rand_int(bn) != 0))
-				continue;
+			if ((++bn >= 2) && (rand_int(bn) != 0)) continue;
 
 			/* Keep score */
 			bs = s;
@@ -4714,11 +3805,11 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 	if (!flag && !artifact_p(j_ptr))
 	{
 		/* Message */
-		msg_format("The %s disappear%s.", o_name, (plural ? "" : "s"));
+		msg_format("The %s disappear%s.",
+			   o_name, (plural ? "" : "s"));
 
 		/* Debug */
-		if (p_ptr->wizard)
-			msg_print("Breakage (no floor space).");
+		if (p_ptr->wizard) msg_print("Breakage (no floor space).");
 
 		/* Failure */
 		return;
@@ -4743,16 +3834,14 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 		}
 
 		/* Require floor space */
-		if (cave_feat[ty][tx] != FEAT_FLOOR)
-			continue;
+		if (cave_feat[ty][tx] != FEAT_FLOOR) continue;
 
 		/* Bounce to that location */
 		by = ty;
 		bx = tx;
 
 		/* Require floor space */
-		if (!cave_clean_bold(by, bx))
-			continue;
+		if (!cave_clean_bold(by, bx)) continue;
 
 		/* Okay */
 		flag = TRUE;
@@ -4763,11 +3852,11 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 	if (!floor_carry(by, bx, j_ptr))
 	{
 		/* Message */
-		msg_format("The %s disappear%s.", o_name, (plural ? "" : "s"));
+		msg_format("The %s disappear%s.",
+			   o_name, (plural ? "" : "s"));
 
 		/* Debug */
-		if (p_ptr->wizard)
-			msg_print("Breakage (too many objects).");
+		if (p_ptr->wizard) msg_print("Breakage (too many objects).");
 
 		/* Hack -- Preserve artifacts */
 		a_info[j_ptr->name1].creat_stat = 0;
@@ -4778,9 +3867,7 @@ void drop_near(object_type * j_ptr, int chance, int y, int x)
 
 
 	/* Sound */
-#ifndef ALLOW_SOUND
 	sound(SOUND_DROP);
-#endif
 
 	/* Mega-Hack -- no message if "dropped" by player */
 	/* Message when an object falls under the player */
@@ -4809,8 +3896,7 @@ void acquirement(int y1, int x1, int num, bool great)
 		object_wipe(i_ptr);
 
 		/* Make a good (or great) object */
-		if (!make_object(i_ptr, TRUE, great, FALSE))
-			continue;
+		if (!make_object(i_ptr, TRUE, great, FALSE)) continue;
 
 		/* Drop the object */
 		drop_near(i_ptr, -1, y1, x1);
@@ -4828,12 +3914,10 @@ void place_object(int y, int x, bool good, bool great, bool exact_kind)
 	object_type object_type_body;
 
 	/* Paranoia */
-	if (!in_bounds(y, x))
-		return;
+	if (!in_bounds(y, x)) return;
 
 	/* Hack -- require clean floor space */
-	if (!cave_clean_bold(y, x))
-		return;
+	if (!cave_clean_bold(y, x)) return;
 
 	/* Get local object */
 	i_ptr = &object_type_body;
@@ -4864,12 +3948,10 @@ void place_gold(int y, int x)
 	object_type object_type_body;
 
 	/* Paranoia */
-	if (!in_bounds(y, x))
-		return;
+	if (!in_bounds(y, x)) return;
 
 	/* Require clean floor space */
-	if (!cave_clean_bold(y, x))
-		return;
+	if (!cave_clean_bold(y, x)) return;
 
 	/* Get local object */
 	i_ptr = &object_type_body;
@@ -4881,7 +3963,7 @@ void place_gold(int y, int x)
 	if (make_gold(i_ptr))
 	{
 		/* Give it to the floor */
-		(void) floor_carry(y, x, i_ptr);
+		(void)floor_carry(y, x, i_ptr);
 	}
 }
 
@@ -4890,7 +3972,7 @@ void place_gold(int y, int x)
 /*
  * Hack -- instantiate a trap
  *
- * This function has been altered in Oangband to (in a hard-coded fashion) 
+ * This function has been altered in Oangband to (in a hard-coded fashion)
  * control trap level. -LM-
  */
 void pick_trap(int y, int x)
@@ -4900,11 +3982,10 @@ void pick_trap(int y, int x)
 	bool trap_is_okay = FALSE;
 
 	/* Paranoia */
-	if (cave_feat[y][x] != FEAT_INVIS)
-		return;
+	if (cave_feat[y][x] != FEAT_INVIS) return;
 
-	/* Try to create a trap appropriate to the level.  Make certain 
-	 * that at least one trap type can be made on any possible level.  
+	/* Try to create a trap appropriate to the level.  Make certain
+	 * that at least one trap type can be made on any possible level.
 	 * -LM- */
 	while (!(trap_is_okay))
 	{
@@ -4917,55 +3998,49 @@ void pick_trap(int y, int x)
 		/* Check legality. */
 		switch (feat)
 		{
-				/* trap doors */
+			/* trap doors */
 			case FEAT_TRAP_HEAD + 0x00:
 			{
 				/* Hack -- no trap doors on quest levels */
-				if (is_quest(p_ptr->depth))
-					trap_is_okay = FALSE;
+				if (is_quest(p_ptr->depth)) trap_is_okay = FALSE;
 
 				/* Hack -- no trap doors on the deepest level */
-				if (p_ptr->depth >= MAX_DEPTH - 1)
-					trap_is_okay = FALSE;
+				if (p_ptr->depth >= MAX_DEPTH-1) trap_is_okay = FALSE;
 
 				/* No trap doors at level 1 (instadeath risk). */
-				if (p_ptr->depth < 2)
-					trap_is_okay = FALSE;
+				if (p_ptr->depth < 2) trap_is_okay = FALSE;
 
 				break;
 			}
 
-				/* pits */
+			/* pits */
 			case FEAT_TRAP_HEAD + 0x01:
 			{
 				/* No pits at level 1 (instadeath risk). */
-				if (p_ptr->depth < 2)
-					trap_is_okay = FALSE;
+				if (p_ptr->depth < 2) trap_is_okay = FALSE;
 
 				break;
 			}
 
-				/* stat-reducing darts. */
+			/* stat-reducing darts. */
 			case FEAT_TRAP_HEAD + 0x02:
 			{
 				/* No darts above level 8. */
-				if (p_ptr->depth < 8)
-					trap_is_okay = FALSE;
+				if (p_ptr->depth < 8) trap_is_okay = FALSE;
 
 				break;
 			}
 
-				/* discolored spots */
+			/* discolored spots */
 			case FEAT_TRAP_HEAD + 0x03:
 			{
 				/* No discolored spots above level 5. */
-				if (p_ptr->depth < 5)
-					trap_is_okay = FALSE;
+				if (p_ptr->depth < 5) trap_is_okay = FALSE;
 
 				break;
 			}
 
-				/* gas trap */
+			/* gas trap */
 			case FEAT_TRAP_HEAD + 0x04:
 			{
 				/* Gas traps can exist anywhere. */
@@ -4973,37 +4048,34 @@ void pick_trap(int y, int x)
 				break;
 			}
 
-				/* summoning rune */
+			/* summoning rune */
 			case FEAT_TRAP_HEAD + 0x05:
 			{
 				/* No summoning runes above level 3. */
-				if (p_ptr->depth < 3)
-					trap_is_okay = FALSE;
+				if (p_ptr->depth < 3) trap_is_okay = FALSE;
 
 				break;
 			}
 
-				/* dungeon alteration */
+			/* dungeon alteration */
 			case FEAT_TRAP_HEAD + 0x06:
 			{
 				/* No dungeon alteration above level 20. */
-				if (p_ptr->depth < 20)
-					trap_is_okay = FALSE;
+				if (p_ptr->depth < 20) trap_is_okay = FALSE;
 
 				break;
 			}
 
-				/* alter char and reality */
+			/* alter char and reality */
 			case FEAT_TRAP_HEAD + 0x07:
 			{
 				/* No alter char and reality above level 60. */
-				if (p_ptr->depth < 60)
-					trap_is_okay = FALSE;
+				if (p_ptr->depth < 60) trap_is_okay = FALSE;
 
 				break;
 			}
 
-				/* move player */
+			/* move player */
 			case FEAT_TRAP_HEAD + 0x08:
 			{
 				/* Player movement traps can exist anywhere. */
@@ -5011,17 +4083,16 @@ void pick_trap(int y, int x)
 				break;
 			}
 
-				/* arrow, bolt, or shot */
+			/* arrow, bolt, or shot */
 			case FEAT_TRAP_HEAD + 0x09:
 			{
 				/* No arrow, bolt, or shots above level 4. */
-				if (p_ptr->depth < 4)
-					trap_is_okay = FALSE;
+				if (p_ptr->depth < 4) trap_is_okay = FALSE;
 
 				break;
 			}
 
-				/* Any other selection is not defined. */
+			/* Any other selection is not defined. */
 			default:
 			{
 				trap_is_okay = FALSE;
@@ -5049,12 +4120,10 @@ void pick_trap(int y, int x)
 void place_trap(int y, int x)
 {
 	/* Paranoia */
-	if (!in_bounds(y, x))
-		return;
+	if (!in_bounds(y, x)) return;
 
 	/* Require empty, clean, floor grid */
-	if (!cave_naked_bold(y, x))
-		return;
+	if (!cave_naked_bold(y, x)) return;
 
 	/* Place an invisible trap */
 	cave_set_feat(y, x, FEAT_INVIS);
@@ -5160,12 +4229,10 @@ void inven_item_charges(int item)
 	object_type *o_ptr = &inventory[item];
 
 	/* Require staff/wand */
-	if ((o_ptr->tval != TV_STAFF) && (o_ptr->tval != TV_WAND))
-		return;
+	if ((o_ptr->tval != TV_STAFF) && (o_ptr->tval != TV_WAND)) return;
 
 	/* Require known item */
-	if (!object_known_p(o_ptr))
-		return;
+	if (!object_known_p(o_ptr)) return;
 
 	/* Multiple charges */
 	if (o_ptr->pval != 1)
@@ -5190,16 +4257,16 @@ void inven_item_describe(int item)
 {
 	object_type *o_ptr = &inventory[item];
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	if (artifact_p(o_ptr) && object_known_p(o_ptr))
 	{
+
 		/* Get a description */
 		object_desc(o_name, o_ptr, FALSE, 3);
 
 		/* Print a message */
-		msg_format("You no longer have the %s (%c).", o_name,
-			index_to_label(item));
+		msg_format("You no longer have the %s (%c).", o_name, index_to_label(item));
 	}
 	else
 	{
@@ -5223,10 +4290,8 @@ void inven_item_increase(int item, int num)
 	num += o_ptr->number;
 
 	/* Bounds check */
-	if (num > 255)
-		num = 255;
-	else if (num < 0)
-		num = 0;
+	if (num > 255) num = 255;
+	else if (num < 0) num = 0;
 
 	/* Un-apply */
 	num -= o_ptr->number;
@@ -5263,12 +4328,10 @@ void inven_item_optimize(int item)
 	object_type *o_ptr = &inventory[item];
 
 	/* Only optimize real items */
-	if (!o_ptr->k_idx)
-		return;
+	if (!o_ptr->k_idx) return;
 
 	/* Only optimize empty items */
-	if (o_ptr->number)
-		return;
+	if (o_ptr->number) return;
 
 	/* The item is in the pack */
 	if (item < INVEN_WIELD)
@@ -5282,11 +4345,11 @@ void inven_item_optimize(int item)
 		for (i = item; i < INVEN_PACK; i++)
 		{
 			/* Hack -- slide object */
-			COPY(&inventory[i], &inventory[i + 1], object_type);
+			COPY(&inventory[i], &inventory[i+1], object_type);
 		}
 
 		/* Hack -- wipe hole */
-		(void) WIPE(&inventory[i], object_type);
+		(void)WIPE(&inventory[i], object_type);
 
 		/* Window stuff */
 		p_ptr->window |= (PW_INVEN);
@@ -5324,12 +4387,10 @@ void floor_item_charges(int item)
 	object_type *o_ptr = &o_list[item];
 
 	/* Require staff/wand */
-	if ((o_ptr->tval != TV_STAFF) && (o_ptr->tval != TV_WAND))
-		return;
+	if ((o_ptr->tval != TV_STAFF) && (o_ptr->tval != TV_WAND)) return;
 
 	/* Require known item */
-	if (!object_known_p(o_ptr))
-		return;
+	if (!object_known_p(o_ptr)) return;
 
 	/* Multiple charges */
 	if (o_ptr->pval != 1)
@@ -5355,7 +4416,7 @@ void floor_item_describe(int item)
 {
 	object_type *o_ptr = &o_list[item];
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	/* Get a description */
 	object_desc(o_name, o_ptr, TRUE, 3);
@@ -5376,10 +4437,8 @@ void floor_item_increase(int item, int num)
 	num += o_ptr->number;
 
 	/* Bounds check */
-	if (num > 255)
-		num = 255;
-	else if (num < 0)
-		num = 0;
+	if (num > 255) num = 255;
+	else if (num < 0) num = 0;
 
 	/* Un-apply */
 	num -= o_ptr->number;
@@ -5397,12 +4456,10 @@ void floor_item_optimize(int item)
 	object_type *o_ptr = &o_list[item];
 
 	/* Paranoia -- be sure it exists */
-	if (!o_ptr->k_idx)
-		return;
+	if (!o_ptr->k_idx) return;
 
 	/* Only optimize empty items */
-	if (o_ptr->number)
-		return;
+	if (o_ptr->number) return;
 
 	/* Delete the object */
 	delete_object_idx(item);
@@ -5415,13 +4472,12 @@ void floor_item_optimize(int item)
 /*
  * Check if we have space for an item in the pack without overflow
  */
-bool inven_carry_okay(object_type * o_ptr)
+bool inven_carry_okay(object_type *o_ptr)
 {
 	int j;
 
 	/* Empty slot? */
-	if (p_ptr->inven_cnt < INVEN_PACK - p_ptr->pack_size_reduce)
-		return (TRUE);
+	if (p_ptr->inven_cnt < INVEN_PACK - p_ptr->pack_size_reduce) return (TRUE);
 
 	/* Similar slot? */
 	for (j = 0; j < INVEN_PACK - p_ptr->pack_size_reduce; j++)
@@ -5429,12 +4485,10 @@ bool inven_carry_okay(object_type * o_ptr)
 		object_type *j_ptr = &inventory[j];
 
 		/* Skip non-objects */
-		if (!j_ptr->k_idx)
-			continue;
+		if (!j_ptr->k_idx) continue;
 
 		/* Check if the two items can be combined */
-		if (object_similar(j_ptr, o_ptr))
-			return (TRUE);
+		if (object_similar(j_ptr, o_ptr)) return (TRUE);
 	}
 
 	/* Nope */
@@ -5459,7 +4513,7 @@ bool inven_carry_okay(object_type * o_ptr)
  * Note that this code must remove any location/stack information
  * from the object once it is placed into the inventory.
  */
-s16b inven_carry(object_type * o_ptr)
+s16b inven_carry(object_type *o_ptr)
 {
 	int i, j, k;
 	int n = -1;
@@ -5473,8 +4527,7 @@ s16b inven_carry(object_type * o_ptr)
 		j_ptr = &inventory[j];
 
 		/* Skip non-objects */
-		if (!j_ptr->k_idx)
-			continue;
+		if (!j_ptr->k_idx) continue;
 
 		/* Hack -- track last item */
 		n = j;
@@ -5501,8 +4554,7 @@ s16b inven_carry(object_type * o_ptr)
 
 
 	/* Paranoia */
-	if (p_ptr->inven_cnt > INVEN_PACK)
-		return (-1);
+	if (p_ptr->inven_cnt > INVEN_PACK) return (-1);
 
 
 	/* Find an empty slot */
@@ -5511,8 +4563,7 @@ s16b inven_carry(object_type * o_ptr)
 		j_ptr = &inventory[j];
 
 		/* Use it if found */
-		if (!j_ptr->k_idx)
-			break;
+		if (!j_ptr->k_idx) break;
 	}
 
 	/* Use that slot */
@@ -5533,47 +4584,36 @@ s16b inven_carry(object_type * o_ptr)
 			j_ptr = &inventory[j];
 
 			/* Use empty slots */
-			if (!j_ptr->k_idx)
-				break;
+			if (!j_ptr->k_idx) break;
 
 			/* Hack -- readable books always come first */
 			if ((o_ptr->tval == mp_ptr->spell_book) &&
-				(j_ptr->tval != mp_ptr->spell_book)) break;
+			    (j_ptr->tval != mp_ptr->spell_book)) break;
 			if ((j_ptr->tval == mp_ptr->spell_book) &&
-				(o_ptr->tval != mp_ptr->spell_book)) continue;
+			    (o_ptr->tval != mp_ptr->spell_book)) continue;
 
 			/* Objects sort by decreasing type */
-			if (o_ptr->tval > j_ptr->tval)
-				break;
-			if (o_ptr->tval < j_ptr->tval)
-				continue;
+			if (o_ptr->tval > j_ptr->tval) break;
+			if (o_ptr->tval < j_ptr->tval) continue;
 
 			/* Non-aware (flavored) items always come last */
-			if (!object_aware_p(o_ptr))
-				continue;
-			if (!object_aware_p(j_ptr))
-				break;
+			if (!object_aware_p(o_ptr)) continue;
+			if (!object_aware_p(j_ptr)) break;
 
 			/* Objects sort by increasing sval */
-			if (o_ptr->sval < j_ptr->sval)
-				break;
-			if (o_ptr->sval > j_ptr->sval)
-				continue;
+			if (o_ptr->sval < j_ptr->sval) break;
+			if (o_ptr->sval > j_ptr->sval) continue;
 
 			/* Unidentified objects always come last */
-			if (!object_known_p(o_ptr))
-				continue;
-			if (!object_known_p(j_ptr))
-				break;
+			if (!object_known_p(o_ptr)) continue;
+			if (!object_known_p(j_ptr)) break;
 
 			/* Determine the "value" of the pack item */
 			j_value = object_value(j_ptr);
 
 			/* Objects sort by decreasing value */
-			if (o_value > j_value)
-				break;
-			if (o_value < j_value)
-				continue;
+			if (o_value > j_value) break;
+			if (o_value < j_value) continue;
 		}
 
 		/* Use that slot */
@@ -5583,7 +4623,7 @@ s16b inven_carry(object_type * o_ptr)
 		for (k = n; k >= i; k--)
 		{
 			/* Hack -- Slide the item */
-			object_copy(&inventory[k + 1], &inventory[k]);
+			object_copy(&inventory[k+1], &inventory[k]);
 		}
 
 		/* Wipe the empty slot */
@@ -5652,19 +4692,33 @@ s16b inven_takeoff(int item, int amt)
 	cptr act;
 	cptr act2 = "";
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 
 	/* Get the item to take off */
 	o_ptr = &inventory[item];
 
 	/* Paranoia */
-	if (amt <= 0)
-		return (-1);
+	if (amt <= 0) return (-1);
 
 	/* Verify */
-	if (amt > o_ptr->number)
-		amt = o_ptr->number;
+	if (amt > o_ptr->number) amt = o_ptr->number;
+
+	/* Check to see if a Set Item is being removed */
+	if (o_ptr->name1)
+	{
+		artifact_type *a_ptr = &a_info[o_ptr->name1];
+		if (a_ptr->set_no!=0)
+		{
+			/* The object is part of a set. Check to see if rest of set
+			 * is equiped and if so remove bonuses -GS-
+			 */
+			if (check_set(a_ptr->set_no))
+			{
+				remove_set(a_ptr->set_no);
+			}
+		}
+	}
 
 	/* Get local object */
 	i_ptr = &object_type_body;
@@ -5693,14 +4747,14 @@ s16b inven_takeoff(int item, int amt)
 	/* Took off light */
 	else if (item == INVEN_LITE)
 	{
-		act = "You were holding";
+		act= "You were holding";
 	}
 
 	/* Removed something from the quiver slots */
 	else if ((item >= INVEN_Q0) && (item <= INVEN_Q9))
 	{
 		act = "You removed";
-		act2 = "from your quiver";
+		act2 = " from your quiver";
 	}
 
 	/* Took off something */
@@ -5717,8 +4771,7 @@ s16b inven_takeoff(int item, int amt)
 	slot = inven_carry(i_ptr);
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_PACK_REMOVE, 0); /* ALLOW_SOUND */
-	msg_format("%s %s (%c) %s.", act, o_name, index_to_label(slot), act2);
+	msg_format("%s %s (%c)%s.", act, o_name, index_to_label(slot), act2);
 
 	/* Return slot */
 	return (slot);
@@ -5742,19 +4795,17 @@ void inven_drop(int item, int amt)
 	object_type *i_ptr;
 	object_type object_type_body;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 
 	/* Access original object */
 	o_ptr = &inventory[item];
 
 	/* Error check */
-	if (amt <= 0)
-		return;
+	if (amt <= 0) return;
 
 	/* Not too many */
-	if (amt > o_ptr->number)
-		amt = o_ptr->number;
+	if (amt > o_ptr->number) amt = o_ptr->number;
 
 
 	/* Take off equipment */
@@ -5784,7 +4835,6 @@ void inven_drop(int item, int amt)
 	object_desc(o_name, i_ptr, TRUE, 3);
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_PACK_DROP, 0); /* ALLOW_SOUND */
 	msg_format("You drop %s (%c).", o_name, index_to_label(item));
 
 	/* Drop it near the player */
@@ -5820,8 +4870,7 @@ void combine_pack(void)
 		o_ptr = &inventory[i];
 
 		/* Skip empty items */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Scan the items above that item */
 		for (j = 0; j < i; j++)
@@ -5830,8 +4879,7 @@ void combine_pack(void)
 			j_ptr = &inventory[j];
 
 			/* Skip empty items */
-			if (!j_ptr->k_idx)
-				continue;
+			if (!j_ptr->k_idx) continue;
 
 			/* Can we drop "o_ptr" onto "j_ptr"? */
 			if (object_similar(j_ptr, o_ptr))
@@ -5849,7 +4897,7 @@ void combine_pack(void)
 				for (k = i; k < INVEN_PACK; k++)
 				{
 					/* Hack -- slide object */
-					COPY(&inventory[k], &inventory[k + 1], object_type);
+					COPY(&inventory[k], &inventory[k+1], object_type);
 				}
 
 				/* Hack -- wipe hole */
@@ -5865,8 +4913,7 @@ void combine_pack(void)
 	}
 
 	/* Message */
-	if (flag)
-		msg_print("You combine some items in your pack.");
+	if (flag) msg_print("You combine some items in your pack.");
 }
 
 
@@ -5895,15 +4942,13 @@ void reorder_pack(void)
 	for (i = 0; i < INVEN_PACK; i++)
 	{
 		/* Mega-Hack -- allow "proper" over-flow */
-		if ((i == INVEN_PACK) && (p_ptr->inven_cnt == INVEN_PACK))
-			break;
+		if ((i == INVEN_PACK) && (p_ptr->inven_cnt == INVEN_PACK)) break;
 
 		/* Get the item */
 		o_ptr = &inventory[i];
 
 		/* Skip empty slots */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Get the "value" of the item */
 		o_value = object_value(o_ptr);
@@ -5915,52 +4960,40 @@ void reorder_pack(void)
 			j_ptr = &inventory[j];
 
 			/* Use empty slots */
-			if (!j_ptr->k_idx)
-				break;
+			if (!j_ptr->k_idx) break;
 
 			/* Hack -- readable books always come first */
 			if ((o_ptr->tval == mp_ptr->spell_book) &&
-				(j_ptr->tval != mp_ptr->spell_book)) break;
+			    (j_ptr->tval != mp_ptr->spell_book)) break;
 			if ((j_ptr->tval == mp_ptr->spell_book) &&
-				(o_ptr->tval != mp_ptr->spell_book)) continue;
+			    (o_ptr->tval != mp_ptr->spell_book)) continue;
 
 			/* Objects sort by decreasing type */
-			if (o_ptr->tval > j_ptr->tval)
-				break;
-			if (o_ptr->tval < j_ptr->tval)
-				continue;
+			if (o_ptr->tval > j_ptr->tval) break;
+			if (o_ptr->tval < j_ptr->tval) continue;
 
 			/* Non-aware (flavored) items always come last */
-			if (!object_aware_p(o_ptr))
-				continue;
-			if (!object_aware_p(j_ptr))
-				break;
+			if (!object_aware_p(o_ptr)) continue;
+			if (!object_aware_p(j_ptr)) break;
 
 			/* Objects sort by increasing sval */
-			if (o_ptr->sval < j_ptr->sval)
-				break;
-			if (o_ptr->sval > j_ptr->sval)
-				continue;
+			if (o_ptr->sval < j_ptr->sval) break;
+			if (o_ptr->sval > j_ptr->sval) continue;
 
 			/* Unidentified objects always come last */
-			if (!object_known_p(o_ptr))
-				continue;
-			if (!object_known_p(j_ptr))
-				break;
+			if (!object_known_p(o_ptr)) continue;
+			if (!object_known_p(j_ptr)) break;
 
 			/* Determine the "value" of the pack item */
 			j_value = object_value(j_ptr);
 
 			/* Objects sort by decreasing value */
-			if (o_value > j_value)
-				break;
-			if (o_value < j_value)
-				continue;
+			if (o_value > j_value) break;
+			if (o_value < j_value) continue;
 		}
 
 		/* Never move down */
-		if (j >= i)
-			continue;
+		if (j >= i) continue;
 
 		/* Take note */
 		flag = TRUE;
@@ -5975,7 +5008,7 @@ void reorder_pack(void)
 		for (k = i; k > j; k--)
 		{
 			/* Slide the item */
-			object_copy(&inventory[k], &inventory[k - 1]);
+			object_copy(&inventory[k], &inventory[k-1]);
 		}
 
 		/* Insert the moving item */
@@ -5986,14 +5019,13 @@ void reorder_pack(void)
 	}
 
 	/* Message */
-	if (flag)
-		msg_print("You reorder some items in your pack.");
+	if (flag) msg_print("You reorder some items in your pack.");
 }
 
 
 
 /*
- * Copy of "get_tag" (in object1.c) that looks only at the given 
+ * Copy of "get_tag" (in object1.c) that looks only at the given
  * inventory slot, and accepts any letter between '@' and the number.
  * Stores the number found.
  */
@@ -6004,12 +5036,10 @@ static bool get_tag_num(int i, int *tag_num)
 	object_type *o_ptr = &inventory[i];
 
 	/* Skip non-objects */
-	if (!o_ptr->k_idx)
-		return (FALSE);
+	if (!o_ptr->k_idx) return (FALSE);
 
 	/* Skip empty inscriptions */
-	if (!o_ptr->note)
-		return (FALSE);
+	if (!o_ptr->note) return (FALSE);
 
 	/* Find a '@' */
 	s = strchr(quark_str(o_ptr->note), '@');
@@ -6021,10 +5051,8 @@ static bool get_tag_num(int i, int *tag_num)
 		if (isdigit(s[1]) || isdigit(s[2]))
 		{
 			/* Store tag */
-			if (isdigit(s[1]))
-				*tag_num = D2I(s[1]);
-			else if (isdigit(s[2]))
-				*tag_num = D2I(s[2]);
+			if (isdigit(s[1])) *tag_num = D2I(s[1]);
+			else if (isdigit(s[2])) *tag_num = D2I(s[2]);
 
 			/* Success */
 			return (TRUE);
@@ -6039,51 +5067,66 @@ static bool get_tag_num(int i, int *tag_num)
 }
 
 /*
- * Calculate and apply the reduction in pack size due to use of the
- * Quiver.
+ * Count number of missiles in the quiver slots.
  */
-void find_quiver_size(void)
+int quiver_count(void)
 {
-	int ammo_num, i;
-	object_type *i_ptr;
+	int i;
+	int ammo_num = 0;
+	u32b f1, f2, f3;
 
-	/*
-	 * Items in the quiver take up space which needs to be subtracted 
-	 * from space available elsewhere.
-	 */
-	ammo_num = 0;
-
+	/* Scan the slots */
 	for (i = INVEN_Q0; i <= INVEN_Q9; i++)
 	{
 		/* Get the item */
-		i_ptr = &inventory[i];
+		object_type *i_ptr = &inventory[i];
 
 		/* Ignore empty. */
-		if (!i_ptr->k_idx)
-			continue;
+		if (!i_ptr->k_idx) continue;
 
-		/* Tally up missiles. */
-		ammo_num += i_ptr->number;
+		/* Extract the flags */
+		object_flags(i_ptr, &f1, &f2, &f3);
+
+		/* Tally up thrown weapons and missiles. */
+		if ((f1 & (TR1_THROWING)) && (!is_missile(i_ptr)))
+			ammo_num += i_ptr->number * THROWER_AMMO_FACTOR;
+		else
+			ammo_num += i_ptr->number;
 	}
 
-	/* Every 99 missiles in the quiver takes up one backpack slot. */
-	p_ptr->pack_size_reduce = (ammo_num + 98) / 99;
+	/* Return */
+	return (ammo_num);
 }
 
+
 /*
- * Update (combine and sort ammo in) the quiver.  If requested, find 
+ * Calculate and apply the reduction in pack size due to use of the
+ * quiver.
+ */
+void find_quiver_size(void)
+{
+	int ammo_num = quiver_count();
+
+	/* Every 99 missile-equivalents in the quiver takes up one backpack slot. */
+	p_ptr->pack_size_reduce =
+		(ammo_num + MAX_STACK_SIZE - 2) / (MAX_STACK_SIZE - 1);
+}
+
+
+/*
+ * Update (combine and sort ammo in) the quiver.  If requested, find
  * the right slot to put new ammo in, make it available, and return it.
  *
- * Items marked with inscriptions of the form "@ [any letter or none] 
- * [any digit]" ("@f4", "@4", etc.) will be placed in the slot the 
+ * Items marked with inscriptions of the form "@ [any letter or none]
+ * [any digit]" ("@f4", "@4", etc.) will be placed in the slot the
  * digit corresponds to.  Everything else will be sorted around them.
  */
-int process_quiver(int num_new, object_type * o_ptr)
+int process_quiver(int num_new, object_type *o_ptr)
 {
 	int i, j, k, num;
 	int tag_num;
 
-	int slot = 0;
+	int slot=0;
 
 	s32b i_value;
 	s32b j_value;
@@ -6097,7 +5140,7 @@ int process_quiver(int num_new, object_type * o_ptr)
 
 	bool track = FALSE;
 
-	bool temp_slot = FALSE;
+	bool temp_slot=FALSE;
 
 	bool untouchable[1 + INVEN_Q9 - INVEN_Q0];
 
@@ -6112,8 +5155,7 @@ int process_quiver(int num_new, object_type * o_ptr)
 		i_ptr = &inventory[i];
 
 		/* Skip empty items */
-		if (!i_ptr->k_idx)
-			continue;
+		if (!i_ptr->k_idx) continue;
 
 		/* Scan the items above that item */
 		for (j = INVEN_Q0; j < i; j++)
@@ -6122,8 +5164,7 @@ int process_quiver(int num_new, object_type * o_ptr)
 			j_ptr = &inventory[j];
 
 			/* Skip empty items */
-			if (!j_ptr->k_idx)
-				continue;
+			if (!j_ptr->k_idx) continue;
 
 			/* Can we drop "i_ptr" onto "j_ptr"? */
 			if (object_similar(j_ptr, i_ptr))
@@ -6141,7 +5182,7 @@ int process_quiver(int num_new, object_type * o_ptr)
 				for (k = i; k < INVEN_Q9; k++)
 				{
 					/* Hack -- slide object */
-					COPY(&inventory[k], &inventory[k + 1], object_type);
+					COPY(&inventory[k], &inventory[k+1], object_type);
 				}
 
 				/* Hack -- wipe hole */
@@ -6175,8 +5216,7 @@ int process_quiver(int num_new, object_type * o_ptr)
 			}
 
 			/* Accept slot that has space to absorb more */
-			if ((object_similar(o_ptr, i_ptr)) &&
-				((num_new + i_ptr->number) < 100))
+			if ((object_similar(o_ptr, i_ptr)) && ((num_new + i_ptr->number) < 100))
 			{
 				slot = i;
 				temp_slot = FALSE;
@@ -6199,11 +5239,10 @@ int process_quiver(int num_new, object_type * o_ptr)
 		i_ptr = &inventory[i];
 
 		/* Skip empty slots */
-		if (!i_ptr->k_idx)
-			continue;
+		if (!i_ptr->k_idx) continue;
 
 		/*
-		 * put items inscribed "@#" into the quiver corresponding 
+		 * put items inscribed "@#" into the quiver corresponding
 		 * to their number.
 		 */
 		/* Get the inscription of the item. */
@@ -6232,13 +5271,11 @@ int process_quiver(int num_new, object_type * o_ptr)
 			}
 
 			/* Mark the destination slot as being untouchable. */
-			untouchable[INVEN_Q0 + tag_num] = TRUE;
+			untouchable[tag_num] = TRUE;
 
 			/* Keep track of 'new' item */
-			if (slot == i)
-				slot = INVEN_Q0 + tag_num;
-			else if (slot == INVEN_Q0 + tag_num)
-				slot = i;
+			if (slot == i) slot = INVEN_Q0 + tag_num;
+			else if (slot == INVEN_Q0 + tag_num) slot = i;
 
 			/* Go to next slot. */
 			continue;
@@ -6251,7 +5288,7 @@ int process_quiver(int num_new, object_type * o_ptr)
 			untouchable[i - INVEN_Q0] = TRUE;
 
 			/* Go to next slot. */
-			continue;
+			 continue;
 		}
 
 		/* Get the "value" of the item */
@@ -6261,53 +5298,40 @@ int process_quiver(int num_new, object_type * o_ptr)
 		for (j = INVEN_Q0; j <= INVEN_Q9; j++)
 		{
 			/* Skip untouchable slots. */
-			if (untouchable[j - INVEN_Q0])
-				continue;
+			if (untouchable[j - INVEN_Q0]) continue;
 
 			/* Get the item already there */
 			j_ptr = &inventory[j];
 
 			/* Use empty slots */
-			if (!j_ptr->k_idx)
-				break;
+			if (!j_ptr->k_idx) break;
 
 			/* Objects sort by decreasing type */
-			if (i_ptr->tval > j_ptr->tval)
-				break;
-			if (i_ptr->tval < j_ptr->tval)
-				continue;
+			if (i_ptr->tval > j_ptr->tval) break;
+			if (i_ptr->tval < j_ptr->tval) continue;
 
 			/* Non-aware (flavored) items always come last */
-			if (!object_aware_p(i_ptr))
-				continue;
-			if (!object_aware_p(j_ptr))
-				break;
+			if (!object_aware_p(i_ptr)) continue;
+			if (!object_aware_p(j_ptr)) break;
 
 			/* Objects sort by increasing sval */
-			if (i_ptr->sval < j_ptr->sval)
-				break;
-			if (i_ptr->sval > j_ptr->sval)
-				continue;
+			if (i_ptr->sval < j_ptr->sval) break;
+			if (i_ptr->sval > j_ptr->sval) continue;
 
 			/* Unidentified objects always come last */
-			if (!object_known_p(i_ptr))
-				continue;
-			if (!object_known_p(j_ptr))
-				break;
+			if (!object_known_p(i_ptr)) continue;
+			if (!object_known_p(j_ptr)) break;
 
 			/* Determine the "value" of the pack item */
 			j_value = object_value(j_ptr);
 
 			/* Objects sort by decreasing value */
-			if (i_value > j_value)
-				break;
-			if (i_value < j_value)
-				continue;
+			if (i_value > j_value) break;
+			if (i_value < j_value) continue;
 		}
 
 		/* Never move down */
-		if (j >= i)
-			continue;
+		if (j >= i) continue;
 
 		/* Take note */
 		flag = TRUE;
@@ -6331,18 +5355,15 @@ int process_quiver(int num_new, object_type * o_ptr)
 			/* Do not alter untouchable slots. */
 			for (num = 1; num < 11;)
 			{
-				if (untouchable[k - num - INVEN_Q0])
-					num++;
-				else
-					break;
+				if (untouchable[k - num - INVEN_Q0]) num++;
+				else break;
 			}
 
 			/* Slide the item */
-			object_copy(&inventory[k], &inventory[k - num]);
+			object_copy(&inventory[k], &inventory[k-num]);
 
 			/* Keep track of 'new' item */
-			if ((slot == k - num) && (!track))
-				slot = k;
+			if ((slot == k-num) && (!track)) slot = k;
 
 			/* Move down to the next alterable slot. */
 			k -= num;
@@ -6359,15 +5380,13 @@ int process_quiver(int num_new, object_type * o_ptr)
 	}
 
 	/* Remove temporary ammo.  Will be added for real later. */
-	if (temp_slot)
-		object_wipe(&inventory[slot]);
+	if (temp_slot) object_wipe(&inventory[slot]);
 
 	/* Calculate backpack reduction */
 	find_quiver_size();
 
 	/* Message */
-	if ((!num_new) && (flag))
-		msg_print("You reorganize your quiver.");
+	if ((!num_new) && (flag)) msg_print("You reorganize your quiver.");
 
 	return (slot);
 
@@ -6399,8 +5418,7 @@ void display_koff(int k_idx)
 	}
 
 	/* No info */
-	if (!k_idx)
-		return;
+	if (!k_idx) return;
 
 
 	/* Get local object */
@@ -6421,8 +5439,7 @@ void display_koff(int k_idx)
 
 
 	/* Warriors are illiterate */
-	if (!mp_ptr->spell_book)
-		return;
+	if (!mp_ptr->spell_book) return;
 
 	/* Display spells in readible books */
 	if (i_ptr->tval == mp_ptr->spell_book)
@@ -6431,3 +5448,4 @@ void display_koff(int k_idx)
 		print_spells(i_ptr->tval, i_ptr->sval, 1, 14);
 	}
 }
+

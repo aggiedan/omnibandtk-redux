@@ -1,10 +1,10 @@
 /* File: cmd3.c */
 
-/* Inventory and equipment display and management interface, observing an 
- * object, inscribing, refuelling, (l)ooking around the screen and 
- * Looking around the dungeon, help info on textual chars ("8" is the home, 
+/* Inventory and equipment display and management interface, observing an
+ * object, inscribing, refuelling, (l)ooking around the screen and
+ * Looking around the dungeon, help info on textual chars ("8" is the home,
  * etc.), monster memory interface, stealing and setting monster traps.
- * 
+ *
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  *
  * This software may be copied and distributed for educational, research,
@@ -13,36 +13,19 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
 
 
+/*
+ * Display inventory
+ */
+void do_cmd_inven(void)
+{
 #if 1 /* TNB */
-
-/*
- * Display inventory
- */
-void do_cmd_inven(void)
-{
 	angtk_eval("angband_display", "inven", "show", "1", NULL);
-}
-
-/*
- * Display equipment
- */
-void do_cmd_equip(void)
-{
-	angtk_eval("angband_display", "equip", "show", "1", NULL);
-}
-
-#else /* TNB */
-
-/*
- * Display inventory
- */
-void do_cmd_inven(void)
-{
+	return;
+#endif
 	char string[80];
 
 	/* Note that we are in "inventory" mode. */
@@ -62,17 +45,15 @@ void do_cmd_inven(void)
 	item_tester_full = FALSE;
 
 	/* Insert the total burden and character capacity into a string. */
-	if (use_metric)
-		sprintf(string,
-			"(Inventory) burden %d.%d kg (%d%% of capacity). Command: ",
-			make_metric(p_ptr->total_weight) / 10,
-			make_metric(p_ptr->total_weight) % 10,
-			p_ptr->total_weight / adj_str_wgt[p_ptr->stat_ind[A_STR]]);
-	else
-		sprintf(string,
-			"(Inventory) burden %d.%d lb (%d%% of capacity). Command: ",
-			p_ptr->total_weight / 10, p_ptr->total_weight % 10,
-			p_ptr->total_weight / adj_str_wgt[p_ptr->stat_ind[A_STR]]);
+	if (use_metric) sprintf(string,
+		"(Inventory) burden %d.%d kg (%d%% of capacity). Command: ",
+		make_metric(p_ptr->total_weight) / 10,
+		make_metric(p_ptr->total_weight) % 10,
+		p_ptr->total_weight / adj_str_wgt[p_ptr->stat_ind[A_STR]]);
+	else sprintf(string,
+		"(Inventory) burden %d.%d lb (%d%% of capacity). Command: ",
+		p_ptr->total_weight / 10, p_ptr->total_weight % 10,
+		p_ptr->total_weight / adj_str_wgt[p_ptr->stat_ind[A_STR]]);
 
 
 	/* Output that string, and prompt for a command. */
@@ -106,6 +87,10 @@ void do_cmd_inven(void)
  */
 void do_cmd_equip(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "equip", "show", "1", NULL);
+	return;
+#endif
 	char string[80];
 
 	/* Note that we are in "equipment" mode */
@@ -126,17 +111,15 @@ void do_cmd_equip(void)
 
 
 	/* Insert the total burden and character capacity into a string. */
-	if (use_metric)
-		sprintf(string,
-			"(Equipment) burden %d.%d kg (%d%% of capacity). Command: ",
-			make_metric(p_ptr->total_weight) / 10,
-			make_metric(p_ptr->total_weight) % 10,
-			p_ptr->total_weight / adj_str_wgt[p_ptr->stat_ind[A_STR]]);
-	else
-		sprintf(string,
-			"(Equipment) burden %d.%d lb (%d%% of capacity). Command: ",
-			p_ptr->total_weight / 10, p_ptr->total_weight % 10,
-			p_ptr->total_weight / adj_str_wgt[p_ptr->stat_ind[A_STR]]);
+	if (use_metric) sprintf(string,
+		"(Equipment) burden %d.%d kg (%d%% of capacity). Command: ",
+		make_metric(p_ptr->total_weight) / 10,
+		make_metric(p_ptr->total_weight) % 10,
+		p_ptr->total_weight / adj_str_wgt[p_ptr->stat_ind[A_STR]]);
+	else sprintf(string,
+		"(Equipment) burden %d.%d lb (%d%% of capacity). Command: ",
+		p_ptr->total_weight / 10, p_ptr->total_weight % 10,
+		p_ptr->total_weight / adj_str_wgt[p_ptr->stat_ind[A_STR]]);
 
 
 	/* Output that string, and prompt for a command. */
@@ -164,16 +147,14 @@ void do_cmd_equip(void)
 	}
 }
 
-#endif /* TNB */
 
 /*
  * The "wearable" tester
  */
-static bool item_tester_hook_wear(object_type * o_ptr)
+static bool item_tester_hook_wear(object_type *o_ptr)
 {
 	/* Check for a usable slot */
-	if (wield_slot(o_ptr) >= INVEN_WIELD)
-		return (TRUE);
+	if (wield_slot(o_ptr) >= INVEN_WIELD) return (TRUE);
 
 	/* Assume not wearable */
 	return (FALSE);
@@ -198,24 +179,24 @@ void do_cmd_wield(void)
 
 	cptr q, s;
 
-	char o_name[O_NAME_MAX];
+	bool throwing;
 
+	char o_name[120];
+
+        if (SCHANGE)
+        {
+                msg_print("You cannot wield equipment while shapechanged.");
+                msg_print("Use the ']' command to return to your normal form.");
+                return;
+        }
 
 	/* Restrict the choices */
 	item_tester_hook = item_tester_hook_wear;
 
-	if (SCHANGE)
-	{
-		msg_print("You cannot wield new equipment while shapechanged.");
-		msg_print("Use the ']' command to return to your normal form.");
-		return;
-	}
-
 	/* Get an item */
 	q = "Wear/Wield which item? ";
 	s = "You have nothing you can wear or wield.";
-	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -233,12 +214,15 @@ void do_cmd_wield(void)
 	/* Extract the flags */
 	object_flags(o_ptr, &f1, &f2, &f3);
 
+	/* Throwing weapon or ammo? */
+	throwing = (f1 & TR1_THROWING ? TRUE : FALSE);
 
 	/* Check the slot */
 	slot = wield_slot(o_ptr);
 
 	/* Ask for ring to replace */
-	if ((o_ptr->tval == TV_RING) && inventory[INVEN_LEFT].k_idx &&
+	if ((o_ptr->tval == TV_RING) &&
+		inventory[INVEN_LEFT].k_idx &&
 		inventory[INVEN_RIGHT].k_idx)
 	{
 		/* Restrict the choices */
@@ -247,8 +231,20 @@ void do_cmd_wield(void)
 		/* Choose a ring from the equipment only */
 		q = "Replace which ring? ";
 		s = "Oops.";
-		if (!get_item(&slot, q, s, USE_EQUIP))
-			return;
+		if (!get_item(&slot, q, s, USE_EQUIP)) return;
+	}
+
+	/* Ask where to put a throwing weapon */
+	if (((o_ptr->tval == TV_DIGGING) || (o_ptr->tval == TV_HAFTED) ||
+	     (o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM)) &&
+	    (f1 & TR1_THROWING))
+	{
+		char answer;
+
+		/* Stick it in the belt? */
+		msg_print("Equip in throwing belt? (y/n)");
+		answer = inkey();
+		if ((answer == 'Y') || (answer == 'y')) slot = INVEN_Q0;
 	}
 
 	/* Prevent wielding into a cursed slot */
@@ -258,10 +254,8 @@ void do_cmd_wield(void)
 		object_desc(o_name, &inventory[slot], FALSE, 0);
 
 		/* Message */
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-		sound(SNDGRP_EVENT, SND_IDENT_WORTHLESS, 0); /* ALLOW_SOUND */
-		msg_format("The %s you are %s appears to be cursed.", o_name,
-			describe_use(slot));
+		msg_format("The %s you are %s appears to be cursed.",
+			   o_name, describe_use(slot));
 
 		/* Cancel the command */
 		return;
@@ -283,49 +277,38 @@ void do_cmd_wield(void)
 	/* Ammo goes in quiver slots, which have special rules. */
 	if (slot == INVEN_Q0)
 	{
-		int i;
 		int ammo_num = 0;
-
-		object_type *ammo_ptr;
+		int added_ammo_num;
+		int attempted_quiver_slots;
 
 		/* Get a quantity */
 		num = get_quantity(NULL, o_ptr->number);
 
 		/* Cancel */
-		if (!num)
-			return;
+		if (!num) return;
 
 		/* Count number of missiles in the quiver slots. */
-		for (i = INVEN_Q0; i <= INVEN_Q9; i++)
-		{
-			/* Get the item */
-			ammo_ptr = &inventory[i];
+		ammo_num = quiver_count();
 
-			/* Ignore empty. */
-			if (!ammo_ptr->k_idx)
-				continue;
-
-			/* Tally up missiles. */
-			ammo_num += ammo_ptr->number;
-		}
+		/* Effective added count */
+		added_ammo_num = (throwing ? num * THROWER_AMMO_FACTOR : num);
 
 		/*
 		 * If the ammo now being added will make the quiver take up another
 		 * backpack slot, and there are none available, refuse to wield
 		 * the new ammo.
 		 */
-		if ((ammo_num + num) > 99 * p_ptr->pack_size_reduce)
+
+		/* How many quiver slots would be needed */
+		/* Rebate one if the equip action would free a space */
+		attempted_quiver_slots = ((ammo_num + added_ammo_num + 98) / 99) -
+		  (((item >= 0) && (num == o_ptr->number)) ? 1 : 0);
+
+		/* Is there room, given normal inventory? */
+		if ((attempted_quiver_slots + p_ptr->inven_cnt) > INVEN_PACK)
 		{
-			/* We have no more space. */
-			if (p_ptr->inven_cnt >= INVEN_PACK - p_ptr->pack_size_reduce)
-			{
-				/* Unless we are emptying a slot in the process, we can't fit it */
-				if (!((item >= 0) && (num == o_ptr->number)))
-				{
-					msg_print("Your quiver needs more backpack space.");
-					return;
-				}
-			}
+			msg_print("Your quiver needs more backpack space.");
+			return;
 		}
 
 		/* Find a slot that can hold more ammo. */
@@ -370,7 +353,7 @@ void do_cmd_wield(void)
 		/* Take off existing item, unless in the quiver. */
 		if ((slot < INVEN_Q0) || (slot > INVEN_Q9))
 		{
-			(void) inven_takeoff(slot, 255);
+			(void)inven_takeoff(slot, 255);
 		}
 
 		/* Combine existing ammo with new. */
@@ -378,12 +361,7 @@ void do_cmd_wield(void)
 		{
 			p_ptr->equip_cnt--;
 			p_ptr->total_weight -= o_ptr->weight * o_ptr->number;
-#if 1 /* TNB */
-			object_absorb(o_ptr, i_ptr);
-			object_copy(i_ptr, o_ptr);
-#else /* TNB */
 			i_ptr->number += o_ptr->number;
-#endif /* TNB */
 		}
 	}
 
@@ -397,24 +375,23 @@ void do_cmd_wield(void)
 	p_ptr->equip_cnt++;
 
 
-	/* If he wields a weapon that requires two hands, or hasn't the 
+	/* If he wields a weapon that requires two hands, or hasn't the
 	 * strength to wield a weapon that is usually wielded with both hands
-	 * one-handed (normally requires 18/140 to 18/160 STR), the 
+	 * one-handed (normally requires 18/140 to 18/160 STR), the
 	 * character will automatically carry any equipped shield on his back. -LM-
 	 */
 	if ((slot == INVEN_WIELD) && (inventory[INVEN_ARM].k_idx))
 	{
 		if (f3 & (TR3_TWO_HANDED_REQ) || (f3 & (TR3_TWO_HANDED_DES) &&
-				(p_ptr->stat_ind[A_STR] < 25 + (o_ptr->weight / 50 >
-						11 ? 11 : o_ptr->weight / 50))))
+			(p_ptr->stat_ind[A_STR] <
+			29 + ((o_ptr->weight / 50 > 8) ? 8 : (o_ptr->weight / 50)))))
 		{
 			p_ptr->shield_on_back = TRUE;
 		}
-		else
-			p_ptr->shield_on_back = FALSE;
+		else p_ptr->shield_on_back = FALSE;
 	}
 
-	/* A character using both hands to wield his melee weapon will use his 
+	/* A character using both hands to wield his melee weapon will use his
 	 * back to carry an equipped shield. -LM-
 	 */
 	if ((slot == INVEN_ARM) && (inventory[INVEN_WIELD].k_idx))
@@ -427,13 +404,12 @@ void do_cmd_wield(void)
 
 
 		if (f3 & (TR3_TWO_HANDED_REQ) || (f3 & (TR3_TWO_HANDED_DES) &&
-				(p_ptr->stat_ind[A_STR] < 29 + (i_ptr->weight / 50 >
-						8 ? 8 : i_ptr->weight / 50))))
+			(p_ptr->stat_ind[A_STR] <
+			29 + (i_ptr->weight / 50 > 8 ? 8 : i_ptr->weight / 50))))
 		{
 			p_ptr->shield_on_back = TRUE;
 		}
-		else
-			p_ptr->shield_on_back = FALSE;
+		else p_ptr->shield_on_back = FALSE;
 
 	}
 
@@ -463,26 +439,33 @@ void do_cmd_wield(void)
 	object_desc(o_name, o_ptr, TRUE, 3);
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_PACK_WEAR, 0); /* ALLOW_SOUND */
 	msg_format("%s %s (%c).", act, o_name, index_to_label(slot));
+
+	/* Set item handling -GS- */
+	if (o_ptr->name1)
+	{
+
+		/* Is the artifact a set item? */
+		artifact_type *a_ptr = &a_info[o_ptr->name1];
+		if (a_ptr->set_no!=0)
+		{
+			/*
+			 * The object is part of a set. Check to see if rest of
+			 * set is equiped.
+			 */
+			if (check_set(a_ptr->set_no))
+			{
+				/* add bonuses */
+				apply_set(a_ptr->set_no);
+			}
+		}
+	}
 
 	/* Cursed! */
 	if (cursed_p(o_ptr))
 	{
 		/* Warn the player */
-		sound(SNDGRP_EVENT, SND_IDENT_WORTHLESS, 0); /* ALLOW_SOUND */
 		msg_print("Oops! It feels deathly cold!");
-
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
-		/* The object was sensed */
-		if (o_ptr->feel == FEEL_UNKNOWN)
-		{
-			/* Forget the feeling */
-			o_ptr->feel = FEEL_NONE;
-		}
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
 
 		/* Note the curse */
 		o_ptr->ident |= (IDENT_SENSE);
@@ -525,8 +508,7 @@ void do_cmd_takeoff(void)
 	/* Get an item */
 	q = "Take off which item? ";
 	s = "You are not wearing anything to take off.";
-	if (!get_item(&item, q, s, (USE_EQUIP)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -545,27 +527,7 @@ void do_cmd_takeoff(void)
 	if (cursed_p(o_ptr))
 	{
 		/* Oops */
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-		sound(SNDGRP_EVENT, SND_IDENT_WORTHLESS, 0); /* ALLOW_SOUND */
 		msg_print("Hmmm, it seems to be cursed.");
-
-#if 1 /* TNB */
-
-#ifdef ALLOW_EASY_SENSE
-
-		/* The object was sensed */
-		if (o_ptr->feel == FEEL_UNKNOWN)
-		{
-			/* Forget the feeling */
-			o_ptr->feel = FEEL_NONE;
-		}
-
-#endif /* ALLOW_EASY_SENSE */
-
-		/* Note the curse */
-		o_ptr->ident |= (IDENT_SENSE);
-
-#endif /* TNB */
 
 		/* Nope */
 		return;
@@ -576,11 +538,10 @@ void do_cmd_takeoff(void)
 	p_ptr->energy_use = 50;
 
 	/* Ensure that the shield hand is used, if a shield is available. */
-	if (wield_slot(o_ptr) == INVEN_WIELD)
-		p_ptr->shield_on_back = FALSE;
+	if (wield_slot(o_ptr) == INVEN_WIELD) p_ptr->shield_on_back = FALSE;
 
 	/* Take off the item */
-	(void) inven_takeoff(item, 255);
+	(void)inven_takeoff(item, 255);
 }
 
 
@@ -601,13 +562,11 @@ void do_cmd_drop(void)
 	s = "You have nothing to drop.";
 	if (SCHANGE)
 	{
-		if (!get_item(&item, q, s, (USE_INVEN)))
-			return;
+		if (!get_item(&item, q, s, (USE_INVEN))) return;
 	}
 	else
 	{
-		if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN)))
-			return;
+		if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN))) return;
 	}
 
 	/* Get the item (in the pack) */
@@ -626,42 +585,20 @@ void do_cmd_drop(void)
 	amt = get_quantity(NULL, o_ptr->number);
 
 	/* Allow user abort */
-	if (amt <= 0)
-		return;
+	if (amt <= 0) return;
 
 	/* Hack -- Cannot remove cursed items */
 	if ((item >= INVEN_WIELD) && cursed_p(o_ptr))
 	{
 		/* Oops */
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-		sound(SNDGRP_EVENT, SND_IDENT_WORTHLESS, 0); /* ALLOW_SOUND */
 		msg_print("Hmmm, it seems to be cursed.");
-
-#if 1 /* TNB */
-
-#ifdef ALLOW_EASY_SENSE
-
-		/* The object was sensed */
-		if (o_ptr->feel == FEEL_UNKNOWN)
-		{
-			/* Forget the feeling */
-			o_ptr->feel = FEEL_NONE;
-		}
-
-#endif /* ALLOW_EASY_SENSE */
-
-		/* Note the curse */
-		o_ptr->ident |= (IDENT_SENSE);
-
-#endif /* TNB */
 
 		/* Nope */
 		return;
 	}
 
 	/* Ensure that the shield hand is used, if a shield is available. */
-	if (item == INVEN_WIELD)
-		p_ptr->shield_on_back = FALSE;
+	if (item == INVEN_WIELD) p_ptr->shield_on_back = FALSE;
 
 	/* Take a partial turn */
 	p_ptr->energy_use = 50;
@@ -683,7 +620,7 @@ void do_cmd_destroy(void)
 	object_type *o_ptr;
 	object_kind *k_ptr;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	char out_val[160];
 
@@ -692,14 +629,12 @@ void do_cmd_destroy(void)
 	/* Get an item */
 	q = "Destroy which item? ";
 	s = "You have nothing to destroy.";
-	inkey_options = "verify_destroy verify_destroy_junk"; /* TNB */
-	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR | CAN_SQUELCH)))
-		return;
+	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR | CAN_SQUELCH))) return;
 
 	/* Try to destroy all items marked SQUELCH */
 	if (item == ALL_SQUELCHED)
 	{
-		(void) (destroy_squelched_items());
+		(void)(destroy_squelched_items());
 		return;
 	}
 
@@ -722,8 +657,7 @@ void do_cmd_destroy(void)
 	amt = get_quantity(NULL, o_ptr->number);
 
 	/* Allow user abort */
-	if (amt <= 0)
-		return;
+	if (amt <= 0) return;
 
 	/* Describe the object */
 	old_number = o_ptr->number;
@@ -732,13 +666,10 @@ void do_cmd_destroy(void)
 	o_ptr->number = old_number;
 
 	/* Verify destruction */
-	if (verify_destroy && (verify_destroy_junk ||
-			(object_value(o_ptr) >= 1)))
+	if (verify_destroy && (verify_destroy_junk || (object_value(o_ptr) >= 1)))
 	{
-		inkey_options = "verify_destroy verify_destroy_junk"; /* TNB */
 		sprintf(out_val, "Really destroy %s? ", o_name);
-		if (!get_check(out_val))
-			return;
+		if (!get_check(out_val)) return;
 	}
 
 	/* Artifacts cannot be destroyed */
@@ -747,16 +678,13 @@ void do_cmd_destroy(void)
 		int feel = FEEL_SPECIAL;
 
 		/* Message */
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 		msg_format("You cannot destroy %s.", o_name);
 
 		/* Hack -- Handle icky artifacts */
-		if (cursed_p(o_ptr) || broken_p(o_ptr))
-			feel = FEEL_TERRIBLE;
+		if (cursed_p(o_ptr) || broken_p(o_ptr)) feel = FEEL_TERRIBLE;
 
 		/* Hack -- inscribe the artifact, if not identified. */
-		if (!object_known_p(o_ptr))
-			o_ptr->feel = feel;
+		if (!object_known_p(o_ptr)) o_ptr->feel = feel;
 
 		/* We have "felt" it (again) */
 		o_ptr->ident |= (IDENT_SENSE);
@@ -772,7 +700,6 @@ void do_cmd_destroy(void)
 	}
 
 	/* Message */
-	sound(SNDGRP_EVENT, (item >= 0) ? SND_PACK_DESTROY : SND_OBJECT_DESTROYED, 0); /* ALLOW_SOUND */
 	msg_format("You destroy %s.", o_name);
 
 	/* Reduce the charges of rods/wands */
@@ -795,105 +722,30 @@ void do_cmd_destroy(void)
 	}
 }
 
-#if 1 /* TNB */
-
-/*
- * If o_ptr is not NULL, then item is:
- *	< 0 floor
- *	>= 0 equipment or inventory (in_store 0)
- *	>= 0 store (in_store 1)
- */
-void do_cmd_observe(object_type * o_ptr, int item, bool in_store)
-{
-	cptr q, s;
-
-	char o_name[O_NAME_MAX];
-
-	/* If not called in a store, we must get an object to inspect. */
-	if (!o_ptr)
-	{
-		/* Get an item */
-		q = "Examine which item? ";
-		s = "You have nothing to examine.";
-		if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR)))
-			return;
-
-		/* Get the item (in the pack) */
-		if (item >= 0)
-		{
-			o_ptr = &inventory[item];
-		}
-
-		/* Get the item (on the floor) */
-		else
-		{
-			o_ptr = &o_list[0 - item];
-		}
-	}
-
-	/* Create and output a status message (hack - not in stores). */
-	if (!in_store)
-	{
-		object_desc(o_name, o_ptr, TRUE, 3);
-		msg_format("Examining %s...", o_name);
-		msg_print(NULL);
-	}
-
-	if (in_store)
-	{
-		q = "store";
-	}
-	else
-	{
-		if (item >= INVEN_WIELD)
-		{
-			q = "equipment";
-			item -= INVEN_WIELD;
-		}
-		else if (item >= 0)
-		{
-			q = "inventory";
-		}
-		else
-		{
-			q = "floor";
-			item = 0 - item;
-		}
-	}
-
-	angtk_eval("angband_display", "displayinfo", "show", "object", q,
-		format("%d", item), NULL);
-
-	any_more(NULL);
-
-	angtk_eval("angband_display", "displayinfo", "hide", NULL);
-}
-
-#else /* TNB */
 
 /*
  * Display specialized object information.  -LM-
  *
  * Unidentified:
- *	Weapons and armour -> description of specific object type (dagger, 
+ *	Weapons and armour -> description of specific object type (dagger,
  *	  etc.).
  *	Others -> descrtiption only of general object kind (scroll, etc.)
  * Identified or aware:
  *	Artifacts -> artifact-specific description.
  *	Most objects -> description of specific object type.
- *	Scrolls, potions, spellbooks, rings, and amulets -> description	 
+ *	Scrolls, potions, spellbooks, rings, and amulets -> description
  *	  only of general object kind.
  * *Identified*:
- *	All -> description of object type or artifact description, 
+ *	All -> description of object type or artifact description,
  *	  complete listing of attributes and flags.
  *
- * Objects may also be members of a class with known effects.  If so, 
- * extra information about effects when used will appear if the effects 
+ * Objects may also be members of a class with known effects.  If so,
+ * extra information about effects when used will appear if the effects
  * can be quantified.
  *
  * Boolean value "in_store" only takes effect if player is in some store.
  */
-void do_cmd_observe(object_type * o_ptr, bool in_store)
+void do_cmd_observe(object_type *o_ptr, bool in_store)
 {
 	int item;
 	int y, x;
@@ -903,7 +755,7 @@ void do_cmd_observe(object_type * o_ptr, bool in_store)
 
 	object_kind *k_ptr;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	char info_text[2048];
 	char *object_kind_info;
@@ -920,8 +772,7 @@ void do_cmd_observe(object_type * o_ptr, bool in_store)
 		/* Get an item */
 		q = "Examine which item? ";
 		s = "You have nothing to examine.";
-		if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR)))
-			return;
+		if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR))) return;
 
 		/* Get the item (in the pack) */
 		if (item >= 0)
@@ -955,11 +806,11 @@ void do_cmd_observe(object_type * o_ptr, bool in_store)
 	known_effects = k_ptr->known_effect;
 	mental = o_ptr->ident & (IDENT_MENTAL);
 
-	/* Hack - Avoid giving away too much info in normal stores about objects 
+	/* Hack - Avoid giving away too much info in normal stores about objects
 	 * other than weapons and armour (no sneaky learning about wand damages!).
 	 */
-	if ((in_store) && ((!k_ptr->known_effect) && ((o_ptr->tval < TV_SHOT)
-				|| (o_ptr->tval > TV_DRAG_ARMOR))))
+	if ((in_store) && ((!k_ptr->known_effect) &&
+		((o_ptr->tval < TV_SHOT) || (o_ptr->tval > TV_DRAG_ARMOR))))
 	{
 		known = TRUE;
 		mental = FALSE;
@@ -986,7 +837,7 @@ void do_cmd_observe(object_type * o_ptr, bool in_store)
 	}
 
 
-	/* Nothing is known about the object or object type - show only 
+	/* Nothing is known about the object or object type - show only
 	 * information about the general object kind.
 	 */
 	else
@@ -1005,60 +856,87 @@ void do_cmd_observe(object_type * o_ptr, bool in_store)
 
 	/* Label the information. */
 	roff("Item Information:", 3, 0);
-	for (i = 0; i < 3; i++)
-		roff("\n", 0, 0);
+	for (i = 0; i < 3; i++) roff("\n", 0, 0);
 
 	/* Object type or artifact information. */
 	c_roff(TERM_L_BLUE, info_text, 3, 77);
 
+	/*
+	 * If it is a set item, describe it as such.
+	 */
+	if ((known) && (o_ptr->name1))
+	{
+		artifact_type *a_ptr = &a_info[o_ptr->name1];
+
+		/* Is it a set item? */
+		if (a_ptr->set_no)
+		{
+
+			/* Advance a line */
+			for (i = 0; i < 2; i++) roff("\n", 0, 0);
+
+			/* Set notification */
+			c_roff(TERM_GREEN,"Set Item: ",3,77);
+
+			/* Fully ID describtion? */
+			if (mental)
+			{
+				set_type *s_ptr = &s_info[a_ptr->set_no];
+				strcpy(info_text, s_text + s_ptr->text);
+				c_roff(TERM_GREEN,info_text,3,77);
+			}
+
+			/* Generic describtion */
+			else c_roff(TERM_GREEN,"It gains power when combined with matching items",3,77);
+
+			/* End sentence */
+			c_roff(TERM_GREEN,".",3,77);
+		}
+	}
+
 	/* Fully identified objects. */
 	if (mental)
 	{
-		for (i = 0; i < 3; i++)
-			roff("\n", 0, 0);
+		for (i = 0; i < 3; i++) roff("\n", 0, 0);
 
 		/* Fully describe the object flags and attributes. */
 		identify_fully_aux(o_ptr);
 
 		/* Obtain the cursor location */
-		(void) Term_locate(&x, &y);
+		(void)Term_locate(&x, &y);
 
 		/* Hack -- attempt to stay on screen. */
 		for (i = y; i < Term->hgt; i++)
 		{
 			/* No more space! */
-			if (i > Term->hgt - 2)
-				break;
+			if (i > Term->hgt - 2) break;
 
 			/* Advance one line. */
 			roff("\n", 0, 0);
 
 			/* Enough clear space.  Done. */
-			if (i == (y + 2))
-				break;
+			if (i == (y + 2)) break;
 		}
 	}
 	else
 	{
 		/* Spacing. */
-		for (i = 0; i < 9; i++)
-			roff("\n", 0, 0);
+		for (i = 0; i < 9; i++) roff("\n", 0, 0);
 		/* Object kind information. */
 		roff(object_kind_info, 3, 77);
-		for (i = 0; i < 3; i++)
-			roff("\n", 0, 0);
+		for (i = 0; i < 3; i++) roff("\n", 0, 0);
 	}
 
 	/* The exit sign. */
 	roff("(Press any key to continue.)", 25, 0);
-	(void) inkey();
+	(void)inkey();
 
 	/* Load screen */
 	screen_load();
 
 }
 
-#endif /* TNB */
+
 
 /*
  * Remove the inscription from an object
@@ -1076,8 +954,7 @@ void do_cmd_uninscribe(void)
 	/* Get an item */
 	q = "Un-inscribe which item? ";
 	s = "You have nothing to un-inscribe.";
-	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -1121,7 +998,7 @@ void do_cmd_inscribe(void)
 
 	object_type *o_ptr;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	char tmp[81];
 
@@ -1131,8 +1008,7 @@ void do_cmd_inscribe(void)
 	/* Get an item */
 	q = "Inscribe which item? ";
 	s = "You have nothing to inscribe.";
-	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -1164,7 +1040,7 @@ void do_cmd_inscribe(void)
 	}
 
 	/* Get a new inscription (possibly empty) */
-	if (get_string("Inscription: ", tmp, 80))
+	if (get_string("Inscription: ", tmp, 81))
 	{
 		/* Save the inscription */
 		o_ptr->note = quark_add(tmp);
@@ -1182,11 +1058,10 @@ void do_cmd_inscribe(void)
 /*
  * An "item_tester_hook" for refilling lanterns
  */
-static bool item_tester_refill_lantern(object_type * o_ptr)
+static bool item_tester_refill_lantern(object_type *o_ptr)
 {
 	/* Flasks of oil are okay */
-	if (o_ptr->tval == TV_FLASK)
-		return (TRUE);
+	if (o_ptr->tval == TV_FLASK) return (TRUE);
 
 	/* Non-empty lanterns are okay */
 	if ((o_ptr->tval == TV_LITE) && (o_ptr->sval == SV_LITE_LANTERN) &&
@@ -1217,15 +1092,9 @@ static void do_cmd_refill_lamp(void)
 	item_tester_hook = item_tester_refill_lantern;
 
 	/* Get an item */
-#if 1 /* BUG -- TNB */
-	q = "Refill with which source of oil? ";
-	s = "You have no sources of oil.";
-#else /* BUG -- TNB */
 	q = "Refill with which flask? ";
 	s = "You have no flasks of oil.";
-#endif /* BUG -- TNB */
-	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -1250,7 +1119,6 @@ static void do_cmd_refill_lamp(void)
 	j_ptr->pval += o_ptr->pval;
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_USE_FUEL, 0); /* ALLOW_SOUND */
 	msg_print("You fuel your lamp.");
 
 	/* Comment */
@@ -1298,11 +1166,11 @@ static void do_cmd_refill_lamp(void)
 /*
  * An "item_tester_hook" for refilling torches
  */
-static bool item_tester_refill_torch(object_type * o_ptr)
+static bool item_tester_refill_torch(object_type *o_ptr)
 {
 	/* Torches are okay */
-	if ((o_ptr->tval == TV_LITE) && (o_ptr->sval == SV_LITE_TORCH))
-		return (TRUE);
+	if ((o_ptr->tval == TV_LITE) &&
+		(o_ptr->sval == SV_LITE_TORCH)) return (TRUE);
 
 	/* Assume not okay */
 	return (FALSE);
@@ -1328,8 +1196,7 @@ static void do_cmd_refill_torch(void)
 	/* Get an item */
 	q = "Refuel with which torch? ";
 	s = "You have no extra torches.";
-	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -1354,7 +1221,6 @@ static void do_cmd_refill_torch(void)
 	j_ptr->pval += o_ptr->pval + 5;
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_USE_FUEL, 0); /* ALLOW_SOUND */
 	msg_print("You combine the torches.");
 
 	/* Over-fuel message */
@@ -1406,7 +1272,6 @@ void do_cmd_refill(void)
 	/* It is nothing */
 	if (o_ptr->tval != TV_LITE)
 	{
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 		msg_print("You are not wielding a light.");
 	}
 
@@ -1425,7 +1290,6 @@ void do_cmd_refill(void)
 	/* No torch to refill */
 	else
 	{
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 		msg_print("Your light cannot be refilled.");
 	}
 }
@@ -1443,7 +1307,6 @@ void do_cmd_target(void)
 	/* Target set */
 	if (target_set_interactive(TARGET_KILL))
 	{
-		sound(SNDGRP_EVENT, SND_TARGET_SET, 0);	/* ALLOW_SOUND */
 		msg_print("Target Selected.");
 	}
 
@@ -1475,55 +1338,6 @@ void do_cmd_look(void)
  */
 void do_cmd_locate(void)
 {
-#if 1 /* TNB */
-
-	int dir;
-
-	/* Ask until done */
-	while (1)
-	{
-		/* Assume no direction */
-		dir = 0;
-
-		/* Get a direction */
-		while (!dir)
-		{
-			char command;
-
-			/* Get a command (or Cancel) */
-			if (!get_com("Look in which direction? [q,p,<dir>]", &command))
-				break;
-
-			/* Quit */
-			if (command == 'q')
-				break;
-
-			/* Jump to player */
-			if (command == 'p')
-			{
-				dir = -1;
-				break;
-			}
-
-			/* Extract direction */
-			dir = target_dir(command);
-
-			/* Error */
-			if (!dir)
-				bell("Illegal direction for locate!");
-		}
-
-		/* No direction */
-		if (!dir)
-			break;
-
-		angtk_locate(dir);
-	}
-
-	angtk_locate(-1);
-
-#else /* TNB */
-
 	int dir, y1, x1, y2, x2;
 	int wid, hgt;
 	char tmp_val[80];
@@ -1537,8 +1351,7 @@ void do_cmd_locate(void)
 	wid -= COL_MAP + 1;
 	hgt -= ROW_MAP + 1;
 
-	if (panel_extra_rows)
-		hgt -= 2;
+	if (panel_extra_rows) hgt -= 2;
 
 	/* Start at current panel */
 	y2 = y1 = panel_row_min;
@@ -1562,8 +1375,8 @@ void do_cmd_locate(void)
 		/* Prepare to ask which way to look */
 		sprintf(out_val,
 			"Map sector [%d(%02d),%d(%02d)], which is%s your sector.  Direction?",
-			y2 / (hgt / 2), y2 % (hgt / 2), x2 / (wid / 2), x2 % (wid / 2),
-			tmp_val);
+			y2 / (hgt / 2), y2 % (hgt / 2),
+			x2 / (wid / 2), x2 % (wid / 2), tmp_val);
 
 		/* Assume no direction */
 		dir = 0;
@@ -1574,20 +1387,17 @@ void do_cmd_locate(void)
 			char command;
 
 			/* Get a command (or Cancel) */
-			if (!get_com(out_val, &command))
-				break;
+			if (!get_com(out_val, &command)) break;
 
 			/* Extract the action (if any) */
 			dir = target_dir(command);
 
 			/* Error */
-			if (!dir)
-				bell(NULL);
+			if (!dir) bell(NULL);
 		}
 
 		/* No direction */
-		if (!dir)
-			break;
+		if (!dir) break;
 
 		/* Apply the motion */
 		if (change_panel(ddy[dir], ddx[dir]))
@@ -1612,38 +1422,16 @@ void do_cmd_locate(void)
 
 	/* Handle stuff */
 	handle_stuff();
-
-#endif /* TNB */
 }
 
 
-
-#if 1 /* TNB */
-
-/*
- * Identify a character, allow recall of monsters
- *
- * Several "special" responses recall "mulitple" monsters:
- *   ^A (all monsters)
- *   ^U (all unique monsters)
- *   ^N (all non-unique monsters)
- *
- * The responses may be sorted in several ways, see below.
- *
- * Note that the player ghosts are ignored, since they do not exist.
- */
-void do_cmd_query_symbol(void)
-{
-	msg_print("do_cmd_query_symbol() is not implemented!");
-}
-
-#else /* TNB */
 
 /*
  * The table of "symbol info" -- each entry is a string of the form
  * "X:desc" where "X" is the trigger, and "desc" is the "info".
  */
-static cptr ident_info[] = {
+static cptr ident_info[] =
+{
 	" :A dark grid",
 	"!:A potion (or oil)",
 	"\":An amulet (or necklace)",
@@ -1677,7 +1465,7 @@ static cptr ident_info[] = {
 	">:A down staircase",
 	"?:A scroll",
 	"@:You",
-	"A:Angel",
+	/* "A:unused", */
 	"B:Bird",
 	"C:Canine",
 	"D:Ancient Dragon/Wyrm",
@@ -1742,7 +1530,7 @@ static cptr ident_info[] = {
 	NULL
 };
 
-#endif /* not 1 -- TNB */
+
 
 /*
  * Sorting hook -- Comp function -- see below
@@ -1752,9 +1540,9 @@ static cptr ident_info[] = {
  */
 bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
 {
-	u16b *who = (u16b *) (u);
+	u16b *who = (u16b*)(u);
 
-	u16b *why = (u16b *) (v);
+	u16b *why = (u16b*)(v);
 
 	int w1 = who[a];
 	int w2 = who[b];
@@ -1770,10 +1558,8 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
 		z2 = l_list[w2].pkills;
 
 		/* Compare player kills */
-		if (z1 < z2)
-			return (TRUE);
-		if (z1 > z2)
-			return (FALSE);
+		if (z1 < z2) return (TRUE);
+		if (z1 > z2) return (FALSE);
 	}
 
 
@@ -1785,10 +1571,8 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
 		z2 = l_list[w2].tkills;
 
 		/* Compare total kills */
-		if (z1 < z2)
-			return (TRUE);
-		if (z1 > z2)
-			return (FALSE);
+		if (z1 < z2) return (TRUE);
+		if (z1 > z2) return (FALSE);
 	}
 
 
@@ -1800,10 +1584,8 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
 		z2 = r_info[w2].level;
 
 		/* Compare levels */
-		if (z1 < z2)
-			return (TRUE);
-		if (z1 > z2)
-			return (FALSE);
+		if (z1 < z2) return (TRUE);
+		if (z1 > z2) return (FALSE);
 	}
 
 
@@ -1815,10 +1597,8 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
 		z2 = r_info[w2].mexp;
 
 		/* Compare experience */
-		if (z1 < z2)
-			return (TRUE);
-		if (z1 > z2)
-			return (FALSE);
+		if (z1 < z2) return (TRUE);
+		if (z1 > z2) return (FALSE);
 	}
 
 
@@ -1835,7 +1615,7 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
  */
 void ang_sort_swap_hook(vptr u, vptr v, int a, int b)
 {
-	u16b *who = (u16b *) (u);
+	u16b *who = (u16b*)(u);
 
 	u16b holder;
 
@@ -1845,7 +1625,7 @@ void ang_sort_swap_hook(vptr u, vptr v, int a, int b)
 	who[b] = holder;
 }
 
-#if 0 /* TNB */
+
 
 /*
  * Hack -- Display the "name" and "attr/chars" of a monster race
@@ -1916,7 +1696,10 @@ void do_cmd_query_symbol(void)
 	int i, j, n, r_idx;
 	int start = 0, last_level = 0;
 	char sym, query;
+	char search_str[60] = "";
+	char monster_name[80];
 	char buf[128];
+	char *sp;
 
 	bool all = FALSE;
 	bool uniq = FALSE;
@@ -1929,14 +1712,12 @@ void do_cmd_query_symbol(void)
 
 
 	/* Get a character, or abort */
-	if (!get_com("Enter character to be identified: ", &sym))
-		return;
+	if (!get_com("Enter character to be identified: ", &sym)) return;
 
 	/* Find that character info, and describe it */
 	for (i = 0; ident_info[i]; ++i)
 	{
-		if (sym == ident_info[i][0])
-			break;
+		if (sym == ident_info[i][0]) break;
 	}
 
 	/* Describe */
@@ -1954,6 +1735,16 @@ void do_cmd_query_symbol(void)
 	{
 		all = norm = TRUE;
 		strcpy(buf, "Non-unique monster list.");
+	}
+	else if (sym == KTRL('F'))
+	{
+		if (!get_string("Substring to search: ", search_str, sizeof(search_str)))
+		  return;
+
+		for(sp = search_str; *sp; sp++) *sp = tolower(*sp);
+
+		sprintf(buf, "Monsters matching '%s'", search_str);
+		all = FALSE;
 	}
 	else if (ident_info[i])
 	{
@@ -1974,30 +1765,34 @@ void do_cmd_query_symbol(void)
 		monster_race *r_ptr = &r_info[i];
 		monster_lore *l_ptr = &l_list[i];
 
-		/* Nothing to recall 
+		/* Nothing to recall
 		 * Even cheat_know does not allow viewing non-existant
 		 * player ghosts.
 		 */
-		if ((!cheat_know || (r_ptr->flags2 & (RF2_PLAYER_GHOST))) &&
-			!l_ptr->sights)
-			continue;
+		if ((!cheat_know || (r_ptr->flags2 & (RF2_PLAYER_GHOST)))
+		    && !l_ptr->sights)
+			 continue;
 
 		/* Require non-unique monsters if needed */
-		if (norm && (r_ptr->flags1 & (RF1_UNIQUE)))
-			continue;
+		if (norm && (r_ptr->flags1 & (RF1_UNIQUE))) continue;
 
 		/* Require unique monsters if needed */
-		if (uniq && !(r_ptr->flags1 & (RF1_UNIQUE)))
-			continue;
+		if (uniq && !(r_ptr->flags1 & (RF1_UNIQUE))) continue;
 
 		/* Collect "appropriate" monsters */
-		if (all || (r_ptr->d_char == sym))
-			who[n++] = i;
+		if (*search_str)
+		{
+			strncpy(monster_name, r_name + r_ptr->name,
+					      sizeof monster_name);
+			for(sp = monster_name; *sp; sp++) *sp = tolower(*sp);
+			if (strstr(monster_name, search_str)) who[n++] = i;
+			continue;
+		}
+		if (all || (r_ptr->d_char == sym)) who[n++] = i;
 	}
 
 	/* Nothing to recall */
-	if (!n)
-		return;
+	if (!n) return;
 
 
 	/* Prompt */
@@ -2025,8 +1820,7 @@ void do_cmd_query_symbol(void)
 	}
 
 	/* Catch "escape" */
-	if (query != 'y')
-		return;
+	if (query != 'y') return;
 
 
 	/* Sort if needed */
@@ -2044,8 +1838,8 @@ void do_cmd_query_symbol(void)
 	/* Start at the current level */
 	i = 0;
 
-	/* 
-	 * Find the monster whose level is the closest to the 
+	/*
+	 * Find the monster whose level is the closest to the
 	 * current depth, without being greater than it.
 	 */
 	for (j = 0; j < n; j++)
@@ -2079,7 +1873,7 @@ void do_cmd_query_symbol(void)
 
 		/* Hack -- Complete the prompt */
 		Term_addstr(-1, TERM_WHITE, "[(r)ecall, ESC]");
-		prt(format("(#%d of %d)", i + 1, n), 0, 65);
+		prt(format("(#%d of %d)", i + 1, n), 0 , 65);
 
 		/* Interact */
 		while (TRUE)
@@ -2095,7 +1889,7 @@ void do_cmd_query_symbol(void)
 
 				/* Hack -- Complete the prompt (again) */
 				Term_addstr(-1, TERM_WHITE, "[(r)ecall, ESC]");
-				prt(format("(#%d of %d)", i + 1, n), 0, 65);
+				prt(format("(#%d of %d)", i + 1, n), 0 , 65);
 
 			}
 
@@ -2110,16 +1904,14 @@ void do_cmd_query_symbol(void)
 			}
 
 			/* Normal commands */
-			if (query != 'r')
-				break;
+			if (query != 'r') break;
 
 			/* Toggle recall */
 			recall = !recall;
 		}
 
 		/* Stop scanning */
-		if (query == ESCAPE)
-			break;
+		if (query == ESCAPE) break;
 
 		/* Move to "prev" monster */
 		if (query == '-')
@@ -2145,10 +1937,11 @@ void do_cmd_query_symbol(void)
 	prt(buf, 0, 0);
 }
 
-#endif /* TNB */
+
 
 /* Hack -- possible victim outcry. -LM- */
-static cptr desc_victim_outcry[] = {
+static cptr desc_victim_outcry[] =
+{
 	"'My money, where's my money?'",
 	"'Thief! Thief! Thief! Baggins! We hates it forever!'",
 	"'Tell me, have you seen a purse wandering around?'",
@@ -2174,11 +1967,11 @@ static cptr desc_victim_outcry[] = {
 
 
 /*
- * Rogues may steal gold from monsters.  The monster needs to have 
- * something to steal (it must drop some form of loot), and should 
+ * Rogues may steal gold from monsters.  The monster needs to have
+ * something to steal (it must drop some form of loot), and should
  * preferably be asleep.  Humanoids and dragons are a rogue's favorite
- * targets.  Steal too often on a level, and monsters will be more wary, 
- * and the hue and cry will be eventually be raised.  Having every 
+ * targets.  Steal too often on a level, and monsters will be more wary,
+ * and the hue and cry will be eventually be raised.  Having every
  * monster on the level awake and aggravated is not pleasant. -LM-
  */
 void py_steal(int y, int x)
@@ -2201,36 +1994,33 @@ void py_steal(int y, int x)
 	/* Hard limit on theft. */
 	if (number_of_thefts_on_level > 4)
 	{
-		msg_print
-			("Everyone is keeping a lookout for you.  You can steal nothing here.");
+		msg_print("Everyone is keeping a lookout for you.  You can steal nothing here.");
 		return;
 	}
 
 	/* Determine the cunning of the thief. */
 	filching_power = 2 * p_ptr->lev;
 
+	/* Penalize some conditions */
+	if (p_ptr->blind || no_lite()) filching_power = filching_power / 10;
+	if (p_ptr->confused || p_ptr->image) filching_power = filching_power / 10;
 
 	/* Determine how much protection the monster has. */
 	theft_protection = (7 * (r_ptr->level + 2) / 4);
 	theft_protection += (m_ptr->mspeed - p_ptr->pspeed);
-	if (theft_protection < 1)
-		theft_protection = 1;
+	if (theft_protection < 1) theft_protection = 1;
 
 	/* Send a thief to catch a thief. */
 	for (i = 0; i < 4; i++)
 	{
 		/* Extract infomation about the blow effect */
 		effect = r_ptr->blow[i].effect;
-		if (effect == RBE_EAT_GOLD)
-			thief = TRUE;
-		if (effect == RBE_EAT_ITEM)
-			thief = TRUE;
+		if (effect == RBE_EAT_GOLD) thief = TRUE;
+		if (effect == RBE_EAT_ITEM) thief = TRUE;
 	}
-	if (thief)
-		theft_protection += 30;
+	if (thief) theft_protection += 30;
 
-	if (m_ptr->csleep)
-		theft_protection = 3 * theft_protection / 5;
+	if (m_ptr->csleep) theft_protection = 3 * theft_protection / 5;
 
 	/* Special player stealth magics aid stealing, but are lost in the process. */
 	if (p_ptr->superstealth)
@@ -2243,8 +2033,7 @@ void py_steal(int y, int x)
 	theft_protection += number_of_thefts_on_level * 15;
 
 	/* Did the theft succeed?  */
-	if (randint(theft_protection) < filching_power)
-		success = TRUE;
+	if (randint(theft_protection) < filching_power) success = TRUE;
 
 
 	/* If the theft succeeded, determine the value of the purse. */
@@ -2253,16 +2042,13 @@ void py_steal(int y, int x)
 		purse = (r_ptr->level + 1) + randint(3 * (r_ptr->level + 1) / 2);
 
 		/* Uniques are juicy targets. */
-		if (r_ptr->flags1 & (RF1_UNIQUE))
-			purse *= 3;
+		if (r_ptr->flags1 & (RF1_UNIQUE)) purse *= 3;
 
 		/* But some monsters are dirt poor. */
-		if (!((r_ptr->flags1 & (RF1_DROP_60)) ||
-				(r_ptr->flags1 & (RF1_DROP_90)) ||
-				(r_ptr->flags1 & (RF1_DROP_1D2)) ||
-				(r_ptr->flags1 & (RF1_DROP_2D2)) ||
-				(r_ptr->flags1 & (RF1_DROP_3D2)) ||
-				(r_ptr->flags1 & (RF1_DROP_4D2)))) purse = 0;
+		if (!((r_ptr->flags1 & (RF1_DROP_40)) ||
+			(r_ptr->flags1 & (RF1_DROP_60)) ||
+			(r_ptr->flags1 & (RF1_DROP_ONE)) ||
+			(r_ptr->flags1 & (RF1_DROP_TWO)))) purse = 0;
 
 		/* Some monster races are far better to steal from than others. */
 		if ((r_ptr->d_char == 'D') || (r_ptr->d_char == 'd') ||
@@ -2285,20 +2071,18 @@ void py_steal(int y, int x)
 		p_ptr->redraw |= (PR_GOLD);
 
 		/* Announce the good news. */
-		if (purse)
-			msg_format("You burgle %d gold.", purse);
+		if (purse) msg_format("You burgle %d gold.", purse);
 
 		/* Pockets are empty. */
-		else
-			msg_print("You burgle only dust.");
+		else msg_print("You burgle only dust.");
 	}
 
 	/* The victim normally, but not always, wakes up and is aggravated. */
 	if (randint(4) != 1)
 	{
 		m_ptr->csleep = 0;
-		if (m_ptr->mspeed < r_ptr->speed + 3)
-			m_ptr->mspeed += 10;
+		m_ptr->mflag |= (MFLAG_ACTV);
+		if (m_ptr->mspeed < r_ptr->speed + 3) m_ptr->mspeed += 10;
 
 
 		/* Occasionally, amuse the player with a message. */
@@ -2317,8 +2101,7 @@ void py_steal(int y, int x)
 	}
 
 	/* The thief also speeds up, but only for just long enough to escape. */
-	if (!p_ptr->fast)
-		p_ptr->fast += 2;
+	if (!p_ptr->fast) p_ptr->fast += 2;
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -2341,8 +2124,7 @@ void py_steal(int y, int x)
 
 	else if ((number_of_thefts_on_level > 2) || (randint(8) == 1))
 	{
-		msg_print
-			("You hear hunting parties scouring the area for a notorious burgler.");
+		msg_print("You hear hunting parties scouring the area for a notorious burgler.");
 
 		/* Aggravate monsters nearby. */
 		aggravate_monsters(1, FALSE);
@@ -2359,32 +2141,178 @@ void py_steal(int y, int x)
 
 		/* Teleport. */
 		teleport_player(6 + p_ptr->lev / 5, TRUE);
+
+		/* Redraw the state */
+		p_ptr->redraw |= (PR_STATUS);
 	}
 }
 
 
-/* 
- * Rogues may set traps.  Only one such trap may exist at any one time, 
+/*
+ * Rogues may set traps.  Only one such trap may exist at any one time,
  * but an old trap can be disarmed to free up equipment for a new trap.
  * -LM-
  */
 void py_set_trap(int y, int x)
 {
-	/* Paranoia -- Forbid more than one trap being set. */
-	if (num_trap_on_level > 0)
+	int max_traps;
+
+	max_traps = 1 + ((p_ptr->lev >= 25) ? 1 : 0) + (check_ability(SP_EXTRA_TRAP) ? 1 : 0);
+
+	if (p_ptr->blind || no_lite())
 	{
-		msg_print
-			("You must disarm your existing trap to free up your equipment.");
+		msg_print("You can not see to set a trap.");
+		return;
+	}
+
+	if (p_ptr->confused || p_ptr->image)
+	{
+		msg_print("You are too confused.");
+		return;
+	}
+
+	/* Paranoia -- Forbid more than one trap being set. */
+	if (num_trap_on_level >= max_traps)
+	{
+		msg_print("You must disarm your existing trap to free up your equipment.");
+		return;
+	}
+
+	/* No setting traps while shapeshifted */
+	if (SCHANGE)
+	{
+		msg_print("You can not set traps while shapechanged.");
+		msg_print("Use the ']' command to return to your normal form.");
 		return;
 	}
 
 	/* Set the trap, and draw it. */
-	cave_set_feat(y, x, FEAT_MONSTER_TRAP);
+	cave_set_feat(y, x, FEAT_MTRAP_BASE);
 
 	/* Notify the player. */
-	sound(SNDGRP_EVENT, SND_MTRAP_SET, 0); /* ALLOW_SOUND */
 	msg_print("You set a monster trap.");
 
 	/* Increment the number of monster traps. */
 	num_trap_on_level++;
 }
+
+/*
+ * Choose advanced monster trap type
+ */
+bool choose_mtrap(byte *choice)
+{
+	int num, temp=0;
+
+	char c;
+
+	bool done=FALSE;
+	bool chosen=FALSE;
+
+	/* Save screen */
+	screen_save();
+
+	prt("        Choose an advanced monster trap (ESC to cancel):", 1, 8);
+
+
+	if (check_ability(SP_EXTRA_TRAP)) num = 1 + (p_ptr->lev / 4);
+	else num = 1 + (p_ptr->lev / 6);
+
+        prt("        a) Sturdy Trap      (less likely to break)", 2, 8);
+	if (num >= 2) prt("        b) Netted Trap      (effective versus flyers)", 3, 8);
+	if (num >= 3) prt("        c) Confusion Trap   (confuses monsters)", 4, 8);
+	if (num >= 4) prt("        d) Poison Gas Trap  (creates a toxic cloud)", 5, 8);
+	if (num >= 5) prt("        e) Spirit Trap      (effective versus insubstantial monsters)", 6, 8);
+	if (num >= 6) prt("        f) Lightning Trap   (shoots a lightning bolt)", 7, 8);
+	if (num >= 7) prt("        g) Explosive Trap   (causes area damage)", 8, 8);
+	if (num >= 8) prt("        h) Portal Trap      (teleports monsters)", 9, 8);
+	if (num >= 9) prt("        i) Stasis Trap      (freezes time for a monster)", 10, 8);
+	if (num >= 10) prt("        j) Drain Life Trap  (hurts living monsters)", 11, 8);
+	if (num >= 11) prt("        k) Unmagic Trap     (deals damage and reduces mana)", 12, 8);
+	if (num >= 12) prt("        l) Dispelling Trap  (hurts all monster in sight)", 13, 8);
+
+	while (!done)
+	{
+		c = inkey();
+
+		/* Letters are used for selection */
+		if (isalpha(c))
+		{
+			if (islower(c))
+			{
+				temp = A2I(c);
+			}
+			else
+			{
+				temp = c - 'A' + 26;
+			}
+
+			/* Validate input */
+			if ((temp > -1) && (temp < num))
+			{
+				done = TRUE;
+				*choice = (byte) temp;
+				chosen = TRUE;
+			}
+
+			else
+			{
+				bell("Illegal response to question!");
+			}
+		}
+
+		/* Allow user to exit the fuction */
+                else if (c == ESCAPE)
+                {
+			*choice = 0;
+                        done = TRUE;
+                }
+
+                /* Invalid input */
+                else bell("Illegal response to question!");
+	}
+
+	/* Load screen */
+	screen_load();
+
+	/* Return */
+	return (chosen);
+}
+
+/*
+ * Turn a basic monster trap into an advanced one -BR-
+ */
+void py_modify_trap(int y, int x)
+{
+	byte choice;
+
+	if (p_ptr->blind || no_lite())
+	{
+		msg_print("You can not see to modify your trap.");
+		return;
+	}
+
+	if (p_ptr->confused || p_ptr->image)
+	{
+		msg_print("You are too confused.");
+		return;
+	}
+
+	/* No setting traps while shapeshifted */
+	if (SCHANGE)
+	{
+		msg_print("You can not set traps while shapechanged.");
+		msg_print("Use the ']' command to return to your normal form.");
+		return;
+	}
+
+	/* get choice */
+	if (choose_mtrap(&choice))
+	{
+		/* Set the trap, and draw it. */
+		cave_set_feat(y, x, FEAT_MTRAP_BASE + 1 + choice);
+
+		/* Notify the player. */
+		msg_print("You modify the monster trap.");
+	}
+}
+

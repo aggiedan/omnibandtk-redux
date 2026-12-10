@@ -913,8 +913,7 @@ proc NSOptions::GetPage {page} {
 				}
 				if {[variant OANGBANDTK]} {
 					lappend optionList \
-						smart_cheat \
-						fast_flow
+						smart_cheat
 				}
 				return $optionList
 			}
@@ -930,9 +929,14 @@ proc NSOptions::GetPage {page} {
 			}
 
 			Prompt {
-				lappend optionList \
-					carry_query_flag \
-					floor_query_flag
+				if {[variant OANGBANDTK]} {
+					lappend optionList \
+						query_floor
+				} else {
+					lappend optionList \
+						carry_query_flag \
+						floor_query_flag
+				}
 				if {[variant ANGBANDTK KANGBANDTK]} {
 					lappend optionList \
 						auto_more

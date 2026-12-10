@@ -81,8 +81,9 @@
 /*
  * OPTION: Use the "curs_set()" call in "main-gcu.c".
  * Hack -- This option will not work on most BSD machines
+ * But it *will* work on Linux, which is not System V. -uav
  */
-#ifdef SYS_V
+#if defined (SYS_V) || defined(linux)
 # define USE_CURS_SET
 #endif
 
@@ -209,18 +210,6 @@
 
 
 /*
- * OPTION: Allow monsters to "flee" when hit hard
- */
-#define ALLOW_FEAR
-
-/*
- * OPTION: Allow monsters to "flee" from strong players.  This takes a 
- * fair amount of processor time. 
- */
-#define ALLOW_TERROR
-
-
-/*
  * OPTION: Allow parsing of the ascii template files in "init.c".
  * This must be defined if you do not have valid binary image files.
  * It should be usually be defined anyway to allow easy "updating".
@@ -300,35 +289,17 @@
 
 
 /*
- * OPTION: Allow use of the "flow_by_smell" and "flow_by_sound"
- * software options, which enable "monster flowing".
+ * OPTION: Allow monsters to use noise and scent information to better
+ * track the character.  This feature requires a significant amount of
+ * memory.
  */
 #define MONSTER_FLOW
-
-
-/*
- * OPTION: Maximum flow depth when using "MONSTER_FLOW"
- */
-#define MONSTER_FLOW_DEPTH 32
-
-
-/*
- * OPTION: Maximum flow depth when using "MONSTER_FLOW" with 
- * the 'fast_flow' option
- */
-#define FAST_FLOW_DEPTH 20
 
 
 /*
  * OPTION: Support multiple "player" grids in "map_info()"
  */
 /* #define MAP_INFO_MULTIPLE_PLAYERS */
-
-
-/*
- * OPTION: Use the new "update_view()" algorithm
- */
-#define UPDATE_VIEW_NEW
 
 
 /*
@@ -344,39 +315,6 @@
 
 
 /*
- * OPTION: Enable the "smart_learn" and "smart_cheat" options.
- * They let monsters make more "intelligent" choices about attacks
- * (including spell attacks) based on their observations of the
- * player's reactions to previous attacks.  The "smart_cheat" option
- * lets the monster know how the player would react to an attack
- * without actually needing to make the attack.  The "smart_learn"
- * option requires that a monster make a "failed" attack before
- * learning that the player is not harmed by that attack.
- *
- * This adds about 3K to the memory and about 5K to the executable.
- */
-#define DRS_SMART_OPTIONS
-
-
-
-/*
- * OPTION: Enable the "track_follow" and "track_target" options.
- * They let monsters follow the player's foot-prints, or remember
- * the player's recent locations.  This code has been removed from
- * the current version because it is being rewritten by Billy, and
- * until it is ready, it will not work.  Do not define this option.
- *
- */
-/* #define WDT_TRACK_OPTIONS */
-
-
-/*
- * OPTION: Use monster AI to pick moves and spells.  Leave it on;
- * currently not supported with this option off. 
- */
-#define MONSTER_AI
-
-/*
  * OPTION: Allow the use of "sound" in various places.
  */
 #define USE_SOUND
@@ -384,7 +322,7 @@
 /*
  * OPTION: Allow the use of "graphics" in various places
  */
-/* #define USE_GRAPHICS -- TNB */
+/* #define USE_GRAPHICS TNB */
 
 
 /*
@@ -424,10 +362,14 @@
  * OPTION: Set the "default" path to the angband "lib" directory.
  *
  * See "main.c" for usage, and note that this value is only used on
- * certain machines, primarily Unix machines.  If this value is used,
- * it will be over-ridden by the "ANGBAND_PATH" environment variable,
- * if that variable is defined and accessable.  The final slash is
- * optional, but it may eventually be required.
+ * certain machines, primarily Unix machines.
+ *
+ * The configure script overrides this value.  Check the "--prefix=<dir>"
+ * option of the configure script.
+ *
+ * This value will be over-ridden by the "ANGBAND_PATH" environment
+ * variable, if that variable is defined and accessable.  The final
+ * "slash" is required if the value supplied is in fact a directory.
  *
  * Using the value "./lib/" below tells Angband that, by default,
  * the user will run "angband" from the same directory that contains
@@ -439,7 +381,27 @@
  */
 #ifndef DEFAULT_PATH
 # define DEFAULT_PATH "./lib/"
-#endif
+#endif /* DEFAULT_PATH */
+
+
+/*
+ * OPTION: Create and use a hidden directory in the users home directory
+ * for storing pref-files and character-dumps.
+ */
+#ifdef SET_UID
+# ifndef PRIVATE_USER_PATH
+/* #  define PRIVATE_USER_PATH "~/.angband" */
+# endif /* PRIVATE_USER_PATH */
+#endif /* SET_UID */
+
+
+/*
+ * OPTION: Create and use hidden directories in the users home directory
+ * for storing save files, data files, and high-scores
+ */
+#ifdef PRIVATE_USER_PATH
+/* # define USE_PRIVATE_PATHS */
+#endif /* PRIVATE_USER_PATH */
 
 
 /*
@@ -447,7 +409,31 @@
  */
 #ifdef SET_UID
 # define SAVEFILE_USE_UID
-#endif
+#endif /* SET_UID */
+
+
+/*
+ * Allow the user to execute his own scripts in debug mode.
+ *
+ * The user-script code has not been checked for security issues yet,
+ * so the user shouldn't be allowed to execute his own scripts from
+ * a setgid executable.
+ */
+#ifndef SET_UID
+# define ALLOW_USER_SCRIPTS
+#endif /* SET_UID */
+
+
+/*
+ * OPTION: Prevent usage of the "ANGBAND_PATH" environment variable and
+ * the '-d<what>=<path>' command line option (except for '-du=<path>').
+ *
+ * This prevents cheating in multi-user installs as well as possible
+ * security problems when running setgid.
+ */
+#ifdef SET_UID
+#define FIXED_PATHS
+#endif /* SET_UID */
 
 
 /*
@@ -461,7 +447,7 @@
  * player's name, it will then save the savefile elsewhere.  Note that
  * this also gives a method of "bypassing" the "VERIFY_TIMESTAMP" code.
  */
-#if defined(MACINTOSH) || defined(WINDOWS) || defined(AMIGA)
+#if defined(MACINTOSH) || defined(AMIGA)
 # define SAVEFILE_MUTABLE
 #endif
 
@@ -550,8 +536,6 @@
 # undef ALLOW_VISUALS
 # undef ALLOW_MACROS
 # undef MONSTER_FLOW
-# undef WDT_TRACK_OPTIONS
-# undef DRS_SMART_OPTIONS
 # undef ALLOW_OLD_SAVEFILES
 # undef ALLOW_BORG
 # undef ALLOW_DEBUG
@@ -563,7 +547,6 @@
 # define DELAY_LOAD_E_TEXT
 # define DELAY_LOAD_K_TEXT
 # define NO_THEMED_LEVELS
-# undef ALLOW_TERROR
 #endif
 
 
@@ -584,52 +567,32 @@
 #endif
 
 /*
- * OPTION: Allow open/disarm/close without direction.
- */
-#define ALLOW_EASY_OPEN
-
-/*
- * OPTION: Allow open/disarm doors/traps on motion.
- */
-#define ALLOW_EASY_ALTER
-
-/*
  * OPTION: Repeat last command -- TNB
  */
 #define ALLOW_REPEAT
 
 /*
- * OPTION: Make floor stacks easy -- TNB
- * Note: easy_floor wasn't an option in OAngband
+ * OPTION: Make opening and closing things easy -- TNB
+ */
+#define ALLOW_EASY_OPEN
+
+/*
+ * OPTION: Make disarming traps easy -- TNB
+ */
+#define ALLOW_EASY_DISARM
+
+/*
+ * OmnibandTk options -- TNB
  */
 #define ALLOW_EASY_FLOOR
-
-/*
- * OPTION: Make item sensing easy -- TNB
- */
-#define ALLOW_EASY_SENSE
-
-/*
- * Option: Remember the recall level. -- TNB
- */
-#define ALLOW_REMEMBER_RECALL
-
-/*
- * Option: Sound++ -- TNB
- */
 #define ALLOW_SOUND
 
 /*
- * Option: Tunnelling decreases wall hitpoints -- TNB
+ * Hack -- Mach-O (native binary format of OS X) is basically a Un*x
+ * but has Mac OS/Windows-like user interface
  */
-#define ALLOW_TUNNEL_PATCH
-
-/*
- * Option: Pure spellcasting monsters won't melee -- TNB
- */
-#define ALLOW_SPELLCASTER_PATCH
-
-/*
- * Option: Fractal cave rooms -- TNB
- */
-// #define ALLOW_FRACTAL_PATCH
+#ifdef MACH_O_CARBON
+# ifdef SAVEFILE_USE_UID
+#  undef SAVEFILE_USE_UID
+# endif
+#endif

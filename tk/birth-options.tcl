@@ -842,8 +842,12 @@ proc NSBirthOptions::GetPage {page} {
 			Birth {
 				lappend optionList \
 					birth_point_based \
-					birth_auto_roller \
-					birth_maximize \
+					birth_auto_roller
+				if {[variant ANGBANDTK KANGBANDTK]} {
+					lappend optionList \
+						birth_maximize
+				}
+				lappend optionList \
 					birth_preserve
 				if {[variant ANGBANDTK KANGBANDTK]} {
 					lappend optionList \

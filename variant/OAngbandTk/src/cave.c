@@ -14,9 +14,9 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
+
 
 
 /*
@@ -37,7 +37,7 @@ sint distance(int y1, int x1, int y2, int x2)
 	ax = (x1 > x2) ? (x1 - x2) : (x2 - x1);
 
 	/* Hack -- approximate the distance */
-	return ((ay > ax) ? (ay + (ax >> 1)) : (ax + (ay >> 1)));
+	return ((ay > ax) ? (ay + (ax>>1)) : (ax + (ay>>1)));
 }
 
 
@@ -48,10 +48,10 @@ sint distance(int y1, int x1, int y2, int x2)
  * This function returns TRUE if a "line of sight" can be traced from the
  * center of the grid (x1,y1) to the center of the grid (x2,y2), with all
  * of the grids along this path (except for the endpoints) being non-wall
- * grids, that are also not trees or rubble.  Actually, the "chess knight 
- * move" situation is handled by some special case code which allows the 
- * grid diagonally next to the player to be obstructed, because this 
- * yields better gameplay semantics.  This algorithm is totally reflexive, 
+ * grids, that are also not trees or rubble.  Actually, the "chess knight
+ * move" situation is handled by some special case code which allows the
+ * grid diagonally next to the player to be obstructed, because this
+ * yields better gameplay semantics.  This algorithm is totally reflexive,
  * except for "knight move" situations.
  *
  * Because this function uses (short) ints for all calculations, overflow
@@ -112,8 +112,7 @@ bool los(int y1, int x1, int y2, int x2)
 
 
 	/* Handle adjacent (or identical) grids */
-	if ((ax < 2) && (ay < 2))
-		return (TRUE);
+	if ((ax < 2) && (ay < 2)) return (TRUE);
 
 
 	/* Directly South/North */
@@ -124,8 +123,7 @@ bool los(int y1, int x1, int y2, int x2)
 		{
 			for (ty = y1 + 1; ty < y2; ty++)
 			{
-				if (!cave_floor_bold(ty, x1))
-					return (FALSE);
+				if (!cave_floor_bold(ty, x1)) return (FALSE);
 			}
 		}
 
@@ -134,8 +132,7 @@ bool los(int y1, int x1, int y2, int x2)
 		{
 			for (ty = y1 - 1; ty > y2; ty--)
 			{
-				if (!cave_floor_bold(ty, x1))
-					return (FALSE);
+				if (!cave_floor_bold(ty, x1)) return (FALSE);
 			}
 		}
 
@@ -151,8 +148,7 @@ bool los(int y1, int x1, int y2, int x2)
 		{
 			for (tx = x1 + 1; tx < x2; tx++)
 			{
-				if (!cave_floor_bold(y1, tx))
-					return (FALSE);
+				if (!cave_floor_bold(y1, tx)) return (FALSE);
 			}
 		}
 
@@ -161,8 +157,7 @@ bool los(int y1, int x1, int y2, int x2)
 		{
 			for (tx = x1 - 1; tx > x2; tx--)
 			{
-				if (!cave_floor_bold(y1, tx))
-					return (FALSE);
+				if (!cave_floor_bold(y1, tx)) return (FALSE);
 			}
 		}
 
@@ -181,8 +176,7 @@ bool los(int y1, int x1, int y2, int x2)
 	{
 		if (ay == 2)
 		{
-			if (cave_floor_bold(y1 + sy, x1))
-				return (TRUE);
+			if (cave_floor_bold(y1 + sy, x1)) return (TRUE);
 		}
 	}
 
@@ -191,8 +185,7 @@ bool los(int y1, int x1, int y2, int x2)
 	{
 		if (ax == 2)
 		{
-			if (cave_floor_bold(y1, x1 + sx))
-				return (TRUE);
+			if (cave_floor_bold(y1, x1 + sx)) return (TRUE);
 		}
 	}
 
@@ -228,8 +221,7 @@ bool los(int y1, int x1, int y2, int x2)
 		/* the LOS exactly meets the corner of a tile. */
 		while (x2 - tx)
 		{
-			if (!cave_floor_bold(ty, tx))
-				return (FALSE);
+			if (!cave_floor_bold(ty, tx)) return (FALSE);
 
 			qy += m;
 
@@ -240,8 +232,7 @@ bool los(int y1, int x1, int y2, int x2)
 			else if (qy > f2)
 			{
 				ty += sy;
-				if (!cave_floor_bold(ty, tx))
-					return (FALSE);
+				if (!cave_floor_bold(ty, tx)) return (FALSE);
 				qy -= f1;
 				tx += sx;
 			}
@@ -277,8 +268,7 @@ bool los(int y1, int x1, int y2, int x2)
 		/* the LOS exactly meets the corner of a tile. */
 		while (y2 - ty)
 		{
-			if (!cave_floor_bold(ty, tx))
-				return (FALSE);
+			if (!cave_floor_bold(ty, tx)) return (FALSE);
 
 			qx += m;
 
@@ -289,8 +279,7 @@ bool los(int y1, int x1, int y2, int x2)
 			else if (qx > f2)
 			{
 				tx += sx;
-				if (!cave_floor_bold(ty, tx))
-					return (FALSE);
+				if (!cave_floor_bold(ty, tx)) return (FALSE);
 				qx -= f1;
 				ty += sy;
 			}
@@ -312,11 +301,15 @@ bool los(int y1, int x1, int y2, int x2)
 
 /*
  * Returns true if the player's grid is dark
+ * Players with the UNLIGHT ability don't need light and always
+ * return false.
  */
 bool no_lite(void)
 {
 	int py = p_ptr->py;
 	int px = p_ptr->px;
+
+	if (check_ability(SP_UNLIGHT)) return(FALSE);
 
 	return (!player_can_see_bold(py, px));
 }
@@ -334,12 +327,10 @@ bool cave_valid_bold(int y, int x)
 	s16b this_o_idx, next_o_idx = 0;
 
 	/* Forbid perma-grids */
-	if (cave_perma_bold(y, x))
-		return (FALSE);
+	if (cave_perma_bold(y, x)) return (FALSE);
 
 	/* Check objects */
-	for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -350,21 +341,148 @@ bool cave_valid_bold(int y, int x)
 		next_o_idx = o_ptr->next_o_idx;
 
 		/* Forbid artifact grids */
-		if (artifact_p(o_ptr))
-			return (FALSE);
+		if (artifact_p(o_ptr)) return (FALSE);
 	}
 
 	/* Accept */
 	return (TRUE);
 }
 
-#if 0 /* TNB */
+
+/*
+ * Table of breath colors.  Must match listings in a single set of
+ * monster spell flags.
+ *
+ * The value "255" is special.  Monsters with that kind of breath
+ * may be any color.
+ */
+static byte breath_to_attr[32][2] =
+{
+	{  0,  0 },
+	{  0,  0 },
+	{  0,  0 },
+	{  0,  0 },
+	{  0,  0 },
+	{  0,  0 },
+	{  0,  0 },
+	{  0,  0 },
+	{  TERM_SLATE, TERM_L_DARK },       /* RF4_BRTH_ACID */
+	{  TERM_BLUE,  TERM_L_BLUE },       /* RF4_BRTH_ELEC */
+	{  TERM_RED,  TERM_L_RED },         /* RF4_BRTH_FIRE */
+	{  TERM_WHITE,  TERM_L_WHITE },     /* RF4_BRTH_COLD */
+	{  TERM_GREEN,  TERM_L_GREEN },     /* RF4_BRTH_POIS */
+	{  TERM_ORANGE,  TERM_RED },        /* RF4_BRTH_PLAS */
+	{  TERM_YELLOW,  TERM_ORANGE },     /* RF4_BRTH_LITE */
+	{  TERM_L_DARK,  TERM_SLATE },      /* RF4_BRTH_DARK */
+	{  TERM_L_UMBER,  TERM_UMBER },     /* RF4_BRTH_CONFU */
+	{  TERM_YELLOW,  TERM_L_UMBER },    /* RF4_BRTH_SOUND */
+	{  TERM_UMBER,  TERM_L_UMBER },     /* RF4_BRTH_SHARD */
+	{  TERM_L_WHITE,  TERM_SLATE },     /* RF4_BRTH_INER */
+	{  TERM_L_WHITE,  TERM_SLATE },     /* RF4_BRTH_GRAV */
+	{  TERM_UMBER,  TERM_L_UMBER },     /* RF4_BRTH_FORCE */
+	{  TERM_L_RED,  TERM_VIOLET },      /* RF4_BRTH_NEXUS */
+	{  TERM_L_GREEN,  TERM_GREEN },     /* RF4_BRTH_NETHR */
+	{  255,  255 },   /* (any color) */ /* RF4_BRTH_CHAOS */
+	{  TERM_VIOLET,  TERM_VIOLET },     /* RF4_BRTH_DISEN */
+	{  TERM_L_BLUE,  TERM_L_BLUE },     /* RF4_BRTH_TIME */
+	{  0,  0 },     /*  */
+	{  0,  0 },     /*  */
+	{  0,  0 },     /*  */
+	{  0,  0 },     /*  */
+	{  0,  0 }      /*  */
+};
+
+
+/*
+ * Multi-hued monsters shimmer acording to their breaths.
+ *
+ * If a monster has only one kind of breath, it uses both colors
+ * associated with that breath.  Otherwise, it just uses the first
+ * color for any of its breaths.
+ *
+ * If a monster does not breath anything, it can be any color.
+ */
+static byte multi_hued_attr(monster_race *r_ptr)
+{
+	byte allowed_attrs[15];
+
+	int i, j;
+
+	int stored_colors = 0;
+	int breaths = 0;
+	int first_color = 0;
+	int second_color = 0;
+
+
+	/* Monsters with no ranged attacks can be any color */
+	if (!r_ptr->freq_ranged) return (randint(15));
+
+	/* Check breaths */
+	for (i = 0; i < 32; i++)
+	{
+		bool stored = FALSE;
+
+		/* Don't have that breath */
+		if (!(r_ptr->flags4 & (1L << i))) continue;
+
+		/* Get the first color of this breath */
+		first_color = breath_to_attr[i][0];
+
+		/* Breath has no color associated with it */
+		if (first_color == 0) continue;
+
+		/* Monster can be of any color */
+		if (first_color == 255) return (randint(15));
+
+
+		/* Increment the number of breaths */
+		breaths++;
+
+		/* Monsters with lots of breaths may be any color. */
+		if (breaths == 6) return (randint(15));
+
+
+		/* Always store the first color */
+		for (j = 0; j < stored_colors; j++)
+		{
+			/* Already stored */
+			if (allowed_attrs[j] == first_color) stored = TRUE;
+		}
+		if (!stored)
+		{
+			allowed_attrs[stored_colors] = first_color;
+			stored_colors++;
+		}
+
+		/*
+		 * Remember (but do not immediately store) the second color
+		 * of the first breath.
+		 */
+		if (breaths == 1)
+		{
+			second_color = breath_to_attr[i][1];
+		}
+	}
+
+	/* Monsters with no breaths may be of any color. */
+	if (breaths == 0) return (randint(15));
+
+	/* If monster has one breath, store the second color too. */
+	if (breaths == 1)
+	{
+		allowed_attrs[stored_colors] = second_color;
+		stored_colors++;
+	}
+
+	/* Pick a color at random */
+	return (allowed_attrs[rand_int(stored_colors)]);
+}
 
 /*
  * Hack -- Legal monster codes
  */
-static const char image_monster_hack[] =
-	\"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+static const char image_monster_hack[] = \
+"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /*
  * Hack -- Hallucinatory monster
@@ -381,14 +499,15 @@ static u16b image_monster(void)
 	a = randint(15);
 
 	/* Encode */
-	return (PICT(a, c));
+	return (PICT(a,c));
 }
 
 
 /*
  * Hack -- Legal object codes
  */
-static const char image_object_hack[] = \"?/|\\\"!$()_-=[]{},~"; /* " */
+static const char image_object_hack[] = \
+"?/|\\\"!$()_-=[]{},~"; /* " */
 
 /*
  * Hack -- Hallucinatory object
@@ -405,7 +524,7 @@ static u16b image_object(void)
 	a = randint(15);
 
 	/* Encode */
-	return (PICT(a, c));
+	return (PICT(a,c));
 }
 
 
@@ -533,7 +652,7 @@ bool feat_supports_lighting(byte feat)
  * floors", which is stored in "f_info[FEAT_FLOOR]".  Sometimes, special
  * lighting effects may cause this picture to be modified.
  *
- * Note that "invisible traps" are always displayes exactly like "empty
+ * Note that "invisible traps" are always displayed exactly like "empty
  * floors", which prevents various forms of "cheating", with no loss of
  * efficiency.  There are still a few ways to "guess" where traps may be
  * located, for example, objects will never fall into a grid containing
@@ -631,9 +750,9 @@ bool feat_supports_lighting(byte feat)
  * extend feature_type with attr/char definitions for the different states.
  */
 #ifdef USE_TRANSPARENCY
-void map_info(int y, int x, byte * ap, char *cp, byte * tap, char *tcp)
+void map_info(int y, int x, byte *ap, char *cp, byte *tap, char *tcp)
 #else /* USE_TRANSPARENCY */
-void map_info(int y, int x, byte * ap, char *cp)
+void map_info(int y, int x, byte *ap, char *cp)
 #endif /* USE_TRANSPARENCY */
 {
 	byte a;
@@ -681,7 +800,8 @@ void map_info(int y, int x, byte * ap, char *cp)
 	else if (feat <= FEAT_INVIS)
 	{
 		/* Memorized (or seen) floor */
-		if ((info & (CAVE_MARK)) || (info & (CAVE_SEEN)))
+		if ((info & (CAVE_MARK)) ||
+		    (info & (CAVE_SEEN)))
 		{
 			/* Get the floor feature */
 			f_ptr = &f_info[FEAT_FLOOR];
@@ -794,9 +914,9 @@ void map_info(int y, int x, byte * ap, char *cp)
 			c = f_ptr->x_char;
 
 			/* Special lighting effects (walls only) */
-			if (view_granite_lite && (((a == TERM_WHITE) &&
-						!use_transparency && (feat >= FEAT_SECRET)) ||
-					(use_transparency && feat_supports_lighting(feat))))
+			if (view_granite_lite &&
+			    (((a == TERM_WHITE) && !use_transparency && (feat >= FEAT_SECRET)) ||
+			     (use_transparency && feat_supports_lighting(feat))))
 			{
 				/* Handle "seen" grids */
 				if (info & (CAVE_SEEN))
@@ -878,8 +998,7 @@ void map_info(int y, int x, byte * ap, char *cp)
 #endif /* USE_TRANSPARENCY */
 
 	/* Objects */
-	for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -910,8 +1029,7 @@ void map_info(int y, int x, byte * ap, char *cp)
 			c = object_char(o_ptr);
 
 			/* First marked object */
-			if (!show_piles)
-				break;
+			if (!show_piles) break;
 
 			/* Special stack symbol */
 			if (++floor_num > 1)
@@ -985,7 +1103,7 @@ void map_info(int y, int x, byte * ap, char *cp)
 			else if (r_ptr->flags1 & (RF1_ATTR_MULTI))
 			{
 				/* Multi-hued attr */
-				a = randint(15);
+				a = multi_hued_attr(r_ptr);
 
 				/* Normal char */
 				c = dc;
@@ -1032,8 +1150,27 @@ void map_info(int y, int x, byte * ap, char *cp)
 	{
 		monster_race *r_ptr = &r_info[0];
 
-		/* Get the "player" attr */
-		a = r_ptr->x_attr;
+		/* Color changing code from NPPAngband */
+		if (hp_changes_color)
+		{
+			switch(p_ptr->chp * 10 / p_ptr->mhp)
+			{
+				case 10:
+				case  9:	a = TERM_WHITE  ;	break;
+				case  8:
+				case  7:	a = TERM_YELLOW ;	break;
+				case  6:
+				case  5:	a = TERM_ORANGE ;	break;
+				case  4:
+				case  3:	a = TERM_L_RED  ;	break;
+				case  2:
+				case  1:
+				case  0:	a = TERM_RED    ;	break;
+				default:	a = TERM_WHITE  ;	break;
+			}
+		}
+
+		else a = r_ptr->x_attr;
 
 		/* Get the "player" char */
 		c = r_ptr->x_char;
@@ -1061,8 +1198,6 @@ void map_info(int y, int x, byte * ap, char *cp)
 	(*cp) = c;
 }
 
-#endif /* TNB */
-
 /*
  * Move the cursor to a given map location.
  *
@@ -1070,7 +1205,7 @@ void map_info(int y, int x, byte * ap, char *cp)
  */
 void move_cursor_relative(int y, int x)
 {
-#if 0 /* TNB */
+	Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x); /* TNB */
 
 	/* Real coordinates convert to screen positions */
 	y -= panel_row_prt;
@@ -1078,8 +1213,6 @@ void move_cursor_relative(int y, int x)
 
 	/* Go there */
 	Term_gotoxy(x, y);
-
-#endif /* TNB */
 }
 
 
@@ -1095,16 +1228,12 @@ void move_cursor_relative(int y, int x)
  */
 void print_rel(char c, byte a, int y, int x)
 {
-#if 0 /* TNB */
-
 	/* Only do "legal" locations */
 	if (panel_contains(y, x))
 	{
 		/* Draw the char using the attr */
-		Term_draw(x - panel_col_prt, y - panel_row_prt, a, c);
+		Term_draw(x-panel_col_prt, y-panel_row_prt, a, c);
 	}
-
-#endif /* TNB */
 }
 
 /*
@@ -1147,13 +1276,11 @@ void note_spot(int y, int x)
 	info = cave_info[y][x];
 
 	/* Require "seen" flag */
-	if (!(info & (CAVE_SEEN)))
-		return;
+	if (!(info & (CAVE_SEEN))) return;
 
 
 	/* Hack -- memorize objects */
-	for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr = &o_list[this_o_idx];
 
@@ -1169,19 +1296,14 @@ void note_spot(int y, int x)
 	if (!(info & (CAVE_MARK)))
 	{
 		/* Memorize some "boring" grids */
-#if 1 /* TNB */
-		if (g_feat_flag[cave_feat[y][x]] & FEAT_FLAG_BORING)
-#else /* TNB */
 		if (cave_feat[y][x] <= FEAT_INVIS)
-#endif /* TNB */
 		{
 			/* Option -- memorize certain floors */
 			if (((info & (CAVE_GLOW)) && view_perma_grids) ||
-				view_torch_grids)
+			    view_torch_grids)
 			{
 				/* Memorize */
 				cave_info[y][x] |= (CAVE_MARK);
-				angtk_feat_known(y, x); /* TNB */
 			}
 		}
 
@@ -1190,7 +1312,6 @@ void note_spot(int y, int x)
 		{
 			/* Memorize */
 			cave_info[y][x] |= (CAVE_MARK);
-			angtk_feat_known(y, x); /* TNB */
 		}
 	}
 }
@@ -1203,11 +1324,7 @@ void note_spot(int y, int x)
  */
 void lite_spot(int y, int x)
 {
-#if 1 /* TNB */
-
-	angtk_lite_spot(y, x);
-
-#else /* TNB */
+	angtk_lite_spot(y, x); /* TNB */
 
 	/* Redraw if on screen */
 	if (panel_contains(y, x) && in_bounds(y, x))
@@ -1228,15 +1345,12 @@ void lite_spot(int y, int x)
 
 #ifdef USE_TRANSPARENCY
 		/* Hack -- Queue it */
-		Term_queue_char(x - panel_col_prt, y - panel_row_prt, a, c, ta,
-			tc);
+		Term_queue_char(x - panel_col_prt, y - panel_row_prt, a, c, ta, tc);
 #else /* USE_TRANSPARENCY */
 		/* Hack -- Queue it */
 		Term_queue_char(x - panel_col_prt, y - panel_row_prt, a, c);
 #endif /* USE_TRANSPARENCY */
 	}
-
-#endif /* TNB */
 }
 
 
@@ -1249,8 +1363,6 @@ void lite_spot(int y, int x)
  */
 void prt_map(void)
 {
-#if 0 /* TNB */
-
 	int x, y;
 	int v, n;
 
@@ -1278,25 +1390,20 @@ void prt_map(void)
 	wid -= COL_MAP + 1;
 	hgt -= ROW_MAP + 1;
 
-	if (panel_extra_rows)
-		hgt -= 2;
+	if (panel_extra_rows) hgt -= 2;
 
 	/* Access the cursor state */
-	(void) Term_get_cursor(&v);
+	(void)Term_get_cursor(&v);
 
 	/* Hide the cursor */
-	(void) Term_set_cursor(0);
+	(void)Term_set_cursor(0);
 
 
 	/* Get bounds */
 	xmin = (0 < panel_col_min) ? panel_col_min : 0;
-	xmax =
-		(DUNGEON_WID - 1 >
-		panel_col_max) ? panel_col_max : DUNGEON_WID - 1;
+	xmax = (DUNGEON_WID - 1 > panel_col_max) ? panel_col_max : DUNGEON_WID - 1;
 	ymin = (0 < panel_row_min) ? panel_row_min : 0;
-	ymax =
-		(DUNGEON_HGT - 1 >
-		panel_row_max) ? panel_row_max : DUNGEON_HGT - 1;
+	ymax = (DUNGEON_HGT - 1 > panel_row_max) ? panel_row_max : DUNGEON_HGT - 1;
 
 	/* Bottom section of screen */
 	for (y = 1; y <= ymin - panel_row_prt; y++)
@@ -1368,8 +1475,8 @@ void prt_map(void)
 		ptc = mp_tc;
 
 		/* Efficiency -- Redraw that row of the map */
-		Term_queue_line(xmin - panel_col_prt, y - panel_row_prt,
-			xmax - xmin + 1, pa, pc, pta, ptc);
+		Term_queue_line(xmin - panel_col_prt, y - panel_row_prt, xmax - xmin + 1
+			, pa, pc, pta, ptc);
 
 #else /* USE_TRANSPARENCY */
 
@@ -1378,20 +1485,16 @@ void prt_map(void)
 		pc = mp_c;
 
 		/* Efficiency -- Redraw that row of the map */
-		Term_queue_line(xmin - panel_col_prt, y - panel_row_prt,
-			xmax - xmin + 1, pa, pc);
+		Term_queue_line(xmin - panel_col_prt, y - panel_row_prt, xmax - xmin + 1
+			, pa, pc);
 
 #endif /* USE_TRANSPARENCY */
 	}
-	/* Restore the cursor */
-	(void) Term_set_cursor(v);
 
-#endif /* TNB */
+	/* Restore the cursor */
+	(void)Term_set_cursor(v);
 }
 
-
-
-#if 0 /* TNB */
 
 
 /*
@@ -1410,49 +1513,50 @@ void prt_map(void)
  *
  * Note that all "walls" always look like "secret doors" (see "map_info()").
  */
-static byte priority_table[][2] = {
+static byte priority_table[][2] =
+{
 	/* Dark */
-	{FEAT_NONE, 2},
+	{ FEAT_NONE, 2 },
 
 	/* Floors */
-	{FEAT_FLOOR, 5},
+	{ FEAT_FLOOR, 5 },
 
 	/* Water. */
-	{FEAT_WATER, 6},
+	{ FEAT_WATER, 6 },
 
 	/* Walls */
-	{FEAT_SECRET, 10},
+	{ FEAT_SECRET, 10 },
 
 	/* Quartz */
-	{FEAT_QUARTZ, 11},
+	{ FEAT_QUARTZ, 11 },
 
 	/* Magma */
-	{FEAT_MAGMA, 12},
+	{ FEAT_MAGMA, 12 },
 
 	/* Rubble */
-	{FEAT_RUBBLE, 13},
+	{ FEAT_RUBBLE, 13 },
 
 	/* Trees and lava. */
-	{FEAT_LAVA, 14},
-	{FEAT_TREE, 14},
+	{ FEAT_LAVA, 14 },
+	{ FEAT_TREE, 14 },
 
 	/* Open doors */
-	{FEAT_OPEN, 15},
-	{FEAT_BROKEN, 15},
+	{ FEAT_OPEN, 15 },
+	{ FEAT_BROKEN, 15 },
 
 	/* Closed doors */
-	{FEAT_DOOR_HEAD + 0x00, 17},
+	{ FEAT_DOOR_HEAD + 0x00, 17 },
 
 	/* Hidden gold */
-	{FEAT_QUARTZ_K, 19},
-	{FEAT_MAGMA_K, 19},
+	{ FEAT_QUARTZ_K, 19 },
+	{ FEAT_MAGMA_K, 19 },
 
 	/* Stairs */
-	{FEAT_LESS, 25},
-	{FEAT_MORE, 25},
+	{ FEAT_LESS, 25 },
+	{ FEAT_MORE, 25 },
 
 	/* End */
-	{0, 0}
+	{ 0, 0 }
 };
 
 
@@ -1472,8 +1576,7 @@ static byte priority(byte a, char c)
 		p1 = priority_table[i][1];
 
 		/* End of table */
-		if (!p1)
-			break;
+		if (!p1) break;
 
 		/* Feature index */
 		p0 = priority_table[i][0];
@@ -1482,8 +1585,7 @@ static byte priority(byte a, char c)
 		f_ptr = &f_info[p0];
 
 		/* Check character and attribute, accept matches */
-		if ((f_ptr->x_char == c) && (f_ptr->x_attr == a))
-			return (p1);
+		if ((f_ptr->x_char == c) && (f_ptr->x_attr == a)) return (p1);
 	}
 
 	/* Default */
@@ -1501,18 +1603,17 @@ static int priority_tunnel(int y, int x)
 	int yy, xx;
 
 	/* Count number of floors around square */
-	for (i = 1; i < 10; i++)
+		for (i = 1; i < 10; i++)
 	{
-		yy = y + ddy[i];
-		xx = x + ddx[i];
+		yy=y+ddy[i];
+		xx=x+ddx[i];
 
 		if ((in_bounds(yy, xx)) && (cave_feat[yy][xx] < FEAT_MAGMA))
 			count++;
 	}
 
 	/* Three or less floor squares - Important */
-	if (count < 4)
-		return (19);
+	if (count < 4) return (19);
 
 	/* Not important. */
 	return (0);
@@ -1630,7 +1731,7 @@ void display_map(int *cy, int *cx)
 			/* Extract the current attr/char at that map location */
 #ifdef USE_TRANSPARENCY
 			map_info(j, i, &ta, &tc, &ta, &tc);
-#else /* USE_TRANSPARENC */
+#else /* USE_TRANSPARENC*/
 			map_info(j, i, &ta, &tc);
 #endif /* USE_TRANSPAREN */
 
@@ -1640,14 +1741,14 @@ void display_map(int *cy, int *cx)
 			/* Save "best" */
 			if (mp[y][x] < tp)
 			{
-				/* Save the char */
-				mc[y][x] = tc;
+				  /* Save the char */
+				  mc[y][x] = tc;
 
-				/* Save the attr */
-				ma[y][x] = ta;
+				  /* Save the attr */
+				  ma[y][x] = ta;
 
-				/* Save priority */
-				mp[y][x] = tp;
+				  /* Save priority */
+				  mp[y][x] = tp;
 			}
 		}
 	}
@@ -1660,12 +1761,10 @@ void display_map(int *cy, int *cx)
 	mc[0][0] = mc[0][i] = mc[j][0] = mc[j][i] = '+';
 
 	/* Draw the horizontal edges */
-	for (i = 1; i <= wid; i++)
-		mc[0][i] = mc[j][i] = '-';
+	for (i = 1; i <= wid; i++) mc[0][i] = mc[j][i] = '-';
 
 	/* Draw the vertical edges */
-	for (j = 1; j <= hgt; j++)
-		mc[j][0] = mc[j][i] = '|';
+	for (j = 1; j <= hgt; j++) mc[j][0] = mc[j][i] = '|';
 
 
 	/* Display each map line in order */
@@ -1705,8 +1804,6 @@ void display_map(int *cy, int *cx)
 	C_FREE(mp, (hgt + 2), byte_ptr);
 }
 
-#endif /* if 0 TNB */
-
 /*
  * Display a "small-scale" map of the dungeon.
  *
@@ -1715,16 +1812,10 @@ void display_map(int *cy, int *cx)
 void do_cmd_view_map(void)
 {
 #if 1 /* TNB */
-
 	angtk_eval("angband_display", "map", "show", NULL);
-
-	/* Get any key */
-	inkey();
-
+	(void) inkey();
 	angtk_eval("angband_display", "map", "hide", NULL);
-
 #else /* TNB */
-
 	int cy, cx;
 	int wid, hgt;
 
@@ -1753,11 +1844,10 @@ void do_cmd_view_map(void)
 	move_cursor(cy, cx);
 
 	/* Get any key */
-	(void) inkey();
+	(void)inkey();
 
 	/* Load screen */
 	screen_load();
-
 #endif /* TNB */
 }
 
@@ -1871,7 +1961,7 @@ void do_cmd_view_map(void)
  * which grids have been "memorized" by the player.  This flag is used by
  * the "map_info()" function to determine if a grid should be displayed.
  * This flag is used in a few other places to determine if the player can
- * "know" about a given grid.  This flag must be very fast. 
+ * "know" about a given grid.  This flag must be very fast.
  *
  * The "CAVE_GLOW" flag is saved in the savefile and is used to determine
  * which grids are "permanently illuminated".  This flag is used by the
@@ -2023,7 +2113,7 @@ void do_cmd_view_map(void)
  * two wall grids which form the "entrance" to the room would not be marked
  * as "CAVE_SEEN", since of the three "touching" grids nearer to the player
  * than each wall grid, only the farthest of these grids is itself marked
- * "CAVE_GLOW". 
+ * "CAVE_GLOW".
  *
  *
  * Here are some pictures of the legal "light source" radius values, in
@@ -2034,7 +2124,7 @@ void do_cmd_view_map(void)
  *
  *	 Rad=0	   Rad=1      Rad=2	   Rad=3
  *	No-Lite	 Torch,etc   Lantern	 Artifacts
- *    
+ *
  *					    333
  *			       333	   43334
  *		    212	      32123	  3321233
@@ -2319,15 +2409,14 @@ typedef struct vinfo_hack vinfo_hack;
  *
  *	- Slope range per grid
  */
-struct vinfo_hack
-{
+struct vinfo_hack {
 
 	int num_slopes;
 
 	long slopes[VINFO_MAX_SLOPES];
 
-	long slopes_min[MAX_SIGHT + 1][MAX_SIGHT + 1];
-	long slopes_max[MAX_SIGHT + 1][MAX_SIGHT + 1];
+	long slopes_min[MAX_SIGHT+1][MAX_SIGHT+1];
+	long slopes_max[MAX_SIGHT+1][MAX_SIGHT+1];
 };
 
 
@@ -2339,7 +2428,7 @@ struct vinfo_hack
  */
 static bool ang_sort_comp_hook_longs(vptr u, vptr v, int a, int b)
 {
-	long *x = (long *) (u);
+	long *x = (long*)(u);
 
 	return (x[a] <= x[b]);
 }
@@ -2352,7 +2441,7 @@ static bool ang_sort_comp_hook_longs(vptr u, vptr v, int a, int b)
  */
 static void ang_sort_swap_hook_longs(vptr u, vptr v, int a, int b)
 {
-	long *x = (long *) (u);
+	long *x = (long*)(u);
 
 	long temp;
 
@@ -2367,7 +2456,7 @@ static void ang_sort_swap_hook_longs(vptr u, vptr v, int a, int b)
 /*
  * Save a slope
  */
-static void vinfo_init_aux(vinfo_hack * hack, int y, int x, long m)
+static void vinfo_init_aux(vinfo_hack *hack, int y, int x, long m)
 {
 	int i;
 
@@ -2377,8 +2466,7 @@ static void vinfo_init_aux(vinfo_hack * hack, int y, int x, long m)
 		/* Look for that slope */
 		for (i = 0; i < hack->num_slopes; i++)
 		{
-			if (hack->slopes[i] == m)
-				break;
+			if (hack->slopes[i] == m) break;
 		}
 
 		/* New slope */
@@ -2387,7 +2475,8 @@ static void vinfo_init_aux(vinfo_hack * hack, int y, int x, long m)
 			/* Paranoia */
 			if (hack->num_slopes >= VINFO_MAX_SLOPES)
 			{
-				quit_fmt("Too many slopes (%d)!", VINFO_MAX_SLOPES);
+				quit_fmt("Too many slopes (%d)!",
+					VINFO_MAX_SLOPES);
 			}
 
 			/* Save the slope, and advance */
@@ -2396,10 +2485,8 @@ static void vinfo_init_aux(vinfo_hack * hack, int y, int x, long m)
 	}
 
 	/* Track slope range */
-	if (hack->slopes_min[y][x] > m)
-		hack->slopes_min[y][x] = m;
-	if (hack->slopes_max[y][x] < m)
-		hack->slopes_max[y][x] = m;
+	if (hack->slopes_min[y][x] > m) hack->slopes_min[y][x] = m;
+	if (hack->slopes_max[y][x] < m) hack->slopes_max[y][x] = m;
 }
 
 
@@ -2431,7 +2518,7 @@ errr vinfo_init(void)
 
 	int queue_head = 0;
 	int queue_tail = 0;
-	vinfo_type *queue[VINFO_MAX_GRIDS * 2];
+	vinfo_type *queue[VINFO_MAX_GRIDS*2];
 
 
 	/* Make hack */
@@ -2444,8 +2531,7 @@ errr vinfo_init(void)
 		for (x = y; x <= MAX_SIGHT; ++x)
 		{
 			/* Skip grids which are out of sight range */
-			if (distance(0, 0, y, x) > MAX_SIGHT)
-				continue;
+			if (distance(0, 0, y, x) > MAX_SIGHT) continue;
 
 			/* Default slope range */
 			hack->slopes_min[y][x] = 999999999;
@@ -2454,8 +2540,8 @@ errr vinfo_init(void)
 			/* Paranoia */
 			if (num_grids >= VINFO_MAX_GRIDS)
 			{
-				quit_fmt("Too many grids (%d >= %d)!", num_grids,
-					VINFO_MAX_GRIDS);
+				quit_fmt("Too many grids (%d >= %d)!",
+					 num_grids, VINFO_MAX_GRIDS);
 			}
 
 			/* Count grids */
@@ -2491,14 +2577,15 @@ errr vinfo_init(void)
 	/* Enforce maximal efficiency */
 	if (num_grids < VINFO_MAX_GRIDS)
 	{
-		quit_fmt("Too few grids (%d < %d)!", num_grids, VINFO_MAX_GRIDS);
+		quit_fmt("Too few grids (%d < %d)!",
+			 num_grids, VINFO_MAX_GRIDS);
 	}
 
 	/* Enforce maximal efficiency */
 	if (hack->num_slopes < VINFO_MAX_SLOPES)
 	{
-		quit_fmt("Too few slopes (%d < %d)!", hack->num_slopes,
-			VINFO_MAX_SLOPES);
+		quit_fmt("Too few slopes (%d < %d)!",
+			 hack->num_slopes, VINFO_MAX_SLOPES);
 	}
 
 
@@ -2539,14 +2626,14 @@ errr vinfo_init(void)
 
 
 		/* Compute grid offsets */
-		vinfo[e].grid_0 = GRID(+y, +x);
-		vinfo[e].grid_1 = GRID(+x, +y);
-		vinfo[e].grid_2 = GRID(+x, -y);
-		vinfo[e].grid_3 = GRID(+y, -x);
-		vinfo[e].grid_4 = GRID(-y, -x);
-		vinfo[e].grid_5 = GRID(-x, -y);
-		vinfo[e].grid_6 = GRID(-x, +y);
-		vinfo[e].grid_7 = GRID(-y, +x);
+		vinfo[e].grid_0 = GRID(+y,+x);
+		vinfo[e].grid_1 = GRID(+x,+y);
+		vinfo[e].grid_2 = GRID(+x,-y);
+		vinfo[e].grid_3 = GRID(+y,-x);
+		vinfo[e].grid_4 = GRID(-y,-x);
+		vinfo[e].grid_5 = GRID(-x,-y);
+		vinfo[e].grid_6 = GRID(-x,+y);
+		vinfo[e].grid_7 = GRID(-y,+x);
 
 
 		/* Analyze slopes */
@@ -2555,23 +2642,16 @@ errr vinfo_init(void)
 			m = hack->slopes[i];
 
 			/* Memorize intersection slopes (for non-player-grids) */
-			if ((e > 0) && (hack->slopes_min[y][x] < m) &&
-				(m < hack->slopes_max[y][x]))
+			if ((e > 0) &&
+			    (hack->slopes_min[y][x] < m) &&
+			    (m < hack->slopes_max[y][x]))
 			{
 				switch (i / 32)
 				{
-					case 3:
-						vinfo[e].bits_3 |= (1L << (i % 32));
-						break;
-					case 2:
-						vinfo[e].bits_2 |= (1L << (i % 32));
-						break;
-					case 1:
-						vinfo[e].bits_1 |= (1L << (i % 32));
-						break;
-					case 0:
-						vinfo[e].bits_0 |= (1L << (i % 32));
-						break;
+					case 3: vinfo[e].bits_3 |= (1L << (i % 32)); break;
+					case 2: vinfo[e].bits_2 |= (1L << (i % 32)); break;
+					case 1: vinfo[e].bits_1 |= (1L << (i % 32)); break;
+					case 0: vinfo[e].bits_0 |= (1L << (i % 32)); break;
 				}
 			}
 		}
@@ -2581,11 +2661,11 @@ errr vinfo_init(void)
 		vinfo[e].next_0 = &vinfo[0];
 
 		/* Grid next child */
-		if (distance(0, 0, y, x + 1) <= MAX_SIGHT)
+		if (distance(0, 0, y, x+1) <= MAX_SIGHT)
 		{
-			g = GRID(y, x + 1);
+			g = GRID(y,x+1);
 
-			if (queue[queue_tail - 1]->grid_0 != g)
+			if (queue[queue_tail-1]->grid_0 != g)
 			{
 				vinfo[queue_tail].grid_0 = g;
 				queue[queue_tail] = &vinfo[queue_tail];
@@ -2600,11 +2680,11 @@ errr vinfo_init(void)
 		vinfo[e].next_1 = &vinfo[0];
 
 		/* Grid diag child */
-		if (distance(0, 0, y + 1, x + 1) <= MAX_SIGHT)
+		if (distance(0, 0, y+1, x+1) <= MAX_SIGHT)
 		{
-			g = GRID(y + 1, x + 1);
+			g = GRID(y+1,x+1);
 
-			if (queue[queue_tail - 1]->grid_0 != g)
+			if (queue[queue_tail-1]->grid_0 != g)
 			{
 				vinfo[queue_tail].grid_0 = g;
 				queue[queue_tail] = &vinfo[queue_tail];
@@ -2616,23 +2696,22 @@ errr vinfo_init(void)
 
 
 		/* Hack -- main diagonal has special children */
-		if (y == x)
-			vinfo[e].next_0 = vinfo[e].next_1;
+		if (y == x) vinfo[e].next_0 = vinfo[e].next_1;
 
 
 		/* Extra values */
 		vinfo[e].y = y;
 		vinfo[e].x = x;
-		vinfo[e].d = ((y > x) ? (y + x / 2) : (x + y / 2));
+		vinfo[e].d = ((y > x) ? (y + x/2) : (x + y/2));
 		vinfo[e].r = ((!y) ? x : (!x) ? y : (y == x) ? y : 0);
 	}
 
 
 	/* Verify maximal bits XXX XXX XXX */
 	if (((vinfo[1].bits_3 | vinfo[2].bits_3) != VINFO_BITS_3) ||
-		((vinfo[1].bits_2 | vinfo[2].bits_2) != VINFO_BITS_2) ||
-		((vinfo[1].bits_1 | vinfo[2].bits_1) != VINFO_BITS_1) ||
-		((vinfo[1].bits_0 | vinfo[2].bits_0) != VINFO_BITS_0))
+	    ((vinfo[1].bits_2 | vinfo[2].bits_2) != VINFO_BITS_2) ||
+	    ((vinfo[1].bits_1 | vinfo[2].bits_1) != VINFO_BITS_1) ||
+	    ((vinfo[1].bits_0 | vinfo[2].bits_0) != VINFO_BITS_0))
 	{
 		quit("Incorrect bit masks!");
 	}
@@ -2662,8 +2741,7 @@ void forget_view(void)
 
 
 	/* None to forget */
-	if (!fast_view_n)
-		return;
+	if (!fast_view_n) return;
 
 	/* Clear them all */
 	for (i = 0; i < fast_view_n; i++)
@@ -2680,11 +2758,8 @@ void forget_view(void)
 		/* Clear "CAVE_VIEW" and "CAVE_SEEN" flags */
 		fast_cave_info[g] &= ~(CAVE_VIEW | CAVE_SEEN);
 
-		g_grid[y][x].dark = GRID_LITE_DARK;	/* TNB */
-
 		/* Only lite the spot if is on the panel (can change due to resizing */
-		if (!panel_contains(y, x))
-			continue;
+		if (!panel_contains(y, x)) continue;
 
 		/* Redraw */
 		lite_spot(y, x);
@@ -2791,7 +2866,7 @@ void update_view(void)
 	int py = p_ptr->py;
 	int px = p_ptr->px;
 
-	int pg = GRID(py, px);
+	int pg = GRID(py,px);
 
 	int i, g, o2;
 
@@ -2832,24 +2907,6 @@ void update_view(void)
 		/* Clear "CAVE_VIEW" and "CAVE_SEEN" flags */
 		info &= ~(CAVE_VIEW | CAVE_SEEN);
 
-		/* Clear "CAVE_LITE" flag */
-		/* info &= ~(CAVE_LITE); */
-
-//#define FRESH_LITE /* TNB */
-#ifdef FRESH_LITE /* TNB */
-		/*
-		 * I added this when the "scroll_follow" option was added.
-		 * It is only needed when "scroll_follow" is turned off,
-		 * to force torch grids to be redrawn.
-		 */
-		if (g_grid[GRID_Y(g)][GRID_X(g)].dark == GRID_LITE_TORCH)
-		{
-			angtk_wipe_spot(GRID_Y(g), GRID_X(g));
-		}
-#endif /* FRESH_LITE -- TNB */
-
-		g_grid[GRID_Y(g)][GRID_X(g)].dark = GRID_LITE_DARK;	/* TNB */
-
 		/* Save cave info */
 		fast_cave_info[g] = info;
 	}
@@ -2861,8 +2918,7 @@ void update_view(void)
 	radius = p_ptr->cur_lite;
 
 	/* Handle real light */
-	if (radius > 0)
-		++radius;
+	if (radius > 0) ++radius;
 
 
 	/*** Step 1 -- player grid ***/
@@ -2881,7 +2937,6 @@ void update_view(void)
 	{
 		/* Mark as "CAVE_SEEN" */
 		info |= (CAVE_SEEN);
-
 		angtk_view_floor(py, px, info, 1); /* TNB */
 	}
 
@@ -2890,7 +2945,6 @@ void update_view(void)
 	{
 		/* Mark as "CAVE_SEEN" */
 		info |= (CAVE_SEEN);
-
 		angtk_view_floor(py, px, info, 0); /* TNB */
 	}
 
@@ -2914,7 +2968,7 @@ void update_view(void)
 		/* Grid queue */
 		int queue_head = 0;
 		int queue_tail = 0;
-		vinfo_type *queue[VINFO_MAX_GRIDS * 2];
+		vinfo_type *queue[VINFO_MAX_GRIDS*2];
 
 		/* Slope bit vector */
 		u32b bits0 = VINFO_BITS_0;
@@ -2936,11 +2990,13 @@ void update_view(void)
 			p = queue[queue_head++];
 
 			/* Check bits */
-			if ((bits0 & (p->bits_0)) || (bits1 & (p->bits_1)) ||
-				(bits2 & (p->bits_2)) || (bits3 & (p->bits_3)))
+			if ((bits0 & (p->bits_0)) ||
+			    (bits1 & (p->bits_1)) ||
+			    (bits2 & (p->bits_2)) ||
+			    (bits3 & (p->bits_3)))
 			{
 				/* Extract grid value XXX XXX XXX */
-				g = pg + *((s16b *) (((byte *) (p)) + o2));
+				g = pg + *((s16b*)(((byte*)(p))+o2));
 
 				/* Get grid info */
 				info = fast_cave_info[g];
@@ -2966,9 +3022,6 @@ void update_view(void)
 							/* Mark as "CAVE_SEEN" */
 							info |= (CAVE_SEEN);
 
-#ifdef FRESH_LITE /* TNB */
-							angtk_wipe_spot(GRID_Y(g), GRID_X(g));
-#endif /* FRESH_LITE -- TNB */
 						}
 
 						/* Perma-lit grids */
@@ -2978,22 +3031,18 @@ void update_view(void)
 							int x = GRID_X(g);
 
 							/* Hack -- move towards player */
-							int yy =
-								(y < py) ? (y + 1) : (y >
-								py) ? (y - 1) : y;
-							int xx =
-								(x < px) ? (x + 1) : (x >
-								px) ? (x - 1) : x;
+							int yy = (y < py) ? (y + 1) : (y > py) ? (y - 1) : y;
+							int xx = (x < px) ? (x + 1) : (x > px) ? (x - 1) : x;
 
 #ifdef UPDATE_VIEW_COMPLEX_WALL_ILLUMINATION
 
 							/* Check for "complex" illumination */
 							if ((!(cave_info[yy][xx] & (CAVE_WALL)) &&
-									(cave_info[yy][xx] & (CAVE_GLOW))) ||
-								(!(cave_info[y][xx] & (CAVE_WALL)) &&
-									(cave_info[y][xx] & (CAVE_GLOW))) ||
-								(!(cave_info[yy][x] & (CAVE_WALL)) &&
-									(cave_info[yy][x] & (CAVE_GLOW))))
+							      (cave_info[yy][xx] & (CAVE_GLOW))) ||
+							    (!(cave_info[y][xx] & (CAVE_WALL)) &&
+							      (cave_info[y][xx] & (CAVE_GLOW))) ||
+							    (!(cave_info[yy][x] & (CAVE_WALL)) &&
+							      (cave_info[yy][x] & (CAVE_GLOW))))
 							{
 								/* Mark as seen */
 								info |= (CAVE_SEEN);
@@ -3012,7 +3061,7 @@ void update_view(void)
 
 						}
 
-						angtk_view_wall(GRID_Y(g), GRID_X(g), info, p->d < radius);	/* TNB */
+						angtk_view_wall(GRID_Y(g), GRID_X(g), info, p->d < radius); /* TNB */
 
 						/* Save cave info */
 						fast_cave_info[g] = info;
@@ -3049,9 +3098,6 @@ void update_view(void)
 							/* Mark as "CAVE_SEEN" */
 							info |= (CAVE_SEEN);
 
-#ifdef FRESH_LITE /* TNB */
-							angtk_wipe_spot(GRID_Y(g), GRID_X(g));
-#endif /* FRESH_LITE -- TNB */
 						}
 
 						/* Perma-lit grids */
@@ -3149,248 +3195,421 @@ void update_view(void)
 
 	/* Save 'view_n' */
 	view_n = fast_view_n;
-
-#if 1 /* TNB */
-	if (p_ptr->target_set && (p_ptr->target_who == 0))
-	{
-		int y = p_ptr->target_row;
-		int x = p_ptr->target_col;
-		target_vis = ((y == p_ptr->py) && (x == p_ptr->px)) ||
-			projectable(p_ptr->py, p_ptr->px, y, x, 0);
-		p_ptr->redraw |= (PR_TARGET);
-	}
-#endif /* TNB */
 }
 
 
 
 
-#ifdef MONSTER_FLOW
-
 /*
- * Size of the circular queue used by "update_flow()"
- */
-#define FLOW_MAX 2048
-
-/*
- * Hack -- provide some "speed" for the "flow" code
- * This entry is the "current index" for the "when" field
- * Note that a "when" value of "zero" means "not used".
+ * Every so often, the character makes enough noise that nearby
+ * monsters can use it to home in on him.
  *
- * Note that the "cost" indexes from 1 to 127 are for
- * "old" data, and from 128 to 255 are for "new" data.
+ * Fill in the "cave_cost" field of every grid that the player can
+ * reach with the number of steps needed to reach that grid.  This
+ * also yields the route distance of the player from every grid.
  *
- * This means that as long as the player does not "teleport",
- * then any monster up to 128 + MONSTER_FLOW_DEPTH will be
- * able to track down the player, and in general, will be
- * able to track down either the player or a position recently
- * occupied by the player.
+ * Monsters use this information by moving to adjacent grids with
+ * lower flow costs, thereby homing in on the player even though
+ * twisty tunnels and mazes.  Monsters can also run away from loud
+ * noises.
+ *
+ * The biggest limitation of this code is that it does not easily
+ * allow for alternate ways around doors (not all monsters can handle
+ * doors) and lava/water (many monsters are not allowed to enter
+ * water, lava, or both).
+ *
+ * The flow table is three-dimensional.  The first dimension allows the
+ * table to both store and overwrite grids safely.  The second indicates
+ * whether this value is that for x or for y.  The third is the number
+ * of grids able to be stored at any flow distance.
  */
-static int flow_save = 0;
-
-#endif /* MONSTER_FLOW */
-
-
-
-/*
- * Hack -- forget the "flow" information
- */
-void forget_flow(void)
+void update_noise(void)
 {
-
 #ifdef MONSTER_FLOW
+	int cost;
+	int route_distance = 0;
 
-	int x, y;
+	int i, d;
+	int y, x, y2, x2;
+	int last_index;
+	int grid_count = 0;
 
-	/* Nothing to forget */
-	if (!flow_save)
-		return;
+	int dist;
+	bool full = FALSE;
 
-	/* Check the entire dungeon */
-	for (y = 0; y < DUNGEON_HGT; y++)
+	/* Note where we get information from, and where we overwrite */
+	int this_cycle = 0;
+	int next_cycle = 1;
+
+	byte flow_table[2][2][8 * NOISE_STRENGTH];
+
+	/* The character's grid has no flow info.  Do a full rebuild. */
+	if (cave_cost[p_ptr->py][p_ptr->px] == 0) full = TRUE;
+
+	/* Determine when to rebuild, update, or do nothing */
+	if (!full)
 	{
-		for (x = 0; x < DUNGEON_WID; x++)
+		dist = ABS(p_ptr->py - flow_center_y);
+		if (ABS(p_ptr->px - flow_center_x) > dist)
+			dist = ABS(p_ptr->px - flow_center_x);
+
+		/*
+		 * Character is far enough away from the previous flow center -
+		 * do a full rebuild.
+		 */
+		if (dist >= 15) full = TRUE;
+
+		else
 		{
-			/* Forget the old data */
-			cave_cost[y][x] = 0;
-			cave_when[y][x] = 0;
+			/* Get axis distance to center of last update */
+			dist = ABS(p_ptr->py - update_center_y);
+			if (ABS(p_ptr->px - update_center_x) > dist)
+				dist = ABS(p_ptr->px - update_center_x);
+
+			/*
+			 * We probably cannot decrease the center cost any more.
+			 * We should assume that we have to do a full rebuild.
+			 */
+			if (cost_at_center - (dist + 5) <= 0) full = TRUE;
+
+
+			/* Less than five grids away from last update */
+			else if (dist < 5)
+			{
+				/* We're in LOS of the last update - don't update again */
+				if (los(p_ptr->py, p_ptr->px, update_center_y,
+		 		    update_center_x)) return;
+
+				/* We're not in LOS - update */
+				else full = FALSE;
+			}
+
+			/* Always update if at least five grids away */
+			else full = FALSE;
 		}
 	}
 
-	/* Start over */
-	flow_save = 0;
-
-#endif
-
-}
-
-#ifdef MONSTER_FLOW
-
-/*
- * Hack - speed up the update_flow algorithm by only doing
- * it everytime the player moves out of LOS of the last
- * "way-point".
- */
-static u16b last_flow_x = 0;
-static u16b last_flow_y = 0;
-
-
-#endif /* MONSTER_FLOW */
-
-/*
- * Hack -- fill in the "cost" field of every grid that the player can
- * "reach" with the number of steps needed to reach that grid.  This
- * also yields the "distance" of the player from every grid.
- *
- * In addition, mark the "when" of the grids that can reach the player
- * with the incremented value of "flow_save".
- *
- * Hack -- use the local "flow_y" and "flow_x" arrays as a "circular
- * queue" of cave grids.
- *
- * We do not need a priority queue because the cost from grid to grid
- * is always "one" (even along diagonals) and we process them in order.
- */
-void update_flow(void)
-{
-
-#ifdef MONSTER_FLOW
-
-	int py = p_ptr->py;
-	int px = p_ptr->px;
-
-	int ty, tx;
-
-	int y, x;
-
-	int n, d;
-
-	int flow_n;
-
-	int flow_tail = 0;
-	int flow_head = 0;
-
-	byte flow_y[FLOW_MAX];
-	byte flow_x[FLOW_MAX];
-
-	int max = (fast_flow ? FAST_FLOW_DEPTH : MONSTER_FLOW_DEPTH) - 1;
-
-	/* 
-	 * The last way-point is in sight, and we are
-	 * using simple flowing, and some flow is already saved.
-	 * Skip recalculating flow this time.
-	 */
-	if ((fast_flow) && (flow_save) &&
-		(player_has_los_bold(last_flow_y, last_flow_x)))
-		return;
-
-	/* Save player position */
-	last_flow_y = py;
-	last_flow_x = px;
-
-	/*** Cycle the flow ***/
-
-	/* Cycle the flow */
-	if (flow_save++ == 255)
+	/* Update */
+	if (!full)
 	{
-		/* Cycle the flow */
+		bool found = FALSE;
+
+		/* Start at the character's location */
+		flow_table[this_cycle][0][0] = p_ptr->py;
+		flow_table[this_cycle][1][0] = p_ptr->px;
+		grid_count = 1;
+
+		/* Erase outwards until we hit the previous update center */
+		for (cost = 0; cost <= NOISE_STRENGTH; cost++)
+		{
+			/*
+			 * Keep track of the route distance to the previous
+			 * update center.
+			 */
+			route_distance++;
+
+
+			/* Get the number of grids we'll be looking at */
+			last_index = grid_count;
+
+			/* Clear the grid count */
+			grid_count = 0;
+
+			/* Get each valid entry in the flow table in turn */
+			for (i = 0; i < last_index; i++)
+			{
+				/* Get this grid */
+				y = flow_table[this_cycle][0][i];
+				x = flow_table[this_cycle][1][i];
+
+				/* Look at all adjacent grids */
+				for (d = 0; d < 8; d++)
+				{
+					/* Child location */
+					y2 = y + ddy_ddd[d];
+					x2 = x + ddx_ddd[d];
+
+					/* Check Bounds */
+					if (!in_bounds(y2, x2)) continue;
+
+					/* Ignore illegal grids */
+					if (cave_cost[y2][x2] == 0) continue;
+
+					/* Ignore previously erased grids */
+					if (cave_cost[y2][x2] == 255) continue;
+
+					/* Erase previous info, mark grid */
+					cave_cost[y2][x2] = 255;
+
+					/* Store this grid in the flow table */
+					flow_table[next_cycle][0][grid_count] = y2;
+					flow_table[next_cycle][1][grid_count] = x2;
+
+					/* Increment number of grids stored */
+					grid_count++;
+
+					/* If this is the previous update center, we can stop */
+					if ((y2 == update_center_y) &&
+						(x2 == update_center_x)) found = TRUE;
+				}
+			}
+
+			/* Stop when we find the previous update center. */
+			if (found) break;
+
+
+			/* Swap write and read portions of the table */
+			if (this_cycle == 0)
+			{
+				this_cycle = 1;
+				next_cycle = 0;
+			}
+			else
+			{
+				this_cycle = 0;
+				next_cycle = 1;
+			}
+		}
+
+		/*
+		 * Reduce the flow cost assigned to the new center grid by
+		 * enough to maintain the correct cost slope out to the range
+		 * we have to update the flow.
+		 */
+		cost_at_center -= route_distance;
+
+		/* We can't reduce the center cost any more.  Do a full rebuild. */
+		if (cost_at_center < 0) full = TRUE;
+
+		else
+		{
+			/* Store the new update center */
+			update_center_y = p_ptr->py;
+			update_center_x = p_ptr->px;
+		}
+	}
+
+
+	/* Full rebuild */
+	if (full)
+	{
+		/*
+		 * Set the initial cost to 100; updates will progressively
+		 * lower this value.  When it reaches zero, another full
+		 * rebuild has to be done.
+		 */
+		cost_at_center = 100;
+
+		/* Save the new noise epicenter */
+		flow_center_y = p_ptr->py;
+		flow_center_x = p_ptr->px;
+		update_center_y = p_ptr->py;
+		update_center_x = p_ptr->px;
+
+
+		/* Erase all of the current flow (noise) information */
 		for (y = 0; y < DUNGEON_HGT; y++)
 		{
 			for (x = 0; x < DUNGEON_WID; x++)
 			{
-				int w = cave_when[y][x];
-				cave_when[y][x] = (w >= 128) ? (w - 128) : 0;
+				cave_cost[y][x] = 0;
+			}
+		}
+	}
+
+
+	/*** Update or rebuild the flow ***/
+
+
+	/* Store base cost at the character location */
+	cave_cost[p_ptr->py][p_ptr->px] = cost_at_center;
+
+	/* Store this grid in the flow table, note that we've done so */
+	flow_table[this_cycle][0][0] = p_ptr->py;
+	flow_table[this_cycle][1][0] = p_ptr->px;
+	grid_count = 1;
+
+	/* Extend the noise burst out to its limits */
+	for (cost = cost_at_center + 1; cost <= cost_at_center + NOISE_STRENGTH; cost++)
+	{
+		/* Get the number of grids we'll be looking at */
+		last_index = grid_count;
+
+		/* Stop if we've run out of work to do */
+		if (last_index == 0) break;
+
+		/* Clear the grid count */
+		grid_count = 0;
+
+		/* Get each valid entry in the flow table in turn. */
+		for (i = 0; i < last_index; i++)
+		{
+			/* Get this grid */
+			y = flow_table[this_cycle][0][i];
+			x = flow_table[this_cycle][1][i];
+
+			/* Look at all adjacent grids */
+			for (d = 0; d < 8; d++)
+			{
+				/* Child location */
+				y2 = y + ddy_ddd[d];
+				x2 = x + ddx_ddd[d];
+
+				/* Check Bounds */
+				if (!in_bounds(y2, x2)) continue;
+
+				/* When doing a rebuild... */
+				if (full)
+				{
+					/* Ignore previously marked grids */
+					if (cave_cost[y2][x2]) continue;
+
+					/* Ignore walls.  Do not ignore rubble. */
+					if ((cave_feat[y2][x2] > FEAT_RUBBLE) &&
+					    (cave_feat[y2][x2] < FEAT_SHOP_HEAD))
+					{
+						continue;
+					}
+				}
+
+				/* When doing an update... */
+				else
+				{
+					/* Ignore all but specially marked grids */
+					if (cave_cost[y2][x2] != 255) continue;
+				}
+
+				/* Store cost at this location */
+				cave_cost[y2][x2] = cost;
+
+				/* Store this grid in the flow table */
+				flow_table[next_cycle][0][grid_count] = y2;
+				flow_table[next_cycle][1][grid_count] = x2;
+
+				/* Increment number of grids stored */
+				grid_count++;
 			}
 		}
 
-		/* Restart */
-		flow_save = 128;
-	}
-
-	/* Local variable */
-	flow_n = flow_save;
-
-
-	/*** Player Grid ***/
-
-	/* Save the time-stamp */
-	cave_when[py][px] = flow_n;
-
-	/* Save the flow cost */
-	cave_cost[py][px] = 0;
-
-	/* Enqueue that entry */
-	flow_y[flow_head] = py;
-	flow_x[flow_head] = px;
-
-	/* Advance the queue */
-	++flow_tail;
-
-	/*** Process Queue ***/
-
-	/* Now process the queue */
-	while (flow_head != flow_tail)
-	{
-		/* Extract the next entry */
-		ty = flow_y[flow_head];
-		tx = flow_x[flow_head];
-
-		/* Forget that entry (with wrap) -TNB- */
-		if (++flow_head == FLOW_MAX)
-			flow_head = 0;
-
-		/* Child cost */
-		n = cave_cost[ty][tx] + 1;
-
-		/* Add the "children" */
-		for (d = 0; d < 8; d++)
+		/* Swap write and read portions of the table */
+		if (this_cycle == 0)
 		{
-			int old_head = flow_tail;
-
-			/* Child location */
-			y = ty + ddy_ddd[d];
-			x = tx + ddx_ddd[d];
-
-			/* Ignore "pre-stamped" entries */
-			if (cave_when[y][x] == flow_n)
-				continue;
-
-			/* Ignore walls.  Do not ignore rubble. */
-			if ((cave_feat[y][x] > FEAT_RUBBLE) &&
-				(cave_feat[y][x] < FEAT_SHOP_HEAD)) continue;
-
-			/* Save the time-stamp */
-			cave_when[y][x] = flow_n;
-
-			/* Save the flow cost */
-			cave_cost[y][x] = n;
-
-			/* Hack -- Limit flow depth */
-			if (n == max)
-				continue;
-
-			/* Enqueue that entry */
-			flow_y[flow_tail] = y;
-			flow_x[flow_tail] = x;
-
-			/* Advance the queue */
-			if (++flow_tail == FLOW_MAX)
-				flow_tail = 0;
-
-			/* Hack -- Overflow by forgetting new entry */
-			if (flow_tail == flow_head)
-				flow_tail = old_head;
+			this_cycle = 1;
+			next_cycle = 0;
+		}
+		else
+		{
+			this_cycle = 0;
+			next_cycle = 1;
 		}
 	}
 
 #endif
+}
 
+
+/*
+ * Characters leave scent trails for perceptive monsters to track.
+ *
+ * Smell is rather more limited than sound.  Many creatures cannot use
+ * it at all, it doesn't extend very far outwards from the character's
+ * current position, and monsters can use it to home in the character,
+ * but not to run away from him.
+ *
+ * Smell is valued according to age.  When a character takes his turn,
+ * scent is aged by one, and new scent of the current age is laid down.
+ * Speedy characters leave more scent, true, but it also ages faster,
+ * which makes it harder to hunt them down.
+ *
+ * Whenever the age count loops, most of the scent trail is erased and
+ * the age of the remainder is recalculated.
+ */
+void update_smell(void)
+{
+#ifdef MONSTER_FLOW
+
+	int i, j;
+	int y, x;
+
+	int py = p_ptr->py;
+	int px = p_ptr->px;
+
+
+	/* Create a table that controls the spread of scent */
+	int scent_adjust[5][5] =
+	{
+		{ 250,  2,  2,  2, 250 },
+		{   2,  1,  1,  1,   2 },
+		{   2,  1,  0,  1,   2 },
+		{   2,  1,  1,  1,   2 },
+		{ 250,  2,  2,  2, 250 },
+	};
+
+	/* Scent becomes "younger" */
+	scent_when--;
+
+	/* Loop the age and adjust scent values when necessary */
+	if (scent_when <= 0)
+	{
+		/* Scan the entire dungeon */
+		for (y = 0; y < DUNGEON_HGT; y++)
+		{
+			for (x = 0; x < DUNGEON_WID; x++)
+			{
+				/* Ignore non-existent scent */
+				if (cave_when[y][x] == 0) continue;
+
+				/* Erase the earlier part of the previous cycle */
+				if (cave_when[y][x] > SMELL_STRENGTH) cave_when[y][x] = 0;
+
+				/* Reset the ages of the most recent scent */
+				else cave_when[y][x] = 250 - SMELL_STRENGTH + cave_when[y][x];
+			}
+		}
+
+		/* Reset the age value */
+		scent_when = 250 - SMELL_STRENGTH;
+	}
+
+
+	/* Lay down new scent */
+	for (i = 0; i < 5; i++)
+	{
+		for (j = 0; j < 5; j++)
+		{
+			/* Translate table to map grids */
+			y = i + py - 2;
+			x = j + px - 2;
+
+			/* Check Bounds */
+			if (!in_bounds(y, x)) continue;
+
+			/* Walls, water, and lava cannot hold scent. */
+			if ((cave_feat[y][x] > FEAT_RUBBLE) ||
+			    (cave_feat[y][x] == FEAT_WATER) ||
+			    (cave_feat[y][x] == FEAT_LAVA))
+			{
+				continue;
+			}
+
+			/* Grid must not be blocked by walls from the character */
+			if (!los(p_ptr->py, p_ptr->px, y, x)) continue;
+
+			/* Note grids that are too far away */
+			if (scent_adjust[i][j] == 250) continue;
+
+			/* Mark the grid with new scent */
+			cave_when[y][x] = scent_when + scent_adjust[i][j];
+		}
+	}
+
+#endif
 }
 
 /*
- * Map around a given point, or the current panel (plus some) 
- * ala "magic mapping".   Staffs of magic mapping map more than 
- * rods do, because staffs effect larger areas in general.
+ * Map around a given point, or the current panel (plus some)
+ * ala "magic mapping".   Staffs of magic mapping map more than
+ * rods do, because staffs affect larger areas in general.
  *
  * We must never attempt to map the outer dungeon walls, or we
  * might induce illegal cave grid references.
@@ -3398,10 +3617,9 @@ void update_flow(void)
 void map_area(int y, int x, bool extended)
 {
 	int i, y_c, x_c;
-	int rad = DETECT_RAD_DEFAULT;
+	int rad=DETECT_RAD_DEFAULT;
 
-	if (extended)
-		rad += 10;
+	if (extended) rad += 10;
 
 	/* Map around a location, if given. */
 	if ((y) && (x))
@@ -3424,12 +3642,10 @@ void map_area(int y, int x, bool extended)
 		{
 
 			/* Ignore "illegal" locations */
-			if (!in_bounds(y, x))
-				continue;
+			if (!in_bounds(y, x)) continue;
 
 			/* Enforce a "circular" area */
-			if (distance(y_c, x_c, y, x) > rad)
-				continue;
+			if (distance(y_c, x_c, y, x) > rad) continue;
 
 			/* All non-walls, trees, and rubble are "checked" */
 			if (cave_feat[y][x] < FEAT_SECRET)
@@ -3459,10 +3675,9 @@ void map_area(int y, int x, bool extended)
 		}
 	}
 
-	p_ptr->update |= (PU_MAP_INFO);	/* TNB */
-
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
+	p_ptr->update |= (PU_MAP_INFO); /* TNB */
 
 	/* Window stuff */
 	p_ptr->window |= (PW_OVERHEAD);
@@ -3478,8 +3693,8 @@ void map_area(int y, int x, bool extended)
  * standard option settings (view_perma_grids but not view_torch_grids)
  * memorizes all floor grids too.
  *
- * In Oangband, greater and lesser vaults only become fully known if the 
- * player has accessed this function from the debug commands.  Otherwise, 
+ * In Oangband, greater and lesser vaults only become fully known if the
+ * player has accessed this function from the debug commands.  Otherwise,
  * they act like magically mapped permenantly lit rooms.
  *
  * Note that if "view_perma_grids" is not set, we do not memorize floor
@@ -3501,12 +3716,10 @@ void wiz_lite(bool wizard)
 		object_type *o_ptr = &o_list[i];
 
 		/* Skip dead objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Skip held objects */
-		if (o_ptr->held_m_idx)
-			continue;
+		if (o_ptr->held_m_idx) continue;
 
 		/* Skip objects in vaults, if not a wizard. */
 		if ((wizard == FALSE) &&
@@ -3517,10 +3730,10 @@ void wiz_lite(bool wizard)
 	}
 
 	/* Scan all normal grids */
-	for (y = 1; y < DUNGEON_HGT - 1; y++)
+	for (y = 1; y < DUNGEON_HGT-1; y++)
 	{
 		/* Scan all normal grids */
-		for (x = 1; x < DUNGEON_WID - 1; x++)
+		for (x = 1; x < DUNGEON_WID-1; x++)
 		{
 			/* Process all non-walls, trees, and rubble. */
 			if ((cave_feat[y][x] < FEAT_SECRET) ||
@@ -3539,8 +3752,7 @@ void wiz_lite(bool wizard)
 					if ((wizard == FALSE) &&
 						(cave_info[yy][xx] & (CAVE_ICKY)) &&
 						(cave_feat[yy][xx] < FEAT_SECRET) &&
-						(cave_feat[yy][xx] != FEAT_RUBBLE))
-						continue;
+						(cave_feat[yy][xx] != FEAT_RUBBLE)) continue;
 
 					/* Memorize normal features */
 					if (cave_feat[yy][xx] > FEAT_INVIS)
@@ -3560,10 +3772,8 @@ void wiz_lite(bool wizard)
 		}
 	}
 
-	p_ptr->update |= (PU_MAP_INFO);	/* TNB */
-
 	/* Fully update the visuals */
-	p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS);
+	p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS | PU_MAP_INFO); /* TNB */
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
@@ -3598,21 +3808,17 @@ void wiz_dark(void)
 		object_type *o_ptr = &o_list[i];
 
 		/* Skip dead objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Skip held objects */
-		if (o_ptr->held_m_idx)
-			continue;
+		if (o_ptr->held_m_idx) continue;
 
 		/* Forget the object */
 		o_ptr->marked = FALSE;
 	}
 
-	p_ptr->update |= (PU_MAP_INFO);	/* TNB */
-
 	/* Fully update the visuals */
-	p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS);
+	p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS | PU_MAP_INFO); /* TNB */
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
@@ -3637,8 +3843,7 @@ void town_illuminate(bool daytime)
 		for (x = 0; x < DUNGEON_WID; x++)
 		{
 			/* Grids "outside" the town walls */
-			if (cave_feat[y][x] == FEAT_PERM_SOLID)
-			{
+			if (cave_feat[y][x] == FEAT_PERM_SOLID) {
 
 				/* Darken the grid */
 				cave_info[y][x] &= ~(CAVE_GLOW);
@@ -3651,11 +3856,7 @@ void town_illuminate(bool daytime)
 			}
 
 			/* Interesting grids */
-#if 1 /* TNB */
-			else if (!(g_feat_flag[cave_feat[y][x]] & FEAT_FLAG_BORING))
-#else /* TNB */
 			else if (cave_feat[y][x] > FEAT_INVIS)
-#endif /* TNB */
 			{
 				/* Illuminate the grid */
 				cave_info[y][x] |= (CAVE_GLOW);
@@ -3700,7 +3901,7 @@ void town_illuminate(bool daytime)
 		{
 			/* Track shop doorways */
 			if ((cave_feat[y][x] >= FEAT_SHOP_HEAD) &&
-				(cave_feat[y][x] <= FEAT_SHOP_TAIL))
+			    (cave_feat[y][x] <= FEAT_SHOP_TAIL))
 			{
 				for (i = 0; i < 8; i++)
 				{
@@ -3720,24 +3921,22 @@ void town_illuminate(bool daytime)
 		}
 	}
 
-	p_ptr->update |= (PU_MAP_INFO);	/* TNB */
 
 	/* Fully update the visuals */
-	p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS);
+	p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS | PU_MAP_INFO); /* TNB */
+	g_daytime = daytime; /* TNB */
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
 
 	/* Window stuff */
 	p_ptr->window |= (PW_OVERHEAD);
-
-	g_daytime = daytime; /* TNB */
 }
 
 
 
 /*
- * Change the "feat" flag for a grid, and notice/redraw the grid. 
+ * Change the "feat" flag for a grid, and notice/redraw the grid.
  */
 void cave_set_feat(int y, int x, int feat)
 {
@@ -3745,8 +3944,7 @@ void cave_set_feat(int y, int x, int feat)
 	cave_feat[y][x] = feat;
 
 	/* Handle "wall/door" grids.  Trees are also considered walls. */
-	if (((feat >= FEAT_DOOR_HEAD) && (feat < FEAT_SHOP_HEAD)) ||
-		(feat == FEAT_TREE))
+	if (((feat >= FEAT_DOOR_HEAD) && (feat < FEAT_SHOP_HEAD)) || (feat == FEAT_TREE))
 	{
 		cave_info[y][x] |= (CAVE_WALL);
 	}
@@ -3757,8 +3955,6 @@ void cave_set_feat(int y, int x, int feat)
 		cave_info[y][x] &= ~(CAVE_WALL);
 	}
 
-	angtk_feat_changed(y, x);	/* TNB */
-
 	/* Notice/Redraw */
 	if (character_dungeon)
 	{
@@ -3766,6 +3962,7 @@ void cave_set_feat(int y, int x, int feat)
 		note_spot(y, x);
 
 		/* Redraw */
+		angtk_feat_changed(y, x); /* TNB */
 		lite_spot(y, x);
 	}
 }
@@ -3812,8 +4009,7 @@ void cave_set_feat(int y, int x, int feat)
  * This algorithm is similar to, but slightly different from, the one used
  * by "update_view_los()", and very different from the one used by "los()".
  */
-sint project_path(u16b * gp, int range, int y1, int x1, int y2, int x2,
-	int flg)
+sint project_path(u16b *gp, int range, int y1, int x1, int y2, int x2, int flg)
 {
 	int y, x;
 
@@ -3835,11 +4031,10 @@ sint project_path(u16b * gp, int range, int y1, int x1, int y2, int x2,
 	/* Slope */
 	int m;
 
-	bool blocked = FALSE;
+	bool blocked=FALSE;
 
 	/* No path necessary (or allowed) */
-	if ((x1 == x2) && (y1 == y2))
-		return (0);
+	if ((x1 == x2) && (y1 == y2)) return (0);
 
 
 	/* Analyze "dy" */
@@ -3891,35 +4086,30 @@ sint project_path(u16b * gp, int range, int y1, int x1, int y2, int x2,
 		while (1)
 		{
 			/* Save grid */
-			gp[n++] = GRID(y, x);
+			gp[n++] = GRID(y,x);
 
 			/* Hack -- Check maximum range */
-			if ((n + (k >> 1)) >= range)
-				break;
+			if ((n + (k >> 1)) >= range) break;
 
 			/* Sometimes stop at destination grid */
 			if (!(flg & (PROJECT_THRU)))
 			{
-				if ((x == x2) && (y == y2))
-					break;
+				if ((x == x2) && (y == y2)) break;
 			}
 
 			/* Always stop at non-initial wall grids */
-			if ((n > 0) && !cave_floor_bold(y, x))
-				break;
+			if ((n > 0) && !cave_floor_bold(y, x)) break;
 
 			/* Sometimes stop at non-initial monsters/players */
 			if (flg & (PROJECT_STOP))
 			{
-				if ((n > 0) && (cave_m_idx[y][x] != 0))
-					break;
+				if ((n > 0) && (cave_m_idx[y][x] != 0)) break;
 			}
 
 			/* Sometimes notice non-initial monsters/players */
 			if (flg & (PROJECT_CHCK))
 			{
-				if ((n > 0) && (cave_m_idx[y][x] != 0))
-					blocked = TRUE;
+				if ((n > 0) && (cave_m_idx[y][x] != 0)) blocked = TRUE;
 			}
 
 			/* Slant */
@@ -3964,35 +4154,30 @@ sint project_path(u16b * gp, int range, int y1, int x1, int y2, int x2,
 		while (1)
 		{
 			/* Save grid */
-			gp[n++] = GRID(y, x);
+			gp[n++] = GRID(y,x);
 
 			/* Hack -- Check maximum range */
-			if ((n + (k >> 1)) >= range)
-				break;
+			if ((n + (k >> 1)) >= range) break;
 
 			/* Sometimes stop at destination grid */
 			if (!(flg & (PROJECT_THRU)))
 			{
-				if ((x == x2) && (y == y2))
-					break;
+				if ((x == x2) && (y == y2)) break;
 			}
 
 			/* Always stop at non-initial wall grids */
-			if ((n > 0) && !cave_floor_bold(y, x))
-				break;
+			if ((n > 0) && !cave_floor_bold(y, x)) break;
 
 			/* Sometimes stop at non-initial monsters/players */
 			if (flg & (PROJECT_STOP))
 			{
-				if ((n > 0) && (cave_m_idx[y][x] != 0))
-					break;
+				if ((n > 0) && (cave_m_idx[y][x] != 0)) break;
 			}
 
 			/* Sometimes notice non-initial monsters/players */
 			if (flg & (PROJECT_CHCK))
 			{
-				if ((n > 0) && (cave_m_idx[y][x] != 0))
-					blocked = TRUE;
+				if ((n > 0) && (cave_m_idx[y][x] != 0)) blocked = TRUE;
 			}
 
 			/* Slant */
@@ -4031,35 +4216,30 @@ sint project_path(u16b * gp, int range, int y1, int x1, int y2, int x2,
 		while (1)
 		{
 			/* Save grid */
-			gp[n++] = GRID(y, x);
+			gp[n++] = GRID(y,x);
 
 			/* Hack -- Check maximum range */
-			if ((n + (n >> 1)) >= range)
-				break;
+			if ((n + (n >> 1)) >= range) break;
 
 			/* Sometimes stop at destination grid */
 			if (!(flg & (PROJECT_THRU)))
 			{
-				if ((x == x2) && (y == y2))
-					break;
+				if ((x == x2) && (y == y2)) break;
 			}
 
 			/* Always stop at non-initial wall grids */
-			if ((n > 0) && !cave_floor_bold(y, x))
-				break;
+			if ((n > 0) && !cave_floor_bold(y, x)) break;
 
 			/* Sometimes stop at non-initial monsters/players */
 			if (flg & (PROJECT_STOP))
 			{
-				if ((n > 0) && (cave_m_idx[y][x] != 0))
-					break;
+				if ((n > 0) && (cave_m_idx[y][x] != 0)) break;
 			}
 
 			/* Sometimes notice non-initial monsters/players */
 			if (flg & (PROJECT_CHCK))
 			{
-				if ((n > 0) && (cave_m_idx[y][x] != 0))
-					blocked = TRUE;
+				if ((n > 0) && (cave_m_idx[y][x] != 0)) blocked = TRUE;
 			}
 
 			/* Advance (Y) */
@@ -4072,16 +4252,14 @@ sint project_path(u16b * gp, int range, int y1, int x1, int y2, int x2,
 
 
 	/* Length */
-	if (blocked)
-		return (-n);
-	else
-		return (n);
+	if (blocked) return(-n);
+	else return (n);
 }
 
 
 /*
  * Determine if a bolt spell cast from (y1,x1) to (y2,x2) will arrive
- * at the final destination, using the "project_path()" function to check 
+ * at the final destination, using the "project_path()" function to check
  * the projection path.
  *
  * Accept projection flags, and pass them onto "project_path()".
@@ -4089,7 +4267,7 @@ sint project_path(u16b * gp, int range, int y1, int x1, int y2, int x2,
  * Note that no grid is ever "projectable()" from itself.
  *
  * This function is used to determine if the player can (easily) target
- * a given grid, if a monster can target the player, and if a clear shot 
+ * a given grid, if a monster can target the player, and if a clear shot
  * exists from monster to player.
  */
 byte projectable(int y1, int x1, int y2, int x2, int flg)
@@ -4103,28 +4281,24 @@ byte projectable(int y1, int x1, int y2, int x2, int flg)
 	grid_n = project_path(grid_g, MAX_RANGE, y1, x1, y2, x2, flg);
 
 	/* No grid is ever projectable from itself */
-	if (!grid_n)
-		return (FALSE);
+	if (!grid_n) return (FALSE);
 
 	/* Final grid.  As grid_n may be negative, use absolute value.  */
 	y = GRID_Y(grid_g[ABS(grid_n) - 1]);
 	x = GRID_X(grid_g[ABS(grid_n) - 1]);
 
 	/* May not end in an unrequested grid */
-	if ((y != y2) || (x != x2))
-		return (PROJECT_NO);
+	if ((y != y2) || (x != x2)) return (PROJECT_NO);
 
 	/* May not end in a wall, unless a tree or rubble grid. */
-	if (!cave_passable_bold(y, x))
-		return (PROJECT_NO);
+	if (!cave_passable_bold(y, x)) return (PROJECT_NO);
 
 
 	/* Promise a clear bolt shot if we have verified that there is one */
 	if ((flg & (PROJECT_STOP)) || (flg & (PROJECT_CHCK)))
 	{
 		/* Positive value for grid_n mean no obstacle was found. */
-		if (grid_n > 0)
-			return (PROJECT_CLEAR);
+		if (grid_n > 0) return (PROJECT_CLEAR);
 	}
 
 	/* Assume projectable, but make no promises about clear shots */
@@ -4157,16 +4331,13 @@ void scatter(int *yp, int *xp, int y, int x, int d, int m)
 		nx = rand_spread(x, d);
 
 		/* Ignore annoying locations */
-		if (!in_bounds_fully(y, x))
-			continue;
+		if (!in_bounds_fully(y, x)) continue;
 
 		/* Ignore "excessively distant" locations */
-		if ((d > 1) && (distance(y, x, ny, nx) > d))
-			continue;
+		if ((d > 1) && (distance(y, x, ny, nx) > d)) continue;
 
 		/* Require "line of sight" */
-		if (los(y, x, ny, nx))
-			break;
+		if (los(y, x, ny, nx)) break;
 	}
 
 	/* Save the location */
@@ -4188,7 +4359,7 @@ void health_track(int m_idx)
 	p_ptr->health_who = m_idx;
 
 	/* Redraw (later) */
-	p_ptr->redraw |= (PR_HEALTH);
+	p_ptr->redraw |= (PR_HEALTH | PR_MON_MANA);
 }
 
 
@@ -4230,10 +4401,13 @@ void object_kind_track(int k_idx)
  *
  * All disturbance cancels repeated commands, resting, and running.
  */
-void disturb(int stop_search, int unused_flag)
+void disturb(int seriousness, int unused_flag)
 {
 	/* Cancel auto-commands */
 	/* p_ptr->command_new = 0; */
+
+	/* Cancel auto-commands on a major disturb (when hurt, for example) */
+	if (seriousness > 1) p_ptr->command_new = 0;
 
 	/* Cancel repeated commands */
 	if (p_ptr->command_rep)
@@ -4262,8 +4436,7 @@ void disturb(int stop_search, int unused_flag)
 		p_ptr->running = 0;
 
 		/* Recenter the panel when running stops */
-		if (center_player && !center_running && p_ptr->depth)
-			verify_panel();
+		if (center_player && !center_running && p_ptr->depth) verify_panel();
 
 		/* Calculate torch radius */
 		p_ptr->update |= (PU_TORCH);
@@ -4280,7 +4453,7 @@ void disturb(int stop_search, int unused_flag)
 	}
 
 	/* Cancel searching if requested */
-	if (stop_search && p_ptr->searching)
+	if ((seriousness > 0) && p_ptr->searching)
 	{
 		/* Cancel */
 		p_ptr->searching = FALSE;
@@ -4292,9 +4465,16 @@ void disturb(int stop_search, int unused_flag)
 		p_ptr->redraw |= (PR_STATE);
 	}
 
+	/* Cancel auto-pickup if serious and badly wounded */
+	if ((seriousness > 0) &&
+	    (p_ptr->notice & (PN_PICKUP0 | PN_PICKUP1)) &&
+	    (p_ptr->chp < (p_ptr->mhp * op_ptr->hitpoint_warn / 10)))
+	{
+		p_ptr->auto_pickup_okay = FALSE;
+	}
+
 	/* Flush the input if requested */
-	if (flush_disturb)
-		flush();
+	if (flush_disturb) flush();
 }
 
 
@@ -4308,17 +4488,20 @@ bool is_quest(int level)
 	int i;
 
 	/* Town is never a quest */
-	if (!level)
-		return (FALSE);
+	if (!level) return (FALSE);
 
 	/* Check quests */
 	for (i = 0; i < MAX_Q_IDX; i++)
 	{
 		/* Check for quest */
-		if (q_list[i].level == level)
-			return (TRUE);
+		if (q_list[i].level == level) return (TRUE);
 	}
 
 	/* Nope */
 	return (FALSE);
 }
+
+
+
+
+

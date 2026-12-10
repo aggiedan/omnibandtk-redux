@@ -228,7 +228,11 @@ errr file_character(cptr name, bool full)
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 	replace_sym("clas", CLASS_NAME(p_ptr->pclass), FALSE);
 #else
+#if defined(OANGBANDTK)
+	replace_sym("clas", cp_name + cp_ptr->name, FALSE);
+#else
 	replace_sym("clas", cp_ptr->title, FALSE);
+#endif
 #endif
 
 	/* Fighting Skill (with current weapon) */
@@ -335,7 +339,11 @@ errr file_character(cptr name, bool full)
 	replace_sym("lev", format("%d", (int) p_ptr->lev), TRUE);
 	replace_sym("exp", format("%d", (int) p_ptr->exp), TRUE);
 	replace_sym("mexp", format("%d", (int) p_ptr->max_exp), TRUE);
+#if defined(OANGBANDTK)
+	replace_sym("adv", format("%ld", (long)(player_exp[p_ptr->lev - 1])), TRUE);
+#else
 	replace_sym("adv", format("%ld", (long)(player_exp[p_ptr->lev - 1] * p_ptr->expfact / 100L)), TRUE);
+#endif
 	replace_sym("au", format("%d", (int) p_ptr->au), TRUE);
 
 	replace_sym("msp", format("%d", (int) p_ptr->msp), TRUE);

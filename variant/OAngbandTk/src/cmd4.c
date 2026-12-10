@@ -1,7 +1,7 @@
 /* File: cmd4.c */
 
-/* Screen refresh, change character name, message recall, interacting 
- * with options (inc. text of cheat options), macros, visuals, also level 
+/* Screen refresh, change character name, message recall, interacting
+ * with options (inc. text of cheat options), macros, visuals, also level
  * feelings, screen dumps/loading, and known Uniques/Artifacts/Objects/
  * recalling the contents of the home.
  *
@@ -13,9 +13,8 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
 
 
 /*
@@ -45,7 +44,7 @@ void do_cmd_redraw(void)
 	p_ptr->update |= (PU_TORCH);
 
 	/* Update stuff */
-	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
+	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA);
 
 	/* Forget view */
 	p_ptr->update |= (PU_FORGET_VIEW);
@@ -56,29 +55,24 @@ void do_cmd_redraw(void)
 	/* Update monsters */
 	p_ptr->update |= (PU_MONSTERS);
 
-	p_ptr->update |= (PU_MAP_INFO);	/* TNB */
-
 	/* Redraw everything */
 	p_ptr->redraw |= (PR_WIPE | PR_BASIC | PR_EXTRA | PR_MAP | PR_EQUIPPY);
 
 	/* Window stuff */
-	p_ptr->window |=
-		(PW_INVEN | PW_EQUIP | PW_SPELL | PW_PLAYER_0 | PW_PLAYER_1);
+	p_ptr->window |= (PW_INVEN | PW_EQUIP | PW_SPELL | PW_PLAYER_0 | PW_PLAYER_1);
 
 	/* Window stuff */
-	p_ptr->window |=
-		(PW_MESSAGE | PW_OVERHEAD | PW_DUNGEON | PW_MONSTER | PW_OBJECT);
+	p_ptr->window |= (PW_MESSAGE | PW_OVERHEAD | PW_DUNGEON | PW_MONSTER | PW_OBJECT);
 
 	/* Hack -- update */
 	handle_stuff();
 
 
 	/* Redraw every window */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		/* Dead window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
@@ -101,8 +95,7 @@ void do_cmd_redraw(void)
 void resize_map(void)
 {
 	/* Only if the dungeon exists */
-	if (!character_dungeon)
-		return;
+	if (!character_dungeon) return;
 
 	/* Mega-Hack -- no panel yet */
 	panel_row_min = 0;
@@ -125,7 +118,7 @@ void resize_map(void)
 	p_ptr->update |= (PU_TORCH);
 
 	/* Update stuff */
-	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
+	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA);
 
 	/* Forget view */
 	p_ptr->update |= (PU_FORGET_VIEW);
@@ -155,8 +148,7 @@ void resize_map(void)
 void redraw_window(void)
 {
 	/* Only if the dungeon exists */
-	if (!character_dungeon)
-		return;
+	if (!character_dungeon) return;
 
 	/* Hack - Activate term zero for the redraw */
 	Term_activate(&term_screen[0]);
@@ -165,12 +157,10 @@ void redraw_window(void)
 	Term_xtra(TERM_XTRA_REACT, 0);
 
 	/* Window stuff */
-	p_ptr->window |=
-		(PW_INVEN | PW_EQUIP | PW_SPELL | PW_PLAYER_0 | PW_PLAYER_1);
+	p_ptr->window |= (PW_INVEN | PW_EQUIP | PW_SPELL | PW_PLAYER_0 | PW_PLAYER_1);
 
 	/* Window stuff */
-	p_ptr->window |=
-		(PW_MESSAGE | PW_OVERHEAD | PW_DUNGEON | PW_MONSTER | PW_OBJECT);
+	p_ptr->window |= (PW_MESSAGE | PW_OVERHEAD | PW_DUNGEON | PW_MONSTER | PW_OBJECT);
 
 	/* Hack -- update */
 	handle_stuff();
@@ -187,19 +177,16 @@ void redraw_window(void)
  */
 void do_cmd_change_name(void)
 {
-#if 1 /* TNB */
-
-	angtk_eval("angband_display", "player", "show", NULL);
-	(void) inkey();
-	angtk_eval("angband_display", "player", "hide", NULL);
-
-#else /* TNB */
-
 	char c;
 
 	int mode = 0;
 
 	cptr p;
+
+	angtk_eval("angband_display", "player", "show", NULL); /* TNB */
+	(void) inkey(); /* TNB */
+	angtk_eval("angband_display", "player", "hide", NULL); /* TNB */
+	return; /* TNB */
 
 	/* Prompt */
 	p = "['c' to change name, 'f' to file, 'h' to change mode, or ESC]";
@@ -220,8 +207,7 @@ void do_cmd_change_name(void)
 		c = inkey();
 
 		/* Exit */
-		if (c == ESCAPE)
-			break;
+		if (c == ESCAPE) break;
 
 		/* Change name */
 		if (c == 'c')
@@ -236,7 +222,7 @@ void do_cmd_change_name(void)
 
 			sprintf(tmp, "%s.txt", op_ptr->base_name);
 
-			if (get_string("File name: ", tmp, 80))
+			if (get_string("File name: ", tmp, 81))
 			{
 				if (tmp[0] && (tmp[0] != ' '))
 				{
@@ -263,8 +249,6 @@ void do_cmd_change_name(void)
 
 	/* Load screen */
 	screen_load();
-
-#endif /* TNB */
 }
 
 
@@ -273,19 +257,10 @@ void do_cmd_change_name(void)
  */
 void do_cmd_message_one(void)
 {
-#ifdef ALLOW_SOUND /* TNB */
-	sound_message_play(0);
-#endif /* ALLOW_SOUND -- TNB */
-
 	/* Recall one message XXX XXX XXX */
-#if 1 /* TNB */
-	g_prompt_attr = message_color(0);
-	prompt_format("> %s", message_str(0));
-	g_prompt_attr = TERM_WHITE;
-#else
-	c_prt(message_color(0), format("> %s", message_str(0)), 0, 0);
-#endif
-
+	prompt_print(format("> %s", message_str(0))); /* TNB */
+	return; /* TNB */
+	c_prt(message_color(0), format( "> %s", message_str(0)), 0, 0);
 }
 
 
@@ -306,14 +281,6 @@ void do_cmd_message_one(void)
  */
 void do_cmd_messages(void)
 {
-#if 1 /* TNB */
-
-	angtk_eval("angband_display", "message", "show", NULL);
-	(void) inkey();
-	angtk_eval("angband_display", "message", "hide", NULL);
-
-#else /* TNB */
-
 	s16b i, j, k, n;
 	int q;
 
@@ -321,6 +288,11 @@ void do_cmd_messages(void)
 	char finder[80];
 
 	int wid, hgt;
+
+	angtk_eval("angband_display", "message", "show", NULL); /* TNB */
+	(void) inkey(); /* TNB */
+	angtk_eval("angband_display", "message", "hide", NULL); /* TNB */
+	return; /* TNB */
 
 	/* Wipe finder */
 	strcpy(finder, "");
@@ -350,20 +322,19 @@ void do_cmd_messages(void)
 		Term_clear();
 
 		/* Dump messages */
-		for (j = 0; (j < hgt - 4) && (i + j < n); j++)
+		for (j = 0; (j < hgt-4) && (i + j < n); j++)
 		{
-			cptr msg = message_str(i + j);
-			byte attr = message_color(i + j);
+			cptr msg = message_str(i+j);
+			byte attr = message_color(i+j);
 
 			/* Hack -- fake monochrome */
-			if (fake_monochrome)
-				attr = TERM_WHITE;
+			if (fake_monochrome) attr = TERM_WHITE;
 
 			/* Apply horizontal scroll */
-			msg = ((int) strlen(msg) >= q) ? (msg + q) : "";
+			msg = ((int)strlen(msg) >= q) ? (msg + q) : "";
 
 			/* Dump the messages, bottom to top */
-			Term_putstr(0, hgt - 3 - j, -1, attr, msg);
+			Term_putstr(0, hgt-3 - j, -1, attr, msg);
 
 			/* Hilite "shower" */
 			if (shower[0])
@@ -376,8 +347,7 @@ void do_cmd_messages(void)
 					int len = strlen(shower);
 
 					/* Display the match */
-					Term_putstr(str - msg, hgt - 3 - j, len, TERM_YELLOW,
-						shower);
+					Term_putstr(str - msg, hgt-3 - j, len, TERM_YELLOW, shower);
 
 					/* Advance */
 					str += len;
@@ -386,19 +356,17 @@ void do_cmd_messages(void)
 		}
 
 		/* Display header XXX XXX XXX */
-		prt(format("Message Recall (%d-%d of %d), Offset %d", i, i + j - 1,
-				n, q), 0, 0);
+		prt(format("Message Recall (%d-%d of %d), Offset %d",
+		    i, i + j - 1, n, q), 0, 0);
 
 		/* Display prompt (not very informative) */
-		prt("[Press 'p' for older, 'n' for newer, ..., or ESCAPE]",
-			hgt - 1, 0);
+		prt("[Press 'p' for older, 'n' for newer, ..., or ESCAPE]", hgt-1, 0);
 
 		/* Get a command */
 		k = inkey();
 
 		/* Exit on Escape */
-		if (k == ESCAPE)
-			break;
+		if (k == ESCAPE) break;
 
 		/* Hack -- Save the old index */
 		j = i;
@@ -427,11 +395,10 @@ void do_cmd_messages(void)
 		if (k == '=')
 		{
 			/* Prompt */
-			prt("Show: ", hgt - 1, 0);
+			prt("Show: ", hgt-1, 0);
 
 			/* Get a "shower" string, or continue */
-			if (!askfor_aux(shower, 80))
-				continue;
+			if (!askfor_aux(shower, 80)) continue;
 
 			/* Okay */
 			continue;
@@ -443,11 +410,10 @@ void do_cmd_messages(void)
 			s16b z;
 
 			/* Prompt */
-			prt("Find: ", hgt - 1, 0);
+			prt("Find: ", hgt-1, 0);
 
 			/* Get a "finder" string, or continue */
-			if (!askfor_aux(finder, 80))
-				continue;
+			if (!askfor_aux(finder, 80)) continue;
 
 			/* Show it */
 			strcpy(shower, finder);
@@ -473,24 +439,21 @@ void do_cmd_messages(void)
 		if ((k == '8') || (k == '\n') || (k == '\r'))
 		{
 			/* Go newer if legal */
-			if (i + 1 < n)
-				i += 1;
+			if (i + 1 < n) i += 1;
 		}
 
 		/* Recall 10 older messages */
 		if (k == '+')
 		{
 			/* Go older if legal */
-			if (i + 10 < n)
-				i += 10;
+			if (i + 10 < n) i += 10;
 		}
 
 		/* Recall 20 older messages */
 		if ((k == 'p') || (k == KTRL('P')) || (k == ' '))
 		{
 			/* Go older if legal */
-			if (i + 20 < n)
-				i += 20;
+			if (i + 20 < n) i += 20;
 		}
 
 		/* Recall 20 newer messages */
@@ -515,73 +478,44 @@ void do_cmd_messages(void)
 		}
 
 		/* Hack -- Error of some kind */
-		if (i == j)
-			bell(NULL);
+		if (i == j) bell(NULL);
 	}
 
 	/* Restore the screen */
 	screen_load();
-
-#endif /* not 1 -- TNB */
 }
-
-#if 1 /* TNB */
-
-/*
- * Set or unset various options.
- *
- * After using this command, a complete redraw is performed,
- * whether or not it is technically required.
- */
-void do_cmd_options(void)
-{
-	angtk_eval("angband_display", "options", "show", NULL);
-	(void) inkey();
-	angtk_eval("angband_display", "options", "hide", NULL);
-}
-
-#else /* TNB */
-
 
 
 
 /*
  * Autosave options -- textual names
  */
-static cptr autosave_text[1] = {
+static cptr autosave_text[1] =
+{
 	"autosave"
 };
 
 /*
  * Autosave options -- descriptions
  */
-static cptr autosave_desc[1] = {
+static cptr autosave_desc[1] =
+{
 	"Timed autosave"
 };
 
 s16b toggle_frequency(s16b current)
 {
-	if (current == 0)
-		return 50;
-	if (current == 50)
-		return 100;
-	if (current == 100)
-		return 250;
-	if (current == 250)
-		return 500;
-	if (current == 500)
-		return 1000;
-	if (current == 1000)
-		return 2500;
-	if (current == 2500)
-		return 5000;
-	if (current == 5000)
-		return 10000;
-	if (current == 10000)
-		return 25000;
+	if (current == 0) return 50;
+	if (current == 50) return 100;
+	if (current == 100) return 250;
+	if (current == 250) return 500;
+	if (current == 500) return 1000;
+	if (current == 1000) return 2500;
+	if (current == 2500) return 5000;
+	if (current == 5000) return 10000;
+	if (current == 10000) return 25000;
 
-	else
-		return 0;
+	else return 0;
 }
 
 
@@ -604,9 +538,7 @@ static void do_cmd_options_autosave(cptr info)
 	while (TRUE)
 	{
 		/* Prompt XXX XXX XXX */
-		sprintf(buf,
-			"%s (RET to advance, y/n to set, 'F' for frequency, ESC to accept) ",
-			info);
+		sprintf(buf, "%s (RET to advance, y/n to set, 'F' for frequency, ESC to accept) ", info);
 		prt(buf, 0, 0);
 
 		/* Display the options */
@@ -616,16 +548,16 @@ static void do_cmd_options_autosave(cptr info)
 			byte a = TERM_WHITE;
 
 			/* Color current option */
-			if (i == k)
-				a = TERM_L_BLUE;
+			if (i == k) a = TERM_L_BLUE;
 
 			/* Display the option text */
-			sprintf(buf, "%-48s: %s  (%s)", autosave_desc[i],
-				autosave ? "yes" : "no ", autosave_text[i]);
+			sprintf(buf, "%-48s: %s  (%s)",
+				autosave_desc[i],
+				autosave ? "yes" : "no ",
+				autosave_text[i]);
 			c_prt(a, buf, i + 2, 0);
 
-			prt(format("Timed autosave frequency: every %d turns",
-					autosave_freq), 5, 0);
+			prt(format("Timed autosave frequency: every %d turns", autosave_freq), 5, 0);
 		}
 
 
@@ -683,7 +615,7 @@ static void do_cmd_options_autosave(cptr info)
 			{
 				autosave_freq = toggle_frequency(autosave_freq);
 				prt(format("Timed autosave frequency: every %d turns",
-						autosave_freq), 5, 0);
+				       autosave_freq), 5, 0);
 			}
 
 			default:
@@ -694,8 +626,6 @@ static void do_cmd_options_autosave(cptr info)
 		}
 	}
 }
-
-#endif /* not 1 -- TNB */
 
 /*
  * Ask for a "user pref line" and process it
@@ -710,15 +640,14 @@ void do_cmd_pref(void)
 	strcpy(tmp, "");
 
 	/* Ask for a "user pref command" */
-	if (!get_string("Pref: ", tmp, 80))
-		return;
+	if (!get_string("Pref: ", tmp, 81)) return;
 
 	/* Process that pref command */
-	(void) process_pref_file_aux(tmp);
+	(void)process_pref_file_command(tmp);
 }
 
 
-#if 0 /* TNB */
+
 
 /*
  * Ask for a "user pref file" and process it.
@@ -742,8 +671,7 @@ static bool do_cmd_pref_file_hack(int row)
 	sprintf(ftmp, "%s.prf", op_ptr->base_name);
 
 	/* Ask for a file (or cancel) */
-	if (!askfor_aux(ftmp, 79))
-		return (FALSE);
+	if (!askfor_aux(ftmp, 80)) return (FALSE);
 
 	/* Process the given filename */
 	if (process_pref_file(ftmp))
@@ -793,8 +721,7 @@ static void do_cmd_options_aux(int page, cptr info)
 	while (TRUE)
 	{
 		/* Prompt XXX XXX XXX */
-		sprintf(buf, "%s (RET to advance, y/n to set, ESC to accept) ",
-			info);
+		sprintf(buf, "%s (RET to advance, y/n to set, ESC to accept) ", info);
 		prt(buf, 0, 0);
 
 		/* Display the options */
@@ -803,12 +730,13 @@ static void do_cmd_options_aux(int page, cptr info)
 			byte a = TERM_WHITE;
 
 			/* Color current option */
-			if (i == k)
-				a = TERM_L_BLUE;
+			if (i == k) a = TERM_L_BLUE;
 
 			/* Display the option text */
-			sprintf(buf, "%-48s: %s  (%s)", option_desc[opt[i]],
-				op_ptr->opt[opt[i]] ? "yes" : "no ", option_text[opt[i]]);
+			sprintf(buf, "%-48s: %s  (%s)",
+				option_desc[opt[i]],
+				op_ptr->opt[opt[i]] ? "yes" : "no ",
+				option_text[opt[i]]);
 			c_prt(a, buf, i + 2, 0);
 		}
 
@@ -824,13 +752,12 @@ static void do_cmd_options_aux(int page, cptr info)
 			case ESCAPE:
 			{
 				/* Hack -- Notice use of any "cheat" options */
-				for (i = OPT_cheat_start; i < OPT_cheat_end + 1; i++)
+				for (i = OPT_cheat_start; i < OPT_cheat_end+1; i++)
 				{
 					if (op_ptr->opt[i])
 					{
 						/* Set score option */
-						op_ptr->opt[OPT_score_start + (i -
-								OPT_cheat_start)] = TRUE;
+						op_ptr->opt[OPT_score_start + (i - OPT_cheat_start)] = TRUE;
 					}
 				}
 
@@ -898,11 +825,11 @@ static void do_cmd_options_win(void)
 
 	char ch;
 
-	u32b old_flag[8];
+	u32b old_flag[TERM_WIN_MAX];
 
 
 	/* Memorize old flags */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		/* Acquire current flags */
 		old_flag[j] = op_ptr->window_flag[j];
@@ -919,15 +846,14 @@ static void do_cmd_options_win(void)
 		prt("Window flags (<dir> to move, 't' to toggle, or ESC)", 0, 0);
 
 		/* Display the windows */
-		for (j = 0; j < 8; j++)
+		for (j = 0; j < TERM_WIN_MAX; j++)
 		{
 			byte a = TERM_WHITE;
 
 			cptr s = angband_term_name[j];
 
 			/* Use color */
-			if (j == x)
-				a = TERM_L_BLUE;
+			if (j == x) a = TERM_L_BLUE;
 
 			/* Window name, staggered, centered */
 			Term_putstr(35 + j * 5 - strlen(s) / 2, 2 + j % 2, -1, a, s);
@@ -941,30 +867,26 @@ static void do_cmd_options_win(void)
 			cptr str = window_flag_desc[i];
 
 			/* Use color */
-			if (i == y)
-				a = TERM_L_BLUE;
+			if (i == y) a = TERM_L_BLUE;
 
 			/* Unused option */
-			if (!str)
-				str = "(Unused option)";
+			if (!str) str = "(Unused option)";
 
 			/* Flag name */
 			Term_putstr(0, i + 5, -1, a, str);
 
 			/* Display the windows */
-			for (j = 0; j < 8; j++)
+			for (j = 0; j < TERM_WIN_MAX; j++)
 			{
 				byte a = TERM_WHITE;
 
 				char c = '.';
 
 				/* Use color */
-				if ((i == y) && (j == x))
-					a = TERM_L_BLUE;
+				if ((i == y) && (j == x)) a = TERM_L_BLUE;
 
 				/* Active flag */
-				if (op_ptr->window_flag[j] & (1L << i))
-					c = 'X';
+				if (op_ptr->window_flag[j] & (1L << i)) c = 'X';
 
 				/* Flag value */
 				Term_putch(35 + j * 5, i + 5, a, c);
@@ -978,8 +900,7 @@ static void do_cmd_options_win(void)
 		ch = inkey();
 
 		/* Allow escape */
-		if ((ch == ESCAPE) || (ch == 'q'))
-			break;
+		if ((ch == ESCAPE) || (ch == 'q')) break;
 
 		/* Toggle */
 		if ((ch == '5') || (ch == 't'))
@@ -1024,17 +945,15 @@ static void do_cmd_options_win(void)
 	}
 
 	/* Notice changes */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		term *old = Term;
 
 		/* Dead window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* Ignore non-changes */
-		if (op_ptr->window_flag[j] == old_flag[j])
-			continue;
+		if (op_ptr->window_flag[j] == old_flag[j]) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
@@ -1074,8 +993,11 @@ static errr option_dump(cptr fname)
 	fff = my_fopen(buf, "a");
 
 	/* Failure */
-	if (!fff)
-		return (-1);
+	if (!fff) return (-1);
+
+
+	/* Skip some lines */
+	fprintf(fff, "\n\n");
 
 	/* Start dumping */
 	fprintf(fff, "# Automatic option dump\n\n");
@@ -1084,8 +1006,7 @@ static errr option_dump(cptr fname)
 	for (i = 0; i < OPT_cheat_start; i++)
 	{
 		/* Require a real option */
-		if (!option_text[i])
-			continue;
+		if (!option_text[i]) continue;
 
 		/* Comment */
 		fprintf(fff, "# Option '%s'\n", option_desc[i]);
@@ -1108,15 +1029,13 @@ static errr option_dump(cptr fname)
 	for (i = 1; i < 8; i++)
 	{
 		/* Require a real window */
-		if (!angband_term[i])
-			continue;
+		if (!angband_term[i]) continue;
 
 		/* Check each flag */
 		for (j = 0; j < 32; j++)
 		{
 			/* Require a real flag */
-			if (!window_flag_desc[j])
-				continue;
+			if (!window_flag_desc[j]) continue;
 
 			/* Comment */
 			fprintf(fff, "# Window '%s', Flag '%s'\n",
@@ -1154,6 +1073,11 @@ void do_cmd_options(void)
 {
 	int k;
 
+	angtk_eval("angband_display", "options", "show", NULL); /* TNB */
+	(void) inkey(); /* TNB */
+	angtk_eval("angband_display", "options", "hide", NULL); /* TNB */
+	return; /* TNB */
+
 
 	/* Save screen */
 	screen_save();
@@ -1190,7 +1114,7 @@ void do_cmd_options(void)
 		prt("(A) Autosave Options", 17, 5);
 
 		/* Load and Save */
-		prt("(R) Read options from a file", 4, 40);
+		prt("(R) Load a user pref file", 4, 40);
 		prt("(S) Append options to a file", 5, 40);
 
 		/* Prompt */
@@ -1200,13 +1124,12 @@ void do_cmd_options(void)
 		k = inkey();
 
 		/* Exit */
-		if (k == ESCAPE)
-			break;
+		if (k == ESCAPE) break;
 
 		/* Analyze */
 		switch (k)
 		{
-				/* General Options */
+			/* General Options */
 			case '1':
 			{
 				/* Process the general options */
@@ -1214,7 +1137,7 @@ void do_cmd_options(void)
 				break;
 			}
 
-				/* Disturbance Options */
+			/* Disturbance Options */
 			case '2':
 			{
 				/* Spawn */
@@ -1222,7 +1145,7 @@ void do_cmd_options(void)
 				break;
 			}
 
-				/* Inventory Options */
+			/* Inventory Options */
 			case '3':
 			{
 				/* Spawn */
@@ -1230,7 +1153,7 @@ void do_cmd_options(void)
 				break;
 			}
 
-				/* Efficiency Options */
+			/* Efficiency Options */
 			case '4':
 			{
 				/* Spawn */
@@ -1238,7 +1161,7 @@ void do_cmd_options(void)
 				break;
 			}
 
-				/* Birth Options */
+			/* Birth Options */
 			case '5':
 			{
 				/* Spawn */
@@ -1246,7 +1169,7 @@ void do_cmd_options(void)
 				break;
 			}
 
-				/* Cheating Options */
+			/* Cheating Options */
 			case 'C':
 			case '6':
 			{
@@ -1255,7 +1178,7 @@ void do_cmd_options(void)
 				break;
 			}
 
-				/* Window flags */
+			/* Window flags */
 			case 'W':
 			case 'w':
 			{
@@ -1264,7 +1187,7 @@ void do_cmd_options(void)
 				break;
 			}
 
-				/* Squelching Menus */
+			/* Squelching Menus */
 			case 'I':
 			case 'i':
 			{
@@ -1273,7 +1196,7 @@ void do_cmd_options(void)
 				break;
 			}
 
-				/* Hack -- Delay Speed */
+			/* Hack -- Delay Speed */
 			case 'D':
 			case 'd':
 			{
@@ -1285,21 +1208,18 @@ void do_cmd_options(void)
 				{
 					int msec = op_ptr->delay_factor * op_ptr->delay_factor;
 					prt(format("Current base delay factor: %d (%d msec)",
-							op_ptr->delay_factor, msec), 22, 0);
+						   op_ptr->delay_factor, msec), 22, 0);
 					prt("Delay Factor (0-9 or ESC to accept): ", 20, 0);
 					k = inkey();
-					if (k == ESCAPE)
-						break;
-					if (isdigit(k))
-						op_ptr->delay_factor = D2I(k);
-					else
-						bell("Illegal delay factor!");
+					if (k == ESCAPE) break;
+					if (isdigit(k)) op_ptr->delay_factor = D2I(k);
+					else bell("Illegal delay factor!");
 				}
 
 				break;
 			}
 
-				/* Hack -- hitpoint warning factor */
+			/* Hack -- hitpoint warning factor */
 			case 'H':
 			case 'h':
 			{
@@ -1310,16 +1230,12 @@ void do_cmd_options(void)
 				while (1)
 				{
 					prt(format("Current hitpoint warning: %2d%%",
-							op_ptr->hitpoint_warn * 10), 22, 0);
-					prt("Hitpoint Warning (0-9 or ESC to accept): ", 20,
-						0);
+						   op_ptr->hitpoint_warn * 10), 22, 0);
+					prt("Hitpoint Warning (0-9 or ESC to accept): ", 20, 0);
 					k = inkey();
-					if (k == ESCAPE)
-						break;
-					if (isdigit(k))
-						op_ptr->hitpoint_warn = D2I(k);
-					else
-						bell("Illegal hitpoint warning!");
+					if (k == ESCAPE) break;
+					if (isdigit(k)) op_ptr->hitpoint_warn = D2I(k);
+					else bell("Illegal hitpoint warning!");
 				}
 
 				break;
@@ -1348,7 +1264,7 @@ void do_cmd_options(void)
 				char ftmp[80];
 
 				/* Prompt */
-				prt("Command: Append options to a file", 18, 0);
+				prt("Command: Write options to a file", 18, 0);
 
 				/* Prompt */
 				prt("File: ", 20, 0);
@@ -1357,8 +1273,7 @@ void do_cmd_options(void)
 				sprintf(ftmp, "%s.prf", op_ptr->base_name);
 
 				/* Ask for a file */
-				if (!askfor_aux(ftmp, 80))
-					break;
+				if (!askfor_aux(ftmp, 80)) break;
 
 				/* Drop priv's */
 				safe_setuid_drop();
@@ -1381,7 +1296,7 @@ void do_cmd_options(void)
 				break;
 			}
 
-				/* Unknown option */
+			/* Unknown option */
 			default:
 			{
 				/* Oops */
@@ -1399,14 +1314,13 @@ void do_cmd_options(void)
 	screen_load();
 }
 
-#endif /* not 1 -- TNB */
 
 #ifdef ALLOW_MACROS
 
 /*
  * Hack -- append all current macros to the given file
  */
-/* static -- TNB */ errr macro_dump(cptr fname)
+errr macro_dump(cptr fname)
 {
 	int i;
 
@@ -1425,8 +1339,7 @@ void do_cmd_options(void)
 	fff = my_fopen(buf, "a");
 
 	/* Failure */
-	if (!fff)
-		return (-1);
+	if (!fff) return (-1);
 
 
 	/* Skip space */
@@ -1468,8 +1381,6 @@ void do_cmd_options(void)
 	return (0);
 }
 
-
-#if 0 /* TNB */
 
 /*
  * Hack -- ask for a "trigger" (see below)
@@ -1557,12 +1468,11 @@ static void do_cmd_macro_aux_keymap(char *buf)
 	flush();
 }
 
-#endif /* #if 0 TNB */
 
 /*
  * Hack -- append all keymaps to the given file
  */
-/* static -- TNB */ errr keymap_dump(cptr fname)
+errr keymap_dump(cptr fname)
 {
 	int i;
 
@@ -1597,8 +1507,7 @@ static void do_cmd_macro_aux_keymap(char *buf)
 	fff = my_fopen(buf, "a");
 
 	/* Failure */
-	if (!fff)
-		return (-1);
+	if (!fff) return (-1);
 
 
 	/* Skip space */
@@ -1616,8 +1525,7 @@ static void do_cmd_macro_aux_keymap(char *buf)
 		act = keymap_act[mode][i];
 
 		/* Skip empty keymaps */
-		if (!act)
-			continue;
+		if (!act) continue;
 
 		/* Start the keymap */
 		fprintf(fff, "# Keymap '%d'\n\n", i);
@@ -1663,14 +1571,6 @@ static void do_cmd_macro_aux_keymap(char *buf)
  */
 void do_cmd_macros(void)
 {
-#if 1 /* TNB */
-
-	angtk_eval("angband_display", "macros", "show", NULL);
-/*	(void) inkey();
-	angtk_eval("angband_display", "macros", "hide", NULL);*/
-
-#else /* TNB */
-
 	int i;
 
 	char tmp[1024];
@@ -1678,6 +1578,9 @@ void do_cmd_macros(void)
 	char buf[1024];
 
 	int mode;
+
+	angtk_eval("angband_display", "macros", "show", NULL); /* TNB */
+	return; /* TNB */
 
 
 	/* Roguelike */
@@ -1742,8 +1645,7 @@ void do_cmd_macros(void)
 		i = inkey();
 
 		/* Leave */
-		if (i == ESCAPE)
-			break;
+		if (i == ESCAPE) break;
 
 		/* Load a 'macro' file */
 		else if (i == '1')
@@ -1762,8 +1664,7 @@ void do_cmd_macros(void)
 			sprintf(tmp, "%s.prf", op_ptr->base_name);
 
 			/* Ask for a file */
-			if (!askfor_aux(tmp, 80))
-				continue;
+			if (!askfor_aux(tmp, 80)) continue;
 
 			/* Process the given filename */
 			if (0 != process_pref_file(tmp))
@@ -1789,14 +1690,13 @@ void do_cmd_macros(void)
 			sprintf(tmp, "%s.prf", op_ptr->base_name);
 
 			/* Ask for a file */
-			if (!askfor_aux(tmp, 80))
-				continue;
+			if (!askfor_aux(tmp, 80)) continue;
 
 			/* Drop priv's */
 			safe_setuid_drop();
 
 			/* Dump the macros */
-			(void) macro_dump(tmp);
+			(void)macro_dump(tmp);
 
 			/* Grab priv's */
 			safe_setuid_grab();
@@ -1913,14 +1813,13 @@ void do_cmd_macros(void)
 			sprintf(tmp, "%s.prf", op_ptr->base_name);
 
 			/* Ask for a file */
-			if (!askfor_aux(tmp, 80))
-				continue;
+			if (!askfor_aux(tmp, 80)) continue;
 
 			/* Drop priv's */
 			safe_setuid_drop();
 
 			/* Dump the macros */
-			(void) keymap_dump(tmp);
+			(void)keymap_dump(tmp);
 
 			/* Grab priv's */
 			safe_setuid_grab();
@@ -1944,7 +1843,7 @@ void do_cmd_macros(void)
 			do_cmd_macro_aux_keymap(buf);
 
 			/* Look up the keymap */
-			act = keymap_act[mode][(byte) (buf[0])];
+			act = keymap_act[mode][(byte)(buf[0])];
 
 			/* Nothing found */
 			if (!act)
@@ -1998,11 +1897,10 @@ void do_cmd_macros(void)
 				text_to_ascii(macro_buffer, tmp);
 
 				/* Free old keymap */
-				string_free(keymap_act[mode][(byte) (buf[0])]);
+				string_free(keymap_act[mode][(byte)(buf[0])]);
 
 				/* Make new keymap */
-				keymap_act[mode][(byte) (buf[0])] =
-					string_make(macro_buffer);
+				keymap_act[mode][(byte)(buf[0])] = string_make(macro_buffer);
 
 				/* Prompt */
 				msg_print("Added a keymap.");
@@ -2024,10 +1922,10 @@ void do_cmd_macros(void)
 			do_cmd_macro_aux_keymap(buf);
 
 			/* Free old keymap */
-			string_free(keymap_act[mode][(byte) (buf[0])]);
+			string_free(keymap_act[mode][(byte)(buf[0])]);
 
 			/* Make new keymap */
-			keymap_act[mode][(byte) (buf[0])] = NULL;
+			keymap_act[mode][(byte)(buf[0])] = NULL;
 
 			/* Prompt */
 			msg_print("Removed a keymap.");
@@ -2048,8 +1946,7 @@ void do_cmd_macros(void)
 			tmp[80] = '\0';
 
 			/* Get an encoded action */
-			if (!askfor_aux(buf, 80))
-				continue;
+			if (!askfor_aux(buf, 80)) continue;
 
 			/* Extract an action */
 			text_to_ascii(macro_buffer, buf);
@@ -2071,8 +1968,6 @@ void do_cmd_macros(void)
 
 	/* Load screen */
 	screen_load();
-
-#endif /* TNB */
 }
 
 
@@ -2081,12 +1976,6 @@ void do_cmd_macros(void)
  */
 void do_cmd_visuals(void)
 {
-#if 1 /* TNB */
-
-	msg_print("do_cmd_visuals is not implemented yet.");
-
-#else /* TNB */
-
 	int i;
 
 	FILE *fff;
@@ -2134,8 +2023,7 @@ void do_cmd_visuals(void)
 		i = inkey();
 
 		/* Done */
-		if (i == ESCAPE)
-			break;
+		if (i == ESCAPE) break;
 
 		/* Load a 'pref' file */
 		else if (i == '1')
@@ -2154,11 +2042,10 @@ void do_cmd_visuals(void)
 			sprintf(tmp, "%s.prf", op_ptr->base_name);
 
 			/* Query */
-			if (!askfor_aux(tmp, 80))
-				continue;
+			if (!askfor_aux(tmp, 80)) continue;
 
 			/* Process the given filename */
-			(void) process_pref_file(tmp);
+			(void)process_pref_file(tmp);
 #endif
 		}
 
@@ -2177,8 +2064,7 @@ void do_cmd_visuals(void)
 			sprintf(tmp, "%s.prf", op_ptr->base_name);
 
 			/* Get a filename */
-			if (!askfor_aux(tmp, 80))
-				continue;
+			if (!askfor_aux(tmp, 80)) continue;
 
 			/* Build the filename */
 			path_build(buf, 1024, ANGBAND_DIR_USER, tmp);
@@ -2193,8 +2079,7 @@ void do_cmd_visuals(void)
 			safe_setuid_grab();
 
 			/* Failure */
-			if (!fff)
-				continue;
+			if (!fff) continue;
 
 			/* Start dumping */
 			fprintf(fff, "\n\n");
@@ -2206,15 +2091,14 @@ void do_cmd_visuals(void)
 				monster_race *r_ptr = &r_info[i];
 
 				/* Skip non-entries */
-				if (!r_ptr->name)
-					continue;
+				if (!r_ptr->name) continue;
 
 				/* Dump a comment */
 				fprintf(fff, "# %s\n", (r_name + r_ptr->name));
 
 				/* Dump the monster attr/char info */
 				fprintf(fff, "R:%d:0x%02X:0x%02X\n\n", i,
-					(byte) (r_ptr->x_attr), (byte) (r_ptr->x_char));
+					(byte)(r_ptr->x_attr), (byte)(r_ptr->x_char));
 			}
 
 			/* All done */
@@ -2240,8 +2124,7 @@ void do_cmd_visuals(void)
 			sprintf(tmp, "%s.prf", op_ptr->base_name);
 
 			/* Get a filename */
-			if (!askfor_aux(tmp, 80))
-				continue;
+			if (!askfor_aux(tmp, 80)) continue;
 
 			/* Build the filename */
 			path_build(buf, 1024, ANGBAND_DIR_USER, tmp);
@@ -2256,8 +2139,7 @@ void do_cmd_visuals(void)
 			safe_setuid_grab();
 
 			/* Failure */
-			if (!fff)
-				continue;
+			if (!fff) continue;
 
 			/* Start dumping */
 			fprintf(fff, "\n\n");
@@ -2269,15 +2151,14 @@ void do_cmd_visuals(void)
 				object_kind *k_ptr = &k_info[i];
 
 				/* Skip non-entries */
-				if (!k_ptr->name)
-					continue;
+				if (!k_ptr->name) continue;
 
 				/* Dump a comment */
 				fprintf(fff, "# %s\n", (k_name + k_ptr->name));
 
 				/* Dump the object attr/char info */
 				fprintf(fff, "K:%d:0x%02X:0x%02X\n\n", i,
-					(byte) (k_ptr->x_attr), (byte) (k_ptr->x_char));
+					(byte)(k_ptr->x_attr), (byte)(k_ptr->x_char));
 			}
 
 			/* All done */
@@ -2303,8 +2184,7 @@ void do_cmd_visuals(void)
 			sprintf(tmp, "%s.prf", op_ptr->base_name);
 
 			/* Get a filename */
-			if (!askfor_aux(tmp, 80))
-				continue;
+			if (!askfor_aux(tmp, 80)) continue;
 
 			/* Build the filename */
 			path_build(buf, 1024, ANGBAND_DIR_USER, tmp);
@@ -2319,8 +2199,7 @@ void do_cmd_visuals(void)
 			safe_setuid_grab();
 
 			/* Failure */
-			if (!fff)
-				continue;
+			if (!fff) continue;
 
 			/* Start dumping */
 			fprintf(fff, "\n\n");
@@ -2332,15 +2211,14 @@ void do_cmd_visuals(void)
 				feature_type *f_ptr = &f_info[i];
 
 				/* Skip non-entries */
-				if (!f_ptr->name)
-					continue;
+				if (!f_ptr->name) continue;
 
 				/* Dump a comment */
 				fprintf(fff, "# %s\n", (f_name + f_ptr->name));
 
 				/* Dump the feature attr/char info */
 				fprintf(fff, "F:%d:0x%02X:0x%02X\n\n", i,
-					(byte) (f_ptr->x_attr), (byte) (f_ptr->x_char));
+					(byte)(f_ptr->x_attr), (byte)(f_ptr->x_char));
 			}
 
 			/* All done */
@@ -2366,52 +2244,45 @@ void do_cmd_visuals(void)
 			{
 				monster_race *r_ptr = &r_info[r];
 
-				byte da = (byte) (r_ptr->d_attr);
-				byte dc = (byte) (r_ptr->d_char);
-				byte ca = (byte) (r_ptr->x_attr);
-				byte cc = (byte) (r_ptr->x_char);
+				byte da = (byte)(r_ptr->d_attr);
+				byte dc = (byte)(r_ptr->d_char);
+				byte ca = (byte)(r_ptr->x_attr);
+				byte cc = (byte)(r_ptr->x_char);
 
 				/* Label the object */
 				Term_putstr(5, 17, -1, TERM_WHITE,
-					format("Monster = %d, Name = %-40.40s", r,
-						(r_name + r_ptr->name)));
+					    format("Monster = %d, Name = %-40.40s",
+						   r, (r_name + r_ptr->name)));
 
 				/* Label the Default values */
 				Term_putstr(10, 19, -1, TERM_WHITE,
-					format("Default attr/char = %3u / %3u", da, dc));
+					    format("Default attr/char = %3u / %3u", da, dc));
 				Term_putstr(40, 19, -1, TERM_WHITE, "<< ? >>");
 				Term_putch(43, 19, da, dc);
 
 				/* Label the Current values */
 				Term_putstr(10, 20, -1, TERM_WHITE,
-					format("Current attr/char = %3u / %3u", ca, cc));
+					    format("Current attr/char = %3u / %3u", ca, cc));
 				Term_putstr(40, 20, -1, TERM_WHITE, "<< ? >>");
 				Term_putch(43, 20, ca, cc);
 
 				/* Prompt */
 				Term_putstr(0, 22, -1, TERM_WHITE,
-					"Command (n/N/a/A/c/C): ");
+					    "Command (n/N/a/A/c/C): ");
 
 				/* Get a command */
 				i = inkey();
 
 				/* All done */
-				if (i == ESCAPE)
-					break;
+				if (i == ESCAPE) break;
 
 				/* Analyze */
-				if (i == 'n')
-					r = (r + MAX_R_IDX + 1) % MAX_R_IDX;
-				if (i == 'N')
-					r = (r + MAX_R_IDX - 1) % MAX_R_IDX;
-				if (i == 'a')
-					r_ptr->x_attr = (byte) (ca + 1);
-				if (i == 'A')
-					r_ptr->x_attr = (byte) (ca - 1);
-				if (i == 'c')
-					r_ptr->x_char = (byte) (cc + 1);
-				if (i == 'C')
-					r_ptr->x_char = (byte) (cc - 1);
+				if (i == 'n') r = (r + MAX_R_IDX + 1) % MAX_R_IDX;
+				if (i == 'N') r = (r + MAX_R_IDX - 1) % MAX_R_IDX;
+				if (i == 'a') r_ptr->x_attr = (byte)(ca + 1);
+				if (i == 'A') r_ptr->x_attr = (byte)(ca - 1);
+				if (i == 'c') r_ptr->x_char = (byte)(cc + 1);
+				if (i == 'C') r_ptr->x_char = (byte)(cc - 1);
 			}
 		}
 
@@ -2428,52 +2299,45 @@ void do_cmd_visuals(void)
 			{
 				object_kind *k_ptr = &k_info[k];
 
-				byte da = (byte) k_ptr->d_attr;
-				byte dc = (byte) k_ptr->d_char;
-				byte ca = (byte) k_ptr->x_attr;
-				byte cc = (byte) k_ptr->x_char;
+				byte da = (byte)k_ptr->d_attr;
+				byte dc = (byte)k_ptr->d_char;
+				byte ca = (byte)k_ptr->x_attr;
+				byte cc = (byte)k_ptr->x_char;
 
 				/* Label the object */
 				Term_putstr(5, 17, -1, TERM_WHITE,
-					format("Object = %d, Name = %-40.40s", k,
-						(k_name + k_ptr->name)));
+					    format("Object = %d, Name = %-40.40s",
+						   k, (k_name + k_ptr->name)));
 
 				/* Label the Default values */
 				Term_putstr(10, 19, -1, TERM_WHITE,
-					format("Default attr/char = %3d / %3d", da, dc));
+					    format("Default attr/char = %3d / %3d", da, dc));
 				Term_putstr(40, 19, -1, TERM_WHITE, "<< ? >>");
 				Term_putch(43, 19, da, dc);
 
 				/* Label the Current values */
 				Term_putstr(10, 20, -1, TERM_WHITE,
-					format("Current attr/char = %3d / %3d", ca, cc));
+					    format("Current attr/char = %3d / %3d", ca, cc));
 				Term_putstr(40, 20, -1, TERM_WHITE, "<< ? >>");
 				Term_putch(43, 20, ca, cc);
 
 				/* Prompt */
 				Term_putstr(0, 22, -1, TERM_WHITE,
-					"Command (n/N/a/A/c/C): ");
+					    "Command (n/N/a/A/c/C): ");
 
 				/* Get a command */
 				i = inkey();
 
 				/* All done */
-				if (i == ESCAPE)
-					break;
+				if (i == ESCAPE) break;
 
 				/* Analyze */
-				if (i == 'n')
-					k = (k + MAX_K_IDX + 1) % MAX_K_IDX;
-				if (i == 'N')
-					k = (k + MAX_K_IDX - 1) % MAX_K_IDX;
-				if (i == 'a')
-					k_info[k].x_attr = (byte) (ca + 1);
-				if (i == 'A')
-					k_info[k].x_attr = (byte) (ca - 1);
-				if (i == 'c')
-					k_info[k].x_char = (byte) (cc + 1);
-				if (i == 'C')
-					k_info[k].x_char = (byte) (cc - 1);
+				if (i == 'n') k = (k + MAX_K_IDX + 1) % MAX_K_IDX;
+				if (i == 'N') k = (k + MAX_K_IDX - 1) % MAX_K_IDX;
+				if (i == 'a') k_info[k].x_attr = (byte)(ca + 1);
+				if (i == 'A') k_info[k].x_attr = (byte)(ca - 1);
+				if (i == 'c') k_info[k].x_char = (byte)(cc + 1);
+				if (i == 'C') k_info[k].x_char = (byte)(cc - 1);
 			}
 		}
 
@@ -2490,52 +2354,45 @@ void do_cmd_visuals(void)
 			{
 				feature_type *f_ptr = &f_info[f];
 
-				byte da = (byte) f_ptr->d_attr;
-				byte dc = (byte) f_ptr->d_char;
-				byte ca = (byte) f_ptr->x_attr;
-				byte cc = (byte) f_ptr->x_char;
+				byte da = (byte)f_ptr->d_attr;
+				byte dc = (byte)f_ptr->d_char;
+				byte ca = (byte)f_ptr->x_attr;
+				byte cc = (byte)f_ptr->x_char;
 
 				/* Label the object */
 				Term_putstr(5, 17, -1, TERM_WHITE,
-					format("Terrain = %d, Name = %-40.40s", f,
-						(f_name + f_ptr->name)));
+					    format("Terrain = %d, Name = %-40.40s",
+						   f, (f_name + f_ptr->name)));
 
 				/* Label the Default values */
 				Term_putstr(10, 19, -1, TERM_WHITE,
-					format("Default attr/char = %3d / %3d", da, dc));
+					    format("Default attr/char = %3d / %3d", da, dc));
 				Term_putstr(40, 19, -1, TERM_WHITE, "<< ? >>");
 				Term_putch(43, 19, da, dc);
 
 				/* Label the Current values */
 				Term_putstr(10, 20, -1, TERM_WHITE,
-					format("Current attr/char = %3d / %3d", ca, cc));
+					    format("Current attr/char = %3d / %3d", ca, cc));
 				Term_putstr(40, 20, -1, TERM_WHITE, "<< ? >>");
 				Term_putch(43, 20, ca, cc);
 
 				/* Prompt */
 				Term_putstr(0, 22, -1, TERM_WHITE,
-					"Command (n/N/a/A/c/C): ");
+					    "Command (n/N/a/A/c/C): ");
 
 				/* Get a command */
 				i = inkey();
 
 				/* All done */
-				if (i == ESCAPE)
-					break;
+				if (i == ESCAPE) break;
 
 				/* Analyze */
-				if (i == 'n')
-					f = (f + MAX_F_IDX + 1) % MAX_F_IDX;
-				if (i == 'N')
-					f = (f + MAX_F_IDX - 1) % MAX_F_IDX;
-				if (i == 'a')
-					f_info[f].x_attr = (byte) (ca + 1);
-				if (i == 'A')
-					f_info[f].x_attr = (byte) (ca - 1);
-				if (i == 'c')
-					f_info[f].x_char = (byte) (cc + 1);
-				if (i == 'C')
-					f_info[f].x_char = (byte) (cc - 1);
+				if (i == 'n') f = (f + MAX_F_IDX + 1) % MAX_F_IDX;
+				if (i == 'N') f = (f + MAX_F_IDX - 1) % MAX_F_IDX;
+				if (i == 'a') f_info[f].x_attr = (byte)(ca + 1);
+				if (i == 'A') f_info[f].x_attr = (byte)(ca - 1);
+				if (i == 'c') f_info[f].x_char = (byte)(cc + 1);
+				if (i == 'C') f_info[f].x_char = (byte)(cc - 1);
 			}
 		}
 
@@ -2564,8 +2421,6 @@ void do_cmd_visuals(void)
 
 	/* Load screen */
 	screen_load();
-
-#endif /* TNB */
 }
 
 
@@ -2574,12 +2429,6 @@ void do_cmd_visuals(void)
  */
 void do_cmd_colors(void)
 {
-#if 1 /* TNB */
-
-	msg_print("do_cmd_colors is not implemented yet.");
-
-#else /* TNB */
-
 	int i;
 
 	FILE *fff;
@@ -2620,16 +2469,14 @@ void do_cmd_colors(void)
 		i = inkey();
 
 		/* Done */
-		if (i == ESCAPE)
-			break;
+		if (i == ESCAPE) break;
 
 		/* Load a 'pref' file */
 		if (i == '1')
 		{
 #if 1
 			/* Ask for and load a user pref file */
-			if (!do_cmd_pref_file_hack(8))
-				break;
+			if (!do_cmd_pref_file_hack(8)) break;
 
 			/* Mega-Hack -- react to changes */
 			Term_xtra(TERM_XTRA_REACT, 0);
@@ -2647,11 +2494,10 @@ void do_cmd_colors(void)
 			sprintf(tmp, "%s.prf", op_ptr->base_name);
 
 			/* Query */
-			if (!askfor_aux(tmp, 80))
-				continue;
+			if (!askfor_aux(tmp, 80)) continue;
 
 			/* Process the given filename */
-			(void) process_pref_file(tmp);
+			(void)process_pref_file(tmp);
 
 			/* Mega-Hack -- react to changes */
 			Term_xtra(TERM_XTRA_REACT, 0);
@@ -2676,8 +2522,7 @@ void do_cmd_colors(void)
 			sprintf(tmp, "%s.prf", op_ptr->base_name);
 
 			/* Get a filename */
-			if (!askfor_aux(tmp, 80))
-				continue;
+			if (!askfor_aux(tmp, 80)) continue;
 
 			/* Build the filename */
 			path_build(buf, 1024, ANGBAND_DIR_USER, tmp);
@@ -2692,8 +2537,7 @@ void do_cmd_colors(void)
 			safe_setuid_grab();
 
 			/* Failure */
-			if (!fff)
-				continue;
+			if (!fff) continue;
 
 			/* Start dumping */
 			fprintf(fff, "\n\n");
@@ -2710,19 +2554,17 @@ void do_cmd_colors(void)
 				cptr name = "unknown";
 
 				/* Skip non-entries */
-				if (!kv && !rv && !gv && !bv)
-					continue;
+				if (!kv && !rv && !gv && !bv) continue;
 
 				/* Extract the color name */
-				if (i < 16)
-					name = color_names[i];
+				if (i < 16) name = color_names[i];
 
 				/* Dump a comment */
 				fprintf(fff, "# Color '%s'\n", name);
 
 				/* Dump the monster attr/char info */
-				fprintf(fff, "V:%d:0x%02X:0x%02X:0x%02X:0x%02X\n\n", i, kv,
-					rv, gv, bv);
+				fprintf(fff, "V:%d:0x%02X:0x%02X:0x%02X:0x%02X\n\n",
+					i, kv, rv, gv, bv);
 			}
 
 			/* All done */
@@ -2755,10 +2597,10 @@ void do_cmd_colors(void)
 				for (i = 0; i < 16; i++)
 				{
 					/* Exhibit this color */
-					Term_putstr(i * 4, 20, -1, a, "###");
+					Term_putstr(i*4, 20, -1, a, "###");
 
 					/* Exhibit all colors */
-					Term_putstr(i * 4, 22, -1, (byte) i, format("%3d", i));
+					Term_putstr(i*4, 22, -1, (byte)i, format("%3d", i));
 				}
 
 				/* Describe the color */
@@ -2766,56 +2608,37 @@ void do_cmd_colors(void)
 
 				/* Describe the color */
 				Term_putstr(5, 10, -1, TERM_WHITE,
-					format("Color = %d, Name = %s", a, name));
+					    format("Color = %d, Name = %s", a, name));
 
 				/* Label the Current values */
 				Term_putstr(5, 12, -1, TERM_WHITE,
-					format("K = 0x%02x / R,G,B = 0x%02x,0x%02x,0x%02x",
-						angband_color_table[a][0],
-						angband_color_table[a][1],
-						angband_color_table[a][2],
-						angband_color_table[a][3]));
+					    format("K = 0x%02x / R,G,B = 0x%02x,0x%02x,0x%02x",
+						   angband_color_table[a][0],
+						   angband_color_table[a][1],
+						   angband_color_table[a][2],
+						   angband_color_table[a][3]));
 
 				/* Prompt */
 				Term_putstr(0, 14, -1, TERM_WHITE,
-					"Command (n/N/k/K/r/R/g/G/b/B): ");
+					    "Command (n/N/k/K/r/R/g/G/b/B): ");
 
 				/* Get a command */
 				i = inkey();
 
 				/* All done */
-				if (i == ESCAPE)
-					break;
+				if (i == ESCAPE) break;
 
 				/* Analyze */
-				if (i == 'n')
-					a = (byte) (a + 1);
-				if (i == 'N')
-					a = (byte) (a - 1);
-				if (i == 'k')
-					angband_color_table[a][0] =
-						(byte) (angband_color_table[a][0] + 1);
-				if (i == 'K')
-					angband_color_table[a][0] =
-						(byte) (angband_color_table[a][0] - 1);
-				if (i == 'r')
-					angband_color_table[a][1] =
-						(byte) (angband_color_table[a][1] + 1);
-				if (i == 'R')
-					angband_color_table[a][1] =
-						(byte) (angband_color_table[a][1] - 1);
-				if (i == 'g')
-					angband_color_table[a][2] =
-						(byte) (angband_color_table[a][2] + 1);
-				if (i == 'G')
-					angband_color_table[a][2] =
-						(byte) (angband_color_table[a][2] - 1);
-				if (i == 'b')
-					angband_color_table[a][3] =
-						(byte) (angband_color_table[a][3] + 1);
-				if (i == 'B')
-					angband_color_table[a][3] =
-						(byte) (angband_color_table[a][3] - 1);
+				if (i == 'n') a = (byte)(a + 1);
+				if (i == 'N') a = (byte)(a - 1);
+				if (i == 'k') angband_color_table[a][0] = (byte)(angband_color_table[a][0] + 1);
+				if (i == 'K') angband_color_table[a][0] = (byte)(angband_color_table[a][0] - 1);
+				if (i == 'r') angband_color_table[a][1] = (byte)(angband_color_table[a][1] + 1);
+				if (i == 'R') angband_color_table[a][1] = (byte)(angband_color_table[a][1] - 1);
+				if (i == 'g') angband_color_table[a][2] = (byte)(angband_color_table[a][2] + 1);
+				if (i == 'G') angband_color_table[a][2] = (byte)(angband_color_table[a][2] - 1);
+				if (i == 'b') angband_color_table[a][3] = (byte)(angband_color_table[a][3] + 1);
+				if (i == 'B') angband_color_table[a][3] = (byte)(angband_color_table[a][3] - 1);
 
 				/* Hack -- react to changes */
 				Term_xtra(TERM_XTRA_REACT, 0);
@@ -2840,8 +2663,6 @@ void do_cmd_colors(void)
 
 	/* Load screen */
 	screen_load();
-
-#endif /* TNB */
 }
 
 
@@ -2857,12 +2678,10 @@ void do_cmd_note(void)
 	strcpy(tmp, "");
 
 	/* Input */
-	if (!get_string("Note: ", tmp, 80))
-		return;
+	if (!get_string("Note: ", tmp, 81)) return;
 
 	/* Ignore empty notes */
-	if (!tmp[0] || (tmp[0] == ' '))
-		return;
+	if (!tmp[0] || (tmp[0] == ' ')) return;
 
 	/* Add the note to the message recall */
 	msg_format("Note: %s", tmp);
@@ -2875,9 +2694,8 @@ void do_cmd_note(void)
 void do_cmd_version(void)
 {
 	/* Silly message */
-	msg_format
-		("You are playing Oangband %d.%d.%d.  Type '?' for more info.",
-		O_VERSION_MAJOR, O_VERSION_MINOR, O_VERSION_PATCH);
+	msg_format("You are playing Oangband %d.%d.%d.  Type '?' for more info.",
+		   O_VERSION_MAJOR, O_VERSION_MINOR, O_VERSION_PATCH);
 }
 
 
@@ -2885,7 +2703,8 @@ void do_cmd_version(void)
 /*
  * Array of feeling strings
  */
-static cptr do_cmd_feeling_text[11] = {
+static cptr do_cmd_feeling_text[11] =
+{
 	"Looks like any other level.",
 	"You feel there is something special about this level.",
 	"You have a superb feeling about this level.",
@@ -2907,10 +2726,8 @@ static cptr do_cmd_feeling_text[11] = {
 void do_cmd_feeling(void)
 {
 	/* Verify the feeling */
-	if (feeling < 0)
-		feeling = 0;
-	if (feeling > 10)
-		feeling = 10;
+	if (feeling < 0) feeling = 0;
+	if (feeling > 10) feeling = 10;
 
 	/* No useful feeling in town */
 	if (!p_ptr->depth)
@@ -2920,10 +2737,8 @@ void do_cmd_feeling(void)
 	}
 
 	/* Display the feeling */
-	if (p_ptr->themed_level)
-		msg_format("%s", themed_feeling);
-	else
-		msg_print(do_cmd_feeling_text[feeling]);
+	if (p_ptr->themed_level) msg_format("%s", themed_feeling);
+	else msg_print(do_cmd_feeling_text[feeling]);
 }
 
 
@@ -2932,7 +2747,8 @@ void do_cmd_feeling(void)
 /*
  * Array of feeling strings
  */
-static cptr do_cmd_challenge_text[14] = {
+static cptr do_cmd_challenge_text[14] =
+{
 	"challenges you from beyond the grave!",
 	"thunders 'Prove worthy of your traditions - or die ashamed!'.",
 	"desires to test your mettle!",
@@ -2952,7 +2768,7 @@ static cptr do_cmd_challenge_text[14] = {
 
 
 
-/* 
+/*
  * Personalize, randomize, and announce the challenge of a player ghost. -LM-
  */
 void ghost_challenge(void)
@@ -2963,35 +2779,8 @@ void ghost_challenge(void)
 		do_cmd_challenge_text[rand_int(14)]);
 }
 
-#if 1 /* TNB */
 
-/*
- * Hack -- load a screen dump from a file
- */
-void do_cmd_load_screen(void)
-{
-	msg_print("do_cmd_load_screen is not implemented yet.");
-}
 
-/*
- * Hack -- save a screen dump to a file
- */
-void do_cmd_save_screen(void)
-{
-	msg_print("do_cmd_save_screen is not implemented yet.");
-}
-
-/*
- * Interact with "knowledge"
- */
-void do_cmd_knowledge(void)
-{
-	angtk_eval("angband_display", "knowledge", "show", NULL);
-	(void) inkey();
-	angtk_eval("angband_display", "knowledge", "hide", NULL);
-}
-
-#else /* TNB */
 
 /*
  * Encode the screen colors
@@ -3025,8 +2814,7 @@ void do_cmd_load_screen(void)
 	prt("File: ", 0, 0);
 
 	/* Ask for a file */
-	if (!askfor_aux(tmp_val, 80))
-		return;
+	if (!askfor_aux(tmp_val, 80)) return;
 
 	/* Hack -- Erase prompt */
 	prt("", 0, 0);
@@ -3038,8 +2826,7 @@ void do_cmd_load_screen(void)
 	fff = my_fopen(buf, "r");
 
 	/* Oops */
-	if (!fff)
-		return;
+	if (!fff) return;
 
 
 	/* Save screen */
@@ -3054,19 +2841,16 @@ void do_cmd_load_screen(void)
 	for (y = 0; okay; y++)
 	{
 		/* Get a line of data */
-		if (my_fgets(fff, buf, 1024))
-			okay = FALSE;
+		if (my_fgets(fff, buf, 1024)) okay = FALSE;
 
 		/* Stop on blank line */
-		if (!buf[0])
-			break;
+		if (!buf[0]) break;
 
 		/* Get the width */
 		len = strlen(buf);
 
 		/* XXX Restrict to current screen size */
-		if (len >= Term->wid)
-			len = Term->wid;
+		if (len >= Term->wid) len = Term->wid;
 
 		/* Show each row */
 		for (x = 0; x < len; x++)
@@ -3084,32 +2868,28 @@ void do_cmd_load_screen(void)
 	for (y = 0; okay; y++)
 	{
 		/* Get a line of data */
-		if (my_fgets(fff, buf, 1024))
-			okay = FALSE;
+		if (my_fgets(fff, buf, 1024)) okay = FALSE;
 
 		/* Stop on blank line */
-		if (!buf[0])
-			break;
+		if (!buf[0]) break;
 
 		/* Get the width */
 		len = strlen(buf);
 
 		/* XXX Restrict to current screen size */
-		if (len >= Term->wid)
-			len = Term->wid;
+		if (len >= Term->wid) len = Term->wid;
 
 		/* Show each row */
 		for (x = 0; x < len; x++)
 		{
 			/* Get the attr/char */
-			(void) (Term_what(x, y, &a, &c));
+			(void)(Term_what(x, y, &a, &c));
 
 			/* Look up the attr */
 			for (i = 0; i < 16; i++)
 			{
 				/* Use attr matches */
-				if (hack[i] == buf[x])
-					a = i;
+				if (hack[i] == buf[x]) a = i;
 			}
 
 			/* Put the attr/char */
@@ -3161,8 +2941,7 @@ void do_cmd_save_screen(void)
 	prt("File: ", 0, 0);
 
 	/* Ask for a file */
-	if (!askfor_aux(tmp_val, 80))
-		return;
+	if (!askfor_aux(tmp_val, 80)) return;
 
 	/* Hack -- Erase prompt */
 	prt("", 0, 0);
@@ -3183,8 +2962,7 @@ void do_cmd_save_screen(void)
 	safe_setuid_grab();
 
 	/* Oops */
-	if (!fff)
-		return;
+	if (!fff) return;
 
 
 	/* Save screen */
@@ -3198,7 +2976,7 @@ void do_cmd_save_screen(void)
 		for (x = 0; x < Term->wid; x++)
 		{
 			/* Get the attr/char */
-			(void) (Term_what(x, y, &a, &c));
+			(void)(Term_what(x, y, &a, &c));
 
 			/* Dump it */
 			buf[x] = c;
@@ -3222,7 +3000,7 @@ void do_cmd_save_screen(void)
 		for (x = 0; x < Term->wid; x++)
 		{
 			/* Get the attr/char */
-			(void) (Term_what(x, y, &a, &c));
+			(void)(Term_what(x, y, &a, &c));
 
 			/* Dump it */
 			buf[x] = hack[a & 0x0F];
@@ -3253,6 +3031,341 @@ void do_cmd_save_screen(void)
 }
 
 
+/* used for knowledge display */
+#define BROWSER_ROWS			16
+
+
+/*
+ * Move the cursor in a browser window
+ */
+static void browser_cursor(char ch, int *column, int *grp_cur, int grp_cnt,
+						   int *list_cur, int list_cnt)
+{
+	int d;
+	int col = *column;
+	int grp = *grp_cur;
+	int list = *list_cur;
+
+	/* Extract direction */
+	d = target_dir(ch);
+
+	if (!d) return;
+
+	/* Diagonals - hack */
+	if ((ddx[d] > 0) && ddy[d])
+	{
+		/* Browse group list */
+		if (!col)
+		{
+			int old_grp = grp;
+
+			/* Move up or down */
+			grp += ddy[d] * BROWSER_ROWS;
+
+			/* Verify */
+			if (grp >= grp_cnt)	grp = grp_cnt - 1;
+			if (grp < 0) grp = 0;
+			if (grp != old_grp)	list = 0;
+		}
+
+		/* Browse sub-list list */
+		else
+		{
+			/* Move up or down */
+			list += ddy[d] * BROWSER_ROWS;
+
+			/* Verify */
+			if (list >= list_cnt) list = list_cnt - 1;
+			if (list < 0) list = 0;
+		}
+
+		(*grp_cur) = grp;
+		(*list_cur) = list;
+
+		return;
+	}
+
+	if (ddx[d])
+	{
+		col += ddx[d];
+		if (col < 0) col = 0;
+		if (col > 1) col = 1;
+
+		(*column) = col;
+
+		return;
+	}
+
+	/* Browse group list */
+	if (!col)
+	{
+		int old_grp = grp;
+
+		/* Move up or down */
+		grp += ddy[d];
+
+		/* Verify */
+		if (grp >= grp_cnt)	grp = grp_cnt - 1;
+		if (grp < 0) grp = 0;
+		if (grp != old_grp)	list = 0;
+	}
+
+	/* Browse sub-list list */
+	else
+	{
+		/* Move up or down */
+		list += ddy[d];
+
+		/* Verify */
+		if (list >= list_cnt) list = list_cnt - 1;
+		if (list < 0) list = 0;
+	}
+
+	(*grp_cur) = grp;
+	(*list_cur) = list;
+}
+
+
+/*
+ * Display the object groups.
+ */
+static void display_object_group_list(int col, int row, int wid, int per_page,
+	int grp_idx[], grouper group_item_list[], int grp_cur, int grp_top)
+{
+	int i;
+
+	/* Display lines until done */
+	for (i = 0; i < per_page && (grp_idx[i] >= 0); i++)
+	{
+		/* Get the group index */
+		int grp = grp_idx[grp_top + i];
+
+		/* Choose a color */
+		byte attr = (grp_top + i == grp_cur) ? TERM_L_BLUE : TERM_WHITE;
+
+		/* Erase the entire line */
+		Term_erase(col, row + i, wid);
+
+		/* Display the group label */
+		c_put_str(attr, group_item_list[new_group_index[grp]].name, row + i, col);
+	}
+}
+
+
+/*
+ * Build a list of artifact indexes in the given group. Return the number
+ * of eligible artifacts in that group.
+ */
+static int collect_artifacts(int grp_cur, int object_idx[])
+{
+	int i, object_cnt = 0;
+	bool *okay;
+
+	store_type *st_ptr = &store[STORE_HOME];
+
+	/* make a list of artifacts not found */
+	/* Allocate the "object_idx" array */
+	C_MAKE(okay, MAX_A_IDX, bool);
+
+	/* Default first,  */
+	for (i = 0; i < MAX_A_IDX; i++)
+	{
+		artifact_type *a_ptr = &a_info[i];
+
+		/* start with false */
+		okay[i] = FALSE;
+
+		/* Skip "empty" artifacts */
+		if (a_ptr->tval + a_ptr->sval == 0) continue;
+
+		/* Skip "uncreated" artifacts */
+		if (!a_ptr->creat_stat) continue;
+
+		/* assume all created artifacts are good at this point */
+		okay[i] = TRUE;
+	}
+
+	/* Process objects in the dungeon */
+	for (i = 1; i < o_max; i++)
+	{
+		/* get the object */
+		object_type *o_ptr = &o_list[i];
+
+		/* Skip dead objects */
+		if (!o_ptr->k_idx) continue;
+
+		/* Ignore non-artifacts */
+		if (!o_ptr->name1) continue;
+
+		/* Ignore known items */
+		if (object_known_p(o_ptr)) continue;
+
+		/* We found a created, unidentified artifact */
+		okay[o_ptr->name1] = FALSE;
+	}
+
+	/*
+	 * Scan the inventory for unidentified artifacts
+	 * Notice we are doing the inventory and equipment in the same loop.
+	 */
+	for (i = 0; i < INVEN_TOTAL; i++)
+	{
+		/* First, the item actually in the slot */
+		object_type *o_ptr = &inventory[i];
+
+		/* Nothing there */
+		if (!(o_ptr->k_idx)) continue;
+
+		/* Ignore non-artifacts */
+		if (!o_ptr->name1) continue;
+
+		/* Ignore known items */
+		if (object_known_p(o_ptr)) continue;
+
+		/* We found a created, unidentified artifact */
+		okay[o_ptr->name1] = FALSE;
+	}
+
+	/* Look for items in the home, if there is anything there */
+	if (st_ptr->stock_num)
+	{
+		/* go through each item in the house */
+		for (i = 0; i < st_ptr->stock_num; i++)
+		{
+			/* Point to the item */
+			object_type *o_ptr = &st_ptr->stock[i];
+
+			/* Nothing there */
+			if (!(o_ptr->k_idx)) continue;
+
+			/* Ignore non-artifacts */
+			if (!o_ptr->name1) continue;
+
+			/* Ignore known items */
+			if (object_known_p(o_ptr)) continue;
+
+			/* We found a created, unidentified artifact */
+			okay[o_ptr->name1] = FALSE;
+		}
+	}
+
+	if (cheat_know)
+	{
+		for (i = 0; i < MAX_A_IDX; i++)
+		{
+			artifact_type *a_ptr = &a_info[i];
+
+			/* Skip "empty" artifacts */
+			if (a_ptr->tval + a_ptr->sval == 0) continue;
+
+			/* assume all created artifacts are good at this point */
+			okay[i] = TRUE;
+		}
+	}
+
+
+	/* Finally, go through the list of artifacts and categorize the good ones */
+	for (i = 0; i < MAX_A_IDX; i++)
+	{
+		byte group_tval;
+		int j;
+
+		/* Access the artifact */
+		artifact_type *a_ptr = &a_info[i];
+
+		/* Skip empty artifacts */
+		if (a_ptr->tval + a_ptr->sval == 0) continue;
+
+		/* Require artifacts ever seen */
+		if (okay[i] == FALSE) continue;
+
+		/* Get a list of x_char in this group */
+		/* Aggregate tvals in this group */
+		for (j = new_group_index[grp_cur];
+		     j < new_group_index[grp_cur + 1];
+		     j++)
+		{
+			group_tval = group_item[j].tval;
+
+			/* Check for artifact in the group */
+			if (a_ptr->tval == group_tval)
+			{
+				/* Add the artifact */
+				object_idx[object_cnt++] = i;
+			}
+		}
+	}
+
+	/* Terminate the list */
+	object_idx[object_cnt] = 0;
+
+	/* clear the array */
+	C_KILL(okay, MAX_A_IDX, bool);
+
+	/* Return the number of races */
+	return object_cnt;
+}
+
+
+/*
+ * Display the objects in a group.
+ */
+static void display_artifact_list(int col, int row, int per_page, int object_idx[],
+	int object_cur, int object_top)
+{
+	int i, z;
+	char o_name[80];
+	object_type *i_ptr;
+	object_type object_type_body;
+
+	/* Display lines until done */
+	for (i = 0; i < per_page && object_idx[i]; i++)
+	{
+		/* Get the object index */
+		int a_idx = object_idx[object_top + i];
+		artifact_type *a_ptr = &a_info[a_idx];
+
+
+		/* Choose a color */
+		byte attr = TERM_WHITE;
+		byte cursor = TERM_L_BLUE;
+		attr = ((i + object_top == object_cur) ? cursor : attr);
+
+		/* Get local object */
+		i_ptr = &object_type_body;
+
+		/* Obtain the base object type */
+		z = lookup_kind(a_ptr->tval, a_ptr->sval);
+
+		/* Wipe the object */
+		object_prep(i_ptr, z);
+
+		/* Paranoia */
+		strcpy(o_name, "Unknown Artifact");
+
+		/* Make it an artifact */
+		i_ptr->name1 = a_idx;
+
+		/* Describe the artifact */
+		object_desc_spoil(o_name, i_ptr, TRUE, 0);
+
+		/* Display the name */
+		c_prt(attr, o_name, row + i, col);
+
+		if (cheat_know)
+		{
+			c_prt(attr, format("%3d", a_idx), row + i, 68);
+			c_prt(attr, format("%3d", a_ptr->level), row + i, 72);
+			c_prt(attr, format("%3d", a_ptr->rarity), row + i, 76);
+		}
+	}
+
+	/* Clear remaining lines */
+	for (; i < per_page; i++)
+	{
+		Term_erase(col, row + i, 255);
+	}
+}
 
 
 /*
@@ -3260,223 +3373,720 @@ void do_cmd_save_screen(void)
  */
 static void do_cmd_knowledge_artifacts(void)
 {
-	int i, k, z, x, y;
+	int i, len, max;
+	int grp_cur, grp_top;
+	int artifact_old, artifact_cur, artifact_top;
+	int grp_cnt, grp_idx[100];
+	int artifact_cnt;
+	int *artifact_idx;
 
-	FILE *fff;
+	int column = 0;
+	bool flag;
+	bool redraw;
 
-	char file_name[1024];
+	/* Allocate the "artifact_idx" array */
+	C_MAKE(artifact_idx, MAX_A_IDX, int);
 
-	char o_name[120];
+	max = 0;
+	grp_cnt = 0;
 
-	bool okay[MAX_A_IDX];
-
-
-	/* Temporary file */
-	if (path_temp(file_name, 1024))
-		return;
-
-	/* Open a new file */
-	fff = my_fopen(file_name, "w");
-
-	/* Scan the artifacts */
-	for (k = 0; k < MAX_A_IDX; k++)
+	/* Check every group */
+	for (i = 0; new_group_index[i] >= 0; i++)
 	{
-		artifact_type *a_ptr = &a_info[k];
+		/* Measure the label */
+		len = strlen(group_item[new_group_index[i]].name);
 
-		/* Default */
-		okay[k] = FALSE;
+		/* Save the maximum length */
+		if (len > max) max = len;
 
-		/* Skip "empty" artifacts */
-		if (!a_ptr->name)
-			continue;
-
-		/* Skip "uncreated" artifacts */
-		if (!(a_ptr->creat_stat == 1))
-			continue;
-
-		/* Assume okay */
-		okay[k] = TRUE;
+		/* See if artifact are known */
+		if (collect_artifacts(i, artifact_idx))
+		{
+			/* Build a list of groups with known artifacts */
+			grp_idx[grp_cnt++] = i;
+		}
 	}
 
-	/* Check the dungeon */
-	for (y = 0; y < DUNGEON_HGT; y++)
+	/* Terminate the list */
+	grp_idx[grp_cnt] = -1;
+
+	grp_cur = grp_top = 0;
+	artifact_cur = artifact_top = 0;
+	artifact_old = -1;
+
+	flag = FALSE;
+	redraw = TRUE;
+
+	while (!flag)
 	{
-		for (x = 0; x < DUNGEON_WID; x++)
+		char ch;
+
+		if (redraw)
 		{
-			s16b this_o_idx, next_o_idx = 0;
+			clear_from(0);
 
-			/* Scan all objects in the grid */
-			for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-				this_o_idx = next_o_idx)
+			prt("Knowledge - artifacts", 2, 0);
+			prt("Group", 4, 0);
+			prt("Name", 4, max + 3);
+
+			if (cheat_know)
 			{
-				object_type *o_ptr;
+				prt("Idx", 4, 68);
+				prt("Dep", 4, 72);
+				prt("Rar", 4, 76);
+			}
 
-				/* Acquire object */
-				o_ptr = &o_list[this_o_idx];
+			for (i = 0; i < 78; i++)
+			{
+				Term_putch(i, 5, TERM_WHITE, '=');
+			}
 
-				/* Acquire next object */
-				next_o_idx = o_ptr->next_o_idx;
+			for (i = 0; i < BROWSER_ROWS; i++)
+			{
+				Term_putch(max + 1, 6 + i, TERM_WHITE, '|');
+			}
 
-				/* Ignore non-artifacts */
-				if (!artifact_p(o_ptr))
-					continue;
+			redraw = FALSE;
+		}
 
-				/* Ignore known items */
-				if (object_known_p(o_ptr))
-					continue;
+		/* Scroll group list */
+		if (grp_cur < grp_top) grp_top = grp_cur;
+		if (grp_cur >= grp_top + BROWSER_ROWS) grp_top = grp_cur - BROWSER_ROWS + 1;
 
-				/* Note the artifact */
-				okay[o_ptr->name1] = FALSE;
+		/* Scroll artifact list */
+		if (artifact_cur < artifact_top) artifact_top = artifact_cur;
+		if (artifact_cur >= artifact_top + BROWSER_ROWS) artifact_top = artifact_cur - BROWSER_ROWS + 1;
+
+		/* Display a list of object groups */
+		display_object_group_list(0, 6, max, BROWSER_ROWS, grp_idx, group_item, grp_cur, grp_top);
+
+		/* Get a list of objects in the current group */
+		artifact_cnt = collect_artifacts(grp_idx[grp_cur], artifact_idx);
+
+		/* Display a list of objects in the current group */
+		display_artifact_list(max + 3, 6, BROWSER_ROWS, artifact_idx, artifact_cur, artifact_top);
+
+		/* The "current" object changed */
+		if (artifact_old != artifact_idx[artifact_cur])
+		{
+			/* Hack -- handle stuff */
+			handle_stuff();
+
+			/* Remember the "current" object */
+			artifact_old = artifact_idx[artifact_cur];
+		}
+
+		if (!column)
+		{
+			Term_gotoxy(0, 6 + (grp_cur - grp_top));
+		}
+		else
+		{
+			Term_gotoxy(max + 3, 6 + (artifact_cur - artifact_top));
+		}
+
+		ch = inkey();
+
+		switch (ch)
+		{
+			case ESCAPE:
+			{
+				flag = TRUE;
+				break;
+			}
+
+			default:
+			{
+				/* Move the cursor */
+				browser_cursor(ch, &column, &grp_cur, grp_cnt, &artifact_cur, artifact_cnt);
+				break;
 			}
 		}
 	}
 
-	/* Check the inventory and equipment */
-	for (i = 0; i < INVEN_TOTAL; i++)
+	/* XXX XXX Free the "object_idx" array */
+	C_KILL(artifact_idx, MAX_A_IDX, int);
+}
+
+
+typedef struct monster_list_entry monster_list_entry;
+/*
+ * Structure for building monster "lists"
+ */
+struct monster_list_entry
+{
+	s16b r_idx;			/* Monster race index */
+
+	byte amount;
+};
+
+
+typedef struct monster_group_info monster_group_info;
+/*
+ * Structure for building monster "lists"
+ */
+struct monster_group_info
+{
+	cptr symbol;			/* Monster race symbol */
+	cptr text;			/* Monster race text */
+};
+
+
+/*
+ * Description of each monster group.
+ */
+static monster_group_info monster_group_array[] =
+{
+	{ (char *) -1L, "Uniques" },			/*All uniques, all letters*/
+	{ "a", "Ants" },  						/*'a'*/
+	/*Unused*/						/*'A'*/
+	{ "b", "Bats" },							/*'b'*/
+	{ "B", "Birds" },						/*'B'*/
+	{ "c", "Centipedes" },					/*'c'*/
+	{ "C", "Canines" },						/*'C'*/
+	{ "d", "Dragons" },						/*'d'*/
+	{ "D", "Ancient Dragons/Wyrms" },		/*'D'*/
+	{ "e", "Floating Eyes" },				/*'e'*/
+	{ "E", "Elementals" },					/*'E'*/
+	{ "f", "Felines" },						/*'f'*/
+	{ "F", "Dragon Flies" },					/*'F'*/
+	{ "g", "Golems" },						/*'g'*/
+	{ "G", "Ghosts" },						/*'G'*/
+	{ "h", "Humanoids" },		/*'h'*/
+	{ "H", "Hybrids" },						/*'H'*/
+	{ "i", "Icky Things" },					/*'i'*/
+	{ "I", "Insects" },						/*'I'*/
+	{ "j", "Jellies" },						/*'j'*/
+	{ "J", "Snakes" },						/*'J'*/
+	{ "k", "Kobolds" },						/*'k'*/
+	{ "K", "Killer Beetles" },				/*'K'*/
+	{ "l", "Louses" },						/*'l'*/
+	{ "L", "Lichs" },						/*'L'*/
+	{ "m", "Molds" },						/*'m'*/
+	{ "N", "Multi-Headed Reptiles" },		/*'M'*/
+	{ "n", "Nagas" },						/*'n'*/
+	/*Unused*/						/*'N'*/
+	{ "o", "Orcs" },							/*'o'*/
+	{ "O", "Ogres" },						/*'O'*/
+	{ "p", "People/Humans" },				/*'p'*/
+	{ "P", "Giant Humanoids" },				/*'P'*/
+	{ "q", "Quadrupeds" },					/*'q'*/
+	{ "Q", "Quylthulgs" },					/*'Q'*/
+	{ "r", "Rodents" },						/*'r'*/
+	{ "R", "Reptiles/Amphibians" },			/*'R'*/
+	{ "s", "Skeletons" },					/*'s'*/
+	{ "S", "Spiders/Scorpions/Ticks" },		/*'S'*/
+	{ "t", "Townpersons" },					/*'t'*/
+	{ "T", "Trolls" },						/*'T'*/
+	{ "u", "Minor Demons" },					/*'u'*/
+	{ "U", "Major Demons" },					/*'U'*/
+	{ "v", "Vortices" },						/*'v'*/
+	{ "V", "Vampires" },						/*'V'*/
+	{ "w", "Worms/Worm Masses" },			/*'w'*/
+	{ "W", "Wight/Wraith/etc" },				/*'W'*/
+	/*Unused*/						/*'x'*/
+	{ "X", "Xorn/Xaren/etc" },				/*'X'*/
+	{ "y", "Yeeks" },						/*'y'*/
+	{ "Y", "Yetis" },						/*'Y'*/
+	{ "z", "Zombies/Mummies" },				/*'z'*/
+	{ "X", "Zephyr Hounds" },				/*'Z'*/
+	{ ",", "Mushroom Patches" },				/*','*/
+	{ "$!?=~", "Mimics" },						/*'$!?=._-*/
+	{ NULL, NULL }
+};
+
+
+/*
+ * Display the monster groups.
+ */
+static void display_monster_group_list(int col, int row, int wid, int per_page,
+	int grp_idx[], monster_group_info group_array[], int grp_cur, int grp_top)
+{
+	int i;
+
+	/* Display lines until done */
+	for (i = 0; i < per_page && (grp_idx[i] >= 0); i++)
 	{
-		object_type *o_ptr = &inventory[i];
+		/* Get the group index */
+		int grp = grp_idx[grp_top + i];
 
-		/* Ignore non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		/* Choose a color */
+		byte attr = (grp_top + i == grp_cur) ? TERM_L_BLUE : TERM_WHITE;
 
-		/* Ignore non-artifacts */
-		if (!artifact_p(o_ptr))
-			continue;
+		/* Erase the entire line */
+		Term_erase(col, row + i, wid);
 
-		/* Ignore known items */
-		if (object_known_p(o_ptr))
-			continue;
-
-		/* Note the artifact */
-		okay[o_ptr->name1] = FALSE;
+		/* Display the group label */
+		c_put_str(attr, group_array[grp].text, row + i, col);
 	}
-
-	/* Scan the artifacts */
-	for (k = 0; k < MAX_A_IDX; k++)
-	{
-		artifact_type *a_ptr = &a_info[k];
-
-		/* List "dead" ones */
-		if (!okay[k])
-			continue;
-
-		/* Paranoia */
-		strcpy(o_name, "Unknown Artifact");
-
-		/* Obtain the base object type */
-		z = lookup_kind(a_ptr->tval, a_ptr->sval);
-
-		/* Real object */
-		if (z)
-		{
-			object_type *i_ptr;
-			object_type object_type_body;
-
-			/* Get local object */
-			i_ptr = &object_type_body;
-
-			/* Create fake object */
-			object_prep(i_ptr, z);
-
-			/* Make it an artifact */
-			i_ptr->name1 = k;
-
-			/* Describe the artifact */
-			object_desc_store(o_name, i_ptr, FALSE, 0);
-		}
-
-		/* Hack -- Build the artifact name */
-		fprintf(fff, "     The %s\n", o_name);
-	}
-
-	/* Close the file */
-	my_fclose(fff);
-
-	/* Display the file contents */
-	show_file(file_name, "Known artifacts", 0, 0);
-
-	/* Remove the file */
-	fd_kill(file_name);
 }
 
 
 /*
- * Display known uniques, except player ghosts.
+ * Build a string describing a monster race, currently used for quests.
+ *
+ * Assumes a singular monster.  This may need to be run through the
+ * plural_aux function in the quest.c file.  (Changes "wolf" to
+ * wolves, etc.....)
+ *
+ * I am assuming that no monster name is more than 65 characters long,
+ * so that "char desc[80];" is sufficiently large for any result, even
+ * when the "offscreen" notation is added.
  *
  */
-static void do_cmd_knowledge_uniques(void)
+void monster_desc_race(char *desc, size_t max, int r_idx)
 {
-	int i, n;
+	monster_race *r_ptr = &r_info[r_idx];
 
-	FILE *fff;
+	cptr name = (r_name + r_ptr->name);
 
-	char file_name[1024];
-	u16b why = 2;
-	u16b *who;
+	/* Write the name */
+	my_strcpy(desc, name, max);
+}
 
-	/* Temporary file */
-	if (path_temp(file_name, 1024))
-		return;
 
-	/* Open a new file */
-	fff = my_fopen(file_name, "w");
+/*
+ * Build a list of monster indexes in the given group. Return the number
+ * of monsters in the group.
+ */
+static int collect_monsters(int grp_cur, monster_list_entry *mon_idx, int mode)
+{
+	int i, mon_count = 0;
 
-	/* Allocate the "who" array */
-	C_MAKE(who, MAX_R_IDX, u16b);
+	/* Get a list of x_char in this group */
+	cptr group_char = monster_group_array[grp_cur].symbol;
 
-	/* Collect matching monsters */
-	for (i = 1, n = 0; i < MAX_R_IDX; i++)
+	/* XXX Hack -- Check if this is the "Uniques" group */
+	bool grp_unique = (monster_group_array[grp_cur].symbol == (char *) -1L);
+
+	/* Check every race */
+	for (i = 0; i < MAX_R_IDX; i++)
+	{
+		/* Access the race */
+		monster_race *r_ptr = &r_info[i];
+		monster_lore *l_ptr = &l_list[i];
+		char race_name[80];
+
+		/* race name */
+		monster_desc_race(race_name, sizeof(race_name), i);
+
+		/* Is this a unique? */
+		bool unique = (r_ptr->flags1 & (RF1_UNIQUE));
+
+		/* Skip empty race */
+		if (!r_ptr->name) continue;
+		if (strcmp(race_name, "()") == 0) continue;
+
+		/* No Player Ghosts, unless active */
+		if ((r_ptr->flags2 & (RF2_PLAYER_GHOST)) && (r_ptr->cur_num == 0)) continue;
+
+		if (grp_unique && !(unique)) continue;
+
+		/* Require known monsters */
+		if (!(mode & 0x02) && (!cheat_know) && (!(l_ptr->sights))) continue;
+
+		/* Check for race in the group */
+		if ((grp_unique) || (strchr(group_char, r_ptr->d_char)))
+		{
+			/* Add the race */
+			mon_idx[mon_count++].r_idx = i;
+
+			/* XXX Hack -- Just checking for non-empty group */
+			if (mode & 0x01) break;
+		}
+	}
+
+	/* Terminate the list */
+	mon_idx[mon_count].r_idx = 0;
+
+	/* Return the number of races */
+	return (mon_count);
+}
+
+/*
+ * Display the monsters in a group.
+ */
+static void display_monster_list(int col, int row, int per_page, monster_list_entry *mon_idx,
+	int mon_cur, int mon_top, int grp_cur)
+{
+	int i;
+
+	u32b known_uniques, dead_uniques, slay_count;
+
+	/* Start with 0 kills */
+	known_uniques = dead_uniques = slay_count = 0;
+
+	/* Count up monster kill counts */
+	for (i = 1; i < MAX_R_IDX - 1; i++)
 	{
 		monster_race *r_ptr = &r_info[i];
 		monster_lore *l_ptr = &l_list[i];
 
-		/* Require known monsters */
-		if (!cheat_know && !l_ptr->sights)
-			continue;
+		/* Require non-unique monsters */
+		if (r_ptr->flags1 & RF1_UNIQUE)
+		{
+			/* No active player ghosts */
+			if ((r_ptr->flags2 & (RF2_PLAYER_GHOST)) && (r_ptr->cur_num == 0)) continue;
 
-		/* Require unique monsters */
-		if (!(r_ptr->flags1 & (RF1_UNIQUE)))
-			continue;
+			/* Count if we have seen the unique */
+			if (l_ptr->sights)
+			{
+				known_uniques++;
 
-		/* No Player Ghosts */
-		if (r_ptr->flags2 & (RF2_PLAYER_GHOST))
-			continue;
+				/* Count if the unique is dead */
+				if (r_ptr->max_num == 0)
+				{
+					dead_uniques++;
+					slay_count++;
+				}
+			}
+		}
 
 		/* Collect "appropriate" monsters */
-		who[n++] = i;
+		else slay_count += l_ptr->pkills;
 	}
 
-
-	/* Select the sort method */
-	ang_sort_comp = ang_sort_comp_hook;
-	ang_sort_swap = ang_sort_swap_hook;
-
-	/* Sort the array by dungeon depth of monsters */
-	ang_sort(who, &why, n);
-
-	/* Print the monsters */
-	for (i = 0; i < n; i++)
+	/* Display lines until done */
+	for (i = 0; i < per_page && mon_idx[i].r_idx; i++)
 	{
-		monster_race *r_ptr = &r_info[who[i]];
-		bool dead = (r_ptr->max_num == 0);
+		byte attr;
 
-		/* Print a message */
-		fprintf(fff, "    %s is %s\n", (r_name + r_ptr->name),
-			(dead ? "dead" : "alive"));
+		/* Get the race index */
+		int r_idx = mon_idx[mon_top + i].r_idx;
+
+		/* Access the race */
+		monster_race *r_ptr = &r_info[r_idx];
+		monster_lore *l_ptr = &l_list[r_idx];
+
+		char race_name[80];
+
+		/* Handle player ghosts differently */
+		if (r_ptr->flags2 & (RF2_PLAYER_GHOST))
+		{
+			char racial_name[80];
+
+			/* Get the ghost name. */
+			strcpy(race_name, ghost_name);
+
+			/* Get the racial name. */
+			strcpy(racial_name, r_name + r_ptr->name);
+
+			/* Build the ghost name. */
+			strcat(race_name, ", the ");
+			strcat(race_name, racial_name);
+		}
+
+		/* Get the monster race name (singular) */
+		else monster_desc_race(race_name, sizeof(race_name), r_idx);
+
+		/* Choose a color */
+		attr = ((i + mon_top == mon_cur) ? TERM_L_BLUE : TERM_WHITE);
+
+		/* Display the name */
+		c_prt(attr, race_name, row + i, col);
+
+		if (cheat_know)
+		{
+			c_prt(attr, format("%d", r_idx), row + i, 60);
+		}
+
+		/* Display symbol */
+		Term_putch(68, row + i, r_ptr->x_attr, r_ptr->x_char);
+
+		/* Display kills */
+		if (r_ptr->flags1 & (RF1_UNIQUE))
+		{
+			/* use alive/dead for uniques */
+			put_str(format("%s", (r_ptr->max_num == 0) ? "dead" : "alive"),
+			        row + i, 73);
+		}
+		else put_str(format("%5d", l_ptr->pkills), row + i, 73);
 	}
 
-	/* Free the "who" array */
-	C_KILL(who, MAX_R_IDX, u16b);
+	/* Clear remaining lines */
+	for (; i < per_page; i++)
+	{
+		Term_erase(col, row + i, 255);
+	}
 
-	/* Close the file */
-	my_fclose(fff);
+	/* Clear the monster count line */
+	Term_erase(0, 22, 255);
 
-	/* Display the file contents */
-	show_file(file_name, "Known Uniques", 0, 0);
+	if (monster_group_array[grp_cur].symbol != (char *) -1L)
+	{
+		c_put_str(TERM_L_BLUE, format("Total Creatures Slain: %8d.", slay_count), 22, col);
+	}
+	else
+	{
+		c_put_str(TERM_L_BLUE, format("Known Uniques: %3d, Slain Uniques: %3d.", known_uniques, dead_uniques),
+						22, col);
+	}
+}
 
-	/* Remove the file */
-	fd_kill(file_name);
+
+/*
+ * Display known monsters.
+ */
+static void do_cmd_knowledge_monsters(void)
+{
+	int i, len, max;
+	int grp_cur, grp_top;
+	int mon_cur, mon_top;
+	int grp_cnt, grp_idx[100];
+	monster_list_entry *mon_idx;
+	int monster_count;
+
+	int column = 0;
+	bool flag;
+	bool redraw;
+
+	/* Allocate the "mon_idx" array */
+	C_MAKE(mon_idx, MAX_R_IDX, monster_list_entry);
+
+	max = 0;
+	grp_cnt = 0;
+
+	/* Check every group */
+	for (i = 0; monster_group_array[i].text != NULL; i++)
+	{
+		/* Measure the label */
+		len = strlen(monster_group_array[i].text);
+
+		/* Save the maximum length */
+		if (len > max) max = len;
+
+		/* See if any monsters are known */
+		if ((monster_group_array[i].symbol == ((char *) -1L)) || collect_monsters(i, mon_idx, 0x01))
+		{
+			/* Build a list of groups with known monsters */
+			grp_idx[grp_cnt++] = i;
+		}
+	}
+
+	/* Terminate the list */
+	grp_idx[grp_cnt] = -1;
+
+	grp_cur = grp_top = 0;
+	mon_cur = mon_top = 0;
+
+	flag = FALSE;
+	redraw = TRUE;
+
+	while (!flag)
+	{
+		char ch;
+
+		if (redraw)
+		{
+			clear_from(0);
+
+			prt("Knowledge - Monsters", 2, 0);
+			prt("Group", 4, 0);
+			prt("Name", 4, max + 3);
+			if (cheat_know) prt("Idx", 4, 60);
+			prt("Sym   Kills", 4, 67);
+
+			for (i = 0; i < 78; i++)
+			{
+				Term_putch(i, 5, TERM_WHITE, '=');
+			}
+
+			for (i = 0; i < BROWSER_ROWS; i++)
+			{
+				Term_putch(max + 1, 6 + i, TERM_WHITE, '|');
+			}
+
+			redraw = FALSE;
+		}
+
+		/* Scroll group list */
+		if (grp_cur < grp_top) grp_top = grp_cur;
+		if (grp_cur >= grp_top + BROWSER_ROWS) grp_top = grp_cur - BROWSER_ROWS + 1;
+
+		/* Scroll monster list */
+		if (mon_cur < mon_top) mon_top = mon_cur;
+		if (mon_cur >= mon_top + BROWSER_ROWS) mon_top = mon_cur - BROWSER_ROWS + 1;
+
+		/* Display a list of monster groups */
+		display_monster_group_list(0, 6, max, BROWSER_ROWS, grp_idx, monster_group_array, grp_cur, grp_top);
+
+		/* Get a list of monsters in the current group */
+		monster_count = collect_monsters(grp_idx[grp_cur], mon_idx, 0x00);
+
+		/* Display a list of monsters in the current group */
+		display_monster_list(max + 3, 6, BROWSER_ROWS, mon_idx, mon_cur, mon_top, grp_cur);
+
+		/* Track selected monster, to enable recall in sub-win */
+		p_ptr->monster_race_idx = mon_idx[mon_cur].r_idx;
+
+		/* Prompt */
+		prt("<dir>, 'r' to recall, ESC", 23, 0);
+
+		/* Hack -- handle stuff */
+		handle_stuff();
+
+		if (!column)
+		{
+			Term_gotoxy(0, 6 + (grp_cur - grp_top));
+		}
+		else
+		{
+			Term_gotoxy(max + 3, 6 + (mon_cur - mon_top));
+		}
+
+		ch = inkey();
+
+		switch (ch)
+		{
+			case ESCAPE:
+			{
+				flag = TRUE;
+				break;
+			}
+
+			case 'R':
+			case 'r':
+			{
+				/* Recall on screen */
+				if (mon_idx[mon_cur].r_idx)
+				{
+					screen_roff(mon_idx[mon_cur].r_idx);
+
+					(void) inkey();
+
+					redraw = TRUE;
+				}
+				break;
+			}
+
+			default:
+			{
+				/* Move the cursor */
+				browser_cursor(ch, &column, &grp_cur, grp_cnt, &mon_cur, monster_count);
+
+				/* Update to a new monster */
+				p_ptr->window |= (PW_MONSTER);
+
+				break;
+			}
+		}
+	}
+
+	/* XXX XXX Free the "mon_idx" array */
+	C_KILL(mon_idx, MAX_R_IDX, monster_list_entry);
+}
+
+
+/*
+ * Build a list of objects indexes in the given group. Return the number
+ * of objects in the group.
+ */
+static int collect_objects(int grp_cur, int object_idx[])
+{
+	int i, j, k, object_cnt = 0;
+
+	/* Get a list of x_char in this group */
+	byte group_tval;
+
+	/* Check every object */
+	for (i = 0; i < MAX_K_IDX; i++)
+	{
+		/* Access the object type */
+		object_kind *k_ptr = &k_info[i];
+
+		/* used to check for allocation */
+		k = 0;
+
+		/* Skip empty objects */
+		if (!k_ptr->name) continue;
+
+		/* Skip items with no distribution (including special artifacts) */
+		/* Scan allocation pairs */
+		for (j = 0; j < 4; j++)
+		{
+			/* add the rarity, if there is one */
+			k += k_ptr->chance[j];
+		}
+
+		/* not in allocation table */
+		if (!(k)) continue;
+
+		/* Require objects ever seen */
+		if (!(k_ptr->aware || cheat_know)) continue;
+
+		/* Get a list of x_char in this group */
+		/* Aggregate tvals in this group */
+		for (j = new_group_index[grp_cur];
+		     j < new_group_index[grp_cur + 1];
+		     j++)
+		{
+			group_tval = group_item[j].tval;
+
+			/* Check for artifact in the group */
+			if (k_ptr->tval == group_tval)
+			{
+				/* Add the artifact */
+				object_idx[object_cnt++] = i;
+			}
+		}
+	}
+
+	/* Terminate the list */
+	object_idx[object_cnt] = 0;
+
+	/* Return the number of object types */
+	return object_cnt;
+}
+
+
+/*
+ * Display the objects in a group.
+ */
+static void display_object_list(int col, int row, int per_page, int object_idx[],
+	int object_cur, int object_top)
+{
+	int i;
+
+	/* Display lines until done */
+	for (i = 0; i < per_page && (object_idx[i] != 0); i++)
+	{
+		char buf[80];
+
+		/* Get the object index */
+		int k_idx = object_idx[object_top + i];
+
+		/* Access the object */
+		object_kind *k_ptr = &k_info[k_idx];
+
+		/* Choose a color */
+		byte attr = ((k_ptr->aware) ? TERM_WHITE : TERM_SLATE);
+		byte cursor = ((k_ptr->aware) ? TERM_L_BLUE : TERM_BLUE);
+		attr = ((i + object_top == object_cur) ? cursor : attr);
+
+		/* Acquire the basic "name" of the object */
+		strip_name(buf, k_idx);
+
+		/* Display the name */
+		c_prt(attr, buf, row + i, col);
+
+		if (cheat_know) c_prt(attr, format("%d", k_idx), row + i, 70);
+
+		if (k_ptr->aware)
+		{
+			/* Obtain attr/char */
+			byte a = k_ptr->flavor ? k_ptr->flavor : k_ptr->d_attr;
+			byte c = k_ptr->d_char;
+
+			/* Display symbol */
+			Term_putch(76, row + i, a, c);
+		}
+	}
+
+	/* Clear remaining lines */
+	for (; i < per_page; i++)
+	{
+		Term_erase(col, row + i, 255);
+	}
 }
 
 
@@ -3485,111 +4095,148 @@ static void do_cmd_knowledge_uniques(void)
  */
 static void do_cmd_knowledge_objects(void)
 {
-	int k;
+	int i, len, max;
+	int grp_cur, grp_top;
+	int object_old, object_cur, object_top;
+	int grp_cnt, grp_idx[100];
+	int object_cnt;
+	int *object_idx;
 
-	FILE *fff;
+	int column = 0;
+	bool flag;
+	bool redraw;
 
-	char o_name[120];
+	/* Allocate the "object_idx" array */
+	C_MAKE(object_idx, MAX_K_IDX, int);
 
-	char file_name[1024];
+	max = 0;
+	grp_cnt = 0;
 
-
-	/* Temporary file */
-	if (path_temp(file_name, 1024))
-		return;
-
-	/* Open a new file */
-	fff = my_fopen(file_name, "w");
-
-	/* Scan the object kinds */
-	for (k = 1; k < MAX_K_IDX; k++)
+	/* Check every group */
+	for (i = 0; group_item[new_group_index[i]].name != NULL; i++)
 	{
-		object_kind *k_ptr = &k_info[k];
+		/* Measure the label */
+		len = strlen(group_item[new_group_index[i]].name);
 
-		/* Hack -- skip artifacts */
-		if (k_ptr->flags3 & (TR3_INSTA_ART))
-			continue;
+		/* Save the maximum length */
+		if (len > max) max = len;
 
-		/* List known flavored objects */
-		if (k_ptr->flavor && k_ptr->aware)
+		/* See if any objects are known */
+		if (collect_objects(i, object_idx))
 		{
-			object_type *i_ptr;
-			object_type object_type_body;
-
-			/* Get local object */
-			i_ptr = &object_type_body;
-
-			/* Create fake object */
-			object_prep(i_ptr, k);
-
-			/* Describe the object */
-			object_desc_store(o_name, i_ptr, FALSE, 0);
-
-			/* Print a message */
-			fprintf(fff, "     %s\n", o_name);
+			/* Build a list of groups with known objects */
+			grp_idx[grp_cnt++] = i;
 		}
 	}
 
-	/* Close the file */
-	my_fclose(fff);
+	/* Terminate the list */
+	grp_idx[grp_cnt] = -1;
 
-	/* Display the file contents */
-	show_file(file_name, "Known Objects", 0, 0);
+	grp_cur = grp_top = 0;
+	object_cur = object_top = 0;
+	object_old = -1;
 
-	/* Remove the file */
-	fd_kill(file_name);
+	flag = FALSE;
+	redraw = TRUE;
+
+	while (!flag)
+	{
+		char ch;
+
+		if (redraw)
+		{
+			clear_from(0);
+
+			prt("Knowledge - objects", 2, 0);
+			prt("Group", 4, 0);
+			prt("Name", 4, max + 3);
+			if (cheat_know) prt("Idx", 4, 70);
+			prt("Sym", 4, 75);
+
+			for (i = 0; i < 78; i++)
+			{
+				Term_putch(i, 5, TERM_WHITE, '=');
+			}
+
+			for (i = 0; i < BROWSER_ROWS; i++)
+			{
+				Term_putch(max + 1, 6 + i, TERM_WHITE, '|');
+			}
+
+			redraw = FALSE;
+		}
+
+		/* Scroll group list */
+		if (grp_cur < grp_top) grp_top = grp_cur;
+		if (grp_cur >= grp_top + BROWSER_ROWS) grp_top = grp_cur - BROWSER_ROWS + 1;
+
+		/* Scroll object list */
+		if (object_cur < object_top) object_top = object_cur;
+		if (object_cur >= object_top + BROWSER_ROWS) object_top = object_cur - BROWSER_ROWS + 1;
+
+		/* Display a list of object groups */
+		display_object_group_list(0, 6, max, BROWSER_ROWS, grp_idx, group_item, grp_cur, grp_top);
+
+		/* Get a list of objects in the current group */
+		object_cnt = collect_objects(grp_idx[grp_cur], object_idx);
+
+		/* Display a list of objects in the current group */
+		display_object_list(max + 3, 6, BROWSER_ROWS, object_idx, object_cur, object_top);
+
+		/* Mega Hack -- track this object type */
+		if (object_cnt) object_kind_track(object_idx[object_cur]);
+
+		/* The "current" object changed */
+		if (object_old != object_idx[object_cur])
+		{
+			/* Hack -- handle stuff */
+			handle_stuff();
+
+			/* Remember the "current" object */
+			object_old = object_idx[object_cur];
+		}
+
+		if (!column)
+		{
+			Term_gotoxy(0, 6 + (grp_cur - grp_top));
+		}
+		else
+		{
+			Term_gotoxy(max + 3, 6 + (object_cur - object_top));
+		}
+
+		ch = inkey();
+
+		switch (ch)
+		{
+			case ESCAPE:
+			{
+				flag = TRUE;
+				break;
+			}
+
+			default:
+			{
+				/* Move the cursor */
+				browser_cursor(ch, &column, &grp_cur, grp_cnt, &object_cur, object_cnt);
+				break;
+			}
+		}
+	}
+
+	/* XXX XXX Free the "object_idx" array */
+	C_KILL(object_idx, MAX_K_IDX, int);
 }
 
 
 /*
- * Display contents of the Home. Code taken from the player death interface 
- * and the show known objects function. -LM-
+ * Display contents of the Home.
+ *
+ * Contents moved to store.c
  */
 static void do_cmd_knowledge_home(void)
 {
-	int k;
-
-	FILE *fff;
-
-	object_type *o_ptr;
-	char o_name[120];
-
-	char file_name[1024];
-
-	store_type *st_ptr = &store[STORE_HOME];
-
-	/* Temporary file */
-	if (path_temp(file_name, 1024))
-		return;
-
-	/* Open a new file */
-	fff = my_fopen(file_name, "w");
-
-	/* Home -- if anything there */
-	if (st_ptr->stock_num)
-	{
-		/* Display contents of the home */
-		for (k = 0; k < st_ptr->stock_num; k++)
-		{
-			/* Acquire item */
-			o_ptr = &st_ptr->stock[k];
-
-			/* Acquire object description */
-			object_desc(o_name, o_ptr, TRUE, 3);
-
-			/* Print a message */
-			fprintf(fff, "     %s\n", o_name);
-		}
-	}
-
-	/* Close the file */
-	my_fclose(fff);
-
-	/* Display the file contents */
-	show_file(file_name, "Contents of Your Home", 0, 0);
-
-	/* Remove the file */
-	fd_kill(file_name);
+	display_home_inventory_remote();
 }
 
 
@@ -3599,6 +4246,11 @@ static void do_cmd_knowledge_home(void)
 void do_cmd_knowledge(void)
 {
 	int i;
+
+	angtk_eval("angband_display", "knowledge", "show", NULL); /* TNB */
+	(void) inkey(); /* TNB */
+	angtk_eval("angband_display", "knowledge", "hide", NULL); /* TNB */
+	return; /* TNB */
 
 
 	/* File type is "TEXT" */
@@ -3620,7 +4272,7 @@ void do_cmd_knowledge(void)
 
 		/* Give some choices */
 		prt("(1) Display known artifacts", 4, 5);
-		prt("(2) Display known uniques", 5, 5);
+		prt("(2) Display known monsters", 5, 5);
 		prt("(3) Display known objects", 6, 5);
 		prt("(4) Display contents of your home", 7, 5);
 
@@ -3631,8 +4283,7 @@ void do_cmd_knowledge(void)
 		i = inkey();
 
 		/* Done */
-		if (i == ESCAPE)
-			break;
+		if (i == ESCAPE) break;
 
 		/* Artifacts */
 		if (i == '1')
@@ -3645,7 +4296,7 @@ void do_cmd_knowledge(void)
 		else if (i == '2')
 		{
 			/* Spawn */
-			do_cmd_knowledge_uniques();
+			do_cmd_knowledge_monsters();
 		}
 
 		/* Objects */
@@ -3678,8 +4329,6 @@ void do_cmd_knowledge(void)
 	screen_load();
 }
 
-#endif /* 0 -- TNB */
-
 
 /*
  * Display the time and date
@@ -3699,3 +4348,6 @@ void do_cmd_time(void)
 		(hour % 12 == 0) ? 12 : (hour % 12), min,
 		(hour < 12) ? "AM" : "PM");
 }
+
+
+

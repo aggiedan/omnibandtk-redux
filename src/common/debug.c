@@ -122,7 +122,11 @@ static int do_debug_cmd(int index)
 			{
 				y = atoi(ybuf);
 				x = atoi(xbuf);
+#if defined(OANGBANDTK)
+				teleport_player_to(y, x, TRUE);
+#else
 				teleport_player_to(y, x);
+#endif
 			}
 			break;
 	}

@@ -1,7 +1,7 @@
 /* File: cmd1.c */
 
-/* Searching, pickup, effects of traps, move one square (including special 
- * terrain effects), and the running algorithm.   
+/* Searching, pickup, effects of traps, move one square (including special
+ * terrain effects), and the running algorithm.
  *
  * Tim Baker's easy patch installed.
  *
@@ -13,9 +13,9 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
+
 
 
 /*
@@ -35,10 +35,8 @@ void search(void)
 	chance = p_ptr->skill_srh;
 
 	/* Penalize various conditions */
-	if (p_ptr->blind || no_lite())
-		chance = chance / 10;
-	if (p_ptr->confused || p_ptr->image)
-		chance = chance / 10;
+	if (p_ptr->blind || no_lite()) chance = chance / 10;
+	if (p_ptr->confused || p_ptr->image) chance = chance / 10;
 
 	/* Search the nearby grids, which are always in bounds */
 	for (y = (py - 1); y <= (py + 1); y++)
@@ -55,7 +53,6 @@ void search(void)
 					pick_trap(y, x);
 
 					/* Message */
-					sound(SNDGRP_EVENT, SND_DISCOVER, 0); /* ALLOW_SOUND */
 					msg_print("You have found a trap.");
 
 					/* Disturb */
@@ -66,7 +63,6 @@ void search(void)
 				if (cave_feat[y][x] == FEAT_SECRET)
 				{
 					/* Message */
-					sound(SNDGRP_EVENT, SND_DISCOVER, 0); /* ALLOW_SOUND */
 					msg_print("You have found a secret door.");
 
 					/* Pick a door */
@@ -77,8 +73,7 @@ void search(void)
 				}
 
 				/* Scan all objects in the grid */
-				for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-					this_o_idx = next_o_idx)
+				for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 				{
 					object_type *o_ptr;
 
@@ -89,38 +84,19 @@ void search(void)
 					next_o_idx = o_ptr->next_o_idx;
 
 					/* Skip non-chests */
-					if (o_ptr->tval != TV_CHEST)
-						continue;
-
-#if 1 /* BUG -- TNB */
-					if (o_ptr->pval <= 0)
-						continue;
-#endif /* BUG -- TNB */
+					if (o_ptr->tval != TV_CHEST) continue;
 
 					/* Skip non-trapped chests */
-					if (!chest_traps[o_ptr->pval])
-						continue;
+					if (!chest_traps[o_ptr->pval]) continue;
 
 					/* Identify once */
 					if (!object_known_p(o_ptr))
 					{
 						/* Message */
-						sound(SNDGRP_EVENT, SND_DISCOVER, 0); /* ALLOW_SOUND */
-						msg_print
-							("You have discovered a trap on the chest!");
+						msg_print("You have discovered a trap on the chest!");
 
 						/* Know the trap */
 						object_known(o_ptr);
-
-#if 1 /* TNB */
-						/* Call lite_spot so [angband cave track] can update the display */
-
-						/* Note the spot */
-						note_spot(y, x);
-
-						/* Draw the spot */
-						lite_spot(y, x);
-#endif /* TNB */
 
 						/* Notice it */
 						disturb(0, 0);
@@ -133,213 +109,208 @@ void search(void)
 
 
 /*
- * Objects that combine with items already in the quiver get picked
- * up, placed in the quiver, and combined automatically.
- */
-static bool quiver_carry(object_type * o_ptr, int o_idx)
-{
-	int i;
-	int ammo_num = 0;
-
-	int old_num;
-
-	object_type *i_ptr;
-
-
-	/* Must be ammo. */
-	if ((o_ptr->tval != TV_BOLT) && (o_ptr->tval != TV_ARROW) &&
-		(o_ptr->tval != TV_SHOT))
-		return (FALSE);
-
-
-	/* Count number of missiles in the quiver slots. */
-	for (i = INVEN_Q0; i <= INVEN_Q9; i++)
-	{
-		/* Get the item */
-		i_ptr = &inventory[i];
-
-		/* Ignore empty. */
-		if (!i_ptr->k_idx)
-			continue;
-
-		/* Tally up missiles. */
-		ammo_num += i_ptr->number;
-	}
-
-	/* No missiles to combine with. */
-	if (!ammo_num)
-		return (FALSE);
-
-	/*
-	 * If the ammo now being added will make the quiver take up another
-	 * backpack slot, verify that we have one available.  We will mark it
-	 * as used later.
-	 */
-	if ((ammo_num + o_ptr->number) > 99 * p_ptr->pack_size_reduce)
-	{
-		/* We have no more space. */
-		if (p_ptr->inven_cnt >= INVEN_PACK - p_ptr->pack_size_reduce)
-		{
-			return (FALSE);
-		}
-	}
-
-
-	/* Check quiver for similar objects. */
-	for (i = INVEN_Q0; i <= INVEN_Q9; i++)
-	{
-		/* Get object in that slot. */
-		i_ptr = &inventory[i];
-
-		/* Look for similar. */
-		if (object_similar(i_ptr, o_ptr))
-		{
-			char o_name[O_NAME_MAX];
-
-			/* How many did we have before? */
-			old_num = i_ptr->number;
-
-			/* Don't absorb unless there is space for all of it */
-			if ((old_num + o_ptr->number) > 99)
-				return FALSE;
-
-			/* Absorb floor object. */
-			object_absorb(i_ptr, o_ptr);
-
-			/* Increase carried weight */
-#if 1 /* BUG -- TNB */
-			p_ptr->total_weight += (o_ptr->number * o_ptr->weight);
-#else /* BUG -- TNB */
-			p_ptr->total_weight +=
-				o_ptr->weight * (o_ptr->number - old_num);
-#endif /* BUG -- TNB */
-
-			/* Get the object again */
-			o_ptr = &inventory[i];
-
-			/* Describe the object */
-			object_desc(o_name, o_ptr, TRUE, 3);
-
-			/* Message */
-			sound(SNDGRP_EVENT, SND_PACK_PICKUP, 0); /* ALLOW_SOUND */
-			msg_format("You have %s (%c).", o_name, index_to_label(i));
-
-			/* Delete the object */
-			delete_object_idx(o_idx);
-
-#if 1 /* BUG -- TNB */
-			/* Recalculate bonuses */
-			p_ptr->update |= (PU_BONUS);
-
-			/* Window stuff */
-			p_ptr->window |= (PW_INVEN);
-#endif /* BUG -- TNB */
-
-			return (TRUE);
-		}
-	}
-
-	/* Didn't find a slot with similar objects. */
-	return (FALSE);
-}
-
-#if 1 /* TNB */
-
-/*
- * Determine if the object has 'inscrip' in its inscription.
- */
-bool has_inscrip(object_type *o_ptr, cptr inscrip)
-{
-	cptr s;
-
-	/* No inscription */
-	if (!o_ptr->note)
-		return (FALSE);
-
-	/* Get inscription */
-	s = quark_str(o_ptr->note);
-
-	/* Look for sub-string */
-	return (strstr(s, inscrip) != NULL);
-}
-
-/*
- * See if an item can be carried, and has an '=g' inscription, or a
- * similar item in the inventory is inscribed with '=g'.
- */
-bool auto_pickup_okay(object_type *o_ptr)
-{
-	int j;
-
-	/* It can't be carried */
-	if (!inven_carry_okay(o_ptr))
-		return (FALSE);
-
-	/* Check for '=g' */
-	if (has_inscrip(o_ptr, "=g"))
-		return (TRUE);
-
-	/* Check each pack item */
-	for (j = 0; j < INVEN_PACK; j++)
-	{
-		object_type *j_ptr = &inventory[j];
-
-		/* Skip non-objects */
-		if (!j_ptr->k_idx)
-			continue;
-
-		/* Check if the two items can be combined */
-		if (!object_similar(j_ptr, o_ptr))
-			continue;
-
-		/* Option: Auto-pickup similar objects */
-		if (pickup_similar)
-			return (TRUE);
-
-		/* Check for '=g' */
-		if (!has_inscrip(j_ptr, "=g"))
-			continue;
-
-		/* Okay to auto-pickup */
-		return (TRUE);
-	}
-
-	/* Don't auto-pickup */
-	return (FALSE);
-}
-
-#else /* not 1 -- TNB */
-
-/*
  * Return TRUE if the given object is inscribed with "=g".
+ *
+ * Alternatively, also return TRUE if any similar item in the
+ * backpack is marked "=g".
  */
-static bool auto_pickup_okay(object_type * o_ptr)
+static bool auto_pickup_check(object_type *o_ptr, bool check_pack)
 {
 	cptr s;
 
-	/* No inscription */
-	if (!o_ptr->note)
-		return (FALSE);
-
-	/* Find a '=' */
-	s = strchr(quark_str(o_ptr->note), '=');
-
-	/* Process preventions */
-	while (s)
+	/* Check inscription */
+	if (o_ptr->note)
 	{
-		/* =g ('g'et) means auto pickup */
-		if (s[1] == 'g')
-			return (TRUE);
+		/* Find a '=' */
+		s = strchr(quark_str(o_ptr->note), '=');
 
-		/* Find another '=' */
-		s = strchr(s + 1, '=');
+		/* Process preventions */
+		while (s)
+		{
+			/* =g ('g'et) means auto pickup */
+			if (s[1] == 'g') return (TRUE);
+
+			/* Find another '=' */
+			s = strchr(s + 1, '=');
+		}
+	}
+
+	/* Optionally, check the backpack */
+	if (check_pack)
+	{
+		int j;
+
+		/* Look for similar and inscribed */
+		for (j = 0; j < INVEN_PACK - p_ptr->pack_size_reduce; j++)
+		{
+			object_type *j_ptr = &inventory[j];
+
+			/* Skip non-objects */
+			if (!j_ptr->k_idx) continue;
+
+			/* The two items must be able to combine */
+			if (!object_similar(j_ptr, o_ptr)) continue;
+
+			/* The backpack item must be inscribed */
+			if (!j_ptr->note) continue;
+
+			/* Find a '=' */
+			s = strchr(quark_str(j_ptr->note), '=');
+
+			/* Process preventions */
+			while (s)
+			{
+				/* =g ('g'et) means auto pickup */
+				if (s[1] == 'g') return (TRUE);
+
+				/* Find another '=' */
+				s = strchr(s + 1, '=');
+			}
+		}
 	}
 
 	/* Don't auto pickup */
 	return (FALSE);
 }
 
-#endif /* not 1 -- TNB */
+
+/*
+ * Automatically carry ammunition and throwing weapons in the quiver,
+ * if it is inscribed with "=g", or it matches something already in
+ * the quiver.
+ */
+bool quiver_carry(object_type *o_ptr, int o_idx)
+{
+	int i;
+	u32b f1, f2, f3;
+
+	bool throwing;
+
+	int ammo_num, added_ammo_num;
+	int attempted_quiver_slots;
+
+	bool blind = ((p_ptr->blind) || (no_lite()));
+	bool autop;
+	int old_num;
+
+	object_type *i_ptr;
+
+
+	/* Extract the flags */
+	object_flags(o_ptr, &f1, &f2, &f3);
+
+	/* Must be ammo or throwing weapon. */
+	if ((!is_missile(o_ptr)) && (!(f1 & (TR1_THROWING))))
+	{
+		return (FALSE);
+	}
+
+	/* Throwing weapon? */
+	throwing = (((f1 & (TR1_THROWING)) && (!is_missile(o_ptr))) ? TRUE : FALSE);
+
+	/* Count number of missiles in the quiver slots. */
+	ammo_num = quiver_count();
+
+	/* Check for autopickup */
+	autop = auto_pickup_check(o_ptr, FALSE);
+
+	/* No missiles to combine with and no autopickup. */
+	if (!ammo_num && !autop) return (FALSE);
+
+	/* Effective added count */
+	added_ammo_num = (throwing ?
+		o_ptr->number * THROWER_AMMO_FACTOR : o_ptr->number);
+
+	/* How many quiver slots would be needed */
+	attempted_quiver_slots = ((ammo_num + added_ammo_num + 98) / 99);
+
+	/* Is there room, given normal inventory? */
+	if (attempted_quiver_slots + p_ptr->inven_cnt > INVEN_PACK)
+	{
+		return (FALSE);
+	}
+
+
+	/* Check quiver for similar objects or empty space. */
+	for (i = INVEN_Q0; i <= INVEN_Q9; i++)
+	{
+		/* Assume no carry */
+		bool flag = FALSE;
+
+		/* Get object in that slot. */
+		i_ptr = &inventory[i];
+
+		/* Allow auto-pickup to empty slots */
+		if ((!i_ptr->k_idx) && (autop))
+		{
+			/* Nothing there */
+			old_num = 0;
+
+			/* Wield it */
+			object_copy(i_ptr, o_ptr);
+
+			flag = TRUE;
+		}
+
+		/* Look for similar */
+		else if (object_similar(i_ptr, o_ptr))
+		{
+			/* How many did we have before? */
+			old_num = i_ptr->number;
+
+			/* Don't absorb unless there is space for all of it */
+			if ((old_num + o_ptr->number) > 99) return (FALSE);
+
+			/* Absorb floor object. */
+			object_absorb(i_ptr, o_ptr);
+
+			flag = TRUE;
+		}
+
+		/* We want to carry it */
+		if (flag)
+		{
+			char o_name[120];
+
+			/* Increase carried weight */
+			p_ptr->total_weight += i_ptr->weight * (i_ptr->number - old_num);
+
+			/* Get the object again */
+			o_ptr = &inventory[i];
+
+			/* Describe the object */
+			if (blind) object_desc(o_name, o_ptr, TRUE, 0);
+			else       object_desc(o_name, o_ptr, TRUE, 3);
+
+			/* Message */
+			msg_format("You have %s (%c).", o_name, index_to_label(i));
+
+			/* Delete the object */
+			delete_object_idx(o_idx);
+
+			/* Recalculate quiver size */
+			find_quiver_size();
+
+			/* Recalculate bonuses */
+			p_ptr->update |= (PU_BONUS);
+
+			/* Reorder the quiver */
+			p_ptr->notice |= (PN_COMBINE);
+
+			/* Window stuff */
+			p_ptr->window |= (PW_INVEN | PW_EQUIP | PW_PLAYER_0 | PW_PLAYER_1);
+
+			/* Redraw equippy chars */
+			p_ptr->redraw |= (PR_EQUIPPY);
+
+			return (TRUE);
+		}
+	}
+
+	/* Didn't find a slot with similar objects, or an empty slot. */
+	return (FALSE);
+}
+
 
 /*
  * Carry an object and delete it.
@@ -348,22 +319,10 @@ static void py_pickup_aux(int o_idx)
 {
 	int slot;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 	object_type *o_ptr;
 
-
 	o_ptr = &o_list[o_idx];
-
-#ifdef ALLOW_EASY_SENSE
-
-	/* Option: Make object sensing easy */
-	if (easy_sense)
-	{
-		/* Sense the object */
-		(void) sense_object(o_ptr);
-	}
-
-#endif /* ALLOW_EASY_SENSE */
 
 	/* Carry the object */
 	slot = inven_carry(o_ptr);
@@ -375,438 +334,447 @@ static void py_pickup_aux(int o_idx)
 	object_desc(o_name, o_ptr, TRUE, 3);
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_PACK_PICKUP, 0); /* ALLOW_SOUND */
 	msg_format("You have %s (%c).", o_name, index_to_label(slot));
 
 	/* Delete the object */
 	delete_object_idx(o_idx);
 }
 
-#if 1 /* from KAngbandTk -- TNB */
-/*
- * Automatically destroy items in this grid.
- */
-static void auto_destroy_items(int py, int px)
-{
-	s16b this_o_idx, next_o_idx = 0;
-
-	char o_name[O_NAME_MAX];
-
-
-	/* Scan the pile of objects */
-	for (this_o_idx = cave_o_idx[py][px]; this_o_idx;
-		this_o_idx = next_o_idx)
-	{
-		/* Acquire object */
-		object_type *o_ptr = &o_list[this_o_idx];
-		object_kind *k_ptr = &k_info[o_ptr->k_idx];
-
-		/* Acquire next object */
-		next_o_idx = o_ptr->next_o_idx;
-
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
-		/* Option: Make item sensing easy */
-		if (easy_sense)
-		{
-			/* Sense the object */
-			(void) sense_object(o_ptr);
-		}
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
-
-		/* Auto-destroy designated items */
-		if (!verify_destroy_junk &&
-			((object_value(o_ptr) < 1) ||
-			((o_ptr->tval == TV_CHEST) && (o_ptr->pval == 0))
-			|| has_inscrip(o_ptr, "SQUELCH")
-			))
-		{
-			/* Artifact? */
-			if (artifact_p(o_ptr))
-			{
-				int feel = FEEL_SPECIAL;
-
-				/* Message */
-				sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-				msg_format("You cannot destroy %s.", o_name);
-
-				/* Hack -- Handle icky artifacts */
-				if (cursed_p(o_ptr) || broken_p(o_ptr))
-					feel = FEEL_TERRIBLE;
-
-				/* Hack -- inscribe the artifact, if not identified. */
-				if (!object_known_p(o_ptr))
-					o_ptr->feel = feel;
-
-				/* We have "felt" it (again) */
-				o_ptr->ident |= (IDENT_SENSE);
-
-				/* Done */
-				return;
-			}
-
-			/* Describe the object */
-			object_desc(o_name, o_ptr, TRUE, 3);
-
-			/* Print a message */
-			sound(SNDGRP_EVENT, SND_OBJECT_AUTO_DESTROYED, 0x01); /* ALLOW_SOUND */
-			msg_format("Auto-destroying %s.", o_name);
-
-			/* Destroy the item */
-			delete_object_idx(this_o_idx);
-
-			continue;
-		}
-	}
-}
-#endif /* TNB */
 
 /*
- * Pick up objects and treasure on the floor.
+ * Pick up objects and treasure on the floor.  -LM-
  *
  * Called with pickup:
  * 0 to grab gold and describe non-gold objects.
  * 1 to pick up objects either with or without displaying a menu.
- * 2 to pick up objects, forcing a menu for multiple objects.
+ * 2 to pick up objects, allowing cancel and quick pickup of single objects.
  * 3 to pick up objects, forcing a menu for any number of objects.
  *
+ * Use the "p_ptr->auto_pickup_okay" variable to allow or dis-allow
+ * automatically picking things up that take time.
+ *
  * Scan the list of objects in that floor grid.   Pick up gold automatically.
- * Pick up objects automatically until pile or backpack space is full if 
- * auto-pickup option is on, carry_query_floor option is not, and menus are 
- * not forced (which the "get" command does). Otherwise, store objects on 
+ * Pick up objects automatically until pile or backpack space is full if
+ * auto-pickup option is on, carry_query_floor option is not, and menus are
+ * not forced (which the "get" command does). Otherwise, store objects on
  * floor in an array, and tally both how many there are and can be picked up.
  *
- * If the player is not picking up objects, describe a single object or 
- * indicate the presence of a floor stack.  If player is picking up objects, 
- * name a single object, or indicate a stack of objects, that cannot go in 
- * the backpack.
+ * If not picking up anything, indicate objects on the floor.  Show more
+ * details if the "query_floor" option is set.  Do the same thing if we
+ * don't have room for anything.
  *
- * Pick up a single object without menus, unless menus for single items are 
- * forced.  Confirm pickup if that option is on.
+ * If we are picking up objects automatically, and have room for at least
+ * one, allow the "query_floor" option to display information about objects
+ * and prompt the player.  Otherwise, automatically pick up a single object
+ * or use a menu for more than one (this "blind" autopickup option is
+ * deprecated).
  *
- * Pick up multiple objects (unless using autopickup, no confirm) using Tim
- * Baker's menu system.   Recursively call this function (forcing menus for any 
- * number of objects) until objects are gone, backpack is full, or player is 
- * satisfied.
+ * Pick up multiple objects using Tim Baker's menu system.   Recursively
+ * call this function (forcing menus for any number of objects) until
+ * objects are gone, backpack is full, or player is satisfied.
  *
- * Keep track of number of objects picked up (to calculate time spent).
+ * We keep track of number of objects picked up to calculate time spent.
+ * This tally is incremented even for automatic pickup, so we are careful
+ * (in "dungeon.c" and elsewhere) to handle pickup as either a separate
+ * automated move or a no-cost part of the stay still or 'g'et command.
+ *
+ * Note the lack of chance for the character to be disturbed by unmarked
+ * objects.  They are truly "unknown".
  */
 byte py_pickup(int pickup)
 {
 	int py = p_ptr->py;
 	int px = p_ptr->px;
 
+	char o_name[120];
+	char ch;
+
 	s16b this_o_idx, next_o_idx = 0;
 
-	char o_name[O_NAME_MAX];
 	object_type *o_ptr;
 
 	/* Objects picked up.  Used to determine time cost of command. */
 	byte objs_picked_up = 0;
 
-	int floor_num = 0, floor_list[23], floor_o_idx = 0;
+	int floor_num = 0, floor_list[24], floor_o_idx = 0;
 
 	int can_pickup = 0;
 	bool call_function_again = FALSE;
-	bool do_ask = TRUE;
 
-#if 1 /* TNB */
-	/* Automatically destroy items */
-	auto_destroy_items(py, px);
-#endif /* TNB */
+	bool blind = ((p_ptr->blind) || (no_lite()));
 
-	/* Scan the pile of objects */
-	for (this_o_idx = cave_o_idx[py][px]; this_o_idx;
-		this_o_idx = next_o_idx)
+	bool force_display_list = FALSE;
+
+	s32b total_gold = 0L;
+	byte *treasure;
+
+
+	/* Nothing to pick up -- return */
+	if (!cave_o_idx[py][px]) return (0);
+
+
+
+	/* Allocate and wipe an array of ordinary gold objects */
+	C_MAKE(treasure, MONEY_TYPES, byte);
+	C_WIPE(treasure, MONEY_TYPES, byte);
+
+	/* Pick up all the ordinary gold objects */
+	for (this_o_idx = cave_o_idx[py][px]; this_o_idx; this_o_idx = next_o_idx)
 	{
-		object_type *o_ptr;
-
-		/* Access the object */
+		/* Get the object */
 		o_ptr = &o_list[this_o_idx];
 
-		/* Describe the object */
-		object_desc(o_name, o_ptr, TRUE, 3);
-
-		/* Access the next object */
+		/* Get the next object */
 		next_o_idx = o_ptr->next_o_idx;
+
+		/* Ignore all hidden objects */
+		if (!o_ptr->marked) continue;
+
+		/* Ignore if not ordinary treasure */
+		if ((o_ptr->tval != TV_GOLD) ||
+		    (o_ptr->sval >= MONEY_TYPES)) continue;
+
+		/* Note that we have this kind of treasure */
+		treasure[o_ptr->sval]++;
+
+		/* Increment total value */
+		total_gold += (s32b)o_ptr->pval;
+
+		/* Delete the gold */
+		delete_object_idx(this_o_idx);
+	}
+
+	/* Pick up the gold, if present */
+	if (total_gold)
+	{
+		char buf[240];
+		char tmp[80];
+		int i, count, total, k_idx;
+
+		/* Build a message */
+		sprintf(buf, "You have found %ld gold pieces worth of ", total_gold);
+
+		/* Count the types of treasure present */
+		for (total = 0, i = 0; i < MONEY_TYPES; i++)
+		{
+			if (treasure[i]) total++;
+		}
+
+		/* List the treasure types */
+		for (count = 0, i = 0; i < MONEY_TYPES; i++)
+		{
+			/* Skip if no treasure of this type */
+			if (!treasure[i]) continue;
+
+			/* Get this object index */
+			k_idx = lookup_kind(TV_GOLD, i);
+
+			/* Skip past errors  XXX */
+			if (k_idx <= 0) continue;
+
+			/* Get the object name */
+			strip_name(tmp, k_idx);
+
+			/* Build up the pickup string */
+			strcat(buf, tmp);
+
+			/* Added another kind of treasure */
+			count++;
+
+			/* Add a comma if necessary */
+			if ((total > 2) && (count < total)) strcat(buf, ",");
+
+			/* Add an "and" if necessary */
+			if ((total >= 2) && (count == total-1)) strcat(buf, " and");
+
+			/* Add a space or period if necessary */
+			if (count < total) strcat(buf, " ");
+			else               strcat(buf, ".");
+		}
+
+		/* Display the message */
+		msg_format("%s", buf);
+
+		/* Add gold to purse */
+		p_ptr->au += total_gold;
+
+		/* Redraw gold */
+		p_ptr->redraw |= (PR_GOLD);
+
+		/* Window stuff */
+		p_ptr->window |= (PW_PLAYER_0 | PW_PLAYER_1);
+	}
+
+	/* Free the gold array */
+	C_FREE(treasure, MONEY_TYPES, byte);
+
+
+	/* Scan the remaining objects */
+	for (this_o_idx = cave_o_idx[py][px]; this_o_idx; this_o_idx = next_o_idx)
+	{
+		/* Get the object */
+		o_ptr = &o_list[this_o_idx];
+
+		/* Get the next object */
+		next_o_idx = o_ptr->next_o_idx;
+
+		/* Ignore all hidden objects */
+		if (!o_ptr->marked) continue;
+
+		/* Paranoia -- ignore all dead objects  XXX */
+		if (!o_ptr->k_idx) continue;
 
 		/* Hack -- disturb */
 		disturb(0, 0);
 
-		/* Pick up gold */
-		if (o_ptr->tval == TV_GOLD)
+		/* Automatically pick up objects into the quiver */
+		if ((p_ptr->auto_pickup_okay) && (quiver_carry(o_ptr, this_o_idx)))
 		{
-#ifdef ALLOW_SOUND /* TNB */
-			if (o_ptr->pval > 600)
-				sound(SNDGRP_EVENT, SND_MONEY_600, 0);
-			else if (o_ptr->pval > 200)
-				sound(SNDGRP_EVENT, SND_MONEY_200, 0);
-			else
-				sound(SNDGRP_EVENT, SND_MONEY, 0);
-#endif /* ALLOW_SOUND -- TNB */
-
-			/* Message */
-			msg_format("You have found %ld gold pieces worth of %s.",
-				(long) o_ptr->pval, o_name);
-
-			/* Collect the gold */
-			p_ptr->au += o_ptr->pval;
-
-			/* Redraw gold */
-			p_ptr->redraw |= (PR_GOLD);
-
-			/* Window stuff */
-			p_ptr->window |= (PW_PLAYER_0 | PW_PLAYER_1);
-
-			/* Delete the gold */
-			delete_object_idx(this_o_idx);
-
-			/* Check the next object */
+			objs_picked_up++;
 			continue;
 		}
 
-		/* Automatically pick up objects like those in the quiver. */
-		if (quiver_carry(o_ptr, this_o_idx))
-			continue;
-
-		/* Automatically pick up some items */
-		if (inven_carry_okay(o_ptr) && auto_pickup_okay(o_ptr))
+		/* Automatically pick up some items into the backpack */
+		if ((p_ptr->auto_pickup_okay) && (inven_carry_okay(o_ptr)) &&
+		    (auto_pickup_check(o_ptr, TRUE)))
 		{
 			/* Pick up the object */
 			py_pickup_aux(this_o_idx);
 
-			/* Check the next object */
+			/* Take a small amount of time */
+			objs_picked_up++;
 			continue;
 		}
 
-		/* Pick up objects automatically, without menus, if pickup is 
-		 * allowed and menus are not forced, auto-pickup is on, and 
-		 * query_floor is off.
-		 */
-		else if ((pickup == 1) && (always_pickup) && (!carry_query_flag))
+		/* Tally objects and store them in an array. */
+
+		/* Remember this object index */
+		floor_list[floor_num] = this_o_idx;
+
+		/* Count non-gold objects that remain on the floor. */
+		floor_num++;
+
+		/* Remember this index */
+		floor_o_idx = this_o_idx;
+
+		/* Tally objects that can be picked up.*/
+		if (inven_carry_okay(o_ptr))
 		{
-			/* If backpack is not full, carry the item. */
-			if (inven_carry_okay(o_ptr))
-			{
-				/* Pick up the object */
-				py_pickup_aux(this_o_idx);
-			}
-
-			/* Otherwise, add one to the number of floor objects. */
-			else
-			{
-				/* Count non-gold objects that remain on the floor. */
-				floor_num++;
-
-				/* Remember this index */
-				floor_o_idx = this_o_idx;
-			}
+			can_pickup++;
 		}
 
-		/* Otherwise, activate the menu system.   Tally objects and store 
-		 * them in an array.
-		 */
-		else
-		{
-			/* Remember this object index */
-			floor_list[floor_num] = this_o_idx;
-
-			/* Count non-gold objects that remain on the floor. */
-			floor_num++;
-
-			/* Remember this index */
-			floor_o_idx = this_o_idx;
-
-			/* Tally objects that can be picked up. */
-			if (inven_carry_okay(o_ptr))
-			{
-				can_pickup++;
-			}
-		}
+		/* XXX Hack -- Enforce limit */
+		if (floor_num == 23) break;
 	}
 
-	/* There are no non-gold objects */
-	if (!floor_num)
-		return (objs_picked_up);
+	/* There are no objects left */
+	if (!floor_num) return (objs_picked_up);
 
 
-	/* Mention the objects or stack, if player is not picking them up. */
+	/* Mention the objects if player is not picking them up. */
 	if (!pickup)
 	{
-		/* One object */
-		if (floor_num == 1)
+		/* Optionally, display more information about floor items */
+		if (query_floor)
 		{
-			/* Access the object */
-			o_ptr = &o_list[floor_o_idx];
+			/* Scan all marked objects in the grid */
+			(void)scan_floor(floor_list, &floor_num, py, px, 0x03);
 
-#ifdef ALLOW_EASY_SENSE
+			/* Save screen */
+			screen_save();
 
-			/* Option: Make object sensing easy */
-			if (easy_sense)
-			{
-				/* Sense the object */
-				(void) sense_object(o_ptr);
-			}
+			/* Display objects on the floor */
+			show_floor(floor_list, floor_num, FALSE);
 
-#endif /* ALLOW_EASY_SENSE */
+			/* Display prompt */
+			prt(format("You %s: ",
+			    (blind ? "feel something on the floor" : "see")), 0, 0);
+			(void)Term_fresh();
 
-			/* Describe the object.   Less detail if blind. */
-			if (p_ptr->blind)
-				object_desc(o_name, o_ptr, TRUE, 0);
-			else
-				object_desc(o_name, o_ptr, TRUE, 3);
+			/* Wait for it.  Use key as next command. */
+			p_ptr->command_new = inkey();
 
-			/* Message */
-			msg_format("You %s %s.", (p_ptr->blind ? "feel" : "see"),
-				o_name);
+			/* Restore screen */
+			screen_load();
 		}
 
-		/* Multiple objects */
+		/* Display compact information */
 		else
 		{
-			/* Message */
-			msg_format("You %s a pile of %d items.",
-				(p_ptr->blind ? "feel" : "see"), floor_num);
+			/* One object */
+			if (floor_num == 1)
+			{
+				/* Get the object */
+				o_ptr = &o_list[floor_o_idx];
+
+				/* Describe the object.  Less detail if blind. */
+				if (blind) object_desc(o_name, o_ptr, TRUE, 0);
+				else       object_desc(o_name, o_ptr, TRUE, 3);
+
+				msg_print(NULL);
+
+				/* Message */
+				msg_format("You %s %s.", (blind ? "feel" : "see"),
+					o_name);
+			}
+
+			/* Several objects */
+			else
+			{
+				msg_print(NULL);
+
+				/* Message */
+				msg_format("You %s a pile of %d items.",
+					(blind ? "feel" : "see"), floor_num);
+			}
 		}
 
 		/* Done */
 		return (objs_picked_up);
 	}
 
+
 	/* The player has no room for anything on the floor. */
-	else if (!can_pickup)
+	if (!can_pickup)
 	{
-#ifdef ALLOW_SOUND
-
-		/* Play a sound if it isn't annoying */
-		if (!always_pickup && (pickup != 3))
-		{
-			sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0);
-		}
-
-#endif /* ALLOW_SOUND */
-
-		/* One object */
+		/*
+		 * One object -- Always display compact information.  This
+		 * should change if more information would actually be helpful.
+		 */
 		if (floor_num == 1)
 		{
-			/* Access the object */
+			/* Get the object */
 			o_ptr = &o_list[floor_o_idx];
 
-#ifdef ALLOW_EASY_SENSE
-
-			/* Option: Make object sensing easy */
-			if (easy_sense)
-			{
-				/* Sense the object */
-				(void) sense_object(o_ptr);
-			}
-
-#endif /* ALLOW_EASY_SENSE */
-
-			/* Describe the object.   Less detail if blind. */
-			if (p_ptr->blind)
-				object_desc(o_name, o_ptr, TRUE, 0);
-			else
-				object_desc(o_name, o_ptr, TRUE, 3);
+			/* Describe the object.  Less detail if blind. */
+			if (blind) object_desc(o_name, o_ptr, TRUE, 0);
+			else       object_desc(o_name, o_ptr, TRUE, 3);
 
 			/* Message */
+			msg_print(NULL);
 			msg_format("You have no room for %s.", o_name);
 		}
 
-		/* Multiple objects */
+		/* Several items */
 		else
 		{
-			/* Message */
-			msg_print
-				("You have no room for any of the objects on the floor.");
+			/* Optionally, display more information about floor items */
+			if ((query_floor) || (force_display_list))
+			{
+				/* Scan all marked objects in the grid */
+				(void)scan_floor(floor_list, &floor_num, py, px, 0x03);
+
+				/* Save screen */
+				screen_save();
+
+				/* Display objects on the floor */
+				show_floor(floor_list, floor_num, FALSE);
+
+				/* Display prompt */
+				prt("You have no room for the following objects: ", 0, 0);
+				(void)Term_fresh();
+
+				/* Wait for it.  Use key as next command. */
+				p_ptr->command_new = inkey();
+
+				/* Restore screen */
+				screen_load();
+			}
+
+			/* Display compact information */
+			else
+			{
+				/* Message -- not very informative */
+				msg_print(NULL);
+				msg_print("You have no room for any of the items on the floor.");
+			}
 		}
 
 		/* Done */
 		return (objs_picked_up);
 	}
 
-	/* Simple display of a single object, if menus for single objects are 
-	 * not forced.
-	 */
-	else if ((floor_num == 1) && (pickup != 3))
+
+	/* We can pick up objects.  Menus are not requested (yet). */
+	if (pickup != 3)
 	{
-		/* Hack -- query every object */
-		if (carry_query_flag)
+		/* Scan all marked objects in the grid (again) */
+		(void)scan_floor(floor_list, &floor_num, py, px, 0x03);
+
+		/*
+		 * If not deliberately picking up objects, and if requested or
+		 * potentially unsafe, ask the player to confirm all pickups.
+		 */
+		if (((query_floor) || (!p_ptr->auto_pickup_okay)) && (pickup <= 1))
 		{
-			char out_val[160];
+			/* Save screen */
+			screen_save();
 
-			/* Access the object */
-			o_ptr = &o_list[floor_o_idx];
+			/* Display objects on the floor */
+			show_floor(floor_list, floor_num, FALSE);
 
-#ifdef ALLOW_EASY_SENSE
-
-			/* Option: Make object sensing easy */
-			if (easy_sense)
+			/* Display prompt */
+			if (floor_num == 1)
 			{
-				/* Sense the object */
-				(void) sense_object(o_ptr);
+				prt("Press Return to pick up this object: ", 0, 0);
 			}
-
-#endif /* ALLOW_EASY_SENSE */
-
-			/* Describe the object.   Less detail if blind. */
-			if (p_ptr->blind)
-				object_desc(o_name, o_ptr, TRUE, 0);
 			else
-				object_desc(o_name, o_ptr, TRUE, 3);
-
-			/* Build a prompt */
-			(void) sprintf(out_val, "Pick up %s? ", o_name);
-
-			/* Ask the user to confirm */
-			inkey_options = "carry_query_flag"; /* TNB */
-			if (!get_check(out_val))
 			{
+				prt("Press Return to pick up any of the following objects: ",
+					0, 0);
+			}
+			(void)Term_fresh();
+
+			/* Get response */
+			ch = inkey();
+
+			/* Restore screen */
+			screen_load();
+
+			/* We don't want to pick up this item */
+			if ((ch != '\r') && (ch != '\n') && (ch != 'g'))
+			{
+				/* Attempt to turn this command into a direction */
+				int dir = target_dir(ch);
+
+				/* We used a movement command */
+				if (dir)
+				{
+					/* Save as a new command; move later */
+					p_ptr->command_new = ch;
+				}
+
 				/* Done */
 				return (objs_picked_up);
 			}
 		}
 
-		/* Don't ask */
-		do_ask = FALSE;
+		/* Use a menu interface for multiple objects */
+		if (floor_num > 1)
+		{
+			pickup = 3;
+		}
 
-		/* Remember the object to pick up */
-		this_o_idx = floor_o_idx;
+		/* Automatically pick up a single object */
+		else
+		{
+			/* Remember the object to pick up */
+			this_o_idx = floor_o_idx;
+		}
 	}
 
-	/* Display a list if no other query took precedence. */
-	else
+	/* Display a list if requested. */
+	if (pickup == 3)
 	{
 		cptr q, s;
 
 		int item;
 
-#ifdef ALLOW_EASY_SENSE
-
-		/* Option: Make object sensing easy */
-		if (easy_sense)
-		{
-			int i;
-
-			/* Sense each object in the stack */
-			for (i = 0; i < floor_num; i++)
-			{
-				/* Access the object */
-				o_ptr = &o_list[floor_list[i]];
-
-				/* Sense the object */
-				(void) sense_object(o_ptr);
-			}
-		}
-
-#endif /* ALLOW_EASY_SENSE */
-
 		/* Restrict the choices */
 		item_tester_hook = inven_carry_okay;
 
 		/* Get an object or exit. */
-		q = "Get which item? ";
+		q = "Get which item?";
 		s = "You see nothing there.";
 		if (get_item(&item, q, s, (USE_FLOOR)))
 		{
@@ -819,17 +787,21 @@ byte py_pickup(int pickup)
 		}
 	}
 
-	/* Pick up the object */
-	py_pickup_aux(this_o_idx);
+	/* Pick up object, if legal */
+	if (this_o_idx)
+	{
+		/* Pick up the object */
+		py_pickup_aux(this_o_idx);
 
-	/* Indicate an object picked up. */
-	objs_picked_up = 1;
+		/* Indicate an object picked up. */
+		objs_picked_up = 1;
+	}
 
-	/* If requested, call this function recursively.  Count objects picked 
+	/*
+	 * If requested, call this function recursively.  Count objects picked
 	 * up.  Force the display of a menu in all cases.
 	 */
-	if (call_function_again)
-		objs_picked_up += py_pickup(3);
+	if (call_function_again) objs_picked_up += py_pickup(3);
 
 	/* Indicate how many objects have been picked up. */
 	return (objs_picked_up);
@@ -847,7 +819,7 @@ static int check_trap_hit(int power)
 	bool hit = FALSE;
 
 	/* This function is called from the trap attack code, which generally
-	 * uses the simple RNG.   We temporarily switch over to the complex 
+	 * uses the simple RNG.   We temporarily switch over to the complex
 	 * RNG for true randomness. - LM-
 	 */
 	Rand_quick = FALSE;
@@ -856,15 +828,13 @@ static int check_trap_hit(int power)
 	k = rand_int(100);
 
 	/* 5% minimum chance to hit, 5% minimum chance to miss */
-	if (k < 10)
-		hit = (k < 5);
+	if (k < 10) hit = (k < 5);
 
 	/* Total armor */
 	ac = p_ptr->ac + p_ptr->to_a;
 
 	/* Power competes against Armor */
-	if ((power > 0) && (randint(power) >= (ac * 3 / 4)))
-		hit = TRUE;
+	if ((power > 0) && (randint(power) >= (ac * 3 / 4))) hit = TRUE;
 
 	/* Resume use of the simple RNG. */
 	Rand_quick = TRUE;
@@ -877,14 +847,14 @@ static int check_trap_hit(int power)
 
 
 /*
- * Handle player hitting a real trap.  Rewritten in Oangband to allow a 
- * greater variety of traps, with effects controlled by dungeon level.  
- * To allow a trap to choose one of a variety of effects consistantly, 
- * the quick RNG is often used, and xy coordinates input as a seed value. 
+ * Handle player hitting a real trap.  Rewritten in Oangband to allow a
+ * greater variety of traps, with effects controlled by dungeon level.
+ * To allow a trap to choose one of a variety of effects consistantly,
+ * the quick RNG is often used, and xy coordinates input as a seed value.
  */
 void hit_trap(int y, int x)
 {
-	int i, j, num;
+	int i, j, k, num;
 	int dam = 0;
 
 	int nastyness, selection;
@@ -903,13 +873,12 @@ void hit_trap(int y, int x)
 	/* Analyze XXX XXX XXX */
 	switch (cave_feat[y][x])
 	{
-			/* trap door. */
+		/* trap door. */
 		case FEAT_TRAP_HEAD + 0x00:
 		{
 			Rand_quick = FALSE;
 
 
-			sound(SNDGRP_EVENT, SND_TRAP_DOOR, 0); /* ALLOW_SOUND */
 			msg_print("You fall through a trap door!");
 			if (p_ptr->ffall)
 			{
@@ -932,15 +901,13 @@ void hit_trap(int y, int x)
 			break;
 		}
 
-			/* pits. */
+		/* pits. */
 		case FEAT_TRAP_HEAD + 0x01:
 		{
 			/* determine how dangerous the trap is allowed to be. */
 			nastyness = randint(p_ptr->depth);
-			if (randint(20) == 1)
-				nastyness += 20;
-			else if (randint(5) == 1)
-				nastyness += 10;
+			if (randint(20) == 1) nastyness += 20;
+			else if (randint(5) == 1) nastyness += 10;
 
 			/* Player is now in pit. */
 			monster_swap(p_ptr->py, p_ptr->px, y, x);
@@ -957,8 +924,7 @@ void hit_trap(int y, int x)
 				if (p_ptr->ffall)
 				{
 					msg_print("You float gently to the floor of the pit.");
-					msg_print
-						("You carefully avoid setting off the daggers.");
+					msg_print("You carefully avoid setting off the daggers.");
 				}
 
 				else
@@ -969,27 +935,23 @@ void hit_trap(int y, int x)
 						Rand_quick = FALSE;
 
 
-						msg_print
-							("A single coldly gleaming dagger pierces you deeply!");
-						msg_print
-							("You feel a deadly chill slowly withering your soul.");
+						msg_print("A single coldly gleaming dagger pierces you deeply!");
+						msg_print("You feel a deadly chill slowly withering your soul.");
 
 						/* activate the Black Breath. */
 						p_ptr->black_breath = TRUE;
 
 						/* lots of damage. */
-						dam = damroll(20, 15);
+						dam = damroll(20,15);
 
 						/* undead may be attracted. */
 						if (randint(2) == 1)
 						{
-							msg_print
-								("Undead suddenly appear and call you to them!");
-							for (i = 0; i < randint(3) + 2; i++)
-							{
-								summon_specific(y, x, FALSE, p_ptr->depth,
-									SUMMON_UNDEAD);
-							}
+							msg_print("Undead suddenly appear and call you to them!");
+
+							k = randint(3) + 2;
+							(void) summon_specific(y, x, FALSE, p_ptr->depth, SUMMON_UNDEAD, k);
+
 						}
 
 						/* morgul-traps are one-time only. */
@@ -1006,7 +968,8 @@ void hit_trap(int y, int x)
 						/* activate the ordinary daggers. */
 						msg_print("Daggers pierce you everywhere!");
 
-						for (i = 0; i < randint(10) + 5; i++)
+						k = randint(10) + 5;
+						for (i = 0; i < k; i++)
 						{
 							dam += damroll(3, 4);
 						}
@@ -1015,7 +978,7 @@ void hit_trap(int y, int x)
 					}
 
 					/* cut the player. */
-					(void) set_cut(p_ptr->cut + randint(dam));
+					(void)set_cut(p_ptr->cut + randint(dam));
 
 					/* Take the damage. */
 					take_hit(dam, name);
@@ -1025,7 +988,6 @@ void hit_trap(int y, int x)
 			/* poisoned spiked pit. */
 			else if ((nastyness > 55) && (randint(3) != 3))
 			{
-				sound(SNDGRP_EVENT, SND_TRAP_PIT_POISON, 0); /* ALLOW_SOUND */
 				msg_print("You fall into a spiked pit!");
 
 				if (p_ptr->ffall)
@@ -1044,22 +1006,16 @@ void hit_trap(int y, int x)
 					/* Extra spike damage */
 					if (rand_int(100) < 85)
 					{
+						bool was_poisoned;
+
 						msg_print("You are impaled on poisonous spikes!");
 
 						dam = dam * (randint(6) + 3);
-						(void) set_cut(p_ptr->cut + randint(dam));
+						(void)set_cut(p_ptr->cut + randint(dam));
 
-						if (p_ptr->resist_pois || p_ptr->oppose_pois)
-						{
-							msg_print("The poison does not affect you!");
-						}
+						was_poisoned = pois_hit(dam);
 
-						else
-						{
-							dam = 3 * dam / 2;
-							(void) set_poisoned(p_ptr->poisoned +
-								randint(dam));
-						}
+						if (!was_poisoned) msg_print("The poison does not affect you!");
 					}
 
 					/* Take the damage */
@@ -1072,7 +1028,6 @@ void hit_trap(int y, int x)
 			/* spiked pit. */
 			else if ((nastyness > 30) && (randint(3) != 3))
 			{
-				sound(SNDGRP_EVENT, SND_TRAP_PIT_SPIKED, 0); /* ALLOW_SOUND */
 				msg_print("You fall into a spiked pit!");
 
 				if (p_ptr->ffall)
@@ -1094,7 +1049,7 @@ void hit_trap(int y, int x)
 						msg_print("You are impaled!");
 
 						dam = dam * (2 + randint(4));
-						(void) set_cut(p_ptr->cut + randint(dam));
+						(void)set_cut(p_ptr->cut + randint(dam));
 					}
 
 					/* Take the damage */
@@ -1107,12 +1062,10 @@ void hit_trap(int y, int x)
 			/* ordinary pit in all other cases. */
 			else
 			{
-				sound(SNDGRP_EVENT, SND_TRAP_PIT_OPEN, 0); /* ALLOW_SOUND */
 				msg_print("You fall into a pit!");
 				if (p_ptr->ffall)
 				{
-					msg_print
-						("You float gently to the bottom of the pit.");
+					msg_print("You float gently to the bottom of the pit.");
 				}
 				else
 				{
@@ -1128,7 +1081,7 @@ void hit_trap(int y, int x)
 			break;
 		}
 
-			/* stat-reducing dart traps. */
+		/* stat-reducing dart traps. */
 		case FEAT_TRAP_HEAD + 0x02:
 		{
 			/* decide if the dart hits. */
@@ -1139,7 +1092,6 @@ void hit_trap(int y, int x)
 
 				Rand_quick = FALSE;
 
-				sound(SNDGRP_EVENT, SND_TRAP_DART_STRENGTH, 0);	/* ALLOW_SOUND */
 				msg_print("A small dart hits you!");
 				dam = damroll(1, 4);
 				take_hit(dam, name);
@@ -1152,13 +1104,12 @@ void hit_trap(int y, int x)
 				{
 					num = randint(4);
 				}
-				else
-					num = 1;
+				else num = 1;
 
 				/* drain the stat. */
 				for (i = 0; i < num; i++)
 				{
-					(void) do_dec_stat(selection);
+					(void)do_dec_stat(selection);
 				}
 
 				Rand_quick = TRUE;
@@ -1170,13 +1121,12 @@ void hit_trap(int y, int x)
 			break;
 		}
 
-			/* discolored spots. */
+		/* discolored spots. */
 		case FEAT_TRAP_HEAD + 0x03:
 		{
 			/* determine how dangerous the trap is allowed to be. */
 			nastyness = randint(p_ptr->depth);
-			if (randint(5) == 1)
-				nastyness += 10;
+			if (randint(5) == 1) nastyness += 10;
 
 			/* pick a elemental attack type. */
 			selection = randint(4);
@@ -1242,7 +1192,6 @@ void hit_trap(int y, int x)
 				{
 					Rand_quick = FALSE;
 
-					sound(SNDGRP_EVENT, SND_TRAP_SPOT_FIRE, 0);	/* ALLOW_SOUND */
 					msg_print("You are enveloped in a column of fire!");
 					dam = damroll(6, 30);
 
@@ -1252,7 +1201,6 @@ void hit_trap(int y, int x)
 				{
 					Rand_quick = FALSE;
 
-					sound(SNDGRP_EVENT, SND_TRAP_SPOT_FIRE, 0);	/* ALLOW_SOUND */
 					msg_print("You are surrounded by flames!");
 					dam = damroll(4, 8);
 
@@ -1270,9 +1218,7 @@ void hit_trap(int y, int x)
 				{
 					Rand_quick = FALSE;
 
-					sound(SNDGRP_EVENT, SND_TRAP_SPOT_ACID, 0);	/* ALLOW_SOUND */
-					msg_print
-						("A cauldron of acid is tipped over your head!");
+					msg_print("A cauldron of acid is tipped over your head!");
 					dam = damroll(6, 30);
 
 					Rand_quick = TRUE;
@@ -1281,7 +1227,6 @@ void hit_trap(int y, int x)
 				{
 					Rand_quick = FALSE;
 
-					sound(SNDGRP_EVENT, SND_TRAP_SPOT_ACID, 0);	/* ALLOW_SOUND */
 					msg_print("You are splashed with acid!");
 					dam = damroll(4, 8);
 
@@ -1295,7 +1240,7 @@ void hit_trap(int y, int x)
 			break;
 		}
 
-			/* gas traps. */
+		/* gas traps. */
 		case FEAT_TRAP_HEAD + 0x04:
 		{
 			selection = randint(4);
@@ -1303,91 +1248,59 @@ void hit_trap(int y, int x)
 			/* blinding trap. */
 			if (selection == 1)
 			{
-				sound(SNDGRP_EVENT, SND_TRAP_GAS_BLIND, 0);	/* ALLOW_SOUND */
 				msg_print("You are surrounded by a black gas!");
-				if (!p_ptr->resist_blind)
+				if (!p_ptr->no_blind)
 				{
 					Rand_quick = FALSE;
 
-					(void) set_blind(p_ptr->blind + rand_int(30) + 15);
+					(void)set_blind(p_ptr->blind + rand_int(30) + 15);
 
 					Rand_quick = TRUE;
 				}
-				else
-					msg_print("You are unaffected."); /* TNB */
 			}
 
 			/* confusing trap. */
 			if (selection == 2)
 			{
-				sound(SNDGRP_EVENT, SND_TRAP_GAS_CONFUSE, 0); /* ALLOW_SOUND */
-				msg_print
-					("You are surrounded by a gas of scintillating colors!");
-				if (!p_ptr->resist_confu)
+				msg_print("You are surrounded by a gas of scintillating colors!");
+				if (!p_resist_pos(P_RES_CONFU))
 				{
 					Rand_quick = FALSE;
 
-					(void) set_confused(p_ptr->confused + rand_int(20) +
-						10);
+					(void)set_confused(p_ptr->confused + rand_int(20) + 10);
 
 					Rand_quick = TRUE;
 				}
-				else
-					msg_print("You are unaffected."); /* TNB */
 			}
 
 			/* poisoning trap. */
 			if (selection == 3)
 			{
-				sound(SNDGRP_EVENT, SND_TRAP_GAS_POISON, 0); /* ALLOW_SOUND */
 				msg_print("You are surrounded by a pungent green gas!");
-				if (!p_ptr->resist_pois || !p_ptr->oppose_pois)
-				{
-					if (!p_ptr->resist_pois && !p_ptr->oppose_pois)
-					{
-						Rand_quick = FALSE;
 
-						(void) set_poisoned(p_ptr->poisoned +
-							rand_int(20) + 10);
+				Rand_quick = FALSE;
 
-						Rand_quick = TRUE;
-					}
-					else
-					{
-						Rand_quick = FALSE;
+				pois_hit(25);
 
-						(void) set_poisoned(p_ptr->poisoned +
-							rand_int(10) + 5);
-
-						Rand_quick = TRUE;
-					}
-				}
-				else
-					msg_print("You are unaffected."); /* TNB */
+				Rand_quick = TRUE;
 			}
 
 			/* sleeping trap. */
 			if (selection == 4)
 			{
-				sound(SNDGRP_EVENT, SND_TRAP_GAS_SLEEP, 0);	/* ALLOW_SOUND */
 				msg_print("You are surrounded by a strange white mist!");
 				if (!p_ptr->free_act)
 				{
-					(void) set_paralyzed(p_ptr->paralyzed + rand_int(10) +
-						5);
+					(void)set_paralyzed(p_ptr->paralyzed + rand_int(10) + 5);
 				}
-				else
-					msg_print("You are unaffected."); /* TNB */
 			}
 
 			break;
 		}
 
-			/* summoning traps. */
+		/* summoning traps. */
 		case FEAT_TRAP_HEAD + 0x05:
 		{
-			sound(SNDGRP_EVENT, SND_TRAP_RUNE_SUMMON, 0); /* ALLOW_SOUND */
-
 			/* sometimes summon thieves. */
 			if ((p_ptr->depth > 8) && (randint(5) == 1))
 			{
@@ -1396,11 +1309,7 @@ void hit_trap(int y, int x)
 				Rand_quick = FALSE;
 
 				num = 2 + randint(3);
-				for (i = 0; i < num; i++)
-				{
-					(void) summon_specific(y, x, FALSE, p_ptr->depth,
-						SUMMON_THIEF);
-				}
+				(void)summon_specific(y, x, FALSE, p_ptr->depth, SUMMON_THIEF, num);
 
 				Rand_quick = TRUE;
 			}
@@ -1412,8 +1321,7 @@ void hit_trap(int y, int x)
 
 				Rand_quick = FALSE;
 
-				(void) summon_specific(y, x, FALSE, p_ptr->depth + 5,
-					SUMMON_UNIQUE);
+				(void)summon_specific(y, x, FALSE, p_ptr->depth + 5, SUMMON_UNIQUE, 1);
 
 				Rand_quick = TRUE;
 			}
@@ -1426,10 +1334,7 @@ void hit_trap(int y, int x)
 				Rand_quick = FALSE;
 
 				num = 2 + randint(3);
-				for (i = 0; i < num; i++)
-				{
-					(void) summon_specific(y, x, FALSE, p_ptr->depth, 0);
-				}
+				(void)summon_specific(y, x, FALSE, p_ptr->depth, 0, num);
 
 				Rand_quick = TRUE;
 			}
@@ -1441,13 +1346,12 @@ void hit_trap(int y, int x)
 			break;
 		}
 
-			/* dungeon alteration traps. */
+		/* dungeon alteration traps. */
 		case FEAT_TRAP_HEAD + 0x06:
 		{
 			/* determine how dangerous the trap is allowed to be. */
 			nastyness = randint(p_ptr->depth);
-			if (randint(5) == 1)
-				nastyness += 10;
+			if (randint(5) == 1) nastyness += 10;
 
 			/* make room for alterations. */
 			cave_info[y][x] &= ~(CAVE_MARK);
@@ -1459,16 +1363,15 @@ void hit_trap(int y, int x)
 			/* dungeon destruction trap. */
 			if ((nastyness > 60) && (randint(12) == 1))
 			{
-				msg_print
-					("A ear-splitting howl shatters your mind as the dungeon is smashed by hammer blows!");
+				msg_print("A ear-splitting howl shatters your mind as the dungeon is smashed by hammer blows!");
 
-				(void) destroy_level(FALSE);
+				(void)destroy_level(FALSE);
 
 				/* the player is hard-hit. */
-				(void) set_confused(p_ptr->confused + rand_int(20) + 10);
-				(void) set_blind(p_ptr->blind + rand_int(30) + 15);
-				(void) set_stun(p_ptr->stun + randint(50) + 50);
-				dam = damroll(15, 15);
+				(void)set_confused(p_ptr->confused + rand_int(20) + 10);
+				(void)set_blind(p_ptr->blind + rand_int(30) + 15);
+				(void)set_stun(p_ptr->stun + randint(50) + 50);
+				dam = damroll(15,15);
 				take_hit(dam, name);
 			}
 
@@ -1476,7 +1379,6 @@ void hit_trap(int y, int x)
 			else if ((nastyness > 20) && (randint(4) == 1))
 			{
 				msg_print("A tremor shakes the dungeon around you");
-				sound(SNDGRP_EVENT, SND_SPELL_EARTHQUAKE, 0x02); /* ALLOW_SOUND */
 				earthquake(y, x, 10, FALSE);
 			}
 
@@ -1484,17 +1386,17 @@ void hit_trap(int y, int x)
 			else if ((nastyness > 4) && (randint(2) == 1))
 			{
 				msg_print("A rock falls on your head.");
-				dam = damroll(2, 10);
+				dam = damroll(2,10);
 				take_hit(dam, name);
 
-				(void) set_stun(p_ptr->stun + randint(10) + 10);
+				(void)set_stun(p_ptr->stun + randint(10) + 10);
 			}
 
 			/* a few pebbles. */
 			else
 			{
 				msg_print("A bunch of pebbles rain down on you.");
-				dam = damroll(1, 8);
+				dam = damroll(1,8);
 				take_hit(dam, name);
 			}
 
@@ -1503,10 +1405,10 @@ void hit_trap(int y, int x)
 			break;
 		}
 
-			/* various char and equipment-alteration traps, lumped together 
-			 * to avoid any one effect being too common (some of them can be 
-			 * rather nasty).
-			 */
+		/* various char and equipment-alteration traps, lumped together
+		 * to avoid any one effect being too common (some of them can be
+		 * rather nasty).
+		 */
 		case FEAT_TRAP_HEAD + 0x07:
 		{
 			/* determine how dangerous the trap is allowed to be. */
@@ -1539,8 +1441,7 @@ void hit_trap(int y, int x)
 					num = 0;
 
 					/* Skip non-objects */
-					if (!o_ptr->k_idx)
-						continue;
+					if (!o_ptr->k_idx) continue;
 
 					/* Drain charged wands/staffs/rods */
 					if ((o_ptr->tval == TV_STAFF) ||
@@ -1549,18 +1450,17 @@ void hit_trap(int y, int x)
 					{
 						/* case of charged wands/staffs. */
 						if (((o_ptr->tval == TV_STAFF) ||
-								(o_ptr->tval == TV_WAND)) && (o_ptr->pval))
-							num = 1;
+							(o_ptr->tval == TV_WAND)) &&
+							(o_ptr->pval)) num = 1;
 
 						/* case of charged rods. */
 						if ((o_ptr->tval == TV_ROD) &&
-							(o_ptr->timeout < o_ptr->pval)) num = 1;
+						    (o_ptr->timeout < (o_ptr->pval * o_ptr->number))) num = 1;
 
 
 						if (num == 1)
 						{
 							/* Message */
-							sound(SNDGRP_EVENT, SND_PACK_DRAIN, 0);	/* ALLOW_SOUND */
 							msg_print("Energy drains from your pack!");
 
 							/* Uncharge */
@@ -1569,21 +1469,21 @@ void hit_trap(int y, int x)
 								o_ptr->pval = 0;
 
 							if (o_ptr->tval == TV_ROD)
-								o_ptr->timeout = o_ptr->pval * 2;
+								o_ptr->timeout = o_ptr->pval * o_ptr->number * 2;
 
 
 							/* Combine / Reorder the pack */
-							p_ptr->notice |= (PN_COMBINE | PN_REORDER);
+							p_ptr->notice |= (PN_COMBINE |
+							PN_REORDER);
 
 							/* Window stuff */
 							p_ptr->window |= (PW_INVEN);
 
-							/* not more than one inventory 
+							/* not more than one inventory
 							 * slot effected. */
 							break;
 						}
-						else
-							continue;
+						else continue;
 					}
 				}
 			}
@@ -1591,7 +1491,7 @@ void hit_trap(int y, int x)
 			/* trap of forgetting. */
 			else if (nastyness < 35)
 			{
-				if (rand_int(100) < p_ptr->skill_sav)
+				if (check_save(100))
 				{
 					msg_print("You hang on to your memories!");
 				}
@@ -1615,21 +1515,19 @@ void hit_trap(int y, int x)
 			{
 				int max1, cur1, max2, cur2, ii, jj;
 
-				msg_print
-					("You feel yourself being twisted by wild magic!");
+				msg_print("You feel yourself being twisted by wild magic!");
 
-				if (rand_int(100) < p_ptr->skill_sav)
+				if (check_save(100))
 				{
 					msg_print("You resist the effects!");
 				}
 				else
 				{
-					sound(SNDGRP_EVENT, SND_STAT_DRAIN, 0);	/* ALLOW_SOUND */
 					msg_print("Your body starts to scramble...");
 
 					/* Pick a pair of stats */
 					ii = rand_int(6);
-					for (jj = ii; jj == ii; jj = rand_int(6)) /* loop */ ;
+					for (jj = ii; jj == ii; jj = rand_int(6)) /* loop */;
 
 					max1 = p_ptr->stat_max[ii];
 					cur1 = p_ptr->stat_cur[ii];
@@ -1651,29 +1549,28 @@ void hit_trap(int y, int x)
 				msg_print("You feel time itself assault you!");
 
 				/* Target the player with a radius 0 ball attack. */
-				fire_meteor(0, GF_CONFUSION, p_ptr->py, p_ptr->px, 75, 0,
-					TRUE);
+				fire_meteor(0, GF_TIME, p_ptr->py, p_ptr->px,
+					75, 0, TRUE);
 			}
 
 			/* trap of software bugs gone berserk. */
 			else
 			{
 				/* explain what the dickens is going on. */
-				sound(SNDGRP_EVENT, SND_TRAP_RUNE_SUMMON, 0); /* ALLOW_SOUND */
 				msg_print("GRUESOME Software Bugs leap out at you!");
 
-				if (!p_ptr->resist_confu)
+				if (!p_resist_pos(P_RES_CONFU))
 				{
-					(void) set_confused(p_ptr->confused + rand_int(20) +
-						10);
+					(void)set_confused(p_ptr->confused + rand_int(20) + 10);
 				}
-				if (!p_ptr->resist_chaos)
+				if (!p_resist_pos(P_RES_CHAOS))
 				{
-					(void) set_image(p_ptr->image + randint(40));
+					(void)set_image(p_ptr->image + randint(40));
 				}
 
 				/* XXX (hard coded) summon 3-6 software bugs. */
-				for (i = 0; i < randint(4) + 2; ++i)
+				k = randint(4) + 2;
+				for (i = 0; i < k; ++i)
 				{
 					/* Look for a location */
 					for (j = 0; j < 20; ++j)
@@ -1685,19 +1582,17 @@ void hit_trap(int y, int x)
 						scatter(&y, &x, y, x, d, 0);
 
 						/* Require passable terrain */
-						if (!cave_passable_bold(y, x))
-							continue;
+						if (!cave_passable_bold(y, x)) continue;
 
 						/* Hack -- no summon on glyph of warding */
-						if (cave_feat[y][x] == FEAT_GLYPH)
-							continue;
+						if (cave_feat[y][x] == FEAT_GLYPH) continue;
 
 						/* Okay */
 						break;
 					}
 
 					/* Attempt to place the awake software bug */
-					place_monster_aux(y, x, 216, FALSE, TRUE);
+					place_monster_aux(y, x, 453, FALSE, TRUE);
 				}
 
 				/* herald the arrival of Software Bugs. */
@@ -1709,7 +1604,7 @@ void hit_trap(int y, int x)
 			break;
 		}
 
-			/* teleport trap */
+		/* teleport trap */
 		case FEAT_TRAP_HEAD + 0x08:
 		{
 			msg_print("You teleport across the dungeon.");
@@ -1723,7 +1618,7 @@ void hit_trap(int y, int x)
 			break;
 		}
 
-			/* murder holes. */
+		/* murder holes. */
 		case FEAT_TRAP_HEAD + 0x09:
 		{
 			/* hold the object info. */
@@ -1742,14 +1637,14 @@ void hit_trap(int y, int x)
 				if (p_ptr->depth < 40)
 				{
 					missile_name = "shot";
-					dam = damroll(2, 3);
+					dam = damroll(2,3);
 					tval = TV_SHOT;
 					sval = SV_AMMO_NORMAL;
 				}
 				else
 				{
 					missile_name = "seeker shot";
-					dam = damroll(3, 7);
+					dam = damroll(3,7);
 					tval = TV_SHOT;
 					sval = SV_AMMO_HEAVY;
 				}
@@ -1760,14 +1655,14 @@ void hit_trap(int y, int x)
 				if (p_ptr->depth < 55)
 				{
 					missile_name = "arrow";
-					dam = damroll(2, 4);
+					dam = damroll(2,4);
 					tval = TV_ARROW;
 					sval = SV_AMMO_NORMAL;
 				}
 				else
 				{
 					missile_name = "seeker arrow";
-					dam = damroll(3, 9);
+					dam = damroll(3,9);
 					tval = TV_ARROW;
 					sval = SV_AMMO_HEAVY;
 				}
@@ -1778,14 +1673,14 @@ void hit_trap(int y, int x)
 				if (p_ptr->depth < 65)
 				{
 					missile_name = "bolt";
-					dam = damroll(2, 5);
+					dam = damroll(2,5);
 					tval = TV_BOLT;
 					sval = SV_AMMO_NORMAL;
 				}
 				else
 				{
 					missile_name = "seeker bolt";
-					dam = damroll(3, 11);
+					dam = damroll(3,11);
 					tval = TV_BOLT;
 					sval = SV_AMMO_HEAVY;
 				}
@@ -1810,7 +1705,7 @@ void hit_trap(int y, int x)
 					dam = 3 * dam / 2;
 
 					/* cut the player. */
-					(void) set_cut(p_ptr->cut + randint(dam));
+					(void)set_cut(p_ptr->cut + randint(dam));
 				}
 
 				Rand_quick = TRUE;
@@ -1819,11 +1714,7 @@ void hit_trap(int y, int x)
 			}
 
 			/* Explain what just happened. */
-			else
-			{
-				sound(SNDGRP_EVENT, SND_TRAP_MISS, 0); /* ALLOW_SOUND */
-				msg_format("A %s wizzes by your head.", missile_name);
-			}
+			else msg_format("A %s wizzes by your head.", missile_name);
 
 			/* Get local object */
 			o_ptr = &object_type_body;
@@ -1837,62 +1728,66 @@ void hit_trap(int y, int x)
 			break;
 		}
 
-			/* undefined trap. */
+		/* undefined trap. */
 		case FEAT_TRAP_HEAD + 0x0A:
 		{
 			msg_print("A dagger is thrown at you from the shadows!");
-			dam = damroll(3, 4);
+			dam = damroll(3,4);
 			take_hit(dam, name);
 
 			break;
 		}
 
-			/* undefined trap. */
+		/* undefined trap. */
 		case FEAT_TRAP_HEAD + 0x0B:
 		{
 			msg_print("A dagger is thrown at you from the shadows!");
-			dam = damroll(3, 4);
+			dam = damroll(3,4);
 			take_hit(dam, name);
 
 			break;
 		}
 
-			/* undefined trap. */
+		/* undefined trap. */
 		case FEAT_TRAP_HEAD + 0x0C:
 		{
 			msg_print("A dagger is thrown at you from the shadows!");
-			dam = damroll(3, 4);
+			dam = damroll(3,4);
 			take_hit(dam, name);
 
 			break;
 		}
 
-			/* undefined trap. */
+		/* undefined trap. */
 		case FEAT_TRAP_HEAD + 0x0D:
 		{
 			msg_print("A dagger is thrown at you from the shadows!");
-			dam = damroll(3, 4);
+			dam = damroll(3,4);
 			take_hit(dam, name);
 
 			break;
 		}
 
-			/* undefined trap. */
+		/* undefined trap. */
 		case FEAT_TRAP_HEAD + 0x0E:
 		{
 			msg_print("A dagger is thrown at you from the shadows!");
-			dam = damroll(3, 4);
+			dam = damroll(3,4);
 			take_hit(dam, name);
 
 			break;
 		}
 
-			/* A Rogue's monster trap. */
+		/* undefined trap. */
 		case FEAT_TRAP_HEAD + 0x0F:
 		{
-			msg_print("You inspect your cunning trap.");
+			msg_print("A dagger is thrown at you from the shadows!");
+			dam = damroll(3,4);
+			take_hit(dam, name);
+
 			break;
 		}
+
 	}
 
 	/* Revert to usage of the complex RNG. */
@@ -1909,11 +1804,7 @@ void hit_trap(int y, int x)
  * Note that this routine handles monsters in the destination grid,
  * and also handles attempting to move into walls/doors/etc.
  */
-#ifdef ALLOW_EASY_ALTER	/* TNB */
-void move_player(int dir, int jumping)
-#else /* ALLOW_EASY_ALTER -- TNB */
 void move_player(int dir, int do_pickup)
-#endif /* ALLOW_EASY_ALTER -- TNB */
 {
 	int py = p_ptr->py;
 	int px = p_ptr->px;
@@ -1940,7 +1831,7 @@ void move_player(int dir, int do_pickup)
 
 	else
 	{
-		/* It takes some dexterity, or failing that, strength, to get out of 
+		/* It takes some dexterity, or failing that, strength, to get out of
 		 * pits.
 		 */
 		if (cave_feat[p_ptr->py][p_ptr->px] == (FEAT_TRAP_HEAD + 0x01))
@@ -1949,7 +1840,7 @@ void move_player(int dir, int do_pickup)
 			dex_escape = adj_dex_dis[p_ptr->stat_ind[A_DEX]];
 
 			/* First attempt to leap out of the pit, */
-			if ((dex_escape + 1) * 2 < randint(16))
+			 if ((dex_escape + 1) * 2 < randint(16))
 			{
 				/* then attempt to climb out of the pit. */
 				if (str_escape + 3 < randint(16))
@@ -1958,39 +1849,28 @@ void move_player(int dir, int do_pickup)
 					msg_print("You remain stuck in the pit.");
 					return;
 				}
-				else
-					msg_print("You clamber out of the pit.");
+				else msg_print("You clamber out of the pit.");
 			}
-			else
-				msg_print("You leap out of the pit.");
+			else msg_print("You leap out of the pit.");
 		}
 
 
-#ifdef ALLOW_EASY_ALTER	/* TNB */
-
-		/* Optionally alter known traps/doors on (non-jumping) movement */
+		/* Option to disarm a visible trap. -TNB- */
 		/* Hack - Rogues can walk over their own trap - BR */
-		if (easy_alter && !jumping && (cave_info[y][x] & (CAVE_MARK)) &&
+		if ((easy_disarm) &&
 			(cave_feat[y][x] >= FEAT_TRAP_HEAD) &&
-			(cave_feat[y][x] < FEAT_DOOR_HEAD + 0x08) &&
-			(cave_feat[y][x] != FEAT_TRAP_ROGUE))
+			(cave_feat[y][x] <= FEAT_TRAP_TAIL))
 		{
-			/* Not already repeating */
-			if (!command_repeating)
+			/* Optional auto-repeat. */
+			if (always_repeat && (p_ptr->command_arg <= 0))
 			{
-				/* Hack -- Optional auto-repeat */
-				if (always_repeat && (p_ptr->command_arg <= 0))
-				{
-					/* Repeat 99 times */
-					p_ptr->command_arg = 99;
-				}
+				/* Repeat 99 times */
+				p_ptr->command_arg = 99;
 			}
 
-			/* Alter */
-			do_cmd_alter();
+			do_cmd_disarm();
+			return;
 		}
-
-#endif /* ALLOW_EASY_ALTER -- TNB */
 
 		/* Some terrain is impassable for the player, such as stone walls. */
 		else if (!cave_passable_bold(y, x))
@@ -2004,8 +1884,7 @@ void move_player(int dir, int do_pickup)
 				/* Closed door */
 				if (cave_feat[y][x] < FEAT_SECRET)
 				{
-					message(MSG_HITWALL, 0,
-						"You feel a door blocking your way.");
+					message(MSG_HITWALL, 0, "You feel a door blocking your way.");
 					cave_info[y][x] |= (CAVE_MARK);
 					lite_spot(y, x);
 				}
@@ -2013,10 +1892,8 @@ void move_player(int dir, int do_pickup)
 				/* Wall (or secret door) */
 				else
 				{
-					message(MSG_HITWALL, 0,
-						"You feel a wall blocking your way.");
+					message(MSG_HITWALL, 0, "You feel a wall blocking your way.");
 					cave_info[y][x] |= (CAVE_MARK);
-					angtk_feat_known(y, x); /* TNB */
 					lite_spot(y, x);
 				}
 			}
@@ -2027,7 +1904,6 @@ void move_player(int dir, int do_pickup)
 				/* Closed door */
 				if (cave_feat[y][x] < FEAT_SECRET)
 				{
-#if 0 /* TNB */
 					/* Option to automatically open doors. -TNB- */
 					if (easy_open)
 					{
@@ -2041,24 +1917,20 @@ void move_player(int dir, int do_pickup)
 						do_cmd_open();
 						return;
 					}
-#endif /* 0 -- TNB */
+
 					/* Otherwise, a message. */
-					message(MSG_HITWALL, 0,
-						"There is a door blocking your way.");
+					message(MSG_HITWALL, 0, "There is a door blocking your way.");
 				}
 
 				/* Wall (or secret door) */
 				else
 				{
-					message(MSG_HITWALL, 0,
-						"There is a wall blocking your way.");
+					message(MSG_HITWALL, 0, "There is a wall blocking your way.");
 				}
 			}
 
 			/* Sound */
-#ifndef ALLOW_SOUND	/* TNB */
 			sound(SOUND_HITWALL);
-#endif /* ALLOW_SOUND */
 		}
 
 		/* Normal movement */
@@ -2068,7 +1940,7 @@ void move_player(int dir, int do_pickup)
 			/* sound(SOUND_WALK); */
 
 			/*** Handle traversable terrain.  ***/
-			switch (cave_feat[y][x])
+			switch(cave_feat[y][x])
 			{
 				case FEAT_RUBBLE:
 				{
@@ -2089,9 +1961,7 @@ void move_player(int dir, int do_pickup)
 				case FEAT_TREE:
 				{
 					/* Druids and rangers slip easily under trees. */
-					if ((p_ptr->pclass == CLASS_RANGER) ||
-						(p_ptr->pclass == CLASS_DRUID))
-						can_move = TRUE;
+					if ((check_ability(SP_WOODSMAN))) can_move = TRUE;
 
 					/* Allow movement only if partway through already. */
 					else if (player_is_crossing == dir)
@@ -2114,16 +1984,14 @@ void move_player(int dir, int do_pickup)
 					if (p_ptr->total_weight <
 						adj_str_wgt[p_ptr->stat_ind[A_STR]] * 50)
 						can_move = TRUE;
-					else
-						can_move = FALSE;
+					else can_move = FALSE;
 
 					/* Stop any run. */
-					disturb(0, 0);
+					disturb(0,0);
 
 					/* Explain why the horse won't cross the water. */
 					if (can_move == FALSE)
-						msg_print
-							("You dare not cross carrying so much weight.");
+						msg_print("You dare not cross carrying so much weight.");
 
 					break;
 				}
@@ -2135,8 +2003,7 @@ void move_player(int dir, int do_pickup)
 					/* Smart enough to stop running. */
 					if (p_ptr->running)
 					{
-						if (!get_check
-							("Lava blocks your path.  Step into it? "))
+						if (!get_check("Lava blocks your path.  Step into it? "))
 						{
 							temp = FALSE;
 							p_ptr->running = 0;
@@ -2144,11 +2011,11 @@ void move_player(int dir, int do_pickup)
 					}
 
 					/* Smart enough to sense trouble. */
-					else if ((!p_ptr->resist_fire) && (!p_ptr->oppose_fire)
-						&& (!p_ptr->immune_fire))
+					else if ((!p_resist_pos(P_RES_FIRE)) ||
+						 (!p_resist_strong(P_RES_FIRE) && (p_ptr->chp <= 100)) ||
+						 (!p_immune(P_RES_FIRE) && (p_ptr->chp <= 30)))
 					{
-						if (!get_check
-							("The heat of the lava scalds you!  Really enter? "))
+						if (!get_check("The heat of the lava scalds you!  Really enter? "))
 						{
 							temp = FALSE;
 						}
@@ -2161,10 +2028,8 @@ void move_player(int dir, int do_pickup)
 						can_move = TRUE;
 
 						/* Feather fall makes one lightfooted. */
-						if (p_ptr->ffall)
-							temp = 49 + randint(51);
-						else
-							temp = 124 + randint(126);
+						if (p_ptr->ffall) temp = 49 + randint(51);
+						else temp = 124 + randint(126);
 
 						/* Will take serious fire damage. */
 						fire_dam(temp, "burnt to a cinder in molten lava");
@@ -2181,17 +2046,10 @@ void move_player(int dir, int do_pickup)
 			/* If the player can move, handle various things. */
 			if (can_move)
 			{
-#if 1 /* ALLOW_SOUND -- TNB */
-				sound(SNDGRP_EVENT, SND_WALK, 0x01);
-				if (cave_feat[y][x] == FEAT_WATER)
-				{
-					sound(SNDGRP_EVENT, SND_WALK_WATER, 0x01);
-				}
-				sound_flush();
-#endif /* TNB */
-
 				/* Move player */
 				monster_swap(py, px, y, x);
+				Bind_Position(0, 0, 0, p_ptr->py, p_ptr->px); /* TNB */
+				sound_flush(); /* TNB */
 
 				/* New location */
 				y = py = p_ptr->py;
@@ -2202,7 +2060,7 @@ void move_player(int dir, int do_pickup)
 
 				/* Spontaneous Searching */
 				if ((p_ptr->skill_fos > 49) ||
-					(0 == rand_int(50 - p_ptr->skill_fos)))
+				    (0 == rand_int(50 - p_ptr->skill_fos)))
 				{
 					search();
 				}
@@ -2213,18 +2071,15 @@ void move_player(int dir, int do_pickup)
 					search();
 				}
 
-				/* Handle "objects".  Do not use extra energy for 
+				/* Handle "objects".  Do not use extra energy for
 				 * objects picked up.
 				 */
-#ifdef ALLOW_EASY_ALTER	/* TNB */
-				(void) py_pickup(jumping != always_pickup);
-#else /* ALLOW_EASY_ALTER -- TNB */
-				(void) py_pickup(do_pickup);
-#endif /* ALLOW_EASY_ALTER -- TNB */
+				if (do_pickup) p_ptr->notice |= (PN_PICKUP1);
+				else p_ptr->notice |= (PN_PICKUP0);
 
 				/* Handle "store doors" */
 				if ((cave_feat[y][x] >= FEAT_SHOP_HEAD) &&
-					(cave_feat[y][x] <= FEAT_SHOP_TAIL))
+				   (cave_feat[y][x] <= FEAT_SHOP_TAIL))
 				{
 					/* Disturb */
 					disturb(0, 0);
@@ -2240,7 +2095,6 @@ void move_player(int dir, int do_pickup)
 					disturb(0, 0);
 
 					/* Message */
-					sound(SNDGRP_EVENT, SND_DISCOVER, 0); /* ALLOW_SOUND */
 					msg_print("You stumble upon a trap!");
 
 					/* Pick a trap */
@@ -2252,13 +2106,20 @@ void move_player(int dir, int do_pickup)
 
 				/* Set off an visible trap */
 				else if ((cave_feat[y][x] >= FEAT_TRAP_HEAD) &&
-					(cave_feat[y][x] <= FEAT_TRAP_TAIL))
+				  (cave_feat[y][x] <= FEAT_TRAP_TAIL))
 				{
 					/* Disturb */
 					disturb(0, 0);
 
 					/* Hit the floor trap. */
 					hit_trap(y, x);
+				}
+
+				/* Walk on a monster trap */
+				else if ((cave_feat[y][x] >= FEAT_MTRAP_HEAD) &&
+				  (cave_feat[y][x] <= FEAT_MTRAP_TAIL))
+				{
+					msg_print("You inspect your cunning trap.");
 				}
 			}
 		}
@@ -2276,16 +2137,13 @@ static int see_wall(int dir, int y, int x)
 	x += ddx[dir];
 
 	/* Illegal grids are not known walls XXX XXX XXX */
-	if (!in_bounds(y, x))
-		return (FALSE);
+	if (!in_bounds(y, x)) return (FALSE);
 
 	/* Non-wall grids are not known walls */
-	if (cave_feat[y][x] < FEAT_SECRET)
-		return (FALSE);
+	if (cave_feat[y][x] < FEAT_SECRET) return (FALSE);
 
 	/* Unknown walls are not known walls */
-	if (!(cave_info[y][x] & (CAVE_MARK)))
-		return (FALSE);
+	if (!(cave_info[y][x] & (CAVE_MARK))) return (FALSE);
 
 	/* Default */
 	return (TRUE);
@@ -2302,12 +2160,10 @@ static int see_nothing(int dir, int y, int x)
 	x += ddx[dir];
 
 	/* Illegal grids are unknown XXX XXX XXX */
-	if (!in_bounds(y, x))
-		return (TRUE);
+	if (!in_bounds(y, x)) return (TRUE);
 
 	/* Memorized grids are always known */
-	if (cave_info[y][x] & (CAVE_MARK))
-		return (FALSE);
+	if (cave_info[y][x] & (CAVE_MARK)) return (FALSE);
 
 	/* Default */
 	return (TRUE);
@@ -2470,12 +2326,13 @@ static int see_nothing(int dir, int y, int x)
  * Hack -- allow quick "cycling" through the legal directions
  */
 static byte cycle[] =
-	{ 1, 2, 3, 6, 9, 8, 7, 4, 1, 2, 3, 6, 9, 8, 7, 4, 1 };
+{ 1, 2, 3, 6, 9, 8, 7, 4, 1, 2, 3, 6, 9, 8, 7, 4, 1 };
 
 /*
  * Hack -- map each direction into the "middle" of the "cycle[]" array
  */
-static byte chome[] = { 0, 8, 9, 10, 7, 0, 11, 6, 5, 4 };
+static byte chome[] =
+{ 0, 8, 9, 10, 7, 0, 11, 6, 5, 4 };
 
 
 
@@ -2529,28 +2386,28 @@ static void run_init(int dir)
 	i = chome[dir];
 
 	/* Check for nearby wall */
-	if (see_wall(cycle[i + 1], py, px))
+	if (see_wall(cycle[i+1], py, px))
 	{
 		p_ptr->run_break_left = TRUE;
 		shortleft = TRUE;
 	}
 
 	/* Check for distant wall */
-	else if (see_wall(cycle[i + 1], row, col))
+	else if (see_wall(cycle[i+1], row, col))
 	{
 		p_ptr->run_break_left = TRUE;
 		deepleft = TRUE;
 	}
 
 	/* Check for nearby wall */
-	if (see_wall(cycle[i - 1], py, px))
+	if (see_wall(cycle[i-1], py, px))
 	{
 		p_ptr->run_break_right = TRUE;
 		shortright = TRUE;
 	}
 
 	/* Check for distant wall */
-	else if (see_wall(cycle[i - 1], row, col))
+	else if (see_wall(cycle[i-1], row, col))
 	{
 		p_ptr->run_break_right = TRUE;
 		deepright = TRUE;
@@ -2620,20 +2477,6 @@ static bool run_test(void)
 	/* Range of newly adjacent grids */
 	max = (prev_dir & 0x01) + 1;
 
-	/* break run when leaving trap detected region */
-	if (disturb_trap_detect && p_ptr->dtrap_x && p_ptr->dtrap_y &&
-		p_ptr->dtrap_rad)
-	{
-		if (distance(p_ptr->py, p_ptr->px, p_ptr->dtrap_y,
-				p_ptr->dtrap_x) >= p_ptr->dtrap_rad)
-		{
-			p_ptr->dtrap_x = 0;
-			p_ptr->dtrap_y = 0;
-			p_ptr->dtrap_rad = 0;
-			return (TRUE);
-		}
-	}
-
 	/* Look at every newly adjacent square. */
 	for (i = -max; i <= max; i++)
 	{
@@ -2654,13 +2497,11 @@ static bool run_test(void)
 			monster_type *m_ptr = &m_list[cave_m_idx[row][col]];
 
 			/* Visible monster */
-			if (m_ptr->ml)
-				return (TRUE);
+			if (m_ptr->ml) return (TRUE);
 		}
 
 		/* Visible objects abort running */
-		for (this_o_idx = cave_o_idx[row][col]; this_o_idx;
-			this_o_idx = next_o_idx)
+		for (this_o_idx = cave_o_idx[row][col]; this_o_idx; this_o_idx = next_o_idx)
 		{
 			object_type *o_ptr;
 
@@ -2671,8 +2512,7 @@ static bool run_test(void)
 			next_o_idx = o_ptr->next_o_idx;
 
 			/* Visible object */
-			if (o_ptr->marked)
-				return (TRUE);
+			if (o_ptr->marked) return (TRUE);
 		}
 
 
@@ -2687,24 +2527,24 @@ static bool run_test(void)
 			/* Examine the terrain */
 			switch (cave_feat[row][col])
 			{
-					/* Floors */
+				/* Floors */
 				case FEAT_FLOOR:
 
-					/* Invis traps */
+				/* Invis traps */
 				case FEAT_INVIS:
 
-					/* Secret doors */
+				/* Secret doors */
 				case FEAT_SECRET:
 
-					/* Normal veins */
+				/* Normal veins */
 				case FEAT_MAGMA:
 				case FEAT_QUARTZ:
 
-					/* Hidden treasure */
+				/* Hidden treasure */
 				case FEAT_MAGMA_H:
 				case FEAT_QUARTZ_H:
 
-					/* Special passable terrain. */
+				/* Special passable terrain. */
 				case FEAT_LAVA:
 				case FEAT_WATER:
 				case FEAT_TREE:
@@ -2716,7 +2556,7 @@ static bool run_test(void)
 					break;
 				}
 
-					/* Walls */
+				/* Walls */
 				case FEAT_WALL_EXTRA:
 				case FEAT_WALL_INNER:
 				case FEAT_WALL_OUTER:
@@ -2733,25 +2573,23 @@ static bool run_test(void)
 					break;
 				}
 
-					/* Open doors */
+				/* Open doors */
 				case FEAT_OPEN:
 				case FEAT_BROKEN:
 				{
 					/* Option -- ignore */
-					if (run_ignore_doors)
-						notice = FALSE;
+					if (run_ignore_doors) notice = FALSE;
 
 					/* Done */
 					break;
 				}
 
-					/* Stairs */
+				/* Stairs */
 				case FEAT_LESS:
 				case FEAT_MORE:
 				{
 					/* Option -- ignore */
-					if (run_ignore_stairs)
-						notice = FALSE;
+					if (run_ignore_stairs) notice = FALSE;
 
 					/* Done */
 					break;
@@ -2759,8 +2597,7 @@ static bool run_test(void)
 			}
 
 			/* Interesting feature */
-			if (notice)
-				return (TRUE);
+			if (notice) return (TRUE);
 
 			/* The grid is "visible" */
 			inv = FALSE;
@@ -2844,7 +2681,7 @@ static bool run_test(void)
 			/* Unknown grid or non-wall */
 			/* Was: cave_floor_bold(row, col) */
 			if (!(cave_info[row][col] & (CAVE_MARK)) ||
-				(cave_feat[row][col] < FEAT_SECRET))
+			    (cave_feat[row][col] < FEAT_SECRET))
 			{
 				/* Looking to break right */
 				if (p_ptr->run_break_right)
@@ -2875,7 +2712,7 @@ static bool run_test(void)
 			/* Unknown grid or non-wall */
 			/* Was: cave_floor_bold(row, col) */
 			if (!(cave_info[row][col] & (CAVE_MARK)) ||
-				(cave_feat[row][col] < FEAT_SECRET))
+			    (cave_feat[row][col] < FEAT_SECRET))
 			{
 				/* Looking to break left */
 				if (p_ptr->run_break_left)
@@ -2936,12 +2773,13 @@ static bool run_test(void)
 			/* Don't see that it is closed off. */
 			/* This could be a potential corner or an intersection. */
 			if (!see_wall(option, row, col) ||
-				!see_wall(check_dir, row, col))
+			    !see_wall(check_dir, row, col))
 			{
 				/* Can not see anything ahead and in the direction we */
 				/* are turning, assume that it is a potential corner. */
-				if (run_use_corners && see_nothing(option, row, col) &&
-					see_nothing(option2, row, col))
+				if (run_use_corners &&
+				    see_nothing(option, row, col) &&
+				    see_nothing(option2, row, col))
 				{
 					p_ptr->run_cur_dir = option;
 					p_ptr->run_old_dir = option2;
@@ -3027,9 +2865,5 @@ void run_step(int dir)
 	p_ptr->energy_use = 100;
 
 	/* Move the player, using the "pickup" flag */
-#if 1
-	move_player(p_ptr->run_cur_dir, FALSE);
-#else
 	move_player(p_ptr->run_cur_dir, always_pickup);
-#endif
 }

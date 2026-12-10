@@ -20,10 +20,13 @@ Original contributions created for **omnibandtk-redux**—including build config
 The C and Tcl/Tk source files written by Tim Baker (`OmnibandTk/`, `AngbandTk/`, `ZAngbandTk/`, `KAngbandTk/`, `OAngbandTk/`, `dbwin/`), subsequent community maintenance from **angbandplus-omnibandtk**, and the upstream game engines are distributed under the traditional **Angband Licence**:
 
 > Copyright © 1997–2009 Tim Baker  
-> Copyright © 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke, Robert Ruehlmann  
-> Copyright © 1997–2001 Topi Ylinen, Robert Ruehlmann, and the ZAngband Development Team  
+> Copyright © 1985 Robert Alan Koeneke (Moria), © 1989 James E. Wilson (Umoria)  
+> Copyright © 1990–1994 Alex Cutler, Andy Astrand, Sean Marsh, Geoff Hill, Charles Teague, Charles Swiger (Angband 2.0–2.6.2)  
+> Copyright © 1994–2001 Ben Harrison, Robert Ruehlmann (Angband 2.7.0–2.9.3 / 3.0.3)  
+> Copyright © 1997–2002 Topi Ylinen, Robert Ruehlmann, Steven Fuerst, and the ZAngband Development Team (Zangband 2.4.0–2.6.2)  
 > Copyright © Ken Wigle, Mark Howson, and John I'anson-Holton (Kangband 2.8.3–2.9.3r1; archived via Nick McConnell's `AngbandPlus`)  
-> Copyright © Leon Marrick, Bahman Rabii (OAngband)  
+> Copyright © 1998–1999 Leon Marrick (Oangband 0.1.0–0.4.0)  
+> Copyright © 2000–2006 Bahman Rabii and contributors including Christer J. Nyfalt (Oangband 0.5.0–1.1.0; archived at `github.com/oangband/Oangband`)  
 > Copyright © Andrew White (APWBorg)  
 >
 > This software may be copied and distributed for educational, research, and not for profit purposes provided that this copyright and statement are included in all such copies. Other copyrights may also apply.

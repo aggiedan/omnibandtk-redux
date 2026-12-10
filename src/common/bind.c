@@ -530,7 +530,11 @@ static void ExpandPy(QE_ExpandArgs *args)
 					}
 					else
 					{
+#if defined(OANGBANDTK)
+						expadv = (s32b)(player_exp[p_ptr->lev - 1]);
+#else
 						expadv = (s32b)(player_exp[p_ptr->lev - 1] * p_ptr->expfact / 100L);
+#endif
 					}
 					QE_ExpandNumber(expadv, args->result);
 					return;
@@ -588,7 +592,7 @@ static void ExpandPy(QE_ExpandArgs *args)
 			switch (args->which)
 			{
 				case 'c': /* title */
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 					ExtToUtf_ExpandString((char *) PLAYER_TITLE(), args->result);
 #else
 					ExtToUtf_ExpandString((char *) player_title[p_ptr->pclass][(p_ptr->lev-1)/5], args->result);

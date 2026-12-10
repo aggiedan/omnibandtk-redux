@@ -5,6 +5,14 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased] — 2026
 
+### OAngbandTk 1.1.0r1
+- **Engine Upgrade (Oangband 0.5.1 → 1.1.0):**
+  - Upgraded `variant/OAngbandTk/` to the final upstream release, **Oangband 1.1.0** (Leon Marrick & Bahman Rabii), replacing `melee1.c`/`melee2.c` with `monattk.c`/`monmove.c` and adding `tnb-o110.c`.
+  - Synced all Oangband 1.1.0 `lib/edit/`, `lib/help/`, `lib/file/`, and `lib/info/` assets (including externalized `p_class.txt`, `p_race.txt`, `p_magic.txt`, `p_chest.txt`, `p_hist.txt`, `set_item.txt`, `shop_own.txt`, `cost_adj.txt`, and `themed.txt`) and updated `version.txt` to `1.1.0r1`.
+  - Adapted the shared frontend (`src/common/`) for Oangband 1.1.0's `rp_info`/`cp_info`/`mp_info`, `p_resist[]`, `freq_ranged`, `set_type *s_info`, and `object_info(buf[2048])` while keeping all 4 variants + `borg.dll` compiling cleanly.
+  - Re-wired and audited all OmnibandTk UI, modal window, store, haggling, spellbook, targeting, torchlight/map-update, sound (`o110_sound_bridge`), and clean-exit hooks across the Oangband 1.1.0 source files.
+  - Updated `tk/options.tcl` (`fast_flow` removed, `carry_query_flag` → `query_floor`) and `variant/OAngbandTk/tk/config/feature` (monster trap features `80..95`) for Oangband 1.1.0 compatibility, and updated in-game changelog (`variant/OAngbandTk/tk/doc/changes.html`).
+
 ### ZAngbandTk 2.6.2r1
 - **Engine Upgrade (Zangband 2.4.0 → 2.6.2):**
   - Ported Zangband 2.6.2 (`fields.c`, `wild.h`, `wild1.c`, `wild2.c`), introducing the fields engine, fractal scrolling wilderness generator, and the new `Ghoul` race.

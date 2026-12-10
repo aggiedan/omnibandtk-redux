@@ -1,6 +1,6 @@
 /* File: store.c */
 
-/* Store comments, racial penalties, what an item will cost, store 
+/* Store comments, racial penalties, what an item will cost, store
  * inventory management, what a store will buy (what stores will sell
  * is in init2.c, and store owners in tables.c), interacting with the
  * stores (entering, haggling, buying, selling, leaving, getting kicked
@@ -14,15 +14,15 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
-#define TNB_STORE_PROMPTS /* minimize store prompts with auto_haggle -- TNB */
+#define sound(val) o110_sound(val)
+
 
 
 #define MAX_COMMENT_1	6
 
-static cptr comment_1[MAX_COMMENT_1] = {
+static cptr comment_1[MAX_COMMENT_1] =
+{
 	"Okay.",
 	"Fine.",
 	"Accepted!",
@@ -33,14 +33,16 @@ static cptr comment_1[MAX_COMMENT_1] = {
 
 #define MAX_COMMENT_2A	2
 
-static cptr comment_2a[MAX_COMMENT_2A] = {
+static cptr comment_2a[MAX_COMMENT_2A] =
+{
 	"You try my patience.  %s is final.",
 	"My patience grows thin.  %s is final."
 };
 
 #define MAX_COMMENT_2B	12
 
-static cptr comment_2b[MAX_COMMENT_2B] = {
+static cptr comment_2b[MAX_COMMENT_2B] =
+{
 	"I can take no less than %s gold pieces.",
 	"I will accept no less than %s gold pieces.",
 	"Ha!  No less than %s gold pieces.",
@@ -57,7 +59,8 @@ static cptr comment_2b[MAX_COMMENT_2B] = {
 
 #define MAX_COMMENT_3A	2
 
-static cptr comment_3a[MAX_COMMENT_3A] = {
+static cptr comment_3a[MAX_COMMENT_3A] =
+{
 	"You try my patience.  %s is final.",
 	"My patience grows thin.  %s is final."
 };
@@ -65,7 +68,8 @@ static cptr comment_3a[MAX_COMMENT_3A] = {
 
 #define MAX_COMMENT_3B	12
 
-static cptr comment_3b[MAX_COMMENT_3B] = {
+static cptr comment_3b[MAX_COMMENT_3B] =
+{
 	"Perhaps %s gold pieces?",
 	"How about %s gold pieces?",
 	"I will pay no more than %s gold pieces.",
@@ -82,7 +86,8 @@ static cptr comment_3b[MAX_COMMENT_3B] = {
 
 #define MAX_COMMENT_4A	4
 
-static cptr comment_4a[MAX_COMMENT_4A] = {
+static cptr comment_4a[MAX_COMMENT_4A] =
+{
 	"Enough!  You have abused me once too often!",
 	"Arghhh!  I have had enough abuse for one day!",
 	"That does it!  You shall waste my time no more!",
@@ -91,7 +96,8 @@ static cptr comment_4a[MAX_COMMENT_4A] = {
 
 #define MAX_COMMENT_4B	4
 
-static cptr comment_4b[MAX_COMMENT_4B] = {
+static cptr comment_4b[MAX_COMMENT_4B] =
+{
 	"Leave my store!",
 	"Get out of my sight!",
 	"Begone, you scoundrel!",
@@ -100,7 +106,8 @@ static cptr comment_4b[MAX_COMMENT_4B] = {
 
 #define MAX_COMMENT_5	8
 
-static cptr comment_5[MAX_COMMENT_5] = {
+static cptr comment_5[MAX_COMMENT_5] =
+{
 	"Try again.",
 	"Ridiculous!",
 	"You will have to do better than that!",
@@ -113,7 +120,8 @@ static cptr comment_5[MAX_COMMENT_5] = {
 
 #define MAX_COMMENT_6	4
 
-static cptr comment_6[MAX_COMMENT_6] = {
+static cptr comment_6[MAX_COMMENT_6] =
+{
 	"I must have heard you wrong.",
 	"I'm sorry, I missed that.",
 	"I'm sorry, what was that?",
@@ -139,7 +147,7 @@ static void say_comment_2(s32b value, int annoyed)
 	char tmp_val[80];
 
 	/* Prepare a string to insert */
-	sprintf(tmp_val, "%ld", (long) value);
+	sprintf(tmp_val, "%ld", (long)value);
 
 	/* Final offer */
 	if (annoyed > 0)
@@ -165,7 +173,7 @@ static void say_comment_3(s32b value, int annoyed)
 	char tmp_val[80];
 
 	/* Prepare a string to insert */
-	sprintf(tmp_val, "%ld", (long) value);
+	sprintf(tmp_val, "%ld", (long)value);
 
 	/* Final offer */
 	if (annoyed > 0)
@@ -218,7 +226,8 @@ static void say_comment_6(void)
 
 #define MAX_COMMENT_7A	4
 
-static cptr comment_7a[MAX_COMMENT_7A] = {
+static cptr comment_7a[MAX_COMMENT_7A] =
+{
 	"Arrgghh!",
 	"You bastard!",
 	"You hear someone sobbing...",
@@ -227,7 +236,8 @@ static cptr comment_7a[MAX_COMMENT_7A] = {
 
 #define MAX_COMMENT_7B	4
 
-static cptr comment_7b[MAX_COMMENT_7B] = {
+static cptr comment_7b[MAX_COMMENT_7B] =
+{
 	"Pamawitz!",
 	"You fiend!",
 	"The shopkeeper curses at you.",
@@ -236,7 +246,8 @@ static cptr comment_7b[MAX_COMMENT_7B] = {
 
 #define MAX_COMMENT_7C	4
 
-static cptr comment_7c[MAX_COMMENT_7C] = {
+static cptr comment_7c[MAX_COMMENT_7C] =
+{
 	"Cool!",
 	"You've made my day!",
 	"The shopkeeper giggles.",
@@ -245,7 +256,8 @@ static cptr comment_7c[MAX_COMMENT_7C] = {
 
 #define MAX_COMMENT_7D	4
 
-static cptr comment_7d[MAX_COMMENT_7D] = {
+static cptr comment_7d[MAX_COMMENT_7D] =
+{
 	"Yipee!",
 	"I think I'll retire!",
 	"The shopkeeper jumps for joy.",
@@ -264,52 +276,40 @@ static void purchase_analyze(s32b price, s32b value, s32b guess)
 	if ((value <= 0) && (price > value))
 	{
 		/* Comment */
-		sound(SNDGRP_EVENT, SND_STORE_SELL_BAD, 0);	/* ALLOW_SOUND */
 		message(MSG_STORE1, 0, comment_7a[rand_int(MAX_COMMENT_7A)]);
 
 		/* Sound */
-#ifndef ALLOW_SOUND
 		sound(SOUND_STORE1);
-#endif
 	}
 
 	/* Item was cheaper than we thought, and we paid more than necessary */
 	else if ((value < guess) && (price > value))
 	{
 		/* Comment */
-		sound(SNDGRP_EVENT, SND_STORE_SELL_BAD, 0);	/* ALLOW_SOUND */
 		message(MSG_STORE2, 0, comment_7b[rand_int(MAX_COMMENT_7B)]);
 
 		/* Sound */
-#ifndef ALLOW_SOUND
 		sound(SOUND_STORE2);
-#endif
 	}
 
 	/* Item was a good bargain, and we got away with it */
 	else if ((value > guess) && (value < (4 * guess)) && (price < value))
 	{
 		/* Comment */
-		sound(SNDGRP_EVENT, SND_STORE_SELL_GOOD, 0); /* ALLOW_SOUND */
 		message(MSG_STORE3, 0, comment_7c[rand_int(MAX_COMMENT_7C)]);
 
 		/* Sound */
-#ifndef ALLOW_SOUND
 		sound(SOUND_STORE3);
-#endif
 	}
 
 	/* Item was a great bargain, and we got away with it */
 	else if ((value > guess) && (price < value))
 	{
 		/* Comment */
-		sound(SNDGRP_EVENT, SND_STORE_SELL_GOOD, 0); /* ALLOW_SOUND */
 		message(MSG_STORE4, 0, comment_7d[rand_int(MAX_COMMENT_7D)]);
 
 		/* Sound */
-#ifndef ALLOW_SOUND
 		sound(SOUND_STORE4);
-#endif
 	}
 }
 
@@ -343,7 +343,7 @@ static store_type *st_ptr = NULL;
 static owner_type *ot_ptr = NULL;
 
 /*
- * Determine the price of an object (qty one) in a store.  Altered in 
+ * Determine the price of an object (qty one) in a store.  Altered in
  * Oangband.
  *
  * This function takes into account the player's charisma, and the
@@ -354,27 +354,23 @@ static owner_type *ot_ptr = NULL;
  * Racial adjustments run from 85 to 130.
  * Greed adjustments run from 102 to 210.
  */
-static s32b price_item(object_type * o_ptr, int greed, bool flip)
+static s32b price_item(object_type *o_ptr, int greed, bool flip)
 {
 	int racial_factor, charisma_factor;
 	s32b offer_adjustment;
 	s32b price;
 
-
 	/* Get the value of one of the items */
 	price = object_value(o_ptr);
 
 	/* Worthless items */
-	if (price <= 0)
-		return (0L);
+	if (price <= 0) return (0L);
 
 	/* Compute the racial factor */
-	racial_factor =
-		g_info[(ot_ptr->owner_race * MAX_P_IDX) + p_ptr->prace];
+	racial_factor = g_info[(ot_ptr->owner_race * MAX_P_IDX) + p_ptr->prace];
 
 	/* Paranoia */
-	if (!racial_factor)
-		racial_factor = 100;
+	if (!racial_factor) racial_factor=100;
 
 	/* Add in the charisma factor */
 	charisma_factor = adj_chr_gold[p_ptr->stat_ind[A_CHR]];
@@ -383,32 +379,29 @@ static s32b price_item(object_type * o_ptr, int greed, bool flip)
 	if (flip)
 	{
 		/* Calculate the offer adjustment (x100). */
-		offer_adjustment =
-			100000000L / (racial_factor * charisma_factor * greed);
+		offer_adjustment = 100000000L / (racial_factor *
+					 charisma_factor * greed);
 
 		/* Never get "silly" */
-		if (offer_adjustment > 100L)
-			offer_adjustment = 100L;
+		if (offer_adjustment > 100L) offer_adjustment = 100L;
 	}
 
 	/* Shop is selling */
 	else
 	{
 		/* Calculate the offer adjustment (x100). */
-		offer_adjustment =
-			1L * (long) racial_factor *charisma_factor * greed / 10000L;
+		offer_adjustment = 1L * (long)racial_factor * charisma_factor *
+					 greed / 10000L;
 
 		/* Never get "silly" */
-		if (offer_adjustment < 100L)
-			offer_adjustment = 100L;
+		if (offer_adjustment < 100L) offer_adjustment = 100L;
 	}
 
 	/* Compute the final price (with rounding) */
 	price = (price * offer_adjustment + 50L) / 100L;
 
 	/* Note -- Never become "free" */
-	if (price <= 0L)
-		return (1L);
+	if (price <= 0L) return (1L);
 
 	/* Return the price */
 	return (price);
@@ -433,7 +426,7 @@ static int mass_roll(int num, int max)
  * Certain "cheap" objects should be created in "piles"
  * Some objects can be sold at a "discount" (in small piles)
  */
-static void mass_produce(object_type * o_ptr)
+static void mass_produce(object_type *o_ptr)
 {
 	int size = 1;
 	int discount = 0;
@@ -446,35 +439,30 @@ static void mass_produce(object_type * o_ptr)
 	/* Analyze the type */
 	switch (o_ptr->tval)
 	{
-			/* Food, Flasks, and Lites */
+		/* Food, Flasks, and Lites */
 		case TV_FOOD:
 		case TV_FLASK:
 		case TV_LITE:
 		{
-			if (cost < 6L)
-				size += mass_roll(3, 5);
-			if (cost < 21L)
-				size += mass_roll(3, 5);
+			if (cost < 6L) size += mass_roll(3, 5);
+			if (cost < 21L) size += mass_roll(3, 5);
 			break;
 		}
 
-			/* The Black Market sells potions and scrolls in *quantity*.  This 
-			 * allows certain utility objects to be actually worth using. -LM-
-			 */
+		/* The Black Market sells potions and scrolls in *quantity*.  This
+		 * allows certain utility objects to be actually worth using. -LM-
+		 */
 		case TV_POTION:
 		case TV_SCROLL:
 		{
 			if ((store_num == 6) && (randint(2) == 1))
 			{
-				if (cost < 400L)
-					size += mass_roll(15, 3);
+				if (cost < 400L) size += mass_roll(15,3);
 			}
 			else
 			{
-				if (cost < 61L)
-					size += mass_roll(3, 5);
-				if (cost < 241L)
-					size += mass_roll(1, 5);
+				if (cost < 61L) size += mass_roll(3, 5);
+				if (cost < 241L) size += mass_roll(1, 5);
 			}
 			break;
 		}
@@ -484,10 +472,8 @@ static void mass_produce(object_type * o_ptr)
 		case TV_DRUID_BOOK:
 		case TV_NECRO_BOOK:
 		{
-			if (cost < 51L)
-				size += mass_roll(2, 3);
-			if (cost < 501L)
-				size += mass_roll(1, 3);
+			if (cost < 51L) size += mass_roll(2, 3);
+			if (cost < 501L) size += mass_roll(1, 3);
 			break;
 		}
 
@@ -505,12 +491,9 @@ static void mass_produce(object_type * o_ptr)
 		case TV_DIGGING:
 		case TV_BOW:
 		{
-			if (o_ptr->name2)
-				break;
-			if (cost < 11L)
-				size += mass_roll(3, 5);
-			if (cost < 101L)
-				size += mass_roll(2, 5);
+			if (o_ptr->name2) break;
+			if (cost < 11L) size += mass_roll(3, 5);
+			if (cost < 101L) size += mass_roll(2, 5);
 			break;
 		}
 
@@ -519,28 +502,23 @@ static void mass_produce(object_type * o_ptr)
 		case TV_ARROW:
 		case TV_BOLT:
 		{
-			if (cost < 6L)
-				size += mass_roll(2, 5);
-			if (cost < 51L)
-				size += mass_roll(2, 5);
-			if (cost < 501L)
-				size += mass_roll(12, 5);
+			if (cost < 6L) size += mass_roll(2, 5);
+			if (cost < 51L) size += mass_roll(2, 5);
+			if (cost < 501L) size += mass_roll(12, 5);
 			break;
 		}
 
-			/*  Because many rods (and a few wands and staffs) are useful mainly 
-			 * in quantity, the Black Market will occasionally have a bunch of 
-			 * one kind. -LM- */
+		/*  Because many rods (and a few wands and staffs) are useful mainly
+		 * in quantity, the Black Market will occasionally have a bunch of
+		 * one kind. -LM- */
 		case TV_ROD:
 		case TV_WAND:
 		case TV_STAFF:
 		{
 			if ((store_num == 6) && (randint(3) == 1))
 			{
-				if (cost < 1601L)
-					size += mass_roll(1, 5);
-				else if (cost < 3201L)
-					size += mass_roll(1, 3);
+				if (cost < 1601L) size += mass_roll(1, 5);
+				else if (cost < 3201L) size += mass_roll(1, 3);
 			}
 			/* Ensure that mass-produced rods and wands get the correct pvals. */
 			if ((o_ptr->tval == TV_ROD) || (o_ptr->tval == TV_WAND))
@@ -552,29 +530,25 @@ static void mass_produce(object_type * o_ptr)
 	}
 
 
-	/* Determine the discount probability modifier.   The purpose of this is to 
-	 * make shopkeepers with low purses offer more sales, as one might expect. 
+	/* Determine the discount probability modifier.   The purpose of this is to
+	 * make shopkeepers with low purses offer more sales, as one might expect.
 	 * -LM-
 	 */
 
 	/* Hack -- determine the maximum possible purse available at any one store. */
-	if (store_num == 1)
-		max_purse = 450;
-	if (store_num == 4)
-		max_purse = 15000;
-	else
-		max_purse = 30000;
+	if (store_num == 1) max_purse = 450;
+	if (store_num == 4) max_purse = 15000;
+	else max_purse = 30000;
 
 	/* This to prevent integer math ruining accuracy. */
 	temp = ot_ptr->max_cost / 10;
 
 	/* Determine discount probability (inflated by 10) but stay reasonable. */
 	discount_probability = max_purse / temp;
-	if (discount_probability > 50)
-		discount_probability = 50;
+	if (discount_probability > 50) discount_probability = 50;
 
 
-	/* Pick a discount.  Despite the changes in the formulas, average discount 
+	/* Pick a discount.  Despite the changes in the formulas, average discount
 	 * frequency hasn't changed much. */
 	if (cost < 5)
 	{
@@ -638,8 +612,7 @@ static s16b label_to_store(int c)
 	i = (islower(c) ? A2I(c) : -1);
 
 	/* Verify the index */
-	if ((i < 0) || (i >= st_ptr->stock_num))
-		return (-1);
+	if ((i < 0) || (i >= st_ptr->stock_num)) return (-1);
 
 	/* Return the index */
 	return (i);
@@ -652,60 +625,44 @@ static s16b label_to_store(int c)
  *
  * See "object_similar()" for the same function for the "player"
  */
-static bool store_object_similar(object_type * o_ptr, object_type * j_ptr)
+static bool store_object_similar(object_type *o_ptr, object_type *j_ptr)
 {
 	/* Hack -- Identical items cannot be stacked */
-	if (o_ptr == j_ptr)
-		return (0);
+	if (o_ptr == j_ptr) return (0);
 
 	/* Different objects cannot be stacked */
-	if (o_ptr->k_idx != j_ptr->k_idx)
-		return (0);
+	if (o_ptr->k_idx != j_ptr->k_idx) return (0);
 
 	/* Different charges (etc) cannot be stacked, unless wands or rods. */
-	if ((o_ptr->pval != j_ptr->pval) && (o_ptr->tval != TV_WAND) &&
-		(o_ptr->tval != TV_ROD))
-		return (0);
+	if ((o_ptr->pval != j_ptr->pval) && (o_ptr->tval != TV_WAND) && (o_ptr->tval != TV_ROD)) return (0);
 
 	/* Require many identical values */
-	if (o_ptr->to_h != j_ptr->to_h)
-		return (0);
-	if (o_ptr->to_d != j_ptr->to_d)
-		return (0);
-	if (o_ptr->to_a != j_ptr->to_a)
-		return (0);
+	if (o_ptr->to_h	 !=  j_ptr->to_h) return (0);
+	if (o_ptr->to_d	 !=  j_ptr->to_d) return (0);
+	if (o_ptr->to_a	 !=  j_ptr->to_a) return (0);
 
 	/* Require identical "artifact" names */
-	if (o_ptr->name1 != j_ptr->name1)
-		return (0);
+	if (o_ptr->name1 != j_ptr->name1) return (0);
 
 	/* Require identical "ego-item" names */
-	if (o_ptr->name2 != j_ptr->name2)
-		return (0);
+	if (o_ptr->name2 != j_ptr->name2) return (0);
 
 	/* Hack -- Never stack "powerful" items */
-	if (o_ptr->xtra1 || j_ptr->xtra1)
-		return (0);
+	if (o_ptr->xtra1 || j_ptr->xtra1) return (0);
 
 	/* Hack -- Never stack recharging items */
-	if (o_ptr->timeout || j_ptr->timeout)
-		return (0);
+	if (o_ptr->timeout || j_ptr->timeout) return (0);
 
 	/* Require many identical values */
-	if (o_ptr->ac != j_ptr->ac)
-		return (0);
-	if (o_ptr->dd != j_ptr->dd)
-		return (0);
-	if (o_ptr->ds != j_ptr->ds)
-		return (0);
+	if (o_ptr->ac	 !=  j_ptr->ac)	  return (0);
+	if (o_ptr->dd	 !=  j_ptr->dd)	  return (0);
+	if (o_ptr->ds	 !=  j_ptr->ds)	  return (0);
 
 	/* Hack -- Never stack chests */
-	if (o_ptr->tval == TV_CHEST)
-		return (0);
+	if (o_ptr->tval == TV_CHEST) return (0);
 
 	/* Require matching discounts */
-	if (o_ptr->discount != j_ptr->discount)
-		return (0);
+	if (o_ptr->discount != j_ptr->discount) return (0);
 
 	/* They match, so they must be similar */
 	return (TRUE);
@@ -715,7 +672,7 @@ static bool store_object_similar(object_type * o_ptr, object_type * j_ptr)
 /*
  * Allow a store object to absorb another object
  */
-static void store_object_absorb(object_type * o_ptr, object_type * j_ptr)
+static void store_object_absorb(object_type *o_ptr, object_type *j_ptr)
 {
 	int total = o_ptr->number + j_ptr->number;
 
@@ -743,14 +700,13 @@ static void store_object_absorb(object_type * o_ptr, object_type * j_ptr)
  * it cannot hold.  Before, one could "nuke" objects this way, by
  * adding them to a pile which was already full.
  */
-static bool store_check_num(object_type * o_ptr)
+static bool store_check_num(object_type *o_ptr)
 {
 	int i;
 	object_type *j_ptr;
 
 	/* Free space is always usable */
-	if (st_ptr->stock_num < st_ptr->stock_size)
-		return TRUE;
+	if (st_ptr->stock_num < st_ptr->stock_size) return TRUE;
 
 	/* The "home" acts like the player */
 	if (store_num == STORE_HOME)
@@ -762,8 +718,7 @@ static bool store_check_num(object_type * o_ptr)
 			j_ptr = &st_ptr->stock[i];
 
 			/* Can the new object be combined with the old one? */
-			if (object_similar(j_ptr, o_ptr))
-				return (TRUE);
+			if (object_similar(j_ptr, o_ptr)) return (TRUE);
 		}
 	}
 
@@ -777,8 +732,7 @@ static bool store_check_num(object_type * o_ptr)
 			j_ptr = &st_ptr->stock[i];
 
 			/* Can the new object be combined with the old one? */
-			if (store_object_similar(j_ptr, o_ptr))
-				return (TRUE);
+			if (store_object_similar(j_ptr, o_ptr)) return (TRUE);
 		}
 	}
 
@@ -794,20 +748,15 @@ static bool store_check_num(object_type * o_ptr)
  *
  * Note that a shop-keeper must refuse to buy "worthless" objects
  */
-#if 1 /* TNB */
-bool store_will_buy(const object_type * o_ptr)
-#else /* TNB */
-static bool store_will_buy(object_type * o_ptr)
-#endif /* TNB */
+bool store_will_buy(const object_type *o_ptr)
 {
 	/* Hack -- The Home is simple */
-	if (store_num == STORE_HOME)
-		return (TRUE);
+	if (store_num == STORE_HOME) return (TRUE);
 
 	/* Switch on the store */
 	switch (store_num)
 	{
-			/* General Store */
+		/* General Store */
 		case 0:
 		{
 			/* Analyze the type */
@@ -822,14 +771,14 @@ static bool store_will_buy(object_type * o_ptr)
 				case TV_BOLT:
 				case TV_DIGGING:
 				case TV_CLOAK:
-					break;
+				break;
 				default:
-					return (FALSE);
+				return (FALSE);
 			}
 			break;
 		}
 
-			/* Armoury */
+		/* Armoury */
 		case 1:
 		{
 			/* Analyze the type */
@@ -844,14 +793,14 @@ static bool store_will_buy(object_type * o_ptr)
 				case TV_SOFT_ARMOR:
 				case TV_HARD_ARMOR:
 				case TV_DRAG_ARMOR:
-					break;
+				break;
 				default:
-					return (FALSE);
+				return (FALSE);
 			}
 			break;
 		}
 
-			/* Weapon Shop */
+		/* Weapon Shop */
 		case 2:
 		{
 			/* Analyze the type */
@@ -865,14 +814,14 @@ static bool store_will_buy(object_type * o_ptr)
 				case TV_HAFTED:
 				case TV_POLEARM:
 				case TV_SWORD:
-					break;
+				break;
 				default:
-					return (FALSE);
+				return (FALSE);
 			}
 			break;
 		}
 
-			/* Temple */
+		/* Temple */
 		case 3:
 		{
 			/* Analyze the type */
@@ -881,11 +830,11 @@ static bool store_will_buy(object_type * o_ptr)
 				case TV_SCROLL:
 				case TV_POTION:
 				case TV_HAFTED:
-					break;
+				break;
 
-					/* Hack -- The temple will buy known blessed swords and 
-					 * polearms.
-					 */
+				/* Hack -- The temple will buy known blessed swords and
+				 * polearms.
+				 */
 				case TV_SWORD:
 				case TV_POLEARM:
 				{
@@ -896,17 +845,16 @@ static bool store_will_buy(object_type * o_ptr)
 
 					if (f3 & (TR3_BLESSED) && object_known_p(o_ptr))
 						break;
-					else
-						return (FALSE);
+					else return (FALSE);
 				}
 
 				default:
-					return (FALSE);
+				return (FALSE);
 			}
 			break;
 		}
 
-			/* Alchemist */
+		/* Alchemist */
 		case 4:
 		{
 			/* Analyze the type */
@@ -914,14 +862,14 @@ static bool store_will_buy(object_type * o_ptr)
 			{
 				case TV_SCROLL:
 				case TV_POTION:
-					break;
+				break;
 				default:
-					return (FALSE);
+				return (FALSE);
 			}
 			break;
 		}
 
-			/* Magic Shop */
+		/* Magic Shop */
 		case 5:
 		{
 			/* Analyze the type */
@@ -932,14 +880,14 @@ static bool store_will_buy(object_type * o_ptr)
 				case TV_STAFF:
 				case TV_WAND:
 				case TV_ROD:
-					break;
+				break;
 				default:
-					return (FALSE);
+				return (FALSE);
 			}
 			break;
 		}
 
-			/* The Bookseller */
+		/* The Bookseller */
 		case 8:
 		{
 			/* Analyze the type */
@@ -949,17 +897,16 @@ static bool store_will_buy(object_type * o_ptr)
 				case TV_PRAYER_BOOK:
 				case TV_DRUID_BOOK:
 				case TV_NECRO_BOOK:
-					break;
+				break;
 				default:
-					return (FALSE);
+				return (FALSE);
 			}
 			break;
 		}
 	}
 
 	/* Ignore "worthless" items XXX XXX XXX */
-	if (object_value(o_ptr) <= 0)
-		return (FALSE);
+	if (object_value(o_ptr) <= 0) return (FALSE);
 
 	/* Assume okay */
 	return (TRUE);
@@ -977,7 +924,7 @@ static bool store_will_buy(object_type * o_ptr)
  * Also note that it may not correctly "adapt" to "knowledge" becoming
  * known, the player may have to pick stuff up and drop it again.
  */
-static int home_carry(object_type * o_ptr)
+static int home_carry(object_type *o_ptr)
 {
 	int i, slot;
 	s32b value, j_value;
@@ -1002,8 +949,7 @@ static int home_carry(object_type * o_ptr)
 	}
 
 	/* No space? */
-	if (st_ptr->stock_num >= st_ptr->stock_size)
-		return (-1);
+	if (st_ptr->stock_num >= st_ptr->stock_size) return (-1);
 
 
 	/* Determine the "value" of the object */
@@ -1017,47 +963,37 @@ static int home_carry(object_type * o_ptr)
 
 		/* Hack -- readable books always come first */
 		if ((o_ptr->tval == mp_ptr->spell_book) &&
-			(j_ptr->tval != mp_ptr->spell_book)) break;
+		    (j_ptr->tval != mp_ptr->spell_book)) break;
 		if ((j_ptr->tval == mp_ptr->spell_book) &&
-			(o_ptr->tval != mp_ptr->spell_book)) continue;
+		    (o_ptr->tval != mp_ptr->spell_book)) continue;
 
 		/* Objects sort by decreasing type */
-		if (o_ptr->tval > j_ptr->tval)
-			break;
-		if (o_ptr->tval < j_ptr->tval)
-			continue;
+		if (o_ptr->tval > j_ptr->tval) break;
+		if (o_ptr->tval < j_ptr->tval) continue;
 
 		/* Can happen in the home */
-		if (!object_aware_p(o_ptr))
-			continue;
-		if (!object_aware_p(j_ptr))
-			break;
+		if (!object_aware_p(o_ptr)) continue;
+		if (!object_aware_p(j_ptr)) break;
 
 		/* Objects sort by increasing sval */
-		if (o_ptr->sval < j_ptr->sval)
-			break;
-		if (o_ptr->sval > j_ptr->sval)
-			continue;
+		if (o_ptr->sval < j_ptr->sval) break;
+		if (o_ptr->sval > j_ptr->sval) continue;
 
 		/* Objects in the home can be unknown */
-		if (!object_known_p(o_ptr))
-			continue;
-		if (!object_known_p(j_ptr))
-			break;
+		if (!object_known_p(o_ptr)) continue;
+		if (!object_known_p(j_ptr)) break;
 
 		/* Objects sort by decreasing value */
 		j_value = object_value(j_ptr);
-		if (value > j_value)
-			break;
-		if (value < j_value)
-			continue;
+		if (value > j_value) break;
+		if (value < j_value) continue;
 	}
 
 	/* Slide the others up */
 	for (i = st_ptr->stock_num; i > slot; i--)
 	{
 		/* Hack -- slide the objects */
-		object_copy(&st_ptr->stock[i], &st_ptr->stock[i - 1]);
+		object_copy(&st_ptr->stock[i], &st_ptr->stock[i-1]);
 	}
 
 	/* More stuff now */
@@ -1083,7 +1019,7 @@ static int home_carry(object_type * o_ptr)
  *
  * In all cases, return the slot (or -1) where the object was placed
  */
-static int store_carry(object_type * o_ptr)
+static int store_carry(object_type *o_ptr)
 {
 	int i, slot;
 	s32b value, j_value;
@@ -1094,8 +1030,7 @@ static int store_carry(object_type * o_ptr)
 	value = object_value(o_ptr);
 
 	/* Cursed/Worthless items "disappear" when sold */
-	if (value <= 0)
-		return (-1);
+	if (value <= 0) return (-1);
 
 	/* Erase the feeling */
 	o_ptr->feel = FEEL_NONE;
@@ -1121,8 +1056,7 @@ static int store_carry(object_type * o_ptr)
 	}
 
 	/* No space? */
-	if (st_ptr->stock_num >= st_ptr->stock_size)
-		return (-1);
+	if (st_ptr->stock_num >= st_ptr->stock_size) return (-1);
 
 
 	/* Check existing slots to see if we must "slide" */
@@ -1132,32 +1066,26 @@ static int store_carry(object_type * o_ptr)
 		j_ptr = &st_ptr->stock[slot];
 
 		/* Objects sort by decreasing type */
-		if (o_ptr->tval > j_ptr->tval)
-			break;
-		if (o_ptr->tval < j_ptr->tval)
-			continue;
+		if (o_ptr->tval > j_ptr->tval) break;
+		if (o_ptr->tval < j_ptr->tval) continue;
 
 		/* Objects sort by increasing sval */
-		if (o_ptr->sval < j_ptr->sval)
-			break;
-		if (o_ptr->sval > j_ptr->sval)
-			continue;
+		if (o_ptr->sval < j_ptr->sval) break;
+		if (o_ptr->sval > j_ptr->sval) continue;
 
 		/* Evaluate that slot */
 		j_value = object_value(j_ptr);
 
 		/* Objects sort by decreasing value */
-		if (value > j_value)
-			break;
-		if (value < j_value)
-			continue;
+		if (value > j_value) break;
+		if (value < j_value) continue;
 	}
 
 	/* Slide the others up */
 	for (i = st_ptr->stock_num; i > slot; i--)
 	{
 		/* Hack -- slide the objects */
-		object_copy(&st_ptr->stock[i], &st_ptr->stock[i - 1]);
+		object_copy(&st_ptr->stock[i], &st_ptr->stock[i-1]);
 	}
 
 	/* More stuff now */
@@ -1185,10 +1113,8 @@ static void store_item_increase(int item, int num)
 
 	/* Verify the number */
 	cnt = o_ptr->number + num;
-	if (cnt > 255)
-		cnt = 255;
-	else if (cnt < 0)
-		cnt = 0;
+	if (cnt > 255) cnt = 255;
+	else if (cnt < 0) cnt = 0;
 	num = cnt - o_ptr->number;
 
 	/* Save the new number */
@@ -1208,12 +1134,10 @@ static void store_item_optimize(int item)
 	o_ptr = &st_ptr->stock[item];
 
 	/* Must exist */
-	if (!o_ptr->k_idx)
-		return;
+	if (!o_ptr->k_idx) return;
 
 	/* Must have no items */
-	if (o_ptr->number)
-		return;
+	if (o_ptr->number) return;
 
 	/* One less object */
 	st_ptr->stock_num--;
@@ -1234,30 +1158,24 @@ static void store_item_optimize(int item)
  * Crap is defined as any object that is "available" elsewhere
  * Based on a suggestion by "Lee Vogt" <lvogt@cig.mcel.mot.com>
  */
-static bool black_market_crap(object_type * o_ptr)
+static bool black_market_crap(object_type *o_ptr)
 {
 	int i, j;
 
 	/* Ego items are never crap */
-	if (o_ptr->name2)
-		return (FALSE);
+	if (o_ptr->name2) return (FALSE);
 
 	/* Good items are never crap */
-	if (o_ptr->to_a > 0)
-		return (FALSE);
-	if (o_ptr->to_h > 0)
-		return (FALSE);
-	if (o_ptr->to_d > 0)
-		return (FALSE);
+	if (o_ptr->to_a > 0) return (FALSE);
+	if (o_ptr->to_h > 0) return (FALSE);
+	if (o_ptr->to_d > 0) return (FALSE);
 
 	/* Check the other "normal" stores */
 	for (i = 0; i < MAX_STORES; i++)
 	{
 		/* Ignore the Home and the Black Market itself. */
-		if (i == STORE_HOME)
-			continue;
-		if (i == STORE_BLACKM)
-			continue;
+		if (i == STORE_HOME) continue;
+		if (i == STORE_BLACKM) continue;
 
 		/* Check every object in the store */
 		for (j = 0; j < store[i].stock_num; j++)
@@ -1265,8 +1183,7 @@ static bool black_market_crap(object_type * o_ptr)
 			object_type *j_ptr = &store[i].stock[j];
 
 			/* Duplicate object "type", assume crappy */
-			if (o_ptr->k_idx == j_ptr->k_idx)
-				return (TRUE);
+			if (o_ptr->k_idx == j_ptr->k_idx) return (TRUE);
 		}
 	}
 
@@ -1284,8 +1201,7 @@ static void store_delete(void)
 	int what, num;
 
 	/* Paranoia */
-	if (st_ptr->stock_num <= 0)
-		return;
+	if (st_ptr->stock_num <= 0) return;
 
 	/* Pick a random slot */
 	what = rand_int(st_ptr->stock_num);
@@ -1294,24 +1210,18 @@ static void store_delete(void)
 	num = st_ptr->stock[what].number;
 
 	/* Hack -- sometimes, only destroy half the objects */
-	if (rand_int(100) < 50)
-		num = (num + 1) / 2;
+	if (rand_int(100) < 50) num = (num + 1) / 2;
 
 	/* Hack -- sometimes, only destroy a single object, if not a missile. */
 	if (rand_int(100) < 50)
 	{
-		if ((st_ptr->stock[what].tval != TV_BOLT) &&
-			(st_ptr->stock[what].tval != TV_ARROW) &&
-			(st_ptr->stock[what].tval != TV_SHOT))
-			num = 1;
+		if ((st_ptr->stock[what].tval != TV_BOLT) && (st_ptr->stock[what].tval != TV_ARROW) && (st_ptr->stock[what].tval != TV_SHOT)) num = 1;
 	}
 
 	/* Hack -- decrement the maximum timeouts and total charges of rods and wands. */
-	if ((st_ptr->stock[what].tval == TV_ROD) ||
-		(st_ptr->stock[what].tval == TV_WAND))
+	if ((st_ptr->stock[what].tval == TV_ROD) || (st_ptr->stock[what].tval == TV_WAND))
 	{
-		st_ptr->stock[what].pval -=
-			num * st_ptr->stock[what].pval / st_ptr->stock[what].number;
+		st_ptr->stock[what].pval -= num * st_ptr->stock[what].pval / st_ptr->stock[what].number;
 
 	}
 
@@ -1340,8 +1250,7 @@ static void store_create(void)
 	object_type object_type_body;
 
 	/* Paranoia -- no room left */
-	if (st_ptr->stock_num >= st_ptr->stock_size)
-		return;
+	if (st_ptr->stock_num >= st_ptr->stock_size) return;
 
 
 	/* Hack -- consider up to four items */
@@ -1350,7 +1259,7 @@ static void store_create(void)
 		/* Black Market */
 		if (store_num == STORE_BLACKM)
 		{
-			/* Pick a level for object/magic.  Now depends partly 
+			/* Pick a level for object/magic.  Now depends partly
 			 * on player level.
 			 */
 			level = 5 + p_ptr->lev / 2 + rand_int(30);
@@ -1359,8 +1268,7 @@ static void store_create(void)
 			k_idx = get_obj_num(level);
 
 			/* Handle failure */
-			if (!k_idx)
-				continue;
+			if (!k_idx) continue;
 		}
 
 		/* Normal Store */
@@ -1385,35 +1293,24 @@ static void store_create(void)
 		/* Hack -- Charge lite's */
 		if (i_ptr->tval == TV_LITE)
 		{
-			if (i_ptr->sval == SV_LITE_TORCH)
-				i_ptr->pval = FUEL_TORCH / 2;
-			if (i_ptr->sval == SV_LITE_LANTERN)
-				i_ptr->pval = FUEL_LAMP / 2;
+			if (i_ptr->sval == SV_LITE_TORCH) i_ptr->pval = FUEL_TORCH / 2;
+			if (i_ptr->sval == SV_LITE_LANTERN) i_ptr->pval = FUEL_LAMP / 2;
 		}
 
 		/* The object is "known" */
 		object_known(i_ptr);
 
 		/* Mega-Hack -- no chests in stores */
-		if (i_ptr->tval == TV_CHEST)
-			continue;
-
-		/* Mega-Hack -- No early Longbows. */
-		if ((i_ptr->tval == TV_BOW) && (i_ptr->sval == SV_LONG_BOW) &&
-			(p_ptr->lev < 10))
-			continue;
-
+		if (i_ptr->tval == TV_CHEST) continue;
 
 		/* Prune the black market */
 		if (store_num == STORE_BLACKM)
 		{
 			/* Hack -- No "crappy" items */
-			if (black_market_crap(i_ptr))
-				continue;
+			if (black_market_crap(i_ptr)) continue;
 
 			/* Hack -- No "cheap" items */
-			if (object_value(i_ptr) < 10)
-				continue;
+			if (object_value(i_ptr) < 10) continue;
 
 			/* No "worthless" items */
 			/* if (object_value(i_ptr) <= 0) continue; */
@@ -1423,8 +1320,7 @@ static void store_create(void)
 		else
 		{
 			/* No "worthless" items */
-			if (object_value(i_ptr) <= 0)
-				continue;
+			if (object_value(i_ptr) <= 0) continue;
 		}
 
 
@@ -1432,7 +1328,7 @@ static void store_create(void)
 		mass_produce(i_ptr);
 
 		/* Attempt to carry the (known) object */
-		(void) store_carry(i_ptr);
+		(void)store_carry(i_ptr);
 
 		/* Definitely done */
 		break;
@@ -1450,16 +1346,13 @@ static bool noneedtobargain(s32b minprice)
 	s32b bad = st_ptr->bad_buy;
 
 	/* Cheap items are "boring" */
-	if (minprice < 10L)
-		return (TRUE);
+	if (minprice < 10L) return (TRUE);
 
 	/* Perfect haggling */
-	if (good == MAX_SHORT)
-		return (TRUE);
+	if (good == MAX_SHORT) return (TRUE);
 
 	/* Reward good haggles, punish bad haggles, notice price */
-	if (good > ((3 * bad) + (5 + (minprice / 50))))
-		return (TRUE);
+	if (good > ((3 * bad) + (5 + (minprice/50)))) return (TRUE);
 
 	/* Return the flag */
 	return (FALSE);
@@ -1472,12 +1365,10 @@ static bool noneedtobargain(s32b minprice)
 static void updatebargain(s32b price, s32b minprice)
 {
 	/* Hack -- auto-haggle */
-	if (auto_haggle)
-		return;
+	if (auto_haggle) return;
 
 	/* Cheap items are "boring" */
-	if (minprice < 10L)
-		return;
+	if (minprice < 10L) return;
 
 	/* Count the successful haggles */
 	if (price == minprice)
@@ -1507,8 +1398,6 @@ static void updatebargain(s32b price, s32b minprice)
  */
 static void display_entry(int item)
 {
-#if 0 /* TNB */
-
 	int y;
 	object_type *o_ptr;
 	s32b x;
@@ -1520,8 +1409,7 @@ static void display_entry(int item)
 
 
 	/* Must be on current "page" to get displayed */
-	if (!((item >= store_top) && (item < store_top + store_per)))
-		return;
+	if (!((item >= store_top) && (item < store_top + store_per))) return;
 
 
 	/* Get the object */
@@ -1530,20 +1418,33 @@ static void display_entry(int item)
 	/* Get the row */
 	y = (item % store_per) + 6;
 
-	/* Label it, clear the line --(-- */
+	/* Label it */
 	sprintf(out_val, "%c) ", store_to_label(item));
-	prt(out_val, y, 0);
 
 	/* Describe an object in the home */
 	if (store_num == STORE_HOME)
 	{
 		byte attr;
 
+		/* Print label, clear the line --(-- */
+		if (o_ptr->ident & (IDENT_MENTAL))
+		{
+			c_prt(TERM_L_BLUE, out_val, y, 0);
+		}
+		else if ((object_known_p(o_ptr)) || (object_aware_p(o_ptr)))
+		{
+			prt(out_val, y, 0);
+		}
+		else
+		{
+			c_prt(TERM_L_WHITE, out_val, y, 0);
+		}
+
+		/* Available width */
 		maxwid = 75;
 
 		/* Leave room for weights, if necessary -DRS- */
-		if (show_weights)
-			maxwid -= 10;
+		if (show_weights) maxwid -= 10;
 
 		/* Describe the object */
 		object_desc(o_name, o_ptr, TRUE, 3);
@@ -1561,11 +1462,8 @@ static void display_entry(int item)
 			/* Only show the weight of a single object */
 			int wgt = o_ptr->weight;
 
-			if (use_metric)
-				sprintf(out_val, "%3d.%d kg", make_metric(wgt) / 10,
-					make_metric(wgt) % 10);
-			else
-				sprintf(out_val, "%3d.%d lb", wgt / 10, wgt % 10);
+			if (use_metric) sprintf(out_val, "%3d.%d kg", make_metric(wgt) / 10, make_metric(wgt) % 10);
+			else sprintf(out_val, "%3d.%d lb", wgt / 10, wgt % 10);
 
 			put_str(out_val, y, 67);
 		}
@@ -1576,12 +1474,14 @@ static void display_entry(int item)
 	{
 		byte attr;
 
+		/* Clear the line --(-- */
+		prt(out_val, y, 0);
+
 		/* Must leave room for the "price" */
 		maxwid = 65;
 
 		/* Leave room for weights, if necessary -DRS- */
-		if (show_weights)
-			maxwid -= 7;
+		if (show_weights) maxwid -= 7;
 
 		/* Describe the object (fully) */
 		object_desc_store(o_name, o_ptr, TRUE, 3);
@@ -1598,11 +1498,8 @@ static void display_entry(int item)
 		{
 			/* Only show the weight of a single object */
 			int wgt = o_ptr->weight;
-			if (use_metric)
-				sprintf(out_val, "%3d.%d kg", make_metric(wgt) / 10,
-					make_metric(wgt) % 10);
-			else
-				sprintf(out_val, "%3d.%d lb", wgt / 10, wgt % 10);
+			if (use_metric) sprintf(out_val, "%3d.%d kg", make_metric(wgt) / 10, make_metric(wgt) % 10);
+			else sprintf(out_val, "%3d.%d lb", wgt / 10, wgt % 10);
 			put_str(out_val, y, 61);
 		}
 
@@ -1613,7 +1510,7 @@ static void display_entry(int item)
 			x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
 
 			/* Actually draw the price (not fixed) */
-			sprintf(out_val, "%9ld F", (long) x);
+			sprintf(out_val, "%9ld F", (long)x);
 			put_str(out_val, y, 67);
 		}
 
@@ -1624,14 +1521,11 @@ static void display_entry(int item)
 			x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
 
 			/* Hack -- Apply Sales Tax if needed */
-			if (!noneedtobargain(x))
-				x += x / 10;
+			if (!noneedtobargain(x)) x += x / 10;
 
 			/* Actually draw the price (with tax) */
-			if ((o_ptr->tval == TV_WAND) && (o_ptr->number > 1))
-				sprintf(out_val, "%9ld avg", (long) x);
-			else
-				sprintf(out_val, "%9ld  ", (long) x);
+			if ((o_ptr->tval == TV_WAND) && (o_ptr->number > 1)) sprintf(out_val, "%9ld avg", (long)x);
+			else sprintf(out_val, "%9ld  ", (long)x);
 
 			put_str(out_val, y, 67);
 		}
@@ -1643,12 +1537,10 @@ static void display_entry(int item)
 			x = price_item(o_ptr, ot_ptr->max_inflate, FALSE);
 
 			/* Actually draw the price (not fixed) */
-			sprintf(out_val, "%9ld  ", (long) x);
+			sprintf(out_val, "%9ld  ", (long)x);
 			put_str(out_val, y, 67);
 		}
 	}
-
-#endif /* TNB */
 }
 
 
@@ -1659,24 +1551,22 @@ static void display_entry(int item)
  */
 static void display_inventory(void)
 {
-#if 0 /* TNB */
-
+	angtk_eval("angband_display", "store", "show", NULL); /* TNB */
+	return; /* TNB */
 	int i, k;
 
 	/* Display the next store_per items */
 	for (k = 0; k < store_per; k++)
 	{
 		/* Stop when we run out of items */
-		if (store_top + k >= st_ptr->stock_num)
-			break;
+		if (store_top + k >= st_ptr->stock_num) break;
 
 		/* Display that line */
 		display_entry(store_top + k);
 	}
 
 	/* Erase the extra lines and the "more" prompt */
-	for (i = k; i < store_per + 1; i++)
-		prt("", i + 6, 0);
+	for (i = k; i < store_per + 1; i++) prt("", i + 6, 0);
 
 	/* Assume "no current page" */
 	put_str("        ", 5, 20);
@@ -1688,10 +1578,88 @@ static void display_inventory(void)
 		prt("-more-", k + 6, 3);
 
 		/* Indicate the "current page" */
-		put_str(format("(Page %d)", store_top / store_per + 1), 5, 20);
+		put_str(format("(Page %d)", store_top/store_per + 1), 5, 20);
+	}
+}
+
+
+/*
+ */
+void display_home_inventory_remote(void)
+{
+	store_top = 0;
+	store_num = STORE_HOME;
+	st_ptr = &store[store_num];
+
+	/* Clear screen */
+	Term_clear();
+
+	/* Put the owner name */
+	put_str("Your Home", 3, 30);
+
+	/* No inventory */
+	if (st_ptr->stock_num == 0)
+	{
+		put_str("There are no items in your home.", 5, 3);
 	}
 
-#endif /* TNB */
+	/* There is an inventory */
+	else
+	{
+		/* Label the object descriptions */
+		put_str("Item Description", 5, 3);
+
+		/* If showing weights, show label */
+		if (show_weights)
+		{
+			put_str("Weight", 5, 70);
+		}
+	}
+
+	while (TRUE)
+	{
+		int i, j, k;
+
+		/* Display the next store_per items */
+		for (j = 0; j < store_per; j++)
+		{
+			/* Stop when we run out of items */
+			if (store_top + j >= st_ptr->stock_num) break;
+
+			/* Display that line */
+			display_entry(store_top + j);
+		}
+
+		/* Erase the extra lines and the "more" prompt */
+		for (i = j; i < store_per + 1; i++) prt("", i + 6, 0);
+
+		/* Assume "no current page" */
+		if (st_ptr->stock_num > 0) put_str("        ", 5, 20);
+
+		/* Visual reminder of "more items" */
+		if (st_ptr->stock_num > store_per)
+		{
+			/* Show "more" reminder (after the last object ) */
+			prt("-more-", j + 6, 3);
+
+			/* Indicate the "current page" */
+			put_str(format("(Page %d)", store_top / store_per + 1), 5, 20);
+		}
+
+		/* Get user directive */
+		k = inkey();
+
+		/* Exit */
+		if (k == 'q') break;
+		if (k == ESCAPE) break;
+
+		/* View the rest of the list */
+		else if (st_ptr->stock_num > store_per)
+		{
+			if (store_top < store_per) store_top = store_per;
+			else store_top = 0;
+		}
+	}
 }
 
 
@@ -1700,20 +1668,14 @@ static void display_inventory(void)
  */
 static void store_prt_gold(void)
 {
-#if 1 /* TNB */
-
-	Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1);
-
-#else /* TNB */
-
+	Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1); /* TNB */
+	return; /* TNB */
 	char out_val[64];
 
 	prt("Gold Remaining: ", 19, 53);
 
-	sprintf(out_val, "%9ld", (long) p_ptr->au);
+	sprintf(out_val, "%9ld", (long)p_ptr->au);
 	prt(out_val, 19, 67);
-
-#endif /* not 1 -- TNB */
 }
 
 
@@ -1722,16 +1684,9 @@ static void store_prt_gold(void)
  */
 static void display_store(void)
 {
-#if 1 /* TNB */
-
-	/* Show or update the store display */
-	angtk_eval("angband_display", "store", "show", NULL);
-
-	/* Display the current gold */
-	store_prt_gold();
-
-#else /* TNB */
-
+	angtk_eval("angband_display", "store", "show", NULL); /* TNB */
+	store_prt_gold(); /* TNB */
+	return; /* TNB */
 	char buf[80];
 
 
@@ -1758,17 +1713,16 @@ static void display_store(void)
 	else
 	{
 
-		cptr store_name =
-			(f_name + f_info[FEAT_SHOP_HEAD + store_num].name);
+		cptr store_name = (f_name + f_info[FEAT_SHOP_HEAD + store_num].name);
 		cptr owner_name = &(b_name[ot_ptr->owner_name]);
-		cptr race_name = p_name + p_info[ot_ptr->owner_race].name;
+		cptr race_name = rp_name + rp_info[ot_ptr->owner_race].name;
 
 		/* Put the owner name and race */
 		sprintf(buf, "%s (%s)", owner_name, race_name);
 		put_str(buf, 3, 10);
 
 		/* Show the max price in the store (above prices) */
-		sprintf(buf, "%s (%ld)", store_name, (long) (ot_ptr->max_cost));
+		sprintf(buf, "%s (%ld)", store_name, (long)(ot_ptr->max_cost));
 		prt(buf, 3, 50);
 
 		/* Label the object descriptions */
@@ -1790,8 +1744,6 @@ static void display_store(void)
 
 	/* Draw in the inventory */
 	display_inventory();
-
-#endif /* TNB */
 }
 
 
@@ -1809,7 +1761,7 @@ static bool get_stock(int *com_val, cptr pmt)
 
 	char buf[160];
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	char out_val[160];
 
@@ -1826,6 +1778,9 @@ static bool get_stock(int *com_val, cptr pmt)
 			/* Success */
 			return (TRUE);
 		}
+
+		/* Invalid repeat - reset it */
+		else repeat_clear();
 	}
 #endif /* ALLOW_REPEAT */
 
@@ -1833,33 +1788,23 @@ static bool get_stock(int *com_val, cptr pmt)
 	*com_val = (-1);
 
 	/* Build the prompt */
-	sprintf(buf, "(Items %c-%c, ESC to exit) %s", store_to_label(0),
-		store_to_label(st_ptr->stock_num - 1), pmt);
+	sprintf(buf, "(Items %c-%c, ESC to exit) %s",
+		store_to_label(0), store_to_label(st_ptr->stock_num - 1),
+		pmt);
 
 	/* Ask until done */
 	while (TRUE)
 	{
 		int ver;
 
-#if 1 /* TNB */
-
-		int flag;
-
-		inkey_flags = (INKEY_ITEM_STORE);
-		flag = get_com(buf, &which);
-		inkey_flags = 0;
-
 		/* Escape */
-		if (!flag)
-			return (FALSE);
-
-#else
-
-		/* Escape */
-		if (!get_com(buf, &which))
-			return (FALSE);
-
-#endif /* TNB */
+		{
+			bool ok; /* TNB */
+			inkey_flags = (INKEY_ITEM_STORE); /* TNB */
+			ok = get_com(buf, &which);
+			inkey_flags = 0; /* TNB */
+			if (!ok) return (FALSE);
+		}
 
 		/* Extract "query" setting */
 		ver = isupper(which);
@@ -1878,8 +1823,7 @@ static bool get_stock(int *com_val, cptr pmt)
 		}
 
 		/* No verification */
-		if (!ver)
-			break;
+		if (!ver) break;
 
 		/* Object */
 		o_ptr = &st_ptr->stock[item];
@@ -1902,8 +1846,7 @@ static bool get_stock(int *com_val, cptr pmt)
 		sprintf(out_val, "Try %s? ", o_name);
 
 		/* Query */
-		if (!get_check(out_val))
-			return (FALSE);
+		if (!get_check(out_val)) return (FALSE);
 
 		/* Done */
 		break;
@@ -1960,8 +1903,7 @@ static int increase_insults(void)
 static void decrease_insults(void)
 {
 	/* Decrease insults */
-	if (st_ptr->insult_cur)
-		st_ptr->insult_cur--;
+	if (st_ptr->insult_cur) st_ptr->insult_cur--;
 }
 
 
@@ -1971,8 +1913,7 @@ static void decrease_insults(void)
 static int haggle_insults(void)
 {
 	/* Increase insults */
-	if (increase_insults())
-		return (TRUE);
+	if (increase_insults()) return (TRUE);
 
 	/* Display and flush insult */
 	say_comment_5();
@@ -1996,45 +1937,31 @@ static s32b last_inc = 0L;
 /*
  * Get a haggle
  */
-static int get_haggle(cptr pmt, s32b * poffer, s32b price, int final)
+static int get_haggle(cptr pmt, s32b *poffer, s32b price, int final)
 {
 	char buf[128];
 
 
 	/* Clear old increment if necessary */
-	if (!allow_inc)
-		last_inc = 0L;
+	if (!allow_inc) last_inc = 0L;
 
 
 	/* Final offer */
 	if (final)
 	{
-#ifdef TNB_STORE_PROMPTS
-		if (auto_haggle)
-		{
-extern bool get_check_aux(cptr prompt, bool enter_is_yes);
-			if (get_check_aux(pmt, TRUE))
-			{
-				*poffer = price;
-				last_inc = 0L;
-				return TRUE;
-			}
-			return FALSE;
-		}
-#endif /* TNB_STORE_PROMPTS */
 		sprintf(buf, "%s [accept] ", pmt);
 	}
 
 	/* Old (negative) increment, and not final */
 	else if (last_inc < 0)
 	{
-		sprintf(buf, "%s [-%ld] ", pmt, (long) (ABS(last_inc)));
+		sprintf(buf, "%s [-%ld] ", pmt, (long)(ABS(last_inc)));
 	}
 
 	/* Old (positive) increment, and not final */
 	else if (last_inc > 0)
 	{
-		sprintf(buf, "%s [+%ld] ", pmt, (long) (ABS(last_inc)));
+		sprintf(buf, "%s [+%ld] ", pmt, (long)(ABS(last_inc)));
 	}
 
 	/* Normal haggle */
@@ -2055,29 +1982,20 @@ extern bool get_check_aux(cptr prompt, bool enter_is_yes);
 
 		char out_val[81];
 
-		bool ok; /* TNB */
-
 		/* Default */
 		strcpy(out_val, "");
 
-#if 1 /* TNB */
-		Bind_Ask(KEYWORD_ASK_HAGGLE + 1, price, 0, TRUE);
-
-		/* Ask for a quantity */
-		ok = get_string(buf, out_val, 79);
-
-		Bind_Ask(KEYWORD_ASK_HAGGLE + 1, 0, 0, FALSE);
-
-		if (!ok)
-			return (FALSE);
-#else /* TNB */
 		/* Ask the user for a response */
-		if (!get_string(buf, out_val, 80))
-			return (FALSE);
-#endif /* TNB */
+		{
+			bool ok; /* TNB */
+			Bind_Ask(KEYWORD_ASK_HAGGLE + 1, price, 0, TRUE); /* TNB */
+			ok = get_string(buf, out_val, 81);
+			Bind_Ask(KEYWORD_ASK_HAGGLE + 1, price, 0, FALSE); /* TNB */
+			if (!ok) return (FALSE);
+		}
 
 		/* Skip leading spaces */
-		for (p = out_val; *p == ' '; p++) /* loop */ ;
+		for (p = out_val; *p == ' '; p++) /* loop */;
 
 		/* Empty response */
 		if (*p == '\0')
@@ -2144,23 +2062,21 @@ extern bool get_check_aux(cptr prompt, bool enter_is_yes);
  *
  * Return TRUE if offer is NOT okay
  */
-static bool receive_offer(cptr pmt, s32b * poffer, s32b last_offer,
-	int factor, s32b price, int final)
+static bool receive_offer(cptr pmt, s32b *poffer,
+			  s32b last_offer, int factor,
+			  s32b price, int final)
 {
 	/* Haggle till done */
 	while (TRUE)
 	{
 		/* Get a haggle (or cancel) */
-		if (!get_haggle(pmt, poffer, price, final))
-			return (TRUE);
+		if (!get_haggle(pmt, poffer, price, final)) return (TRUE);
 
 		/* Acceptable offer */
-		if (((*poffer) * factor) >= (last_offer * factor))
-			break;
+		if (((*poffer) * factor) >= (last_offer * factor)) break;
 
 		/* Insult, and check for kicked out */
-		if (haggle_insults())
-			return (TRUE);
+		if (haggle_insults()) return (TRUE);
 
 		/* Reject offer (correctly) */
 		(*poffer) = last_offer;
@@ -2176,7 +2092,7 @@ static bool receive_offer(cptr pmt, s32b * poffer, s32b last_offer,
  *
  * Return TRUE if purchase is NOT successful
  */
-static bool purchase_haggle(object_type * o_ptr, s32b * price)
+static bool purchase_haggle(object_type *o_ptr, s32b *price)
 {
 	s32b cur_ask, final_ask;
 	s32b last_offer, offer;
@@ -2207,32 +2123,6 @@ static bool purchase_haggle(object_type * o_ptr, s32b * price)
 	/* No need to haggle */
 	if (auto_haggle || noneed || (o_ptr->ident & (IDENT_FIXED)))
 	{
-#ifdef TNB_STORE_PROMPTS
-		if (auto_haggle)
-		{
-			/* Already haggled */
-			if (o_ptr->ident & (IDENT_FIXED))
-			{
-			}
-
-			/* No need to haggle */
-			else if (noneed)
-			{
-			}
-
-			/* Auto-haggle */
-			else
-			{
-				/* Ignore haggling */
-				ignore = TRUE;
-
-				/* Apply sales tax */
-				final_ask += (final_ask / 10);
-			}
-		}
-		else
-		{
-#endif /* TNB_STORE_PROMPTS */
 		/* Already haggled */
 		if (o_ptr->ident & (IDENT_FIXED))
 		{
@@ -2262,9 +2152,6 @@ static bool purchase_haggle(object_type * o_ptr, s32b * price)
 			/* Apply sales tax */
 			final_ask += (final_ask / 10);
 		}
-#ifdef TNB_STORE_PROMPTS
-		}
-#endif /* TNB_STORE_PROMPTS */
 
 		/* Jump to final price */
 		cur_ask = final_ask;
@@ -2286,9 +2173,8 @@ static bool purchase_haggle(object_type * o_ptr, s32b * price)
 
 	/* Mega-Hack -- artificial "last offer" value */
 	last_offer = object_value(o_ptr) * o_ptr->number;
-	last_offer = last_offer * (200 - (int) (ot_ptr->max_inflate)) / 100L;
-	if (last_offer <= 0)
-		last_offer = 1;
+	last_offer = last_offer * (200 - (int)(ot_ptr->max_inflate)) / 100L;
+	if (last_offer <= 0) last_offer = 1;
 
 	/* No offer yet */
 	offer = 0;
@@ -2299,35 +2185,16 @@ static bool purchase_haggle(object_type * o_ptr, s32b * price)
 	angtk_eval("angband_store", "haggle_open", NULL); /* TNB */
 
 	/* Haggle until done */
-	for (flag = FALSE; !flag;)
+	for (flag = FALSE; !flag; )
 	{
 		loop_flag = TRUE;
 
 		while (!flag && loop_flag)
 		{
-#if 1 /* TNB */
-			sprintf(out_val, "%s: %ld", pmt, (long) cur_ask);
-			angtk_eval("angband_store", "price_owner", out_val, NULL);
-#else /* TNB */
-			sprintf(out_val, "%s :  %ld", pmt, (long) cur_ask);
-			put_str(out_val, 1, 0);
-#endif /* TNB */
-#ifdef TNB_STORE_PROMPTS
-			if (auto_haggle)
-			{
-				char o_name[80];
-				object_desc_store(o_name, o_ptr, TRUE, 3);
-				sprintf(out_val, "Buy %s for %ld gold? ", o_name, cur_ask);
-			}
-			else
-				strcpy(out_val, "What do you offer? ");
-			cancel = receive_offer(out_val, &offer, last_offer, 1,
-				cur_ask, final);
-#else /* !TNB_STORE_PROMPTS */
-			cancel =
-				receive_offer("What do you offer? ", &offer, last_offer, 1,
-				cur_ask, final);
-#endif /* !TNB_STORE_PROMPTS */
+			sprintf(out_val, "%s: %ld", pmt, (long)cur_ask);
+			angtk_eval("angband_store", "price_owner", out_val, NULL); /* TNB */
+			cancel = receive_offer("What do you offer? ",
+					       &offer, last_offer, 1, cur_ask, final);
 
 			if (cancel)
 			{
@@ -2363,14 +2230,12 @@ static bool purchase_haggle(object_type * o_ptr, s32b * price)
 			else if (x1 > max_per)
 			{
 				x1 = x1 * 3 / 4;
-				if (x1 < max_per)
-					x1 = max_per;
+				if (x1 < max_per) x1 = max_per;
 			}
-			x2 = rand_range(x1 - 2, x1 + 2);
+			x2 = rand_range(x1-2, x1+2);
 			x3 = ((cur_ask - offer) * x2 / 100L) + 1;
 			/* don't let the price go up */
-			if (x3 < 0)
-				x3 = 0;
+			if (x3 < 0) x3 = 0;
 			cur_ask -= x3;
 
 			/* Too little */
@@ -2382,7 +2247,7 @@ static bool purchase_haggle(object_type * o_ptr, s32b * price)
 				annoyed++;
 				if (annoyed > 3)
 				{
-					(void) (increase_insults());
+					(void)(increase_insults());
 					cancel = TRUE;
 					flag = TRUE;
 				}
@@ -2400,13 +2265,14 @@ static bool purchase_haggle(object_type * o_ptr, s32b * price)
 				prt("", 1, 0);
 				angtk_eval("angband_store", "price_owner", "", NULL); /* TNB */
 				sprintf(out_val, "Your last offer: %ld",
-					(long) last_offer);
-				put_str(out_val, 1, 39);
+					      (long)last_offer);
 				angtk_eval("angband_store", "price_character", out_val, NULL); /* TNB */
 				say_comment_2(cur_ask, annoyed);
 			}
 		}
 	}
+
+	angtk_eval("angband_store", "haggle_close", NULL); /* TNB */
 
 	/* Mark price as fixed */
 	if (!ignore && (*price == final_ask))
@@ -2415,11 +2281,8 @@ static bool purchase_haggle(object_type * o_ptr, s32b * price)
 		o_ptr->ident |= (IDENT_FIXED);
 	}
 
-	angtk_eval("angband_store", "haggle_close", NULL); /* TNB */
-
 	/* Cancel */
-	if (cancel)
-		return (TRUE);
+	if (cancel) return (TRUE);
 
 	/* Update haggling info */
 	if (!ignore)
@@ -2438,7 +2301,7 @@ static bool purchase_haggle(object_type * o_ptr, s32b * price)
  *
  * Return TRUE if purchase is NOT successful
  */
-static bool sell_haggle(object_type * o_ptr, s32b * price)
+static bool sell_haggle(object_type *o_ptr, s32b *price)
 {
 	s32b purse, cur_ask, final_ask;
 	s32b last_offer = 0, offer = 0;
@@ -2459,12 +2322,11 @@ static bool sell_haggle(object_type * o_ptr, s32b * price)
 
 	*price = 0;
 
-	/* Objects that the player makes himself are heavily discounted.  Let 
+	/* Objects that the player makes himself are heavily discounted.  Let
 	 * him know this. -LM-
 	 */
 	if (o_ptr->discount == 80)
-		msg_print
-			("This item looks homemade.  I cannot offer much for it.");
+		msg_print("This item looks homemade.  I cannot offer much for it.");
 
 	/* Obtain the starting offer and the final offer */
 	cur_ask = price_item(o_ptr, ot_ptr->max_inflate, TRUE);
@@ -2474,42 +2336,11 @@ static bool sell_haggle(object_type * o_ptr, s32b * price)
 	noneed = noneedtobargain(final_ask);
 
 	/* Get the owner's payout limit */
-	purse = (s32b) (ot_ptr->max_cost);
+	purse = (s32b)(ot_ptr->max_cost);
 
 	/* No need to haggle */
 	if (noneed || auto_haggle || (final_ask >= purse))
 	{
-#ifdef TNB_STORE_PROMPTS
-		if (auto_haggle)
-		{
-			/* No reason to haggle */
-			if (final_ask >= purse)
-			{
-				/* Ignore haggling */
-				ignore = TRUE;
-
-				/* Offer full purse */
-				final_ask = purse;
-			}
-
-			/* No need to haggle */
-			else if (noneed)
-			{
-			}
-
-			/* No haggle option */
-			else
-			{
-				/* Ignore haggling */
-				ignore = TRUE;
-
-				/* Apply Sales Tax */
-				final_ask -= final_ask / 10;
-			}
-		}
-		else
-		{
-#endif /* TNB_STORE_PROMPTS */
 		/* No reason to haggle */
 		if (final_ask >= purse)
 		{
@@ -2545,9 +2376,6 @@ static bool sell_haggle(object_type * o_ptr, s32b * price)
 			/* Apply Sales Tax */
 			final_ask -= final_ask / 10;
 		}
-#ifdef TNB_STORE_PROMPTS
-		}
-#endif /* !TNB_STORE_PROMPTS */
 
 		/* Final price */
 		cur_ask = final_ask;
@@ -2581,38 +2409,16 @@ static bool sell_haggle(object_type * o_ptr, s32b * price)
 	angtk_eval("angband_store", "haggle_open", NULL); /* TNB */
 
 	/* Haggle */
-	for (flag = FALSE; !flag;)
+	for (flag = FALSE; !flag; )
 	{
 		while (1)
 		{
 			loop_flag = TRUE;
 
-#if 1 /* TNB */
-			sprintf(out_val, "%s: %ld", pmt, (long) cur_ask);
-			angtk_eval("angband_store", "price_owner", out_val, NULL);
-#else /* TNB */
-			sprintf(out_val, "%s :  %ld", pmt, (long) cur_ask);
-			put_str(out_val, 1, 0);
-#endif /* TNB */
-#ifdef TNB_STORE_PROMPTS
-			if (auto_haggle)
-			{
-				char o_name[80];
-				bool flavors = show_flavors;
-				show_flavors = FALSE;
-				object_desc(o_name, o_ptr, TRUE, 3);
-				show_flavors = flavors;
-				sprintf(out_val, "Sell %s for %ld gold? ", o_name, cur_ask);
-			}
-			else
-				strcpy(out_val, "What do you offer? ");
-			cancel = receive_offer(out_val, &offer,
-				last_offer, -1, cur_ask, final);
-#else /* TNB_STORE_PROMPTS */
-			cancel =
-				receive_offer("What price do you ask? ", &offer,
-				last_offer, -1, cur_ask, final);
-#endif /* TNB_STORE_PROMPTS */
+			sprintf(out_val, "%s: %ld", pmt, (long)cur_ask);
+			angtk_eval("angband_store", "price_owner", out_val, NULL); /* TNB */
+			cancel = receive_offer("What price do you ask? ",
+					       &offer, last_offer, -1, cur_ask, final);
 
 			if (cancel)
 			{
@@ -2635,8 +2441,7 @@ static bool sell_haggle(object_type * o_ptr, s32b * price)
 			}
 
 			/* Stop */
-			if (flag || !loop_flag)
-				break;
+			if (flag || !loop_flag) break;
 		}
 
 		if (!flag)
@@ -2653,14 +2458,12 @@ static bool sell_haggle(object_type * o_ptr, s32b * price)
 			else if (x1 > max_per)
 			{
 				x1 = x1 * 3 / 4;
-				if (x1 < max_per)
-					x1 = max_per;
+				if (x1 < max_per) x1 = max_per;
 			}
-			x2 = rand_range(x1 - 2, x1 + 2);
+			x2 = rand_range(x1-2, x1+2);
 			x3 = ((offer - cur_ask) * x2 / 100L) + 1;
 			/* don't let the price go down */
-			if (x3 < 0)
-				x3 = 0;
+			if (x3 < 0) x3 = 0;
 			cur_ask += x3;
 
 			if (cur_ask > final_ask)
@@ -2672,7 +2475,7 @@ static bool sell_haggle(object_type * o_ptr, s32b * price)
 				if (annoyed > 3)
 				{
 					flag = TRUE;
-					(void) (increase_insults());
+					(void)(increase_insults());
 				}
 			}
 			else if (offer <= cur_ask)
@@ -2687,12 +2490,8 @@ static bool sell_haggle(object_type * o_ptr, s32b * price)
 				allow_inc = TRUE;
 				prt("", 1, 0);
 				angtk_eval("angband_store", "price_owner", "", NULL); /* TNB */
-#if 1 /* TNB */
-				sprintf(out_val, "Your last bid: %ld", (long) last_offer);
-#else /* TNB */
-				sprintf(out_val, "Your last bid %ld", (long) last_offer);
-				put_str(out_val, 1, 39);
-#endif /* TNB */
+				sprintf(out_val,
+					      "Your last bid: %ld", (long)last_offer);
 				angtk_eval("angband_store", "price_character", out_val, NULL); /* TNB */
 				say_comment_3(cur_ask, annoyed);
 			}
@@ -2702,8 +2501,7 @@ static bool sell_haggle(object_type * o_ptr, s32b * price)
 	angtk_eval("angband_store", "haggle_close", NULL); /* TNB */
 
 	/* Cancel */
-	if (cancel)
-		return (TRUE);
+	if (cancel) return (TRUE);
 
 	/* Update haggling info */
 	if (!ignore)
@@ -2736,7 +2534,7 @@ static void store_purchase(void)
 	object_type *i_ptr;
 	object_type object_type_body;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	char out_val[160];
 
@@ -2767,8 +2565,7 @@ static void store_purchase(void)
 	}
 
 	/* Get the object number to be bought */
-	if (!get_stock(&item, out_val))
-		return;
+	if (!get_stock(&item, out_val)) return;
 
 	/* Get the actual object */
 	o_ptr = &st_ptr->stock[item];
@@ -2777,8 +2574,7 @@ static void store_purchase(void)
 	amt = get_quantity(NULL, o_ptr->number);
 
 	/* Allow user abort */
-	if (amt <= 0)
-		return;
+	if (amt <= 0) return;
 
 	/* Get local object */
 	i_ptr = &object_type_body;
@@ -2786,7 +2582,7 @@ static void store_purchase(void)
 	/* Get desired object */
 	object_copy(i_ptr, o_ptr);
 
-	/* Hack -- If a rod or wand, allocate total maximum timeouts or charges 
+	/* Hack -- If a rod or wand, allocate total maximum timeouts or charges
 	 * between those purchased and left on the shelf.
 	 */
 	reduce_charges(i_ptr, i_ptr->number - amt);
@@ -2807,19 +2603,16 @@ static void store_purchase(void)
 		/* Describe the object (fully) */
 		object_desc_store(o_name, i_ptr, TRUE, 3);
 
-#ifdef TNB_STORE_PROMPTS
-		/* nothing */
-#else /* */
 		/* Message */
-		msg_format("Buying %s (%c).", o_name, store_to_label(item));
+		msg_format("Buying %s (%c).",
+			   o_name, store_to_label(item));
 		msg_print(NULL);
-#endif /* */
+
 		/* Haggle for a final price */
 		choice = purchase_haggle(i_ptr, &price);
 
 		/* Hack -- Got kicked out */
-		if (st_ptr->store_open >= turn)
-			return;
+		if (st_ptr->store_open >= turn) return;
 
 		/* Hack -- Maintain fixed prices */
 		if (i_ptr->ident & (IDENT_FIXED))
@@ -2834,9 +2627,6 @@ static void store_purchase(void)
 			/* Player can afford it */
 			if (p_ptr->au >= price)
 			{
-#ifdef TNB_STORE_PROMPTS
-				if (!auto_haggle)
-#endif /* TNB_STORE_PROMPTS */
 				/* Say "okay" */
 				say_comment_1();
 
@@ -2862,12 +2652,9 @@ static void store_purchase(void)
 				object_desc(o_name, i_ptr, TRUE, 3);
 
 				/* Message */
-				sound(SNDGRP_EVENT, SND_STORE_BUY, 0); /* ALLOW_SOUND */
-#ifdef TNB_STORE_PROMPTS
-				if (!auto_haggle)
-#endif /* TNB_STORE_PROMPTS */
-				msg_format("You bought %s (%c) for %ld gold.", o_name,
-					store_to_label(item), (long) price);
+				msg_format("You bought %s (%c) for %ld gold.",
+					   o_name, store_to_label(item),
+					   (long)price);
 
 				/* Erase the feeling */
 				i_ptr->feel = FEEL_NONE;
@@ -2882,8 +2669,8 @@ static void store_purchase(void)
 				object_desc(o_name, &inventory[item_new], TRUE, 3);
 
 				/* Message */
-				msg_format("You have %s (%c).", o_name,
-					index_to_label(item_new));
+				msg_format("You have %s (%c).",
+					   o_name, index_to_label(item_new));
 
 				/* Now, reduce the original stack's pval. */
 				if ((o_ptr->tval == TV_ROD) || (o_ptr->tval == TV_WAND))
@@ -2921,8 +2708,7 @@ static void store_purchase(void)
 					else
 					{
 						/* Message */
-						msg_print
-							("The shopkeeper brings out some new stock.");
+						msg_print("The shopkeeper brings out some new stock.");
 					}
 
 					/* New inventory */
@@ -2958,8 +2744,6 @@ static void store_purchase(void)
 					/* Redraw the object */
 					display_entry(item);
 				}
-
-				angtk_eval("angband_display", "store", "show", NULL);
 			}
 
 			/* Player cannot afford it */
@@ -2984,7 +2768,6 @@ static void store_purchase(void)
 		object_desc(o_name, &inventory[item_new], TRUE, 3);
 
 		/* Message */
-		sound(SNDGRP_EVENT, SND_PACK_PICKUP, 0); /* ALLOW_SOUND */
 		msg_format("You have %s (%c).", o_name, index_to_label(item_new));
 
 		/* Handle stuff */
@@ -3016,8 +2799,6 @@ static void store_purchase(void)
 			/* Redraw the object */
 			display_entry(item);
 		}
-
-		angtk_eval("angband_display", "store", "show", NULL); /* TNB */
 	}
 
 	/* Not kicked out */
@@ -3043,7 +2824,7 @@ static void store_sell(void)
 
 	cptr q, s;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 
 	/* Home */
@@ -3064,8 +2845,7 @@ static void store_sell(void)
 
 	/* Get an item */
 	s = "You have nothing that I want.";
-	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -3094,8 +2874,7 @@ static void store_sell(void)
 	amt = get_quantity(NULL, o_ptr->number);
 
 	/* Allow user abort */
-	if (amt <= 0)
-		return;
+	if (amt <= 0) return;
 
 	/* Get local object */
 	i_ptr = &object_type_body;
@@ -3135,25 +2914,19 @@ static void store_sell(void)
 	/* Real store */
 	if (store_num != STORE_HOME)
 	{
-#ifdef TNB_STORE_PROMPTS
-#else /* TNB_STORE_PROMPTS */
 		/* Describe the transaction */
 		msg_format("Selling %s (%c).", o_name, index_to_label(item));
 		msg_print(NULL);
-#endif /* TNB_STORE_PROMPTS */
+
 		/* Haggle for it */
 		choice = sell_haggle(i_ptr, &price);
 
 		/* Kicked out */
-		if (st_ptr->store_open >= turn)
-			return;
+		if (st_ptr->store_open >= turn) return;
 
 		/* Sold... */
 		if (choice == 0)
 		{
-#ifdef TNB_STORE_PROMPTS
-			if (!auto_haggle)
-#endif /* TNB_STORE_PROMPTS */
 			/* Say "okay" */
 			say_comment_1();
 
@@ -3183,8 +2956,7 @@ static void store_sell(void)
 			p_ptr->notice |= (PN_COMBINE | PN_REORDER);
 
 			/* Window stuff */
-			p_ptr->window |=
-				(PW_INVEN | PW_EQUIP | PW_PLAYER_0 | PW_PLAYER_1);
+			p_ptr->window |= (PW_INVEN | PW_EQUIP | PW_PLAYER_0 | PW_PLAYER_1);
 
 			/* Get local object */
 			i_ptr = &object_type_body;
@@ -3195,7 +2967,7 @@ static void store_sell(void)
 			/* Modify quantity */
 			i_ptr->number = amt;
 
-			/* Hack -- If a rod or wand, let the shopkeeper know just 
+			/* Hack -- If a rod or wand, let the shopkeeper know just
 			 * how many charges he really paid for.
 			 */
 			if ((o_ptr->tval == TV_ROD) || (o_ptr->tval == TV_WAND))
@@ -3210,15 +2982,14 @@ static void store_sell(void)
 			object_desc(o_name, i_ptr, TRUE, 3);
 
 			/* Describe the result (in message buffer) */
-			sound(SNDGRP_EVENT, SND_STORE_SELL, 0);	/* ALLOW_SOUND */
-			msg_format("You sold %s (%c) for %ld gold.", o_name,
-				index_to_label(item), (long) price);
+			msg_format("You sold %s (%c) for %ld gold.",
+				   o_name, index_to_label(item), (long)price);
 
 			/* Analyze the prices (and comment verbally) */
 			purchase_analyze(price, value, dummy);
 
 
-			/* Hack -- Allocate charges between those wands or rods sold 
+			/* Hack -- Allocate charges between those wands or rods sold
 			 * and retained, unless all are being sold.
 			 */
 			distribute_charges(o_ptr, i_ptr, amt);
@@ -3248,9 +3019,6 @@ static void store_sell(void)
 			{
 				/* Redisplay wares */
 				display_inventory();
-
-				angtk_eval("angband_display", "store", "show", NULL); /* TNB */
-
 			}
 		}
 	}
@@ -3262,7 +3030,6 @@ static void store_sell(void)
 		distribute_charges(o_ptr, i_ptr, amt);
 
 		/* Describe */
-		sound(SNDGRP_EVENT, SND_PACK_DROP, 0); /* ALLOW_SOUND */
 		msg_format("You drop %s (%c).", o_name, index_to_label(item));
 
 
@@ -3291,23 +3058,21 @@ static void store_sell(void)
 		{
 			/* Redisplay wares */
 			display_inventory();
-
-			angtk_eval("angband_display", "store", "show", NULL); /* TNB */
 		}
 	}
 }
 
 
-/* 
+/*
  * Get an object in a store to inspect.   Original code by -JDL- (from Zangband).
  */
 static void store_inspect(void)
 {
-	int item;
+	int	    item;
 
 	object_type *o_ptr;
 
-	char out_val[160];
+	char	    out_val[160];
 
 
 	/* Empty? */
@@ -3324,112 +3089,15 @@ static void store_inspect(void)
 	sprintf(out_val, "Examine which item? ");
 
 	/* Get the item number to be examined */
-	if (!get_stock(&item, out_val))
-		return;
+	if (!get_stock(&item, out_val)) return;
 
 	/* Get the actual item */
 	o_ptr = &st_ptr->stock[item];
 
 	/* Examine the item. */
-#if 1 /* TNB */
-	do_cmd_observe(o_ptr, item, TRUE);
-#else /* TNB */
 	do_cmd_observe(o_ptr, (store_num == STORE_HOME ? FALSE : TRUE));
-#endif /* TNB */
 }
 
-#if 1 /* TNB */
-
-/*
- * Let the user choose an object to destroy in the Home.
- */
-static void home_destroy(void)
-{
-	int amt, item, old_number;
-
-	object_type *o_ptr;
-
-	char o_name[O_NAME_MAX];
-	char out_val[160];
-
-	/* Empty? */
-	if (st_ptr->stock_num <= 0)
-	{
-		msg_print("Your home is empty.");
-		return;
-	}
-
-	/* Get the object number to be bought */
-	if (!get_stock(&item, "Destroy which item? "))
-		return;
-
-	/* Get the item */
-	o_ptr = &st_ptr->stock[item];
-
-	/* Get a quantity */
-	amt = get_quantity(NULL, o_ptr->number);
-
-	/* Allow user abort */
-	if (amt <= 0)
-		return;
-
-	/* Describe the object */
-	old_number = o_ptr->number;
-	o_ptr->number = amt;
-	object_desc(o_name, o_ptr, TRUE, 3);
-	o_ptr->number = old_number;
-
-	/* Verify destruction */
-	if (verify_destroy && (verify_destroy_junk ||
-			(object_value(o_ptr) >= 1)))
-	{
-		sprintf(out_val, "Really destroy %s? ", o_name);
-		if (!get_check(out_val))
-			return;
-	}
-
-	/* Artifacts cannot be destroyed */
-	if (artifact_p(o_ptr))
-	{
-		/* Message */
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-		msg_format("You cannot destroy %s.", o_name);
-
-		/* Don't mark id'ed objects */
-		if (!object_known_p(o_ptr))
-		{
-			if (cursed_p(o_ptr) || broken_p(o_ptr))
-				o_ptr->feel = FEEL_TERRIBLE;
-			else
-				o_ptr->feel = FEEL_SPECIAL;
-
-			/* We have "felt" it (again) */
-			o_ptr->ident |= (IDENT_SENSE);
-
-			/* Redraw everything */
-			angtk_eval("angband_display", "store", "show", NULL); /* TNB */
-		}
-
-		/* Done */
-		return;
-	}
-
-	/* Message */
-	sound(SNDGRP_EVENT, SND_OBJECT_DESTROYED, 0); /* ALLOW_SOUND */
-	msg_format("You destroy %s.", o_name);
-
-	/* Reduce the charges of rods/wands */
-	reduce_charges(o_ptr, amt);
-
-	/* Remove the items from the home */
-	store_item_increase(item, -amt);
-	store_item_optimize(item);
-
-	/* Redraw everything */
-	angtk_eval("angband_display", "store", "show", NULL); /* TNB */
-}
-
-#endif /* 1 -- TNB */
 
 /*
  * Hack -- set this to leave the store
@@ -3451,10 +3119,10 @@ static bool leave_store = FALSE;
  */
 static void store_process_command(void)
 {
-#ifdef ALLOW_REPEAT	/* TNB */
+#ifdef ALLOW_REPEAT /* TNB */
 
-	/* Handle repeating the last command */
-	repeat_check();
+    /* Handle repeating the last command */
+    repeat_check();
 
 #endif /* ALLOW_REPEAT */
 
@@ -3649,7 +3317,7 @@ static void store_process_command(void)
 			/* Hack -- User interface */
 		case '!':
 		{
-			(void) Term_user(0);
+			(void)Term_user(0);
 			break;
 		}
 
@@ -3750,19 +3418,6 @@ static void store_process_command(void)
 			break;
 		}
 
-#if 1 /* TNB */
-
-			/* Destroy item in the Home */
-		case 'K':
-		{
-			if (store_num != STORE_HOME)
-				msg_print("That command only works in the Home.");
-			else
-				home_destroy();
-			break;
-		}
-
-#endif /* TNB */
 
 			/* Hack -- Unknown command */
 		default:
@@ -3795,7 +3450,7 @@ void do_cmd_store(void)
 
 	/* Verify a store */
 	if (!((cave_feat[py][px] >= FEAT_SHOP_HEAD) &&
-			(cave_feat[py][px] <= FEAT_SHOP_TAIL)))
+	      (cave_feat[py][px] <= FEAT_SHOP_TAIL)))
 	{
 		msg_print("You see no store here.");
 		return;
@@ -3811,9 +3466,9 @@ void do_cmd_store(void)
 		return;
 	}
 
-	angtk_widget_lock(TRUE); /* TNB */
 
 	/* Forget the view */
+	angtk_widget_lock(TRUE); /* TNB */
 	forget_view();
 
 
@@ -3838,18 +3493,11 @@ void do_cmd_store(void)
 	st_ptr = &store[store_num];
 	ot_ptr = &b_info[(store_num * MAX_B_IDX) + st_ptr->owner];
 
-#if 1 /* TNB */
-
-	sound(SNDGRP_EVENT,
-		(store_num == 7) ? SND_HOME_ENTER : SND_STORE_ENTER, 0x02);	/* ALLOW_SOUND */
-
-	/* Information used by Tcl "store" command */
+	/* Information used by Tcl "store" command -- TNB */
 	storedata.shopping = TRUE;
 	storedata.store_num = which;
 	storedata.st_ptr = st_ptr;
 	storedata.ot_ptr = ot_ptr;
-
-#endif /* TNB */
 
 	/* Start at the beginning */
 	store_top = 0;
@@ -3913,8 +3561,7 @@ void do_cmd_store(void)
 			if (store_num != STORE_HOME)
 			{
 				/* Message */
-				msg_print
-					("Your pack is so full that you flee the store...");
+				msg_print("Your pack is so full that you flee the store...");
 
 				/* Leave */
 				leave_store = TRUE;
@@ -3924,8 +3571,7 @@ void do_cmd_store(void)
 			else if (!store_check_num(o_ptr))
 			{
 				/* Message */
-				msg_print
-					("Your pack is so full that you flee your home...");
+				msg_print("Your pack is so full that you flee your home...");
 
 				/* Leave */
 				leave_store = TRUE;
@@ -3939,11 +3585,10 @@ void do_cmd_store(void)
 				object_type *i_ptr;
 				object_type object_type_body;
 
-				char o_name[O_NAME_MAX];
+				char o_name[120];
 
 
 				/* Give a message */
-				sound(SNDGRP_EVENT, SND_PACK_OVERFLOW, 0); /* ALLOW_SOUND */
 				msg_print("Your pack overflows!");
 
 				/* Get local object */
@@ -3956,9 +3601,7 @@ void do_cmd_store(void)
 				object_desc(o_name, i_ptr, TRUE, 3);
 
 				/* Message */
-				sound(SNDGRP_EVENT, SND_PACK_DROP, 0); /* ALLOW_SOUND */
-				msg_format("You drop %s (%c).", o_name,
-					index_to_label(item));
+				msg_format("You drop %s (%c).", o_name, index_to_label(item));
 
 				/* Remove it from the players inventory */
 				inven_item_increase(item, -255);
@@ -3992,8 +3635,7 @@ void do_cmd_store(void)
 		}
 
 		/* Hack -- get kicked out of the store */
-		if (st_ptr->store_open >= turn)
-			leave_store = TRUE;
+		if (st_ptr->store_open >= turn) leave_store = TRUE;
 	}
 
 
@@ -4032,17 +3674,10 @@ void do_cmd_store(void)
 	/* Window stuff */
 	p_ptr->window |= (PW_OVERHEAD);
 
-#if 1 /* TNB */
-
+	/* Hide store window -- TNB */
 	storedata.shopping = FALSE;
 	angtk_eval("angband_display", "store", "hide", NULL);
-
-	sound(SNDGRP_EVENT, (store_num == STORE_HOME) ?
-		SND_HOME_LEAVE : SND_STORE_LEAVE, 0x02);
-
 	angtk_widget_lock(FALSE);
-
-#endif /* TNB */
 }
 
 
@@ -4056,8 +3691,7 @@ void store_shuffle(int which)
 
 
 	/* Ignore home */
-	if (which == STORE_HOME)
-		return;
+	if (which == STORE_HOME) return;
 
 
 	/* Save the store index */
@@ -4067,9 +3701,9 @@ void store_shuffle(int which)
 	st_ptr = &store[store_num];
 
 	/* Pick a new owner */
-	for (j = st_ptr->owner; j == st_ptr->owner;)
+	for (j = st_ptr->owner; j == st_ptr->owner; )
 	{
-		st_ptr->owner = (byte) rand_int(MAX_B_IDX);
+		st_ptr->owner = (byte)rand_int(MAX_B_IDX);
 	}
 
 	/* Activate the new owner */
@@ -4112,8 +3746,7 @@ void store_maint(int which)
 	int old_rating = rating;
 
 	/* Ignore home */
-	if (which == STORE_HOME)
-		return;
+	if (which == STORE_HOME) return;
 
 	/* Save the store index */
 	store_num = which;
@@ -4154,20 +3787,16 @@ void store_maint(int which)
 	j = j - randint(STORE_TURNOVER);
 
 	/* Never keep more than "STORE_MAX_KEEP" slots */
-	if (j > STORE_MAX_KEEP)
-		j = STORE_MAX_KEEP;
+	if (j > STORE_MAX_KEEP) j = STORE_MAX_KEEP;
 
 	/* Always "keep" at least "STORE_MIN_KEEP" items */
-	if (j < STORE_MIN_KEEP)
-		j = STORE_MIN_KEEP;
+	if (j < STORE_MIN_KEEP) j = STORE_MIN_KEEP;
 
 	/* Hack -- prevent "underflow" */
-	if (j < 0)
-		j = 0;
+	if (j < 0) j = 0;
 
 	/* Destroy objects until only "j" slots are left */
-	while (st_ptr->stock_num > j)
-		store_delete();
+	while (st_ptr->stock_num > j) store_delete();
 
 
 	/* Choose the number of slots to fill */
@@ -4177,20 +3806,16 @@ void store_maint(int which)
 	j = j + randint(STORE_TURNOVER);
 
 	/* Never keep more than "STORE_MAX_KEEP" slots */
-	if (j > STORE_MAX_KEEP)
-		j = STORE_MAX_KEEP;
+	if (j > STORE_MAX_KEEP) j = STORE_MAX_KEEP;
 
 	/* Always "keep" at least "STORE_MIN_KEEP" items */
-	if (j < STORE_MIN_KEEP)
-		j = STORE_MIN_KEEP;
+	if (j < STORE_MIN_KEEP) j = STORE_MIN_KEEP;
 
 	/* Hack -- prevent "overflow" */
-	if (j >= st_ptr->stock_size)
-		j = st_ptr->stock_size - 1;
+	if (j >= st_ptr->stock_size) j = st_ptr->stock_size - 1;
 
 	/* Acquire some new items */
-	while (st_ptr->stock_num < j)
-		store_create();
+	while (st_ptr->stock_num < j) store_create();
 
 
 	/* Hack -- Restore the rating */
@@ -4214,7 +3839,7 @@ void store_init(int which)
 
 
 	/* Pick an owner */
-	st_ptr->owner = (byte) rand_int(MAX_B_IDX);
+	st_ptr->owner = (byte)rand_int(MAX_B_IDX);
 
 	/* Activate the new owner */
 	ot_ptr = &b_info[(store_num * MAX_B_IDX) + st_ptr->owner];
@@ -4237,52 +3862,19 @@ void store_init(int which)
 }
 
 
-#if 1 /* TNB */
 
+/* TNB: return formatted store price for Tk Store window */
 char *store_cost(object_type *o_ptr)
 {
-	s32b x;
-
-	/* No cost in home */
-	if (storedata.store_num == STORE_HOME)
+	static char buf[32];
+	s32b x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
+	if (o_ptr->ident & (IDENT_FIXED))
 	{
-		/* Sanity: zero cost */
-		return "0";
+		sprintf(buf, "%9ld F", (long)x);
 	}
-
-	/* Display a "fixed" cost */
-	else if (o_ptr->ident & (IDENT_FIXED))
-	{
-		/* Extract the "minimum" price */
-		x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
-
-		/* Set the price (fixed) */
-		return format("%ld F", (long) x);
-	}
-
-	/* Display a "taxed" cost */
-	else if (auto_haggle)
-	{
-		/* Extract the "minimum" price */
-		x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
-
-		/* Hack -- Apply Sales Tax if needed */
-		if (!noneedtobargain(x))
-			x += x / 10;
-
-		/* Set the price (with tax) */
-		return format("%ld", (long) x);
-	}
-
-	/* Display a "haggle" cost */
 	else
 	{
-		/* Extrect the "maximum" price */
-		x = price_item(o_ptr, ot_ptr->max_inflate, FALSE);
-
-		/* Set the price (not fixed) */
-		return format("%ld", (long) x);
+		sprintf(buf, "%9ld  ", (long)x);
 	}
+	return buf;
 }
-
-#endif /* TNB */

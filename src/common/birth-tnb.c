@@ -1004,8 +1004,10 @@ static void get_extra(void)
 	/* Level one */
 	p_ptr_max_lev = p_ptr->lev = 1;
 
+#if !defined(OANGBANDTK)
 	/* Experience factor */
 	p_ptr->expfact = rp_ptr->r_exp + cp_ptr->c_exp;
+#endif
 
 #if defined(ZANGBANDTK)
 
@@ -1117,8 +1119,10 @@ static void get_extra(void)
 	/* Level one */
 	p_ptr->max_lev = p_ptr->lev = 1;
 
+#if !defined(OANGBANDTK)
 	/* Experience factor */
 	p_ptr->expfact = rp_ptr->r_exp + cp_ptr->c_exp;
+#endif
 
 
 	/* Hitdice */
@@ -1946,7 +1950,7 @@ static void player_wipe(void)
 	/* Hack -- Well fed player */
 	p_ptr->food = PY_FOOD_FULL - 1;
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
 	/* None of the spells have been learned yet */
 	for (i = 0; i < PY_MAX_SPELLS; i++)
 		p_ptr->spell_order[i] = 99;
@@ -3225,7 +3229,9 @@ objcmd_birth_option(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj
 			}
 			if (Tcl_GetBooleanFromObj(interp, objV[2], &i) != TCL_OK)
 				return TCL_ERROR;
+#if !defined(OANGBANDTK)
 			p_ptr_maximize = i;
+#endif
 			break;
 		}
 

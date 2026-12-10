@@ -1365,7 +1365,8 @@ int objcmd_vault_tocave(ClientData clientData, Tcl_Interp * interp, int objc,
 		for (x = 0; x < DUNGEON_WID; x++)
 		{
 #if defined(OANGBANDTK)
-			if ((cave_feat(y, x) == FEAT_MONSTER_TRAP) ||
+			if (((cave_feat(y, x) >= FEAT_MTRAP_HEAD) &&
+				 (cave_feat(y, x) <= FEAT_MTRAP_TAIL)) ||
 				(cave_feat(y, x) == FEAT_GLYPH))
 			{
 				special_y[special_cnt] = y;

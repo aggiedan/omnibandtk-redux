@@ -2678,6 +2678,8 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			{
 #if defined(ZANGBANDTK)
 				predict_score_tnb(&the_score);
+#elif defined(OANGBANDTK)
+				WIPE(&the_score, high_score);
 #else
 				predict_score(&the_score);
 #endif

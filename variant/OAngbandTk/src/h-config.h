@@ -13,6 +13,7 @@
  * should not be defined by the user.
  */
 
+#include <limits.h>
 
 /*
  * OPTION: Compile on a Macintosh machine
@@ -144,8 +145,6 @@
 /*
  * Extract the "WINDOWS" flag from the compiler
  */
-#ifdef USE_X11 /* TNB */
-#else
 #if defined(_Windows) || defined(__WINDOWS__) || \
     defined(__WIN32__) || defined(WIN32) || \
     defined(__WINNT__) || defined(__NT__)
@@ -153,7 +152,6 @@
 #  define WINDOWS
 # endif
 #endif
-#endif /* USE_X11 -- TNB */
 
 /*
  * Remove the MSDOS flag when using WINDOWS
@@ -179,11 +177,20 @@
  * OPTION: Define "L64" if a "long" is 64-bits.  See "h-types.h".
  * The only such platform that angband is ported to is currently
  * DEC Alpha AXP running OSF/1 (OpenVMS uses 32-bit longs).
+ *
+ * Try to use __WORDSIZE to test for 64-bit platforms.
+ * I don't know how portable this is.
+ * -CJN-
  */
-#if defined(__alpha) && defined(__osf__)
-# define L64
+#ifdef __WORDSIZE
+# if __WORDSIZE == 64
+#  define L64
+# endif
 #endif
 
+#if defined(__alpha) && defined(__osf__) && !defined(L64)
+# define L64
+#endif
 
 
 /*
@@ -236,8 +243,7 @@
 # undef PATH_SEP
 # define PATH_SEP ":"
 #endif
-//#if defined(WINDOWS) || defined(WINNT) TNB
-#if defined(WINDOWS)
+#if defined(WINDOWS) || defined(WINNT)
 # undef PATH_SEP
 # define PATH_SEP "\\"
 #endif
@@ -262,7 +268,7 @@
 /*
  * The Macintosh allows the use of a "file type" when creating a file
  */
-#if defined(MACINTOSH) && !defined(applec)
+#if defined(MACINTOSH) || defined(MACH_O_CARBON)
 # define FILE_TYPE_TEXT 'TEXT'
 # define FILE_TYPE_DATA 'DATA'
 # define FILE_TYPE_SAVE 'SAVE'
@@ -304,17 +310,19 @@
 
 
 /*
- * OPTION: Define "HAS_USLEEP" only if "usleep()" exists.
+ * OPTION: Define "HAVE_USLEEP" only if "usleep()" exists.
  *
  * Note that this is only relevant for "SET_UID" machines.
  * Note that new "SOLARIS" and "SGI" machines have "usleep()".
  */
-#ifdef SET_UID
+#if defined(SET_UID) && !defined(HAVE_CONFIG_H)
 # if !defined(HPUX) && !defined(ULTRIX) && !defined(ISC)
-#  define HAS_USLEEP
+#  define HAVE_USLEEP
 # endif
 #endif
 
 
 
 #endif
+
+

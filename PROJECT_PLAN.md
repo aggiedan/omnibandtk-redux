@@ -70,9 +70,10 @@
 ## Phase 5: Feature Backporting Across Variants & 1.0 Release
 *Goal: Bring modern QoL features into KAngband, OAngband, and ZAngband while preserving their unique mechanics.*
 
-- [x] Upgrade **ZAngbandTk** from `2.4.0` to **Zangband 2.6.2** (`ZAngbandTk 2.6.2r1`: fields engine, fractal wilderness, updated `lib/` assets, and `src/common/` compatibility)
+- [x] Upgrade **ZAngbandTk** from `2.4.0` to **Zangband 2.6.2** (`ZAngbandTk 2.6.2r1`: fields engine, fractal scrolling wilderness, updated `lib/` assets, and `src/common/` compatibility)
 - [ ] Backport modern subsystems into **ZAngbandTk** (preserving wilderness, chaos patrons, mutations) → tag `v0.8.0-beta`
 - [x] Upgrade **KAngbandTk** to final upstream **Kangband 2.9.3r1** (Angband 2.9.3 rebase: `p_class.txt`/`c_info`, `lib/quest/`, new plot quests, and 2.9.3/2.9.3r1 bugfixes)
 - [ ] Backport modern subsystems into **KAngbandTk** (preserving quests, arena) → tag `v0.9.0-beta`
+- [x] Upgrade **OAngbandTk** from `0.5.1` to final upstream **Oangband 1.1.0** (`OAngbandTk 1.1.0r1`: refactored combat engine `monattk.c`/`monmove.c`, externalized `lib/edit/` data files, item sets, specialties, and monster traps)
 - [ ] Backport modern subsystems into **OAngbandTk** (preserving combat math, specialties) → tag `v0.9.5-rc1`
 - [ ] Final cross-platform packaging, documentation, and stability pass → tag **`v1.0.0`**

@@ -1,6 +1,7 @@
+
 /* File: xtra1.c */
 
-/* Display of stats to the user from internal figures, char info shown on 
+/* Display of stats to the user from internal figures, char info shown on
  * main screen and status displays, monster health bar, display various
  * things in sub-windows, spell management, calculation of max mana, max
  * HP, light radius, and weight limit.  Apply and display all modifiers,
@@ -16,9 +17,8 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
 
 
 /*
@@ -74,12 +74,10 @@ s16b modify_stat_value(int value, int amount)
 		for (i = 0; i < amount; i++)
 		{
 			/* One point at a time */
-			if (value < 18)
-				value++;
+			if (value < 18) value++;
 
 			/* Ten "points" at a time */
-			else
-				value += 10;
+			else value += 10;
 		}
 	}
 
@@ -90,16 +88,13 @@ s16b modify_stat_value(int value, int amount)
 		for (i = 0; i < (0 - amount); i++)
 		{
 			/* Ten points at a time */
-			if (value >= 18 + 10)
-				value -= 10;
+			if (value >= 18+10) value -= 10;
 
 			/* Hack -- prevent weirdness */
-			else if (value > 18)
-				value = 18;
+			else if (value > 18) value = 18;
 
 			/* One point at a time */
-			else if (value > 3)
-				value--;
+			else if (value > 3) value--;
 		}
 	}
 
@@ -129,13 +124,9 @@ static void prt_field(cptr info, int row, int col)
  */
 static void prt_stat(int stat)
 {
-#if 1 /* TNB */
-
-	Bind_Generic(EVENT_STAT, stat + 1);
-
-#else /* TNB */
-
 	char tmp[32];
+
+	Bind_Generic(EVENT_STAT, stat + 1); /* TNB */
 
 	/* Display "injured" stat */
 	if (p_ptr->stat_cur[stat] < p_ptr->stat_max[stat])
@@ -154,12 +145,10 @@ static void prt_stat(int stat)
 	}
 
 	/* Indicate natural maximum */
-	if (p_ptr->stat_max[stat] == 18 + 100)
+	if (p_ptr->stat_max[stat] == 18+100)
 	{
 		put_str("!", ROW_STAT + stat, 3);
 	}
-
-#endif /* TNB */
 }
 
 
@@ -170,14 +159,10 @@ static void prt_stat(int stat)
  */
 static void prt_title(void)
 {
-#if 1 /* TNB */
+	cptr p = "";
 
 	Bind_Generic(EVENT_PY, KEYWORD_PY_TITLE + 1); /* TNB */
-	Bind_Status(KEYWORD_STATUS_WINNER + 1);
-
-#else /* TNB */
-
-	cptr p = "";
+	Bind_Status(KEYWORD_STATUS_WINNER + 1); /* TNB */
 
 	/* Wizard */
 	if (p_ptr->wizard)
@@ -194,12 +179,10 @@ static void prt_title(void)
 	/* Normal */
 	else
 	{
-		p = player_title[p_ptr->pclass][(p_ptr->lev - 1) / 5];
+		p = cp_text + cp_ptr->title[(p_ptr->lev - 1) / 5];
 	}
 
 	prt_field(p, ROW_TITLE, COL_TITLE);
-
-#endif /* TNB */
 }
 
 
@@ -208,13 +191,9 @@ static void prt_title(void)
  */
 static void prt_level(void)
 {
-#if 1 /* TNB */
-
-	Bind_Generic(EVENT_PY, KEYWORD_PY_LEVEL + 1);
-
-#else /* TNB */
-
 	char tmp[32];
+
+	Bind_Generic(EVENT_PY, KEYWORD_PY_LEVEL + 1); /* TNB */
 
 	sprintf(tmp, "%6d", p_ptr->lev);
 
@@ -228,8 +207,6 @@ static void prt_level(void)
 		put_str("Level ", ROW_LEVEL, 0);
 		c_put_str(TERM_YELLOW, tmp, ROW_LEVEL, COL_LEVEL + 6);
 	}
-
-#endif /* TNB */
 }
 
 
@@ -238,49 +215,49 @@ static void prt_level(void)
  */
 static void prt_exp(void)
 {
-#if 1 /* TNB */
+	char out_val[8];
 
-	Bind_Generic(EVENT_PY, KEYWORD_PY_EXP + 1);
+	Bind_Generic(EVENT_PY, KEYWORD_PY_EXP + 1); /* TNB */
 
-#else /* TNB */
-
-	char out_val[32];
-
-	sprintf(out_val, "%8ld", (long) p_ptr->exp);
-
-	if (p_ptr->exp >= p_ptr->max_exp)
+	if (p_ptr->lev < PY_MAX_LEVEL)
 	{
-		put_str("EXP ", ROW_EXP, 0);
-		c_put_str(TERM_L_GREEN, out_val, ROW_EXP, COL_EXP + 4);
+		long val = (long)((player_exp[p_ptr->lev - 1]) - p_ptr->exp);
+
+		/* Boundary check */
+		if (val < 0) val = 0;
+
+		sprintf(out_val, "%7ld", val);
+
+		if (p_ptr->exp >= p_ptr->max_exp)
+		{
+			put_str("NEXT ", ROW_EXP, 0);
+			c_put_str(TERM_L_GREEN, out_val, ROW_EXP, COL_EXP + 5);
+		}
+		else
+		{
+			put_str("Next ", ROW_EXP, 0);
+			c_put_str(TERM_YELLOW, out_val, ROW_EXP, COL_EXP + 5);
+		}
 	}
 	else
 	{
-		put_str("Exp ", ROW_EXP, 0);
-		c_put_str(TERM_YELLOW, out_val, ROW_EXP, COL_EXP + 4);
+		put_str("NEXT ", ROW_EXP, 0);
+		c_put_str(TERM_L_GREEN, "******* ", ROW_EXP, COL_EXP + 5);
 	}
-
-#endif /* TNB */
 }
-
 
 /*
  * Prints current gold
  */
 static void prt_gold(void)
 {
-#if 1 /* TNB */
-
-	Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1);
-
-#else /* TNB */
-
 	char tmp[32];
 
-	put_str("AU ", ROW_GOLD, COL_GOLD);
-	sprintf(tmp, "%9ld", (long) p_ptr->au);
-	c_put_str(TERM_L_GREEN, tmp, ROW_GOLD, COL_GOLD + 3);
+	Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1); /* TNB */
 
-#endif /* TNB */
+	put_str("AU ", ROW_GOLD, COL_GOLD);
+	sprintf(tmp, "%9ld", (long)p_ptr->au);
+	c_put_str(TERM_L_GREEN, tmp, ROW_GOLD, COL_GOLD + 3);
 }
 
 /*
@@ -288,12 +265,6 @@ static void prt_gold(void)
  */
 static void prt_shape(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_SHAPE + 1);
-
-#else /* TNB */
-
 	char *shapedesc = "";
 
 	switch (p_ptr->schange)
@@ -328,20 +299,21 @@ static void prt_shape(void)
 		case SHAPE_WYRM:
 			shapedesc = "Wyrm      ";
 			break;
+		case SHAPE_BEAR:
+			shapedesc = "Bear      ";
+			break;
 		default:
 			shapedesc = "          ";
 			break;
 	}
 
 	/* Display (or write over) the shapechange with pretty colors. */
-	if (mp_ptr->spell_book == TV_DRUID_BOOK)
-		c_put_str(TERM_GREEN, shapedesc, ROW_SHAPE, COL_SHAPE);
-	else if (mp_ptr->spell_book == TV_NECRO_BOOK)
-		c_put_str(TERM_VIOLET, shapedesc, ROW_SHAPE, COL_SHAPE);
-	else
-		c_put_str(TERM_RED, shapedesc, ROW_SHAPE, COL_SHAPE);
+	if (mp_ptr->spell_book == TV_DRUID_BOOK) c_put_str(TERM_GREEN, shapedesc,
+		ROW_SHAPE, COL_SHAPE);
+	else if (mp_ptr->spell_book == TV_NECRO_BOOK) c_put_str(TERM_VIOLET, shapedesc,
+		ROW_SHAPE, COL_SHAPE);
+	else c_put_str(TERM_RED, shapedesc, ROW_SHAPE, COL_SHAPE);
 
-#endif /* TNB */
 }
 
 
@@ -350,19 +322,13 @@ static void prt_shape(void)
  */
 static void prt_ac(void)
 {
-#if 1 /* TNB */
-
-	Bind_Generic(EVENT_PY, KEYWORD_PY_AC + 1);
-
-#else /* TNB */
-
 	char tmp[32];
+
+	Bind_Generic(EVENT_PY, KEYWORD_PY_AC + 1); /* TNB */
 
 	put_str("Cur AC ", ROW_AC, COL_AC);
 	sprintf(tmp, "%5d", p_ptr->dis_ac + p_ptr->dis_to_a);
 	c_put_str(TERM_L_GREEN, tmp, ROW_AC, COL_AC + 7);
-
-#endif /* TNB */
 }
 
 
@@ -371,36 +337,23 @@ static void prt_ac(void)
  */
 static void prt_hp(void)
 {
-#if 1 /* TNB */
-
-	Bind_Generic(EVENT_PY, KEYWORD_PY_HP + 1);
-
-	angtk_update_health_bar();
-
-#else /* TNB */
-
 	char tmp[32];
-
+	int len;
 	byte color;
 
+	Bind_Generic(EVENT_PY, KEYWORD_PY_HP + 1); /* TNB */
+	angtk_update_health_bar(); /* TNB */
 
-	put_str("Max HP ", ROW_MAXHP, COL_MAXHP);
+	put_str("HP          ", ROW_HP, COL_HP);
 
-	sprintf(tmp, "%5d", p_ptr->mhp);
-	color = TERM_L_GREEN;
+	len = sprintf(tmp, "%d:%d", p_ptr->chp, p_ptr->mhp);
 
-	c_put_str(color, tmp, ROW_MAXHP, COL_MAXHP + 7);
+	c_put_str(TERM_L_GREEN, tmp, ROW_HP, COL_HP + 12 - len);
 
+	/* Done? */
+	if (p_ptr->chp >= p_ptr->mhp) return;
 
-	put_str("Cur HP ", ROW_CURHP, COL_CURHP);
-
-	sprintf(tmp, "%5d", p_ptr->chp);
-
-	if (p_ptr->chp >= p_ptr->mhp)
-	{
-		color = TERM_L_GREEN;
-	}
-	else if (p_ptr->chp > (p_ptr->mhp * op_ptr->hitpoint_warn) / 10)
+	if (p_ptr->chp > (p_ptr->mhp * op_ptr->hitpoint_warn) / 10)
 	{
 		color = TERM_YELLOW;
 	}
@@ -409,9 +362,10 @@ static void prt_hp(void)
 		color = TERM_RED;
 	}
 
-	c_put_str(color, tmp, ROW_CURHP, COL_CURHP + 7);
+	/* Show current hitpoints using another color */
+	sprintf(tmp, "%d", p_ptr->chp);
 
-#endif /* TNB */
+	c_put_str(color, tmp, ROW_HP, COL_HP + 12 - len);
 }
 
 
@@ -420,33 +374,44 @@ static void prt_hp(void)
  */
 static void prt_sp(void)
 {
-#if 1 /* TNB */
-
-	Bind_Generic(EVENT_PY, KEYWORD_PY_SP + 1);
-
-#else /* TNB */
-
 	char tmp[32];
 	byte color;
 
+	Bind_Generic(EVENT_PY, KEYWORD_PY_SP + 1); /* TNB */
+	int len;
+
+	int spell_level_boost;
 
 	/* Do not show mana unless it matters */
-	if (!mp_ptr->spell_book)
-		return;
+	if (!mp_ptr->spell_book) return;
 
+	/* Display reflect temporary spell level boost */
+	spell_level_boost = get_spell_level_boost();
 
-	put_str("Max SP ", ROW_MAXSP, COL_MAXSP);
+	put_str("SP          ", ROW_SP, COL_SP);
 
-	sprintf(tmp, "%5d", p_ptr->msp);
-	color = TERM_L_GREEN;
+	if (spell_level_boost > 16)
+	{
+		color = TERM_VIOLET;
+	}
+	else if (spell_level_boost > 10)
+	{
+		color = TERM_L_WHITE;
+	}
+	else if (spell_level_boost > 5)
+	{
+		color = TERM_L_BLUE;
+	}
+	else
+	{
+		color = TERM_L_GREEN;
+	}
 
-	c_put_str(color, tmp, ROW_MAXSP, COL_MAXSP + 7);
+	len = sprintf(tmp, "%d:%d", p_ptr->csp, p_ptr->msp);
 
+	c_put_str(color, tmp, ROW_SP, COL_SP + 12 - len);
 
-	put_str("Cur SP ", ROW_CURSP, COL_CURSP);
-
-	sprintf(tmp, "%5d", p_ptr->csp);
-
+	/* Done? */
 	if (p_ptr->csp >= p_ptr->msp)
 	{
 		color = TERM_L_GREEN;
@@ -460,10 +425,11 @@ static void prt_sp(void)
 		color = TERM_RED;
 	}
 
-	/* Show mana */
-	c_put_str(color, tmp, ROW_CURSP, COL_CURSP + 7);
 
-#endif /* TNB */
+	/* Show current mana using another color */
+	sprintf(tmp, "%d", p_ptr->csp);
+
+	c_put_str(color, tmp, ROW_SP, COL_SP + 12 - len);
 }
 
 
@@ -472,13 +438,9 @@ static void prt_sp(void)
  */
 static void prt_depth(void)
 {
-#if 1 /* TNB */
-
-	Bind_Generic(EVENT_PY, KEYWORD_PY_DEPTH + 1);
-
-#else /* TNB */
-
 	char depths[32];
+
+	Bind_Generic(EVENT_PY, KEYWORD_PY_DEPTH + 1); /* TNB */
 
 	if (!p_ptr->depth)
 	{
@@ -486,10 +448,8 @@ static void prt_depth(void)
 	}
 	else if (depth_in_feet)
 	{
-		if (use_metric)
-			sprintf(depths, "%d m", p_ptr->depth * 15);
-		else
-			sprintf(depths, "%d ft", p_ptr->depth * 50);
+		if (use_metric) sprintf(depths, "%d m", p_ptr->depth * 15);
+		else sprintf(depths, "%d ft", p_ptr->depth * 50);
 	}
 	else
 	{
@@ -497,10 +457,7 @@ static void prt_depth(void)
 	}
 
 	/* Right-Adjust the "depth", and clear old values */
-	c_prt(TERM_L_BLUE, format("%7s", depths), Term->hgt - 1,
-		Term->wid - 10);
-
-#endif /* TNB */
+	c_prt(TERM_L_BLUE, format("%7s", depths), Term->hgt - 1, Term->wid - 8);
 }
 
 
@@ -509,12 +466,7 @@ static void prt_depth(void)
  */
 static void prt_hunger(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_HUNGER + 1);
-
-#else /* TNB */
-
+	Bind_Status(KEYWORD_STATUS_HUNGER + 1); /* TNB */
 	/* Fainting / Starving */
 	if (p_ptr->food < PY_FOOD_FAINT)
 	{
@@ -550,8 +502,6 @@ static void prt_hunger(void)
 	{
 		c_put_str(TERM_GREEN, "Gorged", Term->hgt - 1, COL_HUNGRY);
 	}
-
-#endif /* TNB */
 }
 
 
@@ -560,12 +510,7 @@ static void prt_hunger(void)
  */
 static void prt_blind(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_BLIND + 1);
-
-#else /* TNB */
-
+	Bind_Status(KEYWORD_STATUS_BLIND + 1); /* TNB */
 	if (p_ptr->blind)
 	{
 		c_put_str(TERM_ORANGE, "Blind", Term->hgt - 1, COL_BLIND);
@@ -574,8 +519,6 @@ static void prt_blind(void)
 	{
 		put_str("     ", Term->hgt - 1, COL_BLIND);
 	}
-
-#endif /* TNB */
 }
 
 
@@ -584,12 +527,7 @@ static void prt_blind(void)
  */
 static void prt_confused(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_CONFUSED + 1);
-
-#else /* TNB */
-
+	Bind_Status(KEYWORD_STATUS_CONFUSED + 1); /* TNB */
 	if (p_ptr->confused)
 	{
 		c_put_str(TERM_ORANGE, "Confused", Term->hgt - 1, COL_CONFUSED);
@@ -598,8 +536,6 @@ static void prt_confused(void)
 	{
 		put_str("        ", Term->hgt - 1, COL_CONFUSED);
 	}
-
-#endif /* TNB */
 }
 
 
@@ -608,12 +544,7 @@ static void prt_confused(void)
  */
 static void prt_afraid(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_AFRAID + 1);
-
-#else /* TNB */
-
+	Bind_Status(KEYWORD_STATUS_AFRAID + 1); /* TNB */
 	if (p_ptr->afraid)
 	{
 		c_put_str(TERM_ORANGE, "Afraid", Term->hgt - 1, COL_AFRAID);
@@ -622,8 +553,6 @@ static void prt_afraid(void)
 	{
 		put_str("      ", Term->hgt - 1, COL_AFRAID);
 	}
-
-#endif /* TNB */
 }
 
 
@@ -632,12 +561,7 @@ static void prt_afraid(void)
  */
 static void prt_poisoned(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_POISONED + 1);
-
-#else /* TNB */
-
+	Bind_Status(KEYWORD_STATUS_POISONED + 1); /* TNB */
 	if (p_ptr->poisoned)
 	{
 		c_put_str(TERM_ORANGE, "Poisoned", Term->hgt - 1, COL_POISONED);
@@ -646,8 +570,6 @@ static void prt_poisoned(void)
 	{
 		put_str("        ", Term->hgt - 1, COL_POISONED);
 	}
-
-#endif /* TNB */
 }
 
 
@@ -660,15 +582,11 @@ static void prt_poisoned(void)
  */
 static void prt_state(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_STATE + 1);
-
-#else /* TNB */
-
 	byte attr = TERM_WHITE;
 
 	char text[16];
+
+	Bind_Status(KEYWORD_STATUS_STATE + 1); /* TNB */
 
 
 	/* Paralysis */
@@ -771,8 +689,6 @@ static void prt_state(void)
 
 	/* Display the info (or blanks) */
 	c_put_str(attr, text, Term->hgt - 1, COL_STATE);
-
-#endif /* TNB */
 }
 
 
@@ -781,20 +697,15 @@ static void prt_state(void)
  */
 static void prt_speed(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_SPEED + 1);
-
-#else /* TNB */
-
 	int i = p_ptr->pspeed;
+
+	Bind_Status(KEYWORD_STATUS_SPEED + 1); /* TNB */
 
 	int attr = TERM_WHITE;
 	char buf[32] = "";
 
 	/* Hack -- Visually "undo" the Search Mode Slowdown */
-	if (p_ptr->searching)
-		i += 10;
+	if (p_ptr->searching) i += 10;
 
 	/* Fast */
 	if (i > 110)
@@ -811,42 +722,46 @@ static void prt_speed(void)
 	}
 
 	/* Display the speed */
-	c_put_str((byte) attr, format("%-14s", buf), Term->hgt - 1, COL_SPEED);
+	c_put_str((byte)attr, format("%-11s", buf), Term->hgt - 1, COL_SPEED);
+}
 
-#endif /* TNB */
+
+static void prt_dtrap(void)
+{
+	if (p_ptr->dtrap_rad)
+	{
+		c_put_str(TERM_YELLOW, "DTrap", Term->hgt - 1, COL_DTRAP);
+	}
+	else
+	{
+		c_put_str(TERM_YELLOW, "     ", Term->hgt - 1, COL_DTRAP);
+	}
 }
 
 
 static void prt_study(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_STUDY + 1);
-
-#else /* TNB */
-
-	if (p_ptr->new_spells)
+	Bind_Status(KEYWORD_STATUS_STUDY + 1); /* TNB */
+	if (p_ptr->new_specialties > 0)
 	{
-		put_str("Study", Term->hgt - 1, 64);
+		c_put_str(TERM_VIOLET, "Spec.", Term->hgt - 1, COL_STUDY);
+	}
+	else if (p_ptr->new_spells)
+	{
+		put_str("Study", Term->hgt - 1, COL_STUDY);
 	}
 	else
 	{
 		put_str("     ", Term->hgt - 1, COL_STUDY);
 	}
-
-#endif /* TNB */
 }
 
 
 static void prt_cut(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_CUT + 1);
-
-#else /* TNB */
-
 	int c = p_ptr->cut;
+
+	Bind_Status(KEYWORD_STATUS_CUT + 1); /* TNB */
 
 	if (c > 1000)
 	{
@@ -880,21 +795,15 @@ static void prt_cut(void)
 	{
 		put_str("            ", ROW_CUT, COL_CUT);
 	}
-
-#endif /* TNB */
 }
 
 
 
 static void prt_stun(void)
 {
-#if 1 /* TNB */
-
-	Bind_Status(KEYWORD_STATUS_STUN + 1);
-
-#else /* TNB */
-
 	int s = p_ptr->stun;
+
+	Bind_Status(KEYWORD_STATUS_STUN + 1); /* TNB */
 
 	if (s > 100)
 	{
@@ -912,21 +821,19 @@ static void prt_stun(void)
 	{
 		put_str("            ", ROW_STUN, COL_STUN);
 	}
-
-#endif /* TNB */
 }
 
 
 
 static void prt_blank(void)
 {
-	int i, j;
+	int i,j;
 
 	j = (panel_extra_rows ? 2 : 0);
 
 	if (Term->hgt > (j + 24))
 	{
-		for (i = 23; i < (Term->hgt - 1 - j); i++)
+		for (i=23; i < (Term->hgt - 1 - j); i++)
 		{
 			put_str("            ", i, 0);
 		}
@@ -946,12 +853,6 @@ static void prt_blank(void)
  */
 static void health_redraw(void)
 {
-#if 1 /* TNB */
-
-	Bind_Track(KEYWORD_TRACK_HEALTH + 1, p_ptr->health_who, 0, 0);
-
-#else /* TNB */
-
 	/* Not tracking */
 	if (!p_ptr->health_who)
 	{
@@ -994,36 +895,28 @@ static void health_redraw(void)
 		pct = 100L * m_ptr->hp / m_ptr->maxhp;
 
 		/* Badly wounded */
-		if (pct >= 10)
-			attr = TERM_L_RED;
+		if (pct >= 10) attr = TERM_L_RED;
 
 		/* Wounded */
-		if (pct >= 25)
-			attr = TERM_ORANGE;
+		if (pct >= 25) attr = TERM_ORANGE;
 
 		/* Somewhat Wounded */
-		if (pct >= 60)
-			attr = TERM_YELLOW;
+		if (pct >= 60) attr = TERM_YELLOW;
 
 		/* Healthy */
-		if (pct >= 100)
-			attr = TERM_L_GREEN;
+		if (pct >= 100) attr = TERM_L_GREEN;
 
 		/* Afraid */
-		if (m_ptr->monfear)
-			attr = TERM_VIOLET;
+		if (m_ptr->monfear) attr = TERM_VIOLET;
 
 		/* Asleep */
-		if (m_ptr->csleep)
-			attr = TERM_BLUE;
+		if (m_ptr->csleep) attr = TERM_BLUE;
 
 		/* Black Breath */
-		if (m_ptr->black_breath)
-			attr = TERM_L_DARK;
+		if (m_ptr->black_breath) attr = TERM_L_DARK;
 
 		/* Stasis */
-		if (m_ptr->stasis)
-			attr = TERM_GREEN;
+		if (m_ptr->stasis) attr = TERM_GREEN;
 
 
 		/* Convert percent into "health" */
@@ -1040,29 +933,107 @@ static void health_redraw(void)
 		else
 			Term_putstr(COL_INFO + 1, ROW_INFO, len, attr, "**********");
 	}
-#endif /* TNB */
 }
 
-
-#if 1 /* TNB */
 
 /*
- * Display all the extra status messages.
+ * Redraw the "monster mana bar"
+ *
+ * The "monster mana bar" provides visual feedback on the "mana"
+ * of the monster currently being "tracked".  It follows the lead of the monster
+ * health bar for who to track.
  */
-static void prt_status(void)
+static void mana_redraw(void)
 {
+
+	/* Not tracking, or hiding a mimic */
+	if (!p_ptr->health_who)
+	{
+
+		/* Erase the health bar */
+		Term_erase(COL_MON_MANA, ROW_MON_MANA, 12);
+	}
+
+	/* Tracking an unseen monster */
+	else if (!m_list[p_ptr->health_who].ml)
+	{
+
+		/* Indicate that the monster health is "unknown" */
+		Term_putstr(COL_MON_MANA, ROW_MON_MANA, 12, TERM_WHITE, "[----------]");
+	}
+
+	/* Tracking a hallucinatory monster */
+	else if (p_ptr->image)
+	{
+		/* Indicate that the monster health is "unknown" */
+		Term_putstr(COL_MON_MANA, ROW_MON_MANA, 12, TERM_WHITE, "[----------]");
+	}
+
+	/* Tracking a dead monster (?) */
+	else if (!m_list[p_ptr->health_who].hp < 0)
+	{
+
+		/* Indicate that the monster health is "unknown" */
+		Term_putstr(COL_MON_MANA, ROW_MON_MANA, 12, TERM_WHITE, "[----------]");
+	}
+
+	/* Tracking a visible monster */
+	else
+	{
+		int pct, len;
+
+		monster_type *m_ptr = &m_list[p_ptr->health_who];
+		monster_race *r_ptr = &r_info[m_ptr->r_idx];
+
+		/* Default to out of mana*/
+		byte attr = TERM_RED;
+
+		/*no mana, stop here*/
+		if (!r_ptr->mana)
+		{
+			/* Erase the health bar */
+			Term_erase(COL_MON_MANA, ROW_MON_MANA, 12);
+
+			return;
+		}
+
+		/* Extract the "percent" of health */
+		pct = 100L * m_ptr->mana / r_ptr->mana;
+
+		/* almost no mana */
+		if (pct >= 10) attr = TERM_L_RED;
+
+		/* some mana */
+		if (pct >= 25) attr = TERM_ORANGE;
+
+		/* most mana */
+		if (pct >= 60) attr = TERM_YELLOW;
+
+		/* full mana */
+		if (pct >= 100) attr = TERM_L_GREEN;
+
+		/* Convert percent into "health" */
+		len = (pct < 10) ? 1 : (pct < 90) ? (pct / 10 + 1) : 10;
+
+		/* Default to "unknown" */
+		Term_putstr(COL_MON_MANA, ROW_MON_MANA, 12, TERM_WHITE, "[----------]");
+
+		/* Dump the current "mana"*/
+		Term_putstr(COL_MON_MANA + 1, ROW_MON_MANA, len, attr, "**********");
+
+	}
+
 }
 
-#else /* not 1 -- TNB */
 
 /*
  * Constants for extra status messages
  */
-enum
-{
+enum {
 	STATUS_BLESSED,
 	STATUS_HERO,
 	STATUS_SHERO,
+	STATUS_SUPERSHOT,
 	STATUS_OPPOSE_ACID,
 	STATUS_OPPOSE_COLD,
 	STATUS_OPPOSE_ELEC,
@@ -1077,7 +1048,10 @@ enum
 	STATUS_ESP,
 	STATUS_IMAGE,
 	STATUS_RECALL,
+	STATUS_ATT_CONF,
 	STATUS_ELE_ATTACK,
+	STATUS_HOLY_OR_BREATH,
+	STATUS_HIT_AND_RUN,
 	STATUS_MAGICDEF,
 	STATUS_STEALTH,
 	STATUS_MAX
@@ -1090,13 +1064,11 @@ enum
  * Attr is the TERM_XXX color.
  * Width is the maximum field width.
  */
-typedef struct
-{
+typedef struct {
 	int col, row;
 	byte attr;
 	int width;
-}
-status_type;
+} status_type;
 
 /*
  * Table of extra status message info.
@@ -1106,26 +1078,30 @@ status_type;
  * The attr field may be overridden in prt_status().
  */
 status_type status_info[] = {
-	{0, 0, TERM_L_WHITE, 7}, /* Blessed */
+	{0, 0, TERM_L_WHITE, 5}, /* Bless */
 	{0, 0, TERM_L_WHITE, 4}, /* Hero */
-	{0, 0, TERM_L_WHITE, 7}, /* Berserk */
-	{0, 0, TERM_SLATE, 7}, /* ResAcid */
-	{0, 0, TERM_WHITE, 7}, /* ResCold */
-	{0, 0, TERM_BLUE, 7}, /* ResElec */
-	{0, 0, TERM_RED, 7}, /* ResFire */
-	{0, 0, TERM_GREEN, 7}, /* ResPois */
-	{0, 0, TERM_L_BLUE, 8},	/* ProtEvil */
-	{0, 0, TERM_L_BLUE, 6},	/* Shield */
-	{0, 0, TERM_L_GREEN, 6}, /* Faster */
+	{0, 0, TERM_L_WHITE, 5}, /* Bersk */
+	{0, 0, TERM_WHITE, 6}, /* SpShot */
+	{0, 0, TERM_SLATE, 6}, /* RsAcid */
+	{0, 0, TERM_WHITE, 6}, /* RsCold */
+	{0, 0, TERM_BLUE, 6}, /* RsElec */
+	{0, 0, TERM_RED, 6}, /* RsFire */
+	{0, 0, TERM_GREEN, 6}, /* RsPois */
+	{0, 0, TERM_L_BLUE, 7}, /* PrtEvil */
+	{0, 0, TERM_L_BLUE, 6}, /* Shield */
+	{0, 0, TERM_L_GREEN, 5}, /* Haste */
 	{0, 0, TERM_L_UMBER, 6}, /* Slower */
-	{0, 0, TERM_L_BLUE, 5},	/* Infra */
-	{0, 0, TERM_L_BLUE, 8},	/* SeeInvis */
+	{0, 0, TERM_L_BLUE, 5}, /* Infra */
+	{0, 0, TERM_L_BLUE, 6}, /* SInvis */
 	{0, 0, TERM_L_GREEN, 3}, /* ESP */
-	{0, 0, TERM_YELLOW, 6},	/* Halluc */
-	{0, 0, TERM_L_BLUE, 6},	/* Recall */
+	{0, 0, TERM_YELLOW, 6}, /* Halluc */
+	{0, 0, TERM_L_BLUE, 6}, /* Recall */
+	{0, 0, TERM_SLATE, 7}, /* AttConf */
 	{0, 0, TERM_WHITE, 7}, /* Att1234 */
-	{0, 0, TERM_WHITE, 8}, /* MagicDef */
-	{0, 0, TERM_SLATE, 7}, /* Stealth */
+	{0, 0, TERM_WHITE, 7}, /* AttHoly or AttEvil */
+	{0, 0, TERM_BLUE, 6}, /* HitRun */
+	{0, 0, TERM_WHITE, 5}, /* MgDef */
+	{0, 0, TERM_L_DARK, 4}, /* Hide */
 };
 
 
@@ -1184,11 +1160,14 @@ static void prt_status(void)
 	bool force = FALSE;
 
 	/* XXX Check for room */
-	if (!panel_extra_rows)
-		return;
+	if (!panel_extra_rows) return;
 
 	/* Initialize */
 	init_status();
+
+	/* Clear the rows */
+	Term_erase(0, Term->hgt - 3, 255);
+	Term_erase(0, Term->hgt - 2, 255);
 
 	/* Check each status message */
 	for (i = 0; i < STATUS_MAX; i++)
@@ -1206,88 +1185,80 @@ static void prt_status(void)
 		switch (i)
 		{
 			case STATUS_BLESSED:
-				if (force || p_ptr->blessed)
-					t = "Blessed";
+				if (force || p_ptr->blessed) t = "Bless";
 				break;
 
 			case STATUS_HERO:
-				if (force || p_ptr->hero)
-					t = "Hero";
+				if (force || p_ptr->hero) t = "Hero";
 				break;
 
 			case STATUS_SHERO:
-				if (force || p_ptr->shero)
-					t = "Berserk";
+				if (force || p_ptr->shero) t = "Bersk";
+				break;
+
+			case STATUS_SUPERSHOT:
+				if (force || p_ptr->special_attack & ATTACK_SUPERSHOT) t = "SpShot";
 				break;
 
 			case STATUS_OPPOSE_ACID:
-				if (force || p_ptr->oppose_acid)
-					t = "ResAcid";
+				if (force || p_ptr->oppose_acid) t = "RsAcid";
 				break;
 
 			case STATUS_OPPOSE_COLD:
-				if (force || p_ptr->oppose_cold)
-					t = "ResCold";
+				if (force || p_ptr->oppose_cold) t = "RsCold";
 				break;
 
 			case STATUS_OPPOSE_ELEC:
-				if (force || p_ptr->oppose_elec)
-					t = "ResElec";
+				if (force || p_ptr->oppose_elec) t = "RsElec";
 				break;
 
 			case STATUS_OPPOSE_FIRE:
-				if (force || p_ptr->oppose_fire)
-					t = "ResFire";
+				if (force || p_ptr->oppose_fire) t = "RsFire";
 				break;
 
 			case STATUS_OPPOSE_POIS:
-				if (force || p_ptr->oppose_pois)
-					t = "ResPois";
+				if (force || p_ptr->oppose_pois) t = "RsPois";
 				break;
 
 			case STATUS_PROTEVIL:
-				if (force || p_ptr->protevil)
-					t = "ProtEvil";
+				if (force || p_ptr->protevil) t = "PrtEvil";
 				break;
 
 			case STATUS_SHIELD:
-				if (force || p_ptr->shield)
-					t = "Shield";
+				if (force || p_ptr->shield) t = "Shield";
 				break;
 
 			case STATUS_FAST:
-				if (force || p_ptr->fast)
-					t = "Faster";
+				if (force || p_ptr->fast) t = "Haste";
 				break;
 
 			case STATUS_SLOW:
-				if (force || p_ptr->slow)
-					t = "Slower";
+				if (force || p_ptr->slow) t = "Slower";
 				break;
 
 			case STATUS_TIM_INFRA:
-				if (force || p_ptr->tim_infra)
-					t = "Infra";
+				if (force || p_ptr->tim_infra) t = "Infra";
+				else t = "     ";
 				break;
 
 			case STATUS_SEE_INVIS:
-				if (force || p_ptr->tim_invis)
-					t = "SeeInvis";
+				if (force || p_ptr->tim_invis) t = "SInvis";
 				break;
 
 			case STATUS_ESP:
-				if (force || p_ptr->tim_esp)
-					t = "ESP";
+				if (force || p_ptr->tim_esp) t = "ESP";
 				break;
 
 			case STATUS_RECALL:
-				if (force || p_ptr->word_recall)
-					t = "Recall";
+				if (force || p_ptr->word_recall) t = "Recall";
 				break;
 
 			case STATUS_IMAGE:
-				if (force || p_ptr->image)
-					t = "Halluc";
+				if (force || p_ptr->image) t = "Halluc";
+				break;
+
+			case STATUS_ATT_CONF:
+				if (force || p_ptr->special_attack & ATTACK_CONFUSE) t = "AttConf";
 				break;
 
 			case STATUS_ELE_ATTACK:
@@ -1321,27 +1292,39 @@ static void prt_status(void)
 				}
 				break;
 
+			case STATUS_HOLY_OR_BREATH:
+				if (force || (p_ptr->special_attack & ATTACK_HOLY))
+				{
+					t = "AttHoly";
+				}
+				else if (p_ptr->special_attack & ATTACK_BLKBRTH)
+                                {
+					attr = TERM_L_DARK;
+                                        t = "AttEvil";
+                                }
+				break;
+
+			case STATUS_HIT_AND_RUN:
+				if (force || (p_ptr->special_attack & ATTACK_FLEE)) t = "HitRun";
+				break;
+
 			case STATUS_MAGICDEF:
-				if (force || p_ptr->magicdef)
-					t = "MagicDef";
+				if (force || p_ptr->magicdef) t = "MgDef";
 				break;
 
 			case STATUS_STEALTH:
-				if (force || p_ptr->superstealth)
-					t = "Stealth";
+				if (force || p_ptr->superstealth) t = "Hidden";
 				break;
 		}
 
 		/* XXX Hack -- Always show */
-		if (force)
-			attr = TERM_L_DARK;
+		if (force) attr = TERM_L_DARK;
 
 		/* Display */
 		Term_putstr(sp->col, sp->row, sp->width, attr, t);
 	}
 }
 
-#endif /* not 1 -- TNB */
 
 /*
  * Display basic info (mostly left of map)
@@ -1351,8 +1334,8 @@ static void prt_frame_basic(void)
 	int i;
 
 	/* Race and Class */
-	prt_field(p_name + rp_ptr->name, ROW_RACE, COL_RACE);
-	prt_field(cp_ptr->title, ROW_CLASS, COL_CLASS);
+	prt_field(rp_name + rp_ptr->name, ROW_RACE, COL_RACE);
+	prt_field(cp_name + cp_ptr->name, ROW_CLASS, COL_CLASS);
 
 	/* Title */
 	prt_title();
@@ -1362,8 +1345,7 @@ static void prt_frame_basic(void)
 	prt_exp();
 
 	/* All Stats */
-	for (i = 0; i < 6; i++)
-		prt_stat(i);
+	for (i = 0; i < A_MAX; i++) prt_stat(i);
 
 	/* Armor */
 	prt_ac();
@@ -1386,8 +1368,8 @@ static void prt_frame_basic(void)
 	/* Special */
 	health_redraw();
 
-	Bind_Generic(EVENT_PY, KEYWORD_PY_NAME + 1); /* TNB */
-	Bind_Generic(EVENT_PY, KEYWORD_PY_TITLE + 1); /* TNB */
+	/* redraw monster mana*/
+	mana_redraw();
 }
 
 
@@ -1419,14 +1401,15 @@ static void prt_frame_extra(void)
 	prt_speed();
 
 	/* Study spells */
+	prt_dtrap();
+
+	/* Study spells */
 	prt_study();
 
 	/* Status */
 	prt_status();
 }
 
-
-#if 0 /* TNB */
 
 /*
  * Hack -- display inventory in sub-windows
@@ -1436,17 +1419,15 @@ static void fix_inven(void)
 	int j;
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		term *old = Term;
 
 		/* No window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* No relevant flags */
-		if (!(op_ptr->window_flag[j] & (PW_INVEN)))
-			continue;
+		if (!(op_ptr->window_flag[j] & (PW_INVEN))) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
@@ -1472,17 +1453,15 @@ static void fix_equip(void)
 	int j;
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		term *old = Term;
 
 		/* No window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* No relevant flags */
-		if (!(op_ptr->window_flag[j] & (PW_EQUIP)))
-			continue;
+		if (!(op_ptr->window_flag[j] & (PW_EQUIP))) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
@@ -1507,17 +1486,15 @@ static void fix_player_0(void)
 	int j;
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		term *old = Term;
 
 		/* No window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* No relevant flags */
-		if (!(op_ptr->window_flag[j] & (PW_PLAYER_0)))
-			continue;
+		if (!(op_ptr->window_flag[j] & (PW_PLAYER_0))) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
@@ -1543,17 +1520,15 @@ static void fix_player_1(void)
 	int j;
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		term *old = Term;
 
 		/* No window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* No relevant flags */
-		if (!(op_ptr->window_flag[j] & (PW_PLAYER_1)))
-			continue;
+		if (!(op_ptr->window_flag[j] & (PW_PLAYER_1))) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
@@ -1582,17 +1557,15 @@ static void fix_message(void)
 	int x, y;
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		term *old = Term;
 
 		/* No window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* No relevant flags */
-		if (!(op_ptr->window_flag[j] & (PW_MESSAGE)))
-			continue;
+		if (!(op_ptr->window_flag[j] & (PW_MESSAGE))) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
@@ -1603,10 +1576,10 @@ static void fix_message(void)
 		/* Dump messages */
 		for (i = 0; i < h; i++)
 		{
-			byte color = message_color((s16b) i);
+			byte color = message_color((s16b)i);
 
 			/* Dump the message on the appropriate line */
-			Term_putstr(0, (h - 1) - i, -1, color, message_str((s16b) i));
+			Term_putstr(0, (h - 1) - i, -1, color, message_str((s16b)i));
 
 			/* Cursor */
 			Term_locate(&x, &y);
@@ -1639,17 +1612,15 @@ static void fix_overhead(void)
 	int cy, cx;
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		term *old = Term;
 
 		/* No window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* No relevant flags */
-		if (!(op_ptr->window_flag[j] & (PW_OVERHEAD)))
-			continue;
+		if (!(op_ptr->window_flag[j] & (PW_OVERHEAD))) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
@@ -1680,24 +1651,21 @@ static void fix_monster(void)
 	int j;
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		term *old = Term;
 
 		/* No window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* No relevant flags */
-		if (!(op_ptr->window_flag[j] & (PW_MONSTER)))
-			continue;
+		if (!(op_ptr->window_flag[j] & (PW_MONSTER))) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
 
 		/* Display monster race info */
-		if (p_ptr->monster_race_idx)
-			display_roff(p_ptr->monster_race_idx);
+		if (p_ptr->monster_race_idx) display_roff(p_ptr->monster_race_idx);
 
 		/* Fresh */
 		Term_fresh();
@@ -1716,24 +1684,21 @@ static void fix_object(void)
 	int j;
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		term *old = Term;
 
 		/* No window */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* No relevant flags */
-		if (!(op_ptr->window_flag[j] & (PW_OBJECT)))
-			continue;
+		if (!(op_ptr->window_flag[j] & (PW_OBJECT))) continue;
 
 		/* Activate */
 		Term_activate(angband_term[j]);
 
 		/* Display monster race info */
-		if (p_ptr->object_kind_idx)
-			display_koff(p_ptr->object_kind_idx);
+		if (p_ptr->object_kind_idx) display_koff(p_ptr->object_kind_idx);
 
 		/* Fresh */
 		Term_fresh();
@@ -1743,304 +1708,57 @@ static void fix_object(void)
 	}
 }
 
-#endif /* TNB */
-
 
 /*
- * Calculate number of spells player should have, and forget,
- * or remember, spells until that number is properly reflected.
- *
- * Note that this function induces various "status" messages,
- * which must be bypassed until the character is created.
+ * Calculate number of specialties player should have. -BR-
  */
-static void calc_spells(void)
+static void calc_specialty(void)
 {
-	int i, j, k, levels;
-	int num_allowed, num_known;
+	int i;
+	int num_known;
 
-	magic_type *s_ptr;
-
-	cptr p = "";
-
-
-	/* Hack -- must be literate */
-	if (!mp_ptr->spell_book)
-		return;
-
-	/* Hack -- wait for creation */
-	if (!character_generated)
-		return;
-
-	/* Hack -- handle "xtra" mode */
-	if (character_xtra)
-		return;
-
-	/* Determine magic description. */
-	if (mp_ptr->spell_book == TV_MAGIC_BOOK)
-		p = "spell";
-	if (mp_ptr->spell_book == TV_PRAYER_BOOK)
-		p = "prayer";
-	if (mp_ptr->spell_book == TV_DRUID_BOOK)
-		p = "druidic lore";
-	if (mp_ptr->spell_book == TV_NECRO_BOOK)
-		p = "ritual";
-
-	/* Determine the number of spells allowed */
-	levels = p_ptr->lev - mp_ptr->spell_first + 1;
-
-	/* Hack -- no negative spells */
-	if (levels < 0)
-		levels = 0;
-
-
-	/* Extract total allowed spells */
-	num_allowed =
-		(adj_mag_study[p_ptr->stat_ind[mp_ptr->spell_stat]] * levels / 2);
-
-	/* Boundary control. */
-	if (num_allowed > mp_ptr->spell_number)
-		num_allowed = mp_ptr->spell_number;
-
+	/* Calculate number allowed */
+        p_ptr->specialties_allowed = 1 + (p_ptr->lev / 20);
+        if (check_ability(SP_XTRA_SPECIALTY)) p_ptr->specialties_allowed++;
+        if (p_ptr->specialties_allowed > MAX_SPECIALTIES) p_ptr->specialties_allowed = MAX_SPECIALTIES;
 
 	/* Assume none known */
 	num_known = 0;
 
-	/* Count the number of spells we know */
-	for (j = 0; j < mp_ptr->spell_number; j++)
-	{
-		/* Count known spells */
-		if ((j <
-				32) ? (p_ptr->spell_learned1 & (1L << j)) : (p_ptr->
-				spell_learned2 & (1L << (j - 32))))
-		{
-			num_known++;
-		}
-	}
+	/* Count the number of specialties we know */
+        for (i = 0; i < MAX_SPECIALTIES; i++)
+        {
+                if (p_ptr->specialty_order[i] != SP_NO_SPECIALTY) num_known++;
+        }
 
 	/* See how many spells we must forget or may learn */
-	p_ptr->new_spells = num_allowed - num_known;
+	p_ptr->new_specialties = p_ptr->specialties_allowed - num_known;
 
+	/* Check if specialty array is full */
+	if ((num_known == MAX_SPECIALTIES) && (p_ptr->new_specialties > 0)) p_ptr->new_specialties = 0;
 
-
-	/* Forget spells which are too hard */
-	for (i = 63; i >= 0; i--)
+	/* More specialties are available (or fewer forgotten) */
+	if (p_ptr->old_specialties < p_ptr->new_specialties)
 	{
-		/* Efficiency -- all done */
-		if (!p_ptr->spell_learned1 && !p_ptr->spell_learned2)
-			break;
+		if (p_ptr->old_specialties < 0) msg_print("You have regained specialist abilities.");
+		if (p_ptr->new_specialties > 0) msg_print("You may learn a specialist ability using the 'O' key.");
 
-		/* Access the spell */
-		j = p_ptr->spell_order[i];
-
-		/* Skip non-spells */
-		if (j >= 99)
-			continue;
-
-		/* Get the spell */
-		s_ptr = &mp_ptr->info[j];
-
-		/* Skip spells we are allowed to know */
-		if (s_ptr->slevel <= p_ptr->lev)
-			continue;
-
-		/* Is it known? */
-		if ((j <
-				32) ? (p_ptr->spell_learned1 & (1L << j)) : (p_ptr->
-				spell_learned2 & (1L << (j - 32))))
-		{
-			/* Mark as forgotten */
-			if (j < 32)
-			{
-				p_ptr->spell_forgotten1 |= (1L << j);
-			}
-			else
-			{
-				p_ptr->spell_forgotten2 |= (1L << (j - 32));
-			}
-
-			/* No longer known */
-			if (j < 32)
-			{
-				p_ptr->spell_learned1 &= ~(1L << j);
-			}
-			else
-			{
-				p_ptr->spell_learned2 &= ~(1L << (j - 32));
-			}
-
-			/* Message */
-			msg_format("You have forgotten the %s of %s.", p,
-				spell_names[s_ptr->index]);
-
-			/* One more can be learned */
-			p_ptr->new_spells++;
-		}
+                /* Redraw Study Status */
+                p_ptr->redraw |= (PR_STUDY);
 	}
 
-
-	/* Forget spells if we know too many spells */
-	for (i = 63; i >= 0; i--)
+	/* Fewer specialties are available (or more forgotten) */
+	if (p_ptr->old_specialties > p_ptr->new_specialties)
 	{
-		/* Stop when possible */
-		if (p_ptr->new_spells >= 0)
-			break;
+		if (p_ptr->new_specialties < 0) msg_print("You have lost specialist abilities.");
 
-		/* Efficiency -- all done */
-		if (!p_ptr->spell_learned1 && !p_ptr->spell_learned2)
-			break;
-
-		/* Get the (i+1)th spell learned */
-		j = p_ptr->spell_order[i];
-
-		/* Skip unknown spells */
-		if (j >= 99)
-			continue;
-
-		/* Get the spell */
-		s_ptr = &mp_ptr->info[j];
-
-		/* Forget it (if learned) */
-		if ((j <
-				32) ? (p_ptr->spell_learned1 & (1L << j)) : (p_ptr->
-				spell_learned2 & (1L << (j - 32))))
-		{
-			/* Mark as forgotten */
-			if (j < 32)
-			{
-				p_ptr->spell_forgotten1 |= (1L << j);
-			}
-			else
-			{
-				p_ptr->spell_forgotten2 |= (1L << (j - 32));
-			}
-
-			/* No longer known */
-			if (j < 32)
-			{
-				p_ptr->spell_learned1 &= ~(1L << j);
-			}
-			else
-			{
-				p_ptr->spell_learned2 &= ~(1L << (j - 32));
-			}
-
-			/* Message */
-			msg_format("You have forgotten the %s of %s.", p,
-				spell_names[s_ptr->index]);
-
-			/* One more can be learned */
-			p_ptr->new_spells++;
-		}
+                /* Redraw Study Status */
+                p_ptr->redraw |= (PR_STUDY);
 	}
 
+	/* Save the new_spells value */
+	p_ptr->old_specialties = p_ptr->new_specialties;
 
-	/* Check for spells to remember */
-	for (i = 0; i < 64; i++)
-	{
-		/* None left to remember */
-		if (p_ptr->new_spells <= 0)
-			break;
-
-		/* Efficiency -- all done */
-		if (!p_ptr->spell_forgotten1 && !p_ptr->spell_forgotten2)
-			break;
-
-		/* Get the next spell we learned */
-		j = p_ptr->spell_order[i];
-
-		/* Skip unknown spells */
-		if (j >= 99)
-			break;
-
-		/* Access the spell */
-		s_ptr = &mp_ptr->info[j];
-
-		/* Skip spells we cannot remember */
-		if (s_ptr->slevel > p_ptr->lev)
-			continue;
-
-		/* First set of spells */
-		if ((j <
-				32) ? (p_ptr->spell_forgotten1 & (1L << j)) : (p_ptr->
-				spell_forgotten2 & (1L << (j - 32))))
-		{
-			/* No longer forgotten */
-			if (j < 32)
-			{
-				p_ptr->spell_forgotten1 &= ~(1L << j);
-			}
-			else
-			{
-				p_ptr->spell_forgotten2 &= ~(1L << (j - 32));
-			}
-
-			/* Known once more */
-			if (j < 32)
-			{
-				p_ptr->spell_learned1 |= (1L << j);
-			}
-			else
-			{
-				p_ptr->spell_learned2 |= (1L << (j - 32));
-			}
-
-			/* Message */
-			msg_format("You have remembered the %s of %s.", p,
-				spell_names[s_ptr->index]);
-
-			/* One less can be learned */
-			p_ptr->new_spells--;
-		}
-	}
-
-
-	/* Assume no spells available */
-	k = 0;
-
-	/* Count spells that can be learned */
-	for (j = 0; j < mp_ptr->spell_number; j++)
-	{
-		/* Access the spell */
-		s_ptr = &mp_ptr->info[j];
-
-		/* Skip spells we cannot remember */
-		if (s_ptr->slevel > p_ptr->lev)
-			continue;
-
-		/* Skip spells we already know */
-		if ((j <
-				32) ? (p_ptr->spell_learned1 & (1L << j)) : (p_ptr->
-				spell_learned2 & (1L << (j - 32))))
-		{
-			continue;
-		}
-
-		/* Count it */
-		k++;
-	}
-
-	/* Cannot learn more spells than exist */
-	if (p_ptr->new_spells > k)
-		p_ptr->new_spells = k;
-
-	/* Spell count changed */
-	if (p_ptr->old_spells != p_ptr->new_spells)
-	{
-		/* Message if needed */
-		if (p_ptr->new_spells)
-		{
-			/* Message */
-			msg_format("You can learn %d more %s%s.", p_ptr->new_spells, p,
-				((p_ptr->new_spells != 1) &&
-					(mp_ptr->spell_book != TV_DRUID_BOOK)) ? "s" : "");
-		}
-
-		/* Save the new_spells value */
-		p_ptr->old_spells = p_ptr->new_spells;
-
-		/* Redraw Study Status */
-		p_ptr->redraw |= (PR_STUDY);
-	}
 }
 
 
@@ -2055,47 +1773,32 @@ static void calc_spells(void)
  */
 static void calc_mana(void)
 {
-	int msp, levels, cur_wgt, max_wgt;
+	int msp, levels, cur_wgt, max_wgt, penalty_wgt, armor_penalty;
 
 	object_type *o_ptr;
 
 
 	/* Hack -- Must possess some magical realm. */
-	if (!mp_ptr->spell_realm)
-		return;
+	if (!mp_ptr->spell_realm) return;
 
 	/* Extract "effective" player level */
 	levels = (p_ptr->lev - mp_ptr->spell_first) + 1;
 
 	/* Hack -- no negative mana */
-	if (levels < 0)
-		levels = 0;
+	if (levels < 0) levels = 0;
 
 	/* Extract total mana, using standard rounding. */
-	msp =
-		(adj_mag_mana[p_ptr->stat_ind[mp_ptr->spell_stat]] * levels +
-		5) / 10;
+	msp = (adj_mag_mana[p_ptr->stat_ind[mp_ptr->spell_stat]] * levels + 5) / 10;
 
 	/* The weak spellcasters get half as much mana (rounded up) in Oangband. */
-	switch (p_ptr->pclass)
-	{
-		case CLASS_ROGUE:
-		case CLASS_RANGER:
-		case CLASS_PALADIN:
-		case CLASS_ASSASSIN:
-		{
-			msp = (msp + 1) / 2;
-			break;
-		}
-		default:
-		{
-			break;
-		}
-	}
+	if (!(check_ability(SP_STRONG_MAGIC)))
+		msp = (msp + 1) / 2;
 
 	/* Hack -- usually add one mana */
-	if (msp)
-		msp++;
+	if (msp) msp++;
+
+	/* Modest boost for Clarity ability */
+	if (check_ability(SP_CLARITY)) msp += msp / 20;
 
 
 	/* Only mage and Necromancer-type spellcasters are affected by gloves. */
@@ -2113,11 +1816,11 @@ static void calc_mana(void)
 		/* Examine the gloves */
 		object_flags(o_ptr, &f1, &f2, &f3);
 
-		/* Normal gloves hurt mage or necro-type spells.  Now, only 
+		/* Normal gloves hurt mage or necro-type spells.  Now, only
 		 * Free Action or magic mastery stops this effect.
 		 */
-		if (o_ptr->k_idx && !(f3 & (TR3_FREE_ACT)) &&
-			!(f1 & (TR1_MAGIC_MASTERY)))
+		if (o_ptr->k_idx &&
+		    !(f3 & (TR3_FREE_ACT)) && !(f1 & (TR1_MAGIC_MASTERY)))
 		{
 			/* Encumbered */
 			p_ptr->cumber_glove = TRUE;
@@ -2141,60 +1844,32 @@ static void calc_mana(void)
 	cur_wgt += inventory[INVEN_FEET].weight;
 
 	/* Determine the weight allowance */
-	max_wgt = mp_ptr->spell_weight;
+	max_wgt = mp_ptr->spell_weight1;
+	penalty_wgt = mp_ptr->spell_weight2;
+
+	/* Specialist Ability */
+	if (check_ability(SP_ARMOR_PROFICIENCY))
+	{
+		max_wgt += 50;
+		penalty_wgt += 150;
+	}
 
 	/* Heavy armor penalizes mana by a percentage. */
-	if (((cur_wgt - max_wgt) / 10) > 0)
+	if (cur_wgt > max_wgt)
 	{
-		/* Encumbered */
-		p_ptr->cumber_armor = TRUE;
+		/* Calculate Penalty */
+		armor_penalty = (msp * (cur_wgt - max_wgt)) / penalty_wgt;
 
-		/* Subtract a percentage of maximum mana. */
-		switch (p_ptr->pclass)
+		/* If non-zero */
+		if (armor_penalty)
 		{
-				/* For these classes, mana is halved if armour 
-				 * is 30 pounds over their weight limit. */
-			case CLASS_MAGE:
-			case CLASS_NECRO:
-			case CLASS_DRUID:
-			{
-				msp -= msp * (cur_wgt - max_wgt) / 600;
-				break;
-			}
-
-				/* Mana halved if armour is 40 pounds over weight limit. */
-			case CLASS_PRIEST:
-			{
-				msp -= msp * (cur_wgt - max_wgt) / 800;
-				break;
-			}
-
-				/* Mana halved if armour is 50 pounds over weight limit. */
-			case CLASS_ROGUE:
-			case CLASS_RANGER:
-			case CLASS_ASSASSIN:
-			{
-				msp -= msp * (cur_wgt - max_wgt) / 1000;
-				break;
-			}
-
-				/* Mana halved if armour is 60 pounds over weight limit. */
-			case CLASS_PALADIN:
-			{
-				msp -= msp * (cur_wgt - max_wgt) / 1200;
-				break;
-			}
-
-				/* For new classes created, but not yet added to this formula. */
-			default:
-			{
-				msp -= msp * (cur_wgt - max_wgt) / 800;
-				break;
-			}
+			/* Encumbered */
+			p_ptr->cumber_armor = TRUE;
+			msp -= armor_penalty;
 		}
 	}
 
-	/* Any non-humaniod shape penalizes mana. */
+	/* Any non-humaniod shape penalizes mana, unless prevented by specialty ability */
 	if (p_ptr->schange)
 	{
 		/* Chop mana to 2/3. */
@@ -2203,8 +1878,7 @@ static void calc_mana(void)
 
 
 	/* Mana can never be negative */
-	if (msp < 0)
-		msp = 0;
+	if (msp < 0) msp = 0;
 
 
 	/* Maximum mana has changed */
@@ -2229,8 +1903,7 @@ static void calc_mana(void)
 
 
 	/* Hack -- handle "xtra" mode */
-	if (character_xtra)
-		return;
+	if (character_xtra) return;
 
 	/* Take note when "glove state" changes */
 	if (p_ptr->old_cumber_glove != p_ptr->cumber_glove)
@@ -2238,8 +1911,7 @@ static void calc_mana(void)
 		/* Message */
 		if (p_ptr->cumber_glove)
 		{
-			msg_print
-				("Your covered hands feel unsuitable for spellcasting.");
+			msg_print("Your covered hands feel unsuitable for spellcasting.");
 		}
 		else
 		{
@@ -2281,14 +1953,16 @@ static void calc_hitpoints(void)
 	int bonus, mhp;
 
 	/* Un-inflate "half-hitpoint bonus per level" value */
-	bonus = ((int) (adj_con_mhp[p_ptr->stat_ind[A_CON]]) - 128);
+	bonus = ((int)(adj_con_mhp[p_ptr->stat_ind[A_CON]]) - 128);
 
 	/* Calculate hitpoints */
-	mhp = p_ptr->player_hp[p_ptr->lev - 1] + (bonus * p_ptr->lev / 2);
+	mhp = p_ptr->player_hp[p_ptr->lev-1] + (bonus * p_ptr->lev / 2);
 
 	/* Always have at least one hitpoint per level */
-	if (mhp < p_ptr->lev + 1)
-		mhp = p_ptr->lev + 1;
+	if (mhp < p_ptr->lev + 1) mhp = p_ptr->lev + 1;
+
+	/* Modest boost for Athletics ability */
+	if (check_ability(SP_ATHLETICS)) mhp += mhp / 20;
 
 	/* New maximum hitpoints */
 	if (p_ptr->mhp != mhp)
@@ -2324,8 +1998,7 @@ static void calc_torch(void)
 	p_ptr->cur_lite = 0;
 
 	/* Player is glowing */
-	if (p_ptr->lite)
-		p_ptr->cur_lite += 1;
+	if (p_ptr->lite) p_ptr->cur_lite += 1;
 
 	/* Examine actual lites */
 	if (o_ptr->tval == TV_LITE)
@@ -2343,45 +2016,41 @@ static void calc_torch(void)
 		}
 
 		/* Artifact Lites (but not the Stone of Lore) provide permanent, bright, light */
-		if ((artifact_p(o_ptr)) && (o_ptr->k_idx != 477))
-			p_ptr->cur_lite += 3;
+		if ((artifact_p(o_ptr)) && (o_ptr->k_idx != 477)) p_ptr->cur_lite += 3;
 	}
 
 	/* Priests and Paladins get a bonus to light radius at level 35 and
 	 * 45, respectively.
 	 */
-	if ((p_ptr->pclass == CLASS_PRIEST) && (p_ptr->lev > 34))
-		p_ptr->cur_lite += 1;
-	if ((p_ptr->pclass == CLASS_PALADIN) && (p_ptr->lev > 44))
-		p_ptr->cur_lite += 1;
+	if (check_ability(SP_HOLY))
+	{
+		/* Hack -- he "strong caster" check here is a hack.  What is the better option?  */
+		if ((p_ptr->lev > 44) || ((p_ptr->lev > 34) && (check_ability(SP_STRONG_MAGIC))))
+		{
+			p_ptr->cur_lite += 1;
+		}
+	}
+
+	/* Special ability Holy Light */
+	if (check_ability(SP_HOLY_LIGHT)) p_ptr->cur_lite++;
+
+	/* Special ability Unlight */
+	if (check_ability(SP_UNLIGHT))
+	{
+		if (p_ptr->cur_lite > 1) p_ptr->cur_lite--;
+		if (p_ptr->cur_lite > 2) p_ptr->cur_lite = 2;
+	}
 
 	/* Reduce lite when running if requested */
 	if (p_ptr->running && view_reduce_lite)
 	{
 		/* Reduce the lite radius if needed */
-		if (p_ptr->cur_lite > 1)
-			p_ptr->cur_lite = 1;
+		if (p_ptr->cur_lite > 1) p_ptr->cur_lite = 1;
 	}
 
 	/* Notice changes in the "lite radius" */
 	if (p_ptr->old_lite != p_ptr->cur_lite)
 	{
-#if 1 /* TNB */
-		/*
-		 * This "fix" is needed because update_view() does not recognize
-		 * changes in light radius. It isn't a problem when the grids
-		 * surrounding the character are not marked.
-		 */
-		int y, x, r = MAX(p_ptr->old_lite, p_ptr->cur_lite);
-		for (y = p_ptr->py - r; y <= p_ptr->py + r; y++)
-		{
-			for (x = p_ptr->px - r; x <= p_ptr->px + r; x++)
-			{
-				angtk_wipe_spot(y, x);
-			}
-		}
-#endif /* TNB */
-
 		/* Update the visuals */
 		p_ptr->update |= (PU_UPDATE_VIEW | PU_MONSTERS);
 
@@ -2409,268 +2078,147 @@ static int weight_limit(void)
 /* Calculate all class-based bonuses and penalties to melee Skill.  Oangband
  * recognizes that it takes a great deal of training to get critical hits with
  * a large, heavy weapon - training that many classes simply do not have the
- * time or inclination for.  -LM- 
+ * time or inclination for.  -LM-
  */
-sint add_special_melee_skill(byte pclass, s16b weight, object_type * o_ptr)
+sint add_special_melee_skill (byte pclass, s16b weight, object_type *o_ptr)
 {
 	int add_skill = 0;
+	int max_weight = 0;
 
-	switch (pclass)
+	/* Druids and Martial Artists love to fight barehanded */
+	if (!o_ptr->k_idx)
 	{
-			/* Warrior.  Can use 15 lb weapons without penalty at level 1, and 45 lb weapons without penalty at 50th level. */
-		case CLASS_WARRIOR:
-		{
-			add_skill = 25 + p_ptr->lev - (weight / 6);
-			if (add_skill > 0)
-				add_skill = 0;
-			if (add_skill < -10)
-				add_skill = -10;
-			break;
-		}
-
-			/* Mage.  Can use 6 lb weapons without penalty at level 1, and 16 lb weapons without penalty at 50th level. */
-		case CLASS_MAGE:
-		{
-			add_skill = 20 + (2 * p_ptr->lev / 3) - (weight / 3);
-			if (add_skill > 0)
-				add_skill = 0;
-			if (add_skill < -30)
-				add_skill = -30;
-			break;
-		}
-
-			/* Priest.  Can use 12 lb weapons without penalty at level 1, and 22 lb weapons without penalty at 50th level. */
-		case CLASS_PRIEST:
-		{
-			add_skill = 30 + (1 * p_ptr->lev / 2) - (weight / 4);
-			if (add_skill > 0)
-				add_skill = 0;
-			if (add_skill < -25)
-				add_skill = -25;
-
-			/* Priest penalty for non-blessed edged weapons. */
-			if (((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM))
-				&& ((!p_ptr->bless_blade)))
-			{
-				add_skill -= 10 + p_ptr->lev / 2;
-
-				/* Icky weapon */
-				p_ptr->icky_wield = TRUE;
-			}
-			break;
-		}
-
-			/* Rogue.  Can use 10 lb weapons without penalty at level 1, and 20 lb weapons without penalty at 50th level. Can get a bonus for using light weapons.  */
-		case CLASS_ROGUE:
-		{
-			if (!o_ptr->k_idx)
-				add_skill = 0;
-
-			else
-			{
-				add_skill = 33 + (2 * p_ptr->lev / 3) - (weight / 3);
-				if (add_skill > 0)
-					add_skill = add_skill / 2;
-				if (add_skill > 15)
-					add_skill = 15;
-				if (add_skill < -25)
-					add_skill = -25;
-			}
-			break;
-		}
-
-			/* Ranger.  Can use 12 lb weapons without penalty at level 1, and 25 lb weapons without penalty at 50th level. */
-		case CLASS_RANGER:
-		{
-			add_skill = 25 + (1 * p_ptr->lev / 2) - (weight / 5);
-			if (add_skill > 0)
-				add_skill = 0;
-			if (add_skill < -20)
-				add_skill = -20;
-			break;
-		}
-
-			/* Paladin.  Can use 15 lb weapons without penalty at level 1, and 45 lb weapons without penalty at 50th level. */
-		case CLASS_PALADIN:
-		{
-			add_skill = 25 + p_ptr->lev - (weight / 6);
-			if (add_skill > 0)
-				add_skill = 0;
-			if (add_skill < -10)
-				add_skill = -10;
-
-			/* Paladin penalty for non-blessed edged weapons. */
-			if (((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM))
-				&& ((!p_ptr->bless_blade)))
-			{
-				add_skill -= 10 + p_ptr->lev / 2;
-
-				/* Icky weapon */
-				p_ptr->icky_wield = TRUE;
-			}
-			break;
-		}
-
-			/* Druid.  Can use 5 lb weapons without penalty at level 1, and
-			 * slightly over 12 lb weapons without penalty at 50th level. Much
-			 * prefers to use hands and feet.
-			 */
-		case CLASS_DRUID:
-		{
-			if (!o_ptr->k_idx)
-				add_skill = 14 + (p_ptr->lev);
-			else
-			{
-				add_skill = 16 + (p_ptr->lev / 2) - (weight / 3);
-				if (add_skill > 0)
-					add_skill = 0;
-				if (add_skill < -30)
-					add_skill = -30;
-			}
-			break;
-		}
-
-			/* Necromancer.   Can use 6 lb weapons without penalty at level 1, and 16 lb weapons without penalty at 50th level. */
-		case CLASS_NECRO:
-		{
-			add_skill = 20 + (2 * p_ptr->lev / 3) - (weight / 3);
-			if (add_skill > 0)
-				add_skill = 0;
-			if (add_skill < -30)
-				add_skill = -30;
-			break;
-		}
-
-			/* Assassin.  Can use 10 lb weapons without penalty at level 1, and 20 
-			 * lb weapons without penalty at 50th level. Can be quite dangerous with 
-			 * light weapons.
-			 */
-		case CLASS_ASSASSIN:
-		{
-			if (!o_ptr->k_idx)
-				add_skill = 0;
-
-			else
-			{
-				add_skill = 33 + (2 * p_ptr->lev / 3) - (weight / 3);
-				if (add_skill > 0)
-					add_skill = (2 * add_skill / 3);
-				if (add_skill > 20)
-					add_skill = 20;
-				if (add_skill < -25)
-					add_skill = -25;
-			}
-			break;
-		}
+		if (check_ability(SP_UNARMED_COMBAT)) add_skill = 14 + (p_ptr->lev);
+		else if (check_ability(SP_MARTIAL_ARTS)) add_skill = p_ptr->lev / 2;
 	}
 
-	/* Now, special racial abilities and limitations are 
-	 * considered.  Most modifiers are relatively small, to 
+
+
+	/* Otherwise, check weapon weight */
+	else
+	{
+		/* Maximum compfortable weight depends on class and level */
+		max_weight = cp_ptr->max_1 + ((p_ptr->lev * (cp_ptr->max_50 - cp_ptr->max_1)) / 50);
+
+		/* Too heavy */
+		if (weight > max_weight)
+		{
+			/* Penalize */
+			add_skill = - ((weight - max_weight) * cp_ptr->penalty) / 100;
+			if (add_skill < - (cp_ptr->max_penalty)) add_skill = - (cp_ptr->max_penalty);
+		}
+
+		/* Some classes (Rogues and Assasins) benefit from extra light weapons */
+		else if (cp_ptr->bonus)
+                {
+			/* Apply bonus */
+                        add_skill = ((max_weight - weight) * cp_ptr->bonus) / 100;
+                        if (add_skill > cp_ptr->max_bonus) add_skill = cp_ptr->max_bonus;
+                }
+	}
+
+	/* Priest/Paladin penalty for non-blessed edged weapons. */
+	if ((check_ability(SP_BLESS_WEAPON)) && ((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM)) &&
+			       (!p_ptr->bless_blade))
+	{
+		add_skill -= 10 + p_ptr->lev / 2;
+
+		/* Icky weapon */
+		p_ptr->icky_wield = TRUE;
+	}
+
+	/* Now, special racial abilities and limitations are
+	 * considered.  Most modifiers are relatively small, to
 	 * keep options open to the player. */
 	if (o_ptr->tval == TV_SWORD)
 	{
-		if ((rp_ptr->flags_special) & PS_SWORD_SKILL)
-			add_skill += 3 + p_ptr->lev / 7;
-		else if ((rp_ptr->flags_special) & PS_SWORD_UNSKILL)
-			add_skill -= 3 + p_ptr->lev / 7;
+		if (check_ability(SP_SWORD_SKILL)) add_skill += 3 + p_ptr->lev / 7;
+		else if (check_ability(SP_SWORD_UNSKILL)) add_skill -= 3 + p_ptr->lev / 7;
 	}
 
 	else if (o_ptr->tval == TV_POLEARM)
 	{
-		if ((rp_ptr->flags_special) & PS_POLEARM_SKILL)
-			add_skill += 3 + p_ptr->lev / 7;
-		else if ((rp_ptr->flags_special) & PS_POLEARM_UNSKILL)
-			add_skill -= 3 + p_ptr->lev / 7;
+		if (check_ability(SP_POLEARM_SKILL)) add_skill += 3 + p_ptr->lev / 7;
+		else if (check_ability(SP_POLEARM_UNSKILL)) add_skill -= 3 + p_ptr->lev / 7;
 	}
 
 	else if (o_ptr->tval == TV_HAFTED)
 	{
-		if ((rp_ptr->flags_special) & PS_HAFTED_SKILL)
-			add_skill += 3 + p_ptr->lev / 7;
-		else if ((rp_ptr->flags_special) & PS_HAFTED_UNSKILL)
-			add_skill -= 3 + p_ptr->lev / 7;
+		if (check_ability(SP_HAFTED_SKILL)) add_skill += 3 + p_ptr->lev / 7;
+		else if (check_ability(SP_HAFTED_UNSKILL)) add_skill -= 3 + p_ptr->lev / 7;
 	}
 
 	return (add_skill);
 }
 
-/* Calculate all class and race-based bonuses and 
- * penalties to missile Skill 
+/*
+ * Calculate all class and race-based bonuses and
+ * penalties to missile Skill
  */
-
-sint add_special_missile_skill(byte pclass, s16b weight,
-	object_type * o_ptr)
+sint add_special_missile_skill (byte pclass, s16b weight, object_type *o_ptr)
 {
 	int add_skill = 0;
 
-	switch (pclass)
+	/* Nice bonus for most favored weapons */
+	if (((check_ability(SP_BOW_SPEED_GREAT)) && (p_ptr->ammo_tval == TV_ARROW)) ||
+	    ((check_ability(SP_SLING_SPEED_GREAT)) && (p_ptr->ammo_tval == TV_SHOT)) ||
+	    ((check_ability(SP_XBOW_SPEED_GREAT)) && (p_ptr->ammo_tval == TV_BOLT)))
 	{
-
-			/* Rogues are good with slings. */
-		case CLASS_ROGUE:
-		{
-			if (p_ptr->ammo_tval == TV_SHOT)
-			{
-				add_skill = 3 + p_ptr->lev / 4;
-			}
-			break;
-		}
-
-			/* Rangers have a high missile skill, but they are 
-			 * not supposed to be great with xbows and slings. */
-		case CLASS_RANGER:
-		{
-			if (p_ptr->ammo_tval == TV_SHOT)
-			{
-				add_skill = 0 - p_ptr->lev / 7;
-			}
-			if (p_ptr->ammo_tval == TV_BOLT)
-			{
-				add_skill = 0 - p_ptr->lev / 7;
-			}
-			break;
-		}
-
-			/* Druids get a small bonus with slings. */
-		case CLASS_DRUID:
-		{
-			if (p_ptr->ammo_tval == TV_SHOT)
-			{
-				add_skill = p_ptr->lev / 7;
-			}
-		}
+		/* Big bonus */
+		add_skill = 3 + p_ptr->lev / 4;
 	}
 
-	/* Now, special racial abilities and limitations 
-	 * are considered.  The choice of race can be of 
+	/* Hack - Unarmed fighters (i.e. Druids) do a bit better with slings*/
+	if ((check_ability(SP_UNARMED_COMBAT)) & (p_ptr->ammo_tval == TV_SHOT))
+	{
+		add_skill = p_ptr->lev / 7;
+	}
+
+	/* Now, special racial abilities and limitations
+	 * are considered.  The choice of race can be of
 	 * some significance.
 	 */
-
 	if (p_ptr->ammo_tval == TV_BOLT)
 	{
-		if ((rp_ptr->flags_special) & PS_XBOW_SKILL)
-			add_skill += 3 + p_ptr->lev / 7;
-		else if ((rp_ptr->flags_special) & PS_XBOW_UNSKILL)
-			add_skill -= 3 + p_ptr->lev / 7;
+		if (check_ability(SP_XBOW_SKILL)) add_skill += 3 + p_ptr->lev / 7;
+		else if (check_ability(SP_XBOW_UNSKILL)) add_skill -= 3 + p_ptr->lev / 7;
 	}
 	else if (p_ptr->ammo_tval == TV_ARROW)
 	{
-		if ((rp_ptr->flags_special) & PS_BOW_SKILL)
-			add_skill += 3 + p_ptr->lev / 7;
-		else if ((rp_ptr->flags_special) & PS_BOW_UNSKILL)
-			add_skill -= 3 + p_ptr->lev / 7;
+		if (check_ability(SP_BOW_SKILL)) add_skill += 3 + p_ptr->lev / 7;
+		else if (check_ability(SP_BOW_UNSKILL)) add_skill -= 3 + p_ptr->lev / 7;
 	}
 	else if (p_ptr->ammo_tval == TV_SHOT)
 	{
-		if ((rp_ptr->flags_special) & PS_SLING_SKILL)
-			add_skill += 3 + p_ptr->lev / 7;
-		else if ((rp_ptr->flags_special) & PS_SLING_UNSKILL)
-			add_skill -= 3 + p_ptr->lev / 7;
+		if (check_ability(SP_SLING_SKILL)) add_skill += 3 + p_ptr->lev / 7;
+		else if (check_ability(SP_SLING_UNSKILL)) add_skill -= 3 + p_ptr->lev / 7;
 	}
 	return (add_skill);
 }
 
-/* Applies vital statistic changes from a shapeshift 
+
+/*
+ * Paranoid bounds checking on player resistance arrays.
+ *
+ * MIN and MAX should be at least 10 away from the hard limit of the
+ * extract_resistance array.
+ */
+static void resistance_limits(void)
+{
+	int i;
+
+	/* Check all extremes */
+	for (i = 0; i < MAX_P_RES; i++)
+	{
+		if (p_ptr->res_list[i] > RES_LEVEL_MAX) p_ptr->res_list[i] = RES_LEVEL_MAX;
+		if (p_ptr->res_list[i] < RES_LEVEL_MIN) p_ptr->res_list[i] = RES_LEVEL_MIN;
+		if (p_ptr->dis_res_list[i] > RES_LEVEL_MAX) p_ptr->dis_res_list[i] = RES_LEVEL_MAX;
+		if (p_ptr->dis_res_list[i] < RES_LEVEL_MIN) p_ptr->dis_res_list[i] = RES_LEVEL_MIN;
+	}
+}
+
+
+/* Applies vital statistic changes from a shapeshift
  * to the player.
 */
 static void shape_change_stat(void)
@@ -2758,13 +2306,24 @@ static void shape_change_stat(void)
 			p_ptr->stat_add[A_CHR] -= 1;
 			break;
 		}
+		case SHAPE_BEAR:
+		{
+			p_ptr->stat_add[A_STR] += 1;
+			if (p_ptr->lev >= 10) p_ptr->stat_add[A_STR] += 1;
+			if (p_ptr->lev >= 20) p_ptr->stat_add[A_CON] += 1;
+			if (p_ptr->lev >= 30) p_ptr->stat_add[A_CON] += 1;
+			if (p_ptr->lev >= 40) p_ptr->stat_add[A_STR] += 1;
+			p_ptr->stat_add[A_INT] -= 1;
+			p_ptr->stat_add[A_CHR] -= 1;
+			break;
+		}
 	}
 }
 
-/* A Sangband-derived function to apply all non-stat changes from a shapeshift 
- * to the player.  Any alterations also need to be added to the character screen 
- * (files.c, function "player_flags"), and all timed states (opposition to the 
- * elements for example) must be hacked into the timing of player states in 
+/* A Sangband-derived function to apply all non-stat changes from a shapeshift
+ * to the player.  Any alterations also need to be added to the character screen
+ * (files.c, function "player_flags"), and all timed states (opposition to the
+ * elements for example) must be hacked into the timing of player states in
  * dungeon.c.  -LM-
  */
 static void shape_change_main(void)
@@ -2827,7 +2386,7 @@ static void shape_change_main(void)
 		}
 		case SHAPE_LION:
 		{
-			p_ptr->resist_fear = TRUE;
+			p_ptr->no_fear = TRUE;
 			p_ptr->regenerate = TRUE;
 			p_ptr->to_a += 5;
 			p_ptr->dis_to_a += 5;
@@ -2843,17 +2402,21 @@ static void shape_change_main(void)
 		}
 		case SHAPE_ENT:
 		{
-			p_ptr->resist_cold = TRUE;
-			p_ptr->immune_fire = FALSE;
-			p_ptr->resist_fire = FALSE;
-			p_ptr->resist_pois = TRUE;
-			p_ptr->resist_fear = TRUE;
+			p_ptr->res_list[P_RES_COLD] += RES_BOOST_NORMAL;
+			p_ptr->dis_res_list[P_RES_COLD] += RES_BOOST_NORMAL;
+			p_ptr->res_list[P_RES_POIS] += RES_BOOST_NORMAL;
+			p_ptr->dis_res_list[P_RES_POIS] += RES_BOOST_NORMAL;
+			p_ptr->res_list[P_RES_FIRE] -= RES_BOOST_MINOR;
+			p_ptr->dis_res_list[P_RES_FIRE] -= RES_BOOST_MINOR;
+			if (p_ptr->res_list[P_RES_FIRE] > RES_CAP_MODERATE) p_ptr->res_list[P_RES_FIRE] = RES_CAP_MODERATE;
+			if (p_ptr->dis_res_list[P_RES_FIRE] > RES_CAP_MODERATE) p_ptr->dis_res_list[P_RES_FIRE] = RES_CAP_MODERATE;
+			p_ptr->no_fear = TRUE;
 			p_ptr->see_inv = TRUE;
 			p_ptr->free_act = TRUE;
 			p_ptr->ffall = FALSE;
 			p_ptr->to_d += 10;
 			p_ptr->dis_to_d += 10;
-			p_ptr->skill_dig += 8;
+			p_ptr->skill_dig += 150;
 			p_ptr->skill_thb -= 30;
 			p_ptr->skill_tht -= 30;
 			break;
@@ -2861,7 +2424,7 @@ static void shape_change_main(void)
 		case SHAPE_BAT:
 		{
 			p_ptr->see_infra += 6;
-			p_ptr->resist_blind = TRUE;
+			p_ptr->no_blind = TRUE;
 			p_ptr->ffall = TRUE;
 			p_ptr->to_h -= 5;
 			p_ptr->dis_to_h -= 5;
@@ -2892,13 +2455,15 @@ static void shape_change_main(void)
 		case SHAPE_VAMPIRE:
 		{
 			p_ptr->see_infra += 3;
-			if (p_ptr->cur_lite >= 3)
-				p_ptr->cur_lite = 2;
+			if (p_ptr->cur_lite >= 3) p_ptr->cur_lite = 2;
 			p_ptr->see_inv = TRUE;
 			p_ptr->hold_life = TRUE;
-			p_ptr->resist_cold = TRUE;
-			p_ptr->resist_lite = FALSE;
-/* p_ptr->oppose_fire = FALSE; *//* Now handled differently */
+			p_ptr->res_list[P_RES_COLD] += RES_BOOST_NORMAL;
+			p_ptr->dis_res_list[P_RES_COLD] += RES_BOOST_NORMAL;
+			p_ptr->res_list[P_RES_LITE] -= RES_BOOST_MINOR;
+			p_ptr->dis_res_list[P_RES_LITE] -= RES_BOOST_MINOR;
+			if (p_ptr->res_list[P_RES_LITE] > RES_CAP_EXTREME) p_ptr->res_list[P_RES_LITE] = RES_CAP_EXTREME;
+			if (p_ptr->dis_res_list[P_RES_LITE] > RES_CAP_EXTREME) p_ptr->dis_res_list[P_RES_LITE] = RES_CAP_EXTREME;
 			p_ptr->regenerate = TRUE;
 			p_ptr->to_a += 5;
 			p_ptr->dis_to_a += 5;
@@ -2907,7 +2472,7 @@ static void shape_change_main(void)
 			p_ptr->to_d += 5;
 			p_ptr->dis_to_d += 5;
 			p_ptr->skill_stl += 1;
-			p_ptr->skill_dev += 6;
+			p_ptr->skill_dev += 25;
 			p_ptr->skill_thb -= 10;
 			p_ptr->skill_tht -= 10;
 			break;
@@ -2920,29 +2485,42 @@ static void shape_change_main(void)
 			p_ptr->to_d += 5;
 			p_ptr->dis_to_d += 5;
 			p_ptr->skill_stl -= 3;
-			p_ptr->skill_dev += 4;
+			p_ptr->skill_dev += 10;
 			p_ptr->skill_thb -= 30;
 			p_ptr->skill_tht -= 30;
 
-			/* 
+			/*
 			 * Apply an extra bonus power depending on the type
-			 * of DSM when in WYRM form 
+			 * of DSM when in WYRM form
 			 */
 			if (o_ptr->tval == TV_DRAG_ARMOR)
 			{
 				/* Elemental DSM -> immunity */
 				if (o_ptr->sval == SV_DRAGON_BLACK)
-					p_ptr->immune_acid = TRUE;
+				{
+					p_ptr->res_list[P_RES_ACID] += RES_BOOST_IMMUNE;
+					p_ptr->dis_res_list[P_RES_ACID] += RES_BOOST_IMMUNE;
+				}
 				else if (o_ptr->sval == SV_DRAGON_BLUE)
-					p_ptr->immune_elec = TRUE;
+				{
+					p_ptr->res_list[P_RES_ELEC] += RES_BOOST_IMMUNE;
+					p_ptr->dis_res_list[P_RES_ELEC] += RES_BOOST_IMMUNE;
+				}
 				else if (o_ptr->sval == SV_DRAGON_WHITE)
-					p_ptr->immune_cold = TRUE;
+				{
+					p_ptr->res_list[P_RES_COLD] += RES_BOOST_IMMUNE;
+					p_ptr->dis_res_list[P_RES_COLD] += RES_BOOST_IMMUNE;
+				}
 				else if (o_ptr->sval == SV_DRAGON_RED)
-					p_ptr->immune_fire = TRUE;
-
-				/* Green DSM -> regen */
+				{
+					p_ptr->res_list[P_RES_FIRE] += RES_BOOST_IMMUNE;
+					p_ptr->dis_res_list[P_RES_FIRE] += RES_BOOST_IMMUNE;
+				}
 				else if (o_ptr->sval == SV_DRAGON_GREEN)
-					p_ptr->regenerate = TRUE;
+				{
+					p_ptr->res_list[P_RES_POIS] += RES_BOOST_IMMUNE;
+					p_ptr->dis_res_list[P_RES_POIS] += RES_BOOST_IMMUNE;
+				}
 
 				/* Shining DSM -> SI */
 				else if (o_ptr->sval == SV_DRAGON_SHINING)
@@ -2964,7 +2542,41 @@ static void shape_change_main(void)
 			}
 			break;
 		}
+		case SHAPE_BEAR:
+		{
+			p_ptr->to_a += 5;
+			p_ptr->dis_to_a += 5;
+			p_ptr->to_h += 5;
+			p_ptr->dis_to_h += 5;
+			if (p_ptr->lev >= 10)
+			{
+				p_ptr->to_d += 5;
+				p_ptr->dis_to_d += 5;
+			}
+			if (p_ptr->lev >= 20)
+			{
+				p_ptr->to_d += 5;
+				p_ptr->dis_to_d += 5;
+			}
+			if (p_ptr->lev >= 30)
+			{
+				p_ptr->to_a += 10;
+				p_ptr->dis_to_a += 10;
+			}
+			if (p_ptr->lev >= 40)
+			{
+				p_ptr->to_h += 5;
+				p_ptr->dis_to_h += 5;
+			}
+			p_ptr->skill_dev /= 2;
+			p_ptr->skill_thb -= 30;
+			p_ptr->skill_tht -= 30;
+			break;
+		}
 	}
+
+	/* End shape bonuses; do bounds check on resistance levels */
+	resistance_limits();
 }
 
 
@@ -2974,7 +2586,7 @@ static void shape_change_main(void)
  * not only race/class intrinsics, but also objects being worn
  * and temporary spell effects.
  *
- * This is the "kitchen sink" function!	 I may get around to 
+ * This is the "kitchen sink" function!	 I may get around to
  * segmenting it, simply to make it more readable...  -LM-
  *
  * I have added class-specific modifiers to Skill and enforced a max
@@ -3003,6 +2615,9 @@ static void calc_bonuses(void)
 
 	int old_speed;
 
+	int old_stealth;
+
+	int old_see_infra;
 	int old_telepathy;
 	int old_see_inv;
 
@@ -3014,32 +2629,36 @@ static void calc_bonuses(void)
 	int extra_shots;
 	int extra_might;
 
-	int old_stat_top[6];
-	int old_stat_use[6];
-	int old_stat_ind[6];
+	int old_stat_top[A_MAX];
+	int old_stat_use[A_MAX];
+	int old_stat_ind[A_MAX];
 
-	int float_simulator;
+	bool enhance = FALSE;
 
 	object_type *o_ptr;
 
 	u32b f1, f2, f3;
 
-
 	/*** Memorize ***/
+
 
 	/* Save the old speed */
 	old_speed = p_ptr->pspeed;
 
+	/* Save the old stealth */
+	old_stealth = p_ptr->skill_stl;
+
 	/* Save the old vision stuff */
 	old_telepathy = p_ptr->telepathy;
 	old_see_inv = p_ptr->see_inv;
+	old_see_infra = p_ptr->see_infra;
 
 	/* Save the old armor class */
 	old_dis_ac = p_ptr->dis_ac;
 	old_dis_to_a = p_ptr->dis_to_a;
 
 	/* Save the old stats */
-	for (i = 0; i < 6; i++)
+	for (i = 0; i < A_MAX; i++)
 	{
 		old_stat_top[i] = p_ptr->stat_top[i];
 		old_stat_use[i] = p_ptr->stat_use[i];
@@ -3050,7 +2669,7 @@ static void calc_bonuses(void)
 	/* Hack - If the player's usage of his shield changes, we must
 	 * recalculate various things.
 	 */
-  calc_again:
+	calc_again:
 
 
 	/*** Reset ***/
@@ -3069,8 +2688,7 @@ static void calc_bonuses(void)
 	extra_might = 0;
 
 	/* Clear the stat modifiers */
-	for (i = 0; i < 6; i++)
-		p_ptr->stat_add[i] = 0;
+	for (i = 0; i < A_MAX; i++) p_ptr->stat_add[i] = 0;
 
 	/* Clear the Displayed/Real armor class */
 	p_ptr->dis_ac = p_ptr->ac = 0;
@@ -3100,26 +2718,14 @@ static void calc_bonuses(void)
 	p_ptr->sustain_con = FALSE;
 	p_ptr->sustain_dex = FALSE;
 	p_ptr->sustain_chr = FALSE;
-	p_ptr->resist_acid = FALSE;
-	p_ptr->resist_elec = FALSE;
-	p_ptr->resist_fire = FALSE;
-	p_ptr->resist_cold = FALSE;
-	p_ptr->resist_pois = FALSE;
-	p_ptr->resist_fear = FALSE;
-	p_ptr->resist_lite = FALSE;
-	p_ptr->resist_dark = FALSE;
-	p_ptr->resist_blind = FALSE;
-	p_ptr->resist_confu = FALSE;
-	p_ptr->resist_sound = FALSE;
-	p_ptr->resist_chaos = FALSE;
-	p_ptr->resist_disen = FALSE;
-	p_ptr->resist_shard = FALSE;
-	p_ptr->resist_nexus = FALSE;
-	p_ptr->resist_nethr = FALSE;
-	p_ptr->immune_acid = FALSE;
-	p_ptr->immune_elec = FALSE;
-	p_ptr->immune_fire = FALSE;
-	p_ptr->immune_cold = FALSE;
+	p_ptr->no_fear = FALSE;
+	p_ptr->no_blind = FALSE;
+
+	for (i = 0; i < MAX_P_RES; i++)
+	{
+		p_ptr->res_list[i] = RES_LEVEL_BASE;
+		p_ptr->dis_res_list[i] = RES_LEVEL_BASE;
+	}
 
 
 	/*** Extract race/class info ***/
@@ -3163,125 +2769,95 @@ static void calc_bonuses(void)
 	player_flags(&f1, &f2, &f3, FALSE);
 
 	/* Good flags */
-	if (f3 & (TR3_SLOW_DIGEST))
-		p_ptr->slow_digest = TRUE;
-	if (f3 & (TR3_FEATHER))
-		p_ptr->ffall = TRUE;
-	if (f3 & (TR3_LITE))
-		p_ptr->lite = TRUE;
-	if (f3 & (TR3_REGEN))
-		p_ptr->regenerate = TRUE;
-	if (f3 & (TR3_TELEPATHY))
-		p_ptr->telepathy = TRUE;
-	if (f3 & (TR3_SEE_INVIS))
-		p_ptr->see_inv = TRUE;
-	if (f3 & (TR3_FREE_ACT))
-		p_ptr->free_act = TRUE;
-	if (f3 & (TR3_HOLD_LIFE))
-		p_ptr->hold_life = TRUE;
+	if (f3 & (TR3_SLOW_DIGEST)) p_ptr->slow_digest = TRUE;
+	if (f3 & (TR3_FEATHER)) p_ptr->ffall = TRUE;
+	if (f3 & (TR3_LITE)) p_ptr->lite = TRUE;
+	if (f3 & (TR3_REGEN)) p_ptr->regenerate = TRUE;
+	if (f3 & (TR3_TELEPATHY)) p_ptr->telepathy = TRUE;
+	if (f3 & (TR3_SEE_INVIS)) p_ptr->see_inv = TRUE;
+	if (f3 & (TR3_FREE_ACT)) p_ptr->free_act = TRUE;
+	if (f3 & (TR3_HOLD_LIFE)) p_ptr->hold_life = TRUE;
 
 	/* Weird flags */
-	if (f3 & (TR3_BLESSED))
-		p_ptr->bless_blade = TRUE;
+	if (f3 & (TR3_BLESSED)) p_ptr->bless_blade = TRUE;
 
 	/* Bad flags */
-	if (f3 & (TR3_IMPACT))
-		p_ptr->impact = TRUE;
-	if (f3 & (TR3_AGGRAVATE))
-		p_ptr->aggravate = TRUE;
-	if (f3 & (TR3_TELEPORT))
-		p_ptr->teleport = TRUE;
-	if (f3 & (TR3_DRAIN_EXP))
-		p_ptr->black_breath = TRUE;
+	if (f3 & (TR3_IMPACT)) p_ptr->impact = TRUE;
+	if (f3 & (TR3_AGGRAVATE)) p_ptr->aggravate = TRUE;
+	if (f3 & (TR3_TELEPORT)) p_ptr->teleport = TRUE;
+	if (f3 & (TR3_DRAIN_EXP)) p_ptr->black_breath = TRUE;
 
-	/* Immunity flags */
-	if (f2 & (TR2_IM_FIRE))
-		p_ptr->immune_fire = TRUE;
-	if (f2 & (TR2_IM_ACID))
-		p_ptr->immune_acid = TRUE;
-	if (f2 & (TR2_IM_COLD))
-		p_ptr->immune_cold = TRUE;
-	if (f2 & (TR2_IM_ELEC))
-		p_ptr->immune_elec = TRUE;
+	/* Status protection flags */
+	if (f2 & (TR2_RES_FEAR)) p_ptr->no_fear = TRUE;
+	if (f2 & (TR2_RES_BLIND)) p_ptr->no_blind = TRUE;
 
 	/* Resistance flags */
-	if (f2 & (TR2_RES_ACID))
-		p_ptr->resist_acid = TRUE;
-	if (f2 & (TR2_RES_ELEC))
-		p_ptr->resist_elec = TRUE;
-	if (f2 & (TR2_RES_FIRE))
-		p_ptr->resist_fire = TRUE;
-	if (f2 & (TR2_RES_COLD))
-		p_ptr->resist_cold = TRUE;
-	if (f2 & (TR2_RES_POIS))
-		p_ptr->resist_pois = TRUE;
-	if (f2 & (TR2_RES_FEAR))
-		p_ptr->resist_fear = TRUE;
-	if (f2 & (TR2_RES_LITE))
-		p_ptr->resist_lite = TRUE;
-	if (f2 & (TR2_RES_DARK))
-		p_ptr->resist_dark = TRUE;
-	if (f2 & (TR2_RES_BLIND))
-		p_ptr->resist_blind = TRUE;
-	if (f2 & (TR2_RES_CONFU))
-		p_ptr->resist_confu = TRUE;
-	if (f2 & (TR2_RES_SOUND))
-		p_ptr->resist_sound = TRUE;
-	if (f2 & (TR2_RES_SHARD))
-		p_ptr->resist_shard = TRUE;
-	if (f2 & (TR2_RES_NEXUS))
-		p_ptr->resist_nexus = TRUE;
-	if (f2 & (TR2_RES_NETHR))
-		p_ptr->resist_nethr = TRUE;
-	if (f2 & (TR2_RES_CHAOS))
-		p_ptr->resist_chaos = TRUE;
-	if (f2 & (TR2_RES_DISEN))
-		p_ptr->resist_disen = TRUE;
+	if (f2 & (TR2_RES_BASE_MINOR))
+	{
+		p_ptr->res_list[P_RES_ACID] += RES_BOOST_MINOR;
+		p_ptr->res_list[P_RES_ELEC] += RES_BOOST_MINOR;
+		p_ptr->res_list[P_RES_FIRE] += RES_BOOST_MINOR;
+		p_ptr->res_list[P_RES_COLD] += RES_BOOST_MINOR;
+	}
+	if (f2 & (TR2_IM_ACID)) p_ptr->res_list[P_RES_ACID] += RES_BOOST_IMMUNE;
+	else if (f2 & (TR2_RES_ACID)) p_ptr->res_list[P_RES_ACID] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_IM_ELEC)) p_ptr->res_list[P_RES_ELEC] += RES_BOOST_IMMUNE;
+	else if (f2 & (TR2_RES_ELEC)) p_ptr->res_list[P_RES_ELEC] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_IM_FIRE)) p_ptr->res_list[P_RES_FIRE] += RES_BOOST_IMMUNE;
+	else if (f2 & (TR2_RES_FIRE)) p_ptr->res_list[P_RES_FIRE] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_IM_COLD)) p_ptr->res_list[P_RES_COLD] += RES_BOOST_IMMUNE;
+	else if (f2 & (TR2_RES_COLD)) p_ptr->res_list[P_RES_COLD] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_POIS)) p_ptr->res_list[P_RES_POIS] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_LITE)) p_ptr->res_list[P_RES_LITE] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_DARK)) p_ptr->res_list[P_RES_DARK] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_CONFU)) p_ptr->res_list[P_RES_CONFU] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_SOUND)) p_ptr->res_list[P_RES_SOUND] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_SHARD)) p_ptr->res_list[P_RES_SHARD] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_NEXUS)) p_ptr->res_list[P_RES_NEXUS] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_NETHR)) p_ptr->res_list[P_RES_NETHR] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_CHAOS)) p_ptr->res_list[P_RES_CHAOS] += RES_BOOST_NORMAL;
+	if (f2 & (TR2_RES_DISEN)) p_ptr->res_list[P_RES_DISEN] += RES_BOOST_NORMAL;
+
+	/* Hack - Direct vulnerabilities from player races */
+	if (check_ability(SP_WOODEN)) p_ptr->res_list[P_RES_FIRE] -= RES_BOOST_MINOR;
+	if (check_ability(SP_SHADOW)) p_ptr->res_list[P_RES_LITE] -= RES_BOOST_MINOR;
+
+	/* All inherent bonuses should be known */
+	for (i = 0; i < MAX_P_RES; i++)
+	{
+		p_ptr->dis_res_list[i] = p_ptr->res_list[i];
+	}
+
+	/* End inherent resistances; do bounds check on resistance levels */
+	resistance_limits();
 
 	/* Sustain flags */
-	if (f2 & (TR2_SUST_STR))
-		p_ptr->sustain_str = TRUE;
-	if (f2 & (TR2_SUST_INT))
-		p_ptr->sustain_int = TRUE;
-	if (f2 & (TR2_SUST_WIS))
-		p_ptr->sustain_wis = TRUE;
-	if (f2 & (TR2_SUST_DEX))
-		p_ptr->sustain_dex = TRUE;
-	if (f2 & (TR2_SUST_CON))
-		p_ptr->sustain_con = TRUE;
-	if (f2 & (TR2_SUST_CHR))
-		p_ptr->sustain_chr = TRUE;
-
-	/* Special Stuff, not found in p_info.txt */
+	if (f2 & (TR2_SUST_STR)) p_ptr->sustain_str = TRUE;
+	if (f2 & (TR2_SUST_INT)) p_ptr->sustain_int = TRUE;
+	if (f2 & (TR2_SUST_WIS)) p_ptr->sustain_wis = TRUE;
+	if (f2 & (TR2_SUST_DEX)) p_ptr->sustain_dex = TRUE;
+	if (f2 & (TR2_SUST_CON)) p_ptr->sustain_con = TRUE;
+	if (f2 & (TR2_SUST_CHR)) p_ptr->sustain_chr = TRUE;
 
 	/* Ent */
-	if ((rp_ptr->flags_special) & PS_WOODEN)
+	if (check_ability(SP_WOODEN))
 	{
 		/* Ents dig like maniacs, but only with their hands. */
 		if (!inventory[INVEN_WIELD].k_idx)
 			p_ptr->skill_dig += p_ptr->lev * 10;
 
 		/* Ents get tougher and stronger as they age, but lose dexterity. */
-		if (p_ptr->lev > 25)
-			p_ptr->stat_add[A_STR]++;
-		if (p_ptr->lev > 40)
-			p_ptr->stat_add[A_STR]++;
-		if (p_ptr->lev > 45)
-			p_ptr->stat_add[A_STR]++;
+		if (p_ptr->lev > 25) p_ptr->stat_add[A_STR]++;
+		if (p_ptr->lev > 40) p_ptr->stat_add[A_STR]++;
+		if (p_ptr->lev > 45) p_ptr->stat_add[A_STR]++;
 
-		if (p_ptr->lev > 25)
-			p_ptr->stat_add[A_DEX]--;
-		if (p_ptr->lev > 40)
-			p_ptr->stat_add[A_DEX]--;
-		if (p_ptr->lev > 45)
-			p_ptr->stat_add[A_DEX]--;
+		if (p_ptr->lev > 25) p_ptr->stat_add[A_DEX]--;
+		if (p_ptr->lev > 40) p_ptr->stat_add[A_DEX]--;
+		if (p_ptr->lev > 45) p_ptr->stat_add[A_DEX]--;
 
-		if (p_ptr->lev > 25)
-			p_ptr->stat_add[A_CON]++;
-		if (p_ptr->lev > 40)
-			p_ptr->stat_add[A_CON]++;
-		if (p_ptr->lev > 45)
-			p_ptr->stat_add[A_CON]++;
+		if (p_ptr->lev > 25) p_ptr->stat_add[A_CON]++;
+		if (p_ptr->lev > 40) p_ptr->stat_add[A_CON]++;
+		if (p_ptr->lev > 45) p_ptr->stat_add[A_CON]++;
 	}
 
 	/*** Analyze equipment ***/
@@ -3292,239 +2868,251 @@ static void calc_bonuses(void)
 		o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Extract the item flags */
 		object_flags(o_ptr, &f1, &f2, &f3);
 
 		/* Affect stats */
-		if (f1 & (TR1_STR))
-			p_ptr->stat_add[A_STR] += o_ptr->pval;
-		if (f1 & (TR1_INT))
-			p_ptr->stat_add[A_INT] += o_ptr->pval;
-		if (f1 & (TR1_WIS))
-			p_ptr->stat_add[A_WIS] += o_ptr->pval;
-		if (f1 & (TR1_DEX))
-			p_ptr->stat_add[A_DEX] += o_ptr->pval;
-		if (f1 & (TR1_CON))
-			p_ptr->stat_add[A_CON] += o_ptr->pval;
-		if (f1 & (TR1_CHR))
-			p_ptr->stat_add[A_CHR] += o_ptr->pval;
+		if (f1 & (TR1_STR)) p_ptr->stat_add[A_STR] += o_ptr->pval;
+		if (f1 & (TR1_INT)) p_ptr->stat_add[A_INT] += o_ptr->pval;
+		if (f1 & (TR1_WIS)) p_ptr->stat_add[A_WIS] += o_ptr->pval;
+		if (f1 & (TR1_DEX)) p_ptr->stat_add[A_DEX] += o_ptr->pval;
+		if (f1 & (TR1_CON)) p_ptr->stat_add[A_CON] += o_ptr->pval;
+		if (f1 & (TR1_CHR)) p_ptr->stat_add[A_CHR] += o_ptr->pval;
 
 		/* Affect stealth */
-		if (f1 & (TR1_STEALTH))
-			p_ptr->skill_stl += o_ptr->pval;
+		if (f1 & (TR1_STEALTH)) p_ptr->skill_stl += o_ptr->pval;
 
 		/* Affect searching ability (factor of five) */
-		if (f1 & (TR1_SEARCH))
-			p_ptr->skill_srh += (o_ptr->pval * 5);
+		if (f1 & (TR1_SEARCH)) p_ptr->skill_srh += (o_ptr->pval * 5);
 
 		/* Affect searching frequency (factor of five) */
-		if (f1 & (TR1_SEARCH))
-			p_ptr->skill_fos += (o_ptr->pval * 5);
+		if (f1 & (TR1_SEARCH)) p_ptr->skill_fos += (o_ptr->pval * 5);
 
 		/* Affect infravision */
-		if (f1 & (TR1_INFRA))
-			p_ptr->see_infra += o_ptr->pval;
+		if (f1 & (TR1_INFRA)) p_ptr->see_infra += o_ptr->pval;
 
 		/* Affect digging (factor of 20) */
-		if (f1 & (TR1_TUNNEL))
-			p_ptr->skill_dig += (o_ptr->pval * 20);
+		if (f1 & (TR1_TUNNEL)) p_ptr->skill_dig += (o_ptr->pval * 20);
 
 		/* Affect speed */
-		if (f1 & (TR1_SPEED))
-			p_ptr->pspeed += o_ptr->pval;
+		if (f1 & (TR1_SPEED)) p_ptr->pspeed += o_ptr->pval;
 
-		if (f1 & (TR1_MAGIC_MASTERY))
-			p_ptr->skill_dev += 10 * o_ptr->pval;
+		if (f1 & (TR1_MAGIC_MASTERY))p_ptr->skill_dev += 10 * o_ptr->pval;
 
 		/* Affect shots.  Altered in Oangband. */
-		if (f1 & (TR1_SHOTS))
-			extra_shots += 1;
+		if (f1 & (TR1_SHOTS)) extra_shots += 1;
 
 		/* Affect might.  Altered in Oangband. */
-		if (f1 & (TR1_MIGHT1))
-			extra_might += 1;
-		if (f1 & (TR1_MIGHT2))
-			extra_might += 2;
+		if (f1 & (TR1_MIGHT1)) extra_might += 1;
+		if (f1 & (TR1_MIGHT2)) extra_might += 2;
 
 		/* Good flags */
-		if (f3 & (TR3_SLOW_DIGEST))
-			p_ptr->slow_digest = TRUE;
-		if (f3 & (TR3_FEATHER))
-			p_ptr->ffall = TRUE;
-		if (f3 & (TR3_LITE))
-			p_ptr->lite = TRUE;
-		if (f3 & (TR3_REGEN))
-			p_ptr->regenerate = TRUE;
-		if (f3 & (TR3_TELEPATHY))
-			p_ptr->telepathy = TRUE;
-		if (f3 & (TR3_SEE_INVIS))
-			p_ptr->see_inv = TRUE;
-		if (f3 & (TR3_FREE_ACT))
-			p_ptr->free_act = TRUE;
-		if (f3 & (TR3_HOLD_LIFE))
-			p_ptr->hold_life = TRUE;
+		if (f3 & (TR3_SLOW_DIGEST)) p_ptr->slow_digest = TRUE;
+		if (f3 & (TR3_FEATHER)) p_ptr->ffall = TRUE;
+		if (f3 & (TR3_LITE)) p_ptr->lite = TRUE;
+		if (f3 & (TR3_REGEN)) p_ptr->regenerate = TRUE;
+		if (f3 & (TR3_TELEPATHY)) p_ptr->telepathy = TRUE;
+		if (f3 & (TR3_SEE_INVIS)) p_ptr->see_inv = TRUE;
+		if (f3 & (TR3_FREE_ACT)) p_ptr->free_act = TRUE;
+		if (f3 & (TR3_HOLD_LIFE)) p_ptr->hold_life = TRUE;
 
 		/* Weird flags */
-		if (f3 & (TR3_BLESSED))
-			p_ptr->bless_blade = TRUE;
+		if (f3 & (TR3_BLESSED)) p_ptr->bless_blade = TRUE;
 
 		/* Bad flags */
-		if (f3 & (TR3_IMPACT))
-			p_ptr->impact = TRUE;
-		if (f3 & (TR3_AGGRAVATE))
-			p_ptr->aggravate = TRUE;
-		if (f3 & (TR3_TELEPORT))
-			p_ptr->teleport = TRUE;
+		if (f3 & (TR3_IMPACT)) p_ptr->impact = TRUE;
+		if (f3 & (TR3_AGGRAVATE)) p_ptr->aggravate = TRUE;
+		if (f3 & (TR3_TELEPORT)) p_ptr->teleport = TRUE;
 
 		/* The new code implementing Tolkien's concept of "Black Breath"
 		 * takes advantage of the existing drain_exp character flag, renamed
 		 * "black_breath". This flag can also be set by a unlucky blow from
-		 * an undead.  -LM- 
+		 * an undead.  -LM-
 		 */
-		if (f3 & (TR3_DRAIN_EXP))
-			p_ptr->black_breath = TRUE;
+		if (f3 & (TR3_DRAIN_EXP)) p_ptr->black_breath = TRUE;
 
-		/* Immunity flags */
-		if (f2 & (TR2_IM_FIRE))
-			p_ptr->immune_fire = TRUE;
-		if (f2 & (TR2_IM_ACID))
-			p_ptr->immune_acid = TRUE;
-		if (f2 & (TR2_IM_COLD))
-			p_ptr->immune_cold = TRUE;
-		if (f2 & (TR2_IM_ELEC))
-			p_ptr->immune_elec = TRUE;
+		/* Status protection flags */
+		if (f2 & (TR2_RES_FEAR)) p_ptr->no_fear = TRUE;
+		if (f2 & (TR2_RES_BLIND)) p_ptr->no_blind = TRUE;
 
-		/* Resistance flags */
-		if (f2 & (TR2_RES_ACID))
-			p_ptr->resist_acid = TRUE;
-		if (f2 & (TR2_RES_ELEC))
-			p_ptr->resist_elec = TRUE;
-		if (f2 & (TR2_RES_FIRE))
-			p_ptr->resist_fire = TRUE;
-		if (f2 & (TR2_RES_COLD))
-			p_ptr->resist_cold = TRUE;
-		if (f2 & (TR2_RES_POIS))
-			p_ptr->resist_pois = TRUE;
-		if (f2 & (TR2_RES_FEAR))
-			p_ptr->resist_fear = TRUE;
-		if (f2 & (TR2_RES_LITE))
-			p_ptr->resist_lite = TRUE;
-		if (f2 & (TR2_RES_DARK))
-			p_ptr->resist_dark = TRUE;
-		if (f2 & (TR2_RES_BLIND))
-			p_ptr->resist_blind = TRUE;
-		if (f2 & (TR2_RES_CONFU))
-			p_ptr->resist_confu = TRUE;
-		if (f2 & (TR2_RES_SOUND))
-			p_ptr->resist_sound = TRUE;
-		if (f2 & (TR2_RES_SHARD))
-			p_ptr->resist_shard = TRUE;
-		if (f2 & (TR2_RES_NEXUS))
-			p_ptr->resist_nexus = TRUE;
-		if (f2 & (TR2_RES_NETHR))
-			p_ptr->resist_nethr = TRUE;
-		if (f2 & (TR2_RES_CHAOS))
-			p_ptr->resist_chaos = TRUE;
-		if (f2 & (TR2_RES_DISEN))
-			p_ptr->resist_disen = TRUE;
+		/* Resistance and immunity flags */
+		if (f2 & (TR2_RES_BASE_MINOR))
+		{
+			p_ptr->res_list[P_RES_ACID] += RES_BOOST_MINOR;
+			p_ptr->res_list[P_RES_ELEC] += RES_BOOST_MINOR;
+			p_ptr->res_list[P_RES_FIRE] += RES_BOOST_MINOR;
+			p_ptr->res_list[P_RES_COLD] += RES_BOOST_MINOR;
+		}
+		if (f2 & (TR2_IM_ACID)) p_ptr->res_list[P_RES_ACID] += RES_BOOST_IMMUNE;
+		else if (f2 & (TR2_RES_ACID)) p_ptr->res_list[P_RES_ACID] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_IM_ELEC)) p_ptr->res_list[P_RES_ELEC] += RES_BOOST_IMMUNE;
+		else if (f2 & (TR2_RES_ELEC)) p_ptr->res_list[P_RES_ELEC] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_IM_FIRE)) p_ptr->res_list[P_RES_FIRE] += RES_BOOST_IMMUNE;
+		else if (f2 & (TR2_RES_FIRE)) p_ptr->res_list[P_RES_FIRE] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_IM_COLD)) p_ptr->res_list[P_RES_COLD] += RES_BOOST_IMMUNE;
+		else if (f2 & (TR2_RES_COLD)) p_ptr->res_list[P_RES_COLD] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_POIS)) p_ptr->res_list[P_RES_POIS] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_LITE)) p_ptr->res_list[P_RES_LITE] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_DARK)) p_ptr->res_list[P_RES_DARK] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_CONFU)) p_ptr->res_list[P_RES_CONFU] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_SOUND)) p_ptr->res_list[P_RES_SOUND] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_SHARD)) p_ptr->res_list[P_RES_SHARD] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_NEXUS)) p_ptr->res_list[P_RES_NEXUS] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_NETHR)) p_ptr->res_list[P_RES_NETHR] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_CHAOS)) p_ptr->res_list[P_RES_CHAOS] += RES_BOOST_NORMAL;
+		if (f2 & (TR2_RES_DISEN)) p_ptr->res_list[P_RES_DISEN] += RES_BOOST_NORMAL;
+
+		/* Known resistance and immunity flags */
+		if (object_known_p(o_ptr))
+		{
+			u32b ff1, ff2, ff3;
+			object_flags_known(o_ptr, &ff1, &ff2, &ff3);
+
+			if (f2 & (TR2_RES_BASE_MINOR))
+			{
+				p_ptr->dis_res_list[P_RES_ACID] += RES_BOOST_MINOR;
+				p_ptr->dis_res_list[P_RES_ELEC] += RES_BOOST_MINOR;
+				p_ptr->dis_res_list[P_RES_FIRE] += RES_BOOST_MINOR;
+				p_ptr->dis_res_list[P_RES_COLD] += RES_BOOST_MINOR;
+			}
+			if (ff2 & (TR2_IM_ACID)) p_ptr->dis_res_list[P_RES_ACID] += RES_BOOST_IMMUNE;
+			else if (ff2 & (TR2_RES_ACID)) p_ptr->dis_res_list[P_RES_ACID] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_IM_ELEC)) p_ptr->dis_res_list[P_RES_ELEC] += RES_BOOST_IMMUNE;
+			else if (ff2 & (TR2_RES_ELEC)) p_ptr->dis_res_list[P_RES_ELEC] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_IM_FIRE)) p_ptr->dis_res_list[P_RES_FIRE] += RES_BOOST_IMMUNE;
+			else if (ff2 & (TR2_RES_FIRE)) p_ptr->dis_res_list[P_RES_FIRE] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_IM_COLD)) p_ptr->dis_res_list[P_RES_COLD] += RES_BOOST_IMMUNE;
+			else if (ff2 & (TR2_RES_COLD)) p_ptr->dis_res_list[P_RES_COLD] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_POIS)) p_ptr->dis_res_list[P_RES_POIS] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_LITE)) p_ptr->dis_res_list[P_RES_LITE] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_DARK)) p_ptr->dis_res_list[P_RES_DARK] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_CONFU)) p_ptr->dis_res_list[P_RES_CONFU] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_SOUND)) p_ptr->dis_res_list[P_RES_SOUND] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_SHARD)) p_ptr->dis_res_list[P_RES_SHARD] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_NEXUS)) p_ptr->dis_res_list[P_RES_NEXUS] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_NETHR)) p_ptr->dis_res_list[P_RES_NETHR] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_CHAOS)) p_ptr->dis_res_list[P_RES_CHAOS] += RES_BOOST_NORMAL;
+			if (ff2 & (TR2_RES_DISEN)) p_ptr->dis_res_list[P_RES_DISEN] += RES_BOOST_NORMAL;
+		}
+
+		/* End item resistances; do bounds check on resistance levels */
+		resistance_limits();
 
 		/* Sustain flags */
-		if (f2 & (TR2_SUST_STR))
-			p_ptr->sustain_str = TRUE;
-		if (f2 & (TR2_SUST_INT))
-			p_ptr->sustain_int = TRUE;
-		if (f2 & (TR2_SUST_WIS))
-			p_ptr->sustain_wis = TRUE;
-		if (f2 & (TR2_SUST_DEX))
-			p_ptr->sustain_dex = TRUE;
-		if (f2 & (TR2_SUST_CON))
-			p_ptr->sustain_con = TRUE;
-		if (f2 & (TR2_SUST_CHR))
-			p_ptr->sustain_chr = TRUE;
+		if (f2 & (TR2_SUST_STR)) p_ptr->sustain_str = TRUE;
+		if (f2 & (TR2_SUST_INT)) p_ptr->sustain_int = TRUE;
+		if (f2 & (TR2_SUST_WIS)) p_ptr->sustain_wis = TRUE;
+		if (f2 & (TR2_SUST_DEX)) p_ptr->sustain_dex = TRUE;
+		if (f2 & (TR2_SUST_CON)) p_ptr->sustain_con = TRUE;
+		if (f2 & (TR2_SUST_CHR)) p_ptr->sustain_chr = TRUE;
 
 
-		/* Modify the base armor class.   Shields worn on back are penalized. */
-		if ((p_ptr->shield_on_back) && (i == INVEN_ARM))
-			temp_armour = o_ptr->ac / 3;
-		else
-			temp_armour = o_ptr->ac;
+		/*
+		 * Modify the base armor class.   Shields worn on back are penalized.
+		 * Shield and Armor masters benefit.
+		 */
+		if ((i == INVEN_ARM) && (p_ptr->shield_on_back)) temp_armour = o_ptr->ac / 3;
+		else if ((i == INVEN_ARM) && (check_ability(SP_SHIELD_MAST))) temp_armour = o_ptr->ac * 2;
+		else if ((i == INVEN_BODY) && (check_ability(SP_ARMOR_MAST))) temp_armour = (o_ptr->ac * 5)/ 3;
+		else temp_armour = o_ptr->ac;
 
 		p_ptr->ac += temp_armour;
 
 		/* The base armor class is always known */
 		p_ptr->dis_ac += temp_armour;
 
-		/* Apply the bonuses to armor class.  Shields worn on back are 
+		/* Apply the bonuses to armor class.  Shields worn on back are
 		 * penalized.
 		 */
 		if ((p_ptr->shield_on_back) && (i == INVEN_ARM))
 			temp_armour = o_ptr->to_a / 2;
-		else
-			temp_armour = o_ptr->to_a;
+		else temp_armour = o_ptr->to_a;
 
 		p_ptr->to_a += temp_armour;
 
 		/* Apply the mental bonuses to armor class, if known */
-		if (object_known_p(o_ptr))
-			p_ptr->dis_to_a += temp_armour;
+		if (object_known_p(o_ptr)) p_ptr->dis_to_a += temp_armour;
 
 
 		/* Hack -- do not apply "weapon" bonuses */
-		if (i == INVEN_WIELD)
-			continue;
+		if (i == INVEN_WIELD) continue;
 
 		/* Hack -- do not apply "bow" bonuses */
-		if (i == INVEN_BOW)
-			continue;
+		if (i == INVEN_BOW) continue;
 
 		/* Apply the bonuses to hit/damage */
 		p_ptr->to_h += o_ptr->to_h;
 		p_ptr->to_d += o_ptr->to_d;
 
 		/* Apply the mental bonuses tp hit/damage, if known */
-		if (object_known_p(o_ptr))
-			p_ptr->dis_to_h += o_ptr->to_h;
-		if (object_known_p(o_ptr))
-			p_ptr->dis_to_d += o_ptr->to_d;
+		if (object_known_p(o_ptr)) p_ptr->dis_to_h += o_ptr->to_h;
+		if (object_known_p(o_ptr)) p_ptr->dis_to_d += o_ptr->to_d;
 	}
 
 	/* Hack -- clear a few flags for certain races. */
 
 	/* The Shadow Fairy's saving grace */
-	if (((rp_ptr->flags_special) & PS_SHADOW) && (p_ptr->aggravate))
+	if ((check_ability(SP_SHADOW)) && (p_ptr->aggravate))
 	{
 		p_ptr->skill_stl -= 3;
 		p_ptr->aggravate = FALSE;
 	}
 
 	/* Nothing, but nothing, can make an Ent lightfooted. */
-	if ((rp_ptr->flags_special) & PS_WOODEN)
-		p_ptr->ffall = FALSE;
+	if (check_ability(SP_WOODEN)) p_ptr->ffall = FALSE;
 
 
 	/*** Analyze shapechanges - statistics only ***/
 	shape_change_stat();
 
+	/*** (Most) Specialty Abilities ***/
+
+	/* Physical stat boost */
+	if (check_ability(SP_ATHLETICS))
+	{
+		p_ptr->stat_add[A_DEX] += 2;
+		p_ptr->stat_add[A_CON] += 2;
+	}
+
+	/* Mental stat boost */
+	if (check_ability(SP_CLARITY))
+	{
+		p_ptr->stat_add[A_INT] += 2;
+		p_ptr->stat_add[A_WIS] += 2;
+	}
+
+	/* Unlight stealth boost */
+	if (check_ability(SP_UNLIGHT))
+	{
+
+		p_ptr->skill_stl += 4;
+		/* Broken Code.  Fix for later release */
+		/*  1 - Incorrect check for light */
+		/*  2 - This function does not update with changes in lighting */
+		/* if (!player_can_see_bold(p_ptr->py, p_ptr->px)) p_ptr->skill_stl += 6; */
+		/* else p_ptr->skill_stl += 3; */
+	}
+
+	/* Speed Boost (Fury, Phasewalk) */
+	if (p_ptr->speed_boost)
+	{
+		p_ptr->pspeed += (p_ptr->speed_boost + 5) / 10;
+	}
 
 	/*** Handle stats ***/
 
 	/* Calculate stats */
-	for (i = 0; i < 6; i++)
+	for (i = 0; i < A_MAX; i++)
 	{
 		int add, top, use, ind;
 
 		/* Extract modifier */
 		add = p_ptr->stat_add[i];
 
-		/* Maximize mode */
-		if (adult_maximize)
-		{
-			/* Modify the stats for race/class */
-			add += (rp_ptr->r_adj[i] + cp_ptr->c_adj[i]);
-		}
+		/* Modify the stats for race/class */
+		add += (rp_ptr->r_adj[i] + cp_ptr->c_adj[i]);
 
 		/* Extract the new "stat_top" value for the stat */
 		top = modify_stat_value(p_ptr->stat_max[i], add);
@@ -3539,23 +3127,92 @@ static void calc_bonuses(void)
 		p_ptr->stat_use[i] = use;
 
 		/* Values: 3, 4, ..., 17 */
-		if (use <= 18)
-			ind = (use - 3);
+		if (use <= 18) ind = (use - 3);
 
 		/* Ranges: 18/00-18/09, ..., 18/210-18/219 */
-		else if (use <= 18 + 219)
-			ind = (15 + (use - 18) / 10);
+		else if (use <= 18+219) ind = (15 + (use - 18) / 10);
 
 		/* Range: 18/220+ */
-		else
-			ind = (37);
+		else ind = (37);
 
 		/* Save the new index */
 		p_ptr->stat_ind[i] = ind;
 	}
 
+	/* Assume no evasion */
+	p_ptr->evasion_chance = 0;
+
+	/* Evasion AC boost */
+	if (check_ability(SP_EVASION))
+	{
+		int cur_wgt = 0;
+		int evasion_wgt;
+		int max_bonus;
+
+		/* Weigh the armor */
+		cur_wgt += inventory[INVEN_BODY].weight;
+		cur_wgt += inventory[INVEN_HEAD].weight;
+		cur_wgt += inventory[INVEN_ARM].weight;
+		cur_wgt += inventory[INVEN_OUTER].weight;
+		cur_wgt += inventory[INVEN_HANDS].weight;
+		cur_wgt += inventory[INVEN_FEET].weight;
+
+		/* Highest weight to get any bonus */
+		evasion_wgt = 150 + (3 * p_ptr->lev);
+
+		/* Highest bonus we can get at this level */
+		max_bonus = adj_dex_evas[p_ptr->stat_ind[A_DEX]];
+
+		/* Do we get the max bonus? */
+		if (cur_wgt <= ((6 * evasion_wgt) / 10))
+		{
+			p_ptr->evasion_chance = max_bonus;
+		}
+
+		/* Do we get any bonus? */
+		else if (cur_wgt <= evasion_wgt)
+		{
+			p_ptr->evasion_chance = max_bonus / 2;
+		}
+	}
+
 
 	/*** Temporary flags ***/
+
+	/* Hack - Temporary bonuses are stronger with Enhance Magic */
+	if (check_ability(SP_ENHANCE_MAGIC)) enhance = TRUE;
+
+	/* Temporary resists */
+	if (p_ptr->oppose_acid)
+	{
+		int bonus = RES_BOOST_GOOD + (enhance ? RES_BOOST_MINOR : 0);
+		p_ptr->res_list[P_RES_ACID] += bonus;
+		p_ptr->dis_res_list[P_RES_ACID] += bonus;
+	}
+	if (p_ptr->oppose_fire)
+	{
+		int bonus = RES_BOOST_GOOD + (enhance ? RES_BOOST_MINOR : 0);
+		p_ptr->res_list[P_RES_FIRE] += bonus;
+		p_ptr->dis_res_list[P_RES_FIRE] += bonus;
+	}
+	if (p_ptr->oppose_cold)
+	{
+		int bonus = RES_BOOST_GOOD + (enhance ? RES_BOOST_MINOR : 0);
+		p_ptr->res_list[P_RES_COLD] += bonus;
+		p_ptr->dis_res_list[P_RES_COLD] += bonus;
+	}
+	if (p_ptr->oppose_elec)
+	{
+		int bonus = RES_BOOST_GOOD + (enhance ? RES_BOOST_MINOR : 0);
+		p_ptr->res_list[P_RES_ELEC] += bonus;
+		p_ptr->dis_res_list[P_RES_ELEC] += bonus;
+	}
+	if (p_ptr->oppose_pois)
+	{
+		int bonus = RES_BOOST_GOOD + (enhance ? RES_BOOST_MINOR : 0);
+		p_ptr->res_list[P_RES_POIS] += bonus;
+		p_ptr->dis_res_list[P_RES_POIS] += bonus;
+	}
 
 	/* Apply temporary "stun".  */
 	if (p_ptr->stun > 50)
@@ -3573,61 +3230,74 @@ static void calc_bonuses(void)
 		p_ptr->dis_to_d -= 5;
 	}
 
-	/* Heightened magical defenses.   Halves the difference between saving 
-	 * throw and 100.  */
+	/* Heightened magical defenses.   Saving Throw effect added later */
 	if (p_ptr->magicdef)
 	{
-		p_ptr->to_a += 25;
-		p_ptr->dis_to_a += 25;
+		int bonus = ((enhance == TRUE) ? 35 : 25);
 
-		if (p_ptr->skill_sav <= 100)
-			p_ptr->skill_sav += (100 - p_ptr->skill_sav) / 2;
+		p_ptr->to_a += bonus;
+		p_ptr->dis_to_a += bonus;
 
-		p_ptr->resist_blind = TRUE;
-		p_ptr->resist_confu = TRUE;
+		p_ptr->res_list[P_RES_CONFU] += RES_BOOST_NORMAL;
+		p_ptr->dis_res_list[P_RES_CONFU] += RES_BOOST_NORMAL;
+		p_ptr->no_blind = TRUE;
 	}
 
 	/* Temporary blessing */
 	if (p_ptr->blessed)
 	{
-		p_ptr->to_a += 5;
-		p_ptr->dis_to_a += 5;
-		p_ptr->to_h += 10;
-		p_ptr->dis_to_h += 10;
+		int bonus1 = ((enhance == TRUE) ? 10 : 5);
+		int bonus2 = ((enhance == TRUE) ? 15 : 10);
+
+		p_ptr->to_a += bonus1;
+		p_ptr->dis_to_a += bonus1;
+		p_ptr->to_h += bonus2;
+		p_ptr->dis_to_h += bonus2;
 	}
 
 	/* Temporary shield.  Added an exception for Necromancers to keep
 	 * them in line.
 	 */
-	if ((p_ptr->shield) && (p_ptr->pclass == CLASS_NECRO))
+	if ((p_ptr->shield) && (check_ability(SP_EVIL)))
 	{
-		p_ptr->to_a += 35;
-		p_ptr->dis_to_a += 35;
+		int bonus = ((enhance == TRUE) ? 50 : 35);
+
+		p_ptr->to_a += bonus;
+		p_ptr->dis_to_a += bonus;
 	}
 	else if (p_ptr->shield)
 	{
-		p_ptr->to_a += 50;
-		p_ptr->dis_to_a += 50;
+		int bonus = ((enhance == TRUE) ? 65 : 50);
+
+		p_ptr->to_a += bonus;
+		p_ptr->dis_to_a += bonus;
 	}
 
 	/* Temporary "Hero".  Now also increases Deadliness. */
 	if (p_ptr->hero)
 	{
-		p_ptr->to_h += 10;
-		p_ptr->dis_to_h += 10;
-		p_ptr->to_d += 5;
-		p_ptr->dis_to_d += 5;
+		int bonus1 = ((enhance == TRUE) ? 15 : 10);
+		int bonus2 = ((enhance == TRUE) ? 10 : 5);
+
+		p_ptr->to_h += bonus1;
+		p_ptr->dis_to_h += bonus1;
+		p_ptr->to_d += bonus2;
+		p_ptr->dis_to_d += bonus2;
 	}
 
 	/* Temporary "Berserk".   Now also increases Deadliness. */
 	if (p_ptr->shero)
 	{
-		p_ptr->to_h += 5;
-		p_ptr->dis_to_h += 5;
-		p_ptr->to_d += 15;
-		p_ptr->dis_to_d += 15;
-		p_ptr->to_a -= 10;
-		p_ptr->dis_to_a -= 10;
+		int bonus1 = ((enhance == TRUE) ? 10 : 5);
+		int bonus2 = ((enhance == TRUE) ? 20 : 15);
+		int bonus3 = ((enhance == TRUE) ? 15 : 10);
+
+		p_ptr->to_h += bonus1;
+		p_ptr->dis_to_h += bonus1;
+		p_ptr->to_d += bonus2;
+		p_ptr->dis_to_d += bonus2;
+		p_ptr->to_a -= bonus3;
+		p_ptr->dis_to_a -= bonus3;
 
 		/* but berserkers make *lousy* archers. */
 		p_ptr->skill_thb -= 20;
@@ -3637,7 +3307,9 @@ static void calc_bonuses(void)
 	/* Temporary "fast" */
 	if (p_ptr->fast)
 	{
-		p_ptr->pspeed += 10;
+		int bonus = ((enhance == TRUE) ? 13 : 10);
+
+		p_ptr->pspeed += bonus;
 	}
 
 	/* Temporary "slow" */
@@ -3655,7 +3327,9 @@ static void calc_bonuses(void)
 	/* Temporary infravision boost.   More useful now. */
 	if (p_ptr->tim_infra)
 	{
-		p_ptr->see_infra = p_ptr->see_infra + 3;
+		int bonus = ((enhance == TRUE) ? 5 : 3);
+
+		p_ptr->see_infra = p_ptr->see_infra + bonus;
 	}
 
 
@@ -3664,9 +3338,12 @@ static void calc_bonuses(void)
 	/* Hack -- Hero/Shero -> Res fear */
 	if (p_ptr->hero || p_ptr->shero)
 	{
-		p_ptr->resist_fear = TRUE;
+		p_ptr->no_fear = TRUE;
 	}
 
+
+	/* End normal temporary bonuses; do bounds check on resistance levels */
+	resistance_limits();
 
 	/*** Analyze weight ***/
 
@@ -3677,34 +3354,29 @@ static void calc_bonuses(void)
 	i = weight_limit();
 
 	/* Apply "encumbrance" from weight */
-	if (j > i / 2)
-		p_ptr->pspeed -= ((j - (i / 2)) / (i / 10));
+	if (j > i/2) p_ptr->pspeed -= ((j - (i/2)) / (i / 10));
 
 	/* Bloating slows the player down (a little) */
-	if (p_ptr->food >= PY_FOOD_MAX)
-		p_ptr->pspeed -= 10;
+	if (p_ptr->food >= PY_FOOD_MAX) p_ptr->pspeed -= 10;
 
 	/* Searching slows the player down */
-	if (p_ptr->searching)
-		p_ptr->pspeed -= 10;
+	if (p_ptr->searching) p_ptr->pspeed -= 10;
 
 	/* Sanity check on extreme speeds */
-	if (p_ptr->pspeed < 0)
-		p_ptr->pspeed = 0;
-	if (p_ptr->pspeed > 199)
-		p_ptr->pspeed = 199;
+	if (p_ptr->pspeed < 0) p_ptr->pspeed = 0;
+	if (p_ptr->pspeed > 199) p_ptr->pspeed = 199;
 
 	/*** Apply modifier bonuses ***/
 
 	/* Actual Modifier Bonuses (Un-inflate stat bonuses) */
-	p_ptr->to_a += ((int) (adj_dex_ta[p_ptr->stat_ind[A_DEX]]) - 128);
-	p_ptr->to_d += ((int) (adj_str_td[p_ptr->stat_ind[A_STR]]) - 128);
-	p_ptr->to_h += ((int) (adj_dex_th[p_ptr->stat_ind[A_DEX]]) - 128);
+	p_ptr->to_a += ((int)(adj_dex_ta[p_ptr->stat_ind[A_DEX]]) - 128);
+	p_ptr->to_d += ((int)(adj_str_td[p_ptr->stat_ind[A_STR]]) - 128);
+	p_ptr->to_h += ((int)(adj_dex_th[p_ptr->stat_ind[A_DEX]]) - 128);
 
 	/* Displayed Modifier Bonuses (Un-inflate stat bonuses) */
-	p_ptr->dis_to_a += ((int) (adj_dex_ta[p_ptr->stat_ind[A_DEX]]) - 128);
-	p_ptr->dis_to_d += ((int) (adj_str_td[p_ptr->stat_ind[A_STR]]) - 128);
-	p_ptr->dis_to_h += ((int) (adj_dex_th[p_ptr->stat_ind[A_DEX]]) - 128);
+	p_ptr->dis_to_a += ((int)(adj_dex_ta[p_ptr->stat_ind[A_DEX]]) - 128);
+	p_ptr->dis_to_d += ((int)(adj_str_td[p_ptr->stat_ind[A_STR]]) - 128);
+	p_ptr->dis_to_h += ((int)(adj_dex_th[p_ptr->stat_ind[A_DEX]]) - 128);
 
 
 	/*** Modify skills ***/
@@ -3762,33 +3434,27 @@ static void calc_bonuses(void)
 	p_ptr->skill_tht += (rp_ptr->rx_thb * p_ptr->lev / 50);
 
 	/* Limit Skill -- digging from 1 up */
-	if (p_ptr->skill_dig < 1)
-		p_ptr->skill_dig = 1;
+	if (p_ptr->skill_dig < 1) p_ptr->skill_dig = 1;
 
 	/* Limit Skill -- stealth from 0 to 30 */
-	if (p_ptr->skill_stl > 30)
-		p_ptr->skill_stl = 30;
-	if (p_ptr->skill_stl < 0)
-		p_ptr->skill_stl = 0;
+	if (p_ptr->skill_stl > 30) p_ptr->skill_stl = 30;
+	if (p_ptr->skill_stl < 0) p_ptr->skill_stl = 0;
 
-	/* Apply Skill -- Extract the base wakeup chance (x100) from stealth.  
-	 * Various activities can now directly affect the possibility that 
-	 * monsters will be disturbed the next time they are processed.   So be 
-	 * careful when bashing or fighting!  Also, since noise is created by 
-	 * performing actions, not passing time, faster chars no longer have an 
-	 * effective bonus to stealth.  To compensate, stealth is now 15% more 
-	 * effective intrinsically.  See global variable "add_wakeup_chance".  -LM-
-	 */
-	float_simulator = 100;
-	if (p_ptr->skill_stl % 3 == 1)
-		float_simulator = 126;
-	if (p_ptr->skill_stl % 3 == 2)
-		float_simulator = 159;
+	/*** Special Saving Throw boosts are calculated after other bonuses ***/
 
-	p_ptr->base_wakeup_chance =
-		85000L * extract_energy[p_ptr->pspeed] /
-		((1L << (p_ptr->skill_stl / 3)) * float_simulator);
+	/* Specialty magic resistance; gives great saving throws even above 100 */
+	if (check_ability(SP_MAGIC_RESIST))
+	{
+		if (p_ptr->skill_sav <= 80) p_ptr->skill_sav += (100 - p_ptr->skill_sav) / 2;
+		else p_ptr->skill_sav += 10;
+	}
 
+	/* Heightened magical defenses.   Halves the difference between saving
+	 * throw and 100.  */
+	if (p_ptr->magicdef)
+	{
+		if (p_ptr->skill_sav <= 100) p_ptr->skill_sav += (100 - p_ptr->skill_sav) / 2;
+	}
 
 	/*** Analyze shapechanges - everything but statistics ***/
 	shape_change_main();
@@ -3820,8 +3486,7 @@ static void calc_bonuses(void)
 	if (o_ptr->k_idx)
 	{
 		/* Get to shoot */
-		p_ptr->num_fire = 1;
-		p_ptr->num_fire = 1;
+		p_ptr->num_fire = 10;
 
 		/* Launcher multiplier is now simply their damage dice. */
 		p_ptr->ammo_mult = o_ptr->dd;
@@ -3830,35 +3495,35 @@ static void calc_bonuses(void)
 		/* Analyze the launcher */
 		switch (o_ptr->sval)
 		{
-				/* Sling and ammo */
+			/* Sling and ammo */
 			case SV_SLING:
 			{
 				p_ptr->ammo_tval = TV_SHOT;
 				break;
 			}
 
-				/* Short Bow and Arrow */
+			/* Short Bow and Arrow */
 			case SV_SHORT_BOW:
 			{
 				p_ptr->ammo_tval = TV_ARROW;
 				break;
 			}
 
-				/* Long Bow and Arrow */
+			/* Long Bow and Arrow */
 			case SV_LONG_BOW:
 			{
 				p_ptr->ammo_tval = TV_ARROW;
 				break;
 			}
 
-				/* Light Crossbow and Bolt */
+			/* Light Crossbow and Bolt */
 			case SV_LIGHT_XBOW:
 			{
 				p_ptr->ammo_tval = TV_BOLT;
 				break;
 			}
 
-				/* Heavy Crossbow and Bolt */
+			/* Heavy Crossbow and Bolt */
 			case SV_HEAVY_XBOW:
 			{
 				p_ptr->ammo_tval = TV_BOLT;
@@ -3869,87 +3534,51 @@ static void calc_bonuses(void)
 		/* Apply special flags */
 		if (o_ptr->k_idx && !p_ptr->heavy_shoot)
 		{
+			/* Dex factor for shot speed */
+			int dex_factor = (adj_dex_shots[p_ptr->stat_ind[A_DEX]]);
+
 			/* Extra shots */
-			p_ptr->num_fire += extra_shots;
+			p_ptr->num_fire += extra_shots * 10;
 
 			/* Extra might */
 			p_ptr->ammo_mult += extra_might;
 
-			/* Hack -- Rangers love Bows */
-			if ((p_ptr->pclass == CLASS_RANGER) &&
-				(p_ptr->ammo_tval == TV_ARROW))
+			/* Love your launcher */
+			if (((check_ability(SP_BOW_SPEED_GREAT)) && (p_ptr->ammo_tval == TV_ARROW)) ||
+			    ((check_ability(SP_SLING_SPEED_GREAT)) && (p_ptr->ammo_tval == TV_SHOT)) ||
+			    ((check_ability(SP_XBOW_SPEED_GREAT)) && (p_ptr->ammo_tval == TV_BOLT)))
 			{
-				/* Extra shot at level 20 */
-				if (p_ptr->lev > 19)
-					p_ptr->num_fire++;
-
-				/* Extra shot at level 40 */
-				if (p_ptr->lev > 39)
-					p_ptr->num_fire++;
+				/* Big bonus */
+				p_ptr->num_fire += dex_factor;
 			}
 
-			/* Hack -- Rangers are also decent with slings and xbows. */
-			if ((p_ptr->pclass == CLASS_RANGER) &&
-				(p_ptr->ammo_tval == TV_SHOT))
+			/* Like your launcher */
+			else if (((check_ability(SP_BOW_SPEED_GOOD)) && (p_ptr->ammo_tval == TV_ARROW)) ||
+				 ((check_ability(SP_SLING_SPEED_GOOD)) && (p_ptr->ammo_tval == TV_SHOT)) ||
+				 ((check_ability(SP_XBOW_SPEED_GOOD)) && (p_ptr->ammo_tval == TV_BOLT)))
 			{
-				/* Extra shot at level 25 */
-				if (p_ptr->lev > 24)
-					p_ptr->num_fire++;
+				/* Medium bonus */
+				p_ptr->num_fire += dex_factor / 2;
 			}
-			if ((p_ptr->pclass == CLASS_RANGER) &&
-				(p_ptr->ammo_tval == TV_BOLT))
+
+			/* Minimal bonus */
+			else
 			{
-				/* Extra shot at level 45 */
-				if (p_ptr->lev > 44)
-					p_ptr->num_fire++;
+				/* Small bonus */
+				p_ptr->num_fire += dex_factor / 4;
 			}
 
 
-			/* Hack -- Warriors can handle most missile weapons effectively. */
-			if ((p_ptr->pclass == CLASS_WARRIOR) &&
-				(p_ptr->ammo_tval == TV_ARROW))
-			{
-				/* Extra shot at level 35 */
-				if (p_ptr->lev > 34)
-					p_ptr->num_fire++;
-			}
-			if ((p_ptr->pclass == CLASS_WARRIOR) &&
-				(p_ptr->ammo_tval == TV_BOLT))
-			{
-				/* Extra shot at level 40 */
-				if (p_ptr->lev > 39)
-					p_ptr->num_fire++;
-			}
-
-
-			/* Hack -- Rogues are great with slings. */
-			if ((p_ptr->pclass == CLASS_ROGUE) &&
-				(p_ptr->ammo_tval == TV_SHOT))
-			{
-				/* Extra shot at level 20 */
-				if (p_ptr->lev > 19)
-					p_ptr->num_fire++;
-			}
-			if ((p_ptr->pclass == CLASS_ROGUE) &&
-				(p_ptr->ammo_tval == TV_SHOT))
-			{
-				/* Extra shot at level 40 */
-				if (p_ptr->lev > 39)
-					p_ptr->num_fire++;
-			}
-
-			/* See formula "do_cmd_fire" in "cmd2.c" for Assassin bonus
+			/* See formula "do_cmd_fire" in "attack.c" for Assassin bonus
 			 * to Deadliness. */
 		}
 
-		/* Require at least one shot */
-		if (p_ptr->num_fire < 1)
-			p_ptr->num_fire = 1;
+		/* Require at least one shot per round in real terms */
+		if (p_ptr->num_fire < 10) p_ptr->num_fire = 10;
 	}
 
 	/* Add all class and race-specific adjustments to missile Skill. */
-	p_ptr->skill_thb +=
-		add_special_missile_skill(p_ptr->pclass, o_ptr->weight, o_ptr);
+	p_ptr->skill_thb += add_special_missile_skill (p_ptr->pclass, o_ptr->weight, o_ptr);
 
 
 	/*** Analyze weapon ***/
@@ -3989,48 +3618,44 @@ static void calc_bonuses(void)
 
 
 		/* Compare strength and weapon weight. */
-		str_index =
-			mul * adj_str_blow[p_ptr->stat_ind[A_STR]] / effective_weight;
+		str_index = mul * adj_str_blow[p_ptr->stat_ind[A_STR]] /
+			effective_weight;
 
 		/* Maximal value */
-		if (str_index > 11)
-			str_index = 11;
+		if (str_index > 11) str_index = 11;
 
 
 		/* Index by dexterity */
 		dex_index = (adj_dex_blow[p_ptr->stat_ind[A_DEX]]);
 
 		/* Maximal value */
-		if (dex_index > 11)
-			dex_index = 11;
+		if (dex_index > 11) dex_index = 11;
 
 
 		/* Use the blows table */
 		p_ptr->num_blow = blows_table[str_index][dex_index];
 
 		/* Paranoia - require at least one blow */
-		if (p_ptr->num_blow < 1)
-			p_ptr->num_blow = 1;
+		if (p_ptr->num_blow < 1) p_ptr->num_blow = 1;
 
 
 		/* Boost digging skill by weapon weight */
 		p_ptr->skill_dig += (o_ptr->weight / 10);
 	}
 
-	/* Everyone gets two blows if not wielding a weapon. */
-	else if (!o_ptr->k_idx)
-		p_ptr->num_blow = 2;
+	/* Everyone gets 2 to 4 blows if not wielding a weapon. */
+	else if (!o_ptr->k_idx) p_ptr->num_blow = 2 + (p_ptr->lev / 20);
 
 
 	/* Add all other class and race-specific adjustments to melee Skill. */
-	p_ptr->skill_thn +=
-		add_special_melee_skill(p_ptr->pclass, o_ptr->weight, o_ptr);
+	p_ptr->skill_thn += add_special_melee_skill(p_ptr->pclass,
+		o_ptr->weight, o_ptr);
 
 
 	/*** Notice changes ***/
 
 	/* Analyze stats */
-	for (i = 0; i < 6; i++)
+	for (i = 0; i < A_MAX; i++)
 	{
 		/* Notice changes */
 		if (p_ptr->stat_top[i] != old_stat_top[i])
@@ -4065,19 +3690,20 @@ static void calc_bonuses(void)
 				object_flags(o_ptr, &f1, &f2, &f3);
 
 				/* Analyze weapon for two-handed-use. */
-				if (f3 & (TR3_TWO_HANDED_REQ) || (f3 & (TR3_TWO_HANDED_DES)
-						&& (p_ptr->stat_ind[A_STR] <
-							29 + (o_ptr->weight / 50 >
-								8 ? 8 : o_ptr->weight / 50))))
+				if (f3 & (TR3_TWO_HANDED_REQ) ||
+					(f3 & (TR3_TWO_HANDED_DES) &&
+					(p_ptr->stat_ind[A_STR] <
+					29 + (o_ptr->weight / 50 > 8 ?
+					8 : o_ptr->weight / 50))))
 				{
 					p_ptr->shield_on_back = TRUE;
 
 				}
-				else
-					p_ptr->shield_on_back = FALSE;
+				else p_ptr->shield_on_back = FALSE;
 
 				/* Hack - recalculate bonuses again. */
-				if (p_ptr->old_shield_on_back != p_ptr->shield_on_back)
+				if (p_ptr->old_shield_on_back !=
+					p_ptr->shield_on_back)
 				{
 					/* do not check strength again */
 					old_stat_ind[i] = p_ptr->stat_ind[i];
@@ -4096,7 +3722,7 @@ static void calc_bonuses(void)
 			{
 				if (mp_ptr->spell_stat == A_INT)
 				{
-					p_ptr->update |= (PU_MANA | PU_SPELLS);
+					p_ptr->update |= (PU_MANA);
 				}
 			}
 
@@ -4105,7 +3731,7 @@ static void calc_bonuses(void)
 			{
 				if (mp_ptr->spell_stat == A_WIS)
 				{
-					p_ptr->update |= (PU_MANA | PU_SPELLS);
+					p_ptr->update |= (PU_MANA);
 				}
 			}
 		}
@@ -4125,12 +3751,42 @@ static void calc_bonuses(void)
 		p_ptr->update |= (PU_MONSTERS);
 	}
 
+	/* Hack -- See Invis Change */
+	if (p_ptr->see_infra != old_see_infra)
+	{
+		/* Update monster visibility */
+		p_ptr->update |= (PU_MONSTERS);
+	}
+
 	/* Redraw speed (if needed) */
 	if (p_ptr->pspeed != old_speed)
 	{
 		/* Redraw speed */
 		p_ptr->redraw |= (PR_SPEED);
 	}
+
+	/* Recalculate stealth when needed */
+	if (p_ptr->skill_stl != old_stealth)
+	{
+		/* Assume character is extremely noisy. */
+		p_ptr->base_wakeup_chance = 100 * WAKEUP_ADJ;
+
+		/* For every increase in stealth past 0, multiply wakeup chance by 0.8. */
+		for (i = 0; i < p_ptr->skill_stl; i++)
+		{
+			p_ptr->base_wakeup_chance = 4 * p_ptr->base_wakeup_chance / 5;
+
+			/* Always make at least some innate noise */
+			if (p_ptr->base_wakeup_chance < 100)
+			{
+				p_ptr->base_wakeup_chance = 100;
+				break;
+			}
+		}
+	}
+
+	/* Big Hack - make sure base_wakeup_chance has ever been set */
+	if (p_ptr->base_wakeup_chance == 0) p_ptr->base_wakeup_chance = 100 * WAKEUP_ADJ;
 
 	/* Redraw armor (if needed) */
 	if ((p_ptr->dis_ac != old_dis_ac) || (p_ptr->dis_to_a != old_dis_to_a))
@@ -4143,8 +3799,33 @@ static void calc_bonuses(void)
 	}
 
 	/* Hack -- handle "xtra" mode */
-	if (character_xtra)
-		return;
+	if (character_xtra) return;
+
+	/* Take note when player moves his shield on and off his back. */
+	if (p_ptr->evasion_chance != p_ptr->old_evasion_chance)
+	{
+		/* Messages */
+		if (!p_ptr->old_evasion_chance)
+		{
+			msg_print("You are able to Evade attacks.");
+		}
+		else if (!p_ptr->evasion_chance)
+		{
+			msg_print("Your armor prevents you from Evading attacks.");
+		}
+		/* Mega-Hack - Mask out small changes */
+		else if (p_ptr->evasion_chance > (p_ptr->old_evasion_chance + 5))
+		{
+			msg_print("You are better able to Evade attacks.");
+		}
+		else if ((p_ptr->evasion_chance + 5) < p_ptr->old_evasion_chance)
+		{
+			msg_print("You are less able to Evade attacks.");
+		}
+
+		/* Save it */
+		p_ptr->old_evasion_chance = p_ptr->evasion_chance;
+	}
 
 	/* Take note when "heavy bow" changes */
 	if (p_ptr->old_heavy_shoot != p_ptr->heavy_shoot)
@@ -4202,8 +3883,7 @@ static void calc_bonuses(void)
 		}
 		else
 		{
-			msg_print
-				("You feel more comfortable after removing your weapon.");
+			msg_print("You feel more comfortable after removing your weapon.");
 		}
 
 		/* Save it */
@@ -4238,8 +3918,7 @@ static void calc_bonuses(void)
 void notice_stuff(void)
 {
 	/* Notice stuff */
-	if (!p_ptr->notice)
-		return;
+	if (!p_ptr->notice) return;
 
 
 	/* Combine the pack */
@@ -4265,8 +3944,7 @@ void notice_stuff(void)
 void update_stuff(void)
 {
 	/* Update stuff */
-	if (!p_ptr->update)
-		return;
+	if (!p_ptr->update) return;
 
 
 	if (p_ptr->update & (PU_BONUS))
@@ -4293,23 +3971,19 @@ void update_stuff(void)
 		calc_mana();
 	}
 
-	if (p_ptr->update & (PU_SPELLS))
+	if (p_ptr->update & (PU_SPECIALTY))
 	{
-		p_ptr->update &= ~(PU_SPELLS);
-		calc_spells();
+		p_ptr->update &= ~(PU_SPECIALTY);
+		calc_specialty();
 	}
 
 
 	/* Character is not ready yet, no screen updates */
-	if (!character_generated)
-		return;
+	if (!character_generated) return;
 
 
 	/* Character is in "icky" mode, no screen updates */
-#if 0 /* TNB */
-	if (character_icky)
-		return;
-#endif
+	if (character_icky) return;
 
 
 	if (p_ptr->update & (PU_FORGET_VIEW))
@@ -4324,20 +3998,6 @@ void update_stuff(void)
 		update_view();
 	}
 
-
-	if (p_ptr->update & (PU_FORGET_FLOW))
-	{
-		p_ptr->update &= ~(PU_FORGET_FLOW);
-		forget_flow();
-	}
-
-	if (p_ptr->update & (PU_UPDATE_FLOW))
-	{
-		p_ptr->update &= ~(PU_UPDATE_FLOW);
-		update_flow();
-	}
-
-
 	if (p_ptr->update & (PU_DISTANCE))
 	{
 		p_ptr->update &= ~(PU_DISTANCE);
@@ -4351,22 +4011,18 @@ void update_stuff(void)
 		update_monsters(FALSE);
 	}
 
+	if (p_ptr->update & (PU_MAP_INFO)) /* TNB */
+	{
+		p_ptr->update &= ~(PU_MAP_INFO);
+		angtk_cave_changed();
+	}
+
 
 	if (p_ptr->update & (PU_PANEL))
 	{
 		p_ptr->update &= ~(PU_PANEL);
 		verify_panel();
 	}
-
-#if 1 /* TNB */
-
-	if (p_ptr->update & (PU_MAP_INFO))
-	{
-		p_ptr->update &= ~(PU_MAP_INFO);
-		angtk_cave_changed();
-	}
-
-#endif /* TNB */
 }
 
 
@@ -4376,20 +4032,15 @@ void update_stuff(void)
 void redraw_stuff(void)
 {
 	/* Redraw stuff */
-	if (!p_ptr->redraw)
-		return;
+	if (!p_ptr->redraw) return;
 
 
 	/* Character is not ready yet, no screen updates */
-	if (!character_generated)
-		return;
+	if (!character_generated) return;
 
 
 	/* Character is in "icky" mode, no screen updates */
-#if 0 /* TNB */
-	if (character_icky)
-		return;
-#endif
+	if (character_icky) return;
 
 
 
@@ -4397,7 +4048,6 @@ void redraw_stuff(void)
 	{
 		p_ptr->redraw &= ~(PR_MAP);
 		prt_map();
-		p_ptr->redraw |= PR_POSITION; /* Magic Map, etc TNB */
 	}
 
 
@@ -4407,15 +4057,15 @@ void redraw_stuff(void)
 		p_ptr->redraw &= ~(PR_MISC | PR_TITLE | PR_STATS);
 		p_ptr->redraw &= ~(PR_LEV | PR_EXP | PR_GOLD);
 		p_ptr->redraw &= ~(PR_ARMOR | PR_HP | PR_MANA);
-		p_ptr->redraw &= ~(PR_DEPTH | PR_HEALTH);
+		p_ptr->redraw &= ~(PR_DEPTH | PR_HEALTH | PR_MON_MANA);
 		prt_frame_basic();
 	}
 
 	if (p_ptr->redraw & (PR_MISC))
 	{
 		p_ptr->redraw &= ~(PR_MISC);
-		prt_field(p_name + rp_ptr->name, ROW_RACE, COL_RACE);
-		prt_field(cp_ptr->title, ROW_CLASS, COL_CLASS);
+		prt_field(rp_name + rp_ptr->name, ROW_RACE, COL_RACE);
+		prt_field(cp_name + cp_ptr->name, ROW_CLASS, COL_CLASS);
 	}
 
 	if (p_ptr->redraw & (PR_TITLE))
@@ -4457,6 +4107,17 @@ void redraw_stuff(void)
 	{
 		p_ptr->redraw &= ~(PR_HP);
 		prt_hp();
+
+		/*
+		 * hack:  redraw player, since the player's color
+		 * now indicates approximate health.  Note that
+		 * using this command when graphics mode is on
+		 * causes the character to be a black square.
+		 */
+		if (hp_changes_color)
+		{
+		 	lite_spot(p_ptr->py, p_ptr->px);
+		}
 	}
 
 	if (p_ptr->redraw & (PR_MANA))
@@ -4489,6 +4150,11 @@ void redraw_stuff(void)
 		health_redraw();
 	}
 
+	if (p_ptr->redraw & (PR_MON_MANA))
+	{
+		p_ptr->redraw &= ~(PR_MON_MANA);
+		mana_redraw();
+	}
 
 	if (p_ptr->redraw & (PR_EXTRA))
 	{
@@ -4499,6 +4165,7 @@ void redraw_stuff(void)
 		p_ptr->redraw &= ~(PR_AFRAID | PR_POISONED);
 		p_ptr->redraw &= ~(PR_STATE | PR_SPEED | PR_STUDY);
 		p_ptr->redraw &= ~(PR_STATUS);
+		p_ptr->redraw &= ~(PR_DTRAP);
 		prt_frame_extra();
 	}
 
@@ -4556,6 +4223,12 @@ void redraw_stuff(void)
 		prt_speed();
 	}
 
+	if (p_ptr->redraw & (PR_DTRAP))
+	{
+		p_ptr->redraw &= ~(PR_DTRAP);
+		prt_dtrap();
+	}
+
 	if (p_ptr->redraw & (PR_STUDY))
 	{
 		p_ptr->redraw &= ~(PR_STUDY);
@@ -4567,48 +4240,6 @@ void redraw_stuff(void)
 		p_ptr->redraw &= ~(PR_STATUS);
 		prt_status();
 	}
-
-#if 1 /* TNB */
-
-	if (p_ptr->redraw & (PR_TARGET))
-	{
-		bool change = (target_state & TARGET_STATE_CHANGE) != 0;
-
-		p_ptr->redraw &= ~(PR_TARGET);
-
-		/* Target set */
-		if (change || (((target_state & TARGET_STATE_SET) != 0)
-			!= (p_ptr->target_set != 0)))
-		{
-			Bind_Generic(EVENT_TARGET, (p_ptr->target_set
-				? KEYWORD_TARGET_SET : KEYWORD_TARGET_UNSET) + 1);
-		}
-
-		/* Target visibility */
-		if (change || (((target_state & TARGET_STATE_VIS) != 0)
-			!= (target_vis != 0)))
-		{
-			Bind_Generic(EVENT_TARGET, KEYWORD_TARGET_VISIBILITY + 1);
-		}
-
-		/* Forget the current state */
-		target_state = 0;
-
-		/* Remember the current state */
-		if (p_ptr->target_set != 0)
-			target_state |= TARGET_STATE_SET;
-		if (target_vis != 0)
-			target_state |= TARGET_STATE_VIS;
-	}
-
-	if (p_ptr->redraw & (PR_POSITION))
-	{
-		p_ptr->redraw &= ~(PR_POSITION);
-		Bind_Position(0, 0, 0, p_ptr->py, p_ptr->px);
-	}
-
-#endif /* TNB */
-
 }
 
 
@@ -4617,52 +4248,29 @@ void redraw_stuff(void)
  */
 void window_stuff(void)
 {
-#if 1 /* TNB */
-
-	/* Nothing to do */
-	if (!p_ptr->window)
-		return;
-
-	if (p_ptr->window & (PW_EQUIP))
-	{
-		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_EQUIPMENT + 1);
-	}
-
-	if (p_ptr->window & (PW_INVEN))
-	{
-		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_INVENTORY + 1);
-	}
-
-	if (p_ptr->window & (PW_MONSTER))
-	{
-		Bind_Track(KEYWORD_TRACK_RACE + 1, p_ptr->monster_race_idx, 0, 0);
-	}
-
-	if (p_ptr->window & (PW_OBJECT))
-	{
-		Bind_Track(KEYWORD_TRACK_OBJECT + 1, p_ptr->object_kind_idx, 0, 0);
-	}
-
-	if (p_ptr->window & (PW_MESSAGE))
-	{
-		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_MESSAGE + 1);
-	}
-
-	p_ptr->window = 0;
-
-#else /* TNB */
-
 	int j;
 
 	u32b mask = 0L;
 
 
 	/* Nothing to do */
-	if (!p_ptr->window)
-		return;
+	if (!p_ptr->window) return;
+
+	/* TNB: notify Tk sub-windows before terminal mask clears flags */
+	if (p_ptr->window & (PW_EQUIP))
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_EQUIPMENT + 1);
+	if (p_ptr->window & (PW_INVEN))
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_INVENTORY + 1);
+	if (p_ptr->window & (PW_MONSTER))
+		Bind_Track(KEYWORD_TRACK_RACE + 1, p_ptr->monster_race_idx, 0, 0);
+	if (p_ptr->window & (PW_OBJECT))
+		Bind_Track(KEYWORD_TRACK_OBJECT + 1, p_ptr->object_kind_idx, 0, 0);
+	if (p_ptr->window & (PW_MESSAGE))
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_MESSAGE + 1);
+	Bind_Position(0, 0, 0, p_ptr->py, p_ptr->px);
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		/* Save usable flags */
 		if (angband_term[j])
@@ -4676,8 +4284,7 @@ void window_stuff(void)
 	p_ptr->window &= (mask);
 
 	/* Nothing to do */
-	if (!p_ptr->window)
-		return;
+	if (!p_ptr->window) return;
 
 
 	/* Display inventory */
@@ -4735,8 +4342,6 @@ void window_stuff(void)
 		p_ptr->window &= ~(PW_OBJECT);
 		fix_object();
 	}
-
-#endif /* not 1 -- TNB */
 }
 
 
@@ -4746,16 +4351,13 @@ void window_stuff(void)
 void handle_stuff(void)
 {
 	/* Update stuff */
-	if (p_ptr->update)
-		update_stuff();
+	if (p_ptr->update) update_stuff();
 
 	/* Redraw stuff */
-	if (p_ptr->redraw)
-		redraw_stuff();
-
-	redraw_flush();	/* ALLOW_STATUS_EXTRA */
+	if (p_ptr->redraw) redraw_stuff();
 
 	/* Window stuff */
-	if (p_ptr->window)
-		window_stuff();
+	if (p_ptr->window) window_stuff();
 }
+
+

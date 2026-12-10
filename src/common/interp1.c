@@ -1780,7 +1780,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 		case IDX_EXP: /* exp */
 			if (p_ptr->lev >= PY_MAX_LEVEL) expadv = 999999999;
+#if defined(OANGBANDTK)
+			else expadv = (s32b)(player_exp[p_ptr->lev - 1]);
+#else
 			else expadv = (s32b)(player_exp[p_ptr->lev - 1] * p_ptr->expfact / 100L);
+#endif
 			FormatResult(interp, "%ld %ld %ld", p_ptr->exp,
 				p_ptr->max_exp, expadv);
 			break;
@@ -2067,7 +2071,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 		case IDX_TITLE: /* title */
 			ExtToUtf_SetResult(interp,
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 				(char *) PLAYER_TITLE());
 #else
 				(char *) player_title[p_ptr->pclass][(p_ptr->lev-1)/5]);
@@ -3374,8 +3378,12 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 					/* Return only "okay" spells */
 					if (request_tester && match_tester)
 					{
+#if defined(OANGBANDTK)
+						if (!spell_okay(spell))
+#else
 						bool known = p_ptr->command_cmd != 'G';
 						if (!spell_okay(spell, known))
+#endif
 						{
 							continue;
 						}
@@ -3387,7 +3395,11 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 					{
 						bool known = (learned & (1L << (spell % 32))) != 0;
 
+#if defined(OANGBANDTK)
+						if (known && (s_ptr->smana > p_ptr->csp))
+#else
 						if (known && !verify_mana && (s_ptr->smana > p_ptr->csp))
+#endif
 						{
 							continue;
 						}
@@ -3671,7 +3683,11 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 				}
 
 				/* Is the spell known? */
+#if defined(OANGBANDTK)
+				if (spell_okay(spell))
+#else
 				if (spell_okay(spell, TRUE))
+#endif
 				{
 #if defined(ANGBANDTK) || defined(KANGBANDTK)		
 					/* Only OAngband 0.4.0 has spell descriptions */
@@ -4098,7 +4114,7 @@ static void init_keyword_misc(void)
 	C_MAKE(keyword_class, MAX_CLASS + 1, cptr);
 	for (i = 0; i < MAX_CLASS; i++)
 	{
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 		keyword_class[i] = (char *) CLASS_NAME(i);
 #else
 		keyword_class[i] = (char *) class_info[i].title;
@@ -5493,7 +5509,7 @@ void angtk_examine(int y, int x, char *out_val)
 			monster_desc(m_name, m_ptr, 0x08);
 
 			/* Describe */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) || defined(OANGBANDTK)
 			strcpy(m_desc, look_mon_desc(cave_m_idx(y, x)));
 #else
 			look_mon_desc(m_desc, cave_m_idx(y, x));

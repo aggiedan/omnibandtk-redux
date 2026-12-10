@@ -95,7 +95,7 @@ static void oangtk_observe_object(object_type *o_ptr, bool in_store, bool k)
 {
 	bool aware, known, known_effect, mental;
 
-	char info_text[512] = "";
+	char info_text[2048] = "";
 	cptr object_kind_info;
 
 	/* Get the object kind. */

@@ -291,12 +291,10 @@ static void roff_aux(int r_idx)
 
 		/* Hack -- maximal drops */
 		l_ptr->drop_gold = l_ptr->drop_item =
-			(((r_ptr->flags1 & (RF1_DROP_4D2)) ? 8 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_3D2)) ? 6 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_2D2)) ? 4 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_1D2)) ? 2 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_90)) ? 1 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_60)) ? 1 : 0));
+			(((r_ptr->flags1 & (RF1_DROP_TWO)) ? 2 : 0) +
+			((r_ptr->flags1 & (RF1_DROP_ONE)) ? 1 : 0) +
+			((r_ptr->flags1 & (RF1_DROP_60)) ? 1 : 0) +
+			((r_ptr->flags1 & (RF1_DROP_40)) ? 1 : 0));
 
 		/* Hack -- but only "valid" drops */
 		if (r_ptr->flags1 & (RF1_ONLY_GOLD))
@@ -1475,7 +1473,7 @@ static void roff_aux(int r_idx)
 		m = l_ptr->cast_inate + l_ptr->cast_spell;
 
 		/* Average frequency */
-		n = (r_ptr->freq_inate + r_ptr->freq_spell) / 2;
+		n = r_ptr->freq_ranged;
 
 		/* Describe the spell frequency */
 		if (m > 100)

@@ -1,7 +1,7 @@
 /* File: variable.c */
 
 /* The copyright.  Definitions for a large number of variables, arrays,
- * and pointers, plus the color table and sound names. 
+ * and pointers, plus the color table and sound names.
  *
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
  *
@@ -16,7 +16,8 @@
 /*
  * Hack -- Link a copyright message into the executable
  */
-cptr copyright[5] = {
+cptr copyright[5] =
+{
 	"Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Keoneke",
 	"",
 	"This software may be copied and distributed for educational, research,",
@@ -43,97 +44,96 @@ byte o_version_patch = O_VERSION_PATCH;
 /*
  * Savefile version - Angband reckoning
  */
-byte sf_major; /* Savefile's "version_major" */
-byte sf_minor; /* Savefile's "version_minor" */
-byte sf_patch; /* Savefile's "version_patch" */
-byte sf_extra; /* Savefile's "version_extra". Used for enryption */
+byte sf_major;			/* Savefile's "version_major" */
+byte sf_minor;			/* Savefile's "version_minor" */
+byte sf_patch;			/* Savefile's "version_patch" */
+byte sf_extra;			/* Savefile's "version_extra". Used for enryption */
 
 /*
  * Savefile version - Oangband reckoning
  */
-byte o_sf_major; /* Savefile's "version_major" */
-byte o_sf_minor; /* Savefile's "version_minor" */
-byte o_sf_patch; /* Savefile's "version_patch" */
-byte o_sf_extra; /* Savefile's "version_extra".  Not currently used */
+byte o_sf_major;			/* Savefile's "version_major" */
+byte o_sf_minor;			/* Savefile's "version_minor" */
+byte o_sf_patch;			/* Savefile's "version_patch" */
+byte o_sf_extra;			/* Savefile's "version_extra".  Not currently used */
 
 /*
  * Savefile information
  */
-u32b sf_xtra; /* Operating system info */
-u32b sf_when; /* Time when savefile created */
-u16b sf_lives; /* Number of past "lives" with this file */
-u16b sf_saves; /* Number of "saves" during this life */
+u32b sf_xtra;			/* Operating system info */
+u32b sf_when;			/* Time when savefile created */
+u16b sf_lives;			/* Number of past "lives" with this file */
+u16b sf_saves;			/* Number of "saves" during this life */
 
 /*
  * Run-time arguments
  */
-bool arg_fiddle; /* Command arg -- Request fiddle mode */
-bool arg_wizard; /* Command arg -- Request wizard mode */
-bool arg_sound;	/* Command arg -- Request special sounds */
-bool arg_graphics; /* Command arg -- Request graphics mode */
-bool arg_monochrome; /* Command arg -- Request monochrome mode */
-bool arg_force_original; /* Command arg -- Request original keyset */
-bool arg_force_roguelike; /* Command arg -- Request roguelike keyset */
+bool arg_fiddle;			/* Command arg -- Request fiddle mode */
+bool arg_wizard;			/* Command arg -- Request wizard mode */
+bool arg_sound;				/* Command arg -- Request special sounds */
+bool arg_graphics;			/* Command arg -- Request graphics mode */
+bool arg_monochrome;		/* Command arg -- Request monochrome mode */
+bool arg_force_original;	/* Command arg -- Request original keyset */
+bool arg_force_roguelike;	/* Command arg -- Request roguelike keyset */
 
 /*
  * Various things
  */
 
-bool character_generated; /* The character exists */
-bool character_dungeon;	/* The character has a dungeon */
-bool character_loaded; /* The character was loaded from a savefile */
-bool character_saved; /* The character was just saved to a savefile */
+bool character_generated;	/* The character exists */
+bool character_dungeon;		/* The character has a dungeon */
+bool character_loaded;		/* The character was loaded from a savefile */
+bool character_saved;		/* The character was just saved to a savefile */
+bool character_existed;			/* A character once existed on this savefile */
 
-s16b character_icky; /* Depth of the game in special mode */
-s16b character_xtra; /* Depth of the game in startup mode */
+s16b character_icky;		/* Depth of the game in special mode */
+s16b character_xtra;		/* Depth of the game in startup mode */
 
-u32b seed_flavor; /* Hack -- consistent object colors */
-u32b seed_town;	/* Hack -- consistent town layout */
+u32b seed_flavor;		/* Hack -- consistent object colors */
+u32b seed_town;			/* Hack -- consistent town layout */
 
-s16b num_repro;	/* Current reproducer count */
-s16b object_level; /* Current object creation level */
-s16b monster_level;	/* Current monster creation level */
+s16b num_repro;			/* Current reproducer count */
+s16b object_level;		/* Current object creation level */
+s16b monster_level;		/* Current monster creation level */
 
-char summon_kin_type; /* Hack -- See summon_specific() */
+char summon_kin_type;		/* Hack -- See summon_specific() */
 
-s32b turn; /* Current game turn */
+s32b turn;				/* Current game turn */
 
-s32b old_turn; /* Hack -- Level feeling counter */
+s32b old_turn;			/* Hack -- Level feeling counter */
 
-bool use_sound;	/* The "sound" mode is enabled */
-bool use_graphics; /* The "graphics" mode is enabled */
+bool use_sound;			/* The "sound" mode is enabled */
+bool use_graphics;		/* The "graphics" mode is enabled */
 
 bool use_transparency = FALSE; /* Use transparent tiles */
 
-int image_count; /* Grids until next random image    */
-						/* Optimizes the hallucination code */
+int image_count;  		/* Grids until next random image    */
+                  		/* Optimizes the hallucination code */
 
-s16b signal_count; /* Hack -- Count interupts */
+s16b signal_count;		/* Hack -- Count interupts */
 
-bool msg_flag; /* Player has pending message */
+bool msg_flag;			/* Player has pending message */
 
-bool inkey_base; /* See the "inkey()" function */
-bool inkey_xtra; /* See the "inkey()" function */
-bool inkey_scan; /* See the "inkey()" function */
-bool inkey_flag; /* See the "inkey()" function */
+bool inkey_base;		/* See the "inkey()" function */
+bool inkey_xtra;		/* See the "inkey()" function */
+bool inkey_scan;		/* See the "inkey()" function */
+bool inkey_flag;		/* See the "inkey()" function */
 
-s16b coin_type;	/* Hack -- force coin type */
+s16b coin_type;			/* Hack -- force coin type */
 
-bool opening_chest;	/* Hack -- prevent chest generation */
+bool opening_chest;		/* Hack -- prevent chest generation */
 
-bool shimmer_monsters; /* Hack -- optimize multi-hued monsters */
-bool shimmer_objects; /* Hack -- optimize multi-hued objects */
+bool shimmer_monsters;	/* Hack -- optimize multi-hued monsters */
+bool shimmer_objects;	/* Hack -- optimize multi-hued objects */
 
-bool repair_mflag_born;	/* Hack -- repair monster flags (born) */
-bool repair_mflag_nice;	/* Hack -- repair monster flags (nice) */
 bool repair_mflag_show;	/* Hack -- repair monster flags (show) */
 bool repair_mflag_mark;	/* Hack -- repair monster flags (mark) */
 
-s16b o_max = 1;	/* Number of allocated objects */
-s16b o_cnt = 0;	/* Number of live objects */
+s16b o_max = 1;			/* Number of allocated objects */
+s16b o_cnt = 0;			/* Number of live objects */
 
-s16b m_max = 1;	/* Number of allocated monsters */
-s16b m_cnt = 0;	/* Number of live monsters */
+s16b m_max = 1;			/* Number of allocated monsters */
+s16b m_cnt = 0;			/* Number of live monsters */
 
 /*
  * Height of dungeon map on screen.
@@ -145,13 +145,13 @@ s16b SCREEN_WID = 66;
  * Dungeon variables
  */
 
-s16b feeling; /* Most recent feeling */
-s16b rating; /* Level's current rating */
-bool good_item_flag; /* True if "Artifact" on this level */
+s16b feeling;			/* Most recent feeling */
+s16b rating;			/* Level's current rating */
+bool good_item_flag;	/* True if "Artifact" on this level */
 
-bool closing_flag; /* Dungeon is closing */
+bool closing_flag;		/* Dungeon is closing */
 
-bool fake_monochrome; /* Use fake monochrome for effects */
+bool fake_monochrome;	/* Use fake monochrome for effects */
 
 
 /*
@@ -162,7 +162,7 @@ s16b max_panel_rows, max_panel_cols;
 s16b panel_row_min, panel_row_max;
 s16b panel_col_min, panel_col_max;
 s16b panel_col_prt, panel_row_prt;
-bool panel_extra_rows = FALSE;
+bool panel_extra_rows=FALSE;
 
 byte *mp_a = NULL;
 char *mp_c = NULL;
@@ -256,16 +256,17 @@ byte message__color[MSG_MAX];
 
 
 /*
- * The array[8] of window pointers
+ * The array[TERM_WIN_MAX] of window pointers
  */
-term *angband_term[8];
+term *angband_term[TERM_WIN_MAX];
 
 
 /*
- * The array[8] of window names (modifiable?)
+ * The array[TERM_WIN_MAX] of window names (modifiable?)
  */
-char angband_term_name[8][16] = {
-	"Angband",
+char angband_term_name[TERM_WIN_MAX][16] =
+{
+	"OAngband",
 	"Term-1",
 	"Term-2",
 	"Term-3",
@@ -279,31 +280,32 @@ char angband_term_name[8][16] = {
 /*
  * Global table of color definitions (mostly zeros)
  */
-byte angband_color_table[256][4] = {
-	{0x00, 0x00, 0x00, 0x00}, /* TERM_DARK */
-	{0x00, 0xFF, 0xFF, 0xFF}, /* TERM_WHITE */
-	{0x00, 0x80, 0x80, 0x80}, /* TERM_SLATE */
-	{0x00, 0xFF, 0x80, 0x00}, /* TERM_ORANGE */
-	{0x00, 0xC0, 0x00, 0x00}, /* TERM_RED */
-	{0x00, 0x00, 0x80, 0x40}, /* TERM_GREEN */
-	{0x00, 0x00, 0x40, 0xFF}, /* TERM_BLUE */
-	{0x00, 0x80, 0x40, 0x00}, /* TERM_UMBER */
-	{0x00, 0x60, 0x60, 0x60}, /* TERM_L_DARK */
-	{0x00, 0xC0, 0xC0, 0xC0}, /* TERM_L_WHITE */
-	{0x00, 0xFF, 0x00, 0xFF}, /* TERM_VIOLET */
-	{0x00, 0xFF, 0xFF, 0x00}, /* TERM_YELLOW */
-	{0x00, 0xFF, 0x00, 0x00}, /* TERM_L_RED */
-	{0x00, 0x00, 0xFF, 0x00}, /* TERM_L_GREEN */
-	{0x00, 0x00, 0xFF, 0xFF}, /* TERM_L_BLUE */
-	{0x00, 0xC0, 0x80, 0x40} /* TERM_L_UMBER */
+byte angband_color_table[256][4] =
+{
+	{0x00, 0x00, 0x00, 0x00},	/* TERM_DARK */
+	{0x00, 0xFF, 0xFF, 0xFF},	/* TERM_WHITE */
+	{0x00, 0x80, 0x80, 0x80},	/* TERM_SLATE */
+	{0x00, 0xFF, 0x80, 0x00},	/* TERM_ORANGE */
+	{0x00, 0xC0, 0x00, 0x00},	/* TERM_RED */
+	{0x00, 0x00, 0x80, 0x40},	/* TERM_GREEN */
+	{0x00, 0x00, 0x40, 0xFF},	/* TERM_BLUE */
+	{0x00, 0x80, 0x40, 0x00},	/* TERM_UMBER */
+	{0x00, 0x60, 0x60, 0x60},	/* TERM_L_DARK */
+	{0x00, 0xC0, 0xC0, 0xC0},	/* TERM_L_WHITE */
+	{0x00, 0xFF, 0x00, 0xFF},	/* TERM_VIOLET */
+	{0x00, 0xFF, 0xFF, 0x00},	/* TERM_YELLOW */
+	{0x00, 0xFF, 0x00, 0x00},	/* TERM_L_RED */
+	{0x00, 0x00, 0xFF, 0x00},	/* TERM_L_GREEN */
+	{0x00, 0x00, 0xFF, 0xFF},	/* TERM_L_BLUE */
+	{0x00, 0xC0, 0x80, 0x40}	/* TERM_L_UMBER */
 };
 
-#ifndef ALLOW_SOUND	/* TNB */
 
 /*
  * Standard sound names (modifiable?)
  */
-char angband_sound_name[SOUND_MAX][16] = {
+char angband_sound_name[SOUND_MAX][16] =
+{
 	"",
 	"hit",
 	"miss",
@@ -331,7 +333,6 @@ char angband_sound_name[SOUND_MAX][16] = {
 	"tplevel"
 };
 
-#endif /* ALLOW_SOUND -- TNB */
 
 /*
  * Array[VIEW_MAX] used by "update_view()"
@@ -354,12 +355,12 @@ byte *temp_x;
  * This array is padded to a width of 256 to allow fast access to elements
  * in the array via "grid" values (see the GRID() macros).
  */
-byte(*cave_info)[256];
+byte (*cave_info)[256];
 
 /*
  * Array[DUNGEON_HGT][DUNGEON_WID] of cave grid feature codes
  */
-byte(*cave_feat)[DUNGEON_WID];
+byte (*cave_feat)[DUNGEON_WID];
 
 
 /*
@@ -373,7 +374,7 @@ byte(*cave_feat)[DUNGEON_WID];
  * any object is in a grid, and relatively fast determination of which objects
  * are in a grid.
  */
-s16b(*cave_o_idx)[DUNGEON_WID];
+s16b (*cave_o_idx)[DUNGEON_WID];
 
 /*
  * Array[DUNGEON_HGT][DUNGEON_WID] of cave grid monster indexes
@@ -385,22 +386,43 @@ s16b(*cave_o_idx)[DUNGEON_WID];
  * the player structure, but provides extremely fast determination of which,
  * if any, monster or player is in any given grid.
  */
-s16b(*cave_m_idx)[DUNGEON_WID];
+s16b (*cave_m_idx)[DUNGEON_WID];
 
 
 #ifdef MONSTER_FLOW
 
 /*
  * Array[DUNGEON_HGT][DUNGEON_WID] of cave grid flow "cost" values
+ * Used to simulate character noise.
  */
-byte(*cave_cost)[DUNGEON_WID];
+byte (*cave_cost)[DUNGEON_WID];
 
 /*
- * Array[DUNGEON_HGT][DUNGEON_WID] of cave grid flow "when" stamps
+ * Array[DUNGEON_HGT][DUNGEON_WID] of cave grid flow "when" stamps.
+ * Used to store character scent trails.
  */
-byte(*cave_when)[DUNGEON_WID];
+byte (*cave_when)[DUNGEON_WID];
 
-#endif /* MONSTER_FLOW */
+/*
+ * Current scent age marker.  Counts down from 250 to 0 and then loops.
+ */
+int scent_when = 250;
+
+
+/*
+ * Centerpoints of the last flow (noise) rebuild and the last flow update.
+ */
+int flow_center_y;
+int flow_center_x;
+int update_center_y;
+int update_center_x;
+
+/*
+ * Flow cost at the center grid of the current update.
+ */
+int cost_at_center = 0;
+
+#endif	/* MONSTER_FLOW */
 
 /*
  * Array[MAX_O_IDX] of dungeon objects
@@ -411,6 +433,11 @@ object_type *o_list;
  * Array[MAX_M_IDX] of dungeon monsters
  */
 monster_type *m_list;
+
+/*
+ * Array[MAX_EFFECTS] of dungeon effects
+ */
+effect_type *x_list;
 
 /*
  * Array[MAX_M_IDX] of monster lore
@@ -444,6 +471,15 @@ s16b alloc_kind_size;
  */
 alloc_entry *alloc_kind_table;
 
+/*
+ * The size of the "alloc_ego_table"
+ */
+s16b alloc_ego_size;
+
+/*
+ * The array[alloc_ego_size] of entries in the "ego allocator table"
+ */
+alloc_entry *alloc_ego_table;
 
 /*
  * The size of "alloc_race_table" (at most MAX_R_IDX)
@@ -456,7 +492,7 @@ s16b alloc_race_size;
 alloc_entry *alloc_race_table;
 
 /*
- * The total of all final monster generation probabilities 
+ * The total of all final monster generation probabilities
  */
 u32b alloc_race_total;
 
@@ -491,12 +527,13 @@ cptr keymap_act[KEYMAP_MODES][256];
 /*** Player information ***/
 
 /*
- * Pointer to the player tables (sex, race, class, magic)
+ * Pointer to the player tables (sex, race, class, magic, chest drops)
  */
 player_sex *sp_ptr;
 player_race *rp_ptr;
 player_class *cp_ptr;
 player_magic *mp_ptr;
+chest_drops *ch_ptr;
 
 /*
  * The player other record (static)
@@ -519,10 +556,17 @@ static player_type player_type_body;
 player_type *p_ptr = &player_type_body;
 
 /*
- * Alterations to the possibility that monsters accessed in the next call to 
- * process_monsters will be disturbed.
+ * The character generates both directed (extra) noise (by doing noisy
+ * things) and ambiant noise (the combination of directed and innate
+ * noise).  Directed noise can immediately wake up monsters in LOS.
+ * Ambient noise determines how quickly monsters wake up and how often
+ * they get new information on the current character position.
+ *
+ * Each player turn, more noise accumulates.  Every time monster
+ * temporary conditions are processed, all non-innate noise is cleared.
  */
 int add_wakeup_chance = 0;
+u32b total_wakeup_chance = 0;
 
 /*
  * The vault generation arrays
@@ -565,6 +609,14 @@ char *a_name;
 char *a_text;
 
 /*
+ * The set item arrays
+ */
+header *s_head;
+set_type *s_info;
+char *s_name;
+char *s_text;
+
+/*
  * The ego-item arrays
  */
 header *e_head;
@@ -583,10 +635,33 @@ char *r_text;
 /*
  * The player race arrays
  */
-header *p_head;
-player_race *p_info;
-char *p_name;
-char *p_text;
+header *rp_head;
+player_race *rp_info;
+char *rp_name;
+char *rp_text;
+
+
+/*
+ * The player class arrays
+ */
+header *cp_head;
+player_class *cp_info;
+char *cp_name;
+char *cp_text;
+
+
+/*
+ * The player magic arrays
+ */
+header *mp_head;
+player_magic *mp_info;
+
+
+/*
+ * The chest drop arrays
+ */
+header *ch_head;
+chest_drops *ch_info;
 
 
 /*
@@ -683,6 +758,12 @@ cptr ANGBAND_DIR_INFO;
 cptr ANGBAND_DIR_SAVE;
 
 /*
+ * Default user "preference" files (ascii)
+ * These files are rarely portable between platforms
+ */
+cptr ANGBAND_DIR_PREF;
+
+/*
  * User "preference" files (ascii)
  * These files are rarely portable between platforms
  */
@@ -713,30 +794,30 @@ byte item_tester_tval;
  * Here is a "hook" used during calls to "get_item()" and
  * "show_inven()" and "show_equip()", and the choice window routines.
  */
-bool(*item_tester_hook) (object_type *);
+bool (*item_tester_hook)(object_type*);
 
 
 
 /*
  * Current "comp" function for ang_sort()
  */
-bool(*ang_sort_comp) (vptr u, vptr v, int a, int b);
+bool (*ang_sort_comp)(vptr u, vptr v, int a, int b);
 
 /*
  * Current "swap" function for ang_sort()
  */
-void (*ang_sort_swap) (vptr u, vptr v, int a, int b);
+void (*ang_sort_swap)(vptr u, vptr v, int a, int b);
 
 
 /*
  * Hack -- function hook to restrict "get_mon_num_prep()" function
  */
-bool(*get_mon_num_hook) (int r_idx);
+bool (*get_mon_num_hook)(int r_idx);
 
 /*
  * Hack -- function hook to restrict "get_obj_num_prep()" function
  */
-bool(*get_obj_num_hook) (int k_idx);
+bool (*get_obj_num_hook)(int k_idx);
 
 /*
  * The "highscore" file descriptor, if available.
@@ -753,8 +834,8 @@ char themed_feeling[80];
  */
 byte required_tval = 0;
 
-/* The bones file a restored player ghost should use to collect extra 
- * flags, a sex, and a unique name.  This also indicates that there is 
+/* The bones file a restored player ghost should use to collect extra
+ * flags, a sex, and a unique name.  This also indicates that there is
  * a ghost active.  -LM-
  */
 byte bones_selector;
@@ -764,46 +845,46 @@ byte bones_selector;
  */
 int r_ghost;
 
-/* 
- * The player ghost name is stored here for quick reference by the 
+/*
+ * The player ghost name is stored here for quick reference by the
  * description function.  -LM-
  */
 char ghost_name[80];
 
 /*
- * The type (if any) of the player ghost's personalized string, and 
+ * The type (if any) of the player ghost's personalized string, and
  * the string itself. -LM-
  */
 int ghost_string_type = 0;
 char ghost_string[80];
 
 /*
- * Variable to insure that ghosts say their special message only once.  
- * This variable is deliberately not saved, so reloaded ghosts may speak 
+ * Variable to insure that ghosts say their special message only once.
+ * This variable is deliberately not saved, so reloaded ghosts may speak
  * again. -LM-
  */
 bool ghost_has_spoken = FALSE;
 
 
 /*
- * Autosave-related global variables adopted from Zangband. -LM- 
+ * Autosave-related global variables adopted from Zangband. -LM-
  */
-bool is_autosave = FALSE; /* Is the save an autosave */
-bool autosave; /* Timed autosave */
-s16b autosave_freq;	/* Autosave frequency */
+bool is_autosave = FALSE;		/* Is the save an autosave */
+bool autosave;				/* Timed autosave */
+s16b autosave_freq;			/* Autosave frequency */
 
 
 /*
- * Is the player partly through trees or rubble and, if so, in which 
- * direction is he headed?  Monsters are handled more simply:  They have 
+ * Is the player partly through trees or rubble and, if so, in which
+ * direction is he headed?  Monsters are handled more simply:  They have
  * a 33% or 50% chance of walking through. -LM-
  */
 byte player_is_crossing;
 
 
 /*
- * Two variables that limit rogue stealing and creation of traps.  The 
- * third prevents Priests from using the "sea of runes" trick.  
+ * Two variables that limit rogue stealing and creation of traps.  The
+ * third prevents Priests from using the "sea of runes" trick.
  * Cleared when a level is created. -LM-
  */
 byte number_of_thefts_on_level;

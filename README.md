@@ -9,9 +9,9 @@ A preservation and modernization project reviving **Tim Baker's OmnibandTk** mul
 * **Automated Build System:** Uses **CMake** (`CMakeLists.txt` + `CMakePresets.json`) with out-of-source builds (`build-out/`) and automatic runtime staging (`install-out/`).
 * **All 4 Variants Launch & Play:**
   * **AngbandTk 2.9.3r1** (`angband.dll` + optional `borg.dll` APWBorg — updated to Vanilla Angband `2.9.3`)
-  * **ZAngbandTk 2.6.2r1** (`angband.dll` — updated to Zangband `2.6.2` with fields engine and fractal wilderness)
+  * **ZAngbandTk 2.6.2r1** (`angband.dll` — updated to Zangband `2.6.2` with fields engine and fractal scrolling wilderness)
   * **KAngbandTk 2.9.3r1** (`angband.dll` — updated to final Kangband `2.9.3r1` / Angband `2.9.3` codebase with all quests and arena)
-  * **OAngbandTk** (`angband.dll` + OAngband combat and specialties)
+  * **OAngbandTk 1.1.0r1** (`angband.dll` — updated to final Oangband `1.1.0` with refactored combat engine, item sets, specialties, and monster traps)
 * **Verified Features:**
   * Boots natively on Windows 11 with 16x16/32x32 tiles, isometric/canvas widgets, HTML help (`Tkhtml 3.0`), tree lists (`TkTreeCtrl 2.2.9`), and persistent window layouts.
   * Full character lifecycle: creation, dungeon exploration, tombstone screen, zipped character record dumps (`TclZip`), and Hall of Fame.
@@ -72,7 +72,7 @@ You can also launch a specific variant directly: `.\angband.exe -variant Angband
 * **OmnibandTk Redux Maintainer & Modernization:** Dan Luera (2026)
 * **Original OmnibandTk / AngbandTk / ZAngbandTk / KAngbandTk / OAngbandTk Tk Architecture:** Tim Baker (1997–2009)
 * **Upstream Archive & Tcl 8.5.7 Port:** `angbandplus-omnibandtk` contributors
-* **Upstream Game Engines:** Robert A. Koeneke, James E. Wilson, Ben Harrison, Robert Ruehlmann (Angband); Topi Ylinen, Robert Ruehlmann, and the ZAngband team (ZAngband); Ken Wigle, Mark Howson, and John I'anson-Holton (Kangband `2.9.3r1`, via Nick McConnell's `AngbandPlus` archive); Leon Marrick and Bahman Rabii (OAngband); Andrew White (APWBorg)
+* **Upstream Game Engines:** Robert Alan Koeneke (Moria), James E. Wilson (Umoria), Alex Cutler, Andy Astrand, Sean Marsh, Geoff Hill, Charles Teague, Charles Swiger, Ben Harrison, and Robert Ruehlmann (Angband `2.9.3`); Topi Ylinen, Robert Ruehlmann, Steven Fuerst, and the ZAngband Development Team (Zangband `2.6.2`); Ken Wigle, Mark Howson, and John I'anson-Holton (Kangband `2.9.3r1`, via Nick McConnell's `AngbandPlus` archive); Leon Marrick, Bahman Rabii, and contributors including Christer J. Nyfalt (Oangband `1.1.0`, via `github.com/oangband/Oangband`); Andrew White (APWBorg)
 * **Third-Party Libraries:** Tcl/Tk Core Team; Jean-loup Gailly & Mark Adler (`zlib`); Sam Lantinga & the SDL Contributors (`SDL3`, `SDL3_mixer`); Tim Baker (`TkTreeCtrl`); Dan Kennedy & `olebole/tkhtml3` (`Tkhtml 3.0`)
 * **License:** See [`LICENSE.md`](LICENSE.md) for complete licensing and third-party asset attributions.
 

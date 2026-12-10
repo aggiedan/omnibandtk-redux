@@ -13,6 +13,39 @@ versions first).
 <P>
 
 <h1>
+<a name="110r1">
+OAngbandTk 1.1.0r1 (2026)
+</a>
+</h1>
+
+<h3>Engine Upgrade &amp; Modernization (Dan Luera)</h3>
+<ul>
+<li>
+Upgraded the core game engine from Oangband 0.5.1 to the final upstream release,
+<b>Oangband 1.1.0</b> (originally developed by Leon Marrick and Bahman Rabii).
+This includes the refactored combat engine (<code>monattk.c</code> and <code>monmove.c</code>),
+externalized data files (<code>p_class.txt</code>, <code>p_race.txt</code>, <code>p_magic.txt</code>,
+<code>p_chest.txt</code>, <code>p_hist.txt</code>, <code>set_item.txt</code>, <code>shop_own.txt</code>,
+<code>cost_adj.txt</code>, <code>themed.txt</code>), item sets, character specialties,
+expanded monster traps (<code>FEAT_MTRAP_HEAD</code>..<code>FEAT_MTRAP_TAIL</code>),
+and all upstream gameplay refinements and bugfixes through Oangband 1.1.0.
+</li>
+<li>
+Synced all Oangband 1.1.0 <code>lib/edit/</code>, <code>lib/help/</code>, <code>lib/file/</code>,
+and <code>lib/info/</code> data files and updated feature and option configurations
+(<code>query_floor</code>, monster trap features 80&ndash;95) for full Tk frontend compatibility.
+</li>
+<li>
+Wired all OmnibandTk Redux UI, input, store, spellbook, targeting, map-update, sound,
+and clean-exit hooks into the upgraded Oangband 1.1.0 engine.
+</li>
+<li>
+Modernized runtime and audio stack: Tcl/Tk 8.6.18, zlib 1.4, SDL3 / SDL3_mixer audio
+(replacing BASS), and CMake / MSYS2 MINGW32 builds (replacing Cygwin/Jam).
+</li>
+</ul>
+
+<h1>
 <a name="051r3">
 OAngbandTk 0.5.1r3 (May 8, 2009)
 </a>

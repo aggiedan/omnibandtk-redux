@@ -1,4 +1,4 @@
-/* CVS: Last edit by $Author: remco $ on $Date: 1999/09/30 10:08:53 $ */
+/* CVS: Last edit by $Author: bahman $ on $Date: 2006/01/19 22:38:47 $ */
 /* File: h-type.h */
 
 #ifndef INCLUDED_H_TYPE_H
@@ -118,7 +118,7 @@ typedef signed short s16b;
 typedef unsigned short u16b;
 
 /* Signed/Unsigned 32 bit value */
-#ifdef L64 /* 64 bit longs */
+#ifdef L64	/* 64 bit longs */
 typedef signed int s32b;
 typedef unsigned int u32b;
 #else
@@ -151,36 +151,16 @@ typedef cptr *cptr_ptr;
 
 /*** Pointers to Functions with simple return types and any args ***/
 
-typedef void (*func_void) ();
-typedef errr(*func_errr) ();
-typedef char (*func_char) ();
-typedef byte(*func_byte) ();
-typedef bool(*func_bool) ();
-typedef sint(*func_sint) ();
-typedef uint(*func_uint) ();
-typedef real(*func_real) ();
-typedef vptr(*func_vptr) ();
-typedef cptr(*func_cptr) ();
-
-
-
-/*** Pointers to Functions of special types (for various purposes) ***/
-
-/* A generic function takes a user data and a special data */
-typedef errr(*func_gen) (vptr, vptr);
-
-/* An equality testing function takes two things to compare (bool) */
-typedef bool(*func_eql) (vptr, vptr);
-
-/* A comparison function takes two things and to compare (-1,0,+1) */
-typedef sint(*func_cmp) (vptr, vptr);
-
-/* A hasher takes a thing (and a max hash size) to hash (0 to siz - 1) */
-typedef uint(*func_hsh) (vptr, uint);
-
-/* A key extractor takes a thing and returns (a pointer to) some key */
-typedef vptr(*func_key) (vptr);
-
-
+typedef void	(*func_void)();
+typedef errr	(*func_errr)();
+typedef char	(*func_char)();
+typedef byte	(*func_byte)();
+typedef bool	(*func_bool)();
+typedef sint	(*func_sint)();
+typedef uint	(*func_uint)();
+typedef real	(*func_real)();
+typedef vptr	(*func_vptr)();
+typedef cptr	(*func_cptr)();
 
 #endif
+

@@ -1,9 +1,9 @@
 /* File: dungeon.c */
 
 /* Pseusdo-ID, char & monster regeneration, town and dungeon management,
- * all timed character, monster, and object states, entry into Wizard, 
- * debug, and borg mode, definitions of user commands, process player, 
- * the basic function for interacting with the dungeon (including what 
+ * all timed character, monster, and object states, entry into Wizard,
+ * debug, and borg mode, definitions of user commands, process player,
+ * the basic function for interacting with the dungeon (including what
  * happens when a wizard cheats death).
  *
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
@@ -14,22 +14,22 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
+
+
 
 
 /*
  * Return a "feeling" (or FEEL_NONE) about an item.  Method 1 (Heavy).
  */
-static int value_check_aux1(object_type * o_ptr)
+static int value_check_aux1(object_type *o_ptr)
 {
 	/* Artifacts */
 	if (artifact_p(o_ptr))
 	{
 		/* Cursed/Broken */
-		if (cursed_p(o_ptr) || broken_p(o_ptr))
-			return FEEL_TERRIBLE;
+		if (cursed_p(o_ptr) || broken_p(o_ptr)) return FEEL_TERRIBLE;
 
 		/* Normal */
 		return FEEL_SPECIAL;
@@ -39,28 +39,23 @@ static int value_check_aux1(object_type * o_ptr)
 	if (ego_item_p(o_ptr))
 	{
 		/* Cursed/Broken */
-		if (cursed_p(o_ptr) || broken_p(o_ptr))
-			return FEEL_WORTHLESS;
+		if (cursed_p(o_ptr) || broken_p(o_ptr)) return FEEL_WORTHLESS;
 
 		/* Normal */
 		return FEEL_EXCELLENT;
 	}
 
 	/* Cursed items */
-	if (cursed_p(o_ptr))
-		return FEEL_CURSED;
+	if (cursed_p(o_ptr)) return FEEL_CURSED;
 
 	/* Broken items */
-	if (broken_p(o_ptr))
-		return FEEL_BROKEN;
+	if (broken_p(o_ptr)) return FEEL_BROKEN;
 
 	/* Good "armor" bonus */
-	if (o_ptr->to_a > 0)
-		return FEEL_GOOD;
+	if (o_ptr->to_a > 0) return FEEL_GOOD;
 
 	/* Good "weapon" bonus */
-	if (o_ptr->to_h + o_ptr->to_d > 0)
-		return FEEL_GOOD;
+	if (o_ptr->to_h + o_ptr->to_d > 0) return FEEL_GOOD;
 
 	/* Default to "average" */
 	return FEEL_AVERAGE;
@@ -70,414 +65,32 @@ static int value_check_aux1(object_type * o_ptr)
 /*
  * Return a "feeling" (or FEEL_NONE) about an item.  Method 2 (Light).
  */
-static int value_check_aux2(object_type * o_ptr)
+static int value_check_aux2(object_type *o_ptr)
 {
 	/* Cursed items (all of them) */
-	if (cursed_p(o_ptr))
-		return FEEL_CURSED;
+	if (cursed_p(o_ptr)) return FEEL_CURSED;
 
 	/* Broken items (all of them) */
-	if (broken_p(o_ptr))
-		return FEEL_BROKEN;
+	if (broken_p(o_ptr)) return FEEL_BROKEN;
 
 	/* Artifacts -- except cursed/broken ones */
-	if (artifact_p(o_ptr))
-		return FEEL_GOOD;
+	if (artifact_p(o_ptr)) return FEEL_GOOD;
 
 	/* Ego-Items -- except cursed/broken ones */
-	if (ego_item_p(o_ptr))
-		return FEEL_GOOD;
+	if (ego_item_p(o_ptr)) return FEEL_GOOD;
 
 	/* Good armor bonus */
-	if (o_ptr->to_a > 0)
-		return FEEL_GOOD;
+	if (o_ptr->to_a > 0) return FEEL_GOOD;
 
 	/* Good weapon bonuses */
-	if (o_ptr->to_h + o_ptr->to_d > 0)
-		return FEEL_GOOD;
+	if (o_ptr->to_h + o_ptr->to_d > 0) return FEEL_GOOD;
 
 	/* No feeling */
 	return FEEL_NONE;
 }
 
-#ifdef ALLOW_EASY_SENSE
 
-/*
- * Return TRUE if the player sensed the quality of an item.
- *
- * Hack -- When a cursed item is sensed, and we get a "?" feeling,
- * we must prevent the character (or shopkeeper) knowing it is
- * cursed. We do this by checking for a "?" inscription.
- */
-bool sensed_p(object_type * o_ptr)
-{
-	/* Not sensed */
-	if (!(o_ptr->ident & (IDENT_SENSE)))
-		return FALSE;
 
-	/* Option: Make item sensing easy */
-	if (!easy_sense)
-		return TRUE;
-
-	/* Sensed, but unknown */
-	if (o_ptr->feel == FEEL_UNKNOWN)
-		return FALSE;
-
-	/* Assume known with any other feeling */
-	return TRUE;
-}
-
-/*
- * Sense an object
- *
- * Mages are above average sensing magic devices and are below average
- * sensing armor and weapons. Warriors are above average sensing armor
- * and weapons and are below average sensing magic devices. Dual classes
- * are average at both of these. High-level characters are better at
- * sensing than low-level characters. High Intelligence or Wisdom
- * make a character better at sensing, and low Intelligence or Wisdom
- * make a character worse at sensing.
- *
- * A character may be unsure about sensing, but is never wrong about
- * sensing, ie, never thinks a cursed item isn't cursed.
- */
-
-/* Max chance adjustment due to class */
-#define SENSE_ADJ_CLASS 25
-
-/*
- * Used only by sense_chance.  The 10 levels preceding the threshold level
- * allow for random light/heavy sensing to represent the switch from solely
- * light sensing to complete heavy sensing.  Within these levels a chance
- * of sensing heavy increases from 10% to 90% as you get closer to the
- * threshold level.
- *
- * Example: mage, threshold=46.  plvl=37.  level=37-36=1.  10% chance,
- * rand must be 1 (out of 10) to sense heavy.
- * mage, same threshold, plvl=45.  level=45-36=9.  90% chance, rand
- * can be 1 thru 9 (out of 10) to sense heavy.
- *
- * - Ed Cogburn
- */
-static bool sense_mixed(int threshold_level)
-{
-	int level, roll;
-
-	/* Below mixed sensing levels? */
-	if (p_ptr->lev <= (threshold_level - 10))
-		return FALSE;
-
-	/* Above mixed sensing levels? */
-	if (p_ptr->lev >= threshold_level)
-		return TRUE;
-
-	/* Current mixed sensing level */
-	level = p_ptr->lev - (threshold_level - 10);
-
-	/* 1 to 10 */
-	roll = rand_int(9) + 1;
-
-	/* return HEAVY */
-	if (roll <= level)
-		return TRUE;
-
-	/* Chance failed: light sensing */
-	return FALSE;
-}
-
-/* Calculate the chance of sensing types of items */
-bool sense_chance(int *mage, int *warrior)
-{
-	bool heavy;
-
-	int bonus;
-
-	/* Base chance is experience level */
-	int chance_mage = p_ptr->lev;
-
-	/* Base chance is experience level */
-	int chance_warrior = p_ptr->lev;
-
-	/* Clear */
-	(*mage) = (*warrior) = 0;
-
-	/* Analyze the class */
-	switch (p_ptr->pclass)
-	{
-		case CLASS_WARRIOR:
-		{
-			/*
-			 * The numbers in comments are calculated from the
-			 * sense_inventory() code assuming a 50th level
-			 * character. My chance_xxx values have no relation
-			 * to them.
-			 */
-			/* 3.5 */
-			chance_mage -= SENSE_ADJ_CLASS;
-			chance_warrior += SENSE_ADJ_CLASS;
-
-			/* Heavy sensing */
-			heavy = TRUE;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_MAGE:
-		{
-			/* 4363.63 */
-			chance_mage += SENSE_ADJ_CLASS;
-			chance_warrior -= SENSE_ADJ_CLASS;
-
-			heavy = sense_mixed(46);
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_PRIEST:
-		{
-			/* 3.93 */
-			chance_mage += SENSE_ADJ_CLASS;
-			chance_warrior -= SENSE_ADJ_CLASS * 1 / 5;
-
-			heavy = sense_mixed(43);
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_ROGUE:
-		{
-			/* 9.84 */
-			chance_mage += SENSE_ADJ_CLASS * 1 / 5;
-			chance_warrior += SENSE_ADJ_CLASS * 1 / 5;
-
-			/* Heavy sensing */
-			heavy = TRUE;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_RANGER:
-		{
-			/* 428.57 */
-			chance_mage += SENSE_ADJ_CLASS * 3 / 5;
-			chance_warrior += SENSE_ADJ_CLASS * 3 / 5;
-
-			/* Changed! */
-			heavy = TRUE;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_PALADIN:
-		{
-			/* 31.49 */
-			chance_mage += SENSE_ADJ_CLASS * 3 / 5;
-			chance_warrior += SENSE_ADJ_CLASS * 3 / 5;
-
-			/* Heavy sensing */
-			heavy = TRUE;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_DRUID:
-		{
-			/* 6545.45 */
-			chance_mage += SENSE_ADJ_CLASS;
-			chance_warrior -= SENSE_ADJ_CLASS;
-
-			heavy = sense_mixed(46);
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_NECRO:
-		{
-			/* 3272.72 */
-			chance_mage += SENSE_ADJ_CLASS;
-			chance_warrior -= SENSE_ADJ_CLASS * 1 / 5;
-
-			heavy = sense_mixed(46);
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_ASSASSIN:
-		{
-			/* 9.84 */
-			chance_mage += SENSE_ADJ_CLASS * 1 / 5;
-			chance_warrior += SENSE_ADJ_CLASS * 3 / 5;
-
-			/* Heavy sensing */
-			heavy = TRUE;
-
-			/* Done */
-			break;
-		}
-
-		default:
-		{
-			msg_format("Oops! Unhandled class \"%s\" in sense_chance()",
-				cp_ptr->title);
-			return FALSE;
-		}
-	}
-
-	/* Adjust for Intelligence */
-	if (p_ptr->stat_use[A_INT] > 18)
-	{
-		bonus = p_ptr->stat_use[A_INT] - 18;
-		chance_mage += 15 + bonus / 20;
-		chance_warrior += 15 + bonus / 20;
-	}
-	else
-	{
-		chance_mage += p_ptr->stat_use[A_INT] - 8;
-		chance_warrior += p_ptr->stat_use[A_INT] - 8;
-	}
-
-	/* Adjust for Wisdom */
-	if (p_ptr->stat_use[A_WIS] > 18)
-	{
-		bonus = p_ptr->stat_use[A_WIS] - 18;
-		chance_mage += 15 + bonus / 20;
-		chance_warrior += 15 + bonus / 20;
-	}
-	else
-	{
-		chance_mage += p_ptr->stat_use[A_WIS] - 8;
-		chance_warrior += p_ptr->stat_use[A_WIS] - 8;
-	}
-
-	(*warrior) = chance_warrior;
-	(*mage) = chance_mage;
-
-	return heavy;
-}
-
-bool sense_object(object_type * o_ptr)
-{
-	bool heavy = FALSE;
-
-	int feel;
-
-	int roll;
-
-	int chance_warrior, chance_mage;
-
-	/* Option: Make item sensing easy */
-	if (!easy_sense)
-		return FALSE;
-
-	/* Is the character sober? */
-	if (p_ptr->blind || p_ptr->confused)
-		return FALSE;
-
-	/* We know about it already, do not tell us again */
-	if (o_ptr->ident & (IDENT_SENSE))
-		return FALSE;
-
-	/* It is fully known, no information needed */
-	if (object_known_p(o_ptr))
-		return FALSE;
-
-	/* Valid "tval" codes */
-	switch (o_ptr->tval)
-	{
-		case TV_SHOT:
-		case TV_ARROW:
-		case TV_BOLT:
-		case TV_BOW:
-		case TV_DIGGING:
-		case TV_HAFTED:
-		case TV_POLEARM:
-		case TV_SWORD:
-		case TV_BOOTS:
-		case TV_GLOVES:
-		case TV_HELM:
-		case TV_CROWN:
-		case TV_SHIELD:
-		case TV_CLOAK:
-		case TV_SOFT_ARMOR:
-		case TV_HARD_ARMOR:
-		case TV_DRAG_ARMOR:
-			break;
-
-			/*
-			 * Eventually, characters should make a guess at the number of
-			 * charges in a magic device, using the "chance_mage" value.
-			 */
-		default:
-			return FALSE;
-	}
-
-#if 1 /* TNB */
-	/* Heavy sensing 100% of the time */
-	feel = value_check_aux1(o_ptr);
-#else /* TNB */
-	/* Calculate chances */
-	heavy = sense_chance(&chance_mage, &chance_warrior);
-
-	/* Impossible */
-	if (chance_warrior <= 0)
-	{
-		feel = FEEL_UNKNOWN;
-	}
-	else
-	{
-		/* Randomize */
-		roll = randint(100);
-
-		/* Failed */
-		if (roll >= chance_warrior)
-		{
-			feel = FEEL_UNKNOWN;
-		}
-		/* Always 5% chance of failure */
-		else if (roll <= 5)
-		{
-			feel = FEEL_UNKNOWN;
-		}
-		/* Get a feeling */
-		else
-		{
-			/* Check for a feeling */
-			feel =
-				(heavy ? value_check_aux1(o_ptr) :
-				value_check_aux2(o_ptr));
-
-			/* value_check_aux2 may return FEEL_NONE */
-			if (!feel)
-				feel = FEEL_UNKNOWN;
-		}
-	}
-#endif /* TNB */
-
-	/* We have "felt" it */
-	o_ptr->ident |= (IDENT_SENSE);
-
-	/* Inscribe it textually */
-	o_ptr->feel = feel;
-
-	/* Combine / Reorder the pack (later) */
-	p_ptr->notice |= (PN_COMBINE | PN_REORDER);
-
-	/* Window stuff */
-	p_ptr->window |= (PW_INVEN | PW_EQUIP);
-
-	/* Success */
-	return TRUE;
-}
-
-#endif /* ALLOW_EASY_SENSE */
 
 /*
  * Sense the inventory
@@ -504,129 +117,18 @@ static void sense_inventory(void)
 
 	object_type *o_ptr;
 
-	char o_name[O_NAME_MAX];
-
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
-	/* Option: Make item sensing easy */
-	if (easy_sense)
-		return;
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
+	char o_name[120];
 
 	/*** Check for "sensing" ***/
 
 	/* No sensing when confused */
-	if (p_ptr->confused)
-		return;
+	if (p_ptr->confused) return;
 
-	/* Analyze the class */
-	switch (p_ptr->pclass)
-	{
-		case CLASS_WARRIOR:
-		{
-			/* Good sensing */
-			if (0 != rand_int(9000L / (plev * plev + 40)))
-				return;
+	/* Heavy sensing */
+	heavy = (check_ability(SP_PSEUDO_ID_HEAVY));
 
-			/* Heavy sensing */
-			heavy = TRUE;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_MAGE:
-		{
-			/* Very bad (light) sensing */
-			if (0 != rand_int(240000L / (plev + 5)))
-				return;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_PRIEST:
-		{
-			/* Good (light) sensing */
-			if (0 != rand_int(10000L / (plev * plev + 40)))
-				return;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_ROGUE:
-		{
-			/* Good sensing */
-			if (0 != rand_int(25000L / (plev * plev + 40)))
-				return;
-
-			/* Heavy sensing */
-			heavy = TRUE;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_RANGER:
-		{
-			/* Acceptable (light) sensing */
-			if (0 != rand_int(30000L / (plev + 20)))
-				return;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_PALADIN:
-		{
-			/* Decent sensing */
-			if (0 != rand_int(80000L / (plev * plev + 40)))
-				return;
-
-			/* Heavy sensing */
-			heavy = TRUE;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_DRUID:
-		{
-			/* Wretched (light) sensing */
-			if (0 != rand_int(360000L / (plev + 5)))
-				return;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_NECRO:
-		{
-			/* Bad (light) sensing */
-			if (0 != rand_int(180000L / (plev + 5)))
-				return;
-
-			/* Done */
-			break;
-		}
-
-		case CLASS_ASSASSIN:
-		{
-			/* Good sensing */
-			if (0 != rand_int(25000L / (plev * plev + 40)))
-				return;
-
-			/* Heavy sensing */
-			heavy = TRUE;
-
-			/* Done */
-			break;
-		}
-
-	}
-
+	/* Do we get pseudo-id this turn? */
+	if (0 != rand_int(cp_ptr->sense_base / (heavy ? (plev * plev + 40) : (plev + 5)))) return;
 
 	/*** Sense everything ***/
 
@@ -639,8 +141,7 @@ static void sense_inventory(void)
 		o_ptr = &inventory[i];
 
 		/* Skip empty slots */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Valid "tval" codes */
 		switch (o_ptr->tval)
@@ -669,43 +170,32 @@ static void sense_inventory(void)
 		}
 
 		/* Skip non-sense machines */
-		if (!okay)
-			continue;
+		if (!okay) continue;
 
 		/* We know about it already, do not tell us again */
-		if (o_ptr->ident & (IDENT_SENSE))
-			continue;
+		if (o_ptr->ident & (IDENT_SENSE)) continue;
 
 		/* It is fully known, no information needed */
-		if (object_known_p(o_ptr))
-			continue;
+		if (object_known_p(o_ptr)) continue;
 
 		/* Occasional failure on inventory items */
-		if ((i < INVEN_WIELD) && (0 != rand_int(5)))
-			continue;
-
-		sound(SNDGRP_EVENT, SND_DISCOVER, 0); /* ALLOW_SOUND */
+		if ((i < INVEN_WIELD) && (0 != rand_int(5))) continue;
 
 		/* Check for a feeling */
 		feel = (heavy ? value_check_aux1(o_ptr) : value_check_aux2(o_ptr));
 
-		if (feel == FEEL_NONE)
-			sound_cancel();	/* ALLOW_SOUND */
-
 		/* Skip non-feelings */
-		if (feel == FEEL_NONE)
-			continue;
+		if (feel == FEEL_NONE) continue;
 
 		/* Squelch it? */
 		/* Only for classes with strong pseudo -BR- */
-		if ((i < INVEN_WIELD) && (heavy))
+		if ((i<INVEN_WIELD) && (heavy))
 		{
 			squelch = squelch_itemp(o_ptr, feel, 0);
 		}
 
 		/* Stop everything */
-		if (disturb_minor)
-			disturb(0, 0);
+		if (disturb_minor) disturb(0, 0);
 
 		/* Get an object description */
 		object_desc(o_name, o_ptr, FALSE, 0);
@@ -713,19 +203,20 @@ static void sense_inventory(void)
 		/* Message (equipment) */
 		if (i >= INVEN_WIELD)
 		{
-			msg_format("You feel the %s (%c) you are %s %s %s...", o_name,
-				index_to_label(i), describe_use(i),
-				((o_ptr->number == 1) ? "is" : "are"), feel_text[feel]);
+			msg_format("You feel the %s (%c) you are %s %s %s...",
+				   o_name, index_to_label(i), describe_use(i),
+				   ((o_ptr->number == 1) ? "is" : "are"), feel_text[feel]);
 		}
 
 		/* Message (inventory) */
 		else
 		{
 			msg_format("You feel the %s (%c) in your pack %s %s... %s",
-				o_name, index_to_label(i),
-				((o_ptr->number == 1) ? "is" : "are"), feel_text[feel],
-				((squelch == 1) ? "(Squelch)" : ((squelch ==
-							-1) ? "(Squelch Failed)" : "")));
+				   o_name, index_to_label(i),
+				   ((o_ptr->number == 1) ? "is" : "are"),
+				   feel_text[feel],
+				   ((squelch==1) ? "(Squelch)" :
+				    ((squelch==-1) ? "(Squelch Failed)" : "")));
 		}
 
 		/* We have "felt" it */
@@ -736,8 +227,7 @@ static void sense_inventory(void)
 		o_ptr->feel = feel;
 
 		/* Squelch it if necessary */
-		if (squelch == 1)
-			do_squelch_item(o_ptr);
+		if (squelch == 1) do_squelch_item(i, o_ptr);
 
 		/* Combine / Reorder the pack (later) */
 		p_ptr->notice |= (PN_COMBINE | PN_REORDER);
@@ -761,21 +251,20 @@ static void regenhp(int percent)
 	old_chp = p_ptr->chp;
 
 	/* Extract the new hitpoints */
-	new_chp = ((long) p_ptr->mhp) * percent + PY_REGEN_HPBASE;
-	p_ptr->chp += (s16b) (new_chp >> 16); /* div 65536 */
+	new_chp = ((long)p_ptr->mhp) * percent + PY_REGEN_HPBASE;
+	p_ptr->chp += (s16b)(new_chp >> 16);   /* div 65536 */
 
 	/* check for overflow */
-	if ((p_ptr->chp < 0) && (old_chp > 0))
-		p_ptr->chp = MAX_SHORT;
-	new_chp_frac = (new_chp & 0xFFFF) + p_ptr->chp_frac; /* mod 65536 */
+	if ((p_ptr->chp < 0) && (old_chp > 0)) p_ptr->chp = MAX_SHORT;
+	new_chp_frac = (new_chp & 0xFFFF) + p_ptr->chp_frac;	/* mod 65536 */
 	if (new_chp_frac >= 0x10000L)
 	{
-		p_ptr->chp_frac = (u16b) (new_chp_frac - 0x10000L);
+		p_ptr->chp_frac = (u16b)(new_chp_frac - 0x10000L);
 		p_ptr->chp++;
 	}
 	else
 	{
-		p_ptr->chp_frac = (u16b) (new_chp_frac);
+		p_ptr->chp_frac = (u16b)(new_chp_frac);
 	}
 
 	/* Fully healed */
@@ -806,22 +295,22 @@ static void regenmana(int percent)
 	int old_csp;
 
 	old_csp = p_ptr->csp;
-	new_mana = ((long) p_ptr->msp) * percent + PY_REGEN_MNBASE;
-	p_ptr->csp += (s16b) (new_mana >> 16); /* div 65536 */
+	new_mana = ((long)p_ptr->msp) * percent + PY_REGEN_MNBASE;
+	p_ptr->csp += (s16b)(new_mana >> 16);	/* div 65536 */
 	/* check for overflow */
 	if ((p_ptr->csp < 0) && (old_csp > 0))
 	{
 		p_ptr->csp = MAX_SHORT;
 	}
-	new_mana_frac = (new_mana & 0xFFFF) + p_ptr->csp_frac; /* mod 65536 */
+	new_mana_frac = (new_mana & 0xFFFF) + p_ptr->csp_frac;	/* mod 65536 */
 	if (new_mana_frac >= 0x10000L)
 	{
-		p_ptr->csp_frac = (u16b) (new_mana_frac - 0x10000L);
+		p_ptr->csp_frac = (u16b)(new_mana_frac - 0x10000L);
 		p_ptr->csp++;
 	}
 	else
 	{
-		p_ptr->csp_frac = (u16b) new_mana_frac;
+		p_ptr->csp_frac = (u16b)new_mana_frac;
 	}
 
 	/* Must set frac to zero even if equal */
@@ -842,105 +331,18 @@ static void regenmana(int percent)
 	}
 }
 
-
-
-
-
-
 /*
- * Regenerate the monsters (once per 100 game turns)
- *
- * Also regen monster mana -BR-
- *
- * XXX XXX XXX Should probably be done during monster turns.
- */
-#ifdef ALLOW_REMEMBER_RECALL /* TNB */
-void regen_monsters(void)
-#else /* ALLOW_REMEMBER_RECALL -- TNB */
-static void regen_monsters(void)
-#endif /* ALLOW_REMEMBER_RECALL -- TNB */
-{
-	int i, frac;
-
-	/* Regenerate everyone */
-	for (i = 1; i < m_max; i++)
-	{
-		/* Check the i'th monster */
-		monster_type *m_ptr = &m_list[i];
-		monster_race *r_ptr = &r_info[m_ptr->r_idx];
-
-		/* Skip dead monsters */
-		if (!m_ptr->r_idx)
-			continue;
-
-		/* first regenerate mana */
-		if (m_ptr->mana < r_ptr->mana)
-		{
-			/* Mana comes back 1 point at a time, with probability
-			 * Based on maximum mana */
-			if (rand_int(200) < (r_ptr->mana))
-				m_ptr->mana++;
-
-			/* Do not over-regenerate */
-			if (m_ptr->mana > r_ptr->mana)
-				m_ptr->mana = r_ptr->mana;
-
-			/* Fully healed -> flag minimum range for recalculation */
-			if (m_ptr->mana == r_ptr->mana)
-				m_ptr->min_range = 0;
-		}
-
-		/* Monsters suffering from the Black Breath cannot regenerate hps. */
-		if (m_ptr->black_breath)
-		{
-			continue;
-		}
-
-		/* Allow hp regeneration (if needed) */
-		if (m_ptr->hp < m_ptr->maxhp)
-		{
-			/* Hack -- Base regeneration */
-			frac = m_ptr->maxhp / 100;
-
-			/* Hack -- Minimal regeneration rate */
-			if (!frac)
-				frac = 1;
-
-			/* Hack -- Some monsters regenerate quickly */
-			if (r_ptr->flags2 & (RF2_REGENERATE))
-				frac *= 2;
-
-			/* Hack -- Regenerate */
-			m_ptr->hp += frac;
-
-			/* Do not over-regenerate */
-			if (m_ptr->hp > m_ptr->maxhp)
-				m_ptr->hp = m_ptr->maxhp;
-
-			/* Fully healed -> flag minimum range for recalculation */
-			if (m_ptr->hp == m_ptr->maxhp)
-				m_ptr->min_range = 0;
-
-			/* Redraw (later) if needed */
-			if (p_ptr->health_who == i)
-				p_ptr->redraw |= (PR_HEALTH);
-		}
-	}
-}
-
-/*
- * If player has inscribed the object with "!!", let him know when it's 
+ * If player has inscribed the object with "!!", let him know when it's
  * recharged. -LM-
  */
-static void recharged_notice(object_type * o_ptr)
+static void recharged_notice(object_type *o_ptr)
 {
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	cptr s;
 
 	/* No inscription */
-	if (!o_ptr->note)
-		return;
+	if (!o_ptr->note) return;
 
 	/* Find a '!' */
 	s = strchr(quark_str(o_ptr->note), '!');
@@ -957,8 +359,7 @@ static void recharged_notice(object_type * o_ptr)
 			/* Notify the player */
 			if (o_ptr->number > 1)
 				msg_format("Your %s are recharged.", o_name);
-			else
-				msg_format("Your %s is recharged.", o_name);
+			else msg_format("Your %s is recharged.", o_name);
 
 			/* Done. */
 			return;
@@ -982,12 +383,19 @@ static void process_world(void)
 	object_type *o_ptr;
 	object_kind *k_ptr;
 
-	bool was_ghost = FALSE;
+	bool was_ghost=FALSE;
+
+	bool extend_magic = FALSE;
+
+	bool divine = (check_ability(SP_DIVINE));
+	bool hardy = (check_ability(SP_HARDY));
 
 	/* Every 10 game turns */
-	if (turn % 10)
-		return;
+	if (turn % 10) return;
 
+	/* Hack - beneficial effects timeout at 2/3 speed with ENHANCE_MAGIC */
+	if ((check_ability(SP_ENHANCE_MAGIC)) && ((turn/10) % EXTEND_MAGIC_FRACTION))
+		extend_magic = TRUE;
 
 	/*** Check the Time and Load ***/
 
@@ -1028,7 +436,7 @@ static void process_world(void)
 	/*** Attempt timed autosave.  From Zangband. ***/
 	if (autosave && autosave_freq)
 	{
-		if (!(turn % ((s32b) autosave_freq * 10)))
+		if (!(turn % ((s32b) autosave_freq * 10 )))
 		{
 			is_autosave = TRUE;
 			msg_print("Autosaving the game...");
@@ -1082,19 +490,16 @@ static void process_world(void)
 			int n;
 
 			/* Message */
-			if (cheat_xtra)
-				msg_print("Updating Shops...");
+			if (cheat_xtra) msg_print("Updating Shops...");
 
 			/* Maintain each shop (except home) - Do Black Market last. */
 			for (n = 0; n < MAX_STORES; n++)
 			{
 				/* Ignore home */
-				if (n == STORE_HOME)
-					continue;
+				if (n == STORE_HOME) continue;
 
 				/* Save for last */
-				if (n == STORE_BLACKM)
-					continue;
+				if (n == STORE_BLACKM) continue;
 
 				/* Maintain */
 				store_maint(n);
@@ -1108,20 +513,17 @@ static void process_world(void)
 			if (rand_int(STORE_SHUFFLE) == 0)
 			{
 				/* Message */
-				if (cheat_xtra)
-					msg_print("Shuffling a Shopkeeper...");
+				if (cheat_xtra) msg_print("Shuffling a Shopkeeper...");
 
 				/* pick a store randomly. */
 				n = rand_int(MAX_STORES);
 
 				/* Shuffle the store, if not the home. */
-				if (n != STORE_HOME)
-					store_shuffle(n);
+				if (n != STORE_HOME) store_shuffle(n);
 			}
 
 			/* Message */
-			if (cheat_xtra)
-				msg_print("Done.");
+			if (cheat_xtra) msg_print("Done.");
 
 		}
 	}
@@ -1130,27 +532,18 @@ static void process_world(void)
 	/*** Process the monsters ***/
 
 	/* Hack - see if there is already a player ghost on the level */
-	if (bones_selector)
-		was_ghost = TRUE;
+	if (bones_selector) was_ghost=TRUE;
 
 	/* Check for creature generation, except on themed levels */
 	if ((rand_int(MAX_M_ALLOC_CHANCE) == 0) && (!p_ptr->themed_level))
 	{
 		/* Make a new monster */
-		(void) alloc_monster(MAX_SIGHT + 5, FALSE, FALSE);
+		(void)alloc_monster(MAX_SIGHT + 5, FALSE, FALSE);
 	}
 
-	/* Hack - if there is a ghost now, and there was not before, 
+	/* Hack - if there is a ghost now, and there was not before,
 	 * give a challenge */
-	if ((bones_selector) && (!(was_ghost)))
-		ghost_challenge();
-
-	/* Hack -- Check for creature regeneration 
-	 * Monster hps and mana -BR-
-	 */
-	if (!(turn % 100))
-		regen_monsters();
-
+	if ((bones_selector) && (!(was_ghost))) ghost_challenge();
 
 	/*** Damage over Time ***/
 
@@ -1158,8 +551,7 @@ static void process_world(void)
 	if (p_ptr->poisoned)
 	{
 		/* Take damage */
-		take_hit(1 + randint(p_ptr->poisoned >
-				400 ? 20 : p_ptr->poisoned / 20), "poison");
+		take_hit(randint(p_ptr->poisoned > 300 ? 20 : (p_ptr->poisoned + 14) / 15), "poison");
 	}
 
 	/* Take damage from cuts */
@@ -1200,23 +592,19 @@ static void process_world(void)
 			i = extract_energy[p_ptr->pspeed] * 2;
 
 			/* Half-trolls eat a lot.  */
-			if ((rp_ptr->flags_special) & PS_HUNGRY)
-				i += 5;
+			if (check_ability(SP_HUNGRY)) i += 5;
 
 			/* Regeneration takes more food */
-			if (p_ptr->regenerate)
-				i += 30;
+			if (p_ptr->regenerate) i += 30;
 
 			/* Slow digestion takes less food */
-			if (p_ptr->slow_digest)
-				i -= 10;
+			if (p_ptr->slow_digest) i -= 10;
 
 			/* Minimal digestion */
-			if (i < 1)
-				i = 1;
+			if (i < 1) i = 1;
 
 			/* Digest some food */
-			(void) set_food(p_ptr->food - i);
+			(void)set_food(p_ptr->food - i);
 		}
 	}
 
@@ -1224,7 +612,7 @@ static void process_world(void)
 	else
 	{
 		/* Digest a lot of food */
-		(void) set_food(p_ptr->food - 100);
+		(void)set_food(p_ptr->food - 100);
 	}
 
 	/* Starve to death (slowly) */
@@ -1268,7 +656,7 @@ static void process_world(void)
 				disturb(1, 0);
 
 				/* Hack -- faint (bypass free action) */
-				(void) set_paralyzed(p_ptr->paralyzed + 1 + rand_int(5));
+				(void)set_paralyzed(p_ptr->paralyzed + 1 + rand_int(5));
 			}
 		}
 	}
@@ -1288,8 +676,11 @@ static void process_world(void)
 	}
 
 	/* Otherwise, the basic mana regen is the same as that of HPs. */
-	else
-		mana_regen_amount = regen_amount;
+	else	mana_regen_amount = regen_amount;
+
+	/* Consider specialty abilities */
+        if (check_ability(SP_REGENERATION)) regen_amount *= 2;
+        if (check_ability(SP_MEDITATION)) mana_regen_amount *= 2;
 
 	/* Regenerate the mana */
 	if (p_ptr->csp < p_ptr->msp)
@@ -1298,14 +689,10 @@ static void process_world(void)
 	}
 
 	/* Various things interfere with healing */
-	if (p_ptr->paralyzed)
-		regen_amount = 0;
-	if (p_ptr->poisoned)
-		regen_amount = 0;
-	if (p_ptr->stun)
-		regen_amount = 0;
-	if (p_ptr->cut)
-		regen_amount = 0;
+	if (p_ptr->paralyzed) regen_amount = 0;
+	if (p_ptr->poisoned) regen_amount = 0;
+	if (p_ptr->stun) regen_amount = 0;
+	if (p_ptr->cut) regen_amount = 0;
 
 	/* Regenerate Hit Points if needed */
 	if (p_ptr->chp < p_ptr->mhp)
@@ -1320,42 +707,37 @@ static void process_world(void)
 	if (p_ptr->image)
 	{
 		/* Maiar recover quickly from anything. */
-		if ((rp_ptr->flags_special) & PS_DIVINE)
-			(void) set_image(p_ptr->image - 2);
-		else
-			(void) set_image(p_ptr->image - 1);
-
-		if (!(p_ptr->image % 10))
-			angtk_image_reset(); /* TNB */
+		if (divine)
+			(void)set_image(p_ptr->image - 2);
+		else (void)set_image(p_ptr->image - 1);
 	}
 
 	/* Blindness */
 	if (p_ptr->blind)
 	{
 		/* Maiar recover quickly from anything. */
-		if ((rp_ptr->flags_special) & PS_DIVINE)
-			(void) set_blind(p_ptr->blind - 2);
+		if (divine)
+			(void)set_blind(p_ptr->blind - 2);
 
-		else
-			(void) set_blind(p_ptr->blind - 1);
+		else (void)set_blind(p_ptr->blind - 1);
 	}
 
 	/* Timed see-invisible */
-	if (p_ptr->tim_invis)
+	if ((p_ptr->tim_invis) && (!extend_magic))
 	{
-		(void) set_tim_invis(p_ptr->tim_invis - 1);
+		(void)set_tim_invis(p_ptr->tim_invis - 1);
 	}
 
 	/* Timed Telepathy */
-	if (p_ptr->tim_esp)
+	if ((p_ptr->tim_esp) && (!extend_magic))
 	{
-		(void) set_tim_esp(p_ptr->tim_esp - 1);
+		(void)set_tim_esp(p_ptr->tim_esp - 1);
 	}
 
 	/* Timed near-complete stealth -LM- */
-	if (p_ptr->superstealth)
+	if ((p_ptr->superstealth) && (!extend_magic))
 	{
-		(void) set_superstealth(p_ptr->superstealth - 1);
+		(void)set_superstealth(p_ptr->superstealth - 1);
 
 		/* Warn the player that he's going to be revealed soon. */
 		if (p_ptr->superstealth == 5)
@@ -1363,13 +745,12 @@ static void process_world(void)
 	}
 
 	/* Timed temporary elemental brands. -LM- */
-	if (p_ptr->ele_attack)
+	if ((p_ptr->ele_attack) && (!extend_magic))
 	{
 		p_ptr->ele_attack--;
 
 		/* Clear all temporary elemental brands. */
-		if (!p_ptr->ele_attack)
-			set_ele_attack(0, 0);
+		if (!p_ptr->ele_attack) set_ele_attack(0, 0);
 
 		/* Redraw the state */
 		p_ptr->redraw |= (PR_STATUS);
@@ -1379,125 +760,121 @@ static void process_world(void)
 	}
 
 	/* Timed infra-vision */
-	if (p_ptr->tim_infra)
+	if ((p_ptr->tim_infra) && (!extend_magic))
 	{
-		(void) set_tim_infra(p_ptr->tim_infra - 1);
+		(void)set_tim_infra(p_ptr->tim_infra - 1);
 	}
 
 	/* Paralysis */
 	if (p_ptr->paralyzed)
 	{
 		/* Maiar recover quickly from anything. */
-		if ((rp_ptr->flags_special) & PS_DIVINE)
-			(void) set_paralyzed(p_ptr->paralyzed - 2);
+		if (divine)
+			(void)set_paralyzed(p_ptr->paralyzed - 2);
 
-		else
-			(void) set_paralyzed(p_ptr->paralyzed - 1);
+		else (void)set_paralyzed(p_ptr->paralyzed - 1);
 	}
 
 	/* Confusion */
 	if (p_ptr->confused)
 	{
 		/* Maiar recover quickly from anything. */
-		if ((rp_ptr->flags_special) & PS_DIVINE)
-			(void) set_confused(p_ptr->confused - 2);
+		if (divine)
+			(void)set_confused(p_ptr->confused - 2);
 
-		else
-			(void) set_confused(p_ptr->confused - 1);
+		else (void)set_confused(p_ptr->confused - 1);
 	}
 
 	/* Afraid */
 	if (p_ptr->afraid)
 	{
 		/* Maiar recover quickly from anything. */
-		if ((rp_ptr->flags_special) & PS_DIVINE)
-			(void) set_afraid(p_ptr->afraid - 2);
+		if (divine)
+			(void)set_afraid(p_ptr->afraid - 2);
 
-		else
-			(void) set_afraid(p_ptr->afraid - 1);
+		else (void)set_afraid(p_ptr->afraid - 1);
 	}
 
 	/* Fast */
-	if (p_ptr->fast)
+	if ((p_ptr->fast) && (!extend_magic))
 	{
-		(void) set_fast(p_ptr->fast - 1);
+		(void)set_fast(p_ptr->fast - 1);
 	}
 
 	/* Slow */
 	if (p_ptr->slow)
 	{
 		/* Maiar recover quickly from anything. */
-		if ((rp_ptr->flags_special) & PS_DIVINE)
-			(void) set_slow(p_ptr->slow - 2);
+		if (divine)
+			(void)set_slow(p_ptr->slow - 2);
 
-		else
-			(void) set_slow(p_ptr->slow - 1);
+		else (void)set_slow(p_ptr->slow - 1);
 	}
 
 	/* Protection from evil. */
-	if (p_ptr->protevil)
+	if ((p_ptr->protevil) && (!extend_magic))
 	{
-		(void) set_protevil(p_ptr->protevil - 1);
+		(void)set_protevil(p_ptr->protevil - 1);
 	}
 
 	/* Increased Magical Defences. -LM- */
-	if (p_ptr->magicdef)
+	if ((p_ptr->magicdef) && (!extend_magic))
 	{
-		(void) set_extra_defences(p_ptr->magicdef - 1);
+		(void)set_extra_defences(p_ptr->magicdef - 1);
 	}
 
 	/* Heroism. */
-	if (p_ptr->hero)
+	if ((p_ptr->hero) && (!extend_magic))
 	{
-		(void) set_hero(p_ptr->hero - 1);
+		(void)set_hero(p_ptr->hero - 1);
 	}
 
 	/* Berserk. */
-	if (p_ptr->shero)
+	if ((p_ptr->shero) && (!extend_magic))
 	{
-		(void) set_shero(p_ptr->shero - 1);
+		(void)set_shero(p_ptr->shero - 1);
 	}
 
 	/* Blessed */
-	if (p_ptr->blessed)
+	if ((p_ptr->blessed) && (!extend_magic))
 	{
-		(void) set_blessed(p_ptr->blessed - 1);
+		(void)set_blessed(p_ptr->blessed - 1);
 	}
 
 	/* Shield */
-	if (p_ptr->shield)
+	if ((p_ptr->shield) && (!extend_magic))
 	{
-		(void) set_shield(p_ptr->shield - 1);
+		(void)set_shield(p_ptr->shield - 1);
 	}
 
 	/* Oppose Cold. */
-	if (p_ptr->oppose_cold)
+	if ((p_ptr->oppose_cold) && (!extend_magic))
 	{
-		(void) set_oppose_cold(p_ptr->oppose_cold - 1);
+		(void)set_oppose_cold(p_ptr->oppose_cold - 1);
 	}
 
 	/* Oppose Acid. */
-	if (p_ptr->oppose_acid)
+	if ((p_ptr->oppose_acid) && (!extend_magic))
 	{
-		(void) set_oppose_acid(p_ptr->oppose_acid - 1);
+		(void)set_oppose_acid(p_ptr->oppose_acid - 1);
 	}
 
 	/* Oppose Lightning */
-	if (p_ptr->oppose_elec)
+	if ((p_ptr->oppose_elec) && (!extend_magic))
 	{
-		(void) set_oppose_elec(p_ptr->oppose_elec - 1);
+		(void)set_oppose_elec(p_ptr->oppose_elec - 1);
 	}
 
 	/* Oppose Fire */
-	if (p_ptr->oppose_fire)
+	if ((p_ptr->oppose_fire) && (!extend_magic))
 	{
-		(void) set_oppose_fire(p_ptr->oppose_fire - 1);
+		(void)set_oppose_fire(p_ptr->oppose_fire - 1);
 	}
 
 	/* Oppose Poison */
-	if (p_ptr->oppose_pois)
+	if ((p_ptr->oppose_pois) && (!extend_magic))
 	{
-		(void) set_oppose_pois(p_ptr->oppose_pois - 1);
+		(void)set_oppose_pois(p_ptr->oppose_pois - 1);
 	}
 
 
@@ -1509,15 +886,13 @@ static void process_world(void)
 		int adjust = (adj_con_fix[p_ptr->stat_ind[A_CON]] + 1);
 
 		/* Hobbits are sturdy. */
-		if ((rp_ptr->flags_special) & PS_HARDY)
-			adjust++;
+		if (hardy) adjust++;
 
 		/* Maiar recover quickly from anything. */
-		if ((rp_ptr->flags_special) & PS_DIVINE)
-			adjust = 3 * adjust / 2;
+		if (divine) adjust = 3 * adjust / 2;
 
 		/* Apply some healing */
-		(void) set_poisoned(p_ptr->poisoned - adjust);
+		(void)set_poisoned(p_ptr->poisoned - adjust);
 	}
 
 	/* Stun */
@@ -1526,11 +901,10 @@ static void process_world(void)
 		int adjust = (adj_con_fix[p_ptr->stat_ind[A_CON]] + 1);
 
 		/* Maiar recover quickly from anything. */
-		if ((rp_ptr->flags_special) & PS_DIVINE)
-			adjust = 3 * adjust / 2;
+		if (divine)adjust = 3 * adjust / 2;
 
 		/* Apply some healing */
-		(void) set_stun(p_ptr->stun - adjust);
+		(void)set_stun(p_ptr->stun - adjust);
 	}
 
 	/* Cut */
@@ -1539,22 +913,19 @@ static void process_world(void)
 		int adjust = (adj_con_fix[p_ptr->stat_ind[A_CON]] + 1);
 
 		/* Hobbits are sturdy. */
-		if ((rp_ptr->flags_special) & PS_HARDY)
-			adjust++;
+		if (hardy) adjust++;
 
 		/* Maiar recover quickly from anything. */
-		if ((rp_ptr->flags_special) & PS_DIVINE)
-			adjust = 3 * adjust / 2;
+		if (divine) adjust = 3 * adjust / 2;
 
 		/* Hack -- Truly "mortal" wound */
-		if (p_ptr->cut > 1000)
-			adjust = 0;
+		if (p_ptr->cut > 1000) adjust = 0;
 
 		/* Apply some healing */
-		(void) set_cut(p_ptr->cut - adjust);
+		(void)set_cut(p_ptr->cut - adjust);
 	}
 
-	/* Every 500 turns, warn about any Black Breath not gotten from an equipped 
+	/* Every 500 turns, warn about any Black Breath not gotten from an equipped
 	 * object, and stop any resting. -LM-
 	 */
 	if (!(turn % 5000) && (p_ptr->black_breath))
@@ -1569,15 +940,13 @@ static void process_world(void)
 			o_ptr = &inventory[i];
 
 			/* Skip non-objects */
-			if (!o_ptr->k_idx)
-				continue;
+			if (!o_ptr->k_idx) continue;
 
 			/* Extract the item flags */
 			object_flags(o_ptr, &f1, &f2, &f3);
 
 			/* No messages if object has the flag, to avoid annoyance. */
-			if (f3 & (TR3_DRAIN_EXP))
-				be_silent = TRUE;
+			if (f3 & (TR3_DRAIN_EXP)) be_silent = TRUE;
 
 		}
 		/* If we are allowed to speak, warn and disturb. */
@@ -1589,6 +958,36 @@ static void process_world(void)
 		}
 	}
 
+	/* Decay special heighten power */
+	if (p_ptr->heighten_power)
+	{
+		int decrement;
+
+		/*
+		 * Mega-Hack - To keep it from being a free ride for high speed characters,
+		 * Heighten Power decays quickly when highly charged
+		 */
+		decrement = 10 + (p_ptr->heighten_power / 55);
+
+		if (p_ptr->heighten_power > decrement) p_ptr->heighten_power -= decrement;
+		else p_ptr->heighten_power = 0;
+
+		/* Recalculate bonuses */
+		p_ptr->update |= (PU_BONUS);
+
+		/* Redraw mana display */
+		p_ptr->redraw |= (PR_MANA);
+	}
+
+	/* Decay special speed boost */
+	if (p_ptr->speed_boost)
+	{
+		if (p_ptr->speed_boost > 10) p_ptr->speed_boost -= 10;
+		else p_ptr->speed_boost = 0;
+
+		/* Recalculate bonuses */
+		p_ptr->update |= (PU_BONUS);
+	}
 
 	/*** Process Light ***/
 
@@ -1615,8 +1014,7 @@ static void process_world(void)
 			if (p_ptr->blind)
 			{
 				/* Hack -- save some light for later */
-				if (o_ptr->pval == 0)
-					o_ptr->pval++;
+				if (o_ptr->pval == 0) o_ptr->pval++;
 			}
 
 			/* The light is now out */
@@ -1629,30 +1027,36 @@ static void process_world(void)
 			/* The light is getting dim */
 			else if ((o_ptr->pval < 100) && (!(o_ptr->pval % 10)))
 			{
-				if (disturb_minor)
-					disturb(0, 0);
-				angtk_flicker(); /* TNB */
+				if (disturb_minor) disturb(0, 0);
 				msg_print("Your light is growing faint.");
 			}
 		}
 	}
 
 	/* Calculate torch radius */
-	p_ptr->update |= (PU_TORCH);
+	p_ptr->update |= (PU_TORCH | PU_MAP_INFO); /* TNB */
+
+	/* TNB: reset g_grid lighting and update g_daytime */
+	{
+		int ty, tx;
+		for (ty = 0; ty < DUNGEON_HGT; ty++)
+			for (tx = 0; tx < DUNGEON_WID; tx++)
+				g_grid[ty][tx].dark = GRID_LITE_DARK;
+		g_daytime = !p_ptr->depth &&
+			((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2));
+	}
 
 
 	/*** Process Inventory ***/
 
-	/* Handle experience draining.  In Oangband, the effect is worse, 
-	 * especially for high-level characters.  As per Tolkein, hobbits 
+	/* Handle experience draining.  In Oangband, the effect is worse,
+	 * especially for high-level characters.  As per Tolkein, hobbits
 	 * are resistant.
 	 */
 	if (p_ptr->black_breath)
 	{
-		if ((rp_ptr->flags_special) & PS_HARDY)
-			chance = 2;
-		else
-			chance = 5;
+		if (hardy) chance = 2;
+		else chance = 5;
 
 		if ((rand_int(100) < chance) && (p_ptr->exp > 0))
 		{
@@ -1669,8 +1073,7 @@ static void process_world(void)
 		o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Recharge activatable objects */
 		if (o_ptr->timeout > 0)
@@ -1694,8 +1097,8 @@ static void process_world(void)
 		p_ptr->window |= (PW_EQUIP);
 	}
 
-	/* Recharge rods.  Rods now use timeout to control charging status, 
-	 * and each charging rod in a stack decreases the stack's timeout by 
+	/* Recharge rods.  Rods now use timeout to control charging status,
+	 * and each charging rod in a stack decreases the stack's timeout by
 	 * one per turn. -LM-
 	 */
 	for (j = 0, i = 0; i < INVEN_PACK; i++)
@@ -1704,31 +1107,27 @@ static void process_world(void)
 		k_ptr = &k_info[o_ptr->k_idx];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Examine all charging rods or stacks of charging rods. */
 		if ((o_ptr->tval == TV_ROD) && (o_ptr->timeout))
 		{
 
 			/* Some rods should never get discharged at all */
-			if (!k_ptr->pval)
-				temp = o_ptr->timeout;
+			if (!k_ptr->pval) temp = o_ptr->timeout;
 
 			/* Determine how many rods are charging. */
 			else
 			{
 				temp = (o_ptr->timeout + (k_ptr->pval - 1)) / k_ptr->pval;
-				if (temp > o_ptr->number)
-					temp = o_ptr->number;
+				if (temp > o_ptr->number) temp = o_ptr->number;
 			}
 
 			/* Decrease timeout by that number. */
 			o_ptr->timeout -= temp;
 
 			/* Boundary control. */
-			if (o_ptr->timeout < 0)
-				o_ptr->timeout = 0;
+			if (o_ptr->timeout < 0) o_ptr->timeout = 0;
 
 			/* Update if any rods are recharged */
 			if (temp > (o_ptr->timeout + (k_ptr->pval - 1)) / k_ptr->pval)
@@ -1736,8 +1135,7 @@ static void process_world(void)
 				/* Update window */
 				j++;
 				/* Message if whole stack is recharged, if inscribed */
-				if (!(o_ptr->timeout))
-					recharged_notice(o_ptr);
+				if (!(o_ptr->timeout)) recharged_notice(o_ptr);
 			}
 		}
 	}
@@ -1768,8 +1166,7 @@ static void process_world(void)
 		o_ptr = &o_list[i];
 
 		/* Skip dead objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Recharge rods on the ground.  No messages. */
 		if ((o_ptr->tval == TV_ROD) && (o_ptr->timeout))
@@ -1778,8 +1175,7 @@ static void process_world(void)
 			o_ptr->timeout -= o_ptr->number;
 
 			/* Boundary control. */
-			if (o_ptr->timeout < 0)
-				o_ptr->timeout = 0;
+			if (o_ptr->timeout < 0) o_ptr->timeout = 0;
 		}
 	}
 
@@ -1790,7 +1186,7 @@ static void process_world(void)
 	if ((p_ptr->teleport) && (rand_int(100) < 1))
 	{
 		/* Teleport player */
-		teleport_player(40, FALSE);
+		teleport_player(40,FALSE);
 	}
 
 	/* Delayed Word-of-Recall */
@@ -1808,11 +1204,6 @@ static void process_world(void)
 			/* Determine the level */
 			if (p_ptr->depth)
 			{
-#ifdef ALLOW_REMEMBER_RECALL /* TNB */
-				wor_delay_save(TRUE);
-#endif /* ALLOW_REMEMBER_RECALL -- TNB */
-
-				sound(SNDGRP_EVENT, SND_DEPTH_JUMP, 0);	/* ALLOW_SOUND */
 				msg_print("You feel yourself yanked upwards!");
 
 				/* New depth */
@@ -1823,28 +1214,18 @@ static void process_world(void)
 			}
 			else
 			{
-				sound(SNDGRP_EVENT, SND_DEPTH_JUMP, 0);	/* ALLOW_SOUND */
 				msg_print("You feel yourself yanked downwards!");
 
 				/* New depth */
 				p_ptr->depth = p_ptr->max_depth;
-				if (p_ptr->depth < 1)
-					p_ptr->depth = 1;
+				if (p_ptr->depth < 1) p_ptr->depth = 1;
 
 				/* Leaving */
 				p_ptr->leaving = TRUE;
-
-#ifdef ALLOW_REMEMBER_RECALL /* TNB */
-				wor_delay_load(TRUE);
-#endif /* ALLOW_REMEMBER_RECALL -- TNB */
 			}
 
-			redraw_add(PR_RECALL); /* ALLOW_STATUS_EXTRA */
-
 			/* Sound */
-#ifndef ALLOW_SOUND
 			sound(SOUND_TPLEVEL);
-#endif
 
 			p_ptr->redraw |= PR_STATUS;
 		}
@@ -1862,10 +1243,8 @@ static bool enter_wizard_mode(void)
 	if (!(p_ptr->noscore & 0x0002))
 	{
 		/* Mention effects */
-		msg_print
-			("You are about to enter 'wizard' mode for the very first time!");
-		msg_print
-			("This is a form of cheating, and your game will not be scored!");
+		msg_print("You are about to enter 'wizard' mode for the very first time!");
+		msg_print("This is a form of cheating, and your game will not be scored!");
 		msg_print(NULL);
 
 		/* Verify request */
@@ -1897,17 +1276,13 @@ static bool verify_debug_mode(void)
 	if (verify && verify_special && (!(p_ptr->noscore & 0x0008)))
 	{
 		/* Mention effects */
-		msg_print
-			("You are about to use the dangerous, unsupported, debug commands!");
-		msg_print
-			("Your machine may crash, and your savefile may become corrupted!");
-		msg_print
-			("Using the debug commands will also mark your savefile.");
+		msg_print("You are about to use the dangerous, unsupported, debug commands!");
+		msg_print("Your machine may crash, and your savefile may become corrupted!");
+		msg_print("Using the debug commands will also mark your savefile.");
 		msg_print(NULL);
 
 		/* Verify request */
-		if (!get_check
-			("Are you sure you want to use the debug commands? "))
+		if (!get_check("Are you sure you want to use the debug commands? "))
 		{
 			return (FALSE);
 		}
@@ -1946,10 +1321,8 @@ static bool verify_borg_mode(void)
 	if (verify && verify_special)
 	{
 		/* Mention effects */
-		msg_print
-			("You are about to use the dangerous, unsupported, borg commands!");
-		msg_print
-			("Your machine may crash, and your savefile may become corrupted!");
+		msg_print("You are about to use the dangerous, unsupported, borg commands!");
+		msg_print("Your machine may crash, and your savefile may become corrupted!");
 		msg_print(NULL);
 
 		/* Verify request */
@@ -1991,11 +1364,11 @@ static void process_command(void)
 	/* Parse the command */
 	switch (p_ptr->command_cmd)
 	{
-			/* Ignore */
+		/* Ignore */
 		case ESCAPE:
 		case ' ':
 
-			/* Ignore */
+		/* Ignore */
 		case '\r':
 		{
 			break;
@@ -2004,7 +1377,7 @@ static void process_command(void)
 
 		/*** Cheating Commands ***/
 
-			/* Toggle Wizard Mode */
+		/* Toggle Wizard Mode */
 		case KTRL('W'):
 		{
 			if (p_ptr->wizard)
@@ -2030,11 +1403,10 @@ static void process_command(void)
 
 #ifdef ALLOW_DEBUG
 
-			/* Special "debug" commands */
+		/* Special "debug" commands */
 		case KTRL('A'):
 		{
-			if (verify_debug_mode())
-				do_cmd_debug();
+			if (verify_debug_mode()) do_cmd_debug();
 			break;
 		}
 
@@ -2043,11 +1415,10 @@ static void process_command(void)
 
 #ifdef ALLOW_BORG
 
-			/* Special "borg" commands */
+		/* Special "borg" commands */
 		case KTRL('Z'):
 		{
-			if (verify_borg_mode())
-				do_cmd_borg();
+			if (verify_borg_mode()) do_cmd_borg();
 			break;
 		}
 
@@ -2056,42 +1427,42 @@ static void process_command(void)
 
 		/*** Inventory Commands ***/
 
-			/* Wear/wield equipment */
+		/* Wear/wield equipment */
 		case 'w':
 		{
 			do_cmd_wield();
 			break;
 		}
 
-			/* Take off equipment */
+		/* Take off equipment */
 		case 't':
 		{
 			do_cmd_takeoff();
 			break;
 		}
 
-			/* Drop an item */
+		/* Drop an item */
 		case 'd':
 		{
 			do_cmd_drop();
 			break;
 		}
 
-			/* Destroy an item */
+		/* Destroy an item */
 		case 'k':
 		{
 			do_cmd_destroy();
 			break;
 		}
 
-			/* Equipment list */
+		/* Equipment list */
 		case 'e':
 		{
 			do_cmd_equip();
 			break;
 		}
 
-			/* Inventory list */
+		/* Inventory list */
 		case 'i':
 		{
 			do_cmd_inven();
@@ -2101,50 +1472,47 @@ static void process_command(void)
 
 		/*** Various commands ***/
 
-			/* Identify an object */
+		/* Identify an object */
 		case 'I':
 		{
-#if 1 /* TNB */
-			do_cmd_observe(NULL, 0, FALSE);
-#else /* TNB */
 			do_cmd_observe(NULL, FALSE);
-#endif /* TNB */
 			break;
 		}
 
-#if 0 /* TNB */
-			/* Hack -- toggle windows */
+#if 0 /* TNB -- KTRL('E') is Quit Without Saving */
+		/* Hack -- toggle windows */
 		case KTRL('E'):
 		{
 			toggle_inven_equip();
 			break;
 		}
-#endif /* TNB */
+#endif
+
 
 		/*** Standard "Movement" Commands ***/
 
-			/* Alter a grid */
+		/* Alter a grid */
 		case '+':
 		{
 			do_cmd_alter();
 			break;
 		}
 
-			/* Dig a tunnel */
+		/* Dig a tunnel */
 		case 'T':
 		{
 			do_cmd_tunnel();
 			break;
 		}
 
-			/* Walk */
+		/* Walk */
 		case ';':
 		{
 			do_cmd_walk();
 			break;
 		}
 
-			/* Jump */
+		/* Jump */
 		case '-':
 		{
 			do_cmd_jump();
@@ -2154,42 +1522,42 @@ static void process_command(void)
 
 		/*** Running, Resting, Searching, Staying */
 
-			/* Begin Running -- Arg is Max Distance */
+		/* Begin Running -- Arg is Max Distance */
 		case '.':
 		{
 			do_cmd_run();
 			break;
 		}
 
-			/* Hold still for a turn.  Pickup objects if auto-pickup is true. */
+		/* Hold still for a turn.  Pickup objects if auto-pickup is true. */
 		case ',':
 		{
 			do_cmd_hold();
 			break;
 		}
 
-			/* Always pick up objects. */
+		/* Always pick up objects. */
 		case 'g':
 		{
 			do_cmd_pickup();
 			break;
 		}
 
-			/* Rest -- Arg is time */
+		/* Rest -- Arg is time */
 		case 'R':
 		{
 			do_cmd_rest();
 			break;
 		}
 
-			/* Search for traps/doors */
+		/* Search for traps/doors */
 		case 's':
 		{
 			do_cmd_search();
 			break;
 		}
 
-			/* Toggle search mode */
+		/* Toggle search mode */
 		case 'S':
 		{
 			do_cmd_toggle_search();
@@ -2199,56 +1567,56 @@ static void process_command(void)
 
 		/*** Stairs and Doors and Chests and Traps ***/
 
-			/* Enter store */
+		/* Enter store */
 		case '_':
 		{
 			do_cmd_store();
 			break;
 		}
 
-			/* Go up staircase */
+		/* Go up staircase */
 		case '<':
 		{
 			do_cmd_go_up();
 			break;
 		}
 
-			/* Go down staircase */
+		/* Go down staircase */
 		case '>':
 		{
 			do_cmd_go_down();
 			break;
 		}
 
-			/* Open a door or chest */
+		/* Open a door or chest */
 		case 'o':
 		{
 			do_cmd_open();
 			break;
 		}
 
-			/* Close a door */
+		/* Close a door */
 		case 'c':
 		{
 			do_cmd_close();
 			break;
 		}
 
-			/* Jam a door with spikes */
+		/* Jam a door with spikes */
 		case 'j':
 		{
 			do_cmd_spike();
 			break;
 		}
 
-			/* Bash a door */
+		/* Bash a door */
 		case 'B':
 		{
 			do_cmd_bash();
 			break;
 		}
 
-			/* Disarm a trap or chest */
+		/* Disarm a trap or chest */
 		case 'D':
 		{
 			do_cmd_disarm();
@@ -2258,115 +1626,116 @@ static void process_command(void)
 
 		/*** Magic and Prayers ***/
 
-			/* Gain new spells/prayers */
-		case 'G':
-		{
-			do_cmd_study();
-			break;
-		}
-
-			/* Browse a book */
+		/* Browse a book */
 		case 'b':
 		{
 			do_cmd_browse();
 			break;
 		}
 
-			/* Cast a spell */
+		/* Cast a spell */
 		case 'm':
 		{
 			do_cmd_cast_or_pray();
 			break;
 		}
 
-			/* Pray a prayer */
+		/* Pray a prayer */
 		case 'p':
 		{
 			do_cmd_cast_or_pray();
 			break;
 		}
 
+		/*** Specialty Abilities ***/
+
+		/* Interact with specialty abilities*/
+		case 'O':
+		{
+			do_cmd_specialty();
+			break;
+		}
 
 		/*** Use various objects ***/
 
-			/* Inscribe an object */
+		/* Inscribe an object */
 		case '{':
 		{
 			do_cmd_inscribe();
 			break;
 		}
 
-			/* Uninscribe an object */
+		/* Uninscribe an object */
 		case '}':
 		{
 			do_cmd_uninscribe();
 			break;
 		}
 
-			/* Activate an artifact */
+		/* Activate an artifact */
 		case 'A':
 		{
 			do_cmd_activate();
 			break;
 		}
 
-			/* Eat some food */
+		/* Eat some food */
 		case 'E':
 		{
 			do_cmd_eat_food();
 			break;
 		}
 
-			/* Fuel your lantern/torch */
+		/* Fuel your lantern/torch */
 		case 'F':
 		{
 			do_cmd_refill();
 			break;
 		}
 
-			/* Fire an item */
+		/* Fire an item */
 		case 'f':
 		{
-			do_cmd_fire();
+			do_cmd_fire(FIRE_MODE_NORMAL);
 			break;
 		}
 
-			/* Throw an item */
+		/* Throw an item */
 		case 'v':
 		{
-			do_cmd_throw();
+			do_cmd_throw(THROW_MODE_NORMAL);
 			break;
 		}
 
-			/* Aim a wand */
+		/* Aim a wand */
 		case 'a':
 		{
 			do_cmd_aim_wand();
 			break;
 		}
 
-			/* Zap a rod */
+		/* Zap a rod */
 		case 'z':
 		{
 			do_cmd_zap_rod();
 			break;
 		}
 
-			/* Quaff a potion */
+		/* Quaff a potion */
 		case 'q':
 		{
 			do_cmd_quaff_potion();
 			break;
 		}
 
-			/* Read a scroll */
+		/* Read a scroll */
 		case 'r':
 		{
 			do_cmd_read_scroll();
 			break;
 		}
 
-			/* Use a staff */
+		/* Use a staff */
 		case 'u':
 		{
 			do_cmd_use_staff();
@@ -2376,28 +1745,28 @@ static void process_command(void)
 
 		/*** Looking at Things (nearby or on map) ***/
 
-			/* Full dungeon map */
+		/* Full dungeon map */
 		case 'M':
 		{
 			do_cmd_view_map();
 			break;
 		}
 
-			/* Locate player on map */
+		/* Locate player on map */
 		case 'L':
 		{
 			do_cmd_locate();
 			break;
 		}
 
-			/* Look around */
+		/* Look around */
 		case 'l':
 		{
 			do_cmd_look();
 			break;
 		}
 
-			/* Target monster or location */
+		/* Target monster or location */
 		case '*':
 		{
 			do_cmd_target();
@@ -2408,21 +1777,21 @@ static void process_command(void)
 
 		/*** Help and Such ***/
 
-			/* Help */
+		/* Help */
 		case '?':
 		{
 			do_cmd_help();
 			break;
 		}
 
-			/* Identify symbol */
+		/* Identify symbol */
 		case '/':
 		{
 			do_cmd_query_symbol();
 			break;
 		}
 
-			/* Character description */
+		/* Character description */
 		case 'C':
 		{
 			do_cmd_change_name();
@@ -2432,42 +1801,42 @@ static void process_command(void)
 
 		/*** System Commands ***/
 
-			/* Hack -- User interface */
+		/* Hack -- User interface */
 		case '!':
 		{
-			(void) Term_user(0);
+			(void)Term_user(0);
 			break;
 		}
 
-			/* Single line from a pref file */
+		/* Single line from a pref file */
 		case '"':
 		{
 			do_cmd_pref();
 			break;
 		}
 
-			/* Interact with macros */
+		/* Interact with macros */
 		case '@':
 		{
 			do_cmd_macros();
 			break;
 		}
 
-			/* Interact with visuals */
+		/* Interact with visuals */
 		case '%':
 		{
 			do_cmd_visuals();
 			break;
 		}
 
-			/* Interact with colors */
+		/* Interact with colors */
 		case '&':
 		{
 			do_cmd_colors();
 			break;
 		}
 
-			/* Interact with options */
+		/* Interact with options */
 		case '=':
 		{
 			do_cmd_options();
@@ -2478,69 +1847,56 @@ static void process_command(void)
 
 		/*** Misc Commands ***/
 
-			/* Stop doing a shapechange.  From Sangband. */
+		/* Stop doing a shapechange.  From Sangband. */
+		/* Or use a special racial shapechange -BR- */
 		case ']':
 		{
-			do_cmd_unchange();
+			if ((!SCHANGE) &&
+			    (check_ability(SP_BEARSKIN)))
+			{
+				do_cmd_bear_shape();
+			}
+			else do_cmd_unchange();
 			break;
 		}
 
 
-			/* Take notes */
+		/* Take notes */
 		case ':':
 		{
 			do_cmd_note();
 			break;
 		}
 
-			/* Version info */
+		/* Version info */
 		case 'V':
 		{
 			do_cmd_version();
 			break;
 		}
 
-#if 1 /* TNB */
-			/* Quit without save */
-		case KTRL('E'):
-		{
-			if (get_check("Quit without save? "))
-			{
-				/* Stop playing */
-				p_ptr->playing = FALSE;
-	
-				/* Leaving */
-				p_ptr->leaving = TRUE;
-	
-				/* Don't save upon exit */
-				exit_skip_save = TRUE;
-			}
-			break;
-		}
-#endif /* TNB */
-
-			/* Repeat level feeling */
+		/* Repeat level feeling */
 		case KTRL('F'):
 		{
 			do_cmd_feeling();
 			break;
 		}
 
-			/* Show previous message */
+		/* Show previous message */
 		case KTRL('O'):
 		{
 			do_cmd_message_one();
 			break;
 		}
 
-			/* Show previous messages */
+		/* Show previous messages */
 		case KTRL('P'):
 		{
 			do_cmd_messages();
 			break;
 		}
 
-			/* Redraw the screen */
+		/* Redraw the screen */
 		case KTRL('R'):
 		{
 			do_cmd_redraw();
@@ -2549,7 +1905,7 @@ static void process_command(void)
 
 #ifndef VERIFY_SAVEFILE
 
-			/* Hack -- Save and don't quit */
+		/* Hack -- Save and don't quit */
 		case KTRL('S'):
 		{
 			is_autosave = FALSE;
@@ -2559,14 +1915,26 @@ static void process_command(void)
 
 #endif
 
-			/* Time */
+		/* Time */
 		case KTRL('T'):
 		{
 			do_cmd_time();
 			break;
 		}
 
-			/* Save and quit */
+		/* Quit without saving (TNB) */
+		case KTRL('E'):
+		{
+			if (get_check("Really quit without saving? "))
+			{
+				exit_skip_save = TRUE;
+				p_ptr->playing = FALSE;
+				p_ptr->leaving = TRUE;
+			}
+			break;
+		}
+
+		/* Save and quit */
 		case KTRL('X'):
 		{
 			/* Stop playing */
@@ -2578,14 +1946,14 @@ static void process_command(void)
 			break;
 		}
 
-			/* Quit (commit suicide) */
+		/* Quit (commit suicide) */
 		case 'Q':
 		{
 			do_cmd_suicide();
 			break;
 		}
 
-			/* Check knowledge */
+		/* Check knowledge */
 		case '~':
 		case '|':
 		{
@@ -2593,28 +1961,24 @@ static void process_command(void)
 			break;
 		}
 
-			/* Load "screen dump" */
+		/* Load "screen dump" */
 		case '(':
 		{
 			do_cmd_load_screen();
 			break;
 		}
 
-			/* Save "screen dump" */
+		/* Save "screen dump" */
 		case ')':
 		{
 			do_cmd_save_screen();
 			break;
 		}
 
-			/* Hack -- Unknown command */
+		/* Hack -- Unknown command */
 		default:
 		{
-#if 1 /* TNB */
-			prompt_print("Type '?' for help.");
-#else /* TNB */
 			prt("Type '?' for help.", 0, 0);
-#endif /* TNB */
 			break;
 		}
 	}
@@ -2650,23 +2014,23 @@ static void process_player_aux(void)
 	/* Tracking a monster */
 	if (p_ptr->monster_race_idx)
 	{
-		/* Get the monster lore */
-		monster_lore *l_ptr = &l_list[p_ptr->monster_race_idx];
+	  /* Get the monster lore */
+	  monster_lore *l_ptr = &l_list[p_ptr->monster_race_idx];
 
 		/* Check for change of any kind */
 		if ((old_monster_race_idx != p_ptr->monster_race_idx) ||
-			(old_r_flags1 != l_ptr->flags1) ||
-			(old_r_flags2 != l_ptr->flags2) ||
-			(old_r_flags3 != l_ptr->flags3) ||
-			(old_r_flags4 != l_ptr->flags4) ||
-			(old_r_flags5 != l_ptr->flags5) ||
-			(old_r_flags6 != l_ptr->flags6) ||
-			(old_r_blows0 != l_ptr->blows[0]) ||
-			(old_r_blows1 != l_ptr->blows[1]) ||
-			(old_r_blows2 != l_ptr->blows[2]) ||
-			(old_r_blows3 != l_ptr->blows[3]) ||
-			(old_r_cast_inate != l_ptr->cast_inate) ||
-			(old_r_cast_spell != l_ptr->cast_spell))
+		    (old_r_flags1 != l_ptr->flags1) ||
+		    (old_r_flags2 != l_ptr->flags2) ||
+		    (old_r_flags3 != l_ptr->flags3) ||
+		    (old_r_flags4 != l_ptr->flags4) ||
+		    (old_r_flags5 != l_ptr->flags5) ||
+		    (old_r_flags6 != l_ptr->flags6) ||
+		    (old_r_blows0 != l_ptr->blows[0]) ||
+		    (old_r_blows1 != l_ptr->blows[1]) ||
+		    (old_r_blows2 != l_ptr->blows[2]) ||
+		    (old_r_blows3 != l_ptr->blows[3]) ||
+		    (old_r_cast_inate != l_ptr->cast_inate) ||
+		    (old_r_cast_spell != l_ptr->cast_spell))
 		{
 			/* Memorize old race */
 			old_monster_race_idx = p_ptr->monster_race_idx;
@@ -2698,6 +2062,52 @@ static void process_player_aux(void)
 	}
 }
 
+/*
+ * Helper function for mana gained through special means
+ * (Power Siphon and Soul Siphon).
+ */
+static void special_mana_gain(void)
+{
+	if (p_ptr->mana_gain)
+	{
+		/* Message */
+		if (p_ptr->csp < p_ptr->msp) msg_print("You gain mana.");
+
+		/* Partial fill */
+		if (p_ptr->mana_gain < p_ptr->msp - p_ptr->csp)
+		{
+			p_ptr->csp += p_ptr->mana_gain;
+			p_ptr->mana_gain = 0;
+		}
+		/* Complete Fill */
+		else
+		{
+                        p_ptr->mana_gain -= p_ptr->msp - p_ptr->csp;
+			p_ptr->csp = p_ptr->msp;
+		}
+
+		/*
+		 * Hack - If there is a lot of mana left, it can do damage
+		 * Mega-Hack - Restrict to Necromancers to make it affect Soul Siphon
+		 * and not Power Siphon.
+		 */
+		if ((p_ptr->mana_gain > p_ptr->lev) && (check_ability(SP_EVIL)))
+		{
+			msg_print("You absorb too much mana!");
+			take_hit(damroll(2, 8), "mana burn");
+		}
+
+		/* Paranioa */
+		if (p_ptr->csp > p_ptr->msp) p_ptr->csp = p_ptr->msp;
+
+		/* Clear mana gain */
+       		p_ptr->mana_gain = 0;
+
+		/* Redraw */
+		p_ptr->redraw |= (PR_MANA);
+	}
+}
+
 
 /*
  * Process the player
@@ -2724,6 +2134,8 @@ static void process_player(void)
 {
 	int i;
 
+	int temp_wakeup_chance;
+
 	/*** Check for interupts ***/
 
 	/* Complete resting */
@@ -2733,7 +2145,8 @@ static void process_player(void)
 		if (p_ptr->resting == -1)
 		{
 			/* Stop resting */
-			if ((p_ptr->chp == p_ptr->mhp) && (p_ptr->csp == p_ptr->msp))
+			if ((p_ptr->chp == p_ptr->mhp) &&
+			    (p_ptr->csp == p_ptr->msp))
 			{
 				disturb(0, 0);
 			}
@@ -2743,11 +2156,13 @@ static void process_player(void)
 		else if (p_ptr->resting == -2)
 		{
 			/* Stop resting */
-			if ((p_ptr->chp == p_ptr->mhp) && (p_ptr->csp == p_ptr->msp) &&
-				!p_ptr->blind && !p_ptr->confused && !p_ptr->poisoned &&
-				!p_ptr->afraid && !p_ptr->stun && !p_ptr->cut &&
-				!p_ptr->slow && !p_ptr->paralyzed && !p_ptr->image &&
-				!p_ptr->word_recall)
+			if ((p_ptr->chp == p_ptr->mhp) &&
+			    (p_ptr->csp == p_ptr->msp) &&
+			    !p_ptr->blind && !p_ptr->confused &&
+			    !p_ptr->poisoned && !p_ptr->afraid &&
+			    !p_ptr->stun && !p_ptr->cut &&
+			    !p_ptr->slow && !p_ptr->paralyzed &&
+			    !p_ptr->image && !p_ptr->word_recall)
 			{
 				disturb(0, 0);
 			}
@@ -2757,38 +2172,6 @@ static void process_player(void)
 	/* Handle "abort" */
 	if (!avoid_abort)
 	{
-#if 1 /* TNB */
-		static int turn2 = 1;
-
-		/* Check for "player abort" */
-		if (p_ptr->running || p_ptr->command_rep || (p_ptr->resting &&
-			!(turn2++ % 16)))
-		{
-			char ch;
-
-			/* Do not wait */
-			inkey_scan = TRUE;
-
-			/* Check for a key */
-			inkey_flags = (INKEY_DISTURB);
-			ch = inkey();
-			inkey_flags = 0;
-
-			/* A key was pressed */
-			if (ch)
-			{
-				/* Flush input */
-				flush();
-
-				/* Disturb */
-				disturb(0, 0);
-
-				/* Hack -- Show a Message */
-				msg_print("Cancelled.");
-			}
-
-#else /* not 1 -- TNB  */
-
 		/*
 		 * Originally, with "resting < 0" you could not abort.
 		 * In "resting && !(resting & 0x0F)":
@@ -2797,15 +2180,18 @@ static void process_player(void)
 		 */
 
 		/* Check for "player abort" */
-		if (p_ptr->running || p_ptr->command_rep || (p_ptr->resting &&
-				!((turn * 10) % 0x0F)))
+		if (p_ptr->running ||
+		    p_ptr->command_rep ||
+		    (p_ptr->resting && !((turn * 10) % 0x0F)))
 		{
 			/* Do not wait */
 			inkey_scan = TRUE;
 
 			/* Check for a key */
+			inkey_flags = (INKEY_DISTURB); /* TNB */
 			if (inkey())
 			{
+				inkey_flags = 0; /* TNB */
 				/* Flush input */
 				flush();
 
@@ -2815,11 +2201,12 @@ static void process_player(void)
 				/* Hack -- Show a Message */
 				msg_print("Cancelled.");
 			}
-
-#endif /* not 1 -- TNB */
+			inkey_flags = 0; /* TNB */
 		}
 	}
 
+	/*** Hack - handle special mana gain ***/
+	special_mana_gain();
 
 	/*** Handle actual user input ***/
 
@@ -2827,29 +2214,22 @@ static void process_player(void)
 	do
 	{
 		/* Notice stuff (if needed) */
-		if (p_ptr->notice)
-			notice_stuff();
+		if (p_ptr->notice) notice_stuff();
 
 		/* Update stuff (if needed) */
-		if (p_ptr->update)
-			update_stuff();
+		if (p_ptr->update) update_stuff();
 
 		/* Redraw stuff (if needed) */
-		if (p_ptr->redraw)
-			redraw_stuff();
-
-		redraw_flush();	/* ALLOW_STATUS_EXTRA */
+		if (p_ptr->redraw) redraw_stuff();
 
 		/* Redraw stuff (if needed) */
-		if (p_ptr->window)
-			window_stuff();
+		if (p_ptr->window) window_stuff();
 
 		/* Place the cursor on the player */
 		move_cursor_relative(p_ptr->py, p_ptr->px);
 
 		/* Refresh (optional) */
-		if (fresh_before)
-			Term_fresh();
+		if (fresh_before) Term_fresh();
 
 
 		/* Hack -- Pack Overflow */
@@ -2857,10 +2237,9 @@ static void process_player(void)
 		{
 			int item;
 
-			for (item = INVEN_PACK;
-				item >= INVEN_PACK - p_ptr->pack_size_reduce; item--)
+			for (item = INVEN_PACK; item >= INVEN_PACK - p_ptr->pack_size_reduce; item--)
 			{
-				char o_name[O_NAME_MAX];
+				char o_name[120];
 
 				object_type *o_ptr;
 
@@ -2868,23 +2247,19 @@ static void process_player(void)
 				o_ptr = &inventory[item];
 
 				/* Skip non-objects */
-				if (!o_ptr->k_idx)
-					continue;
+				if (!o_ptr->k_idx) continue;
 
 				/* Disturbing */
 				disturb(0, 0);
 
 				/* Warning */
-				sound(SNDGRP_EVENT, SND_PACK_OVERFLOW, 0); /* ALLOW_SOUND */
 				msg_print("Your pack overflows!");
 
 				/* Describe */
 				object_desc(o_name, o_ptr, TRUE, 3);
 
 				/* Message */
-				sound(SNDGRP_EVENT, SND_PACK_DROP, 0); /* ALLOW_SOUND */
-				msg_format("You drop %s (%c).", o_name,
-					index_to_label(item));
+				msg_format("You drop %s (%c).", o_name, index_to_label(item));
 
 				/* Drop it (carefully) near the player */
 				drop_near(o_ptr, 0, p_ptr->py, p_ptr->px);
@@ -2895,27 +2270,22 @@ static void process_player(void)
 				inven_item_optimize(item);
 
 				/* Notice stuff (if needed) */
-				if (p_ptr->notice)
-					notice_stuff();
+				if (p_ptr->notice) notice_stuff();
 
 				/* Update stuff (if needed) */
-				if (p_ptr->update)
-					update_stuff();
+				if (p_ptr->update) update_stuff();
 
 				/* Redraw stuff (if needed) */
-				if (p_ptr->redraw)
-					redraw_stuff();
+				if (p_ptr->redraw) redraw_stuff();
 
 				/* Window stuff (if needed) */
-				if (p_ptr->window)
-					window_stuff();
+				if (p_ptr->window) window_stuff();
 			}
 		}
 
 
 		/* Hack -- cancel "lurking browse mode" */
-		if (!p_ptr->command_new)
-			p_ptr->command_see = FALSE;
+		if (!p_ptr->command_new) p_ptr->command_see = FALSE;
 
 
 		/* Assume free turn */
@@ -2927,6 +2297,20 @@ static void process_player(void)
 		{
 			/* Take a turn */
 			p_ptr->energy_use = 100;
+		}
+
+		/* Picking up objects */
+		else if (p_ptr->notice & (PN_PICKUP1))
+		{
+			p_ptr->energy_use = py_pickup(1) * 10;
+			p_ptr->notice &= ~(PN_PICKUP0 | PN_PICKUP1);
+		}
+
+		/* Noticing objects (allow pickup) */
+		else if (p_ptr->notice & (PN_PICKUP0))
+		{
+			p_ptr->energy_use = py_pickup(0) * 10;
+			p_ptr->notice &= ~(PN_PICKUP0 | PN_PICKUP1);
 		}
 
 		/* Resting */
@@ -2972,9 +2356,7 @@ static void process_player(void)
 			prt("", 0, 0);
 
 			/* Process the command */
-			command_repeating = TRUE; /* TNB */
 			process_command();
-			command_repeating = FALSE; /* TNB */
 		}
 
 		/* Normal command */
@@ -2993,8 +2375,11 @@ static void process_player(void)
 			process_command();
 		}
 
-		/* Delayed-sound action (ex. do_cmd_wand()) -- ALLOW_SOUND */
-		sound_flush();
+		/*** Hack - squelching ***/
+		do_squelch_pile(p_ptr->py, p_ptr->px);
+
+		/*** Hack - handle special mana gain ***/
+		special_mana_gain();
 
 		/*** Clean up ***/
 
@@ -3006,10 +2391,8 @@ static void process_player(void)
 
 
 			/* Hack -- constant hallucination */
-			if (p_ptr->image)
-				p_ptr->redraw |= (PR_MAP);
+			if (p_ptr->image) p_ptr->redraw |= (PR_MAP);
 
-#if 0 /* TNB */
 
 			/* Shimmer monsters if needed */
 			if (!avoid_other && shimmer_monsters)
@@ -3027,45 +2410,19 @@ static void process_player(void)
 					m_ptr = &m_list[i];
 
 					/* Skip dead monsters */
-					if (!m_ptr->r_idx)
-						continue;
+					if (!m_ptr->r_idx) continue;
 
 					/* Access the monster race */
 					r_ptr = &r_info[m_ptr->r_idx];
 
 					/* Skip non-multi-hued monsters */
-					if (!(r_ptr->flags1 & (RF1_ATTR_MULTI)))
-						continue;
+					if (!(r_ptr->flags1 & (RF1_ATTR_MULTI))) continue;
 
 					/* Reset the flag */
 					shimmer_monsters = TRUE;
 
 					/* Redraw regardless */
 					lite_spot(m_ptr->fy, m_ptr->fx);
-				}
-			}
-
-#endif /* TNB */
-
-			/* Repair "nice" flags */
-			if (repair_mflag_nice)
-			{
-				/* Clear flag */
-				repair_mflag_nice = FALSE;
-
-				/* Process monsters */
-				for (i = 1; i < m_max; i++)
-				{
-					monster_type *m_ptr;
-
-					/* Access monster */
-					m_ptr = &m_list[i];
-
-					/* Skip dead monsters */
-					/* if (!m_ptr->r_idx) continue; */
-
-					/* Clear "nice" flag */
-					m_ptr->mflag &= ~(MFLAG_NICE);
 				}
 			}
 
@@ -3132,8 +2489,81 @@ static void process_player(void)
 		}
 	}
 	while (!p_ptr->energy_use && !p_ptr->leaving);
+
+
+	/* Allowed to automatically pick up things again */
+	p_ptr->auto_pickup_okay = TRUE;
+
+	/*
+	 * Characters are noisy.
+	 * Use the amount of extra (directed) noise the player has made
+	 * this turn to calculate the total amount of ambiant noise.
+	 */
+	temp_wakeup_chance = p_ptr->base_wakeup_chance + add_wakeup_chance;
+
+	/* People don't make much noise when resting. */
+	if (p_ptr->resting) temp_wakeup_chance /= 2;
+
+	/* Characters hidden in shadow have almost perfect stealth. */
+	if ((p_ptr->superstealth) && (!p_ptr->aggravate))
+	{
+		if (temp_wakeup_chance > 200) temp_wakeup_chance = 200;
+	}
+
+
+	/* Increase noise level if necessary. */
+	if (temp_wakeup_chance > total_wakeup_chance)
+		total_wakeup_chance = temp_wakeup_chance;
+
+
+	/* Update noise flow information */
+	update_noise();
+
+	/* Update scent trail */
+	update_smell();
+
+
+	/*
+	 * Reset character vulnerability.  Will be calculated by
+	 * the first member of an animal pack that has a use for it.
+	 */
+	p_ptr->vulnerability = 0;
+
 }
 
+
+
+/*
+ * Handle a standard set of dungeon maintenance tasks:
+ *   notice, update, redraw stuff as needed
+ *   hilite the player
+ *   optional Term_fresh
+ *
+ * Return true if done with this level.
+ */
+static bool dungeon_maintenance(bool force_fresh, bool hilite)
+{
+	/* Notice stuff */
+	if (p_ptr->notice) notice_stuff();
+
+	/* Update stuff */
+	if (p_ptr->update) update_stuff();
+
+	/* Redraw stuff */
+	if (p_ptr->redraw) redraw_stuff();
+
+	/* Redraw stuff */
+	if (p_ptr->window) window_stuff();
+
+	/* Hack -- Hilite the player */
+	if (hilite) move_cursor_relative(p_ptr->py, p_ptr->px);
+
+	/* Optional fresh */
+	if (force_fresh || fresh_after) Term_fresh();
+
+	/* leaving signal */
+	return p_ptr->leaving;
+}
 
 
 /*
@@ -3141,24 +2571,11 @@ static void process_player(void)
  *
  * This function will not exit until the level is completed,
  * the user dies, or the game is terminated.
- *
- * This function is modified in Oangband 0.5.0 to process 
- * monsters with energy greater than the player, then the 
- * player, then remaining monsters.  100 or more energy is still 
- * also required.
- * This function now applies energy to players and monsters.
- * Patch by FM.
  */
 static void dungeon(void)
 {
-
-	monster_type *m_ptr;
-	int i;
-
 	int py = p_ptr->py;
 	int px = p_ptr->px;
-
-	int y, x; /* TNB */
 
 	/* Not leaving */
 	p_ptr->leaving = FALSE;
@@ -3176,20 +2593,11 @@ static void dungeon(void)
 	/* Cancel the health bar */
 	health_track(0);
 
-	sound_monster_reset(); /* ALLOW_SOUND */
-
-#ifdef ALLOW_REMEMBER_RECALL /* TNB */
-	wor_delay_save(FALSE);
-	wor_delay_load(FALSE);
-#endif /* ALLOW_REMEMBER_RECALL -- TNB */
-
 	/* Reset shimmer flags */
 	shimmer_monsters = TRUE;
 	shimmer_objects = TRUE;
 
 	/* Reset repair flags */
-	repair_mflag_born = TRUE;
-	repair_mflag_nice = TRUE;
 	repair_mflag_show = TRUE;
 	repair_mflag_mark = TRUE;
 
@@ -3244,6 +2652,9 @@ static void dungeon(void)
 			{
 				cave_set_feat(py, px, FEAT_LESS);
 			}
+
+			/* Mark the stairs as known */
+			cave_info[py][px] |= (CAVE_MARK);
 		}
 
 		/* Cancel the stair request */
@@ -3258,8 +2669,6 @@ static void dungeon(void)
 	/* Flush messages */
 	msg_print(NULL);
 
-	if (p_ptr->wizard && wiz_auto_lite)
-		wiz_lite(TRUE);	/* TNB */
 
 	/* Hack -- Increase "xtra" depth */
 	character_xtra++;
@@ -3270,58 +2679,35 @@ static void dungeon(void)
 
 
 	/* Update stuff */
-	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
+	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPECIALTY);
 
 	/* Calculate torch radius */
-	p_ptr->update |= (PU_TORCH);
+	p_ptr->update |= (PU_TORCH | PU_MAP_INFO); /* TNB */
 
-	/* Update stuff */
-	update_stuff();
-
-#if 1 /* TNB */
-
-	p_ptr->update |= (PU_MAP_INFO);
-
-	for (y = 0; y < DUNGEON_HGT; y++)
+	/* TNB: reset g_grid lighting and update g_daytime */
 	{
-		for (x = 0; x < DUNGEON_WID; x++)
-		{
-			g_grid[y][x].dark = GRID_LITE_DARK;
-		}
+		int ty, tx;
+		for (ty = 0; ty < DUNGEON_HGT; ty++)
+			for (tx = 0; tx < DUNGEON_WID; tx++)
+				g_grid[ty][tx].dark = GRID_LITE_DARK;
+		g_daytime = !p_ptr->depth &&
+			((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2));
 	}
 
-	/* Set the g_daytime variable. It is only valid in the town */
-	g_daytime = !p_ptr->depth &&
-		((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2));
-
-#endif /* TNB */
+	/* Handle maintenance of the dungeon screen. */
+	(void) dungeon_maintenance(FALSE, FALSE);
 
 	/* Fully update the visuals (and monster distances) */
 	p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_DISTANCE);
-
-	/* Fully update the flow */
-	p_ptr->update |= (PU_FORGET_FLOW | PU_UPDATE_FLOW);
 
 	/* Redraw dungeon */
 	p_ptr->redraw |= (PR_BASIC | PR_EXTRA | PR_MAP);
 
 	/* Window stuff */
-	p_ptr->window |= (PW_INVEN | PW_EQUIP | PW_PLAYER_0 | PW_PLAYER_1);
+	p_ptr->window |= (PW_INVEN | PW_EQUIP | PW_PLAYER_0 | PW_PLAYER_1 | PW_MONSTER | PW_OVERHEAD);
 
-	/* Window stuff */
-	p_ptr->window |= (PW_MONSTER);
-
-	/* Window stuff */
-	p_ptr->window |= (PW_OVERHEAD);
-
-	/* Update stuff */
-	update_stuff();
-
-	/* Redraw stuff */
-	redraw_stuff();
-
-	/* Redraw stuff */
-	window_stuff();
+	/* Handle maintenance of the dungeon screen. */
+	(void) dungeon_maintenance(FALSE, FALSE);
 
 
 	/* Hack -- Decrease "xtra" depth */
@@ -3329,53 +2715,31 @@ static void dungeon(void)
 
 
 	/* Update stuff */
-	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
+	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPECIALTY);
 
 	/* Combine / Reorder the pack */
 	p_ptr->notice |= (PN_COMBINE | PN_REORDER);
 
-#if 1 /* TNB */
-	/* Do this before update_stuff/redraw_stuff so PR_POSITION caused by
-	 * player_place in objcmd_vault_tocave is handled before re-enabling
-	 * drawing in widgets. */
-	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_ENTER + 1);
-#endif /* TNB */
+	/* Handle maintenance of the dungeon screen. */
+	(void) dungeon_maintenance(TRUE, FALSE);
 
-	/* Notice stuff */
-	notice_stuff();
-
-	/* Update stuff */
-	update_stuff();
-
-	/* Redraw stuff */
-	redraw_stuff();
-
-	/* Window stuff */
-	window_stuff();
-
-#if 1 /* TNB */
-	/* Hack -- Enable drawing */
-	/* Do this after <Dungeon-enter> so any custom vault has been assigned. */
-	angtk_widget_lock(FALSE);
-#endif /* TNB */
-
-	/* Refresh */
-	Term_fresh();
-
+	/* TNB: refresh widgets and recenter on player */
+	angtk_cave_changed();
+	Bind_Position(0, 0, 0, p_ptr->py, p_ptr->px);
+	sound_flush();
 
 	/* Handle delayed death */
-	if (p_ptr->is_dead)
-		return;
-
+	if (p_ptr->is_dead) return;
 
 	/* Announce (or repeat) the feeling */
-	if (p_ptr->depth)
-		do_cmd_feeling();
+	if (p_ptr->depth) do_cmd_feeling();
 
 	/* Announce a player ghost challenge. -LM- */
-	if (bones_selector)
-		ghost_challenge();
+	if (bones_selector) ghost_challenge();
 
+	/* Reset noise */
+	total_wakeup_chance = 0;
+	add_wakeup_chance = 0;
 
 	/*** Process this dungeon level ***/
 
@@ -3389,21 +2753,17 @@ static void dungeon(void)
 	while (TRUE)
 	{
 		/* Hack -- Compact the monster list occasionally */
-		if (m_cnt + 32 > MAX_M_IDX)
-			compact_monsters(64);
+		if (m_cnt + 32 > MAX_M_IDX) compact_monsters(64);
 
 		/* Hack -- Compress the monster list occasionally */
-		if (m_cnt + 32 < m_max)
-			compact_monsters(0);
+		if (m_cnt + 32 < m_max) compact_monsters(0);
 
 
 		/* Hack -- Compact the object list occasionally */
-		if (o_cnt + 32 > MAX_O_IDX)
-			compact_objects(64);
+		if (o_cnt + 32 > MAX_O_IDX) compact_objects(64);
 
 		/* Hack -- Compress the object list occasionally */
-		if (o_cnt + 32 < o_max)
-			compact_objects(0);
+		if (o_cnt + 32 < o_max) compact_objects(0);
 
 
 		/*** Apply energy ***/
@@ -3411,157 +2771,41 @@ static void dungeon(void)
 		/* Give the player some energy */
 		p_ptr->energy += extract_energy[p_ptr->pspeed];
 
-		/* Give energy to all monsters */
-		for (i = m_max - 1; i >= 1; i--)
-		{
-
-			/* Access the monster */
-			m_ptr = &m_list[i];
-
-			/* Ignore "dead" monsters */
-			if (!m_ptr->r_idx)
-				continue;
-
-			/* Give this monster some energy */
-			m_ptr->energy += extract_energy[m_ptr->mspeed];
-		}
-
-
 		/* Can the player move? */
 		while (p_ptr->energy >= 100 && !p_ptr->leaving)
 		{
 			/* process monster with even more energy first */
-			process_monsters((byte) (p_ptr->energy + 1));
+			process_monsters((byte)(p_ptr->energy + 1));
 
 			/* if still alive */
 			if (!p_ptr->leaving)
 			{
 				/* Process the player */
 				process_player();
-
 			}
 		}
 
-		/* Notice stuff */
-		if (p_ptr->notice)
-			notice_stuff();
+		/* Handle maintenance of the dungeon screen. */
+		if (dungeon_maintenance(FALSE, TRUE)) break;
 
-		/* Update stuff */
-		if (p_ptr->update)
-			update_stuff();
+		/* Process monsters */
+		process_monsters(0);
 
-		/* Redraw stuff */
-		if (p_ptr->redraw)
-			redraw_stuff();
+		/* Reset Monsters */
+		reset_monsters();
 
-		redraw_flush();	/* ALLOW_STATUS_EXTRA */
-
-		/* Redraw stuff */
-		if (p_ptr->window)
-			window_stuff();
-
-		/* Hack -- Hilite the player */
-		move_cursor_relative(p_ptr->py, p_ptr->px);
-
-		/* Optional fresh */
-#if 0 /* TNB */
-		if (fresh_after)
-			Term_fresh();
-#endif
-
-		/* Handle "leaving" */
-		if (p_ptr->leaving)
-			break;
-
-		/* Process all remaining monsters */
-		process_monsters(100);
-
-		/* Every ten game turns, clear any modifications to the chance that 
-		 * a monster will be disturbed. */
-		if (!(turn % 10))
-			add_wakeup_chance = 0;
-
-		/* Notice stuff */
-		if (p_ptr->notice)
-			notice_stuff();
-
-		/* Update stuff */
-		if (p_ptr->update)
-			update_stuff();
-
-		/* Redraw stuff */
-		if (p_ptr->redraw)
-			redraw_stuff();
-
-		redraw_flush();	/* ALLOW_STATUS_EXTRA */
-
-		/* Redraw stuff */
-		if (p_ptr->window)
-			window_stuff();
-
-		/* Hack -- Hilite the player */
-		move_cursor_relative(p_ptr->py, p_ptr->px);
-
-		/* Optional fresh */
-#if 0 /* TNB */
-		if (fresh_after)
-			Term_fresh();
-#endif
-
-		/* Handle "leaving" */
-		if (p_ptr->leaving)
-			break;
+		/* Handle maintenance of the dungeon screen. */
+		if (dungeon_maintenance(FALSE, TRUE)) break;
 
 		/* Process the world */
 		process_world();
 
-		/* Notice stuff */
-		if (p_ptr->notice)
-			notice_stuff();
-
-		/* Update stuff */
-		if (p_ptr->update)
-			update_stuff();
-
-		/* Redraw stuff */
-		if (p_ptr->redraw)
-			redraw_stuff();
-
-		redraw_flush();	/* ALLOW_STATUS_EXTRA */
-
-		/* Window stuff */
-		if (p_ptr->window)
-			window_stuff();
-
-		/* Hack -- Hilite the player */
-		move_cursor_relative(p_ptr->py, p_ptr->px);
-
-		/* Optional fresh */
-#if 0 /* TNB */
-		if (fresh_after)
-			Term_fresh();
-#endif
-
-		/* Handle "leaving" */
-		if (p_ptr->leaving)
-			break;
+		/* Handle maintenance of the dungeon screen. */
+		if (dungeon_maintenance(FALSE, TRUE)) break;
 
 		/* Count game turns */
 		turn++;
 	}
-
-#ifdef ALLOW_REMEMBER_RECALL /* TNB */
-	wor_save();
-#endif /* ALLOW_REMEMBER_RECALL -- TNB */
-
-#if 1 /* TNB */
-	Term_fresh();
-
-	/* Hack -- No drawing while leaving the level */
-	angtk_widget_lock(TRUE);
-
-	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_LEAVE + 1);
-#endif /* TNB */
 }
 
 
@@ -3574,16 +2818,16 @@ static void process_some_user_pref_files(void)
 	char buf[128];
 
 	/* Process the "user.prf" file */
-	(void) process_pref_file("user.prf");
+	(void)process_pref_file("user.prf");
 
 	/* Access the "race" pref file */
-	sprintf(buf, "%s.prf", p_name + rp_ptr->name);
+	sprintf(buf, "%s.prf", rp_name + rp_ptr->name);
 
 	/* Process that file */
 	process_pref_file(buf);
 
 	/* Access the "class" pref file */
-	sprintf(buf, "%s.prf", cp_ptr->title);
+	sprintf(buf, "%s.prf", cp_name + cp_ptr->name);
 
 	/* Process that file */
 	process_pref_file(buf);
@@ -3592,7 +2836,7 @@ static void process_some_user_pref_files(void)
 	sprintf(buf, "%s.prf", op_ptr->base_name);
 
 	/* Process the "PLAYER.prf" file */
-	(void) process_pref_file(buf);
+	(void)process_pref_file(buf);
 }
 
 
@@ -3629,7 +2873,7 @@ void play_game(bool new_game)
 	/* Initialise the resize hooks */
 	angband_term[0]->resize_hook = resize_map;
 
-	for (i = 1; i < 8; i++)
+	for (i = 1; i < TERM_WIN_MAX; i++)
 	{
 		/* Does the term exist? */
 		if (angband_term[i])
@@ -3646,37 +2890,8 @@ void play_game(bool new_game)
 	}
 
 	/* Hack -- turn off the cursor */
-	(void) Term_set_cursor(0);
+	(void)Term_set_cursor(0);
 
-#if 1 /* TNB */
-	if (!new_game)
-		angtk_eval("angband_load", "init", NULL);
-#endif /* TNB */
-
-	/* Attempt to load */
-	if (!load_player())
-	{
-		/* Oops */
-		quit("broken savefile");
-	}
-
-	/* Nothing loaded */
-	if (!character_loaded)
-	{
-		/* Reset RNG when dead-character savefile is loaded */
-		Rand_quick = TRUE;
-
-		/* Make new player */
-		new_game = TRUE;
-
-		/* The dungeon is not ready */
-		character_dungeon = FALSE;
-	}
-
-	/* Process old character */
-	if (!new_game)
-	{
-	}
 
 	/* Init RNG */
 	if (Rand_quick)
@@ -3701,42 +2916,49 @@ void play_game(bool new_game)
 	}
 
 	/* Roll new character */
-	if (new_game)
+
+	/* We have not already loaded a savefile, and do not require a new game */
+	if ((!character_loaded) && (!new_game))
 	{
-		/* The dungeon is not ready */
+		if (savefile[0])
+		{
+			(void)Term_clear();
+			if (!load_player(FALSE))
+			{
+				quit("The savefile could not be loaded.");
+			}
+		}
+	}
+	else if ((savefile[0]) && (new_game))
+	{
+		(void)load_player(FALSE);
+	}
+
+	/* TNB: either play the loaded character or roll a new one directly */
+	if (!character_loaded || new_game)
+	{
+		new_game = FALSE;
 		character_dungeon = FALSE;
-
-		/* Start in town */
 		p_ptr->depth = 0;
-
-		/* Hack -- seed for flavors */
 		seed_flavor = rand_int(0x10000000);
-
-		/* Hack -- seed for town layout */
 		seed_town = rand_int(0x10000000);
-
-		/* Roll up a new character */
 		player_birth();
-
-		/* Hack -- enter the world */
-		turn = 1;
-
-		/* Read the default options */
-		process_pref_file("birth.prf");
-
-	}
-
-	/* Normal machine (process player name) */
-	if (savefile[0])
-	{
 		process_player_name(FALSE);
+		turn = 1;
+		process_pref_file("birth.prf");
 	}
-
-	/* Weird machine (process player name, pick savefile name) */
 	else
 	{
-		process_player_name(TRUE);
+		p_ptr->update |= (PU_BONUS | PU_TORCH | PU_HP | PU_MANA);
+		update_stuff();
 	}
+
+	/* Character has been loaded; process name, don't change savename */
+	process_player_name(FALSE);
+
+	/* A character has now been loaded */
+	character_loaded = TRUE;
+
 
 	/* Flash a message */
 	prt("Please wait...", 0, 0);
@@ -3746,8 +2968,7 @@ void play_game(bool new_game)
 
 
 	/* Hack -- Enter wizard mode */
-	if (arg_wizard && enter_wizard_mode())
-		p_ptr->wizard = TRUE;
+	if (arg_wizard && enter_wizard_mode()) p_ptr->wizard = TRUE;
 
 
 	/* Flavor the objects */
@@ -3759,7 +2980,6 @@ void play_game(bool new_game)
 	/* Initialize the artifact allocation lists */
 	init_artifacts();
 
-
 	/* Window stuff */
 	p_ptr->window |= (PW_INVEN | PW_EQUIP | PW_PLAYER_0 | PW_PLAYER_1);
 
@@ -3770,24 +2990,18 @@ void play_game(bool new_game)
 	window_stuff();
 
 	/* Process some user pref files */
-	angtk_eval("angband_load", "note", "Loading pref files...", NULL); /* TNB */
 	process_some_user_pref_files();
 
 	/* Set or clear "rogue_like_commands" if requested */
-	if (arg_force_original)
-		rogue_like_commands = FALSE;
-	if (arg_force_roguelike)
-		rogue_like_commands = TRUE;
+	if (arg_force_original) rogue_like_commands = FALSE;
+	if (arg_force_roguelike) rogue_like_commands = TRUE;
 
 	/* React to changes */
 	Term_xtra(TERM_XTRA_REACT, 0);
 
 
 	/* Generate a dungeon level if needed */
-	if (!character_dungeon)
-		angtk_eval("angband_load", "note", "Generating cave...", NULL);	/* TNB */
-	if (!character_dungeon)
-		generate_cave();
+	if (!character_dungeon) generate_cave();
 
 	/* Character is now "complete" */
 	character_generated = TRUE;
@@ -3796,15 +3010,11 @@ void play_game(bool new_game)
 	/* Hack -- Decrease "icky" depth */
 	character_icky--;
 
-	angtk_character_generated(); /* TNB */
-
-
 	/* Start playing */
 	p_ptr->playing = TRUE;
 
 	/* Hack -- Enforce "delayed death" */
-	if (p_ptr->chp < 0)
-		p_ptr->is_dead = TRUE;
+	if (p_ptr->chp < 0) p_ptr->is_dead = TRUE;
 
 	/* Resize / init the map */
 	map_panel_size();
@@ -3825,22 +3035,16 @@ void play_game(bool new_game)
 		dungeon();
 
 		/* Notice stuff */
-		if (p_ptr->notice)
-			notice_stuff();
+		if (p_ptr->notice) notice_stuff();
 
 		/* Update stuff */
-		if (p_ptr->update)
-			update_stuff();
+		if (p_ptr->update) update_stuff();
 
 		/* Redraw stuff */
-		if (p_ptr->redraw)
-			redraw_stuff();
-
-		redraw_flush();	/* ALLOW_STATUS_EXTRA */
+		if (p_ptr->redraw) redraw_stuff();
 
 		/* Window stuff */
-		if (p_ptr->window)
-			window_stuff();
+		if (p_ptr->window) window_stuff();
 
 		/* Cancel the target */
 		target_set_monster(0);
@@ -3852,8 +3056,7 @@ void play_game(bool new_game)
 		forget_view();
 
 		/* Handle "quit and save" */
-		if (!p_ptr->playing && !p_ptr->is_dead)
-			break;
+		if (!p_ptr->playing && !p_ptr->is_dead) break;
 
 		/* Erase the old cave */
 		wipe_o_list();
@@ -3869,8 +3072,7 @@ void play_game(bool new_game)
 			if ((p_ptr->wizard || cheat_live) && !get_check("Die? "))
 			{
 				/* Mark social class, reset age, if needed */
-				if (p_ptr->sc)
-					p_ptr->sc = p_ptr->age = 0;
+				if (p_ptr->sc) p_ptr->sc = p_ptr->age = 0;
 
 				/* Increase age */
 				p_ptr->age++;
@@ -3894,18 +3096,18 @@ void play_game(bool new_game)
 				p_ptr->csp_frac = 0;
 
 				/* Hack -- Healing */
-				(void) set_blind(0);
-				(void) set_confused(0);
-				(void) set_poisoned(0);
-				(void) set_afraid(0);
-				(void) set_paralyzed(0);
-				(void) set_image(0);
-				(void) set_stun(0);
-				(void) set_cut(0);
-				p_ptr->black_breath = FALSE; /* accounting for a new ailment. -LM- */
+				(void)set_blind(0);
+				(void)set_confused(0);
+				(void)set_poisoned(0);
+				(void)set_afraid(0);
+				(void)set_paralyzed(0);
+				(void)set_image(0);
+				(void)set_stun(0);
+				(void)set_cut(0);
+				p_ptr->black_breath = FALSE;	/* accounting for a new ailment. -LM- */
 
 				/* Hack -- Prevent starvation */
-				(void) set_food(PY_FOOD_MAX - 1);
+				(void)set_food(PY_FOOD_MAX - 1);
 
 				/* Hack -- cancel recall */
 				if (p_ptr->word_recall)
@@ -3930,8 +3132,7 @@ void play_game(bool new_game)
 		}
 
 		/* Handle "death" */
-		if (p_ptr->is_dead)
-			break;
+		if (p_ptr->is_dead) break;
 
 		/* Make a new level */
 		generate_cave();
@@ -3943,3 +3144,5 @@ void play_game(bool new_game)
 	/* Quit */
 	quit(NULL);
 }
+
+

@@ -1,8 +1,8 @@
 /* File: object1.c */
 
-/* Object flavors, colors, easy-know, display of modifiers (eg. "(+2 to 
- * strength)"), naming, puralizations, etc., what items 
- * go where in equipment, equipment-related strings, etc., and inventory 
+/* Object flavors, colors, easy-know, display of modifiers (eg. "(+2 to
+ * strength)"), naming, puralizations, etc., what items
+ * go where in equipment, equipment-related strings, etc., and inventory
  * management and display functions.
  *
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
@@ -13,30 +13,31 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
+
 
 /*
- * Max sizes of the following arrays.  Numbers *must* be at least one 
- * greater than the highest sval index for that object type.  Values 
+ * Max sizes of the following arrays.  Numbers *must* be at least one
+ * greater than the highest sval index for that object type.  Values
  * correct for Oangband 0.4.0.
  */
-#define MAX_ROCKS      49 /* Used with rings (min 38) */
-#define MAX_AMULETS    30 /* Used with amulets (min 15) */
-#define MAX_WOODS      51 /* Used with staffs (min 44) */
-#define MAX_METALS     51 /* Used with wands/rods (min 44/44) */
-#define MAX_COLORS     84 /* Used with potions (min 60) */
-#define MAX_SHROOM     25 /* Used with mushrooms (min 20) */
-#define MAX_TITLES     60 /* Used with scrolls (min 48) */
-#define MAX_SYLLABLES 164 /* Used with scrolls (see below) */
+#define MAX_ROCKS      49	/* Used with rings (min 38) */
+#define MAX_AMULETS    30	/* Used with amulets (min 15) */
+#define MAX_WOODS      51	/* Used with staffs (min 44) */
+#define MAX_METALS     51	/* Used with wands/rods (min 44/44) */
+#define MAX_COLORS     84	/* Used with potions (min 60) */
+#define MAX_SHROOM     25	/* Used with mushrooms (min 20) */
+#define MAX_TITLES     60	/* Used with scrolls (min 48) */
+#define MAX_SYLLABLES 164	/* Used with scrolls (see below) */
 
 
 /*
  * Rings (adjectives and colors)
  */
 
-static cptr ring_adj[MAX_ROCKS] = {
+static cptr ring_adj[MAX_ROCKS] =
+{
 	"Adamantite", "Agate", "Alexandrite", "Amethyst", "Aquamarine",
 	"Azurite", "Beryl", "Bloodstone", "Bronze", "Calcite",
 	"Carnelian", "Corundum", "Diamond", "Emerald", "Engagement",
@@ -49,7 +50,8 @@ static cptr ring_adj[MAX_ROCKS] = {
 	"Topaz", "Tortoise Shell", "Turquoise", "Zircon"
 };
 
-static byte ring_col[MAX_ROCKS] = {
+static byte ring_col[MAX_ROCKS] =
+{
 	TERM_L_GREEN, TERM_VIOLET, TERM_GREEN, TERM_VIOLET, TERM_L_BLUE,
 	TERM_L_BLUE, TERM_L_GREEN, TERM_RED, TERM_YELLOW, TERM_WHITE,
 	TERM_RED, TERM_RED, TERM_WHITE, TERM_GREEN, TERM_YELLOW,
@@ -67,17 +69,18 @@ static byte ring_col[MAX_ROCKS] = {
  * Amulets (adjectives and colors)
  */
 
-static cptr amulet_adj[MAX_AMULETS] = {
+static cptr amulet_adj[MAX_AMULETS] =
+{
 	"Agate", "Amber", "Azure", "Bead", "Bone",
 	"Brass", "Bronze", "Cochineal", "Copper", "Coral",
 	"Crystal", "Dragon's Claw", "Driftwood", "Enameled", "Faceted",
 	"Gold", "Golden", "Horn", "Ivory", "Jade",
 	"Jeweled", "Obsidian", "Pewter", "Scarab", "Serpentine",
-	"Shark's Tooth", "Silver", "Stained Glass", "Starstone",
-		"Tortoise Shell"
+	"Shark's Tooth", "Silver", "Stained Glass", "Starstone", "Tortoise Shell"
 };
 
-static byte amulet_col[MAX_AMULETS] = {
+static byte amulet_col[MAX_AMULETS] =
+{
 	TERM_L_WHITE, TERM_ORANGE, TERM_L_BLUE, TERM_L_GREEN, TERM_WHITE,
 	TERM_YELLOW, TERM_ORANGE, TERM_RED, TERM_L_UMBER, TERM_WHITE,
 	TERM_L_WHITE, TERM_L_GREEN, TERM_UMBER, TERM_BLUE, TERM_L_WHITE,
@@ -91,7 +94,8 @@ static byte amulet_col[MAX_AMULETS] = {
  * Staffs (adjectives and colors)
  */
 
-static cptr staff_adj[MAX_WOODS] = {
+static cptr staff_adj[MAX_WOODS] =
+{
 	"Applewood", "Ash", "Aspen", "Balsa", "Bamboo",
 	"Banyan", "Baobab", "Beech", "Birch", "Butternut",
 	"Cedar", "Cherry", "Cottonwood", "Cypress", "Dogwood",
@@ -105,16 +109,17 @@ static cptr staff_adj[MAX_WOODS] = {
 	"Yew"
 };
 
-static byte staff_col[MAX_WOODS] = {
+static byte staff_col[MAX_WOODS] =
+{
 	TERM_L_GREEN, TERM_L_WHITE, TERM_L_UMBER, TERM_L_UMBER, TERM_L_UMBER,
 	TERM_L_UMBER, TERM_SLATE, TERM_WHITE, TERM_L_UMBER, TERM_YELLOW,
 	TERM_L_UMBER, TERM_RED, TERM_L_UMBER, TERM_L_UMBER, TERM_L_UMBER,
 	TERM_L_UMBER, TERM_L_UMBER, TERM_UMBER, TERM_YELLOW, TERM_L_UMBER,
 	TERM_L_UMBER, TERM_L_UMBER, TERM_L_UMBER, TERM_L_UMBER, TERM_UMBER,
-	TERM_UMBER, TERM_SLATE, TERM_WHITE, TERM_L_UMBER, TERM_UMBER,
+	TERM_WHITE, TERM_SLATE, TERM_WHITE, TERM_L_UMBER, TERM_UMBER,
 	TERM_L_UMBER, TERM_YELLOW, TERM_GREEN, TERM_L_UMBER, TERM_L_UMBER,
 	TERM_L_GREEN, TERM_L_UMBER, TERM_UMBER, TERM_L_UMBER, TERM_RED,
-	TERM_L_RED, TERM_UMBER, TERM_UMBER, TERM_L_WHITE, TERM_L_UMBER,
+	TERM_L_RED, TERM_UMBER, TERM_UMBER, TERM_L_WHITE, TERM_L_DARK,
 	TERM_L_UMBER, TERM_L_DARK, TERM_UMBER, TERM_L_UMBER, TERM_SLATE,
 	TERM_L_DARK
 };
@@ -124,7 +129,8 @@ static byte staff_col[MAX_WOODS] = {
  * Wands (adjectives and colors)
  */
 
-static cptr wand_adj[MAX_METALS] = {
+static cptr wand_adj[MAX_METALS] =
+{
 	"Adamantium", "Adamantium-plated", "Aluminum", "Antimony", "Beryllium",
 	"Billon", "Bismuth", "Brass", "Bronze", "Carbonized",
 	"Cast Iron", "Chromium", "Cobalt", "Copper", "Copper-plated",
@@ -138,7 +144,8 @@ static cptr wand_adj[MAX_METALS] = {
 	"Zinc-plated"
 };
 
-static byte wand_col[MAX_METALS] = {
+static byte wand_col[MAX_METALS] =
+{
 	TERM_L_GREEN, TERM_L_GREEN, TERM_L_BLUE, TERM_SLATE, TERM_L_BLUE,
 	TERM_UMBER, TERM_WHITE, TERM_L_UMBER, TERM_ORANGE, TERM_L_DARK,
 	TERM_L_DARK, TERM_WHITE, TERM_BLUE, TERM_UMBER, TERM_UMBER,
@@ -167,7 +174,8 @@ static byte rod_col[MAX_METALS];
  * Mushrooms (adjectives and colors)
  */
 
-static cptr food_adj[MAX_SHROOM] = {
+static cptr food_adj[MAX_SHROOM] =
+{
 	"Blue", "Black", "Black Spotted", "Brown", "Dark Blue",
 	"Dark Green", "Dark Red", "Yellow", "Furry", "Fuzzy",
 	"Green", "Greasy", "Grey", "Light Blue", "Light Green",
@@ -176,7 +184,8 @@ static cptr food_adj[MAX_SHROOM] = {
 
 };
 
-static byte food_col[MAX_SHROOM] = {
+static byte food_col[MAX_SHROOM] =
+{
 	TERM_BLUE, TERM_L_DARK, TERM_L_DARK, TERM_UMBER, TERM_BLUE,
 	TERM_GREEN, TERM_RED, TERM_YELLOW, TERM_L_WHITE, TERM_WHITE,
 	TERM_GREEN, TERM_L_WHITE, TERM_SLATE, TERM_L_BLUE, TERM_L_GREEN,
@@ -191,13 +200,13 @@ static byte food_col[MAX_SHROOM] = {
  * (water, apple juice, slime mold juice, something)
  */
 
-static cptr potion_adj[MAX_COLORS] = {
+static cptr potion_adj[MAX_COLORS] =
+{
 	"Clear", "Light Brown", "Icky Green", "xxx",
 
 	"Amber", "Ashen", "Auburn", "Azure", "Black",
 	"Blue", "Blue Speckled", "Brown", "Brown Speckled", "Bubbling",
-	"Carnation", "Chartreuse", "Chocolate-brown", "Clear Blue",
-		"Clotted Red",
+	"Carnation", "Chartreuse", "Chocolate-brown", "Clear Blue", "Clotted Red",
 	"Cloudy", "Cobalt", "Copper Speckled", "Crimson", "Cyan",
 	"Dark Blue", "Dark Green", "Dark Red", "Dirty", "Frothing",
 	"Gloopy Green", "Gold", "Gold Speckled", "Golden Brown", "Green",
@@ -213,7 +222,8 @@ static cptr potion_adj[MAX_COLORS] = {
 	"Vermilion", "Viscous Pink", "White", "Yellow", "Yellow Dappled"
 };
 
-static byte potion_col[MAX_COLORS] = {
+static byte potion_col[MAX_COLORS] =
+{
 	TERM_WHITE, TERM_L_UMBER, TERM_GREEN, 0,
 	TERM_ORANGE, TERM_WHITE, TERM_UMBER, TERM_L_BLUE, TERM_L_DARK,
 	TERM_BLUE, TERM_BLUE, TERM_UMBER, TERM_UMBER, TERM_L_WHITE,
@@ -238,7 +248,8 @@ static byte potion_col[MAX_COLORS] = {
  * Syllables for scrolls (must be 1-4 letters each)
  */
 
-static cptr syllables[MAX_SYLLABLES] = {
+static cptr syllables[MAX_SYLLABLES] =
+{
 	"a", "ab", "ag", "aks", "ala", "an", "ankh", "app", "arg", "arze",
 	"ash", "aus", "ban", "bar", "bat", "bek", "bie", "bin", "bit", "bjor",
 	"blu", "bot", "bu", "byt", "can", "comp", "con", "cos", "cre", "czra",
@@ -249,9 +260,9 @@ static cptr syllables[MAX_SYLLABLES] = {
 	"kli", "klis", "la", "lech", "man", "mar", "me", "mi", "mic", "mik",
 	"mon", "mung", "mur", "nag", "nej", "nelg", "nep", "ner", "nes", "nis",
 	"nih", "nin", "o", "od", "ood", "org", "orn", "ox", "oxy", "pay",
-	"pet", "ple", "plu", "po", "pot", "prok", "qua", "qur", "re", "rea",
-	"rhov", "ri", "ro", "rog", "rok", "rol", "sa", "san", "sat", "see",
-	"sef", "seh", "shu", "ski", "sna", "sne", "snik", "sno", "so", "sol",
+	"pet","ple", "plu", "po", "pot", "prok", "qua", "qur", "re", "rea",
+	"rhov", "ri", "ro", "rog", "rok", "rol", "sa", "san", "sat","see",
+	"sef", "seh", "shu", "ski", "sna", "sne", "snik","sno", "so", "sol",
 	"sri", "sta", "sun", "ta", "tab", "tem", "ther", "ti", "tox", "trol",
 	"tue", "turs", "u", "ulk", "um", "un", "uni", "ur", "val", "viv",
 	"vly", "vom", "wah", "wed", "werg", "wex", "whon", "wun", "x", "yerg",
@@ -267,6 +278,8 @@ static cptr syllables[MAX_SYLLABLES] = {
 static char scroll_adj[MAX_TITLES][16];
 
 static byte scroll_col[MAX_TITLES];
+
+
 
 
 
@@ -348,7 +361,7 @@ static bool object_easy_know(int i)
 	/* Analyze the "tval" */
 	switch (k_ptr->tval)
 	{
-			/* Spellbooks */
+		/* Spellbooks */
 		case TV_MAGIC_BOOK:
 		case TV_PRAYER_BOOK:
 		case TV_DRUID_BOOK:
@@ -358,7 +371,7 @@ static bool object_easy_know(int i)
 			return (TRUE);
 		}
 
-			/* Simple items */
+		/* Simple items */
 		case TV_FLASK:
 		case TV_JUNK:
 		case TV_BOTTLE:
@@ -368,7 +381,7 @@ static bool object_easy_know(int i)
 			return (TRUE);
 		}
 
-			/* All Food, Potions, Scrolls, Rods */
+		/* All Food, Potions, Scrolls, Rods */
 		case TV_FOOD:
 		case TV_POTION:
 		case TV_SCROLL:
@@ -377,13 +390,12 @@ static bool object_easy_know(int i)
 			return (TRUE);
 		}
 
-			/* Some Rings, Amulets, Lites */
+		/* Some Rings, Amulets, Lites */
 		case TV_RING:
 		case TV_AMULET:
 		case TV_LITE:
 		{
-			if (k_ptr->flags3 & (TR3_EASY_KNOW))
-				return (TRUE);
+			if (k_ptr->flags3 & (TR3_EASY_KNOW)) return (TRUE);
 			return (FALSE);
 		}
 	}
@@ -392,60 +404,6 @@ static bool object_easy_know(int i)
 	return (FALSE);
 }
 
-#if 1 /* TNB */
-
-#define STRINGIFY2(x) (sizeof(x) ? #x : "")
-
-cptr keyword_term_color[16] = {
-	STRINGIFY2(TERM_DARK),
-	STRINGIFY2(TERM_WHITE),
-	STRINGIFY2(TERM_SLATE),
-	STRINGIFY2(TERM_ORANGE),
-	STRINGIFY2(TERM_RED),
-	STRINGIFY2(TERM_GREEN),
-	STRINGIFY2(TERM_BLUE),
-	STRINGIFY2(TERM_UMBER),
-	STRINGIFY2(TERM_L_DARK),
-	STRINGIFY2(TERM_L_WHITE),
-	STRINGIFY2(TERM_VIOLET),
-	STRINGIFY2(TERM_YELLOW),
-	STRINGIFY2(TERM_L_RED),
-	STRINGIFY2(TERM_L_GREEN),
-	STRINGIFY2(TERM_L_BLUE),
-	STRINGIFY2(TERM_L_UMBER)
-};
-
-static void init_flavor(void)
-{
-	int n = 0;
-	int max[7];
-	byte *attr[7];
-
-	max[n] = MAX_AMULETS;
-	attr[n++] = amulet_col;
-
-	max[n] = MAX_SHROOM;
-	attr[n++] = food_col;
-
-	max[n] = MAX_COLORS;
-	attr[n++] = potion_col;
-
-	max[n] = MAX_ROCKS;
-	attr[n++] = ring_col;
-
-	max[n] = MAX_METALS;
-	attr[n++] = rod_col;
-
-	max[n] = MAX_WOODS;
-	attr[n++] = staff_col;
-
-	max[n] = MAX_METALS;
-	attr[n++] = wand_col;
-
-	angtk_flavor_init(max, attr);
-}
-
-#endif /* TNB */
 
 /*
  * Prepare the "variable" part of the "k_info" array.
@@ -478,6 +436,36 @@ static void init_flavor(void)
  *
  * Hack -- color useless spellbooks of the player's realm grey. -LM-
  */
+static void init_flavor(void) /* TNB */
+{
+	int n = 0;
+	int max[7];
+	byte *attr[7];
+
+	max[n] = MAX_AMULETS;
+	attr[n++] = amulet_col;
+
+	max[n] = MAX_SHROOM;
+	attr[n++] = food_col;
+
+	max[n] = MAX_COLORS;
+	attr[n++] = potion_col;
+
+	max[n] = MAX_ROCKS;
+	attr[n++] = ring_col;
+
+	max[n] = MAX_METALS;
+	attr[n++] = rod_col;
+
+	max[n] = MAX_WOODS;
+	attr[n++] = staff_col;
+
+	max[n] = MAX_METALS;
+	attr[n++] = wand_col;
+
+	angtk_flavor_init(max, attr);
+}
+
 void flavor_init(void)
 {
 	int i, j;
@@ -513,9 +501,7 @@ void flavor_init(void)
 		temp_col = ring_col[i];
 		ring_col[i] = ring_col[j];
 		ring_col[j] = temp_col;
-#if 1 /* TNB */
-		angtk_flavor_swap(FLAVOR_RING, i, j);
-#endif
+		angtk_flavor_swap(FLAVOR_RING, i, j); /* TNB */
 	}
 
 	/* Amulets have "amulet colors" */
@@ -528,9 +514,7 @@ void flavor_init(void)
 		temp_col = amulet_col[i];
 		amulet_col[i] = amulet_col[j];
 		amulet_col[j] = temp_col;
-#if 1 /* TNB */
-		angtk_flavor_swap(FLAVOR_AMULET, i, j);
-#endif
+		angtk_flavor_swap(FLAVOR_AMULET, i, j); /* TNB */
 	}
 
 	/* Staffs */
@@ -543,9 +527,7 @@ void flavor_init(void)
 		temp_col = staff_col[i];
 		staff_col[i] = staff_col[j];
 		staff_col[j] = temp_col;
-#if 1 /* TNB */
-		angtk_flavor_swap(FLAVOR_STAFF, i, j);
-#endif
+		angtk_flavor_swap(FLAVOR_STAFF, i, j); /* TNB */
 	}
 
 	/* Wands */
@@ -558,9 +540,7 @@ void flavor_init(void)
 		temp_col = wand_col[i];
 		wand_col[i] = wand_col[j];
 		wand_col[j] = temp_col;
-#if 1 /* TNB */
-		angtk_flavor_swap(FLAVOR_WAND, i, j);
-#endif
+		angtk_flavor_swap(FLAVOR_WAND, i, j); /* TNB */
 	}
 
 	/* Rods */
@@ -573,9 +553,7 @@ void flavor_init(void)
 		temp_col = rod_col[i];
 		rod_col[i] = rod_col[j];
 		rod_col[j] = temp_col;
-#if 1 /* TNB */
-		angtk_flavor_swap(FLAVOR_ROD, i, j);
-#endif
+		angtk_flavor_swap(FLAVOR_ROD, i, j); /* TNB */
 	}
 
 	/* Foods (Mushrooms) */
@@ -588,9 +566,7 @@ void flavor_init(void)
 		temp_col = food_col[i];
 		food_col[i] = food_col[j];
 		food_col[j] = temp_col;
-#if 1 /* TNB */
-		angtk_flavor_swap(FLAVOR_MUSHROOM, i, j);
-#endif
+		angtk_flavor_swap(FLAVOR_MUSHROOM, i, j); /* TNB */
 	}
 
 	/* Potions */
@@ -603,9 +579,7 @@ void flavor_init(void)
 		temp_col = potion_col[i];
 		potion_col[i] = potion_col[j];
 		potion_col[j] = temp_col;
-#if 1 /* TNB */
-		angtk_flavor_swap(FLAVOR_POTION, i, j);
-#endif
+		angtk_flavor_swap(FLAVOR_POTION, i, j); /* TNB */
 	}
 
 	/* Scrolls (random titles) */
@@ -642,8 +616,7 @@ void flavor_init(void)
 				}
 
 				/* Stop before getting too long */
-				if (strlen(buf) + 1 + strlen(tmp) > 15)
-					break;
+				if (strlen(buf) + 1 + strlen(tmp) > 15) break;
 
 				/* Add a space */
 				strcat(buf, " ");
@@ -653,7 +626,7 @@ void flavor_init(void)
 			}
 
 			/* Save the title */
-			strcpy(scroll_adj[i], buf + 1);
+			strcpy(scroll_adj[i], buf+1);
 
 			/* Assume okay */
 			okay = TRUE;
@@ -665,14 +638,10 @@ void flavor_init(void)
 				cptr hack2 = scroll_adj[i];
 
 				/* Compare first four characters */
-				if (*hack1++ != *hack2++)
-					continue;
-				if (*hack1++ != *hack2++)
-					continue;
-				if (*hack1++ != *hack2++)
-					continue;
-				if (*hack1++ != *hack2++)
-					continue;
+				if (*hack1++ != *hack2++) continue;
+				if (*hack1++ != *hack2++) continue;
+				if (*hack1++ != *hack2++) continue;
+				if (*hack1++ != *hack2++) continue;
 
 				/* Not okay */
 				okay = FALSE;
@@ -682,8 +651,7 @@ void flavor_init(void)
 			}
 
 			/* Break when done */
-			if (okay)
-				break;
+			if (okay) break;
 		}
 
 		/* All scrolls are white. */
@@ -700,33 +668,29 @@ void flavor_init(void)
 		object_kind *k_ptr = &k_info[i];
 
 		/* Skip "empty" objects */
-		if (!k_ptr->name)
-			continue;
+		if (!k_ptr->name) continue;
 
 		/* Extract "flavor" (if any) */
 		k_ptr->flavor = object_flavor(i);
 
 		/* No flavor yields aware */
-		if (!k_ptr->flavor)
-			k_ptr->aware = TRUE;
+		if (!k_ptr->flavor) k_ptr->aware = TRUE;
 
 		/* Check for "easily known" */
 		k_ptr->easy_know = object_easy_know(i);
 	}
 
 
-	/* Hack -- Spellbooks of the player's realm with no useable spells 
+	/* Hack -- Spellbooks of the player's realm with no useable spells
 	 * appear grey.
 	 */
 	if (mp_ptr->spell_book)
 	{
 		for (i = 0; i <= SV_BOOK_MAX; i++)
 		{
-			object_kind *k_ptr =
-				&k_info[lookup_kind(mp_ptr->spell_book, i)];
+			object_kind *k_ptr = &k_info[lookup_kind(mp_ptr->spell_book, i)];
 			if (mp_ptr->book_start_index[i] ==
-				mp_ptr->book_start_index[i + 1]) k_ptr->d_attr =
-					TERM_SLATE;
+			mp_ptr->book_start_index[i+1]) k_ptr->d_attr = TERM_SLATE;
 		}
 	}
 }
@@ -737,19 +701,18 @@ void flavor_init(void)
  *
  * Hack - set the listing color of a spellbook with no useable spells to grey -LM-
  */
-byte proc_list_color_hack(object_type * o_ptr)
+byte proc_list_color_hack(object_type *o_ptr)
 {
 	/* Hack -- Spellbooks with no useable spells are grey. */
-	if ((mp_ptr->spell_book == o_ptr->tval) &&
-		(mp_ptr->book_start_index[o_ptr->sval] ==
-			mp_ptr->book_start_index[o_ptr->sval + 1]))
+	if ((mp_ptr->spell_book == o_ptr->tval)
+		&& (mp_ptr->book_start_index[o_ptr->sval] ==
+		mp_ptr->book_start_index[o_ptr->sval + 1]))
 	{
 		return (TERM_SLATE);
 	}
 
 	/* Otherwise, get the color normally. */
-	else
-		return (tval_to_attr[o_ptr->tval & 0x7F]);
+	else return(tval_to_attr[o_ptr->tval & 0x7F]);
 }
 
 
@@ -833,7 +796,7 @@ void reset_visuals(bool unused)
 /*
  * Obtain the "flags" for an item
  */
-void object_flags(object_type * o_ptr, u32b * f1, u32b * f2, u32b * f3)
+void object_flags(object_type *o_ptr, u32b *f1, u32b *f2, u32b *f3)
 {
 	object_kind *k_ptr = &k_info[o_ptr->k_idx];
 
@@ -900,8 +863,7 @@ void object_flags(object_type * o_ptr, u32b * f1, u32b * f2, u32b * f3)
 /*
  * Obtain the "flags" for an item which is known to the player
  */
-void object_flags_known(object_type * o_ptr, u32b * f1, u32b * f2,
-	u32b * f3)
+void object_flags_known(object_type *o_ptr, u32b *f1, u32b *f2, u32b *f3)
 {
 	bool spoil = FALSE;
 
@@ -911,8 +873,7 @@ void object_flags_known(object_type * o_ptr, u32b * f1, u32b * f2,
 	(*f1) = (*f2) = (*f3) = 0L;
 
 	/* Must be identified */
-	if (!object_known_p(o_ptr))
-		return;
+	if (!object_known_p(o_ptr)) return;
 
 	/* Base object */
 	(*f1) = k_ptr->flags1;
@@ -931,19 +892,16 @@ void object_flags_known(object_type * o_ptr, u32b * f1, u32b * f2,
 
 #ifdef SPOIL_ARTIFACTS
 	/* Full knowledge for some artifacts */
-	if (artifact_p(o_ptr))
-		spoil = TRUE;
+	if (artifact_p(o_ptr)) spoil = TRUE;
 #endif
 
 #ifdef SPOIL_EGO_ITEMS
 	/* Full knowledge for some ego-items */
-	if (ego_item_p(o_ptr))
-		spoil = TRUE;
+	if (ego_item_p(o_ptr)) spoil = TRUE;
 #endif
 
 	/* Need full knowledge or spoilers */
-	if (!spoil && !(o_ptr->ident & IDENT_MENTAL))
-		return;
+	if (!spoil && !(o_ptr->ident & IDENT_MENTAL)) return;
 
 	/* Artifact */
 	if (o_ptr->name1)
@@ -956,8 +914,7 @@ void object_flags_known(object_type * o_ptr, u32b * f1, u32b * f2,
 	}
 
 	/* Full knowledge for *identified* objects */
-	if (!(o_ptr->ident & IDENT_MENTAL))
-		return;
+	if (!(o_ptr->ident & IDENT_MENTAL)) return;
 
 	/* Extra powers.  Special throwing weapon ability added. */
 	switch (o_ptr->xtra1)
@@ -1118,9 +1075,9 @@ void object_flags_known(object_type * o_ptr, u32b * f1, u32b * f2,
  * Amulet or Necklace).   They will NEVER "append" the "k_info" name.  But,
  * they will append the artifact name, just like any artifact, if known.
  *
- * Special Wands, Rods, and Staffs will be identified even if they are 
- * only aware, not fully identified.  Of course, charges will not be shown. 
- * -LM- 
+ * Special Wands, Rods, and Staffs will be identified even if they are
+ * only aware, not fully identified.  Of course, charges will not be shown.
+ * -LM-
  *
  * None of the Special Rings/Amulets are "EASY_KNOW", though they could be,
  * at least, those which have no "pluses", such as the three artifact lites.
@@ -1146,7 +1103,7 @@ void object_flags_known(object_type * o_ptr, u32b * f1, u32b * f2,
  *   2 -- Amulet of Death [1,+3] (+2 to Stealth)
  *   3 -- Rings of Death [1,+3] (+2 to Stealth) {nifty}
  */
-void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
+void object_desc(char *buf, object_type *o_ptr, int pref, int mode)
 {
 	cptr basenm, modstr;
 
@@ -1163,6 +1120,8 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 	bool show_weapon;
 	bool show_armour;
 
+	bool fake_art;
+
 	char *b;
 
 	char *t;
@@ -1176,6 +1135,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 	char c1 = '{', c2 = '}';
 
 	char discount_buf[80];
+	char insc_buf[80];
 
 	u32b f1, f2, f3;
 
@@ -1198,8 +1158,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 	flavor = (k_ptr->flavor ? TRUE : FALSE);
 
 	/* Allow flavors to be hidden when aware */
-	if (aware && !show_flavors)
-		flavor = FALSE;
+	if (aware && !show_flavors) flavor = FALSE;
 
 	/* Assume no name appending */
 	append_name = FALSE;
@@ -1210,6 +1169,9 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 	/* Assume no need to show "armour" bonuses */
 	show_armour = FALSE;
 
+	/* Check to see if it has been inscribed as a fake artifact */
+	fake_art = (o_ptr->note && strchr(quark_str(o_ptr->note), '#'));
+
 	/* Extract default "base" string */
 	basenm = (k_name + k_ptr->name);
 
@@ -1219,7 +1181,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 	/* Analyze the object */
 	switch (o_ptr->tval)
 	{
-			/* Some objects are easy to describe */
+		/* Some objects are easy to describe */
 		case TV_SKELETON:
 		case TV_BOTTLE:
 		case TV_JUNK:
@@ -1230,7 +1192,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			break;
 		}
 
-			/* Missiles/Bows/Weapons */
+		/* Missiles/Bows/Weapons */
 		case TV_SHOT:
 		case TV_BOLT:
 		case TV_ARROW:
@@ -1244,7 +1206,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			break;
 		}
 
-			/* Armour */
+		/* Armour */
 		case TV_BOOTS:
 		case TV_GLOVES:
 		case TV_CLOAK:
@@ -1259,39 +1221,35 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			break;
 		}
 
-			/* Lites (including a few "Specials") */
+		/* Lites (including a few "Specials") */
 		case TV_LITE:
 		{
 			break;
 		}
 
-			/* Amulets (including a few "Specials") */
+		/* Amulets (including a few "Specials") */
 		case TV_AMULET:
 		{
 			/* Hack -- Known artifacts */
-			if (artifact_p(o_ptr) && aware)
-				break;
+			if (artifact_p(o_ptr) && aware) break;
 
 			/* Color the object */
 			modstr = amulet_adj[o_ptr->sval];
-			if (aware)
-				append_name = TRUE;
+			if (aware) append_name = TRUE;
 			basenm = (flavor ? "& # Amulet~" : "& Amulet~");
 
 			break;
 		}
 
-			/* Rings (including a few "Specials") */
+		/* Rings (including a few "Specials") */
 		case TV_RING:
 		{
 			/* Hack -- Known artifacts */
-			if (artifact_p(o_ptr) && aware)
-				break;
+			if (artifact_p(o_ptr) && aware) break;
 
 			/* Color the object */
 			modstr = ring_adj[o_ptr->sval];
-			if (aware)
-				append_name = TRUE;
+			if (aware) append_name = TRUE;
 			basenm = (flavor ? "& # Ring~" : "& Ring~");
 
 			/* Mega-Hack -- The One Ring */
@@ -1303,7 +1261,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			break;
 		}
 
-			/* Staffs */
+		/* Staffs */
 		case TV_STAFF:
 		{
 			/* Hack -- Known artifacts */
@@ -1315,14 +1273,13 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 
 			/* Color the object */
 			modstr = staff_adj[o_ptr->sval];
-			if (aware)
-				append_name = TRUE;
+			if (aware) append_name = TRUE;
 			basenm = (flavor ? "& # Staff~" : "& Staff~");
 
 			break;
 		}
 
-			/* Wands */
+		/* Wands */
 		case TV_WAND:
 		{
 			/* Hack -- Known artifacts */
@@ -1334,14 +1291,13 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 
 			/* Color the object */
 			modstr = wand_adj[o_ptr->sval];
-			if (aware)
-				append_name = TRUE;
+			if (aware) append_name = TRUE;
 			basenm = (flavor ? "& # Wand~" : "& Wand~");
 
 			break;
 		}
 
-			/* Rods */
+		/* Rods */
 		case TV_ROD:
 		{
 			/* Hack -- Known artifacts */
@@ -1353,54 +1309,49 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 
 			/* Color the object */
 			modstr = rod_adj[o_ptr->sval];
-			if (aware)
-				append_name = TRUE;
+			if (aware) append_name = TRUE;
 			basenm = (flavor ? "& # Rod~" : "& Rod~");
 
 			break;
 		}
 
-			/* Scrolls */
+		/* Scrolls */
 		case TV_SCROLL:
 		{
 			/* Color the object */
 			modstr = scroll_adj[o_ptr->sval];
-			if (aware)
-				append_name = TRUE;
+			if (aware) append_name = TRUE;
 			basenm = (flavor ? "& Scroll~ titled \"#\"" : "& Scroll~");
 
 			break;
 		}
 
-			/* Potions */
+		/* Potions */
 		case TV_POTION:
 		{
 			/* Color the object */
 			modstr = potion_adj[o_ptr->sval];
-			if (aware)
-				append_name = TRUE;
+			if (aware) append_name = TRUE;
 			basenm = (flavor ? "& # Potion~" : "& Potion~");
 
 			break;
 		}
 
-			/* Food */
+		/* Food */
 		case TV_FOOD:
 		{
 			/* Ordinary food is "boring" */
-			if (o_ptr->sval >= SV_FOOD_MIN_FOOD)
-				break;
+			if (o_ptr->sval >= SV_FOOD_MIN_FOOD) break;
 
 			/* Color the object */
 			modstr = food_adj[o_ptr->sval];
-			if (aware)
-				append_name = TRUE;
+			if (aware) append_name = TRUE;
 			basenm = (flavor ? "& # Mushroom~" : "& Mushroom~");
 
 			break;
 		}
 
-			/* Magic Books */
+		/* Magic Books */
 		case TV_MAGIC_BOOK:
 		{
 			modstr = basenm;
@@ -1408,7 +1359,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			break;
 		}
 
-			/* Prayer Books */
+		/* Prayer Books */
 		case TV_PRAYER_BOOK:
 		{
 			modstr = basenm;
@@ -1416,7 +1367,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			break;
 		}
 
-			/* Druid Books */
+		/* Druid Books */
 		case TV_DRUID_BOOK:
 		{
 			modstr = basenm;
@@ -1424,7 +1375,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			break;
 		}
 
-			/* Necromantic Books */
+		/* Necromantic Books */
 		case TV_NECRO_BOOK:
 		{
 			modstr = basenm;
@@ -1432,14 +1383,14 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			break;
 		}
 
-			/* Hack -- Gold/Gems */
+		/* Hack -- Gold/Gems */
 		case TV_GOLD:
 		{
 			strcpy(buf, basenm);
 			return;
 		}
 
-			/* Hack -- Default -- Used in the "inventory" routine */
+		/* Hack -- Default -- Used in the "inventory" routine */
 		default:
 		{
 			strcpy(buf, "(nothing)");
@@ -1476,9 +1427,9 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			object_desc_chr_macro(t, ' ');
 		}
 
-		/* Hack -- The only one of its kind */
-		else if (artifact_p(o_ptr) && ((known) || ((easy_know) &&
-					(aware))))
+		/* Hack -- The only one of its kind (known real artifacts, or any fake
+		 * artifact). */
+		else if ((artifact_p(o_ptr) && ((known) || ((easy_know) && (aware)))) || fake_art)
 		{
 			object_desc_str_macro(t, "The ");
 		}
@@ -1521,9 +1472,9 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			object_desc_chr_macro(t, ' ');
 		}
 
-		/* Hack -- The only one of its kind */
-		else if (artifact_p(o_ptr) && ((known) || ((easy_know) &&
-					(aware))))
+		/* Hack -- The only one of its kind (known real artifacts, or any fake
+		 * artifact). */
+		else if ((artifact_p(o_ptr) && ((known) || ((easy_know) && (aware)))) || fake_art)
 		{
 			object_desc_str_macro(t, "The ");
 		}
@@ -1536,8 +1487,8 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 	}
 
 	/* Non-artifact perfectly balanced throwing weapons are indicated. */
-	if ((f1 & (TR1_PERFECT_BALANCE)) && (f1 & (TR1_THROWING)) && (known) &&
-		(!o_ptr->name1))
+	if ((f1 & (TR1_PERFECT_BALANCE)) && (f1 & (TR1_THROWING)) &&
+		(known) && (!o_ptr->name1))
 	{
 		object_desc_str_macro(t, "Well-balanced ");
 	}
@@ -1557,8 +1508,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 				char k = t[-1];
 
 				/* Hack -- "Cutlass-es" and "Torch-es" */
-				if ((k == 's') || (k == 'h'))
-					*t++ = 'e';
+				if ((k == 's') || (k == 'h')) *t++ = 'e';
 
 				/* Add an 's' */
 				*t++ = 's';
@@ -1582,15 +1532,27 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 
 
 	/* Append the "kind name" to the "base name" */
-	if (append_name)
+	if (append_name && !fake_art)
 	{
 		object_desc_str_macro(t, " of ");
 		object_desc_str_macro(t, (k_name + k_ptr->name));
 	}
 
 
+	/* Append a 'fake' artifact name, if any, as if it were a real artifact
+	 * name. */
+	if (fake_art)
+	{
+		/* Find the '#'. Everything after it is the fake artifact name. */
+		cptr str = strchr(quark_str(o_ptr->note), '#');
+
+		/* Add the false name. */
+		object_desc_chr_macro(t, ' ');
+		object_desc_str_macro(t, (&str[1]));
+	}
+
 	/* Hack -- Append "Artifact" or "Special" names. */
-	if ((known) || ((easy_know) && (aware)))
+	else if ((known) || ((easy_know) && (aware)))
 	{
 		/* Grab any artifact name */
 		if (o_ptr->name1)
@@ -1611,409 +1573,403 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 		}
 	}
 
-
 	/* Additional details, step 1. */
 	if (mode > 0)
 	{
-		/* Hack -- Chests must be described in detail */
-		if (o_ptr->tval == TV_CHEST)
+	/* Hack -- Chests must be described in detail */
+	if (o_ptr->tval == TV_CHEST)
+	{
+		cptr tail = "";
+
+		/* Not searched yet */
+		if (!known)
 		{
-			cptr tail = "";
+			/* Nothing */
+		}
 
-			/* Not searched yet */
-			if (!known)
+		/* May be "empty" */
+		else if (!o_ptr->pval)
+		{
+			tail = " (empty)";
+		}
+
+		/* May be "disarmed" */
+		else if (o_ptr->pval < 0)
+		{
+			if (chest_traps[0 - o_ptr->pval])
 			{
-				/* Nothing */
+				tail = " (disarmed)";
 			}
-
-			/* May be "empty" */
-			else if (!o_ptr->pval)
-			{
-				tail = " (empty)";
-			}
-
-			/* May be "disarmed" */
-			else if (o_ptr->pval < 0)
-			{
-				if (chest_traps[0 - o_ptr->pval])
-				{
-					tail = " (disarmed)";
-				}
-				else
-				{
-					tail = " (unlocked)";
-				}
-			}
-
-			/* Describe the traps, if any */
 			else
 			{
-				/* Describe the traps */
-				switch (chest_traps[o_ptr->pval])
+				tail = " (unlocked)";
+			}
+		}
+
+		/* Describe the traps, if any */
+		else
+		{
+			/* Describe the traps */
+			switch (chest_traps[o_ptr->pval])
+			{
+				case 0:
 				{
-					case 0:
-					{
-						tail = " (Locked)";
-						break;
-					}
-					case CHEST_LOSE_STR:
-					case CHEST_LOSE_CON:
-					{
-						tail = " (Poison Needle)";
-						break;
-					}
-					case CHEST_POISON:
-					case CHEST_PARALYZE:
-					{
-						tail = " (Gas Trap)";
-						break;
-					}
-					case CHEST_SCATTER:
-					{
-						tail = " (A Strange Rune)";
-						break;
-					}
-					case CHEST_EXPLODE:
-					{
-						tail = " (Explosion Device)";
-						break;
-					}
-					case CHEST_SUMMON:
-					case CHEST_E_SUMMON:
-					case CHEST_H_SUMMON:
-					case CHEST_BIRD_STORM:
-					{
-						tail = " (Summoning Runes)";
-						break;
-					}
-					case CHEST_RUNES_OF_EVIL:
-					{
-						tail = " (Gleaming Black Runes)";
-						break;
-					}
-					default:
-					{
-						tail = " (Multiple Traps)";
-						break;
-					}
+					tail = " (Locked)";
+					break;
+				}
+				case CHEST_LOSE_STR:
+				case CHEST_LOSE_CON:
+				{
+					tail = " (Poison Needle)";
+					break;
+				}
+				case CHEST_POISON:
+				case CHEST_PARALYZE:
+				{
+					tail = " (Gas Trap)";
+					break;
+				}
+				case CHEST_SCATTER:
+				{
+					tail = " (A Strange Rune)";
+					break;
+				}
+				case CHEST_EXPLODE:
+				{
+					tail = " (Explosion Device)";
+					break;
+				}
+				case CHEST_SUMMON:
+				case CHEST_E_SUMMON:
+				case CHEST_H_SUMMON:
+				case CHEST_BIRD_STORM:
+				{
+					tail = " (Summoning Runes)";
+					break;
+				}
+				case CHEST_RUNES_OF_EVIL:
+				{
+					tail = " (Gleaming Black Runes)";
+					break;
+				}
+				default:
+				{
+					tail = " (Multiple Traps)";
+					break;
 				}
 			}
-
-			/* Append the tail */
-			object_desc_str_macro(t, tail);
 		}
 
-
-		/* Display the item like a weapon */
-		if (f3 & (TR3_SHOW_MODS))
-			show_weapon = TRUE;
-
-		/* Display the item like a weapon */
-		if (o_ptr->to_h && o_ptr->to_d)
-			show_weapon = TRUE;
-
-		/* Display the item like armour */
-		if (o_ptr->ac)
-			show_armour = TRUE;
+		/* Append the tail */
+		object_desc_str_macro(t, tail);
+	   }
 
 
-		/* Dump base weapon info */
-		switch (o_ptr->tval)
+	   /* Display the item like a weapon */
+	   if (f3 & (TR3_SHOW_MODS)) show_weapon = TRUE;
+
+	   /* Display the item like a weapon */
+	   if (o_ptr->to_h && o_ptr->to_d) show_weapon = TRUE;
+
+	   /* Display the item like armour */
+	   if (o_ptr->ac) show_armour = TRUE;
+
+
+	   /* Dump base weapon info */
+	   switch (o_ptr->tval)
+	   {
+		/* Missiles */
+		case TV_SHOT:
+		case TV_BOLT:
+		case TV_ARROW:
 		{
-				/* Missiles */
-			case TV_SHOT:
-			case TV_BOLT:
-			case TV_ARROW:
-			{
-				/* Fall through */
-			}
-
-				/* Weapons */
-			case TV_HAFTED:
-			case TV_POLEARM:
-			case TV_SWORD:
-			case TV_DIGGING:
-			{
-				/* Append a "damage" string */
-				object_desc_chr_macro(t, ' ');
-				object_desc_chr_macro(t, p1);
-				object_desc_num_macro(t, o_ptr->dd);
-				object_desc_chr_macro(t, 'd');
-				object_desc_num_macro(t, o_ptr->ds);
-				object_desc_chr_macro(t, p2);
-
-				/* All done */
-				break;
-			}
-
-				/* Bows */
-			case TV_BOW:
-			{
-				/* Extract the "base power", using the weapon's damage dice.  */
-				power = (o_ptr->dd);
-
-				/* Modify the power, if the weapon is known. */
-				if (known)
-				{
-					if (f1 & (TR1_MIGHT1))
-						power += 1;
-					if (f1 & (TR1_MIGHT2))
-						power += 2;
-				}
-
-				/* Append a "power" string */
-				object_desc_chr_macro(t, ' ');
-				object_desc_chr_macro(t, p1);
-				object_desc_chr_macro(t, 'x');
-				object_desc_num_macro(t, power);
-				object_desc_chr_macro(t, p2);
-
-				/* All done */
-				break;
-			}
+			/* Fall through */
 		}
 
-
-		/* Add the weapon bonuses */
-		if (known)
+		/* Weapons */
+		case TV_HAFTED:
+		case TV_POLEARM:
+		case TV_SWORD:
+		case TV_DIGGING:
 		{
-			/* Show the tohit/todam on request */
-			if (show_weapon)
-			{
-				object_desc_chr_macro(t, ' ');
-				object_desc_chr_macro(t, p1);
-				object_desc_int_macro(t, o_ptr->to_h);
-				object_desc_chr_macro(t, ',');
-				object_desc_int_macro(t, o_ptr->to_d);
-				object_desc_chr_macro(t, p2);
-			}
+			/* Append a "damage" string */
+			object_desc_chr_macro(t, ' ');
+			object_desc_chr_macro(t, p1);
+			object_desc_num_macro(t, o_ptr->dd);
+			object_desc_chr_macro(t, 'd');
+			object_desc_num_macro(t, o_ptr->ds);
+			object_desc_chr_macro(t, p2);
 
-			/* Show the tohit if needed */
-			else if (o_ptr->to_h)
-			{
-				object_desc_chr_macro(t, ' ');
-				object_desc_chr_macro(t, p1);
-				object_desc_int_macro(t, o_ptr->to_h);
-				object_desc_chr_macro(t, p2);
-			}
-
-			/* Show the todam if needed */
-			else if (o_ptr->to_d)
-			{
-				object_desc_chr_macro(t, ' ');
-				object_desc_chr_macro(t, p1);
-				object_desc_int_macro(t, o_ptr->to_d);
-				object_desc_chr_macro(t, p2);
-			}
+			/* All done */
+			break;
 		}
 
-
-		/* Add the armor bonuses */
-		if (known)
+		/* Bows */
+		case TV_BOW:
 		{
-			/* Show the armor class info */
-			if (show_armour)
+			/* Extract the "base power", using the weapon's damage dice.  */
+			power = (o_ptr->dd);
+
+			/* Modify the power, if the weapon is known. */
+			if (known)
 			{
-				/* Hack - Special case to make it clear what wearing a 
+				if (f1 & (TR1_MIGHT1)) power += 1;
+				if (f1 & (TR1_MIGHT2)) power += 2;
+			}
+
+			/* Append a "power" string */
+			object_desc_chr_macro(t, ' ');
+			object_desc_chr_macro(t, p1);
+			object_desc_chr_macro(t, 'x');
+			object_desc_num_macro(t, power);
+			object_desc_chr_macro(t, p2);
+
+			/* All done */
+			break;
+		}
+	   }
+
+
+	   /* Add the weapon bonuses */
+	   if (known)
+	   {
+		/* Show the tohit/todam on request */
+		if (show_weapon)
+		{
+			object_desc_chr_macro(t, ' ');
+			object_desc_chr_macro(t, p1);
+			object_desc_int_macro(t, o_ptr->to_h);
+			object_desc_chr_macro(t, ',');
+			object_desc_int_macro(t, o_ptr->to_d);
+			object_desc_chr_macro(t, p2);
+		}
+
+		/* Show the tohit if needed */
+		else if (o_ptr->to_h)
+		{
+			object_desc_chr_macro(t, ' ');
+			object_desc_chr_macro(t, p1);
+			object_desc_int_macro(t, o_ptr->to_h);
+			object_desc_chr_macro(t, p2);
+		}
+
+		/* Show the todam if needed */
+		else if (o_ptr->to_d)
+		{
+			object_desc_chr_macro(t, ' ');
+			object_desc_chr_macro(t, p1);
+			object_desc_int_macro(t, o_ptr->to_d);
+			object_desc_chr_macro(t, p2);
+		}
+	   }
+
+
+	   /* Add the armor bonuses */
+	   if (known)
+	   {
+		/* Show the armor class info */
+		if (show_armour)
+		{
+				/* Hack - Special case to make it clear what wearing a
 				 * shield on the back does to its protective value. -LM-
 				 */
-				if ((p_ptr->shield_on_back) &&
-					(o_ptr == &inventory[INVEN_ARM]))
-				{
-					object_desc_chr_macro(t, ' ');
-					object_desc_chr_macro(t, b1);
-					object_desc_num_macro(t, o_ptr->ac / 3);
-					object_desc_chr_macro(t, p1);
-					object_desc_num_macro(t, o_ptr->ac);
-					object_desc_chr_macro(t, p2);
-					object_desc_chr_macro(t, ',');
-					object_desc_int_macro(t, o_ptr->to_a / 2);
-					object_desc_chr_macro(t, p1);
-					object_desc_int_macro(t, o_ptr->to_a);
-					object_desc_chr_macro(t, p2);
-					object_desc_chr_macro(t, b2);
-				}
-				else
-				{
-					object_desc_chr_macro(t, ' ');
-					object_desc_chr_macro(t, b1);
-					object_desc_num_macro(t, o_ptr->ac);
-					object_desc_chr_macro(t, ',');
-					object_desc_int_macro(t, o_ptr->to_a);
-					object_desc_chr_macro(t, b2);
-				}
-			}
-
-			/* No base armor, but does increase armor */
-			else if (o_ptr->to_a)
+			if ((p_ptr->shield_on_back) && (o_ptr == &inventory[INVEN_ARM]))
 			{
 				object_desc_chr_macro(t, ' ');
 				object_desc_chr_macro(t, b1);
+				object_desc_num_macro(t, o_ptr->ac / 3);
+				object_desc_chr_macro(t, p1);
+				object_desc_num_macro(t, o_ptr->ac);
+				object_desc_chr_macro(t, p2);
+				object_desc_chr_macro(t, ',');
+				object_desc_int_macro(t, o_ptr->to_a / 2);
+				object_desc_chr_macro(t, p1);
+				object_desc_int_macro(t, o_ptr->to_a);
+				object_desc_chr_macro(t, p2);
+				object_desc_chr_macro(t, b2);
+			}
+			else
+			{
+				object_desc_chr_macro(t, ' ');
+				object_desc_chr_macro(t, b1);
+				object_desc_num_macro(t, o_ptr->ac);
+				object_desc_chr_macro(t, ',');
 				object_desc_int_macro(t, o_ptr->to_a);
 				object_desc_chr_macro(t, b2);
 			}
 		}
 
-		/* Hack -- always show base armor */
-		else if (show_armour)
+		/* No base armor, but does increase armor */
+		else if (o_ptr->to_a)
 		{
 			object_desc_chr_macro(t, ' ');
 			object_desc_chr_macro(t, b1);
-			object_desc_num_macro(t, o_ptr->ac);
+			object_desc_int_macro(t, o_ptr->to_a);
 			object_desc_chr_macro(t, b2);
 		}
+	   }
+
+	   /* Hack -- always show base armor */
+	   else if (show_armour)
+	   {
+		object_desc_chr_macro(t, ' ');
+		object_desc_chr_macro(t, b1);
+		object_desc_num_macro(t, o_ptr->ac);
+		object_desc_chr_macro(t, b2);
+	   }
 	}
 
 	/* Additional details, step 2 */
 	if (mode > 1)
 	{
+		/* Hack -- Rods/Wands/Staves may be attuned. */
+	   if (get_attune(o_ptr)) object_desc_str_macro(t, " [attuned]");
+
 		/* Hack -- Wands and Staffs have charges. */
-		if (known && ((o_ptr->tval == TV_STAFF) ||
-				(o_ptr->tval == TV_WAND)))
+	   if (known &&
+	      ((o_ptr->tval == TV_STAFF) ||
+	       (o_ptr->tval == TV_WAND)))
+	   {
+		  /* Dump " (N charges)" */
+		  object_desc_chr_macro(t, ' ');
+		  object_desc_chr_macro(t, p1);
+
+		  /* Clear explaination for staffs. */
+		  if ((o_ptr->tval == TV_STAFF) && (o_ptr->number > 1))
+		  {
+			 object_desc_num_macro(t, o_ptr->number);
+			 object_desc_str_macro(t, "x ");
+		  }
+		  object_desc_num_macro(t, o_ptr->pval);
+		  object_desc_str_macro(t, " charge");
+		  if (o_ptr->pval != 1)
+		  {
+			object_desc_chr_macro(t, 's');
+		  }
+
+		  object_desc_chr_macro(t, p2);
+	   }
+
+	   /* Hack -- Rods have a "charging" indicator.   Now that stacks of rods may
+	    * be in any state of charge or discharge, this now includes a number.
+	    */
+	   else if (known && (o_ptr->tval == TV_ROD))
+	   {
+		/* Hack -- Dump " (# charging)" if relevant */
+		if (o_ptr->timeout)
 		{
-			/* Dump " (N charges)" */
-			object_desc_chr_macro(t, ' ');
-			object_desc_chr_macro(t, p1);
-
-			/* Clear explaination for staffs. */
-			if ((o_ptr->tval == TV_STAFF) && (o_ptr->number > 1))
+			/* Stacks of rods display an exact count of charging rods. */
+			if (o_ptr->number > 1)
 			{
-				object_desc_num_macro(t, o_ptr->number);
-				object_desc_str_macro(t, "x ");
+				/* Paranoia. */
+				if (k_ptr->pval == 0) k_ptr->pval = 1;
+
+				/* Find out how many rods are charging, by dividing
+				 * current timeout by each rod's maximum timeout.
+				 * Ensure that any remainder is rounded up.  Display
+				 * very discharged stacks as merely fully discharged.
+				 */
+				power = (o_ptr->timeout + (k_ptr->pval - 1)) / k_ptr->pval;
+				if (power > o_ptr->number) power = o_ptr->number;
+
+				/* Display prettily. */
+				object_desc_str_macro(t, " (");
+				object_desc_num_macro(t, power);
+				object_desc_str_macro(t, " charging)");
 			}
-			object_desc_num_macro(t, o_ptr->pval);
-			object_desc_str_macro(t, " charge");
-			if (o_ptr->pval != 1)
+
+			/* "one Rod of Perception (1 charging)" would look tacky. */
+			else
 			{
-				object_desc_chr_macro(t, 's');
-			}
-
-			object_desc_chr_macro(t, p2);
-		}
-
-		/* Hack -- Rods have a "charging" indicator.   Now that stacks of rods may 
-		 * be in any state of charge or discharge, this now includes a number.
-		 */
-		else if (known && (o_ptr->tval == TV_ROD))
-		{
-			/* Hack -- Dump " (# charging)" if relevant */
-			if (o_ptr->timeout)
-			{
-				/* Stacks of rods display an exact count of charging rods. */
-				if (o_ptr->number > 1)
-				{
-					/* Paranoia. */
-					if (k_ptr->pval == 0)
-						k_ptr->pval = 1;
-
-					/* Find out how many rods are charging, by dividing 
-					 * current timeout by each rod's maximum timeout.  
-					 * Ensure that any remainder is rounded up.  Display 
-					 * very discharged stacks as merely fully discharged.
-					 */
-					power =
-						(o_ptr->timeout + (k_ptr->pval - 1)) / k_ptr->pval;
-					if (power > o_ptr->number)
-						power = o_ptr->number;
-
-					/* Display prettily. */
-					object_desc_str_macro(t, " (");
-					object_desc_num_macro(t, power);
-					object_desc_str_macro(t, " charging)");
-				}
-
-				/* "one Rod of Perception (1 charging)" would look tacky. */
-				else
-				{
-					object_desc_str_macro(t, " (charging)");
-				}
+				object_desc_str_macro(t, " (charging)");
 			}
 		}
+	   }
 
 
-		/* Hack -- Process Lanterns/Torches */
-		else if ((o_ptr->tval == TV_LITE) && (!artifact_p(o_ptr)))
+	   /* Hack -- Process Lanterns/Torches */
+	   else if ((o_ptr->tval == TV_LITE) && (!artifact_p(o_ptr)))
+	   {
+		/* Hack -- Turns of light for normal lites */
+		object_desc_str_macro(t, " (with ");
+		object_desc_num_macro(t, o_ptr->pval);
+		object_desc_str_macro(t, " turns of light)");
+	   }
+
+
+	   /* Dump "pval" flags for wearable items */
+	   if (known && (f1 & (TR1_PVAL_MASK)))
+	   {
+		cptr tail = "";
+		cptr tail2 = "";
+
+		/* Start the display */
+		object_desc_chr_macro(t, ' ');
+		object_desc_chr_macro(t, p1);
+
+		/* Dump the "pval" itself */
+		object_desc_int_macro(t, o_ptr->pval);
+
+		/* Do not display the "pval" flags */
+		if (f3 & (TR3_HIDE_TYPE))
 		{
-			/* Hack -- Turns of light for normal lites */
-			object_desc_str_macro(t, " (with ");
-			object_desc_num_macro(t, o_ptr->pval);
-			object_desc_str_macro(t, " turns of light)");
+			/* Nothing */
 		}
 
-
-		/* Dump "pval" flags for wearable items */
-		if (known && (f1 & (TR1_PVAL_MASK)))
+		/* Stealth */
+		else if (f1 & (TR1_STEALTH))
 		{
-			cptr tail = "";
-			cptr tail2 = "";
+			/* Dump " to stealth" */
+			tail = " to stealth";
+		}
 
-			/* Start the display */
-			object_desc_chr_macro(t, ' ');
-			object_desc_chr_macro(t, p1);
+		/* Searching */
+		else if (f1 & (TR1_SEARCH))
+		{
+			/* Dump " to searching" */
+			tail = " to searching";
+		}
 
-			/* Dump the "pval" itself */
-			object_desc_int_macro(t, o_ptr->pval);
-
-			/* Do not display the "pval" flags */
-			if (f3 & (TR3_HIDE_TYPE))
-			{
-				/* Nothing */
-			}
-
-			/* Stealth */
-			else if (f1 & (TR1_STEALTH))
-			{
-				/* Dump " to stealth" */
-				tail = " to stealth";
-			}
-
-			/* Searching */
-			else if (f1 & (TR1_SEARCH))
-			{
-				/* Dump " to searching" */
-				tail = " to searching";
-			}
-
-			/* Infravision */
-			else if (f1 & (TR1_INFRA))
-			{
-				/* Dump " to infravision" */
-				tail = " to infravision";
-			}
+		/* Infravision */
+		else if (f1 & (TR1_INFRA))
+		{
+			/* Dump " to infravision" */
+			tail = " to infravision";
+		}
 
 #if 0
 
-			/* Tunneling */
-			else if (f1 & (TR1_TUNNEL))
-			{
-				/* Dump " to digging" */
-				tail = " to digging";
-			}
+		/* Tunneling */
+		else if (f1 & (TR1_TUNNEL))
+		{
+			/* Dump " to digging" */
+			tail = " to digging";
+		}
 
 #endif
 
-			/* Speed */
-			else if (f1 & (TR1_SPEED))
-			{
-				/* Dump " to speed" */
-				tail = " to speed";
-			}
-
-			/* Add the descriptor */
-			object_desc_str_macro(t, tail);
-			object_desc_str_macro(t, tail2);
-
-			/* Finish the display */
-			object_desc_chr_macro(t, p2);
-		}
-
-
-		/* Indicate charging objects, but not rods. */
-		if (known && o_ptr->timeout && o_ptr->tval != TV_ROD)
+		/* Speed */
+		else if (f1 & (TR1_SPEED))
 		{
-			/* Hack -- Dump " (charging)" if relevant */
-			object_desc_str_macro(t, " (charging)");
+			/* Dump " to speed" */
+			tail = " to speed";
 		}
+
+		/* Add the descriptor */
+		object_desc_str_macro(t, tail);
+		object_desc_str_macro(t, tail2);
+
+		/* Finish the display */
+		object_desc_chr_macro(t, p2);
+	   }
+
+
+	   /* Indicate charging objects, but not rods. */
+	   if (known && o_ptr->timeout && o_ptr->tval != TV_ROD)
+	   {
+		/* Hack -- Dump " (charging)" if relevant */
+		object_desc_str_macro(t, " (charging)");
+	   }
 
 	}
 
@@ -2024,7 +1980,39 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 		/* Use standard inscription */
 		if (o_ptr->note)
 		{
-			u = quark_str(o_ptr->note);
+			/* Don't include the fake artifact name in the inscription. */
+			if (fake_art)
+			{
+				char *tmp;
+
+				strcpy(insc_buf, quark_str(o_ptr->note));
+				tmp = insc_buf;
+
+				/* Advance until we hit the '#' marking the beginning of the
+				 * fake artifact name. */
+				for (; *tmp && (*tmp != '#'); tmp++);
+
+				/* Mark what was the '#' as the new end of the string (and the
+				 * inscription). */
+				*tmp = '\0';
+
+				/* Is there a portion of the inscription that was not dedicated
+				 * to the fake artifact name? */
+				if (strlen(insc_buf))
+				{
+					/* The remaining portion becomes the inscription. */
+					u = insc_buf;
+				}
+				else
+				{
+					/* No remaining portion, so no inscription. */
+					u = NULL;
+				}
+			}
+			else /* No fake artifact inscription. */
+			{
+				u = quark_str(o_ptr->note);
+			}
 		}
 
 		/* Use nothing */
@@ -2058,7 +2046,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			v = "tried";
 		}
 
-		/* Use the discount, if any   No annoying inscription for homemade 
+		/* Use the discount, if any   No annoying inscription for homemade
 		 * branded items.
 		 */
 		else if ((o_ptr->discount > 0) && (o_ptr->discount != 80))
@@ -2084,40 +2072,11 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			*t++ = ' ';
 			*t++ = c1;
 
-#if 1 /* TNB */
-
 			/* Standard inscription */
 			if (u)
 			{
 				/* Append the inscription */
-				while (*u)
-					*t++ = *u++;
-			}
-
-			/* Special inscription too */
-			if (u && v)
-			{
-				/* Separator */
-				*t++ = ',';
-				*t++ = ' ';
-			}
-
-			/* Special inscription */
-			if (v)
-			{
-				/* Append the inscription */
-				while (*v)
-					*t++ = *v++;
-			}
-
-#else /* not 1 -- TNB */
-
-			/* Standard inscription */
-			if (u)
-			{
-				/* Append the inscription */
-				while ((t < b + 75) && *u)
-					*t++ = *u++;
+				while ((t < b + 75) && *u) *t++ = *u++;
 			}
 
 			/* Special inscription too */
@@ -2132,31 +2091,20 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 			if (v)
 			{
 				/* Append the inscription */
-				while ((t < b + 75) && *v)
-					*t++ = *v++;
+				while ((t < b + 75) && *v) *t++ = *v++;
 			}
-
-#endif /* TNB */
 
 			/* Terminate the inscription */
 			*t++ = c2;
 		}
 	}
-
-#if 1 /* TNB */
-
-	/* Terminate */
-	*t = '\0';
-
-#else /* not 1 -- TNB */
-
 	/* Truncate overly long descriptions. */
 	if (t - buf > 78)
 	{
 		/* Remove all excess characters. */
 		do
 		{
-			*t-- = '\0';
+			 *t-- = '\0';
 		}
 		while (t - buf > 78);
 
@@ -2172,7 +2120,25 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
 		return;
 	}
 
-#endif /* not 1 -- TNB */
+}
+
+
+/*
+ * Describe an item and pretend the item is fully known and has no flavor.
+ */
+void object_desc_spoil(char *buf, object_type *o_ptr, int pref, int mode)
+{
+	object_type object_type_body;
+	object_type *i_ptr = &object_type_body;
+
+	/* Make a backup */
+	object_copy(i_ptr, o_ptr);
+
+	/* HACK - Pretend the object is in a store inventory */
+	i_ptr->ident |= IDENT_KNOWN;
+
+	/* Describe */
+	object_desc(buf, i_ptr, pref, mode);
 }
 
 
@@ -2180,7 +2146,7 @@ void object_desc(char *buf, object_type * o_ptr, int pref, int mode)
  * Hack -- describe an item currently in a store's inventory
  * This allows an item to *look* like the player is "aware" of it
  */
-void object_desc_store(char *buf, object_type * o_ptr, int pref, int mode)
+void object_desc_store(char *buf, object_type *o_ptr, int pref, int mode)
 {
 	/* Save the "flavor" */
 	byte hack_flavor = k_info[o_ptr->k_idx].flavor;
@@ -2213,13 +2179,35 @@ void object_desc_store(char *buf, object_type * o_ptr, int pref, int mode)
 	k_info[o_ptr->k_idx].aware = hack_aware;
 
 	/* Clear the known flag */
-	if (!hack_known)
-		o_ptr->ident &= ~(IDENT_KNOWN);
+	if (!hack_known) o_ptr->ident &= ~(IDENT_KNOWN);
 }
 
 
 
+/*
+ * Strip an object or artifact name into a buffer
+ */
+void strip_name(char *buf, int k_idx)
+{
+	char *t;
 
+	object_kind *k_ptr = &k_info[k_idx];
+
+	cptr str = (k_name + k_ptr->name);
+
+
+	/* Skip past leading characters */
+	while ((*str == ' ') || (*str == '&')) str++;
+
+	/* Copy useful chars */
+	for (t = buf; *str; str++)
+	{
+		if (*str != '~') *t++ = tolower(*str);
+	}
+
+	/* Terminate the new name */
+	*t = '\0';
+}
 
 
 /*
@@ -2229,12 +2217,10 @@ void object_desc_store(char *buf, object_type * o_ptr, int pref, int mode)
 char index_to_label(int i)
 {
 	/* Indexes for "inven" are easy */
-	if (i < INVEN_WIELD)
-		return (I2A(i));
+	if (i < INVEN_WIELD) return (I2A(i));
 
 	/* Indexes for quiver slots are numeric */
-	if ((i >= INVEN_Q0) && (i <= INVEN_Q9))
-		return (I2A(A2I('0') + i - INVEN_Q0));
+	if ((i >= INVEN_Q0) && (i <= INVEN_Q9)) return (I2A(A2I('0') + i - INVEN_Q0));
 
 	/* Indexes for other "equip" are offset */
 	return (I2A(i - INVEN_WIELD));
@@ -2253,12 +2239,10 @@ s16b label_to_inven(int c)
 	i = (islower(c) ? A2I(c) : -1);
 
 	/* Verify the index */
-	if ((i < 0) || (i > INVEN_PACK))
-		return (-1);
+	if ((i < 0) || (i > INVEN_PACK)) return (-1);
 
 	/* Empty slots can never be chosen */
-	if (!inventory[i].k_idx)
-		return (-1);
+	if (!inventory[i].k_idx) return (-1);
 
 	/* Return the index */
 	return (i);
@@ -2274,8 +2258,7 @@ s16b label_to_equip(int c)
 	int i;
 
 	/* Hack -- handle quiver slots. */
-	if (isdigit(c))
-		i = (D2I(c) + INVEN_Q0);
+	if (isdigit(c)) i = (D2I(c) + INVEN_Q0);
 
 	/* Convert */
 	else
@@ -2284,13 +2267,11 @@ s16b label_to_equip(int c)
 	}
 
 	/* Verify the index */
-	if ((i < INVEN_WIELD) || (i >= INVEN_TOTAL))
-		return (-1);
+	if ((i < INVEN_WIELD) || (i >= INVEN_TOTAL)) return (-1);
 
 
 	/* Empty slots can never be chosen */
-	if (!inventory[i].k_idx)
-		return (-1);
+	if (!inventory[i].k_idx) return (-1);
 
 	/* Return the index */
 	return (i);
@@ -2301,7 +2282,7 @@ s16b label_to_equip(int c)
 /*
  * Determine which equipment slot (if any) an item likes
  */
-s16b wield_slot(object_type * o_ptr)
+s16b wield_slot(object_type *o_ptr)
 {
 	/* Slot for equipment */
 	switch (o_ptr->tval)
@@ -2322,8 +2303,7 @@ s16b wield_slot(object_type * o_ptr)
 		case TV_RING:
 		{
 			/* Use the right hand first */
-			if (!inventory[INVEN_RIGHT].k_idx)
-				return (INVEN_RIGHT);
+			if (!inventory[INVEN_RIGHT].k_idx) return (INVEN_RIGHT);
 
 			/* Use the left hand for swapping (by default) */
 			return (INVEN_LEFT);
@@ -2372,7 +2352,7 @@ s16b wield_slot(object_type * o_ptr)
 			return (INVEN_FEET);
 		}
 
-			/* Ammo asks for first quiver slot. */
+		/* Ammo asks for first quiver slot. */
 		case TV_BOLT:
 		case TV_ARROW:
 		case TV_SHOT:
@@ -2396,64 +2376,30 @@ cptr mention_use(int i)
 	/* Examine the location */
 	switch (i)
 	{
-		case INVEN_WIELD:
-			p = "Wielding";
-			break;
-		case INVEN_BOW:
-			p = "Shooting";
-			break;
-		case INVEN_LEFT:
-			p = "On left hand";
-			break;
-		case INVEN_RIGHT:
-			p = "On right hand";
-			break;
-		case INVEN_NECK:
-			p = "Around neck";
-			break;
-		case INVEN_LITE:
-			p = "Light source";
-			break;
-		case INVEN_BODY:
-			p = "On body";
-			break;
-		case INVEN_OUTER:
-			p = "About body";
-			break;
+		case INVEN_WIELD: p = "Wielding"; break;
+		case INVEN_BOW:	  p = "Shooting"; break;
+		case INVEN_LEFT:  p = "On left hand"; break;
+		case INVEN_RIGHT: p = "On right hand"; break;
+		case INVEN_NECK:  p = "Around neck"; break;
+		case INVEN_LITE:  p = "Light source"; break;
+		case INVEN_BODY:  p = "On body"; break;
+		case INVEN_OUTER: p = "About body"; break;
 		case INVEN_ARM:
 		{
-			if (p_ptr->shield_on_back)
-				p = "On back";
-			else
-				p = "On arm";
+			if (p_ptr->shield_on_back) p = "On back";
+			else p = "On arm";
 			break;
 		}
-		case INVEN_HEAD:
-			p = "On head";
-			break;
-		case INVEN_HANDS:
-			p = "On hands";
-			break;
-		case INVEN_FEET:
-			p = "On feet";
-			break;
-		case INVEN_Q0:
-		case INVEN_Q1:
-		case INVEN_Q2:
-		case INVEN_Q3:
-		case INVEN_Q4:
-		case INVEN_Q5:
-		case INVEN_Q6:
-		case INVEN_Q7:
-		case INVEN_Q8:
-		case INVEN_Q9:
+		case INVEN_HEAD:  p = "On head"; break;
+		case INVEN_HANDS: p = "On hands"; break;
+		case INVEN_FEET:  p = "On feet"; break;
+		case INVEN_Q0:	case INVEN_Q1:	case INVEN_Q2:	case INVEN_Q3:
+		case INVEN_Q4:	case INVEN_Q5:	case INVEN_Q6:
+		case INVEN_Q7:	case INVEN_Q8:	case INVEN_Q9:
 		{
-			p = "In quiver";
-			break;
+			p = "At ready"; break;
 		}
-		default:
-			p = "In pack";
-			break;
+		default:	  p = "In pack"; break;
 	}
 
 	/* Hack -- Heavy weapon */
@@ -2493,64 +2439,30 @@ cptr describe_use(int i)
 
 	switch (i)
 	{
-		case INVEN_WIELD:
-			p = "attacking monsters with";
-			break;
-		case INVEN_BOW:
-			p = "shooting missiles with";
-			break;
-		case INVEN_LEFT:
-			p = "wearing on your left hand";
-			break;
-		case INVEN_RIGHT:
-			p = "wearing on your right hand";
-			break;
-		case INVEN_NECK:
-			p = "wearing around your neck";
-			break;
-		case INVEN_LITE:
-			p = "using to light the way";
-			break;
-		case INVEN_BODY:
-			p = "wearing on your body";
-			break;
-		case INVEN_OUTER:
-			p = "wearing on your back";
-			break;
+		case INVEN_WIELD: p = "attacking monsters with"; break;
+		case INVEN_BOW:	  p = "shooting missiles with"; break;
+		case INVEN_LEFT:  p = "wearing on your left hand"; break;
+		case INVEN_RIGHT: p = "wearing on your right hand"; break;
+		case INVEN_NECK:  p = "wearing around your neck"; break;
+		case INVEN_LITE:  p = "using to light the way"; break;
+		case INVEN_BODY:  p = "wearing on your body"; break;
+		case INVEN_OUTER: p = "wearing on your back"; break;
 		case INVEN_ARM:
 		{
-			if (p_ptr->shield_on_back)
-				p = "carrying on your back";
-			else
-				p = "wearing on your arm";
+			if (p_ptr->shield_on_back) p = "carrying on your back";
+			else p = "wearing on your arm";
 			break;
 		}
-		case INVEN_HEAD:
-			p = "wearing on your head";
-			break;
-		case INVEN_HANDS:
-			p = "wearing on your hands";
-			break;
-		case INVEN_FEET:
-			p = "wearing on your feet";
-			break;
-		case INVEN_Q0:
-		case INVEN_Q1:
-		case INVEN_Q2:
-		case INVEN_Q3:
-		case INVEN_Q4:
-		case INVEN_Q5:
-		case INVEN_Q6:
-		case INVEN_Q7:
-		case INVEN_Q8:
-		case INVEN_Q9:
+		case INVEN_HEAD:  p = "wearing on your head"; break;
+		case INVEN_HANDS: p = "wearing on your hands"; break;
+		case INVEN_FEET:  p = "wearing on your feet"; break;
+		case INVEN_Q0:	case INVEN_Q1:	case INVEN_Q2:	case INVEN_Q3:
+		case INVEN_Q4:	case INVEN_Q5:	case INVEN_Q6:
+		case INVEN_Q7:	case INVEN_Q8:	case INVEN_Q9:
 		{
-			p = "have in your quiver";
-			break;
+			p = "have at the ready"; break;
 		}
-		default:
-			p = "carrying in your pack";
-			break;
+		default:	  p = "carrying in your pack"; break;
 	}
 
 	/* Hack -- Heavy weapon */
@@ -2586,32 +2498,27 @@ cptr describe_use(int i)
 /*
  * Check an item against the item tester info
  */
-bool item_tester_okay(object_type * o_ptr)
+bool item_tester_okay(object_type *o_ptr)
 {
 	/* Hack -- show empty slots if requested. */
-	if (item_tester_full)
-		return (TRUE);
+	if (item_tester_full) return (TRUE);
 
 	/* Require an item */
-	if (!o_ptr->k_idx)
-		return (FALSE);
+	if (!o_ptr->k_idx) return (FALSE);
 
 	/* Hack -- ignore "gold" */
-	if (o_ptr->tval == TV_GOLD)
-		return (FALSE);
+	if (o_ptr->tval == TV_GOLD) return (FALSE);
 
 	/* Check the tval */
 	if (item_tester_tval)
 	{
-		if (!(item_tester_tval == o_ptr->tval))
-			return (FALSE);
+		if (!(item_tester_tval == o_ptr->tval)) return (FALSE);
 	}
 
 	/* Check the hook */
 	if (item_tester_hook)
 	{
-		if (!(*item_tester_hook) (o_ptr))
-			return (FALSE);
+		if (!(*item_tester_hook)(o_ptr)) return (FALSE);
 	}
 
 	/* Assume okay */
@@ -2619,7 +2526,7 @@ bool item_tester_okay(object_type * o_ptr)
 }
 
 
-#if 0 /* TNB */
+
 
 /*
  * Choice window "shadow" of the "show_inven()" function
@@ -2643,8 +2550,7 @@ void display_inven(void)
 		o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Track */
 		z = i + 1;
@@ -2685,17 +2591,15 @@ void display_inven(void)
 		Term_putstr(3, i, n, attr, o_name);
 
 		/* Erase the rest of the line */
-		Term_erase(3 + n, i, 255);
+		Term_erase(3+n, i, 255);
 
 		/* Display the weight if needed */
 		if (show_weights && o_ptr->weight)
 		{
 			int wgt = o_ptr->weight * o_ptr->number;
-			if (use_metric)
-				sprintf(tmp_val, "%3d.%1d kg", make_metric(wgt) / 10,
-					make_metric(wgt) % 10);
-			else
-				sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
+			if (use_metric) sprintf(tmp_val, "%3d.%1d kg",
+				make_metric(wgt) / 10, make_metric(wgt) % 10);
+			else sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
 			Term_putstr(71, i, -1, TERM_WHITE, tmp_val);
 		}
 	}
@@ -2775,14 +2679,13 @@ void display_equip(void)
 		Term_putstr(3, i - INVEN_WIELD, n, attr, o_name);
 
 		/* Erase the rest of the line */
-		Term_erase(3 + n, i - INVEN_WIELD, 255);
+		Term_erase(3+n, i - INVEN_WIELD, 255);
 
 		/* Display the slot description (if needed) */
 		if (show_labels)
 		{
 			Term_putstr(61, i - INVEN_WIELD, -1, TERM_WHITE, "<--");
-			Term_putstr(65, i - INVEN_WIELD, -1, TERM_WHITE,
-				mention_use(i));
+			Term_putstr(65, i - INVEN_WIELD, -1, TERM_WHITE, mention_use(i));
 		}
 
 		/* Display the weight (if needed) */
@@ -2791,11 +2694,9 @@ void display_equip(void)
 			int wgt = o_ptr->weight * o_ptr->number;
 			int col = (show_labels ? 52 : 71);
 
-			if (use_metric)
-				sprintf(tmp_val, "%3d.%1d kg", make_metric(wgt) / 10,
-					make_metric(wgt) % 10);
-			else
-				sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
+			if (use_metric) sprintf(tmp_val, "%3d.%1d kg",
+				make_metric(wgt) / 10, make_metric(wgt) % 10);
+			else sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
 
 			Term_putstr(col, i - INVEN_WIELD, -1, TERM_WHITE, tmp_val);
 		}
@@ -2809,7 +2710,7 @@ void display_equip(void)
 	}
 }
 
-#endif /* 0 -- TNB */
+
 
 /*
  * Display the inventory.
@@ -2818,12 +2719,8 @@ void display_equip(void)
  */
 void show_inven(void)
 {
-#if 1 /* TNB */
-
-	angtk_eval("angband_display", "inven", "show", NULL);
-
-#else /* TNB */
-
+	angtk_eval("angband_display", "inven", "show", NULL); /* TNB */
+	return; /* TNB */
 	int i, j, k, l, z = 0;
 	int col, len, lim;
 
@@ -2837,6 +2734,8 @@ void show_inven(void)
 	byte out_color[24];
 	char out_desc[24][80];
 
+	/* Count number of missiles in the quiver slots. */
+	int ammo_num = quiver_count();
 
 	/* Default length */
 	len = 79 - 50;
@@ -2845,12 +2744,10 @@ void show_inven(void)
 	lim = 79 - 3;
 
 	/* Require space for weight (if needed) */
-	if (show_weights)
-		lim -= 9;
+	if (show_weights) lim -= 9;
 
 	/* Hack -- Only 80 chars in description allowed */
-	if (lim > 79)
-		lim = 79;
+	if (lim > 79) lim = 79;
 
 	/* Find the "final" slot */
 	for (i = 0; i < INVEN_PACK; i++)
@@ -2858,8 +2755,7 @@ void show_inven(void)
 		o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Track */
 		z = i + 1;
@@ -2871,8 +2767,7 @@ void show_inven(void)
 		o_ptr = &inventory[i];
 
 		/* Is this item acceptable? */
-		if (!item_tester_okay(o_ptr))
-			continue;
+		if (!item_tester_okay(o_ptr)) continue;
 
 		/* Describe the object */
 		object_desc(o_name, o_ptr, TRUE, 3);
@@ -2893,12 +2788,10 @@ void show_inven(void)
 		l = strlen(out_desc[k]) + 5;
 
 		/* Be sure to account for the weight */
-		if (show_weights)
-			l += 9;
+		if (show_weights) l += 9;
 
 		/* Maintain the maximum length */
-		if (l > len)
-			len = l;
+		if (l > len) len = l;
 
 		/* Advance to next "line" */
 		k++;
@@ -2925,15 +2818,15 @@ void show_inven(void)
 		/* Clear the line with the (possibly indented) index */
 		if (o_ptr->ident & (IDENT_MENTAL))
 		{
-			c_put_str(TERM_L_BLUE, tmp_val, j + 1, col);
+			c_put_str(TERM_L_BLUE, tmp_val, j+1, col);
 		}
 		else if ((object_known_p(o_ptr)) || (object_aware_p(o_ptr)))
 		{
-			put_str(tmp_val, j + 1, col);
+			put_str(tmp_val, j+1, col);
 		}
 		else
 		{
-			c_put_str(TERM_L_WHITE, tmp_val, j + 1, col);
+			c_put_str(TERM_L_WHITE, tmp_val, j+1, col);
 		}
 
 		/* Display the entry itself */
@@ -2944,25 +2837,23 @@ void show_inven(void)
 		{
 			int wgt = o_ptr->weight * o_ptr->number;
 
-			if (use_metric)
-				sprintf(tmp_val, "%3d.%1d kg", make_metric(wgt) / 10,
-					make_metric(wgt) % 10);
-			else
-				sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
+			if (use_metric) sprintf(tmp_val, "%3d.%1d kg",
+				make_metric(wgt) / 10, make_metric(wgt) % 10);
+			else sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
 
 			put_str(tmp_val, j + 1, 71);
 		}
 	}
 
-	/* 
-	 * Add notes about slots used by the quiver, if we have space, want 
+	/*
+	 * Add notes about slots used by the quiver, if we have space, want
 	 * to show all slots, and have items in the quiver.
 	 */
 	if ((p_ptr->pack_size_reduce) && (item_tester_full) &&
-		(j <= (23 - p_ptr->pack_size_reduce)))
+		(j <= (INVEN_PACK - p_ptr->pack_size_reduce)))
 	{
 		/* Insert a blank dividing line, if we have the space. */
-		if (j <= (22 - p_ptr->pack_size_reduce))
+		if (j <= ((INVEN_PACK - 1) - p_ptr->pack_size_reduce))
 		{
 			j++;
 			prt("", j, col ? col - 2 : col);
@@ -2978,16 +2869,19 @@ void show_inven(void)
 			sprintf(tmp_val, "%c)", index_to_label(INVEN_PACK - i));
 			put_str(tmp_val, j, col);
 
-			/* Hack -- use "(QUIVER)" as a description. */
-			c_put_str(TERM_BLUE, "(QUIVER)", j, col + 3);
+			/* Note amount of ammo */
+			k = (ammo_num > 99) ? 99 : ammo_num;
+
+			/* Hack -- use "(Ready Ammunition)" as a description. */
+			c_put_str(TERM_BLUE, format("(Ready Ammunition) [%2d]", k), j, col + 3);
+
+			/* Reduce ammo count */
+			ammo_num -= k;
 		}
 	}
 
 	/* Make a "shadow" below the list (only if needed) */
-	if (j && (j < 23))
-		prt("", j + 1, col ? col - 2 : col);
-
-#endif /* TNB */
+	if (j && (j < 23)) prt("", j + 1, col ? col - 2 : col);
 }
 
 
@@ -2997,12 +2891,8 @@ void show_inven(void)
  */
 void show_equip(void)
 {
-#if 1 /* TNB */
-
-	angtk_eval("angband_display", "equip", "show", NULL);
-
-#else	/* 1 */	/* TNB */
-
+	angtk_eval("angband_display", "equip", "show", NULL); /* TNB */
+	return; /* TNB */
 	int i, j, k, l;
 	int col, len, lim;
 
@@ -3024,16 +2914,13 @@ void show_equip(void)
 	lim = 76;
 
 	/* Require space for labels (if needed) */
-	if (show_labels)
-		lim -= (14 + 2);
+	if (show_labels) lim -= (14 + 2);
 
 	/* Require space for weight (if needed) */
-	if (show_weights)
-		lim -= 9;
+	if (show_weights) lim -= 9;
 
 	/* Hack -- Only 80 chars in description allowed */
-	if (lim > 79)
-		lim = 79;
+	if (lim > 79) lim = 79;
 
 	/* Scan the equipment list */
 	for (k = 0, i = INVEN_WIELD; i < INVEN_TOTAL; i++)
@@ -3048,8 +2935,7 @@ void show_equip(void)
 		}
 
 		/* Is this item acceptable? */
-		if (!item_tester_okay(o_ptr))
-			continue;
+		if (!item_tester_okay(o_ptr)) continue;
 
 		/* Description */
 		object_desc(o_name, o_ptr, TRUE, 3);
@@ -3070,16 +2956,13 @@ void show_equip(void)
 		l = strlen(out_desc[k]) + (2 + 3);
 
 		/* Increase length for labels (if needed) */
-		if (show_labels)
-			l += (14 + 2);
+		if (show_labels) l += (14 + 2);
 
 		/* Increase length for weight (if needed) */
-		if (show_weights)
-			l += 9;
+		if (show_weights) l += 9;
 
 		/* Maintain the max-length */
-		if (l > len)
-			len = l;
+		if (l > len) len = l;
 
 		/* Advance the entry */
 		k++;
@@ -3102,8 +2985,7 @@ void show_equip(void)
 
 
 		/* Leave an empty line for the blank slot. */
-		if (i == INVEN_BLANK)
-			continue;
+		if (i == INVEN_BLANK) continue;
 
 
 		/* Prepare an index --(-- */
@@ -3112,16 +2994,15 @@ void show_equip(void)
 		/* Clear the line with the (possibly indented) index */
 		if (o_ptr->ident & (IDENT_MENTAL))
 		{
-			c_put_str(TERM_L_BLUE, tmp_val, j + 1, col);
+			c_put_str(TERM_L_BLUE, tmp_val, j+1, col);
 		}
-		else if ((!o_ptr) || (object_known_p(o_ptr)) ||
-			(object_aware_p(o_ptr)))
+		else if ((!o_ptr) || (object_known_p(o_ptr)) || (object_aware_p(o_ptr)))
 		{
-			put_str(tmp_val, j + 1, col);
+			put_str(tmp_val, j+1, col);
 		}
 		else
 		{
-			c_put_str(TERM_L_WHITE, tmp_val, j + 1, col);
+			c_put_str(TERM_L_WHITE, tmp_val, j+1, col);
 		}
 
 		/* Use labels */
@@ -3129,17 +3010,17 @@ void show_equip(void)
 		{
 			/* Mention the use */
 			sprintf(tmp_val, "%-14s: ", mention_use(i));
-			put_str(tmp_val, j + 1, col + 3);
+			put_str(tmp_val, j+1, col + 3);
 
 			/* Display the entry itself */
-			c_put_str(out_color[j], out_desc[j], j + 1, col + 3 + 14 + 2);
+			c_put_str(out_color[j], out_desc[j], j+1, col + 3 + 14 + 2);
 		}
 
 		/* No labels */
 		else
 		{
 			/* Display the entry itself */
-			c_put_str(out_color[j], out_desc[j], j + 1, col + 3);
+			c_put_str(out_color[j], out_desc[j], j+1, col + 3);
 		}
 
 		/* Display the weight if needed */
@@ -3147,21 +3028,16 @@ void show_equip(void)
 		{
 			int wgt = o_ptr->weight * o_ptr->number;
 
-			if (use_metric)
-				sprintf(tmp_val, "%3d.%1d kg", make_metric(wgt) / 10,
-					make_metric(wgt) % 10);
-			else
-				sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
+			if (use_metric) sprintf(tmp_val, "%3d.%1d kg",
+				make_metric(wgt) / 10, make_metric(wgt) % 10);
+			else sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
 
-			put_str(tmp_val, j + 1, 71);
+			put_str(tmp_val, j+1, 71);
 		}
 	}
 
 	/* Make a "shadow" below the list (only if needed) */
-	if (j && (j < 23))
-		prt("", j + 1, col ? col - 2 : col);
-
-#endif	/* not 1 -- TNB */
+	if (j && (j < 23)) prt("", j + 1, col ? col - 2 : col);
 }
 
 
@@ -3175,11 +3051,10 @@ void toggle_inven_equip(void)
 	int j;
 
 	/* Scan windows */
-	for (j = 0; j < 8; j++)
+	for (j = 0; j < TERM_WIN_MAX; j++)
 	{
 		/* Unused */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* Flip inven to equip */
 		if (op_ptr->window_flag[j] & (PW_INVEN))
@@ -3267,8 +3142,7 @@ static bool get_item_allow(int item)
 	}
 
 	/* No inscription */
-	if (!o_ptr->note)
-		return (TRUE);
+	if (!o_ptr->note) return (TRUE);
 
 	/* Find a '!' */
 	s = strchr(quark_str(o_ptr->note), '!');
@@ -3280,8 +3154,7 @@ static bool get_item_allow(int item)
 		if ((s[1] == p_ptr->command_cmd) || (s[1] == '*'))
 		{
 			/* Verify the choice */
-			if (!verify_item("Really try", item))
-				return (FALSE);
+			if (!verify_item("Really try", item)) return (FALSE);
 		}
 
 		/* Find another '!' */
@@ -3334,10 +3207,8 @@ static int get_tag(int *cp, char tag)
 	cptr s;
 
 
-	if (p_ptr->command_wrk == USE_EQUIP)
-		start = INVEN_WIELD;
-	else
-		start = 0;
+	if (p_ptr->command_wrk == USE_EQUIP) start = INVEN_WIELD;
+	else start = 0;
 
 
 	/* Check every object */
@@ -3346,16 +3217,13 @@ static int get_tag(int *cp, char tag)
 		object_type *o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Skip items not of the required tval. */
-		if ((item_tester_tval) && (o_ptr->tval != item_tester_tval))
-			continue;
+		if ((item_tester_tval) && (o_ptr->tval != item_tester_tval)) continue;
 
 		/* Skip empty inscriptions */
-		if (!o_ptr->note)
-			continue;
+		if (!o_ptr->note) continue;
 
 		/* Find a '@' */
 		s = strchr(quark_str(o_ptr->note), '@');
@@ -3416,12 +3284,10 @@ bool scan_floor(int *items, int *item_num, int y, int x, int mode)
 	(*item_num) = 0;
 
 	/* Sanity */
-	if (!in_bounds(y, x))
-		return (FALSE);
+	if (!in_bounds(y, x)) return (FALSE);
 
 	/* Scan all objects in the grid */
-	for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -3432,23 +3298,19 @@ bool scan_floor(int *items, int *item_num, int y, int x, int mode)
 		next_o_idx = o_ptr->next_o_idx;
 
 		/* Item tester */
-		if ((mode & 0x01) && !item_tester_okay(o_ptr))
-			continue;
+		if ((mode & 0x01) && !item_tester_okay(o_ptr)) continue;
 
 		/* Marked */
-		if ((mode & 0x02) && !o_ptr->marked)
-			continue;
+		if ((mode & 0x02) && !o_ptr->marked) continue;
 
 		/* Accept this item */
 		items[num++] = this_o_idx;
 
 		/* Only one */
-		if (mode & 0x04)
-			break;
+		if (mode & 0x04) break;
 
 		/* XXX Hack -- Enforce limit */
-		if (num == 23)
-			break;
+		if (num == 23) break;
 	}
 
 	/* Number of items */
@@ -3462,22 +3324,14 @@ bool scan_floor(int *items, int *item_num, int y, int x, int mode)
 /*
  * Display a list of the items on the floor at the given location. -TNB-
  */
-#if 1 /* TNB */
-
-void show_floor(int y, int x)
+void show_floor(const int *floor_list, int floor_num, bool gold)
 {
-	floor_y = y, floor_x = x;
-	angtk_eval("angband_display", "floor", "show", NULL);
-	floor_y = floor_x = -1;
-}
-
-#else /* TNB */
-
-void show_floor(int *floor_list, int floor_num)
-{
-
+	angtk_eval("angband_display", "floor", "show", NULL); /* TNB */
+	return; /* TNB */
 	int i, j, k, l;
 	int col, len, lim;
+
+	bool blind = ((p_ptr->blind) || (no_lite()));
 
 	object_type *o_ptr;
 
@@ -3485,9 +3339,9 @@ void show_floor(int *floor_list, int floor_num)
 
 	char tmp_val[80];
 
-	int out_index[24];
-	byte out_color[24];
-	char out_desc[24][80];
+	int out_index[23];
+	byte out_color[23];
+	char out_desc[23][80];
 
 	/* Default length */
 	len = 79 - 50;
@@ -3496,20 +3350,26 @@ void show_floor(int *floor_list, int floor_num)
 	lim = 79 - 3;
 
 	/* Require space for weight (if needed) */
-	if (show_weights)
-		lim -= 9;
+	if (show_weights) lim -= 9;
 
-	/* Display the inventory */
+	/* Limit displayed floor items to 23 (screen limits) */
+	if (floor_num > 23) floor_num = 23;
+
+	/* Display the floor */
 	for (k = 0, i = 0; i < floor_num; i++)
 	{
 		o_ptr = &o_list[floor_list[i]];
 
-		/* Is this item acceptable? */
-		if (!item_tester_okay(o_ptr))
-			continue;
+		/* Optionally, show gold */
+		if ((o_ptr->tval != TV_GOLD) || (!gold))
+		{
+			/* Is this item acceptable?  (always rejects gold) */
+			if (!item_tester_okay(o_ptr)) continue;
+		}
 
-		/* Describe the object */
-		object_desc(o_name, o_ptr, TRUE, 3);
+		/* Describe the object.  Less detail if blind. */
+		if (blind) object_desc(o_name, o_ptr, TRUE, 0);
+		else       object_desc(o_name, o_ptr, TRUE, 3);
 
 		/* Hack -- enforce max length */
 		o_name[lim] = '\0';
@@ -3518,7 +3378,7 @@ void show_floor(int *floor_list, int floor_num)
 		out_index[k] = i;
 
 		/* Get inventory color */
-		out_color[k] = tval_to_attr[o_ptr->tval & 0x7F];
+		out_color[k] = tval_to_attr[o_ptr->tval % N_ELEMENTS(tval_to_attr)];
 
 		/* Save the object description */
 		strcpy(out_desc[k], o_name);
@@ -3527,12 +3387,10 @@ void show_floor(int *floor_list, int floor_num)
 		l = strlen(out_desc[k]) + 5;
 
 		/* Be sure to account for the weight */
-		if (show_weights)
-			l += 9;
+		if (show_weights) l += 9;
 
 		/* Maintain the maximum length */
-		if (l > len)
-			len = l;
+		if (l > len) len = l;
 
 		/* Advance to next "line" */
 		k++;
@@ -3566,21 +3424,18 @@ void show_floor(int *floor_list, int floor_num)
 		if (show_weights)
 		{
 			int wgt = o_ptr->weight * o_ptr->number;
-			if (use_metric)
-				sprintf(tmp_val, "%3d.%1d kg", make_metric(wgt) / 10,
-					make_metric(wgt) % 10);
-			else
-				sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
+
+			if (use_metric) sprintf(tmp_val, "%3d.%1d kg",
+				make_metric(wgt) / 10, make_metric(wgt) % 10);
+			else sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
+
 			put_str(tmp_val, j + 1, 71);
 		}
 	}
 
 	/* Make a "shadow" below the list (only if needed) */
-	if (j && (j < 23))
-		prt("", j + 1, col ? col - 2 : col);
+	if (j && (j < 23)) prt("", j + 1, col ? col - 2 : col);
 }
-
-#endif /* TNB */
 
 
 /*
@@ -3597,7 +3452,7 @@ void show_floor(int *floor_list, int floor_num)
  * inventory, or floor, respectively, if the proper flag was given,
  * and there are any acceptable items in that location.
  *
- * Any of these are displayed (even if no acceptable items are in that 
+ * Any of these are displayed (even if no acceptable items are in that
  * location) if the proper flag was given.
  *
  * If there are no acceptable items available anywhere, and "str" is
@@ -3641,6 +3496,12 @@ void show_floor(int *floor_list, int floor_num)
  * commands, the indexes of floor objects may change.  XXX XXX XXX
  *
  * This function has been revised using code from Tim Baker's Easy Patch 1.2
+ *
+ * Special choices available in Oangband are:
+ *       '.' - Top item from floor list
+ *       '!' - All items tagged for squelching (destroy commands only)
+ *       '#' - The first legal item in order from equip, inven, floor
+ *
  */
 bool get_item(int *cp, cptr pmt, cptr str, int mode)
 {
@@ -3658,7 +3519,8 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 
 	bool fall_through = FALSE;
 
-	bool can_squelch = ((mode & (CAN_SQUELCH)) ? TRUE : FALSE);
+	bool can_squelch = ((mode & (CAN_SQUELCH)) ? TRUE : FALSE) &&
+	  (!strong_squelch);
 
 	bool use_inven = ((mode & (USE_INVEN)) ? TRUE : FALSE);
 	bool use_equip = ((mode & (USE_EQUIP)) ? TRUE : FALSE);
@@ -3676,55 +3538,30 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 	int floor_list[24];
 	int floor_num;
 
-#if 1 /* TNB */
-	int choose_what = -1;
-	int allow = 0;
-	cptr saved_options = inkey_options;
-#endif
-
-#ifdef ALLOW_REPEAT
-	int repeat_k_idx;
-#endif /* ALLOW_REPEAT */
-
+	int choose_what = -1; /* TNB */
+	int allow = 0; /* TNB */
 	inkey_options = NULL; /* TNB */
 
 #ifdef ALLOW_REPEAT
 
 	/* Get the item index */
-	if (repeat_pull(cp) && repeat_pull(&repeat_k_idx))
+	if (repeat_pull(cp))
 	{
 		/* Verify the item */
 		if (get_item_okay(*cp))
 		{
-			object_type *o_ptr;
+			/* Forget the item_tester_tval restriction */
+			item_tester_tval = 0;
 
-			/* Inventory */
-			if ((*cp) >= 0)
-			{
-				o_ptr = &inventory[(*cp)];
-			}
+			/* Forget the item_tester_hook restriction */
+			item_tester_hook = NULL;
 
-			/* Floor */
-			else
-			{
-				o_ptr = &o_list[0 - (*cp)];
-			}
-
-			/* Require same object kind */
-			if (o_ptr->k_idx == repeat_k_idx)
-			{
-				/* Forget the item_tester_tval restriction */
-				item_tester_tval = 0;
-
-				/* Forget the item_tester_hook restriction */
-				item_tester_hook = NULL;
-
-				sound_cancel();	/* ALLOW_SOUND */
-
-				/* Success */
-				return (TRUE);
-			}
+			/* Success */
+			return (TRUE);
 		}
+
+		/* Invalid repeat - reset it */
+		else repeat_clear();
 	}
 
 #endif /* ALLOW_REPEAT */
@@ -3745,36 +3582,28 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 	i2 = INVEN_PACK - 1;
 
 	/* Forbid inventory */
-	if (!use_inven)
-		i2 = -1;
+	if (!use_inven) i2 = -1;
 
 	/* Restrict inventory indexes */
-	while ((i1 <= i2) && (!get_item_okay(i1)))
-		i1++;
-	while ((i1 <= i2) && (!get_item_okay(i2)))
-		i2--;
+	while ((i1 <= i2) && (!get_item_okay(i1))) i1++;
+	while ((i1 <= i2) && (!get_item_okay(i2))) i2--;
 
 	/* Accept inventory */
-	if (i1 <= i2)
-		allow_inven = TRUE;
+	if (i1 <= i2) allow_inven = TRUE;
 
 	/* Full equipment */
 	e1 = INVEN_WIELD;
 	e2 = INVEN_TOTAL - 1;
 
 	/* Forbid equipment */
-	if (!use_equip)
-		e2 = -1;
+	if (!use_equip) e2 = -1;
 
 	/* Restrict equipment indexes */
-	while ((e1 <= e2) && (!get_item_okay(e1)))
-		e1++;
-	while ((e1 <= e2) && (!get_item_okay(e2)))
-		e2--;
+	while ((e1 <= e2) && (!get_item_okay(e1))) e1++;
+	while ((e1 <= e2) && (!get_item_okay(e2))) e2--;
 
 	/* Accept equipment */
-	if (e1 <= e2)
-		allow_equip = TRUE;
+	if (e1 <= e2) allow_equip = TRUE;
 
 	/* Count "okay" floor items */
 	floor_num = 0;
@@ -3791,24 +3620,18 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 	f2 = floor_num - 1;
 
 	/* Forbid floor */
-	if (!use_floor)
-		f2 = -1;
+	if (!use_floor) f2 = -1;
 
 	/* Restrict floor indexes */
-	while ((f1 <= f2) && (!get_item_okay(0 - floor_list[f1])))
-		f1++;
-	while ((f1 <= f2) && (!get_item_okay(0 - floor_list[f2])))
-		f2--;
+	while ((f1 <= f2) && (!get_item_okay(0 - floor_list[f1]))) f1++;
+	while ((f1 <= f2) && (!get_item_okay(0 - floor_list[f2]))) f2--;
 
 	/* Accept floor */
-	if (f1 <= f2)
-		allow_floor = TRUE;
+	if (f1 <= f2) allow_floor = TRUE;
 
-#if 1 /* TNB */
-	if (i1 <= i2) allow |= USE_INVEN;
-	if (e1 <= e2) allow |= USE_EQUIP;
-	if (allow_floor) allow |= USE_FLOOR;
-#endif /* TNB */
+	if (i1 <= i2) allow |= USE_INVEN; /* TNB */
+	if (e1 <= e2) allow |= USE_EQUIP; /* TNB */
+	if (allow_floor) allow |= USE_FLOOR; /* TNB */
 
 	/* Require at least one legal choice */
 	if (!allow_inven && !allow_equip && !allow_floor)
@@ -3827,31 +3650,19 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 	else
 	{
 		/* Hack -- Start on equipment if requested */
-		if (p_ptr->command_see && (p_ptr->command_wrk == (USE_EQUIP)) &&
-			use_equip)
+		if (p_ptr->command_see && (p_ptr->command_wrk == (USE_EQUIP))
+			&& use_equip)
 		{
 			p_ptr->command_wrk = (USE_EQUIP);
 		}
 
 		/* Hack -- Start on equipment if for shooting */
-		if ((p_ptr->command_cmd == 'f') && allow_equip)
+		if ((p_ptr->command_cmd == 'f')
+			&& allow_equip)
 		{
 			p_ptr->command_wrk = (USE_EQUIP);
 		}
 
-#if 1 /* TNB */
-		/* Use inventory if allowed. */
-		else if (allow_inven)
-		{
-			p_ptr->command_wrk = (USE_INVEN);
-		}
-
-		/* Use equipment if allowed */
-		else if (allow_equip)
-		{
-			p_ptr->command_wrk = (USE_EQUIP);
-		}
-#else /* TNB */
 		/* Use inventory if allowed. */
 		else if (use_inven)
 		{
@@ -3863,14 +3674,12 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 		{
 			p_ptr->command_wrk = (USE_EQUIP);
 		}
-#endif /* TNB */
 
 		/* Use floor if allowed */
 		else if (allow_floor)
 		{
 			p_ptr->command_wrk = (USE_FLOOR);
 		}
-
 		/* Hack -- Use (empty) inventory if no other choices available. */
 		else
 		{
@@ -3895,19 +3704,16 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 			int ne = 0;
 
 			/* Scan windows */
-			for (j = 0; j < 8; j++)
+			for (j = 0; j < TERM_WIN_MAX; j++)
 			{
 				/* Unused */
-				if (!angband_term[j])
-					continue;
+				if (!angband_term[j]) continue;
 
 				/* Count windows displaying inven */
-				if (op_ptr->window_flag[j] & (PW_INVEN))
-					ni++;
+				if (op_ptr->window_flag[j] & (PW_INVEN)) ni++;
 
 				/* Count windows displaying equip */
-				if (op_ptr->window_flag[j] & (PW_EQUIP))
-					ne++;
+				if (op_ptr->window_flag[j] & (PW_EQUIP)) ne++;
 			}
 
 			/* Toggle if needed */
@@ -3932,141 +3738,108 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 		if (p_ptr->command_wrk == (USE_INVEN))
 		{
 			/* Redraw if needed */
-			if (p_ptr->command_see)
-				show_inven();
+			if (p_ptr->command_see) show_inven();
 
 			/* Begin the prompt */
 			sprintf(out_val, "Inven:");
 
 
 			/* Indicate lack of inventory choices. */
-			if (i1 > i2)
-				sprintf(tmp_val, " (none),");
+			if (i1 > i2) sprintf(tmp_val, " (none),");
 
 			/* List choices. */
-			else
-				sprintf(tmp_val, " %c-%c,", index_to_label(i1),
-					index_to_label(i2));
+			else sprintf(tmp_val, " %c-%c,", index_to_label(i1), index_to_label(i2));
 
 			/* Append choices. */
 			strcat(out_val, tmp_val);
 
 			/* Indicate ability to "view" */
-			if (!p_ptr->command_see)
-				strcat(out_val, " * to see,");
+			if (!p_ptr->command_see) strcat(out_val, " * see,");
 
 			/* Indicate that equipment items are available */
-#if 1 /* TNB */
-			if (allow_equip)
-#else
-			if (use_equip)
-#endif
-				strcat(out_val, " / for equip,");
+			if (use_equip) strcat(out_val, " / equip,");
 
 			/* Indicate that floor items are available */
-			if (allow_floor)
-				strcat(out_val, " - for floor,");
+			if (allow_floor) strcat(out_val, " - floor, . floor top,");
+
+			/* Offer default choice */
+			strcat(out_val, " # auto,");
 
 			/* Indicate that selecting all SQUELCHED items is an option */
-			if (can_squelch)
-				strcat(out_val, " ! for all SQUELCHED,");
+			if (can_squelch) strcat(out_val, " ! SQLCH,");
 		}
 
 		/* Viewing equipment */
 		else if (p_ptr->command_wrk == (USE_EQUIP))
 		{
 			/* Redraw if needed */
-			if (p_ptr->command_see)
-				show_equip();
+			if (p_ptr->command_see) show_equip();
 
 			/* Begin the prompt */
 			sprintf(out_val, "Equip:");
 
 
 			/* Indicate lack of equipment choices. */
-			if (e1 > e2)
-				sprintf(tmp_val, " (none),");
+			if (e1 > e2) sprintf(tmp_val, " (none),");
 
 			/* List choices. */
-			else
-				sprintf(tmp_val, " %c-%c,", index_to_label(e1),
-					index_to_label(e2));
+			else sprintf(tmp_val, " %c-%c,", index_to_label(e1), index_to_label(e2));
 
 			/* Append choices. */
 			strcat(out_val, tmp_val);
 
 			/* Indicate ability to "view" */
-			if (!p_ptr->command_see)
-				strcat(out_val, " * to see,");
+			if (!p_ptr->command_see) strcat(out_val, " * see,");
 
 			/* Append */
-#if 1 /* TNB */
-			if (allow_inven)
-#else
-			if (use_inven)
-#endif
-				strcat(out_val, " / for inven,");
+			if (use_inven) strcat(out_val, " / inven,");
 
 			/* Append */
-			if (allow_floor)
-				strcat(out_val, " - for floor,");
+			if (allow_floor) strcat(out_val, " - floor, . floor top,");
+
+			/* Offer default choice */
+			strcat(out_val, " # auto,");
 
 			/* Indicate that selecting all SQUELCHED items is an option */
-			if (can_squelch)
-				strcat(out_val, " ! for all SQUELCHED,");
+			if (can_squelch) strcat(out_val, " ! SQLCH,");
 		}
 
 		/* Viewing floor */
 		else if (p_ptr->command_wrk == (USE_FLOOR))
 		{
 			/* Redraw if needed */
-			if (p_ptr->command_see)
-#if 1 /* TNB */
-				show_floor(py, px);
-#else
-				show_floor(floor_list, floor_num);
-#endif
+			if (p_ptr->command_see) show_floor(floor_list, floor_num, FALSE);
 
 			/* Begin the prompt */
 			sprintf(out_val, "Floor:");
 
 			/* Indicate lack of floor choices. */
-			if (f1 > f2)
-				sprintf(tmp_val, " (none),");
+			if (f1 > f2) sprintf(tmp_val, " (none),");
 
 			/* List choices. */
-			else
-				sprintf(tmp_val, " %c-%c, . for a,", I2A(f1 - f1),
-					I2A(f2 - f1));
+			else sprintf(tmp_val, " %c-%c,", I2A(f1-f1), I2A(f2-f1));
 
 			/* Append */
 			strcat(out_val, tmp_val);
 
 			/* Indicate ability to "view" */
-			if (!p_ptr->command_see)
-				strcat(out_val, " * to see,");
+			if (!p_ptr->command_see) strcat(out_val, " * see,");
 
 			/* Append */
-#if 1 /* TNB */
-			if (allow_inven)
-#else
 			if (use_inven)
-#endif
 			{
-				strcat(out_val, " / for inven,");
+				strcat(out_val, " / inven,");
 			}
-#if 1 /* TNB */
-			if (allow_equip)
-#else
 			else if (use_equip)
-#endif
 			{
-				strcat(out_val, " / for equip,");
+				strcat(out_val, " / equip,");
 			}
 
+			/* Offer default choice */
+			strcat(out_val, " # auto,");
+
 			/* Indicate that selecting all SQUELCHED items is an option */
-			if (can_squelch)
-				strcat(out_val, " ! for SQUELCH,");
+			if (can_squelch) strcat(out_val, " ! SQLCH,");
 		}
 
 		/* Finish the prompt */
@@ -4075,39 +3848,29 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 		/* Build the prompt */
 		sprintf(tmp_val, "(%s) %s", out_val, pmt);
 
-#if 1 /* TNB */
-
-		if (choose_what != p_ptr->command_wrk)
+		if (choose_what != p_ptr->command_wrk) /* TNB */
 		{
-			inkey_options = saved_options;
-
+			choose_what = p_ptr->command_wrk;
 			switch (p_ptr->command_wrk)
 			{
 				case USE_INVEN:
 					Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 0 | (allow << 8), TRUE);
 					break;
-
 				case USE_EQUIP:
 					Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 1 | (allow << 8), TRUE);
 					break;
-
 				case USE_FLOOR:
 					Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 2 | (allow << 8), TRUE);
 					break;
 			}
-
-			choose_what = p_ptr->command_wrk;
-			inkey_options = NULL;
 		}
-
-#endif /* TNB */
 
 		/* Show the prompt */
 		prt(tmp_val, 0, 0);
 		prompt_print(tmp_val); /* TNB */
 
 		/* Get a key */
-		inkey_flags = (INKEY_ITEM);	/* TNB */
+		inkey_flags = (INKEY_ITEM); /* TNB */
 		which = inkey();
 		inkey_flags = 0; /* TNB */
 
@@ -4132,13 +3895,10 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 
 					/* Load screen */
 					screen_load();
-
 					angtk_eval("angband_display",
-						(p_ptr->command_wrk == (USE_EQUIP))
-							? "equip"
-							: (p_ptr->command_wrk == (USE_INVEN))
-							? "inven"
-							: "floor", "hide", NULL); /* TNB */
+						(p_ptr->command_wrk == USE_EQUIP) ? "equip" :
+						(p_ptr->command_wrk == USE_INVEN) ? "inven" : "floor",
+						"hide", NULL); /* TNB */
 				}
 
 				/* Show the list */
@@ -4156,21 +3916,13 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 			case '/':
 			{
 				/* Toggle to inventory */
-#if 1 /* TNB */
-				if (allow_inven && (p_ptr->command_wrk != (USE_INVEN)))
-#else
 				if (use_inven && (p_ptr->command_wrk != (USE_INVEN)))
-#endif
 				{
 					p_ptr->command_wrk = (USE_INVEN);
 				}
 
 				/* Toggle to equipment */
-#if 1 /* TNB */
-				else if (allow_equip && (p_ptr->command_wrk != (USE_EQUIP)))
-#else
 				else if (use_equip && (p_ptr->command_wrk != (USE_EQUIP)))
-#endif
 				{
 					p_ptr->command_wrk = (USE_EQUIP);
 				}
@@ -4204,21 +3956,16 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 					break;
 				}
 
-				/*
-				 * If we aren't examining the floor and there is only
-				 * one item, we will select it if floor_query_flag
-				 * is FALSE.
-				 */
-				/* Hack -- Auto-Select */
-				if ((!floor_query_flag) && (floor_num == 1))
+				/* Select only item automatically */
+				if (floor_num == 1)
 				{
-					/* Special index */
-					k = 0 - floor_list[0];
+				        /* Special index */
+				        k = 0 - floor_list[0];
 
 					/* Allow player to "refuse" certain actions */
 					if (!get_item_allow(k))
 					{
-						done = TRUE;
+					        done = TRUE;
 						break;
 					}
 
@@ -4248,19 +3995,18 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 			case '.':
 			{
 				/*
-				 * If we are already examining the floor, select it
+				 * If we are allow to use the floor, select
 				 * the top item. -BR-
 				 */
-				/* Hack -- Auto-Select */
-				if (p_ptr->command_wrk == (USE_FLOOR))
+				if (allow_floor)
 				{
-					/* Special index */
-					k = 0 - floor_list[0];
+				        /* Special index */
+				        k = 0 - floor_list[0];
 
 					/* Allow player to "refuse" certain actions */
 					if (!get_item_allow(k))
 					{
-						done = TRUE;
+					        done = TRUE;
 						break;
 					}
 
@@ -4348,25 +4094,66 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 				break;
 			}
 
-			case '0':
-			case '1':
-			case '2':
-			case '3':
-			case '4':
-			case '5':
-			case '6':
-			case '7':
-			case '8':
-			case '9':
+			case '#':
+			{
+				/* Choose first equipment item */
+				if (use_equip && !(e1 > e2))
+				{
+					k = e1;
+				}
+
+				/* Choose first inventory item */
+				else if (use_inven && !(i1 > i2))
+				{
+					k = i1;
+				}
+
+				/* Choose first floor item */
+				else if (use_floor && !(f1 > f2))
+				{
+					k = 0 - floor_list[f1];
+				}
+
+				/* Paranoia: No choices */
+				else
+				{
+					bell("Illegal object choice (default)!");
+					break;
+				}
+
+				/* Validate the item */
+				if (!get_item_okay(k))
+				{
+					bell("Illegal object choice (default)!");
+					break;
+				}
+
+				/* Allow player to "refuse" certain actions */
+				if (!get_item_allow(k))
+				{
+					done = TRUE;
+					break;
+				}
+
+				/* Accept that choice */
+				(*cp) = k;
+				item = TRUE;
+				done = TRUE;
+				break;
+			}
+
+			case '0': case '1': case '2': case '3':
+			case '4': case '5': case '6':
+			case '7': case '8': case '9':
 			{
 				/* Look up the tag */
 				if (!get_tag(&k, which))
 				{
 					/* We are asking for ammo. */
 					if ((item_tester_tval == 0) ||
-						(item_tester_tval == TV_SHOT) ||
-						(item_tester_tval == TV_ARROW) ||
-						(item_tester_tval == TV_BOLT))
+					    (item_tester_tval == TV_SHOT) ||
+					    (item_tester_tval == TV_ARROW) ||
+					    (item_tester_tval == TV_BOLT))
 					{
 						/* If allowed, look at equipment and fall through. */
 						if (use_equip)
@@ -4379,7 +4166,7 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 					}
 
 					/*
-					 * If not asking for ammo, or not allowed to look at 
+					 * If not asking for ammo, or not allowed to look at
 					 * equipment, display error message.
 					 */
 					if (!fall_through)
@@ -4390,8 +4177,7 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 				}
 
 				/* Hack -- Validate the item */
-				if ((!fall_through) &&
-					((k < INVEN_WIELD) ? !allow_inven : !allow_equip))
+				if ((!fall_through) && ((k < INVEN_WIELD) ? !allow_inven : !allow_equip))
 				{
 					bell("Illegal object choice (tag1)!");
 					break;
@@ -4504,37 +4290,29 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 		}
 	}
 
-#if 1 /* TNB */
-
-	switch (p_ptr->command_wrk)
-	{
-		case USE_INVEN:
-			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 0, FALSE);
-			break;
-
-		case USE_EQUIP:
-			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 1, FALSE);
-			break;
-
-		case USE_FLOOR:
-			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 2, FALSE);
-			break;
-	}
-
-#endif /* TNB */
-
 	/* Fix the screen if necessary */
+	if (choose_what != -1) /* TNB */
+	{
+		switch (p_ptr->command_wrk)
+		{
+			case USE_INVEN:
+				Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 0, FALSE);
+				break;
+			case USE_EQUIP:
+				Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 1, FALSE);
+				break;
+			case USE_FLOOR:
+				Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 2, FALSE);
+				break;
+		}
+	}
 	if (p_ptr->command_see)
 	{
 		/* Load screen */
 		screen_load();
-
 		angtk_eval("angband_display",
-			(p_ptr->command_wrk == (USE_EQUIP))
-			? "equip"
-			: (p_ptr->command_wrk == (USE_INVEN))
-			? "inven"
-			: "floor",
+			(p_ptr->command_wrk == USE_EQUIP) ? "equip" :
+			(p_ptr->command_wrk == USE_INVEN) ? "inven" : "floor",
 			"hide", NULL); /* TNB */
 
 		/* Hack -- Cancel "display" */
@@ -4553,8 +4331,7 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 	if (show_choices)
 	{
 		/* Toggle again if needed */
-		if (toggle)
-			toggle_inven_equip();
+		if (toggle) toggle_inven_equip();
 
 		/* Update */
 		p_ptr->window |= (PW_INVEN | PW_EQUIP);
@@ -4566,51 +4343,15 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 
 	/* Clear the prompt line */
 	prt("", 0, 0);
-	prompt_erase();	/* TNB */
+	prompt_erase(); /* TNB */
 
-#if 1 /* TNB */
 	/* Warning if needed */
-	if (oops)
-	{
-		if (flush_failure)
-			flush();
-		if (str)
-		{
-			sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-			msg_print(str);
-		}
-	}
-#else /* TNB */
-	/* Warning if needed */
-	if (oops && str)
-		msg_print(str);
-#endif /* TNB */
+	if (oops && str) msg_print(str);
 
 #ifdef ALLOW_REPEAT
 
 	/* Save item if available */
-	if (item)
-	{
-		object_type *o_ptr;
-
-		/* Inventory */
-		if ((*cp) >= 0)
-		{
-			o_ptr = &inventory[(*cp)];
-		}
-
-		/* Floor */
-		else
-		{
-			o_ptr = &o_list[0 - (*cp)];
-		}
-
-		/* Remember the object index */
-		repeat_push(*cp);
-
-		/* Remember the object kind */
-		repeat_push(o_ptr->k_idx);
-	}
+	if (item) repeat_push(*cp);
 
 #endif /* ALLOW_REPEAT */
 
@@ -4626,40 +4367,30 @@ cptr object_adj(int tval, int sval)
 {
 	switch (tval)
 	{
-		case TV_AMULET:
-			return amulet_adj[sval];
-		case TV_RING:
-			return ring_adj[sval];
-		case TV_STAFF:
-			return staff_adj[sval];
-		case TV_WAND:
-			return wand_adj[sval];
-		case TV_ROD:
-			return rod_adj[sval];
-		case TV_POTION:
-			return potion_adj[sval];
-		case TV_SCROLL:
-			return scroll_adj[sval];
-		default:
-			return (NULL);
+		case TV_AMULET: return amulet_adj[sval];
+		case TV_RING: return ring_adj[sval];
+		case TV_STAFF: return staff_adj[sval];
+		case TV_WAND: return wand_adj[sval];
+		case TV_ROD: return rod_adj[sval];
+		case TV_POTION: return potion_adj[sval];
+		case TV_SCROLL: return scroll_adj[sval];
+		default: return (NULL);
 	}
 }
 
 /*
  * An "item_tester_hook" for items marked SQUELCH
  */
-static bool item_tester_squelched(object_type * o_ptr)
+static bool item_tester_squelched(object_type *o_ptr)
 {
 	cptr s;
 
 	/* Should be inscribed */
-	if (!o_ptr->note)
-		return (FALSE);
+	if (!o_ptr->note) return (FALSE);
 
 	/* Look for the SQUELCH inscribtion */
 	s = strstr(quark_str(o_ptr->note), "SQUELCH");
-	if (s)
-		return (TRUE);
+	if (s) return (TRUE);
 
 	/* Assume not okay */
 	return (FALSE);
@@ -4673,7 +4404,7 @@ extern bool destroy_squelched_items(void)
 {
 	int floor_num, floor_list[24];
 	int n;
-	int count = 0;
+	int count=0;
 
 	object_type *o_ptr;
 
@@ -4686,8 +4417,7 @@ extern bool destroy_squelched_items(void)
 			o_ptr = &o_list[floor_list[n]];
 
 			/* Hack -- skip artifacts */
-			if (artifact_p(o_ptr))
-				continue;
+			if (artifact_p(o_ptr)) continue;
 
 			if (item_tester_okay(o_ptr))
 			{
@@ -4696,7 +4426,7 @@ extern bool destroy_squelched_items(void)
 				floor_item_optimize(floor_list[n]);
 
 				/* Count the casualties */
-				count++;
+				count ++;
 			}
 		}
 	}
@@ -4707,12 +4437,10 @@ extern bool destroy_squelched_items(void)
 		o_ptr = &inventory[n];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Hack -- skip artifacts */
-		if (artifact_p(o_ptr))
-			continue;
+		if (artifact_p(o_ptr)) continue;
 
 		/* Give this item slot a shot at death */
 		if (item_tester_okay(o_ptr))
@@ -4722,7 +4450,7 @@ extern bool destroy_squelched_items(void)
 			inven_item_optimize(n);
 
 			/* Count the casualties */
-			count++;
+			count ++;
 		}
 
 	}
@@ -4730,19 +4458,148 @@ extern bool destroy_squelched_items(void)
 	item_tester_hook = NULL;
 
 	/* message */
-#if 1 /* ALLOW_SOUND */
-	if (count > 0)
-		sound(SNDGRP_EVENT, SND_OBJECT_DESTROYED, 0);
-#endif /* ALLOW_SOUND */
-	if (count > 0)
-		msg_format("You destroy %i SQUELCH-ed item%s.", count,
-			((count > 1) ? "s" : ""));
-	else
-		msg_print("No SQUELCH-ed items to destroy.");
+	if (count > 0) msg_format("You destroy %i SQUELCH-ed item%s.",
+				    count, ((count > 1) ? "s" : ""));
+	else msg_print("No SQUELCH-ed items to destroy.");
 
 	/*
 	 * return value is used to determine if player energy
 	 * should be spent.
 	 */
 	return (count != 0);
+}
+
+/* Set Item Code */
+
+/*
+ * Determin if a given Set of artifacts is being used by the player.
+ */
+extern bool check_set(byte s_idx)
+{
+	byte count = 0;
+	byte i;
+	set_type *s_ptr = &s_info[s_idx];;
+
+	for (i=INVEN_WIELD;i<=INVEN_FEET;i++)
+	{
+		object_type *o_ptr=&inventory[i];
+		if (o_ptr->name1)
+		{
+			artifact_type *a_ptr = &a_info[o_ptr->name1];
+			if (a_ptr->set_no==s_idx)
+			{
+				count++;
+			}
+		}
+	}
+
+	return (count>=s_ptr->no_of_items);
+}
+
+/*
+ * Apply bonuses for complete artifact sets.
+ */
+extern void apply_set(int s_idx)
+{
+	set_type *s_ptr = &s_info[s_idx];
+
+	bool bonus_applied = FALSE;
+
+	byte i, j;
+
+	for (i=INVEN_WIELD;i<=INVEN_FEET;i++)
+	{
+		object_type *o_ptr = &inventory[i];
+
+		/* Is it an artifact? */
+		if (o_ptr->name1)
+		{
+			artifact_type *a_ptr = &a_info[o_ptr->name1];
+
+			/* Is it in the correct set? */
+			if (a_ptr->set_no==s_idx)
+			{
+
+				/* Loop through set elements */
+				for (j=0;j<(s_ptr->no_of_items);j++)
+				{
+
+					set_element *se_ptr = &s_ptr->set_items[j];
+
+					/* Correct Element? */
+					if (se_ptr->a_idx == o_ptr->name1)
+					{
+
+						/* Bonus already applied? */
+						if (!(a_ptr->set_bonus))
+						{
+							a_ptr->flags1 |= se_ptr->flags1;
+							a_ptr->flags2 |= se_ptr->flags2;
+							a_ptr->flags3 |= se_ptr->flags3;
+							o_ptr->pval += se_ptr->pval;
+							a_ptr->set_bonus = TRUE;
+							bonus_applied = TRUE;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/* Notify */
+	if (bonus_applied) msg_print("Item set completed!");
+}
+
+/*
+ * Remove bonuses for no-longer-complete artifact sets.
+ */
+extern void remove_set(int s_idx)
+{
+	set_type *s_ptr = &s_info[s_idx];
+
+	bool bonus_removed = FALSE;
+
+	byte i, j;
+
+	for (i=INVEN_WIELD;i<=INVEN_FEET;i++)
+	{
+		object_type *o_ptr = &inventory[i];
+
+		/* Is it an artifact? */
+		if (o_ptr->name1)
+		{
+			artifact_type *a_ptr = &a_info[o_ptr->name1];
+
+			/* Is it in the correct set? */
+			if (a_ptr->set_no==s_idx)
+			{
+
+				/* Loop through set elements */
+				for (j=0;j<(s_ptr->no_of_items);j++)
+				{
+
+					set_element *se_ptr = &s_ptr->set_items[j];
+
+					/* Correct Element? */
+					if (se_ptr->a_idx == o_ptr->name1)
+					{
+
+						/* Is the bonus really there? */
+						if (a_ptr->set_bonus)
+						{
+							a_ptr->flags1 &= ~se_ptr->flags1;
+							a_ptr->flags2 &= ~se_ptr->flags2;
+							a_ptr->flags3 &= ~se_ptr->flags3;
+							o_ptr->pval = a_ptr->pval;
+							a_ptr->set_bonus = FALSE;
+							bonus_removed = TRUE;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/* Notify */
+	if (bonus_removed) msg_print("Item set no longer completed.");
 }

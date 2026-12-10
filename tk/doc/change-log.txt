@@ -2950,3 +2950,28 @@ settings and constants.
 .variant ZAngbandTk
 2.6.2r1
 .stop
+
+.date 2026
+.type feature
+.variant OAngbandTk
+Upgraded OAngbandTk from Oangband 0.5.1 to the final upstream release,
+Oangband 1.1.0 (Leon Marrick & Bahman Rabii), including the refactored combat
+engine (monattk.c, monmove.c), externalized data files (p_class.txt, p_race.txt,
+p_magic.txt, p_chest.txt, p_hist.txt, set_item.txt, shop_own.txt, cost_adj.txt,
+themed.txt), item sets, character specialties, expanded monster traps, and
+updated lib/edit and lib/help documentation.
+.stop
+
+.date 2026
+.type fix
+.variant OAngbandTk
+Wired all OmnibandTk UI, modal window, store/haggle, spellbook, targeting,
+map-update, sound, and clean-exit hooks into Oangband 1.1.0; updated Options
+(query_floor and compatibility settings) and monster trap feature configs.
+.stop
+
+.date 2026
+.type release
+.variant OAngbandTk
+1.1.0r1
+.stop

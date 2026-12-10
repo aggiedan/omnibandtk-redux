@@ -14,9 +14,10 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(val) o110_sound(val)
+
+
 
 /*
  * Set "p_ptr->blind", notice observable changes
@@ -38,7 +39,6 @@ bool set_blind(int v)
 	{
 		if (!p_ptr->blind)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_BLIND, 0); /* ALLOW_SOUND */
 			msg_print("You are blind!");
 			notice = TRUE;
 		}
@@ -49,7 +49,6 @@ bool set_blind(int v)
 	{
 		if (p_ptr->blind)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You can see again.");
 			notice = TRUE;
 		}
@@ -59,12 +58,10 @@ bool set_blind(int v)
 	p_ptr->blind = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
 
 	/* Fully update the visuals */
 	p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS);
@@ -101,7 +98,6 @@ bool set_confused(int v)
 	{
 		if (!p_ptr->confused)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CONFUSED, 0);	/* ALLOW_SOUND */
 			msg_print("You are confused!");
 			notice = TRUE;
 		}
@@ -112,7 +108,6 @@ bool set_confused(int v)
 	{
 		if (p_ptr->confused)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You feel less confused now.");
 			notice = TRUE;
 		}
@@ -122,12 +117,10 @@ bool set_confused(int v)
 	p_ptr->confused = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
 
 	/* Redraw the "confused" */
 	p_ptr->redraw |= (PR_CONFUSED);
@@ -155,7 +148,6 @@ bool set_poisoned(int v)
 	{
 		if (p_ptr->poisoned)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You are no longer poisoned.");
 			notice = TRUE;
 		}
@@ -164,7 +156,6 @@ bool set_poisoned(int v)
 	/* Shut */
 	else if (!p_ptr->poisoned)
 	{
-		sound(SNDGRP_EVENT, SND_STATE_POISONED, 0x01);	/* ALLOW_SOUND */
 		msg_print("You are poisoned!");
 		notice = TRUE;
 	}
@@ -172,7 +163,6 @@ bool set_poisoned(int v)
 	/* Increasing */
 	else if (v > p_ptr->poisoned)
 	{
-		sound(SNDGRP_EVENT, SND_STATE_POISONED, 0x01);	/* ALLOW_SOUND */
 		msg_print("You are more poisoned.");
 		notice = TRUE;
 	}
@@ -188,12 +178,10 @@ bool set_poisoned(int v)
 	p_ptr->poisoned = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
 
 	/* Redraw the "poisoned" */
 	p_ptr->redraw |= (PR_POISONED);
@@ -221,7 +209,6 @@ bool set_afraid(int v)
 	{
 		if (!p_ptr->afraid)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_AFRAID, 0); /* ALLOW_SOUND */
 			msg_print("You are terrified!");
 			notice = TRUE;
 		}
@@ -232,7 +219,6 @@ bool set_afraid(int v)
 	{
 		if (p_ptr->afraid)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You feel bolder now.");
 			notice = TRUE;
 		}
@@ -242,12 +228,10 @@ bool set_afraid(int v)
 	p_ptr->afraid = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
 
 	/* Redraw the "afraid" */
 	p_ptr->redraw |= (PR_AFRAID);
@@ -274,7 +258,6 @@ bool set_paralyzed(int v)
 	{
 		if (!p_ptr->paralyzed)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_PARALYZED, 0); /* ALLOW_SOUND */
 			msg_print("You are paralyzed!");
 			notice = TRUE;
 		}
@@ -285,7 +268,6 @@ bool set_paralyzed(int v)
 	{
 		if (p_ptr->paralyzed)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You can move again.");
 			notice = TRUE;
 		}
@@ -295,12 +277,10 @@ bool set_paralyzed(int v)
 	p_ptr->paralyzed = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
 
 	/* Redraw the state */
 	p_ptr->redraw |= (PR_STATE);
@@ -332,7 +312,6 @@ bool set_image(int v)
 		if (!p_ptr->image)
 		{
 			image_count = randint(511);
-			sound(SNDGRP_EVENT, SND_STATE_HALLUCINATE, 0); /* ALLOW_SOUND */
 			msg_print("You feel drugged!");
 			notice = TRUE;
 		}
@@ -344,7 +323,6 @@ bool set_image(int v)
 		if (p_ptr->image)
 		{
 			image_count = randint(0);
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You can see clearly again.");
 			notice = TRUE;
 		}
@@ -354,14 +332,10 @@ bool set_image(int v)
 	p_ptr->image = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_IMAGE); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
@@ -395,7 +369,6 @@ bool set_fast(int v)
 	{
 		if (!p_ptr->fast)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_FAST, 0);	/* ALLOW_SOUND */
 			msg_print("You feel yourself moving faster!");
 			notice = TRUE;
 		}
@@ -406,7 +379,6 @@ bool set_fast(int v)
 	{
 		if (p_ptr->fast)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel yourself slow down.");
 			notice = TRUE;
 		}
@@ -416,14 +388,10 @@ bool set_fast(int v)
 	p_ptr->fast = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_FAST); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -454,7 +422,6 @@ bool set_slow(int v)
 	{
 		if (!p_ptr->slow)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_SLOW, 0);	/* ALLOW_SOUND */
 			msg_print("You feel yourself moving slower!");
 			notice = TRUE;
 		}
@@ -465,7 +432,6 @@ bool set_slow(int v)
 	{
 		if (p_ptr->slow)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You feel yourself speed up.");
 			notice = TRUE;
 		}
@@ -475,14 +441,10 @@ bool set_slow(int v)
 	p_ptr->slow = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_SLOW); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -513,7 +475,6 @@ bool set_shield(int v)
 	{
 		if (!p_ptr->shield)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_SHIELD, 0); /* ALLOW_SOUND */
 			msg_print("A mystic shield forms around your body!");
 			notice = TRUE;
 		}
@@ -524,7 +485,6 @@ bool set_shield(int v)
 	{
 		if (p_ptr->shield)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("Your mystic shield crumbles away.");
 			notice = TRUE;
 		}
@@ -534,14 +494,10 @@ bool set_shield(int v)
 	p_ptr->shield = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_SHIELD); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -573,7 +529,6 @@ bool set_blessed(int v)
 	{
 		if (!p_ptr->blessed)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_BLESS, 0); /* ALLOW_SOUND */
 			msg_print("You feel righteous!");
 			notice = TRUE;
 		}
@@ -584,7 +539,6 @@ bool set_blessed(int v)
 	{
 		if (p_ptr->blessed)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("The prayer has expired.");
 			notice = TRUE;
 		}
@@ -594,14 +548,10 @@ bool set_blessed(int v)
 	p_ptr->blessed = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_BLESSED);	/* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -632,7 +582,6 @@ bool set_hero(int v)
 	{
 		if (!p_ptr->hero)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_HERO, 0);	/* ALLOW_SOUND */
 			msg_print("You feel like a hero!");
 			notice = TRUE;
 		}
@@ -643,7 +592,6 @@ bool set_hero(int v)
 	{
 		if (p_ptr->hero)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("The heroism wears off.");
 			notice = TRUE;
 		}
@@ -653,14 +601,10 @@ bool set_hero(int v)
 	p_ptr->hero = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_HERO); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -691,7 +635,6 @@ bool set_shero(int v)
 	{
 		if (!p_ptr->shero)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_BERSERK, 0); /* ALLOW_SOUND */
 			msg_print("You feel like a killing machine!");
 			notice = TRUE;
 		}
@@ -702,7 +645,6 @@ bool set_shero(int v)
 	{
 		if (p_ptr->shero)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less Berserk.");
 			notice = TRUE;
 		}
@@ -712,14 +654,10 @@ bool set_shero(int v)
 	p_ptr->shero = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_SHERO); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -750,7 +688,6 @@ bool set_protevil(int v)
 	{
 		if (!p_ptr->protevil)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_PROT_EVIL, 0); /* ALLOW_SOUND */
 			msg_print("You feel safe from evil!");
 			notice = TRUE;
 		}
@@ -761,7 +698,6 @@ bool set_protevil(int v)
 	{
 		if (p_ptr->protevil)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You no longer feel safe from evil.");
 			notice = TRUE;
 		}
@@ -771,16 +707,13 @@ bool set_protevil(int v)
 	p_ptr->protevil = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
 
 	/* Redraw status */
 	p_ptr->redraw |= PR_STATUS;
-	redraw_add(PR_PROTEVIL); /* ALLOW_STATUS_EXTRA */
 
 	/* Handle stuff */
 	handle_stuff();
@@ -805,7 +738,6 @@ bool set_extra_defences(int v)
 	{
 		if (!p_ptr->magicdef)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_INVULN, 0); /* ALLOW_SOUND */
 			msg_print("You feel your magical vulnerablity diminish.");
 			notice = TRUE;
 		}
@@ -816,9 +748,7 @@ bool set_extra_defences(int v)
 	{
 		if (p_ptr->magicdef)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
-			msg_print
-				("Your magical defences fall to their normal values.");
+			msg_print("Your magical defences fall to their normal values.");
 			notice = TRUE;
 		}
 	}
@@ -827,14 +757,10 @@ bool set_extra_defences(int v)
 	p_ptr->magicdef = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_MAGICDEF); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -868,7 +794,6 @@ bool set_tim_invis(int v)
 	{
 		if (!p_ptr->tim_invis)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_SEE_INVIS, 0); /* ALLOW_SOUND */
 			msg_print("Your eyes feel very sensitive!");
 			notice = TRUE;
 		}
@@ -879,7 +804,6 @@ bool set_tim_invis(int v)
 	{
 		if (p_ptr->tim_invis)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("Your eyes feel less sensitive.");
 			notice = TRUE;
 		}
@@ -889,14 +813,10 @@ bool set_tim_invis(int v)
 	p_ptr->tim_invis = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_SEE_INVIS); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -930,7 +850,7 @@ bool set_tim_esp(int v)
 	/* Open */
 	if (v)
 	{
-		if ((!p_ptr->tim_esp) && (!p_ptr->telepathy))
+		if (!p_ptr->tim_esp)
 		{
 			msg_print("You feel your conciousness expand!");
 			notice = TRUE;
@@ -940,9 +860,8 @@ bool set_tim_esp(int v)
 	/* Shut */
 	else
 	{
-		if ((p_ptr->tim_esp) && (!p_ptr->telepathy))
+		if (p_ptr->tim_esp)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel your conciousness contract.");
 			notice = TRUE;
 		}
@@ -952,14 +871,10 @@ bool set_tim_esp(int v)
 	p_ptr->tim_esp = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_ESP);	/* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1004,7 +919,6 @@ bool set_superstealth(int v)
 	{
 		if (p_ptr->superstealth)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You are exposed to common sight once more.");
 			notice = TRUE;
 		}
@@ -1014,16 +928,13 @@ bool set_superstealth(int v)
 	p_ptr->superstealth = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
 
 	/* Redraw status */
 	p_ptr->redraw |= PR_STATUS;
-	redraw_add(PR_STEALTH);	/* ALLOW_STATUS_EXTRA */
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1054,7 +965,6 @@ bool set_tim_infra(int v)
 	{
 		if (!p_ptr->tim_infra)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_INFRA, 0); /* ALLOW_SOUND */
 			msg_print("Your eyes begin to tingle!");
 			notice = TRUE;
 		}
@@ -1065,7 +975,6 @@ bool set_tim_infra(int v)
 	{
 		if (p_ptr->tim_infra)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("Your eyes stop tingling.");
 			notice = TRUE;
 		}
@@ -1075,14 +984,10 @@ bool set_tim_infra(int v)
 	p_ptr->tim_infra = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_TIM_INFRA); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1116,7 +1021,6 @@ bool set_oppose_acid(int v)
 	{
 		if (!p_ptr->oppose_acid)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_ACID, 0); /* ALLOW_SOUND */
 			msg_print("You feel resistant to acid!");
 			notice = TRUE;
 		}
@@ -1127,7 +1031,6 @@ bool set_oppose_acid(int v)
 	{
 		if (p_ptr->oppose_acid)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to acid.");
 			notice = TRUE;
 		}
@@ -1137,16 +1040,16 @@ bool set_oppose_acid(int v)
 	p_ptr->oppose_acid = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
+
+	/* Recalculate bonuses */
+	p_ptr->update |= (PU_BONUS);
 
 	/* Redraw status */
 	p_ptr->redraw |= PR_STATUS;
-	redraw_add(PR_OPPOSE_ACID);	/* ALLOW_STATUS_EXTRA */
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1171,7 +1074,6 @@ bool set_oppose_elec(int v)
 	{
 		if (!p_ptr->oppose_elec)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_LIGHTNING, 0);	/* ALLOW_SOUND */
 			msg_print("You feel resistant to electricity!");
 			notice = TRUE;
 		}
@@ -1182,7 +1084,6 @@ bool set_oppose_elec(int v)
 	{
 		if (p_ptr->oppose_elec)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to electricity.");
 			notice = TRUE;
 		}
@@ -1192,16 +1093,16 @@ bool set_oppose_elec(int v)
 	p_ptr->oppose_elec = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
+
+	/* Recalculate bonuses */
+	p_ptr->update |= (PU_BONUS);
 
 	/* Redraw status */
 	p_ptr->redraw |= PR_STATUS;
-	redraw_add(PR_OPPOSE_ELEC);	/* ALLOW_STATUS_EXTRA */
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1222,15 +1123,13 @@ bool set_oppose_fire(int v)
 	v = (v > 10000) ? 10000 : (v < 0) ? 0 : v;
 
 	/* Hack - Vampires don't resist fire */
-	if (p_ptr->schange == SHAPE_VAMPIRE)
-		v = 0;
+	if (p_ptr->schange == SHAPE_VAMPIRE) v = 0;
 
 	/* Open */
 	if (v)
 	{
 		if (!p_ptr->oppose_fire)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_FIRE, 0); /* ALLOW_SOUND */
 			msg_print("You feel resistant to fire!");
 			notice = TRUE;
 		}
@@ -1241,7 +1140,6 @@ bool set_oppose_fire(int v)
 	{
 		if (p_ptr->oppose_fire)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to fire.");
 			notice = TRUE;
 		}
@@ -1251,16 +1149,16 @@ bool set_oppose_fire(int v)
 	p_ptr->oppose_fire = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
+
+	/* Recalculate bonuses */
+	p_ptr->update |= (PU_BONUS);
 
 	/* Redraw status */
 	p_ptr->redraw |= PR_STATUS;
-	redraw_add(PR_OPPOSE_FIRE);	/* ALLOW_STATUS_EXTRA */
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1285,7 +1183,6 @@ bool set_oppose_cold(int v)
 	{
 		if (!p_ptr->oppose_cold)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_COLD, 0); /* ALLOW_SOUND */
 			msg_print("You feel resistant to cold!");
 			notice = TRUE;
 		}
@@ -1296,7 +1193,6 @@ bool set_oppose_cold(int v)
 	{
 		if (p_ptr->oppose_cold)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to cold.");
 			notice = TRUE;
 		}
@@ -1306,16 +1202,16 @@ bool set_oppose_cold(int v)
 	p_ptr->oppose_cold = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
+
+	/* Recalculate bonuses */
+	p_ptr->update |= (PU_BONUS);
 
 	/* Redraw status */
 	p_ptr->redraw |= PR_STATUS;
-	redraw_add(PR_OPPOSE_COLD);	/* ALLOW_STATUS_EXTRA */
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1340,7 +1236,6 @@ bool set_oppose_pois(int v)
 	{
 		if (!p_ptr->oppose_pois)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_POISON, 0); /* ALLOW_SOUND */
 			msg_print("You feel resistant to poison!");
 			notice = TRUE;
 		}
@@ -1351,7 +1246,6 @@ bool set_oppose_pois(int v)
 	{
 		if (p_ptr->oppose_pois)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to poison.");
 			notice = TRUE;
 		}
@@ -1361,16 +1255,16 @@ bool set_oppose_pois(int v)
 	p_ptr->oppose_pois = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
+
+	/* Recalculate bonuses */
+	p_ptr->update |= (PU_BONUS);
 
 	/* Redraw status */
 	p_ptr->redraw |= PR_STATUS;
-	redraw_add(PR_OPPOSE_POIS);	/* ALLOW_STATUS_EXTRA */
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1445,26 +1339,24 @@ bool set_stun(int v)
 	/* Increase stun */
 	if (new_aux > old_aux)
 	{
-		sound(SNDGRP_EVENT, SND_STATE_STUN, 0);	/* ALLOW_SOUND */
-
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* Stun */
+			/* Stun */
 			case 1:
 			{
 				msg_print("You have been stunned.");
 				break;
 			}
 
-				/* Heavy stun */
+			/* Heavy stun */
 			case 2:
 			{
 				msg_print("You have been heavily stunned.");
 				break;
 			}
 
-				/* Knocked out */
+			/* Knocked out */
 			case 3:
 			{
 				msg_print("You have been knocked out!");
@@ -1476,19 +1368,17 @@ bool set_stun(int v)
 		notice = TRUE;
 	}
 
-	/* Decrease cut */
+	/* Decrease stun */
 	else if (new_aux < old_aux)
 	{
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* None */
+			/* None */
 			case 0:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 				msg_print("You are no longer stunned.");
-				if (disturb_state)
-					disturb(0, 0);
+				if (disturb_state) disturb(0, 0);
 				break;
 			}
 		}
@@ -1501,12 +1391,10 @@ bool set_stun(int v)
 	p_ptr->stun = v;
 
 	/* No change */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1636,54 +1524,52 @@ bool set_cut(int v)
 	/* Increase cut */
 	if (new_aux > old_aux)
 	{
-		sound(SNDGRP_EVENT, SND_STATE_CUT, 0); /* ALLOW_SOUND */
-
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* Graze */
+			/* Graze */
 			case 1:
 			{
 				msg_print("You have been given a graze.");
 				break;
 			}
 
-				/* Light cut */
+			/* Light cut */
 			case 2:
 			{
 				msg_print("You have been given a light cut.");
 				break;
 			}
 
-				/* Bad cut */
+			/* Bad cut */
 			case 3:
 			{
 				msg_print("You have been given a bad cut.");
 				break;
 			}
 
-				/* Nasty cut */
+			/* Nasty cut */
 			case 4:
 			{
 				msg_print("You have been given a nasty cut.");
 				break;
 			}
 
-				/* Severe cut */
+			/* Severe cut */
 			case 5:
 			{
 				msg_print("You have been given a severe cut.");
 				break;
 			}
 
-				/* Deep gash */
+			/* Deep gash */
 			case 6:
 			{
 				msg_print("You have been given a deep gash.");
 				break;
 			}
 
-				/* Mortal wound */
+			/* Mortal wound */
 			case 7:
 			{
 				msg_print("You have been given a mortal wound.");
@@ -1701,13 +1587,11 @@ bool set_cut(int v)
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* None */
+			/* None */
 			case 0:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 				msg_print("You are no longer bleeding.");
-				if (disturb_state)
-					disturb(0, 0);
+				if (disturb_state) disturb(0, 0);
 				break;
 			}
 		}
@@ -1720,12 +1604,10 @@ bool set_cut(int v)
 	p_ptr->cut = v;
 
 	/* No change */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1850,42 +1732,37 @@ bool set_food(int v)
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* Weak */
+			/* Weak */
 			case 1:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
 				msg_print("You are still weak.");
 				break;
 			}
 
-				/* Hungry */
+			/* Hungry */
 			case 2:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
 				msg_print("You are still hungry.");
 				break;
 			}
 
-				/* Normal */
+			/* Normal */
 			case 3:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY_END, 0); /* ALLOW_SOUND */
 				msg_print("You are no longer hungry.");
 				break;
 			}
 
-				/* Full */
+			/* Full */
 			case 4:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_FULL, 0); /* ALLOW_SOUND */
 				msg_print("You are full!");
 				break;
 			}
 
-				/* Bloated */
+			/* Bloated */
 			case 5:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_GORGED, 0); /* ALLOW_SOUND */
 				msg_print("You have gorged yourself!");
 				break;
 			}
@@ -1901,42 +1778,37 @@ bool set_food(int v)
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* Fainting / Starving */
+			/* Fainting / Starving */
 			case 0:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
 				msg_print("You are getting faint from hunger!");
 				break;
 			}
 
-				/* Weak */
+			/* Weak */
 			case 1:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
 				msg_print("You are getting weak from hunger!");
 				break;
 			}
 
-				/* Hungry */
+			/* Hungry */
 			case 2:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
 				msg_print("You are getting hungry.");
 				break;
 			}
 
-				/* Normal */
+			/* Normal */
 			case 3:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_FULL_END, 0); /* ALLOW_SOUND */
 				msg_print("You are no longer full.");
 				break;
 			}
 
-				/* Full */
+			/* Full */
 			case 4:
 			{
-				sound(SNDGRP_EVENT, SND_STATE_GORGED_END, 0); /* ALLOW_SOUND */
 				msg_print("You are no longer gorged.");
 				break;
 			}
@@ -1949,15 +1821,11 @@ bool set_food(int v)
 	/* Use the value */
 	p_ptr->food = v;
 
-	Bind_Generic(EVENT_PY, KEYWORD_PY_FOOD + 1);
-
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb, except if going from full to normal. */
-	if ((disturb_state) && (new_aux != 3))
-		disturb(0, 0);
+	if ((disturb_state) && (new_aux != 3)) disturb(0, 0);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1979,11 +1847,11 @@ void word_recall(int v)
 {
 	if (!p_ptr->word_recall)
 	{
-		(void) set_recall(v);
+		(void)set_recall(v);
 	}
 	else
 	{
-		(void) set_recall(0);
+		(void)set_recall(0);
 	}
 }
 
@@ -2001,25 +1869,20 @@ void check_experience(void)
 
 
 	/* Hack -- lower limit */
-	if (p_ptr->exp < 0)
-		p_ptr->exp = 0;
+	if (p_ptr->exp < 0) p_ptr->exp = 0;
 
 	/* Hack -- lower limit */
-	if (p_ptr->max_exp < 0)
-		p_ptr->max_exp = 0;
+	if (p_ptr->max_exp < 0) p_ptr->max_exp = 0;
 
 	/* Hack -- upper limit */
-	if (p_ptr->exp > PY_MAX_EXP)
-		p_ptr->exp = PY_MAX_EXP;
+	if (p_ptr->exp > PY_MAX_EXP) p_ptr->exp = PY_MAX_EXP;
 
 	/* Hack -- upper limit */
-	if (p_ptr->max_exp > PY_MAX_EXP)
-		p_ptr->max_exp = PY_MAX_EXP;
+	if (p_ptr->max_exp > PY_MAX_EXP) p_ptr->max_exp = PY_MAX_EXP;
 
 
 	/* Hack -- maintain "max" experience */
-	if (p_ptr->exp > p_ptr->max_exp)
-		p_ptr->max_exp = p_ptr->exp;
+	if (p_ptr->exp > p_ptr->max_exp) p_ptr->max_exp = p_ptr->exp;
 
 	/* Redraw experience */
 	p_ptr->redraw |= (PR_EXP);
@@ -2030,19 +1893,16 @@ void check_experience(void)
 
 	/* Lose levels while possible */
 	while ((p_ptr->lev > 1) &&
-		(p_ptr->exp <
-(player_exp[p_ptr->lev - 2] * p_ptr->expfact / 100L)))
+	       (p_ptr->exp < (player_exp[p_ptr->lev-2])))
 	{
 		/* Lose a level */
 		p_ptr->lev--;
 
-		sound(SNDGRP_EVENT, SND_EXPER_LEVEL_DOWN, 0x02); /* ALLOW_SOUND */
-
 		/* Update some stuff */
-		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
+		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPECIALTY);
 
 		/* Redraw some stuff */
-		p_ptr->redraw |= (PR_LEV | PR_TITLE);
+		p_ptr->redraw |= (PR_EXP | PR_LEV | PR_TITLE);
 
 		/* Window stuff */
 		p_ptr->window |= (PW_PLAYER_0 | PW_PLAYER_1);
@@ -2054,33 +1914,25 @@ void check_experience(void)
 
 	/* Gain levels while possible */
 	while ((p_ptr->lev < PY_MAX_LEVEL) &&
-		(p_ptr->exp >=
-(player_exp[p_ptr->lev - 1] * p_ptr->expfact / 100L)))
+	       (p_ptr->exp >= (player_exp[p_ptr->lev-1])))
 	{
 		/* Gain a level */
 		p_ptr->lev++;
 
 		/* Save the highest level */
-		if (p_ptr->lev > p_ptr->max_lev)
-			p_ptr->max_lev = p_ptr->lev;
+		if (p_ptr->lev > p_ptr->max_lev) p_ptr->max_lev = p_ptr->lev;
 
 		/* Sound */
-#ifdef ALLOW_SOUND
-		sound(SNDGRP_EVENT, SND_EXPER_LEVEL_UP, 0);
-#else
 		sound(SOUND_LEVEL);
-#endif
-
 
 		/* Message */
-		message_format(MSG_LEVEL, p_ptr->lev, "Welcome to level %d.",
-			p_ptr->lev);
+		message_format(MSG_LEVEL, p_ptr->lev, "Welcome to level %d.", p_ptr->lev);
 
 		/* Update some stuff */
-		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
+		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPECIALTY);
 
 		/* Redraw some stuff */
-		p_ptr->redraw |= (PR_LEV | PR_TITLE);
+		p_ptr->redraw |= (PR_EXP | PR_LEV | PR_TITLE);
 
 		/* Window stuff */
 		p_ptr->window |= (PW_PLAYER_0 | PW_PLAYER_1);
@@ -2089,17 +1941,16 @@ void check_experience(void)
 		handle_stuff();
 	}
 
-	/* Gain max levels while possible 
+	/* Gain max levels while possible
 	 * Called rarely - only when leveling while experience is drained.  */
 	while ((p_ptr->max_lev < PY_MAX_LEVEL) &&
-		(p_ptr->max_exp >=
-(player_exp[p_ptr->max_lev - 1] * p_ptr->expfact / 100L)))
+	       (p_ptr->max_exp >= (player_exp[p_ptr->max_lev-1])))
 	{
 		/* Gain max level */
 		p_ptr->max_lev++;
 
 		/* Update some stuff */
-		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
+		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPECIALTY);
 
 		/* Redraw some stuff */
 		p_ptr->redraw |= (PR_LEV | PR_TITLE);
@@ -2139,8 +1990,7 @@ void gain_exp(s32b amount)
 void lose_exp(s32b amount)
 {
 	/* Never drop below zero experience */
-	if (amount > p_ptr->exp)
-		amount = p_ptr->exp;
+	if (amount > p_ptr->exp) amount = p_ptr->exp;
 
 	/* Lose some experience */
 	p_ptr->exp -= amount;
@@ -2158,7 +2008,7 @@ void lose_exp(s32b amount)
  *
  * Note the use of actual "monster names".  XXX XXX XXX
  */
-static int get_coin_type(monster_race * r_ptr)
+static int get_coin_type(monster_race *r_ptr)
 {
 	cptr name = (r_name + r_ptr->name);
 
@@ -2166,24 +2016,18 @@ static int get_coin_type(monster_race * r_ptr)
 	if (r_ptr->d_char == '$')
 	{
 		/* Look for textual clues */
-		if (strstr(name, " copper "))
-			return (lookup_kind(TV_GOLD, SV_COPPER));
-		if (strstr(name, " silver "))
-			return (lookup_kind(TV_GOLD, SV_SILVER));
-		if (strstr(name, " gold "))
-			return (lookup_kind(TV_GOLD, SV_GOLD));
+		if (strstr(name, " copper ")) return (lookup_kind(TV_GOLD, SV_COPPER));
+		if (strstr(name, " silver ")) return (lookup_kind(TV_GOLD, SV_SILVER));
+		if (strstr(name, " gold ")) return (lookup_kind(TV_GOLD, SV_GOLD));
 		if (strstr(name, " mithril "))
 			return (lookup_kind(TV_GOLD, SV_MITHRIL));
 		if (strstr(name, " adamantite "))
 			return (lookup_kind(TV_GOLD, SV_ADAMANTITE));
 
 		/* Look for textual clues */
-		if (strstr(name, "Copper "))
-			return (lookup_kind(TV_GOLD, SV_COPPER));
-		if (strstr(name, "Silver "))
-			return (lookup_kind(TV_GOLD, SV_SILVER));
-		if (strstr(name, "Gold "))
-			return (lookup_kind(TV_GOLD, SV_GOLD));
+		if (strstr(name, "Copper ")) return (lookup_kind(TV_GOLD, SV_COPPER));
+		if (strstr(name, "Silver ")) return (lookup_kind(TV_GOLD, SV_SILVER));
+		if (strstr(name, "Gold ")) return (lookup_kind(TV_GOLD, SV_GOLD));
 		if (strstr(name, "Mithril "))
 			return (lookup_kind(TV_GOLD, SV_MITHRIL));
 		if (strstr(name, "Adamantite "))
@@ -2219,6 +2063,11 @@ void monster_death(int m_idx)
 	int number = 0;
 	int total = 0;
 
+	int level_boost = 0;
+
+	int deeper_chance = 0;
+	int gold_chance = 0;
+
 	s16b this_o_idx, next_o_idx = 0;
 
 	monster_type *m_ptr = &m_list[m_idx];
@@ -2232,20 +2081,19 @@ void monster_death(int m_idx)
 
 	bool do_gold = (!(r_ptr->flags1 & (RF1_ONLY_ITEM)));
 	bool do_item = (!(r_ptr->flags1 & (RF1_ONLY_GOLD)));
+	bool do_chest = (r_ptr->flags1 & (RF1_DROP_CHEST));
 
 	int force_coin = get_coin_type(r_ptr);
 
 	object_type *i_ptr;
 	object_type object_type_body;
 
-
 	/* Get the location */
 	y = m_ptr->fy;
 	x = m_ptr->fx;
 
 	/* Drop objects being carried */
-	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -2312,29 +2160,68 @@ void monster_death(int m_idx)
 
 
 	/* Determine how much we can drop */
-	if ((r_ptr->flags1 & (RF1_DROP_60)) && (rand_int(100) < 60))
-		number++;
-	if ((r_ptr->flags1 & (RF1_DROP_90)) && (rand_int(100) < 90))
-		number++;
+	if ((r_ptr->flags1 & (RF1_DROP_40)) && (rand_int(100) < 40)) number++;
+	if ((r_ptr->flags1 & (RF1_DROP_60)) && (rand_int(100) < 60)) number++;
+	if (r_ptr->flags1 & (RF1_DROP_ONE)) number += 1;
+	if (r_ptr->flags1 & (RF1_DROP_TWO)) number += 2;
 
-	/* Hack -- nothing's more annoying than a chest that doesn't appear. */
-	if ((r_ptr->flags1 & (RF1_DROP_CHEST)) &&
-		(r_ptr->flags1 & (RF1_DROP_90))) number = 1;
+	/* Decode level boost */
+	level_boost += (r_ptr->flags1 & (RF1_DROP_PLUS_5)) ? 5 : 0;
+	level_boost += (r_ptr->flags1 & (RF1_DROP_PLUS_10)) ? 10 : 0;
 
-	if (r_ptr->flags1 & (RF1_DROP_1D2))
-		number += damroll(1, 2);
-	if (r_ptr->flags1 & (RF1_DROP_2D2))
-		number += damroll(2, 2);
-	if (r_ptr->flags1 & (RF1_DROP_3D2))
-		number += damroll(3, 2);
-	if (r_ptr->flags1 & (RF1_DROP_4D2))
-		number += damroll(4, 2);
+	/*
+	 * Mega-Hack - the Living Dungeon hack
+	 * Creatures with enhanced drop depth and only gold,
+	 * actually get more drops as well.
+	 */
+	if (!do_item)
+	{
+		number += (r_ptr->flags1 & (RF1_DROP_PLUS_5)) ? 3 : 0;
+		number += (r_ptr->flags1 & (RF1_DROP_PLUS_10)) ? 6 : 0;
+	}
 
 	/* Hack -- handle creeping coins */
 	coin_type = force_coin;
 
-	/* Average dungeon and monster levels */
-	object_level = (p_ptr->depth + r_ptr->level) / 2;
+	/*
+	 * Hack -- Low level creatures may drop better than expected.
+	 * Compensates for increased chance of gold drops.
+	 */
+	if (p_ptr->depth > r_ptr->level)
+	{
+		/* May drop better */
+		deeper_chance = MIN(((p_ptr->depth - r_ptr->level) * 2), 40);
+	}
+
+	/* Normally Average dungeon and monster levels */
+	if (!(rand_int(100) < deeper_chance)) object_level = ((p_ptr->depth + r_ptr->level) / 2);
+
+	/* Otherwise just base from dungeon level */
+	else object_level = p_ptr->depth;
+
+	/* Boost for criters with higher quality drops */
+	object_level += level_boost;
+
+	/* Chance of gold */
+	/* 100% if only gold */
+	if (!do_item) gold_chance = 100;
+
+	/* 0% if only items */
+	else if (!do_gold) gold_chance = 0;
+
+	/* 30% Normally */
+	else gold_chance = 30;
+
+	/* Hack -- Low-level monsters drop gold much more often */
+	if (!great && !do_chest)
+	{
+		/* Increase gold chance */
+		if (MIN(85, p_ptr->depth) > r_ptr->level + 5)
+			gold_chance += 3 * (MIN(85, p_ptr->depth) - r_ptr->level - 5);
+
+		/* Always have some chance of generating items */
+		if (do_item && (gold_chance > 90)) gold_chance = 90;
+	}
 
 	/* Drop some objects */
 	for (j = 0; j < number; j++)
@@ -2345,8 +2232,8 @@ void monster_death(int m_idx)
 		/* Wipe the object */
 		object_wipe(i_ptr);
 
-		/* Make Gold.  Reduced to 30% chance instead of 50%. */
-		if (do_gold && (!do_item || (rand_int(100) < 30)))
+		/* Make gold when allowed */
+		if (rand_int(100) < gold_chance)
 		{
 
 			/* Make some gold */
@@ -2362,7 +2249,7 @@ void monster_death(int m_idx)
 		}
 
 		/* Make chest. */
-		else if (r_ptr->flags1 & (RF1_DROP_CHEST))
+		else if (do_chest)
 		{
 			required_tval = TV_CHEST;
 			if (make_object(i_ptr, FALSE, FALSE, TRUE))
@@ -2410,20 +2297,17 @@ void monster_death(int m_idx)
 
 
 	/* Only process "Quest Monsters" */
-	if (!(r_ptr->flags1 & (RF1_QUESTOR)))
-		return;
+	if (!(r_ptr->flags1 & (RF1_QUESTOR))) return;
 
 
 	/* Hack -- Mark quests as complete */
 	for (i = 0; i < MAX_Q_IDX; i++)
 	{
 		/* Hack -- note completed quests */
-		if (q_list[i].level == r_ptr->level)
-			q_list[i].level = 0;
+		if (q_list[i].level == r_ptr->level) q_list[i].level = 0;
 
 		/* Count incomplete quests */
-		if (q_list[i].level)
-			total++;
+		if (q_list[i].level) total++;
 	}
 
 
@@ -2439,8 +2323,7 @@ void monster_death(int m_idx)
 			scatter(&ny, &nx, y, x, d, 0);
 
 			/* Stagger */
-			y = ny;
-			x = nx;
+			y = ny; x = nx;
 		}
 
 		/* Destroy any objects */
@@ -2454,9 +2337,6 @@ void monster_death(int m_idx)
 
 		/* Update the visuals */
 		p_ptr->update |= (PU_UPDATE_VIEW | PU_MONSTERS);
-
-		/* Fully update the flow */
-		p_ptr->update |= (PU_FORGET_FLOW | PU_UPDATE_FLOW);
 	}
 
 
@@ -2470,7 +2350,6 @@ void monster_death(int m_idx)
 		p_ptr->redraw |= (PR_TITLE);
 
 		/* Congratulations */
-		sound(SNDGRP_EVENT, SND_CHARACTER_WIN, 0); /* ALLOW_SOUND */
 		msg_print("*** CONGRATULATIONS ***");
 		msg_print("You have won the game!");
 		msg_print("You may retire (commit suicide) when you are ready.");
@@ -2496,14 +2375,8 @@ void monster_death(int m_idx)
  * Invisible monsters induce a special "You have killed it." message.
  *
  * Hack -- we "delay" fear messages by passing around a "fear" flag.
- *
- * Consider decreasing monster experience over time, say, by using
- * "(m_exp * m_lev * (m_lev)) / (p_lev * (m_lev + n_killed))" instead
- * of simply "(m_exp * m_lev) / (p_lev)", to make the first monster
- * worth more than subsequent monsters.   This would also need to
- * induce changes in the monster recall code.  XXX XXX XXX
  */
-bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
+bool mon_take_hit(int m_idx, int dam, bool *fear, cptr note)
 {
 	monster_type *m_ptr = &m_list[m_idx];
 
@@ -2513,23 +2386,25 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 
 	s32b div, new_exp, new_exp_frac;
 
-	char path[1024];
-
+	char	path[1024];
 
 	/* Hack - Monsters in stasis are invulnerable. */
-	if (m_ptr->stasis)
-		return (FALSE);
+	if (m_ptr->stasis) return (FALSE);
 
 	/* Redraw (later) if needed */
-	if (p_ptr->health_who == m_idx)
-		p_ptr->redraw |= (PR_HEALTH);
+	if (p_ptr->health_who == m_idx) p_ptr->redraw |= (PR_HEALTH);
 
 	/* Wake it up */
-#if 1 /* TNB */
-	monster_disturb(m_idx);
-#else
 	m_ptr->csleep = 0;
-#endif
+
+	/* Always go active */
+	m_ptr->mflag |= (MFLAG_ACTV);
+
+	/* Black Breath causes minor damage amplification */
+	if (m_ptr->black_breath)
+	{
+		dam += dam / 20;
+	}
 
 	/* Hack - Cancel any special player stealth magics. */
 	if (p_ptr->superstealth)
@@ -2537,7 +2412,7 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		set_superstealth(0);
 	}
 
-	/* Complex message. Moved from melee and archery, now allows spell and 
+	/* Complex message. Moved from melee and archery, now allows spell and
 	 * magical items damage to be debugged by wizards.  -LM-
 	 */
 	if (p_ptr->wizard)
@@ -2557,19 +2432,20 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		monster_desc(m_name, m_ptr, 0);
 
 		/* Make a sound */
-#ifdef ALLOW_SOUND /* TNB */
-		sound_stop(SNDGRP_MONSTER, m_ptr->r_idx);
-		sound(SNDGRP_EVENT, SND_MONSTER_DEATH, 0);
-		if (r_ptr->flags1 & (RF1_UNIQUE))
-			sound(SNDGRP_EVENT, SND_MONSTER_DEATH_UNIQUE, 0);
-#else
 		sound(SOUND_KILL);
-#endif
 
+		/* Specialty Ability SOUL_SIPHON */
+		if ((check_ability(SP_SOUL_SIPHON)) &&
+		    (p_ptr->csp < p_ptr->msp) &&
+		    (!((r_ptr->flags3 & (RF3_DEMON)) ||
+		       (r_ptr->flags3 & (RF3_UNDEAD)) ||
+		       (r_ptr->flags2 & (RF2_STUPID)))))
+		{
+			p_ptr->mana_gain += 2 + (m_ptr->maxhp / 30);
+		}
 
 		/* Increase the noise level slightly. */
-		if (add_wakeup_chance <= 8000)
-			add_wakeup_chance += 500;
+		if (add_wakeup_chance <= 8000) add_wakeup_chance += 500;
 
 		/* Death by Missile/Spell attack */
 		if (note)
@@ -2580,47 +2456,43 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		/* Death by physical attack -- invisible monster */
 		else if (!m_ptr->ml)
 		{
-			message_format(MSG_KILL, p_ptr->lev, "You have killed %s.",
-				m_name);
+			message_format(MSG_KILL, p_ptr->lev, "You have killed %s.", m_name);
 		}
 
 		/* Death by Physical attack -- non-living monster */
 		else if ((r_ptr->flags3 & (RF3_DEMON)) ||
-			(r_ptr->flags3 & (RF3_UNDEAD)) ||
-			(r_ptr->flags2 & (RF2_STUPID)) ||
-			(strchr("Evg", r_ptr->d_char)))
+			 (r_ptr->flags3 & (RF3_UNDEAD)) ||
+			 (r_ptr->flags2 & (RF2_STUPID)) ||
+			 (strchr("Evg", r_ptr->d_char)))
 		{
-			message_format(MSG_KILL, p_ptr->lev, "You have destroyed %s.",
-				m_name);
+			message_format(MSG_KILL, p_ptr->lev, "You have destroyed %s.", m_name);
 		}
 
 		/* Death by Physical attack -- living monster */
 		else
 		{
-			message_format(MSG_KILL, p_ptr->lev, "You have slain %s.",
-				m_name);
+			message_format(MSG_KILL, p_ptr->lev, "You have slain %s.", m_name);
 		}
 
 		/* Maximum player level */
 		div = p_ptr->max_lev;
 
 		/* Give some experience for the kill */
-		new_exp = ((long) r_ptr->mexp * r_ptr->level) / div;
+		new_exp = ((long)r_ptr->mexp * r_ptr->level) / div;
 
 		/* Handle fractional experience */
-		new_exp_frac =
-			((((long) r_ptr->mexp * r_ptr->level) % div) * 0x10000L /
-			div) + p_ptr->exp_frac;
+		new_exp_frac = ((((long)r_ptr->mexp * r_ptr->level) % div)
+				* 0x10000L / div) + p_ptr->exp_frac;
 
 		/* Keep track of experience */
 		if (new_exp_frac >= 0x10000L)
 		{
 			new_exp++;
-			p_ptr->exp_frac = (u16b) (new_exp_frac - 0x10000L);
+			p_ptr->exp_frac = (u16b)(new_exp_frac - 0x10000L);
 		}
 		else
 		{
-			p_ptr->exp_frac = (u16b) new_exp_frac;
+			p_ptr->exp_frac = (u16b)new_exp_frac;
 		}
 
 		/* Gain experience */
@@ -2630,21 +2502,18 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		monster_death(m_idx);
 
 		/* When the player kills a Unique, it stays dead */
-		if (r_ptr->flags1 & (RF1_UNIQUE))
-			r_ptr->max_num--;
+		if (r_ptr->flags1 & (RF1_UNIQUE)) r_ptr->max_num--;
 
-		/* When the player kills a player ghost, the bones file that 
+		/* When the player kills a player ghost, the bones file that
 		 * it used is (often) deleted.
 		 */
 		if (r_ptr->flags2 & (RF2_PLAYER_GHOST))
 		{
 			if (randint(3) != 1)
 			{
-#if 0 /* TNB */
 				sprintf(path, "%s/bone.%03d", ANGBAND_DIR_BONE,
 					bones_selector);
 				remove(path);
-#endif /* TNB */
 			}
 		}
 
@@ -2652,12 +2521,10 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		if (m_ptr->ml || (r_ptr->flags1 & (RF1_UNIQUE)))
 		{
 			/* Count kills this life */
-			if (l_ptr->pkills < MAX_SHORT)
-				l_ptr->pkills++;
+			if (l_ptr->pkills < MAX_SHORT) l_ptr->pkills++;
 
 			/* Count kills in all lives */
-			if (l_ptr->tkills < MAX_SHORT)
-				l_ptr->tkills++;
+			if (l_ptr->tkills < MAX_SHORT) l_ptr->tkills++;
 
 			/* Hack -- Auto-recall */
 			monster_race_track(m_ptr->r_idx);
@@ -2673,8 +2540,6 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		return (TRUE);
 	}
 
-
-#ifdef ALLOW_FEAR
 
 	/* Mega-Hack -- Pain cancels fear */
 	if (m_ptr->monfear && (dam > 0))
@@ -2703,7 +2568,7 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 	}
 
 	/* Sometimes a monster gets scared by damage */
-	if (!m_ptr->monfear && !(r_ptr->flags3 & (RF3_NO_FEAR)) && (dam > 0))
+	if (!m_ptr->monfear && !(r_ptr->flags3 & (RF3_NO_FEAR)))
 	{
 		int percentage;
 
@@ -2714,25 +2579,24 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		 * Run (sometimes) if at 10% or less of max hit points,
 		 * or (usually) when hit for half its current hit points
 		 */
-		if ((randint(10) >= percentage) ||
-			((dam >= m_ptr->hp) && (rand_int(100) < 80)))
+		if ((dam > 0) && ((randint(10) >= percentage) ||
+		    ((dam >= m_ptr->hp) && (rand_int(100) < 80))))
 		{
 			/* Hack -- note fear */
 			(*fear) = TRUE;
 
 			/* Hack -- Add some timed fear */
-			m_ptr->monfear = (randint(10) + (((dam >= m_ptr->hp) &&
-						(percentage > 7)) ? 20 : ((11 - percentage) * 5)));
+			m_ptr->monfear = (randint(10) +
+					  (((dam >= m_ptr->hp) && (percentage > 7)) ?
+					   20 : ((11 - percentage) * 5)));
 
 			/* Flag minimum range for recalculation */
 			m_ptr->min_range = 0;
 		}
 	}
 
-#endif
-
 	/* Recalculate desired minimum range */
-	m_ptr->min_range = 0;
+	if (dam > 0) m_ptr->min_range = 0;
 
 	/* Not dead yet */
 	return (FALSE);
@@ -2759,8 +2623,7 @@ void panel_recalc_bounds(void)
 		panel_row_max -= 2;
 		panel_extra_rows = TRUE;
 	}
-	else
-		panel_extra_rows = FALSE;
+	else panel_extra_rows = FALSE;
 }
 
 
@@ -2783,22 +2646,17 @@ bool change_panel(int dy, int dx)
 	hgt -= ROW_MAP + 1;
 	wid -= COL_MAP + 1;
 
-	if (panel_extra_rows)
-		hgt -= 2;
+	if (panel_extra_rows) hgt -= 2;
 
 	/* Apply the motion */
 	y = panel_row_min + dy * (hgt / 2);
 	x = panel_col_min + dx * (wid / 2);
 
 	/* Bounds */
-	if (y > DUNGEON_HGT - hgt)
-		y = DUNGEON_HGT - hgt;
-	if (y < 0)
-		y = 0;
-	if (x > DUNGEON_WID - wid)
-		x = DUNGEON_WID - wid;
-	if (x < 0)
-		x = 0;
+	if (y > DUNGEON_HGT - hgt) y = DUNGEON_HGT - hgt;
+	if (y < 0) y = 0;
+	if (x > DUNGEON_WID - wid) x = DUNGEON_WID - wid;
+	if (x < 0) x = 0;
 
 	if (!p_ptr->depth)
 	{
@@ -2836,9 +2694,6 @@ bool change_panel(int dy, int dx)
 
 void verify_panel(void)
 {
-#if 1 /* TNB */
-#else /* not 1 -- TNB */
-
 	int py = p_ptr->py;
 	int px = p_ptr->px;
 
@@ -2861,14 +2716,13 @@ void verify_panel(void)
 	hgt -= ROW_MAP + 1;
 	wid -= COL_MAP + 1;
 
-	if (panel_extra_rows)
-		hgt -= 2;
+	if (panel_extra_rows) hgt -= 2;
 
 	/* Hack - in town  */
 	if (!p_ptr->depth)
 	{
-		prow_min = DUNGEON_HGT / 3;
-		pcol_min = DUNGEON_WID / 3;
+		prow_min = DUNGEON_HGT/3;
+		pcol_min = DUNGEON_WID/3;
 	}
 
 	else
@@ -2877,32 +2731,30 @@ void verify_panel(void)
 		max_pcol_min = DUNGEON_WID - wid;
 
 		/* Bounds checking */
-		if (max_prow_min < 0)
-			max_prow_min = 0;
-		if (max_pcol_min < 0)
-			max_pcol_min = 0;
+		if (max_prow_min < 0) max_prow_min = 0;
+		if (max_pcol_min < 0) max_pcol_min = 0;
 
 		/* Center on player */
 		if (center_player && (center_running || !p_ptr->running))
 		{
 			/* Center vertically */
 			prow_min = y - hgt / 2;
-			if (prow_min < 0)
-				prow_min = 0;
-			else if (prow_min > max_prow_min)
-				prow_min = max_prow_min;
+			if (prow_min < 0) prow_min = 0;
+			else if (prow_min > max_prow_min) prow_min = max_prow_min;
 
 			/* Center horizontally */
 			pcol_min = x - wid / 2;
-			if (pcol_min < 0)
-				pcol_min = 0;
-			else if (pcol_min > max_pcol_min)
-				pcol_min = max_pcol_min;
+			if (pcol_min < 0) pcol_min = 0;
+			else if (pcol_min > max_pcol_min) pcol_min = max_pcol_min;
 		}
 		else
 		{
 			prow_min = panel_row_min;
 			pcol_min = panel_col_min;
+
+			/* Make certain the initial values are valid. */
+			if (prow_min > max_prow_min) prow_min = max_prow_min;
+			if (pcol_min > max_pcol_min) pcol_min = max_pcol_min;
 
 			/* Scroll screen when 2 grids from top/bottom edge */
 			if (y > panel_row_max - 2)
@@ -2912,8 +2764,7 @@ void verify_panel(void)
 					prow_min += (hgt / 2);
 				}
 
-				if (prow_min > max_prow_min)
-					prow_min = max_prow_min;
+				if (prow_min > max_prow_min) prow_min = max_prow_min;
 			}
 
 			if (y < panel_row_min + 2)
@@ -2923,8 +2774,7 @@ void verify_panel(void)
 					prow_min -= (hgt / 2);
 				}
 
-				if (prow_min < 0)
-					prow_min = 0;
+				if (prow_min < 0) prow_min = 0;
 			}
 
 			/* Scroll screen when 4 grids from left/right edge */
@@ -2935,8 +2785,7 @@ void verify_panel(void)
 					pcol_min += (wid / 2);
 				}
 
-				if (pcol_min > max_pcol_min)
-					pcol_min = max_pcol_min;
+				if (pcol_min > max_pcol_min) pcol_min = max_pcol_min;
 			}
 
 			if (x < panel_col_min + 4)
@@ -2946,24 +2795,21 @@ void verify_panel(void)
 					pcol_min -= (wid / 2);
 				}
 
-				if (pcol_min < 0)
-					pcol_min = 0;
+				if (pcol_min < 0) pcol_min = 0;
 			}
 		}
 
 	}
 
 	/* Check for "no change" */
-	if ((prow_min == panel_row_min) && (pcol_min == panel_col_min))
-		return;
+	if ((prow_min == panel_row_min) && (pcol_min == panel_col_min)) return;
 
 	/* Save the new panel info */
 	panel_row_min = prow_min;
 	panel_col_min = pcol_min;
 
 	/* Hack -- optional disturb on "panel change" */
-	if (disturb_panel && !center_player)
-		disturb(0, 0);
+	if (disturb_panel && !center_player) disturb(0, 0);
 
 	/* Recalculate the boundaries */
 	panel_recalc_bounds();
@@ -2976,8 +2822,6 @@ void verify_panel(void)
 
 	/* Window stuff */
 	p_ptr->window |= (PW_OVERHEAD | PW_DUNGEON);
-
-#endif /* not 1 -- TNB */
 }
 
 /*
@@ -2992,7 +2836,7 @@ void panel_center(void)
 	/* Hack - in town - do not move the screen */
 	if (!p_ptr->depth)
 	{
-		(void) change_panel(0, 0);
+		(void)change_panel(0, 0);
 		return;
 	}
 
@@ -3003,36 +2847,30 @@ void panel_center(void)
 	hgt -= ROW_MAP + 1;
 	wid -= COL_MAP + 1;
 
-	if (panel_extra_rows)
-		hgt -= 2;
+	if (panel_extra_rows) hgt -= 2;
 
 	/* Center the map around the player */
 	new_panel_row = p_ptr->py - (hgt / 2);
 	new_panel_col = p_ptr->px - (wid / 2);
 
 	/* Move the map so that it only shows the dungeon */
-	if (new_panel_row + hgt > DUNGEON_HGT)
-		new_panel_row = DUNGEON_HGT - hgt;
-	if (new_panel_col + wid > DUNGEON_WID)
-		new_panel_col = DUNGEON_WID - wid;
+	if (new_panel_row + hgt > DUNGEON_HGT) new_panel_row = DUNGEON_HGT - hgt;
+	if (new_panel_col + wid > DUNGEON_WID) new_panel_col = DUNGEON_WID - wid;
 
 	/* Verify the lower panel bounds */
-	if (new_panel_row < 0)
-		new_panel_row = 0;
-	if (new_panel_col < 0)
-		new_panel_col = 0;
+	if (new_panel_row < 0) new_panel_row = 0;
+	if (new_panel_col < 0) new_panel_col = 0;
 
 	/* Check for "no change" */
-	if ((new_panel_row == panel_row_min) &&
-		(new_panel_col == panel_col_min)) return;
+	if ((new_panel_row == panel_row_min) && (new_panel_col ==
+		panel_col_min)) return;
 
 	/* Save the new panel info */
 	panel_row_min = new_panel_row;
 	panel_col_min = new_panel_col;
 
 	/* Hack -- optional disturb on "panel change" */
-	if (disturb_panel && !center_player)
-		disturb(0, 0);
+	if (disturb_panel && !center_player) disturb(0, 0);
 
 	/* Recalculate the boundaries */
 	panel_recalc_bounds();
@@ -3051,88 +2889,6 @@ void panel_center(void)
 /*
  * Monster health description
  */
-#if 1 /* TNB */
-char *look_mon_desc(char *buf, int m_idx)
-{
-	monster_type *m_ptr = &m_list[m_idx];
-	monster_race *r_ptr = &r_info[m_ptr->r_idx];
-
-	bool living = TRUE;
-
-
-	/* Determine if the monster is "living" (vs "undead") */
-	if (r_ptr->flags3 & (RF3_UNDEAD))
-		living = FALSE;
-	if (r_ptr->flags3 & (RF3_DEMON))
-		living = FALSE;
-	if (strchr("Egv", r_ptr->d_char))
-		living = FALSE;
-
-
-	/* Healthy monsters */
-	if (m_ptr->hp >= m_ptr->maxhp)
-	{
-		/* No damage */
-		strcpy(buf, (living ? "unhurt" : "undamaged"));
-	}
-	else
-	{
-		/* Calculate a health "percentage" */
-		int perc = 100L * m_ptr->hp / m_ptr->maxhp;
-
-		if (perc >= 60)
-			strcpy(buf,
-				(living ? "somewhat wounded" : "somewhat damaged"));
-		else if (perc >= 25)
-			strcpy(buf, (living ? "wounded" : "damaged"));
-		else if (perc >= 10)
-			strcpy(buf, (living ? "badly wounded" : "badly damaged"));
-		else
-			strcpy(buf, (living ? "almost dead" : "almost destroyed"));
-	}
-
-	if (m_ptr->csleep)
-		strcat(buf, ", asleep");
-	if (m_ptr->confused)
-		strcat(buf, ", confused");
-	if (m_ptr->monfear)
-		strcat(buf, ", afraid");
-	if (m_ptr->stunned)
-		strcat(buf, ", stunned");
-
-#if 1 /* TNB */
-	if (m_ptr->hold_o_idx)
-	{
-		int this_o_idx, next_o_idx;
-		int count = 0;
-
-		for (this_o_idx = m_ptr->hold_o_idx; this_o_idx;
-			this_o_idx = next_o_idx)
-		{
-			object_type *o_ptr;
-
-			/* Acquire object */
-			o_ptr = &o_list[this_o_idx];
-
-			/* Acquire next object */
-			next_o_idx = o_ptr->next_o_idx;
-
-			++count;
-		}
-
-		sprintf(buf + strlen(buf), ", %d object%s",
-			count, (count > 1) ? "s" : "");
-	}
-
-	if (m_ptr->mspeed > 110)
-		sprintf(buf + strlen(buf), ", speed +%d", m_ptr->mspeed - 110);
-	else if (m_ptr->mspeed < 110)
-		sprintf(buf + strlen(buf), ", speed -%d", 110 - m_ptr->mspeed);
-#endif /* TNB */
-
-	return buf;
-}
-#else /* TNB */
 cptr look_mon_desc(int m_idx)
 {
 	monster_type *m_ptr = &m_list[m_idx];
@@ -3141,16 +2897,11 @@ cptr look_mon_desc(int m_idx)
 	bool living = TRUE;
 	int perc;
 
-	if (m_ptr->csleep)
-		return "sleeping"; /* TNB */
 
 	/* Determine if the monster is "living" (vs "undead") */
-	if (r_ptr->flags3 & (RF3_UNDEAD))
-		living = FALSE;
-	if (r_ptr->flags3 & (RF3_DEMON))
-		living = FALSE;
-	if (strchr("Egv", r_ptr->d_char))
-		living = FALSE;
+	if (r_ptr->flags3 & (RF3_UNDEAD)) living = FALSE;
+	if (r_ptr->flags3 & (RF3_DEMON)) living = FALSE;
+	if (strchr("Egv", r_ptr->d_char)) living = FALSE;
 
 
 	/* Healthy monsters */
@@ -3181,7 +2932,6 @@ cptr look_mon_desc(int m_idx)
 
 	return (living ? "almost dead" : "almost destroyed");
 }
-#endif /* TNB */
 
 
 
@@ -3198,8 +2948,7 @@ void ang_sort_aux(vptr u, vptr v, int p, int q)
 	int z, a, b;
 
 	/* Done sort */
-	if (p >= q)
-		return;
+	if (p >= q) return;
 
 	/* Pivot */
 	z = p;
@@ -3212,19 +2961,16 @@ void ang_sort_aux(vptr u, vptr v, int p, int q)
 	while (TRUE)
 	{
 		/* Slide i2 */
-		while (!(*ang_sort_comp) (u, v, b, z))
-			b--;
+		while (!(*ang_sort_comp)(u, v, b, z)) b--;
 
 		/* Slide i1 */
-		while (!(*ang_sort_comp) (u, v, z, a))
-			a++;
+		while (!(*ang_sort_comp)(u, v, z, a)) a++;
 
 		/* Done partition */
-		if (a >= b)
-			break;
+		if (a >= b) break;
 
 		/* Swap */
-		(*ang_sort_swap) (u, v, a, b);
+		(*ang_sort_swap)(u, v, a, b);
 
 		/* Advance */
 		a++, b--;
@@ -3234,7 +2980,7 @@ void ang_sort_aux(vptr u, vptr v, int p, int q)
 	ang_sort_aux(u, v, p, b);
 
 	/* Recurse right side */
-	ang_sort_aux(u, v, b + 1, q);
+	ang_sort_aux(u, v, b+1, q);
 }
 
 
@@ -3249,7 +2995,7 @@ void ang_sort_aux(vptr u, vptr v, int p, int q)
 void ang_sort(vptr u, vptr v, int n)
 {
 	/* Sort the array */
-	ang_sort_aux(u, v, 0, n - 1);
+	ang_sort_aux(u, v, 0, n-1);
 }
 
 
@@ -3258,52 +3004,13 @@ void ang_sort(vptr u, vptr v, int n)
 
 /*** Targetting Code ***/
 
-#ifdef ALLOW_EASY_OPEN
-
-/* From 2.8.5 beta */
-
-/*
- * Given a "source" and "target" location, extract a "direction",
- * which will move one step from the "source" towards the "target".
- *
- * Note that we use "diagonal" motion whenever possible.
- *
- * We return "5" if no motion is needed.
- */
-sint motion_dir(int y1, int x1, int y2, int x2)
-{
-	/* No movement required */
-	if ((y1 == y2) && (x1 == x2))
-		return (5);
-
-	/* South or North */
-	if (x1 == x2)
-		return ((y1 < y2) ? 2 : 8);
-
-	/* East or West */
-	if (y1 == y2)
-		return ((x1 < x2) ? 6 : 4);
-
-	/* South-east or South-west */
-	if (y1 < y2)
-		return ((x1 < x2) ? 3 : 1);
-
-	/* North-east or North-west */
-	if (y1 > y2)
-		return ((x1 < x2) ? 9 : 7);
-
-	/* Paranoia */
-	return (5);
-}
-
-#endif /* ALLOW_EASY_OPEN */
 
 /*
  * Extract a direction (or zero) from a character
  */
 sint target_dir(char ch)
 {
-	int d;
+	int d = 0;
 
 	int mode;
 
@@ -3312,39 +3019,45 @@ sint target_dir(char ch)
 	cptr s;
 
 
-	/* Default direction */
-	d = (isdigit(ch) ? D2I(ch) : 0);
-
-	/* Roguelike */
-	if (rogue_like_commands)
+	/* Already a direction? */
+	if (isdigit(ch))
 	{
-		mode = KEYMAP_MODE_ROGUE;
+		/* Use that */
+		d = D2I(ch);
 	}
 
-	/* Original */
+	/* Look up keymap */
 	else
 	{
-		mode = KEYMAP_MODE_ORIG;
-	}
-
-	/* Extract the action (if any) */
-	act = keymap_act[mode][(byte) (ch)];
-
-	/* Analyze */
-	if (act)
-	{
-		/* Convert to a direction */
-		for (s = act; *s; ++s)
+		/* Roguelike */
+		if (rogue_like_commands)
 		{
-			/* Use any digits in keymap */
-			if (isdigit(*s))
-				d = D2I(*s);
+			mode = KEYMAP_MODE_ROGUE;
+		}
+
+		/* Original */
+		else
+		{
+			mode = KEYMAP_MODE_ORIG;
+		}
+
+		/* Extract the action (if any) */
+		act = keymap_act[mode][(byte)(ch)];
+
+		/* Analyze */
+		if (act)
+		{
+			/* Convert to a direction */
+			for (s = act; *s; ++s)
+			{
+				/* Use any digits in keymap */
+				if (isdigit(*s)) d = D2I(*s);
+			}
 		}
 	}
 
 	/* Paranoia */
-	if (d == 5)
-		d = 0;
+	if (d == 5) d = 0;
 
 	/* Return direction */
 	return (d);
@@ -3373,27 +3086,22 @@ bool target_able(int m_idx)
 	monster_type *m_ptr;
 
 	/* No monster */
-	if (m_idx <= 0)
-		return (FALSE);
+	if (m_idx <= 0) return (FALSE);
 
 	/* Get monster */
 	m_ptr = &m_list[m_idx];
 
 	/* Monster must be alive */
-	if (!m_ptr->r_idx)
-		return (FALSE);
+	if (!m_ptr->r_idx) return (FALSE);
 
 	/* Monster must be visible */
-	if (!m_ptr->ml)
-		return (FALSE);
+	if (!m_ptr->ml) return (FALSE);
 
 	/* Monster must be projectable */
-	if (!projectable(py, px, m_ptr->fy, m_ptr->fx, 0))
-		return (FALSE);
+	if (!projectable(py, px, m_ptr->fy, m_ptr->fx, 0)) return (FALSE);
 
 	/* Hack -- no targeting hallucinations */
-	if (p_ptr->image)
-		return (FALSE);
+	if (p_ptr->image) return (FALSE);
 
 	/* Hack -- Never target trappers XXX XXX XXX */
 	/* if (CLEAR_ATTR && (CLEAR_CHAR)) return (FALSE); */
@@ -3413,12 +3121,10 @@ bool target_able(int m_idx)
 bool target_okay(void)
 {
 	/* No target */
-	if (!p_ptr->target_set)
-		return (FALSE);
+	if (!p_ptr->target_set) return (FALSE);
 
 	/* Accept "location" targets */
-	if (p_ptr->target_who == 0)
-		return (TRUE);
+	if (p_ptr->target_who == 0) return (TRUE);
 
 	/* Check "monster" targets */
 	if (p_ptr->target_who > 0)
@@ -3470,12 +3176,6 @@ void target_set_monster(int m_idx)
 		p_ptr->target_row = 0;
 		p_ptr->target_col = 0;
 	}
-
-#if 1 /* TNB */
-	p_ptr->redraw |= (PR_TARGET);
-	target_state |= TARGET_STATE_CHANGE;
-	target_vis = p_ptr->target_set;
-#endif /* TNB */
 }
 
 
@@ -3503,13 +3203,6 @@ void target_set_location(int y, int x)
 		p_ptr->target_row = 0;
 		p_ptr->target_col = 0;
 	}
-
-#if 1 /* TNB */
-	p_ptr->redraw |= (PR_TARGET);
-	target_state |= TARGET_STATE_CHANGE;
-	target_vis = p_ptr->target_set && (((y == p_ptr->py) &&
-			(x == p_ptr->px)) || projectable(p_ptr->py, p_ptr->px, y, x, 0));
-#endif /* TNB */
 }
 
 
@@ -3519,35 +3212,26 @@ void target_set_location(int y, int x)
  * We use "u" and "v" to point to arrays of "x" and "y" positions,
  * and sort the arrays by double-distance to the player.
  */
-/* static -- TNB */ bool ang_sort_comp_distance(vptr u, vptr v, int a,
-	int b)
+static bool ang_sort_comp_distance(vptr u, vptr v, int a, int b)
 {
 	int py = p_ptr->py;
 	int px = p_ptr->px;
 
-	byte *x = (byte *) (u);
-	byte *y = (byte *) (v);
+	byte *x = (byte*)(u);
+	byte *y = (byte*)(v);
 
 	int da, db, kx, ky;
 
 	/* Absolute distance components */
-	kx = x[a];
-	kx -= px;
-	kx = ABS(kx);
-	ky = y[a];
-	ky -= py;
-	ky = ABS(ky);
+	kx = x[a]; kx -= px; kx = ABS(kx);
+	ky = y[a]; ky -= py; ky = ABS(ky);
 
 	/* Approximate Double Distance to the first point */
 	da = ((kx > ky) ? (kx + kx + ky) : (ky + ky + kx));
 
 	/* Absolute distance components */
-	kx = x[b];
-	kx -= px;
-	kx = ABS(kx);
-	ky = y[b];
-	ky -= py;
-	ky = ABS(ky);
+	kx = x[b]; kx -= px; kx = ABS(kx);
+	ky = y[b]; ky -= py; ky = ABS(ky);
 
 	/* Approximate Double Distance to the first point */
 	db = ((kx > ky) ? (kx + kx + ky) : (ky + ky + kx));
@@ -3563,11 +3247,10 @@ void target_set_location(int y, int x)
  * We use "u" and "v" to point to arrays of "x" and "y" positions,
  * and sort the arrays by distance to the player.
  */
-/* static -- TNB */ void ang_sort_swap_distance(vptr u, vptr v, int a,
-	int b)
+static void ang_sort_swap_distance(vptr u, vptr v, int a, int b)
 {
-	byte *x = (byte *) (u);
-	byte *y = (byte *) (v);
+	byte *x = (byte*)(u);
+	byte *y = (byte*)(v);
 
 	byte temp;
 
@@ -3587,7 +3270,7 @@ void target_set_location(int y, int x)
 /*
  * Hack -- help "select" a location (see below)
  */
-/* static -- TNB */ s16b target_pick(int y1, int x1, int dy, int dx)
+static s16b target_pick(int y1, int x1, int dy, int dx)
 {
 	int i, v;
 
@@ -3608,20 +3291,16 @@ void target_set_location(int y, int x)
 		y3 = (y2 - y1);
 
 		/* Verify quadrant */
-		if (dx && (x3 * dx <= 0))
-			continue;
-		if (dy && (y3 * dy <= 0))
-			continue;
+		if (dx && (x3 * dx <= 0)) continue;
+		if (dy && (y3 * dy <= 0)) continue;
 
 		/* Absolute distance */
 		x4 = ABS(x3);
 		y4 = ABS(y3);
 
 		/* Verify quadrant */
-		if (dy && !dx && (x4 > y4))
-			continue;
-		if (dx && !dy && (y4 > x4))
-			continue;
+		if (dy && !dx && (x4 > y4)) continue;
+		if (dx && !dy && (y4 > x4)) continue;
 
 		/* Approximate Double Distance */
 		v = ((x4 > y4) ? (x4 + x4 + y4) : (y4 + y4 + x4));
@@ -3629,12 +3308,10 @@ void target_set_location(int y, int x)
 		/* Penalize location XXX XXX XXX */
 
 		/* Track best */
-		if ((b_i >= 0) && (v >= b_v))
-			continue;
+		if ((b_i >= 0) && (v >= b_v)) continue;
 
 		/* Track best */
-		b_i = i;
-		b_v = v;
+		b_i = i; b_v = v;
 	}
 
 	/* Result */
@@ -3650,17 +3327,14 @@ static bool target_set_interactive_accept(int y, int x)
 	s16b this_o_idx, next_o_idx = 0;
 
 	/* Bounds */
-	if (!(in_bounds(y, x)))
-		return (FALSE);
+	if (!(in_bounds(y, x))) return (FALSE);
 
 	/* Player grids are always interesting */
-	if (cave_m_idx[y][x] < 0)
-		return (TRUE);
+	if (cave_m_idx[y][x] < 0) return (TRUE);
 
 
 	/* Handle hallucination */
-	if (p_ptr->image)
-		return (FALSE);
+	if (p_ptr->image) return (FALSE);
 
 
 	/* Visible monsters */
@@ -3669,13 +3343,11 @@ static bool target_set_interactive_accept(int y, int x)
 		monster_type *m_ptr = &m_list[cave_m_idx[y][x]];
 
 		/* Visible monsters */
-		if (m_ptr->ml)
-			return (TRUE);
+		if (m_ptr->ml) return (TRUE);
 	}
 
 	/* Scan all objects in the grid */
-	for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -3686,50 +3358,41 @@ static bool target_set_interactive_accept(int y, int x)
 		next_o_idx = o_ptr->next_o_idx;
 
 		/* Memorized object */
-		if (o_ptr->marked)
-			return (TRUE);
+		if (o_ptr->marked) return (TRUE);
 	}
 
 	/* Interesting memorized features */
 	if (cave_info[y][x] & (CAVE_MARK))
 	{
 		/* Notice glyphs */
-		if (cave_feat[y][x] == FEAT_GLYPH)
-			return (TRUE);
+		if (cave_feat[y][x] == FEAT_GLYPH) return (TRUE);
 
 		/* Notice doors */
-		if (cave_feat[y][x] == FEAT_OPEN)
-			return (TRUE);
-		if (cave_feat[y][x] == FEAT_BROKEN)
-			return (TRUE);
+		if (cave_feat[y][x] == FEAT_OPEN) return (TRUE);
+		if (cave_feat[y][x] == FEAT_BROKEN) return (TRUE);
 
 		/* Notice stairs */
-		if (cave_feat[y][x] == FEAT_LESS)
-			return (TRUE);
-		if (cave_feat[y][x] == FEAT_MORE)
-			return (TRUE);
+		if (cave_feat[y][x] == FEAT_LESS) return (TRUE);
+		if (cave_feat[y][x] == FEAT_MORE) return (TRUE);
 
 		/* Notice shops */
 		if ((cave_feat[y][x] >= FEAT_SHOP_HEAD) &&
-			(cave_feat[y][x] <= FEAT_SHOP_TAIL)) return (TRUE);
+		    (cave_feat[y][x] <= FEAT_SHOP_TAIL)) return (TRUE);
 
 		/* Notice traps */
 		if ((cave_feat[y][x] >= FEAT_TRAP_HEAD) &&
-			(cave_feat[y][x] <= FEAT_TRAP_TAIL)) return (TRUE);
+		    (cave_feat[y][x] <= FEAT_TRAP_TAIL)) return (TRUE);
 
 		/* Notice doors */
 		if ((cave_feat[y][x] >= FEAT_DOOR_HEAD) &&
-			(cave_feat[y][x] <= FEAT_DOOR_TAIL)) return (TRUE);
+		    (cave_feat[y][x] <= FEAT_DOOR_TAIL)) return (TRUE);
 
 		/* Notice rubble */
-		if (cave_feat[y][x] == FEAT_RUBBLE)
-			return (TRUE);
+		if (cave_feat[y][x] == FEAT_RUBBLE) return (TRUE);
 
 		/* Notice veins with treasure */
-		if (cave_feat[y][x] == FEAT_MAGMA_K)
-			return (TRUE);
-		if (cave_feat[y][x] == FEAT_QUARTZ_K)
-			return (TRUE);
+		if (cave_feat[y][x] == FEAT_MAGMA_K) return (TRUE);
+		if (cave_feat[y][x] == FEAT_QUARTZ_K) return (TRUE);
 	}
 
 	/* Nope */
@@ -3749,39 +3412,25 @@ static void target_set_interactive_prepare(int mode)
 	/* Reset "temp" array */
 	temp_n = 0;
 
-#if 1 /* TNB */
-
-	for (y = p_ptr->py - MAX_SIGHT; y <= p_ptr->py + MAX_SIGHT; y++)
-	{
-		for (x = p_ptr->px - MAX_SIGHT; x <= p_ptr->px + MAX_SIGHT; x++)
-		{
-			if (!in_bounds(y, x))
-				continue;
-#else /* not 1 -- TNB */
 	/* Scan the current panel */
 	for (y = panel_row_min; y <= panel_row_max; y++)
 	{
 		for (x = panel_col_min; x <= panel_col_max; x++)
 		{
-#endif /* not 1 -- TNB */
 			/* Require line of sight, unless "look" is "expanded" */
-			if (!expand_look && !player_has_los_bold(y, x))
-				continue;
+			if (!expand_look && !player_has_los_bold(y, x)) continue;
 
 			/* Require "interesting" contents */
-			if (!target_set_interactive_accept(y, x))
-				continue;
+			if (!target_set_interactive_accept(y, x)) continue;
 
 			/* Special mode */
 			if (mode & (TARGET_KILL))
 			{
 				/* Must contain a monster */
-				if (!(cave_m_idx[y][x] > 0))
-					continue;
+				if (!(cave_m_idx[y][x] > 0)) continue;
 
 				/* Must be a targettable monster */
-				if (!target_able(cave_m_idx[y][x]))
-					continue;
+				if (!target_able(cave_m_idx[y][x])) continue;
 			}
 
 			/* Save the location */
@@ -3873,21 +3522,14 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 
 			/* Display a message */
 			sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
-#if 1 /* TNB */
-			prompt_print(out_val);
-			Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-			Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#else /* TNB */
 			prt(out_val, 0, 0);
 			move_cursor_relative(y, x);
-#endif /* TNB */
-			inkey_flags = INKEY_TARGET;	/* TNB */
+			inkey_flags = INKEY_TARGET; /* TNB */
 			query = inkey();
 			inkey_flags = 0; /* TNB */
 
 			/* Stop on everything but "return" */
-			if ((query != '\r') && (query != '\n'))
-				break;
+			if ((query != '\r') && (query != '\n')) break;
 
 			/* Repeat forever */
 			continue;
@@ -3928,17 +3570,6 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 					/* Recall */
 					if (recall)
 					{
-#if 1 /* TNB */
-						angtk_eval("angband_display", "displayinfo",
-							"show", "monster", format("%d", m_ptr->r_idx),
-							NULL);
-
-						/* Command */
-						query = inkey();
-
-						angtk_eval("angband_display", "displayinfo",
-							"hide", NULL);
-#else /* TNB */
 						/* Save screen */
 						screen_save();
 
@@ -3946,82 +3577,61 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 						screen_roff(m_ptr->r_idx);
 
 						/* Hack -- Complete the prompt (again) */
-						Term_addstr(-1, TERM_WHITE, format("  [r,%s]",
-								info));
+						Term_addstr(-1, TERM_WHITE, format("  [r,%s]", info));
 
 						/* Command */
+						inkey_flags = INKEY_TARGET; /* TNB */
 						query = inkey();
+						inkey_flags = 0; /* TNB */
 
 						/* Load screen */
 						screen_load();
-#endif /* TNB */
 					}
 
 					/* Normal */
 					else
 					{
-#if 1 /* TNB */
-						char desc[80];
-
 						/* Describe, and prompt for recall */
-						sprintf(out_val, "%s%s%s%s (%s) [r,%s]", s1, s2,
-							s3, m_name, look_mon_desc(desc, cave_m_idx[y][x]),
-							info);
-
-						prompt_print(out_val);
-						Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-						Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#else /* TNB */
-						/* Describe, and prompt for recall */
-						sprintf(out_val, "%s%s%s%s (%s) [r,%s]", s1, s2,
-							s3, m_name, look_mon_desc(cave_m_idx[y][x]),
-							info);
-
+						sprintf(out_val, "%s%s%s%s (%s) [r,%s]",
+							s1, s2, s3, m_name, look_mon_desc(cave_m_idx[y][x]), info);
 						prt(out_val, 0, 0);
 
 						/* Place cursor */
 						move_cursor_relative(y, x);
-#endif /* TNB */
 
 						/* Command */
-						inkey_flags = INKEY_TARGET;	/* TNB */
+						inkey_flags = INKEY_TARGET; /* TNB */
 						query = inkey();
 						inkey_flags = 0; /* TNB */
 					}
 
 					/* Normal commands */
-					if (query != 'r')
-						break;
+					if (query != 'r') break;
 
 					/* Toggle recall */
 					recall = !recall;
 				}
 
 				/* Always stop at "normal" keys */
-				if ((query != '\r') && (query != '\n') && (query != ' '))
-					break;
+				if ((query != '\r') && (query != '\n') && (query != ' ')) break;
 
 				/* Sometimes stop at "space" key */
-				if ((query == ' ') && !(mode & (TARGET_LOOK)))
-					break;
+				if ((query == ' ') && !(mode & (TARGET_LOOK))) break;
 
 				/* Change the intro */
 				s1 = "It is ";
 
 				/* Hack -- take account of gender */
-				if (r_ptr->flags1 & (RF1_FEMALE))
-					s1 = "She is ";
-				else if (r_ptr->flags1 & (RF1_MALE))
-					s1 = "He is ";
+				if (r_ptr->flags1 & (RF1_FEMALE)) s1 = "She is ";
+				else if (r_ptr->flags1 & (RF1_MALE)) s1 = "He is ";
 
 				/* Use a preposition */
 				s2 = "carrying ";
 
 				/* Scan all objects being carried */
-				for (this_o_idx = m_ptr->hold_o_idx; this_o_idx;
-					this_o_idx = next_o_idx)
+				for (this_o_idx = m_ptr->hold_o_idx; this_o_idx; this_o_idx = next_o_idx)
 				{
-					char o_name[O_NAME_MAX];
+					char o_name[120];
 
 					object_type *o_ptr;
 
@@ -4035,35 +3645,25 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 					object_desc(o_name, o_ptr, TRUE, 3);
 
 					/* Describe the object */
-					sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name,
-						info);
-#if 1 /* TNB */
-					prompt_print(out_val);
-					Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-					Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#else /* TNB */
+					sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
 					prt(out_val, 0, 0);
 					move_cursor_relative(y, x);
-#endif /* TNB */
-					inkey_flags = INKEY_TARGET;	/* TNB */
+					inkey_flags = INKEY_TARGET; /* TNB */
 					query = inkey();
 					inkey_flags = 0; /* TNB */
 
 					/* Always stop at "normal" keys */
-					if ((query != '\r') && (query != '\n') &&
-						(query != ' ')) break;
+					if ((query != '\r') && (query != '\n') && (query != ' ')) break;
 
 					/* Sometimes stop at "space" key */
-					if ((query == ' ') && !(mode & (TARGET_LOOK)))
-						break;
+					if ((query == ' ') && !(mode & (TARGET_LOOK))) break;
 
 					/* Change the intro */
 					s2 = "also carrying ";
 				}
 
 				/* Double break */
-				if (this_o_idx)
-					break;
+				if (this_o_idx) break;
 
 				/* Use a preposition */
 				s2 = "on ";
@@ -4081,105 +3681,56 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 			{
 				if (floor_num == 1)
 				{
-					char o_name[O_NAME_MAX];
+					char o_name[120];
 
 					object_type *o_ptr;
 
 					/* Acquire object */
 					o_ptr = &o_list[floor_list[0]];
 
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
-					/* Option: Make item sensing easy */
-					if (easy_sense && player_can_see_bold(y, x))
-					{
-						/* Sense the object */
-						(void) sense_object(o_ptr);
-					}
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
-
 					/* Describe the object */
 					object_desc(o_name, o_ptr, TRUE, 3);
 
 					/* Message */
-					sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name,
-						info);
+					sprintf(out_val, "%s%s%s%s [%s]",
+						s1, s2, s3, o_name, info);
 				}
 				else
 				{
 					/* Message */
-					if (rogue_like_commands)
-						sprintf(out_val, "%s%s%sa pile of %d items [x,%s]",
-							s1, s2, s3, floor_num, info);
-					else
-						sprintf(out_val, "%s%s%sa pile of %d items [l,%s]",
-							s1, s2, s3, floor_num, info);
+					if (rogue_like_commands) sprintf(out_val,
+						"%s%s%sa pile of %d items [x,%s]",
+						s1, s2, s3, floor_num, info);
+					else sprintf(out_val,
+						"%s%s%sa pile of %d items [l,%s]",
+						s1, s2, s3, floor_num, info);
 				}
 
-#if 1 /* TNB */
-				prompt_print(out_val);
-				Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-				Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#else /* TNB */
 				prt(out_val, 0, 0);
 				move_cursor_relative(y, x);
-#endif /* TNB */
 
 				/* Command */
-				inkey_flags = INKEY_TARGET;	/* TNB */
+				inkey_flags = INKEY_TARGET; /* TNB */
 				query = inkey();
 				inkey_flags = 0; /* TNB */
 
 				/* Display list of items (query == "el", not "won") */
 				if ((floor_num > 1) &&
-					((rogue_like_commands ? (query == 'x') : (query ==
-								'l')) || (query == ' ') || (query == '*')
-						|| (query == '?')))
+					((rogue_like_commands ? (query == 'x') : (query == 'l')) ||
+					(query == ' ') || (query == '*') || (query == '?')))
 
 				{
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
-					/* Option: Make item sensing easy */
-					if (easy_sense && player_can_see_bold(y, x))
-					{
-						int i;
-
-						/* Get a feel for each object on the grid */
-						for (i = 0; i < floor_num; i++)
-						{
-							object_type *o_ptr;
-
-							/* Acquire object */
-							o_ptr = &o_list[floor_list[i]];
-
-							/* Sense the object */
-							(void) sense_object(o_ptr);
-						}
-					}
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
-
 					/* Save screen */
 					screen_save();
 
 					/* Display */
-#if 1 /* TNB */
-					show_floor(y, x);
-#else
-					show_floor(floor_list, floor_num);
-#endif
+					show_floor(floor_list, floor_num, TRUE);
 
 					/* Prompt */
 					prt("Hit any key to continue", 0, 0);
 
-					prompt_print("Hit any key to continue");
-
 					/* Wait */
 					(void) inkey();
-
-					prompt_erase();
-					angtk_eval("angband_display", "floor", "hide", NULL);
 
 					/* Load screen */
 					screen_load();
@@ -4197,8 +3748,7 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 
 
 		/* Scan all objects in the grid */
-		for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-			this_o_idx = next_o_idx)
+		for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 		{
 			object_type *o_ptr;
 
@@ -4211,54 +3761,33 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 			/* Describe it */
 			if (o_ptr->marked)
 			{
-				char o_name[O_NAME_MAX];
+				char o_name[120];
 
 				/* Not boring */
 				boring = FALSE;
-
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
-				/* Option: Make item sensing easy */
-				if (easy_sense && player_can_see_bold(y, x))
-				{
-					/* Sense the object */
-					(void) sense_object(o_ptr);
-				}
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
 
 				/* Obtain an object description */
 				object_desc(o_name, o_ptr, TRUE, 3);
 
 				/* Describe the object */
-				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name,
-					info);
-#if 1 /* TNB */
-				prompt_print(out_val);
-				Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-				Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#else /* TNB */
+				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
 				prt(out_val, 0, 0);
 				move_cursor_relative(y, x);
-#endif /* TNB */
-				inkey_flags = INKEY_TARGET;	/* TNB */
+				inkey_flags = INKEY_TARGET; /* TNB */
 				query = inkey();
 				inkey_flags = 0; /* TNB */
 
 				/* Always stop at "normal" keys */
-				if ((query != '\r') && (query != '\n') && (query != ' '))
-					break;
+				if ((query != '\r') && (query != '\n') && (query != ' ')) break;
 
 				/* Sometimes stop at "space" key */
-				if ((query == ' ') && !(mode & (TARGET_LOOK)))
-					break;
+				if ((query == ' ') && !(mode & (TARGET_LOOK))) break;
 
 				/* Change the intro */
 				s1 = "It is ";
 
 				/* Plurals */
-				if (o_ptr->number != 1)
-					s1 = "They are ";
+				if (o_ptr->number != 1) s1 = "They are ";
 
 				/* Preposition */
 				s2 = "on ";
@@ -4266,15 +3795,14 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 		}
 
 		/* Double break */
-		if (this_o_idx)
-			break;
+		if (this_o_idx) break;
 
 
 		/* Feature (apply "mimic") */
 		feat = f_info[cave_feat[y][x]].mimic;
 
 		/* Require knowledge about grid, or ability to see grid */
-		if (!(cave_info[y][x] & (CAVE_MARK)) && !player_can_see_bold(y, x))
+		if (!(cave_info[y][x] & (CAVE_MARK)) && !player_can_see_bold(y,x))
 		{
 			/* Forget feature */
 			feat = FEAT_NONE;
@@ -4286,19 +3814,16 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 			cptr name = f_name + f_info[feat].name;
 
 			/* Hack -- handle unknown grids */
-			if (feat == FEAT_NONE)
-				name = "unknown grid";
+			if (feat == FEAT_NONE) name = "unknown grid";
 
 			/* Pick a prefix */
-			if (*s2 && (feat >= FEAT_DOOR_HEAD))
-				s2 = "in ";
+			if (*s2 && (feat >= FEAT_DOOR_HEAD)) s2 = "in ";
 
 			/* Pick proper indefinite article */
 			s3 = (is_a_vowel(name[0])) ? "an " : "a ";
 
 			/* Hack -- special treatment for certain terrain features. */
-			if ((feat == FEAT_WATER) || (feat == FEAT_LAVA) ||
-				(feat == FEAT_TREE))
+			if ((feat == FEAT_WATER) || (feat == FEAT_LAVA) || (feat == FEAT_TREE))
 			{
 				s3 = "";
 			}
@@ -4311,26 +3836,18 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 
 			/* Display a message */
 			sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
-#if 1 /* TNB */
-			prompt_print(out_val);
-			Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-			Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#else /* TNB */
 			prt(out_val, 0, 0);
 			move_cursor_relative(y, x);
-#endif /* TNB */
-			inkey_flags = INKEY_TARGET;	/* TNB */
+			inkey_flags = INKEY_TARGET; /* TNB */
 			query = inkey();
 			inkey_flags = 0; /* TNB */
 
 			/* Always stop at "normal" keys */
-			if ((query != '\r') && (query != '\n') && (query != ' '))
-				break;
+			if ((query != '\r') && (query != '\n') && (query != ' ')) break;
 		}
 
 		/* Stop on everything but "return" */
-		if ((query != '\r') && (query != '\n'))
-			break;
+		if ((query != '\r') && (query != '\n')) break;
 	}
 
 	/* Keep going */
@@ -4339,6 +3856,125 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 
 
 
+
+/*
+ * Draw a visible path over the squares between (x1,y1) and (x2,y2).
+ * The path consists of "*", which are white except where there is a
+ * monster, object or feature in the grid.
+ *
+ * This routine has (at least) three weaknesses:
+ * - remembered objects/walls which are no longer present are not shown,
+ * - squares which (e.g.) the player has walked through in the dark are
+ *   treated as unknown space.
+ * - walls which appear strange due to hallucination aren't treated correctly.
+ *
+ * The first two result from information being lost from the dungeon arrays,
+ * which requires changes elsewhere
+ *
+ * From NPPangband
+ */
+static int draw_path(u16b *path, char *c, byte *a,
+    int y1, int x1, int y2, int x2)
+{
+	int i;
+	int max;
+	bool on_screen;
+
+	/* Find the path. */
+	max = project_path(path, MAX_RANGE, y1, x1, y2, x2, PROJECT_THRU);
+
+	/* No path, so do nothing. */
+	if (max < 1) return 0;
+
+	/* The starting square is never drawn, but notice if it is being
+	 * displayed. In theory, it could be the last such square.
+	 */
+	on_screen = panel_contains(y1, x1);
+
+	/* Draw the path. */
+	for (i = 0; i < max; i++)
+	{
+		byte colour;
+
+		/* Find the co-ordinates on the level. */
+		int y = GRID_Y(path[i]);
+		int x = GRID_X(path[i]);
+		/*
+		 * As path[] is a straight line and the screen is oblong,
+		 * there is only section of path[] on-screen.
+		 * If the square being drawn is visible, this is part of it.
+		 * If none of it has been drawn, continue until some of it
+		 * is found or the last square is reached.
+		 * If some of it has been drawn, finish now as there are no
+		 * more visible squares to draw.
+		 *
+		 */
+		if (panel_contains(y,x)) on_screen = TRUE;
+		else if (on_screen) break;
+		else continue;
+
+	 	/* Find the position on-screen */
+		move_cursor_relative(y,x);
+
+		/* This square is being overwritten, so save the original. */
+		Term_what(Term->scr->cx, Term->scr->cy, a+i, c+i);
+
+		/* Choose a colour. */
+		/* Visible monsters are red. */
+		if (cave_m_idx[y][x] && m_list[cave_m_idx[y][x]].ml)
+		{
+			colour = TERM_L_RED;
+		}
+
+		/* Known objects are yellow. */
+		else if (cave_o_idx[y][x] && o_list[cave_o_idx[y][x]].marked)
+		{
+			colour = TERM_YELLOW;
+		}
+
+		/* Known walls are blue. */
+		else if (!cave_floor_bold(y,x) && (cave_info[y][x] & (CAVE_MARK) ||
+					player_can_see_bold(y,x)))
+		{
+			colour = TERM_BLUE;
+		}
+		/* Unknown squares are grey. */
+		else if (!(cave_info[y][x] & (CAVE_MARK)) && !player_can_see_bold(y,x))
+		{
+			colour = TERM_L_DARK;
+		}
+		/* Unoccupied squares are white. */
+		else
+		{
+			colour = TERM_WHITE;
+		}
+
+		/* Draw the path segment */
+		(void)Term_addch(colour, '*');
+	}
+	return i;
+}
+
+/*
+ * Load the attr/char at each point along "path" which is on screen from
+ * "a" and "c". This was saved in draw_path().
+ *
+ * From NPPangband
+ */
+static void load_path(int max, u16b *path, char *c, byte *a)
+{
+	int i;
+	for (i = 0; i < max; i++)
+	{
+		if (!panel_contains(GRID_Y(path[i]), GRID_X(path[i]))) continue;
+
+		move_cursor_relative(GRID_Y(path[i]), GRID_X(path[i]));
+
+		(void)Term_addch(a[i], c[i]);
+	}
+
+	Term_fresh();
+}
 
 /*
  * Handle "target" and "look".
@@ -4397,20 +4033,20 @@ bool target_set_interactive(int mode)
 
 	char info[80];
 
-	int wid, hgt;
+	/* These are used for displaying the path to the target */
+	u16b path[MAX_RANGE];
+	char path_char[MAX_RANGE];
+	byte path_attr[MAX_RANGE];
+	int max = 0;
 
-	int target_set = FALSE, target_who = 0;	/* TNB */
+	int wid, hgt;
 
 	/* Get size */
 	Term_get_size(&wid, &hgt);
-	if (panel_extra_rows)
-		hgt -= 2;
+	if (panel_extra_rows) hgt -= 2;
 
 	/* Cancel target */
-#if 0 /* TNB */
 	target_set_monster(0);
-#endif
-
 
 	/* Cancel tracking */
 	/* health_track(0); */
@@ -4452,8 +4088,15 @@ bool target_set_interactive(int mode)
 				strcpy(info, "q,p,o,+,-,<dir>");
 			}
 
+			/* Draw the path in "target" mode. If there is one */
+			if (mode & (TARGET_KILL))
+				max = draw_path (path, path_char, path_attr, py, px, y, x);
+
 			/* Describe and Prompt */
 			query = target_set_interactive_aux(y, x, mode, info);
+
+			/* Remove the path */
+			if (max > 0) load_path (max, path, path_char, path_attr);
 
 			/* Cancel tracking */
 			/* health_track(0); */
@@ -4478,8 +4121,7 @@ bool target_set_interactive(int mode)
 					if (++m == temp_n)
 					{
 						m = 0;
-						if (!expand_list)
-							done = TRUE;
+						if (!expand_list) done = TRUE;
 					}
 					break;
 				}
@@ -4489,8 +4131,7 @@ bool target_set_interactive(int mode)
 					if (m-- == 0)
 					{
 						m = temp_n - 1;
-						if (!expand_list)
-							done = TRUE;
+						if (!expand_list) done = TRUE;
 					}
 					break;
 				}
@@ -4515,18 +4156,14 @@ bool target_set_interactive(int mode)
 				case 't':
 				case '5':
 				case '0':
+				case '.':
 				{
 					int m_idx = cave_m_idx[y][x];
 
 					if ((m_idx > 0) && target_able(m_idx))
 					{
 						health_track(m_idx);
-#if 1 /* TNB */
-						target_set = TRUE;
-						target_who = m_idx;
-#else
 						target_set_monster(m_idx);
-#endif
 						done = TRUE;
 					}
 					else
@@ -4536,51 +4173,13 @@ bool target_set_interactive(int mode)
 					break;
 				}
 
-#if 1 /* TNB */
-
-					/* Hack -- Allow targetting by mouse */
-				case '@':
-				{
-					int ty, tx, m_idx;
-					char ybuf[4] = "", xbuf[4] = "";
-
-					if (!get_string("y: ", ybuf, 3))
-						break;
-					if (!get_string("x: ", xbuf, 3))
-						break;
-					ty = atoi(ybuf);
-					tx = atoi(xbuf);
-
-					if (!in_bounds_fully(ty, tx))
-						break;
-
-					m_idx = cave_m_idx[ty][tx];
-					if (target_able(m_idx))
-					{
-						target_set = TRUE;
-						target_who = m_idx;
-					}
-					else
-					{
-						target_set = TRUE;
-						target_who = 0;
-						y = ty;
-						x = tx;
-					}
-					done = TRUE;
-					break;
-				}
-
-#endif /* TNB */
-
 				default:
 				{
 					/* Extract direction */
 					d = target_dir(query);
 
 					/* Oops */
-					if (!d)
-						bell("Illegal command for target mode!");
+					if (!d) bell("Illegal command for target mode!");
 
 					break;
 				}
@@ -4589,16 +4188,12 @@ bool target_set_interactive(int mode)
 			/* Hack -- move around */
 			if (d)
 			{
-#if 0 /* TNB */
 				/* Modified to scroll to monster */
 				int y2 = panel_row_min;
 				int x2 = panel_col_min;
-#endif /* TNB */
 
 				/* Find a new monster */
 				i = target_pick(temp_y[m], temp_x[m], ddy[d], ddx[d]);
-
-#if 0 /* TNB */
 
 				/* Request to target past last interesting grid */
 				while (i < 0)
@@ -4619,8 +4214,7 @@ bool target_set_interactive(int mode)
 						i = target_pick(v, u, ddy[d], ddx[d]);
 
 						/* Use that grid */
-						if (i >= 0)
-							m = i;
+						if (i >= 0) m = i;
 					}
 
 					/* Nothing interesting */
@@ -4651,11 +4245,8 @@ bool target_set_interactive(int mode)
 					}
 				}
 
-#endif /* 0  -- TNB */
-
 				/* Use that grid */
-				if (i >= 0)
-					m = i;
+				if (i >= 0) m = i;
 			}
 		}
 
@@ -4665,9 +4256,15 @@ bool target_set_interactive(int mode)
 			/* Default prompt */
 			strcpy(info, "q,t,p,m,+,-,<dir>");
 
+			/* Draw the path in "target" mode. If there is one */
+			if (mode & (TARGET_KILL))
+				max = draw_path (path, path_char, path_attr, py, px, y, x);
+
 			/* Describe and Prompt (enable "TARGET_LOOK") */
-			query =
-				target_set_interactive_aux(y, x, mode | TARGET_LOOK, info);
+			query = target_set_interactive_aux(y, x, mode | TARGET_LOOK, info);
+
+			/* Remove the path */
+			if (max > 0) load_path (max, path, path_char, path_attr);
 
 			/* Cancel tracking */
 			/* health_track(0); */
@@ -4714,42 +4311,10 @@ bool target_set_interactive(int mode)
 				case '5':
 				case '0':
 				{
-#if 1 /* TNB */
-					target_set = TRUE;
-					target_who = 0;
-#else
 					target_set_location(y, x);
-#endif
 					done = TRUE;
 					break;
 				}
-
-#if 1 /* TNB */
-					/* Hack -- Allow targetting by mouse */
-				case '@':
-				{
-					int ty, tx;
-					char ybuf[4] = "", xbuf[4] = "";
-
-					if (!get_string("y: ", ybuf, 3))
-						break;
-					if (!get_string("x: ", xbuf, 3))
-						break;
-					ty = atoi(ybuf);
-					tx = atoi(xbuf);
-
-					if (!in_bounds_fully(ty, tx))
-						break;
-
-					target_set = TRUE;
-					target_who = 0;
-					y = ty;
-					x = tx;
-
-					done = TRUE;
-					break;
-				}
-#endif /* TNB */
 
 				default:
 				{
@@ -4757,8 +4322,7 @@ bool target_set_interactive(int mode)
 					d = target_dir(query);
 
 					/* Oops */
-					if (!d)
-						bell("Illegal command for target mode!");
+					if (!d) bell("Illegal command for target mode!");
 
 					break;
 				}
@@ -4774,56 +4338,35 @@ bool target_set_interactive(int mode)
 				x += dx;
 				y += dy;
 
-#if 1 /* TNB */
-				/* Slide into legality */
-				if (x >= DUNGEON_WID - 1)
-					x--;
-				else if (x <= 0)
-					x++;
-
-				/* Slide into legality */
-				if (y >= DUNGEON_HGT - 1)
-					y--;
-				else if (y <= 0)
-					y++;
-#else /* TNB */
-
 				/* Do not move horizontally if unnecessary */
 				if (((x < panel_col_min + (wid - 14) / 2) && (dx > 0)) ||
-					((x > panel_col_min + (wid - 14) / 2) && (dx < 0)))
+				    ((x > panel_col_min + (wid - 14) / 2) && (dx < 0)))
 				{
 					dx = 0;
 				}
 
 				/* Do not move vertically if unnecessary */
 				if (((y < panel_row_min + (hgt - 2) / 2) && (dy > 0)) ||
-					((y > panel_row_min + (hgt - 2) / 2) && (dy < 0)))
+				    ((y > panel_row_min + (hgt - 2) / 2) && (dy < 0)))
 				{
 					dy = 0;
 				}
 
 				/* Apply the motion */
-				if ((y >= panel_row_min + hgt - 2) || (y < panel_row_min)
-					|| (x >= panel_col_min + wid - 14) ||
-					(x < panel_col_min))
+				if ((y >= panel_row_min + hgt - 2) || (y < panel_row_min) ||
+				    (x >= panel_col_min + wid - 14) || (x < panel_col_min))
 				{
-					if (change_panel(dy, dx))
-						target_set_interactive_prepare(mode);
+					if (change_panel(dy, dx)) target_set_interactive_prepare(mode);
 				}
 
 
 				/* Slide into legality */
-				if (x <= 0)
-					x = 0 + 1;
-				else if (x >= DUNGEON_WID - 1)
-					x = DUNGEON_WID - 2;
+				if (x <= 0) x = 0 + 1;
+				else if (x >= DUNGEON_WID - 1) x = DUNGEON_WID - 2;
 
 				/* Slide into legality */
-				if (y <= 0)
-					y = 0 + 1;
-				else if (y >= DUNGEON_HGT - 1)
-					y = DUNGEON_HGT - 2;
-#endif /* TNB */
+				if (y <= 0) y = 0 + 1;
+				else if (y >= DUNGEON_HGT - 1) y = DUNGEON_HGT - 2;
 			}
 		}
 	}
@@ -4833,6 +4376,8 @@ bool target_set_interactive(int mode)
 
 	/* Clear the top line */
 	prt("", 0, 0);
+	prompt_erase(); /* TNB */
+	Bind_Cursor(KEYWORD_CURSOR_HIDE + 1, 0, 0); /* TNB */
 
 	/* Recenter the map around the player */
 	verify_panel();
@@ -4849,26 +4394,144 @@ bool target_set_interactive(int mode)
 	/* Handle stuff */
 	handle_stuff();
 
-#if 1 /* TNB */
-	prompt_erase();
-	Bind_Cursor(KEYWORD_CURSOR_HIDE + 1, 0, 0);
-	if (target_who || !target_set)
-	{
-		target_set_monster(target_who);
-	}
-	else
-	{
-		target_set_location(y, x);
-	}
-#endif /* TNB */
-
 	/* Failure to set target */
-	if (!p_ptr->target_set)
-		return (FALSE);
+	if (!p_ptr->target_set) return (FALSE);
 
 	/* Success */
 	return (TRUE);
 }
+
+
+
+/*
+ * Given a starting position, find the 'n'th closest monster.
+ *
+ * Note:  "require_visible" only works when this function is looking around
+ * the character.
+ *
+ * Set ty and tx to zero on failure.
+ */
+void get_closest_los_monster(int n, int y0, int x0, int *ty, int *tx,
+   bool require_visible)
+{
+	monster_type *m_ptr;
+
+	int i, j;
+	int r_idx;
+	int dist = 100;
+
+	int *monster_dist;
+	int *monster_index;
+	int monster_count = 0;
+
+	bool use_view = FALSE;
+
+	/* Allocate some arrays */
+	C_MAKE(monster_dist, m_max, int);
+	C_MAKE(monster_index, m_max, int);
+
+	/* Note that we're looking from the character's grid */
+	if ((y0 == p_ptr->py) && (x0 == p_ptr->px)) use_view = TRUE;
+
+	/* Reset target grids */
+	*ty = 0;  *tx = 0;
+
+	/* N, as input, goes from 1+.  Map it to 0+ for table access */
+	if (n > 0) n--;
+
+
+	/* Check all the monsters */
+	for (i = 1; i < m_max; i++)
+	{
+		/* Get the monster */
+		m_ptr = &m_list[i];
+
+		/* Paranoia -- skip "dead" monsters */
+		if (!m_ptr->r_idx) continue;
+
+		/* Check for visibility */
+		if (require_visible)
+		{
+			if (!m_ptr->ml) continue;
+		}
+
+		/* Use CAVE_VIEW information (fast way) */
+		if (use_view)
+		{
+			if (!(cave_info[m_ptr->fy][m_ptr->fx] & (CAVE_VIEW))) continue;
+
+			/* Get stored distance */
+			dist = m_ptr->cdis;
+		}
+
+		/* Monster must be in los from the starting position (slower way) */
+		else
+		{
+			/* Get distance from starting position */
+			dist = distance(y0, x0, m_ptr->fy, m_ptr->fx);
+
+			/* Monster location must be within range */
+			if (dist > MAX_SIGHT) continue;
+
+			/* Require line of sight */
+			if (!los(y0, x0, m_ptr->fy, m_ptr->fx)) continue;
+		}
+
+		/* Remember this monster */
+		monster_dist[monster_count] = dist;
+		monster_index[monster_count++] = i;
+	}
+
+	/* Not enough monsters found */
+	if (monster_count <= n)
+	{
+		/* Free some arrays */
+		C_KILL(monster_dist, m_max, int);
+		C_KILL(monster_index, m_max, int);
+
+		return;
+	}
+
+
+	/* Sort the monsters in ascending order of distance */
+	for (i = 0; i < monster_count - 1; i++)
+	{
+		for (j = 0; j < monster_count - 1; j++)
+		{
+			int this_dist = monster_dist[j];
+			int next_dist = monster_dist[j + 1];
+
+			/* Bubble sort */
+			if (this_dist > next_dist)
+			{
+				int tmp_dist  = monster_dist[j];
+				int tmp_index = monster_index[j];
+
+				monster_dist[j] = monster_dist[j + 1];
+				monster_dist[j + 1] = tmp_dist;
+
+				monster_index[j] = monster_index[j + 1];
+				monster_index[j + 1] = tmp_index;
+			}
+		}
+	}
+
+
+	/* Get the nth closest monster's index */
+	r_idx = monster_index[n];
+
+	/* Get the monster */
+	m_ptr = &m_list[r_idx];
+
+	/* Set the target to its location */
+	*ty = m_ptr->fy;
+	*tx = m_ptr->fx;
+
+	/* Free some arrays */
+	C_KILL(monster_dist, m_max, int);
+	C_KILL(monster_index, m_max, int);
+}
+
 
 
 
@@ -4895,6 +4558,22 @@ bool get_aim_dir(int *dp)
 
 	cptr p;
 
+#ifdef ALLOW_REPEAT /* TNB */
+
+	if (repeat_pull(dp))
+	{
+		/* Verify */
+		if ((*dp > 0) && (*dp < 10) && (!(*dp == 5 && !target_okay())))
+		{
+			return (TRUE);
+		}
+
+		/* Invalid repeat - reset it */
+		else repeat_clear();
+	}
+
+#endif /* ALLOW_REPEAT */
+
 	/* Initialize */
 	(*dp) = 0;
 
@@ -4902,104 +4581,92 @@ bool get_aim_dir(int *dp)
 	dir = p_ptr->command_dir;
 
 	/* Hack -- auto-target if requested */
-#if 1 /* TNB */
-	if (use_old_target && target_okay())
-	{
-		if (p_ptr->target_who == 0)
-		{
-			bool floor_target_los = TRUE; /* TODO: make this an option */
-			/* NOTE: The player grid is not projectable */
-			if (!floor_target_los ||
-				projectable(p_ptr->py, p_ptr->px,
-					p_ptr->target_row, p_ptr->target_col, 0))
-			{
-				dir = 5;
-			}
-		}
-		else
-			dir = 5;
-	}
-#else /* TNB */
-	if (use_old_target && target_okay())
-		dir = 5;
-#endif /* TNB */
-
-#ifdef ALLOW_REPEAT /* TNB */
-
-	if (repeat_pull(&dir))
-	{
-		/* Verify */
-		if (dir == 5 && !target_okay())
-			dir = 0;
-	}
-
-#endif /* ALLOW_REPEAT */
+	if (use_old_target && target_okay()) dir = 5;
 
 	/* Ask until satisfied */
 	while (!dir)
 	{
-#if 1 /* TNB */
-
-		bool okay;
-
-#endif /* TNB */
-
 		/* Choose a prompt */
 		if (!target_okay())
 		{
-			p = "Direction ('*' to choose a target, Escape to cancel)? ";
+			p = "Direction ('*' choose target; '.' closest; Esc cancel)?";
 		}
 		else
 		{
-			p =
-				"Direction ('5' for target, '*' to re-target, Escape to cancel)? ";
+			p = "Direction ('5' target; '*' re-target; '.' closest; Esc cancel)? ";
 		}
 
-#if 1 /* TNB */
-
-		inkey_flags = (INKEY_DIR);
-
 		/* Get a command (or Cancel) */
-		okay = get_com(p, &ch);
-
-		inkey_flags = 0;
-
-		/* Cancel */
-		if (!okay)
-			break;
-
-#else /* TNB */
-
-		/* Get a command (or Cancel) */
-		if (!get_com(p, &ch))
-			break;
-
-#endif /* TNB */
+		{
+			bool ok; /* TNB */
+			inkey_flags = (INKEY_DIR); /* TNB */
+			ok = get_com(p, &ch);
+			inkey_flags = 0; /* TNB */
+			if (!ok) break;
+		}
 
 		/* Analyze */
 		switch (ch)
 		{
-				/* Set new target, use target if legal */
+			/* Set new target, use target if legal */
 			case '*':
 			{
-				if (target_set_interactive(TARGET_KILL))
-					dir = 5;
-				if (dir == 5)
-					sound(SNDGRP_EVENT, SND_TARGET_SET, 0);	/* ALLOW_SOUND */
+				if (target_set_interactive(TARGET_KILL)) dir = 5;
 				break;
 			}
 
-				/* Use current target, if set and legal */
+			/* Target the closest visible monster in line of fire */
+			case '.':
+			{
+				int n = 0;
+
+				/* Check closest monsters */
+				while (TRUE)
+				{
+					int y = 0, x = 0;
+
+					/* Get next monster */
+					n++;
+
+					/* Find the 'n'th closest viewable, visible monster */
+					get_closest_los_monster(n, p_ptr->py, p_ptr->px, &y, &x, TRUE);
+
+					/* We have a valid target */
+					if ((y) && (x) && (cave_m_idx[y][x] > 0))
+					{
+						/* Get monster index */
+						int m_idx = cave_m_idx[y][x];
+
+						/* Monster must be in line of fire */
+						if (target_able(m_idx))
+						{
+							health_track(m_idx);
+							target_set_monster(m_idx);
+							dir = 5;
+							break;
+						}
+					}
+
+					/* We've run out of targetable monsters */
+					else
+					{
+						bell("No targetable monsters!");
+						break;
+					}
+				}
+				break;
+			}
+
+			/* Use current target, if set and legal */
 			case 't':
 			case '5':
 			case '0':
 			{
-				if (target_okay())
-					dir = 5;
+				if (target_okay()) dir = 5;
 				break;
 			}
 
-				/* Possible direction */
+			/* Possible direction */
 			default:
 			{
 				dir = target_dir(ch);
@@ -5008,19 +4675,11 @@ bool get_aim_dir(int *dp)
 		}
 
 		/* Error */
-		if (!dir)
-			bell("Illegal aim direction!");
+		if (!dir) bell("Illegal aim direction!");
 	}
 
-#ifdef ALLOW_SOUND /* TNB */
-	/* XXX Mega-Hack -- Allow commands to be careless */
-	if (!dir)
-		sound_cancel();
-#endif /* ALLOW_SOUND -- TNB */
-
 	/* No direction */
-	if (!dir)
-		return (FALSE);
+	if (!dir) return (FALSE);
 
 	/* Save the direction */
 	p_ptr->command_dir = dir;
@@ -5042,10 +4701,9 @@ bool get_aim_dir(int *dp)
 	/* Save direction */
 	(*dp) = dir;
 
-#ifdef ALLOW_REPEAT	/* TNB */
+#ifdef ALLOW_REPEAT /* TNB */
 
-	/* Save the non-confused direction the user entered */
-	repeat_push(p_ptr->command_dir);
+	repeat_push(dir);
 
 #endif /* ALLOW_REPEAT */
 
@@ -5078,7 +4736,7 @@ bool get_rep_dir(int *dp)
 
 	cptr p;
 
-#ifdef ALLOW_REPEAT	/* TNB */
+#ifdef ALLOW_REPEAT /* TNB */
 
 	if (repeat_pull(dp))
 	{
@@ -5096,52 +4754,27 @@ bool get_rep_dir(int *dp)
 	/* Get a direction */
 	while (!dir)
 	{
-#if 1 /* TNB */
-
-		bool okay;
-
-		inkey_flags = (INKEY_DIR);
-
 		/* Choose a prompt */
 		p = "Direction (Escape to cancel)? ";
 
 		/* Get a command (or Cancel) */
-		okay = get_com(p, &ch);
-
-		inkey_flags = 0;
-
-		/* Cancel */
-		if (!okay)
-			break;
-
-#else /* TNB */
-
-		/* Choose a prompt */
-		p = "Direction (Escape to cancel)? ";
-
-		/* Get a command (or Cancel) */
-		if (!get_com(p, &ch))
-			break;
-
-#endif /* TNB */
+		{
+			bool ok; /* TNB */
+			inkey_flags = (INKEY_DIR); /* TNB */
+			ok = get_com(p, &ch);
+			inkey_flags = 0; /* TNB */
+			if (!ok) break;
+		}
 
 		/* Convert keypress into a direction */
 		dir = target_dir(ch);
 
 		/* Oops */
-		if (!dir)
-			bell("Illegal repeatable direction!");
+		if (!dir) bell("Illegal repeatable direction!");
 	}
 
-#ifdef ALLOW_SOUND /* TNB */
-	/* XXX Mega-Hack -- Allow commands to be careless */
-	if (!dir)
-		sound_cancel();
-#endif /* ALLOW_SOUND -- TNB */
-
 	/* Aborted */
-	if (!dir)
-		return (FALSE);
+	if (!dir) return (FALSE);
 
 	/* Save desired direction */
 	p_ptr->command_dir = dir;
@@ -5149,7 +4782,7 @@ bool get_rep_dir(int *dp)
 	/* Save direction */
 	(*dp) = dir;
 
-#ifdef ALLOW_REPEAT	/* TNB */
+#ifdef ALLOW_REPEAT /* TNB */
 
 	repeat_push(dir);
 
@@ -5199,3 +4832,4 @@ bool confuse_dir(int *dp)
 	/* Not confused */
 	return (FALSE);
 }
+

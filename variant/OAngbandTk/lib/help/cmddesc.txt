@@ -276,14 +276,25 @@ Disarm a trap or chest / Desanctify a glyph (D)
 
 Alter (+)
      This special command allows the use of a single keypress to select any of 
-     the dungeon alteration commands above (attack, tunnel, bash, open, disarm, 
+     the dungeon alteration commands above (attack, tunnel, bash, open, disarm,
      close), and, by using macros or keymaps, to combine this keypress with 
-     directions.  For Rogues, it also allows stealing and setting traps.  In 
-     general, this allows the use of the control key plus the appropriate 
-     direction key (including the roguelike direction keys in roguelike mode) 
-     as a kind of generic "alter the terrain feature of an adjacent grid" 
-     command.  This command may take a count, is affected by the "always_repeat" 
-     option, requires a direction, and takes some energy.
+     directions.  For (non-shapeshifted) Rogues, it also allows stealing; for
+     Rogues and those with the "Trap Setting" specialty ability, it allow the
+     setting traps.  In  general, this allows the use of the control key plus
+     the appropriate direction key (including the roguelike direction keys in 
+     roguelike mode) as a kind of generic "alter the terrain feature of an
+     adjacent grid" command.  This command may take a count, is affected by the
+     "always_repeat" option, requires a direction, and takes some energy.
+
+
+--- Ability Interaction Commands ---
+
+View abilites/Gain specialty (O)
+     Use this command to get information about your existing race, class, and
+     specialty abilities or to learn new specialty abilities.  If both options
+     are possible, you will be given a choice.  When you are able to learn new
+     specialty abilities, the word "Spec." will appear on the status line at the
+     bottom of the screen.
 
 
 --- Spell and Prayer Commands ---
@@ -292,16 +303,6 @@ Browse a book (b) or Peruse a book (P)
      Most classes use spellbooks, and can scan the spells in books of their 
      realm with this command.  Warriors get a special information screen giving 
      information about their pseudo-probing ability.
-
-Gain new spells or prayers (G)
-     Use this command to actually learn new spells or prayers.  When you are 
-     able to learn new spells or prayers, the word "Study" will appear on the 
-     status line at the bottom of the screen.  If you have a book in your 
-     possession, containing spells or prayers which you may learn, then you may 
-     choose to study that book.  If you are a mage, rogue, druid, ranger, necro-
-     mancer, or assassin, you may actually choose which spell to study.  If you 
-     are a priest or paladin, your gods will choose a prayer for you.  This 
-     command takes some energy.
 
 Cast a spell or Pray a Prayer (m and p)
      To cast a spell, you must have previously learned the spell and must have 
@@ -319,9 +320,11 @@ Cast a spell or Pray a Prayer (m and p)
 
 --- Player Manipulation Commands ---
 
-End a shapechange (])
+End/Default shapechange (])
      This command will return you to your normal state, if you have previously 
-     transformed yourself into any creature.
+     transformed yourself into any creature.  In addition, if your character
+     has an intrinsic ability to shapechange (ie the Beorning player race)
+     this command will initiate the shape change.
 
 
 --- Object Manipulation Commands ---

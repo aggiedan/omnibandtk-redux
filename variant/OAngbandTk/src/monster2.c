@@ -1,8 +1,8 @@
 /* File: monster2.c */
 
-/* Monster processing, compacting, generation, goody drops, deletion, 
- * place the player, monsters, and their escorts at a given location, 
- * generation of monsters, summoning, monster reaction to pain 
+/* Monster processing, compacting, generation, goody drops, deletion,
+ * place the player, monsters, and their escorts at a given location,
+ * generation of monsters, summoning, monster reaction to pain
  * levels, monster learning.
  *
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
@@ -14,8 +14,6 @@
 
 #include "angband.h"
 
-
-#include "tnb.h" /* TNB */
 
 
 /*
@@ -45,23 +43,20 @@ void delete_monster_idx(int i)
 	r_ptr->cur_num--;
 
 	/* Hack -- count the number of "reproducers" */
-	if (r_ptr->flags2 & (RF2_MULTIPLY))
-		num_repro--;
+	if (r_ptr->flags2 & (RF2_MULTIPLY)) num_repro--;
 
 	/* Hack -- remove target monster */
-	if (p_ptr->target_who == i)
-		target_set_monster(0);
+	if (p_ptr->target_who == i) target_set_monster(0);
 
 	/* Hack -- remove tracked monster */
-	if (p_ptr->health_who == i)
-		health_track(0);
+	if (p_ptr->health_who == i) health_track(0);
 
 
 	/* Monster is gone */
 	cave_m_idx[y][x] = 0;
 
-	/* Total Hack -- If the monster was a player ghost, remove it from 
-	 * the monster memory, ensure that it never appears again, clear 
+	/* Total Hack -- If the monster was a player ghost, remove it from
+	 * the monster memory, ensure that it never appears again, clear
 	 * its bones file selector and allow the next ghost to speak.
 	 */
 	if (r_ptr->flags2 & (RF2_PLAYER_GHOST))
@@ -74,8 +69,7 @@ void delete_monster_idx(int i)
 	}
 
 	/* Delete objects */
-	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -94,7 +88,7 @@ void delete_monster_idx(int i)
 
 
 	/* Wipe the Monster */
-	(void) WIPE(m_ptr, monster_type);
+	(void)WIPE(m_ptr, monster_type);
 
 	/* Count monsters */
 	m_cnt--;
@@ -111,12 +105,10 @@ void delete_monster_idx(int i)
 void delete_monster(int y, int x)
 {
 	/* Paranoia */
-	if (!in_bounds(y, x))
-		return;
+	if (!in_bounds(y, x)) return;
 
 	/* Delete the monster (if any) */
-	if (cave_m_idx[y][x] > 0)
-		delete_monster_idx(cave_m_idx[y][x]);
+	if (cave_m_idx[y][x] > 0) delete_monster_idx(cave_m_idx[y][x]);
 }
 
 
@@ -133,8 +125,7 @@ static void compact_monsters_aux(int i1, int i2)
 
 
 	/* Do nothing */
-	if (i1 == i2)
-		return;
+	if (i1 == i2) return;
 
 
 	/* Old monster */
@@ -147,12 +138,8 @@ static void compact_monsters_aux(int i1, int i2)
 	/* Update the cave */
 	cave_m_idx[y][x] = i2;
 
-	if (g_grid[y][x].m_idx)
-		g_grid[y][x].m_idx = i2; /* TNB */
-
 	/* Repair objects being carried by monster */
-	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -167,18 +154,16 @@ static void compact_monsters_aux(int i1, int i2)
 	}
 
 	/* Hack -- Update the target */
-	if (p_ptr->target_who == i1)
-		p_ptr->target_who = i2;
+	if (p_ptr->target_who == i1) p_ptr->target_who = i2;
 
 	/* Hack -- Update the health bar */
-	if (p_ptr->health_who == i1)
-		p_ptr->health_who = i2;
+	if (p_ptr->health_who == i1) p_ptr->health_who = i2;
 
 	/* Hack -- move monster */
 	COPY(&m_list[i2], &m_list[i1], monster_type);
 
 	/* Hack -- wipe hole */
-	(void) WIPE(&m_list[i1], monster_type);
+	(void)WIPE(&m_list[i1], monster_type);
 }
 
 
@@ -202,8 +187,7 @@ void compact_monsters(int size)
 
 
 	/* Message (only if compacting) */
-	if (size)
-		msg_print("Compacting monsters...");
+	if (size) msg_print("Compacting monsters...");
 
 
 	/* Compact at least 'size' objects */
@@ -227,34 +211,27 @@ void compact_monsters(int size)
 			/* Paranoia -- skip "dead" monsters */
 			if (!m_ptr->r_idx)
 			{
-				if (j++ >= size)
-					return;
-				else
-					continue;
+				if (j++ >= size) return;
+				else continue;
 			}
 
 			/* Hack -- High level monsters start out "immune" */
-			if (r_ptr->level > cur_lev)
-				continue;
+			if (r_ptr->level > cur_lev) continue;
 
 			/* Ignore nearby monsters */
-			if ((cur_dis > 0) && (m_ptr->cdis < cur_dis))
-				continue;
+			if ((cur_dis > 0) && (m_ptr->cdis < cur_dis)) continue;
 
 			/* Saving throw chance */
 			chance = 90;
 
 			/* Only compact "Quest" Monsters in emergencies */
-			if ((r_ptr->flags1 & (RF1_QUESTOR)) && (cnt < 1000))
-				chance = 100;
+			if ((r_ptr->flags1 & (RF1_QUESTOR)) && (cnt < 1000)) chance = 100;
 
 			/* Try not to compact Unique Monsters */
-			if (r_ptr->flags1 & (RF1_UNIQUE))
-				chance = 99;
+			if (r_ptr->flags1 & (RF1_UNIQUE)) chance = 99;
 
 			/* All monsters get a saving throw */
-			if (rand_int(100) < chance)
-				continue;
+			if (rand_int(100) < chance) continue;
 
 			/* Delete the monster */
 			delete_monster_idx(i);
@@ -272,8 +249,7 @@ void compact_monsters(int size)
 		monster_type *m_ptr = &m_list[i];
 
 		/* Skip real monsters */
-		if (m_ptr->r_idx)
-			continue;
+		if (m_ptr->r_idx) continue;
 
 		/* Move last monster into open hole */
 		compact_monsters_aux(m_max - 1, i);
@@ -304,8 +280,7 @@ void wipe_m_list(void)
 		monster_lore *l_ptr = &l_list[m_ptr->r_idx];
 
 		/* Skip dead monsters */
-		if (!m_ptr->r_idx)
-			continue;
+		if (!m_ptr->r_idx) continue;
 
 		/* Total Hack -- Clear player ghost information. */
 		if (r_ptr->flags2 & (RF2_PLAYER_GHOST))
@@ -324,7 +299,7 @@ void wipe_m_list(void)
 		cave_m_idx[m_ptr->fy][m_ptr->fx] = 0;
 
 		/* Wipe the Monster */
-		(void) WIPE(m_ptr, monster_type);
+		(void)WIPE(m_ptr, monster_type);
 	}
 
 	/* Reset "m_max" */
@@ -383,8 +358,7 @@ s16b m_pop(void)
 		m_ptr = &m_list[i];
 
 		/* Skip live monsters */
-		if (m_ptr->r_idx)
-			continue;
+		if (m_ptr->r_idx) continue;
 
 		/* Count monsters */
 		m_cnt++;
@@ -395,8 +369,7 @@ s16b m_pop(void)
 
 
 	/* Warn the player (except during dungeon creation) */
-	if (character_dungeon)
-		msg_print("Too many monsters!");
+	if (character_dungeon) msg_print("Too many monsters!");
 
 	/* Try not to crash */
 	return (0);
@@ -417,7 +390,7 @@ errr get_mon_num_prep(void)
 		alloc_entry *entry = &alloc_race_table[i];
 
 		/* Accept monsters which pass the restriction, if any */
-		if (!get_mon_num_hook || (*get_mon_num_hook) (entry->index))
+		if (!get_mon_num_hook || (*get_mon_num_hook)(entry->index))
 		{
 			/* Accept this monster */
 			entry->prob2 = entry->prob1;
@@ -440,9 +413,9 @@ errr get_mon_num_prep(void)
 /*
  * Choose a monster race that seems "appropriate" to the given level
  *
- * We use this function, not only to pick a monster but to build a 
- * table of probabilities.  This table can be used again and again, if 
- * certain conditions (generation level being the most important) don't 
+ * We use this function, not only to pick a monster but to build a
+ * table of probabilities.  This table can be used again and again, if
+ * certain conditions (generation level being the most important) don't
  * change.
  *
  * This function uses the "prob2" field of the "monster allocation table",
@@ -521,16 +494,13 @@ s16b get_mon_num(int level)
 			table[i].prob3 = 0;
 
 			/* Ignore illegal monsters */
-			if (!table[i].prob2)
-				continue;
+			if (!table[i].prob2) continue;
 
 			/* Monsters are sorted by depth */
-			if (table[i].level > temp_level)
-				continue;
+			if (table[i].level > temp_level) continue;
 
 			/* Hack -- No town monsters in dungeon */
-			if ((p_ptr->depth != 0) && (table[i].level <= 0))
-				continue;
+			if ((p_ptr->depth != 0) && (table[i].level < 1)) continue;
 
 			/* Get the monster index */
 			r_idx = table[i].index;
@@ -540,20 +510,18 @@ s16b get_mon_num(int level)
 
 			/* Hack -- some monsters are unique */
 			if ((r_ptr->flags1 & (RF1_UNIQUE)) &&
-				(r_ptr->cur_num >= r_ptr->max_num)) continue;
+			    (r_ptr->cur_num >= r_ptr->max_num)) continue;
 
 			/* Forced-depth monsters only appear at their level. */
 			if ((r_ptr->flags1 & (RF1_FORCE_DEPTH)) &&
-				(r_ptr->level != p_ptr->depth)) continue;
+			    (r_ptr->level != p_ptr->depth)) continue;
 
 			/* Accept */
 			table[i].prob3 = table[i].prob2;
 
 			/* Keep low-level monsters rare */
-			if (table[i].level < depth_rare)
-				table[i].prob3 /= 4;
-			if (table[i].level < depth_very_rare)
-				table[i].prob3 /= 4;
+			if (table[i].level < depth_rare) table[i].prob3 /= 4;
+			if (table[i].level < depth_very_rare) table[i].prob3 /= 4;
 
 			/* Sum up probabilities */
 			alloc_race_total += table[i].prob3;
@@ -567,10 +535,8 @@ s16b get_mon_num(int level)
 			if (failure == 1)
 			{
 				/* Try relaxing the level restrictions */
-				if (p_ptr->themed_level)
-					temp_level += 20;
-				else
-					temp_level += 10;
+				if (p_ptr->themed_level) temp_level += 20;
+				else temp_level += 10;
 			}
 			else
 			{
@@ -580,8 +546,7 @@ s16b get_mon_num(int level)
 		}
 
 		/* Success */
-		else
-			break;
+		else break;
 	}
 
 	/* Pick a monster */
@@ -591,8 +556,7 @@ s16b get_mon_num(int level)
 	for (i = 0; i < alloc_race_size; i++)
 	{
 		/* Found the entry */
-		if (value < table[i].prob3)
-			break;
+		if (value < table[i].prob3) break;
 
 		/* Decrement */
 		value = value - table[i].prob3;
@@ -605,13 +569,13 @@ s16b get_mon_num(int level)
 
 
 /*
- * A replacement for "get_mon_num()", for use when that function has 
- * built up a suitable table of monster probabilities, and all we want 
+ * A replacement for "get_mon_num()", for use when that function has
+ * built up a suitable table of monster probabilities, and all we want
  * to do is pull another monster from it.
  *
- * Usage of this function has a curious and quite intentional effect:  
- * on rare occasion, 1 in NASTY_MON times, the effective generation level 
- * is raised somewhat.  Most monsters will actually end up being in depth, 
+ * Usage of this function has a curious and quite intentional effect:
+ * on rare occasion, 1 in NASTY_MON times, the effective generation level
+ * is raised somewhat.  Most monsters will actually end up being in depth,
  * but not all...
  */
 s16b get_mon_num_quick(int level)
@@ -620,12 +584,11 @@ s16b get_mon_num_quick(int level)
 	long value;
 	alloc_entry *table = alloc_race_table;
 
-	/* 
-	 * No monsters available.  XXX XXX - try using the standard 
+	/*
+	 * No monsters available.  XXX XXX - try using the standard
 	 * function again, although it probably failed the first time.
 	 */
-	if (!alloc_race_total)
-		return (get_mon_num(level));
+	if (!alloc_race_total) return (get_mon_num(level));
 
 
 	/* Pick a monster */
@@ -635,8 +598,7 @@ s16b get_mon_num_quick(int level)
 	for (i = 0; i < alloc_race_size; i++)
 	{
 		/* Found the entry */
-		if (value < table[i].prob3)
-			break;
+		if (value < table[i].prob3) break;
 
 		/* Decrement */
 		value = value - table[i].prob3;
@@ -694,7 +656,7 @@ s16b get_mon_num_quick(int level)
  *   0x22 --> Possessive, genderized if visable ("his") or "its"
  *   0x23 --> Reflexive, genderized if visable ("himself") or "itself"
  */
-void monster_desc(char *desc, monster_type * m_ptr, int mode)
+void monster_desc(char *desc, monster_type *m_ptr, int mode)
 {
 	cptr res;
 
@@ -722,14 +684,11 @@ void monster_desc(char *desc, monster_type * m_ptr, int mode)
 		strcpy(desc, "                         ");
 
 		/* Extract the gender (if applicable) */
-		if (r_ptr->flags1 & (RF1_FEMALE))
-			kind = 0x20;
-		else if (r_ptr->flags1 & (RF1_MALE))
-			kind = 0x10;
+		if (r_ptr->flags1 & (RF1_FEMALE)) kind = 0x20;
+		else if (r_ptr->flags1 & (RF1_MALE)) kind = 0x10;
 
 		/* Ignore the gender (if desired) */
-		if (!m_ptr || !pron)
-			kind = 0x00;
+		if (!m_ptr || !pron) kind = 0x00;
 
 
 		/* Assume simple result */
@@ -738,83 +697,35 @@ void monster_desc(char *desc, monster_type * m_ptr, int mode)
 		/* Brute force: split on the possibilities */
 		switch (kind + (mode & 0x07))
 		{
-				/* Neuter, or unknown */
-			case 0x00:
-				res = "it";
-				break;
-			case 0x01:
-				res = "it";
-				break;
-			case 0x02:
-				res = "its";
-				break;
-			case 0x03:
-				res = "itself";
-				break;
-			case 0x04:
-				res = "something";
-				break;
-			case 0x05:
-				res = "something";
-				break;
-			case 0x06:
-				res = "something's";
-				break;
-			case 0x07:
-				res = "itself";
-				break;
+			/* Neuter, or unknown */
+			case 0x00: res = "it"; break;
+			case 0x01: res = "it"; break;
+			case 0x02: res = "its"; break;
+			case 0x03: res = "itself"; break;
+			case 0x04: res = "something"; break;
+			case 0x05: res = "something"; break;
+			case 0x06: res = "something's"; break;
+			case 0x07: res = "itself"; break;
 
-				/* Male (assume human if vague) */
-			case 0x10:
-				res = "he";
-				break;
-			case 0x11:
-				res = "him";
-				break;
-			case 0x12:
-				res = "his";
-				break;
-			case 0x13:
-				res = "himself";
-				break;
-			case 0x14:
-				res = "someone";
-				break;
-			case 0x15:
-				res = "someone";
-				break;
-			case 0x16:
-				res = "someone's";
-				break;
-			case 0x17:
-				res = "himself";
-				break;
+			/* Male (assume human if vague) */
+			case 0x10: res = "he"; break;
+			case 0x11: res = "him"; break;
+			case 0x12: res = "his"; break;
+			case 0x13: res = "himself"; break;
+			case 0x14: res = "someone"; break;
+			case 0x15: res = "someone"; break;
+			case 0x16: res = "someone's"; break;
+			case 0x17: res = "himself"; break;
 
-				/* Female (assume human if vague) */
-			case 0x20:
-				res = "she";
-				break;
-			case 0x21:
-				res = "her";
-				break;
-			case 0x22:
-				res = "her";
-				break;
-			case 0x23:
-				res = "herself";
-				break;
-			case 0x24:
-				res = "someone";
-				break;
-			case 0x25:
-				res = "someone";
-				break;
-			case 0x26:
-				res = "someone's";
-				break;
-			case 0x27:
-				res = "herself";
-				break;
+			/* Female (assume human if vague) */
+			case 0x20: res = "she"; break;
+			case 0x21: res = "her"; break;
+			case 0x22: res = "her"; break;
+			case 0x23: res = "herself"; break;
+			case 0x24: res = "someone"; break;
+			case 0x25: res = "someone"; break;
+			case 0x26: res = "someone's"; break;
+			case 0x27: res = "herself"; break;
 		}
 
 		/* Copy the result */
@@ -826,12 +737,9 @@ void monster_desc(char *desc, monster_type * m_ptr, int mode)
 	else if ((mode & 0x02) && (mode & 0x01))
 	{
 		/* The monster is visible, so use its gender */
-		if (r_ptr->flags1 & (RF1_FEMALE))
-			strcpy(desc, "herself");
-		else if (r_ptr->flags1 & (RF1_MALE))
-			strcpy(desc, "himself");
-		else
-			strcpy(desc, "itself");
+		if (r_ptr->flags1 & (RF1_FEMALE)) strcpy(desc, "herself");
+		else if (r_ptr->flags1 & (RF1_MALE)) strcpy(desc, "himself");
+		else strcpy(desc, "itself");
 	}
 
 
@@ -886,14 +794,12 @@ void monster_desc(char *desc, monster_type * m_ptr, int mode)
 			strcat(desc, "'s");
 		}
 
-#if 0 /* TNB */
 		/* Mention "offscreen" monsters XXX XXX */
 		if (!panel_contains(m_ptr->fy, m_ptr->fx))
 		{
 			/* Append special notation */
 			strcat(desc, " (offscreen)");
 		}
-#endif /* TNB */
 	}
 }
 
@@ -930,6 +836,8 @@ void lore_do_probe(int m_idx)
  * about the treasure (even when the monster is killed for the first
  * time, such as uniques, and the treasure has not been examined yet).
  *
+ * Also about the PLUS_5/PLUS_10 flags.
+ *
  * This "indirect" method is used to prevent the player from learning
  * exactly how much treasure a monster can drop from observing only
  * a single example of a drop.  This method actually observes how much
@@ -943,18 +851,15 @@ void lore_treasure(int m_idx, int num_item, int num_gold)
 	monster_lore *l_ptr = &l_list[m_ptr->r_idx];
 
 	/* Note the number of things dropped */
-	if (num_item > l_ptr->drop_item)
-		l_ptr->drop_item = num_item;
-	if (num_gold > l_ptr->drop_gold)
-		l_ptr->drop_gold = num_gold;
+	if (num_item > l_ptr->drop_item) l_ptr->drop_item = num_item;
+	if (num_gold > l_ptr->drop_gold) l_ptr->drop_gold = num_gold;
 
 	/* Hack -- memorize the good/great/chest flags */
-	if (r_ptr->flags1 & (RF1_DROP_GOOD))
-		l_ptr->flags1 |= (RF1_DROP_GOOD);
-	if (r_ptr->flags1 & (RF1_DROP_GREAT))
-		l_ptr->flags1 |= (RF1_DROP_GREAT);
-	if (r_ptr->flags1 & (RF1_DROP_CHEST))
-		l_ptr->flags1 |= (RF1_DROP_CHEST);
+	if (r_ptr->flags1 & (RF1_DROP_GOOD)) l_ptr->flags1 |= (RF1_DROP_GOOD);
+	if (r_ptr->flags1 & (RF1_DROP_GREAT)) l_ptr->flags1 |= (RF1_DROP_GREAT);
+	if (r_ptr->flags1 & (RF1_DROP_CHEST)) l_ptr->flags1 |= (RF1_DROP_CHEST);
+	if (r_ptr->flags1 & (RF1_DROP_PLUS_5)) l_ptr->flags1 |= (RF1_DROP_PLUS_5);
+	if (r_ptr->flags1 & (RF1_DROP_PLUS_10)) l_ptr->flags1 |= (RF1_DROP_PLUS_10);
 
 	/* Update monster recall window */
 	if (p_ptr->monster_race_idx == m_ptr->r_idx)
@@ -1057,11 +962,10 @@ void update_mon(int m_idx, bool full)
 		int dx = (px > fx) ? (px - fx) : (fx - px);
 
 		/* Approximate distance */
-		d = (dy > dx) ? (dy + (dx >> 1)) : (dx + (dy >> 1));
+		d = (dy > dx) ? (dy + (dx>>1)) : (dx + (dy>>1));
 
 		/* Restrict distance */
-		if (d > 255)
-			d = 255;
+		if (d > 255) d = 255;
 
 		/* Save the distance */
 		m_ptr->cdis = d;
@@ -1076,11 +980,8 @@ void update_mon(int m_idx, bool full)
 
 
 	/* Detected */
-	if (m_ptr->mflag & (MFLAG_MARK))
-		flag = TRUE;
+	if (m_ptr->mflag & (MFLAG_MARK)) flag = TRUE;
 
-	if (p_ptr->wizard && wiz_see_monsters)
-		flag = TRUE; /* TNB */
 
 	/* Nearby */
 	if (d <= (p_ptr->themed_level ? MAX_SIGHT / 2 : MAX_SIGHT))
@@ -1108,10 +1009,8 @@ void update_mon(int m_idx, bool full)
 					l_ptr->flags2 |= (RF2_WEIRD_MIND);
 
 					/* Hack -- Memorize mental flags */
-					if (r_ptr->flags2 & (RF2_SMART))
-						l_ptr->flags2 |= (RF2_SMART);
-					if (r_ptr->flags2 & (RF2_STUPID))
-						l_ptr->flags2 |= (RF2_STUPID);
+					if (r_ptr->flags2 & (RF2_SMART)) l_ptr->flags2 |= (RF2_SMART);
+					if (r_ptr->flags2 & (RF2_STUPID)) l_ptr->flags2 |= (RF2_STUPID);
 				}
 			}
 
@@ -1122,10 +1021,8 @@ void update_mon(int m_idx, bool full)
 				flag = TRUE;
 
 				/* Hack -- Memorize mental flags */
-				if (r_ptr->flags2 & (RF2_SMART))
-					l_ptr->flags2 |= (RF2_SMART);
-				if (r_ptr->flags2 & (RF2_STUPID))
-					l_ptr->flags2 |= (RF2_STUPID);
+				if (r_ptr->flags2 & (RF2_SMART)) l_ptr->flags2 |= (RF2_SMART);
+				if (r_ptr->flags2 & (RF2_STUPID)) l_ptr->flags2 |= (RF2_STUPID);
 			}
 		}
 
@@ -1182,10 +1079,8 @@ void update_mon(int m_idx, bool full)
 			if (flag)
 			{
 				/* Memorize flags */
-				if (do_invisible)
-					l_ptr->flags2 |= (RF2_INVISIBLE);
-				if (do_cold_blood)
-					l_ptr->flags2 |= (RF2_COLD_BLOOD);
+				if (do_invisible) l_ptr->flags2 |= (RF2_INVISIBLE);
+				if (do_cold_blood) l_ptr->flags2 |= (RF2_COLD_BLOOD);
 			}
 		}
 	}
@@ -1204,16 +1099,13 @@ void update_mon(int m_idx, bool full)
 			lite_spot(fy, fx);
 
 			/* Update health bar as needed */
-			if (p_ptr->health_who == m_idx)
-				p_ptr->redraw |= (PR_HEALTH);
+			if (p_ptr->health_who == m_idx) p_ptr->redraw |= (PR_HEALTH | PR_MON_MANA);
 
 			/* Hack -- Count "fresh" sightings */
-			if (l_ptr->sights < MAX_SHORT)
-				l_ptr->sights++;
+			if (l_ptr->sights < MAX_SHORT) l_ptr->sights++;
 
 			/* Disturb on appearance */
-			if (disturb_move)
-				disturb(1, 0);
+			if (disturb_move) disturb(1, 0);
 		}
 	}
 
@@ -1230,12 +1122,10 @@ void update_mon(int m_idx, bool full)
 			lite_spot(fy, fx);
 
 			/* Update health bar as needed */
-			if (p_ptr->health_who == m_idx)
-				p_ptr->redraw |= (PR_HEALTH);
+			if (p_ptr->health_who == m_idx) p_ptr->redraw |= (PR_HEALTH | PR_MON_MANA);
 
 			/* Disturb on disappearance */
-			if (disturb_move)
-				disturb(1, 0);
+			if (disturb_move) disturb(1, 0);
 		}
 	}
 
@@ -1249,22 +1139,8 @@ void update_mon(int m_idx, bool full)
 			/* Mark as easily visible */
 			m_ptr->mflag |= (MFLAG_VIEW);
 
-#ifdef ALLOW_SOUND /* TNB */
-			if (disturb_near && (p_ptr->command_rep || p_ptr->running ||
-					p_ptr->resting))
-			{
-				sound(SNDGRP_EVENT, (r_ptr->flags1 & RF1_UNIQUE) ?
-					SND_DISTURB_UNIQUE : SND_DISTURB, 0x02);
-			}
-			else if (!m_ptr->csleep)
-			{
-				sound_monster(m_ptr->r_idx);
-			}
-#endif /* TNB */
-
 			/* Disturb on appearance */
-			if (disturb_near)
-				disturb(1, 0);
+			if (disturb_near) disturb(1, 0);
 		}
 	}
 
@@ -1277,32 +1153,10 @@ void update_mon(int m_idx, bool full)
 			/* Mark as not easily visible */
 			m_ptr->mflag &= ~(MFLAG_VIEW);
 
-#ifdef ALLOW_SOUND /* TNB */
-			if (disturb_near && (p_ptr->command_rep || p_ptr->running ||
-					p_ptr->resting))
-			{
-				sound(SNDGRP_EVENT, (r_ptr->flags1 & RF1_UNIQUE) ?
-					SND_DISTURB_UNIQUE : SND_DISTURB, 0x02);
-			}
-#endif /* TNB */
-
 			/* Disturb on disappearance */
-			if (disturb_near)
-				disturb(1, 0);
+			if (disturb_near) disturb(1, 0);
 		}
 	}
-
-#if 1 /* TNB */
-
-	/* Update target visibility if needed */
-	if (p_ptr->target_set && (p_ptr->target_who == m_idx))
-	{
-		target_vis = flag &&
-			projectable(p_ptr->py, p_ptr->px, m_ptr->fy, m_ptr->fx, 0);
-		p_ptr->redraw |= (PR_TARGET);
-	}
-
-#endif /* TNB */
 }
 
 
@@ -1321,110 +1175,20 @@ void update_monsters(bool full)
 		monster_type *m_ptr = &m_list[i];
 
 		/* Skip dead monsters */
-		if (!m_ptr->r_idx)
-			continue;
+		if (!m_ptr->r_idx) continue;
 
 		/* Update the monster */
 		update_mon(i, full);
 	}
 }
 
-#if 1 /* TNB */
 
-void monster_disturb(int m_idx)
-{
-	monster_type *m_ptr = &m_list[m_idx];
 
-	/* Stay dead. */
-	if (!m_ptr->r_idx)
-		return;
-
-	/* It's sleeping */
-	if (m_ptr->csleep)
-	{
-		/* Wake up */
-		m_ptr->csleep = 0;
-
-		/* Play a sound if visible */
-		if (m_ptr->mflag & MFLAG_VIEW)
-		{
-			sound_monster(m_ptr->r_idx);
-		}
-	}
-}
-
-#include <limits.h>
-
-void pack_gold(object_type * o_ptr, s32b cost)
-{
-	int k_idx, treasure = 0;
-	int gold_depth, first_gold_idx;
-
-	/* Hack -- Start looking at location of copper. */
-	first_gold_idx = lookup_kind(TV_GOLD, SV_COPPER);
-
-	/* Normal treasure level is between 1/2 and the full object level. */
-	gold_depth = (object_level / 2) + randint((object_level + 1) / 2);
-
-	/* Apply "extra" magic. */
-	if (rand_int(GREAT_OBJ) == 0)
-		gold_depth += randint(gold_depth);
-
-	/* Find the highest-level legal gold object. */
-	for (k_idx = first_gold_idx; k_idx < first_gold_idx + SV_GOLD_MAX;
-		k_idx++)
-	{
-		/* Paranoia -- Skip objects without value. */
-		if (!k_info[k_idx].cost)
-			continue;
-
-		/* Stop if we're going too deep. */
-		if (k_info[k_idx].level > gold_depth)
-			break;
-
-		/* Otherwise, keep this index. */
-		treasure = k_idx;
-	}
-
-	/* This should not happen */
-	if (!treasure)
-	{
-		treasure = first_gold_idx;
-	}
-
-	/* Prepare a gold object */
-	object_prep(o_ptr, treasure);
-
-	/* Uh-oh: Restrict the total value to 16-bit */
-	cost = MIN(cost, SHRT_MAX);
-
-	/* Determine how much the treasure is "worth" */
-	o_ptr->pval = cost;
-}
-
-/*
- * Add TV_GOLD objects to the list of objects being carried by
- * the monster. This handles the 32-bit to 16-bit issues.
- */
-void monster_steal_gold(int m_idx, s32b cost)
-{
-	object_type object_type_body, *o_ptr = &object_type_body;
-
-	while (cost > 0)
-	{
-		u32b amt = MIN(SHRT_MAX, cost);
-		pack_gold(o_ptr, amt);
-		monster_carry(m_idx, o_ptr);
-		cost -= amt;
-	}
-}
-
-#endif /* TNB */
 
 /*
  * Make a monster carry an object
  */
-s16b monster_carry(int m_idx, object_type * j_ptr)
+s16b monster_carry(int m_idx, object_type *j_ptr)
 {
 	s16b o_idx;
 
@@ -1433,8 +1197,7 @@ s16b monster_carry(int m_idx, object_type * j_ptr)
 	monster_type *m_ptr = &m_list[m_idx];
 
 	/* Scan objects already being held for combination */
-	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -1443,21 +1206,6 @@ s16b monster_carry(int m_idx, object_type * j_ptr)
 
 		/* Acquire next object */
 		next_o_idx = o_ptr->next_o_idx;
-
-#if 1 /* TNB */
-
-		/*
-		 * If this is gold, and monster already stole gold, mash gold together.
-		 * This ignores different types of coins/gems, just using the type
-		 * that is already present.
-		 */
-		if ((j_ptr->tval == TV_GOLD) && (o_ptr->tval == TV_GOLD))
-		{
-			o_ptr->pval += j_ptr->pval;
-			return (this_o_idx);
-		}
-
-#endif /* TNB */
 
 		/* Check for combination */
 		if (object_similar(o_ptr, j_ptr))
@@ -1512,12 +1260,10 @@ s16b monster_carry(int m_idx, object_type * j_ptr)
 void monster_swap(int y1, int x1, int y2, int x2)
 {
 	int m1, m2;
+	bool player_moved = FALSE;
 
 	monster_type *m_ptr;
 
-#if 1 /* TNB */
-	bool lite1[2] = {FALSE, FALSE}, lite2[2] = {FALSE, FALSE};
-#endif /* TNB */
 
 	/* Monsters */
 	m1 = cave_m_idx[y1][x1];
@@ -1539,9 +1285,7 @@ void monster_swap(int y1, int x1, int y2, int x2)
 		m_ptr->fx = x2;
 
 		/* Update monster */
-		lite1[0] = m_ptr->ml; /* TNB */
 		update_mon(m1, TRUE);
-		lite1[1] = m_ptr->ml; /* TNB */
 	}
 
 	/* Player 1 */
@@ -1550,20 +1294,7 @@ void monster_swap(int y1, int x1, int y2, int x2)
 		/* Move player */
 		p_ptr->py = y2;
 		p_ptr->px = x2;
-
-		/* Update the panel */
-		p_ptr->update |= (PU_PANEL);
-
-		/* Update the visuals (and monster distances) */
-		p_ptr->update |= (PU_UPDATE_VIEW | PU_DISTANCE);
-
-		/* Update the flow */
-		p_ptr->update |= (PU_UPDATE_FLOW);
-
-		/* Window stuff */
-		p_ptr->window |= (PW_OVERHEAD);
-
-		p_ptr->redraw |= PR_POSITION; /* TNB */
+		player_moved = TRUE;
 	}
 
 	/* Monster 2 */
@@ -1576,9 +1307,7 @@ void monster_swap(int y1, int x1, int y2, int x2)
 		m_ptr->fx = x1;
 
 		/* Update monster */
-		lite2[0] = m_ptr->ml; /* TNB */
 		update_mon(m2, TRUE);
-		lite2[1] = m_ptr->ml; /* TNB */
 	}
 
 	/* Player 2 */
@@ -1587,31 +1316,39 @@ void monster_swap(int y1, int x1, int y2, int x2)
 		/* Move player */
 		p_ptr->py = y1;
 		p_ptr->px = x1;
+		player_moved = TRUE;
+	}
 
+	/* Did the player move? */
+	if (player_moved)
+	{
 		/* Update the panel */
 		p_ptr->update |= (PU_PANEL);
 
 		/* Update the visuals (and monster distances) */
 		p_ptr->update |= (PU_UPDATE_VIEW | PU_DISTANCE);
 
-		/* Update the flow */
-		p_ptr->update |= (PU_UPDATE_FLOW);
-
 		/* Window stuff */
 		p_ptr->window |= (PW_OVERHEAD);
 
-		p_ptr->redraw |= PR_POSITION; /* TNB */
-	}
+		/* Warn when leaving trap detected region */
+		if (disturb_trap_detect && p_ptr->dtrap_x && p_ptr->dtrap_y && p_ptr->dtrap_rad)
+		{
+			if (distance(p_ptr->py, p_ptr->px, p_ptr->dtrap_y, p_ptr->dtrap_x) >= (p_ptr->dtrap_rad - 1))
+			{
+				p_ptr->dtrap_x=0;
+				p_ptr->dtrap_y=0;
+				p_ptr->dtrap_rad=0;
+				msg_print("*Leaving trap detect region!*");
 
-#if 1 /* TNB */
-	/* No player, no known monster before or after in either location */
-	if (m1 >= 0 && m2 >= 0 &&
-		(!lite1[0] && !lite1[1]) &&
-		(!lite2[0] && !lite2[1]))
-	{
-		return;
+				/* Disturb to break runs */
+				disturb(0, 0);
+
+				/* Redraw DTrap Status */
+				p_ptr->redraw |= (PR_DTRAP);
+			}
+		}
 	}
-#endif
 
 	/* Redraw */
 	lite_spot(y1, x1);
@@ -1625,8 +1362,7 @@ void monster_swap(int y1, int x1, int y2, int x2)
 s16b player_place(int y, int x)
 {
 	/* Paranoia XXX XXX */
-	if (cave_m_idx[y][x] != 0)
-		return (0);
+	if (cave_m_idx[y][x] != 0) return (0);
 
 
 	/* Save player location */
@@ -1636,8 +1372,6 @@ s16b player_place(int y, int x)
 	/* Mark cave grid */
 	cave_m_idx[y][x] = -1;
 
-	p_ptr->redraw |= PR_POSITION; /* TNB */
-
 	/* Success */
 	return (-1);
 }
@@ -1646,7 +1380,7 @@ s16b player_place(int y, int x)
 /*
  * Place a copy of a monster in the dungeon XXX XXX
  */
-s16b monster_place(int y, int x, monster_type * n_ptr)
+s16b monster_place(int y, int x, monster_type *n_ptr)
 {
 	s16b m_idx;
 
@@ -1655,8 +1389,7 @@ s16b monster_place(int y, int x, monster_type * n_ptr)
 
 
 	/* Paranoia XXX XXX */
-	if (cave_m_idx[y][x] != 0)
-		return (0);
+	if (cave_m_idx[y][x] != 0) return (0);
 
 
 	/* Get a new record */
@@ -1685,12 +1418,10 @@ s16b monster_place(int y, int x, monster_type * n_ptr)
 		r_ptr = &r_info[m_ptr->r_idx];
 
 		/* Hack -- Notice new multi-hued monsters */
-		if (r_ptr->flags1 & (RF1_ATTR_MULTI))
-			shimmer_monsters = TRUE;
+		if (r_ptr->flags1 & (RF1_ATTR_MULTI)) shimmer_monsters = TRUE;
 
 		/* Hack -- Count the number of "reproducers" */
-		if (r_ptr->flags2 & (RF2_MULTIPLY))
-			num_repro++;
+		if (r_ptr->flags2 & (RF2_MULTIPLY)) num_repro++;
 
 		/* Count racial occurances */
 		r_ptr->cur_num++;
@@ -1721,8 +1452,7 @@ s16b monster_place(int y, int x, monster_type * n_ptr)
  * This is the only function which may place a monster in the dungeon,
  * except for the savefile loading code.
  */
-/* static -- TNB */ bool place_monster_one(int y, int x, int r_idx,
-	bool slp)
+static bool place_monster_one(int y, int x, int r_idx, bool slp)
 {
 	int i;
 
@@ -1734,48 +1464,25 @@ s16b monster_place(int y, int x, monster_type * n_ptr)
 	cptr name;
 
 	/* Paranoia */
-	if (!r_idx)
-		return (FALSE);
+	if (!r_idx) return (FALSE);
 
 	/* Paranoia */
-	if (!in_bounds(y, x))
-		return (FALSE);
-
-	/* Require passable terrain, with no other creature or player. */
-	if (!cave_passable_bold(y, x))
-		return (FALSE);
-	if (cave_m_idx[y][x] != 0)
-		return (FALSE);
-
-	/* Hack -- no creation on glyph of warding */
-	if (cave_feat[y][x] == FEAT_GLYPH)
-		return (FALSE);
+	if (!in_bounds(y, x)) return (FALSE);
 
 	/* Race */
 	r_ptr = &r_info[r_idx];
 
-
-	/* Hack -- Demons & creatures who breathe fire cannot appear on water. */
-	if ((cave_feat[y][x] == FEAT_WATER) && ((strchr("uU", r_ptr->d_char))
-			|| (r_ptr->flags4 & (RF4_BRTH_FIRE))))
-		return (FALSE);
-
-	/* Hack -- Only creatures resistant to fire may appear on lava. */
-	if ((cave_feat[y][x] == FEAT_LAVA) &&
-		(!(r_ptr->flags3 & (RF3_IM_FIRE))))
-		return (FALSE);
-
+	/* The monster must be able to exist in this grid */
+	if (!cave_exist_mon(r_ptr, y, x, FALSE)) return (FALSE);
 
 	/* Paranoia */
-	if (!r_ptr->name)
-		return (FALSE);
+	if (!r_ptr->name) return (FALSE);
 
 	/* Name */
 	name = (r_name + r_ptr->name);
 
 	/* Hack -- "unique" monsters must be "unique" */
-	if ((r_ptr->flags1 & (RF1_UNIQUE)) &&
-		(r_ptr->cur_num >= r_ptr->max_num))
+	if ((r_ptr->flags1 & (RF1_UNIQUE)) && (r_ptr->cur_num >= r_ptr->max_num))
 	{
 		/* Cannot create */
 		return (FALSE);
@@ -1789,8 +1496,7 @@ s16b monster_place(int y, int x, monster_type * n_ptr)
 	}
 
 	/* Depth monsters may NOT be created out of depth */
-	if ((r_ptr->flags1 & (RF1_FORCE_DEPTH)) &&
-		(p_ptr->depth < r_ptr->level))
+	if ((r_ptr->flags1 & (RF1_FORCE_DEPTH)) && (p_ptr->depth < r_ptr->level))
 	{
 		/* Cannot create */
 		return (FALSE);
@@ -1801,21 +1507,20 @@ s16b monster_place(int y, int x, monster_type * n_ptr)
 	n_ptr = &monster_type_body;
 
 	/* Clean out the monster */
-	(void) WIPE(n_ptr, monster_type);
+	(void)WIPE(n_ptr, monster_type);
 
 
 	/* Save the race */
 	n_ptr->r_idx = r_idx;
 
 
-	/* 
-	 * If the monster is a player ghost, perform various manipulations 
+	/*
+	 * If the monster is a player ghost, perform various manipulations
 	 * on it, and forbid ghost creation if something goes wrong.
 	 */
 	if (r_ptr->flags2 & (RF2_PLAYER_GHOST))
 	{
-		if (!prepare_ghost(r_idx, n_ptr, FALSE))
-			return (FALSE);
+		if (!prepare_ghost(r_idx, n_ptr, FALSE)) return (FALSE);
 
 		name = format("%s, the %s", ghost_name, name);
 	}
@@ -1838,24 +1543,19 @@ s16b monster_place(int y, int x, monster_type * n_ptr)
 	}
 
 
-	/* Initialize WDT variables */
-#ifdef WDT_TRACK_OPTIONS
-	n_ptr->ty = 0;
-	n_ptr->tx = 0;
-	n_ptr->t_dur = 0;
-	n_ptr->t_bit = 0;
-#endif
-
 	/* Initialize distance at which monster likes to operate */
 
 	/* Mark minimum range for recalculation */
-	n_ptr->min_range = 0;
+	n_ptr->min_range=0;
 
 	/* Monsters like to use harassment spells at first */
-	n_ptr->harass = BASE_HARASS;
+	if (r_ptr->level > 20) n_ptr->harass = BASE_HARASS;
+
+	/* Weaker monsters don't live long enough to spend forever harassing */
+	else n_ptr->harass = LOW_HARASS;
 
 	/* Initialize mana */
-	n_ptr->mana = r_ptr->mana;
+	n_ptr->mana=r_ptr->mana;
 
 	/* And start out fully healthy */
 	n_ptr->hp = n_ptr->maxhp;
@@ -1868,40 +1568,31 @@ s16b monster_place(int y, int x, monster_type * n_ptr)
 	{
 		/* Allow some small variation per monster */
 		i = extract_energy[r_ptr->speed] / 10;
-		if (i)
-			n_ptr->mspeed += rand_spread(0, i);
+		if (i) n_ptr->mspeed += rand_spread(0, i);
 	}
 
 
-	/* Give a random starting energy */
-	n_ptr->energy = (byte) rand_int(100);
-
-	/* Force monster to wait for player */
-	if (r_ptr->flags1 & (RF1_FORCE_SLEEP))
+  	/* Force monster to wait for player */
+  	if (r_ptr->flags1 & (RF1_FORCE_SLEEP))
+  	{
+		/* Give a random starting energy */
+		n_ptr->energy = 0;
+	}
+	else
 	{
-		/* Monster is still being nice */
-		n_ptr->mflag |= (MFLAG_NICE);
+		/* Give a random starting energy */
+		n_ptr->energy = rand_int(50);
+  	}
 
-		/* Optimize -- Repair flags */
-		repair_mflag_nice = TRUE;
-	}
-
-	/* Monster is still being born */
-	n_ptr->mflag |= (MFLAG_BORN);
-
-	/* Optimize -- Repair flags */
-	repair_mflag_born = TRUE;
-
-	/* Place the monster in the dungeon */
-	if (!monster_place(y, x, n_ptr))
-		return (FALSE);
+  	/* Place the monster in the dungeon */
+	if (!monster_place(y, x, n_ptr)) return (FALSE);
 
 	/* Monster generation messages for cheaters */
 	if (cheat_hear)
 	{
 		/* Deep unique monsters */
 		if ((r_ptr->flags1 & (RF1_UNIQUE)) &&
-			(r_ptr->level > p_ptr->depth))
+		   (r_ptr->level > p_ptr->depth))
 		{
 			/* Message */
 			msg_format("Deep Unique (%s).", name);
@@ -1942,11 +1633,10 @@ s16b monster_place(int y, int x, monster_type * n_ptr)
 /*
  * Attempt to place a group of monsters around the given location.
  *
- * Hack -- A group of monsters counts as a single individual for the 
+ * Hack -- A group of monsters counts as a single individual for the
  * level rating.
  */
-static bool place_monster_group(int y, int x, int r_idx, bool slp,
-	s16b group_size)
+static bool place_monster_group(int y, int x, int r_idx, bool slp, s16b group_size)
 {
 	monster_race *r_ptr = &r_info[r_idx];
 
@@ -1973,12 +1663,10 @@ static bool place_monster_group(int y, int x, int r_idx, bool slp,
 	}
 
 	/* Minimum size */
-	if (group_size < 1)
-		group_size = 1;
+	if (group_size < 1) group_size = 1;
 
 	/* Maximum size */
-	if (group_size > GROUP_MAX)
-		group_size = GROUP_MAX;
+	if (group_size > GROUP_MAX) group_size = GROUP_MAX;
 
 
 	/* Save the rating */
@@ -2003,8 +1691,7 @@ static bool place_monster_group(int y, int x, int r_idx, bool slp,
 			int my = hy + ddy_ddd[i];
 
 			/* Walls and monsters block flow */
-			if (!cave_empty_bold(my, mx))
-				continue;
+			if (!cave_empty_bold(my, mx)) continue;
 
 			/* Attempt to place another monster */
 			if (place_monster_one(my, mx, r_idx, slp))
@@ -2040,20 +1727,16 @@ static bool place_monster_okay(int r_idx)
 	monster_race *z_ptr = &r_info[r_idx];
 
 	/* Require similar "race" */
-	if (z_ptr->d_char != r_ptr->d_char)
-		return (FALSE);
+	if (z_ptr->d_char != r_ptr->d_char) return (FALSE);
 
 	/* Skip more advanced monsters */
-	if (z_ptr->level > r_ptr->level)
-		return (FALSE);
+	if (z_ptr->level > r_ptr->level) return (FALSE);
 
 	/* Skip unique monsters */
-	if (z_ptr->flags1 & (RF1_UNIQUE))
-		return (FALSE);
+	if (z_ptr->flags1 & (RF1_UNIQUE)) return (FALSE);
 
 	/* Paranoia -- Skip identical monsters */
-	if (place_monster_idx == r_idx)
-		return (FALSE);
+	if (place_monster_idx == r_idx) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -2077,14 +1760,12 @@ static void place_monster_escort(int y, int x, int leader_idx, bool slp)
 	byte hack_x[GROUP_MAX];
 
 	/* Save previous monster restriction value. */
-	bool(*get_mon_num_hook_temp) (int r_idx) = get_mon_num_hook;
+	bool (*get_mon_num_hook_temp)(int r_idx) = get_mon_num_hook;
 
 
 	/* Calculate the number of escorts we want. */
-	if (r_ptr->flags1 & (RF1_ESCORTS))
-		escort_size = 6 + rand_int(15);
-	else
-		escort_size = 2 + rand_int(7);
+	if (r_ptr->flags1 & (RF1_ESCORTS)) escort_size = 6 + rand_int(15);
+	else escort_size = 2 + rand_int(7);
 
 
 	/* Use the leader's monster type to restrict the escorts. */
@@ -2097,7 +1778,7 @@ static void place_monster_escort(int y, int x, int leader_idx, bool slp)
 	get_mon_num_prep();
 
 	/* Build monster table */
-	(void) get_mon_num(monster_level);
+	(void)get_mon_num(monster_level);
 
 	/* Start on the monster */
 	hack_n = 1;
@@ -2118,8 +1799,7 @@ static void place_monster_escort(int y, int x, int leader_idx, bool slp)
 			int my = hy + ddy_ddd[i];
 
 			/* Walls block flow */
-			if (!cave_floor_bold(my, mx))
-				continue;
+			if (!cave_floor_bold(my, mx)) continue;
 
 			/* Flow past occupied grids. */
 			if (cave_m_idx[my][mx] != 0)
@@ -2130,12 +1810,10 @@ static void place_monster_escort(int y, int x, int leader_idx, bool slp)
 				hack_n++;
 
 				/* Hack -- Count as "free" grid. */
-				if (escort_size < GROUP_MAX)
-					escort_size++;
+				if (escort_size < GROUP_MAX) escort_size++;
 			}
 
-			if (!cave_empty_bold(my, mx))
-				continue;
+			if (!cave_empty_bold(my, mx)) continue;
 
 			/* Get an appropriate monster (quickly). */
 			escort_idx = get_mon_num_quick(r_ptr->level);
@@ -2148,21 +1826,18 @@ static void place_monster_escort(int y, int x, int leader_idx, bool slp)
 				hack_x[hack_n] = mx;
 				hack_n++;
 			}
-			else
-				continue;
+			else continue;
 
 			/* Place a group of escorts if needed */
 			if (r_info[escort_idx].flags1 & (RF1_FRIENDS))
 			{
 				/* Place a group of monsters */
-				(void) place_monster_group(my, mx, escort_idx, slp,
-					(s16b) (5 + randint(10)));
+				(void)place_monster_group(my, mx, escort_idx, slp, (s16b)(5 + randint(10)));
 			}
 			else if (r_info[escort_idx].flags1 & (RF1_FRIEND))
 			{
 				/* Place a group of monsters */
-				(void) place_monster_group(my, mx, escort_idx, slp,
-					(s16b) (1 + randint(2)));
+				(void)place_monster_group(my, mx, escort_idx, slp, (s16b)(1 + randint(2)));
 			}
 		}
 	}
@@ -2174,7 +1849,7 @@ static void place_monster_escort(int y, int x, int leader_idx, bool slp)
 	get_mon_num_prep();
 
 	/* XXX - rebuild monster table */
-	(void) get_mon_num(monster_level);
+	(void)get_mon_num(monster_level);
 }
 
 
@@ -2182,7 +1857,7 @@ static void place_monster_escort(int y, int x, int leader_idx, bool slp)
 /*
  * Attempt to place a monster of the given race at the given location
  *
- * Monsters may have some friends, or lots of friends.  They may also 
+ * Monsters may have some friends, or lots of friends.  They may also
  * have a few escorts, or lots of escorts.
  *
  * Note the use of the new "monster allocation table" code to restrict
@@ -2193,25 +1868,23 @@ bool place_monster_aux(int y, int x, int r_idx, bool slp, bool grp)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Place one monster, or fail */
-	if (!place_monster_one(y, x, r_idx, slp))
-		return (FALSE);
+	if (!place_monster_one(y, x, r_idx, slp)) return (FALSE);
 
 	/* Require the "group" flag */
-	if (!grp)
-		return (TRUE);
+	if (!grp) return (TRUE);
 
 
 	/* Friends for certain monsters */
 	if (r_ptr->flags1 & (RF1_FRIENDS))
 	{
 		/* Attempt to place a large group */
-		(void) place_monster_group(y, x, r_idx, slp, (s16b) damroll(3, 7));
+		(void)place_monster_group(y, x, r_idx, slp, (s16b)damroll(3, 7));
 	}
 
 	else if (r_ptr->flags1 & (RF1_FRIEND))
 	{
 		/* Attempt to place a small group */
-		(void) place_monster_group(y, x, r_idx, slp, (s16b) randint(3));
+		(void)place_monster_group(y, x, r_idx, slp, (s16b)randint(3));
 	}
 
 	/* Escorts for certain monsters */
@@ -2234,20 +1907,16 @@ bool place_monster(int y, int x, bool slp, bool grp, bool quick)
 	int r_idx;
 
 	/* Pick a monster - regular method */
-	if (!quick)
-		r_idx = get_mon_num(monster_level);
+	if (!quick) r_idx = get_mon_num(monster_level);
 
 	/* Pick a monster - quick method */
-	else
-		r_idx = get_mon_num_quick(monster_level);
+	else r_idx = get_mon_num_quick(monster_level);
 
 	/* Handle failure */
-	if (!r_idx)
-		return (FALSE);
+	if (!r_idx) return (FALSE);
 
 	/* Attempt to place the monster */
-	if (place_monster_aux(y, x, r_idx, slp, grp))
-		return (TRUE);
+	if (place_monster_aux(y, x, r_idx, slp, grp)) return (TRUE);
 
 	/* Oops */
 	return (FALSE);
@@ -2263,15 +1932,31 @@ bool place_monster(int y, int x, bool slp, bool grp, bool quick)
  *
  * Use "monster_level" for the monster level
  *
- * Use "quick" to either rebuild the monster generation table, or 
+ * Use "quick" to either rebuild the monster generation table, or
  * just draw another monster from it.
  */
 bool alloc_monster(int dis, bool slp, bool quick)
 {
+	monster_race *r_ptr;
+
+	int r_idx;
+
 	int py = p_ptr->py;
 	int px = p_ptr->px;
 
 	int y, x;
+
+	/* Pick a monster - regular method */
+	if (!quick) r_idx = get_mon_num(monster_level);
+
+	/* Pick a monster - quick method */
+	else r_idx = get_mon_num_quick(monster_level);
+
+	/* Handle failure */
+	if (!r_idx) return (FALSE);
+
+	/* Get the monster */
+	r_ptr = &r_info[r_idx];
 
 	/* Find a legal, distant, unoccupied, space */
 	while (TRUE)
@@ -2280,23 +1965,19 @@ bool alloc_monster(int dis, bool slp, bool quick)
 		y = rand_int(DUNGEON_HGT);
 		x = rand_int(DUNGEON_WID);
 
-		/* Require "naked" floor grid */
-		if (!cave_naked_bold(y, x))
-			continue;
+		/* Require a grid that the monster can exist in. */
+		if (!cave_exist_mon(r_ptr, y, x, FALSE)) continue;
 
 		/* Do not put random monsters in marked rooms. */
 		if ((!character_dungeon) && (cave_info[y][x] & (CAVE_TEMP)))
 			continue;
 
 		/* Accept far away grids */
-		if ((dis == 0) || (distance(y, x, py, px) > dis))
-			break;
+		if ((dis == 0) || (distance(y, x, py, px) > dis)) break;
 	}
 
-	/* Attempt to place the monster, allow groups */
-	if (place_monster(y, x, slp, TRUE, quick))
-		return (TRUE);
-
+	/* Attempt to place the monster, allow groups  */
+	if (place_monster_aux(y, x, r_idx, slp, TRUE)) return (TRUE);
 
 	/* Nope */
 	return (FALSE);
@@ -2323,12 +2004,10 @@ static bool summon_specific_okay(int r_idx)
 
 
 	/* Player ghosts cannot be summoned. */
-	if (r_ptr->flags2 & (RF2_PLAYER_GHOST))
-		return (FALSE);
+	if (r_ptr->flags2 & (RF2_PLAYER_GHOST)) return (FALSE);
 
 	/* Hack -- no specific type specified */
-	if (!summon_specific_type)
-		return (TRUE);
+	if (!summon_specific_type) return (TRUE);
 
 	/* Check our requirements */
 	switch (summon_specific_type)
@@ -2403,7 +2082,8 @@ static bool summon_specific_okay(int r_idx)
 
 		case SUMMON_HI_UNDEAD:
 		{
-			okay = ((r_ptr->d_char == 'L') || (r_ptr->d_char == 'V') ||
+			okay = ((r_ptr->d_char == 'L') ||
+				(r_ptr->d_char == 'V') ||
 				(r_ptr->d_char == 'W'));
 			break;
 		}
@@ -2418,8 +2098,7 @@ static bool summon_specific_okay(int r_idx)
 
 		case SUMMON_UNIQUE:
 		{
-			if ((r_ptr->flags1 & (RF1_UNIQUE)) != 0)
-				okay = TRUE;
+			if ((r_ptr->flags1 & (RF1_UNIQUE)) != 0) okay = TRUE;
 			break;
 		}
 
@@ -2454,10 +2133,8 @@ static bool summon_specific_okay(int r_idx)
 			{
 				/* Extract infomation about the blow effect */
 				effect = r_ptr->blow[i].effect;
-				if (effect == RBE_EAT_GOLD)
-					okay = TRUE;
-				if (effect == RBE_EAT_ITEM)
-					okay = TRUE;
+				if (effect == RBE_EAT_GOLD) okay = TRUE;
+				if (effect == RBE_EAT_ITEM) okay = TRUE;
 			}
 			break;
 		}
@@ -2466,9 +2143,9 @@ static bool summon_specific_okay(int r_idx)
 		{
 			okay = ((r_ptr->d_char == 'T') &&
 				(r_ptr->flags1 & (RF1_UNIQUE)) &&
-				((strstr((r_name + r_ptr->name), "Bert")) ||
-					(strstr((r_name + r_ptr->name), "Bill")) ||
-					(strstr((r_name + r_ptr->name), "Tom"))));
+				  ((strstr((r_name + r_ptr->name), "Bert")) ||
+				   (strstr((r_name + r_ptr->name), "Bill")) ||
+				   (strstr((r_name + r_ptr->name), "Tom" ))));
 			break;
 		}
 	}
@@ -2479,22 +2156,8 @@ static bool summon_specific_okay(int r_idx)
 
 
 /*
- * Place a monster (of the specified "type") near the given
+ * Place 'num' monsters (of the specified "type") near the given
  * location.  Return TRUE if a monster was actually summoned.
- *
- * We will attempt to place the monster up to 10 times before giving up.
- *
- * Note: SUMMON_UNIQUE and SUMMON_WRAITH (XXX) will summon Uniques
- * Note: SUMMON_HI_UNDEAD and SUMMON_HI_DRAGON may summon Uniques
- * Note: None of the other summon codes will ever summon Uniques.
- *
- * This function has been changed.  We now take the "monster level"
- * of the summoning monster as a parameter, and use that, along with
- * the current dungeon level, to help determine the level of the
- * desired monster.  Note that this is an upper bound, and also
- * tends to "prefer" monsters of that level.  Currently, we use
- * the average of the dungeon and monster levels, and then add
- * five to allow slight increases in monster power.
  *
  * Note that we use the new "monster allocation table" creation code
  * to restrict the "get_mon_num()" function to the set of "legal"
@@ -2502,76 +2165,85 @@ static bool summon_specific_okay(int r_idx)
  *
  * Note that this function may not succeed, though this is very rare.
  */
-bool summon_specific(int y1, int x1, bool scattered, int lev, int type)
+int summon_specific(int y1, int x1, bool scattered, int lev, int type, int num)
 {
-	int i, x, y, d, r_idx;
+	int m, i, x, y, d, r_idx;
 
+	/* Allow groups in most cases */
+	/* (May adopt Orc-hack from Sangband later) */
+	bool grp = TRUE;
 
-	/* Look for a location */
-	for (i = 0; i < (scattered ? 40 : 20); ++i)
+	int count = 0;
+
+	/* Legal Number */
+	if (num < 1) return (0);
+
+	/* Paranoia -- require a legal grid */
+	if (!in_bounds_fully(y1, x1)) return (0);
+
+	/* Attempt to summon the requested number of monsters */
+	for (m = 0; m < num; m++)
 	{
-		/* Pick a distance */
-		if (scattered)
-			d = rand_int(6) + 1;
-		else
-			d = (i / 10) + 1;
+		bool spot_found = FALSE;
 
-		/* Pick a location */
-		scatter(&y, &x, y1, x1, d, 0);
+		/* Look for a location */
+		for (i = 0; i < (scattered ? 40 : 20); ++i)
+		{
+			/* Pick a distance */
+			if (scattered) d = rand_int(6) + 1;
+			else d = (i / 10) + 1;
 
-		/* Require passable terrain, with no other creature or player. */
-		if (!cave_passable_bold(y, x))
-			continue;
-		if (cave_m_idx[y][x] != 0)
-			continue;
+			/* Pick a location (in line of sight) */
+			scatter(&y, &x, y1, x1, d, 0);
 
-		/* Hack -- no summon on glyph of warding */
-		if (cave_feat[y][x] == FEAT_GLYPH)
-			continue;
+			/* Require passable terrain, with no other creature or player */
+			if (!cave_passable_bold(y, x)) continue;
+			if (cave_m_idx[y][x] != 0) continue;
 
-		/* Okay */
-		break;
+			/* Hack -- no summon on glyph of warding */
+			if (cave_feat[y][x] == FEAT_GLYPH) continue;
+
+			/* Success */
+			spot_found = TRUE;
+
+			/* Okay */
+			break;
+		}
+
+		/* Failure */
+		if (!spot_found) continue;
+
+
+		/* Save the "summon" type */
+		summon_specific_type = type;
+
+		/* Require "okay" monsters */
+		get_mon_num_hook = summon_specific_okay;
+
+		/* Apply monster restrictions */
+		get_mon_num_prep();
+
+		/* Pick a monster.  Usually do not exceed maximum level. */
+		r_idx = get_mon_num((p_ptr->depth + lev) / 2 + 1 +
+			(p_ptr->depth >= 20 ? 4 : p_ptr->depth / 5));
+
+		/* Attempt to place the monster (awake, usually allow groups) */
+		if (r_idx)
+		{
+			if (place_monster_aux(y, x, r_idx, FALSE, grp)) count++;
+		}
 	}
 
-	/* Failure */
-	if (i == 20)
-		return (FALSE);
 
-
-	/* Save the "summon" type */
-	summon_specific_type = type;
-
-
-	/* Require "okay" monsters */
-	get_mon_num_hook = summon_specific_okay;
-
-	/* Prepare allocation table */
-	get_mon_num_prep();
-
-
-	/* Pick a monster, using the level calculation */
-	r_idx =
-		get_mon_num((p_ptr->depth + lev) / 2 + 1 + (p_ptr->depth >=
-		20 ? 4 : p_ptr->depth / 5));
-
-
-	/* Remove restriction */
+	/* No monster restrictions */
 	get_mon_num_hook = NULL;
+	summon_specific_type = 0;
 
-	/* Prepare allocation table */
+	/* Un-apply monster restrictions */
 	get_mon_num_prep();
 
-
-	/* Handle failure */
-	if (!r_idx)
-		return (FALSE);
-
-	/* Attempt to place the monster (awake, allow groups) */
-	if (!place_monster_aux(y, x, r_idx, FALSE, TRUE))
-		return (FALSE);
-
-	/* Success */
-	return (TRUE);
+	/* Return number of monsters summoned */
+	return (count);
 }
 
 
@@ -2600,8 +2272,7 @@ bool multiply_monster(int m_idx)
 		scatter(&y, &x, m_ptr->fy, m_ptr->fx, d, 0);
 
 		/* Require an "empty" floor grid */
-		if (!cave_empty_bold(y, x))
-			continue;
+		if (!cave_empty_bold(y, x)) continue;
 
 		/* Create a new monster (awake, no groups) */
 		result = place_monster_aux(y, x, m_ptr->r_idx, FALSE, FALSE);
@@ -2645,10 +2316,10 @@ void message_pain(int m_idx, int dam)
 	}
 
 	/* Note -- subtle fix -CFT */
-	newhp = (long) (m_ptr->hp);
-	oldhp = newhp + (long) (dam);
+	newhp = (long)(m_ptr->hp);
+	oldhp = newhp + (long)(dam);
 	tmp = (newhp * 100L) / oldhp;
-	percentage = (int) (tmp);
+	percentage = (int)(tmp);
 
 
 	/* Jelly's, Mold's, Vortex's, Quthl's */
@@ -2742,20 +2413,15 @@ void message_pain(int m_idx, int dam)
  */
 void update_smart_learn(int m_idx, int what)
 {
-
-#ifdef DRS_SMART_OPTIONS
-
 	monster_type *m_ptr = &m_list[m_idx];
 
 	monster_race *r_ptr = &r_info[m_ptr->r_idx];
 
 	/* Too stupid to learn anything */
-	if (r_ptr->flags2 & (RF2_STUPID))
-		return;
+	if (r_ptr->flags2 & (RF2_STUPID)) return;
 
 	/* Not intelligent, only learn sometimes */
-	if (!(r_ptr->flags2 & (RF2_SMART)) && (rand_int(100) < 50))
-		return;
+	if (!(r_ptr->flags2 & (RF2_SMART)) && (rand_int(100) < 50)) return;
 
 	/* XXX XXX XXX */
 
@@ -2763,482 +2429,343 @@ void update_smart_learn(int m_idx, int what)
 	switch (what)
 	{
 
-			/* Slow/paralyze attacks learn about free action and saving throws */
+		/* Slow/paralyze attacks learn about free action and saving throws */
 		case LRN_FREE_SAVE:
 		{
-			if (p_ptr->skill_sav >= 75)
-				m_ptr->smart |= (SM_GOOD_SAVE);
-			else
-				m_ptr->smart &= ~(SM_GOOD_SAVE);
-			if (p_ptr->skill_sav >= 100)
-				m_ptr->smart |= (SM_PERF_SAVE);
-			else
-				m_ptr->smart &= ~(SM_PERF_SAVE);
-			if (p_ptr->free_act)
-				m_ptr->smart |= (SM_IMM_FREE);
-			else
-				m_ptr->smart &= ~(SM_IMM_FREE);
+			if (p_ptr->skill_sav >= 75) m_ptr->smart |= (SM_GOOD_SAVE);
+			else m_ptr->smart &= ~(SM_GOOD_SAVE);
+			if (p_ptr->skill_sav >= 100) m_ptr->smart |= (SM_PERF_SAVE);
+			else m_ptr->smart &= ~(SM_PERF_SAVE);
+			if (p_ptr->free_act) m_ptr->smart |= (SM_IMM_FREE);
+			else m_ptr->smart &= ~(SM_IMM_FREE);
 			break;
 		}
 
-			/* Mana attacks learn if you have any mana to attack */
+		/* Mana attacks learn if you have any mana to attack */
 		case LRN_MANA:
 		{
-			if (!p_ptr->msp)
-				m_ptr->smart |= (SM_IMM_MANA);
-			else
-				m_ptr->smart &= ~(SM_IMM_MANA);
+			if (!p_ptr->msp) m_ptr->smart |= (SM_IMM_MANA);
+			else m_ptr->smart &= ~(SM_IMM_MANA);
 			break;
 		}
 
-			/* Acid attacks learn about Acid resists and immunities */
+		/* Acid attacks learn about Acid resists and immunities */
 		case LRN_ACID:
 		{
-			if (p_ptr->resist_acid)
-				m_ptr->smart |= (SM_RES_ACID);
-			else
-				m_ptr->smart &= ~(SM_RES_ACID);
-			if (p_ptr->oppose_acid)
-				m_ptr->smart |= (SM_OPP_ACID);
-			else
-				m_ptr->smart &= ~(SM_OPP_ACID);
-			if (p_ptr->immune_acid)
-				m_ptr->smart |= (SM_IMM_ACID);
-			else
-				m_ptr->smart &= ~(SM_IMM_ACID);
+			if (p_resist_pos(P_RES_ACID)) m_ptr->smart |= (SM_RES_ACID);
+			else m_ptr->smart &= ~(SM_RES_ACID);
+			if (p_resist_strong(P_RES_ACID)) m_ptr->smart |= (SM_RES_STRONG_ACID);
+			else m_ptr->smart &= ~(SM_RES_STRONG_ACID);
+			if (p_immune(P_RES_ACID)) m_ptr->smart |= (SM_IMM_ACID);
+			else m_ptr->smart &= ~(SM_IMM_ACID);
 			break;
 		}
 
-			/* Electircal attacks learn about Electrical resists and immunities */
+		/* Electircal attacks learn about Electrical resists and immunities */
 		case LRN_ELEC:
 		{
-			if (p_ptr->resist_elec)
-				m_ptr->smart |= (SM_RES_ELEC);
-			else
-				m_ptr->smart &= ~(SM_RES_ELEC);
-			if (p_ptr->oppose_elec)
-				m_ptr->smart |= (SM_OPP_ELEC);
-			else
-				m_ptr->smart &= ~(SM_OPP_ELEC);
-			if (p_ptr->immune_elec)
-				m_ptr->smart |= (SM_IMM_ELEC);
-			else
-				m_ptr->smart &= ~(SM_IMM_ELEC);
+			if (p_resist_pos(P_RES_ELEC)) m_ptr->smart |= (SM_RES_ELEC);
+			else m_ptr->smart &= ~(SM_RES_ELEC);
+			if (p_resist_strong(P_RES_ELEC)) m_ptr->smart |= (SM_RES_STRONG_ELEC);
+			else m_ptr->smart &= ~(SM_RES_STRONG_ELEC);
+			if (p_immune(P_RES_ELEC)) m_ptr->smart |= (SM_IMM_ELEC);
+			else m_ptr->smart &= ~(SM_IMM_ELEC);
 			break;
 		}
 
-			/* Fire attacks learn about Fire resists and immunities */
+		/* Fire attacks learn about Fire resists and immunities */
 		case LRN_FIRE:
 		{
-			if (p_ptr->resist_fire)
-				m_ptr->smart |= (SM_RES_FIRE);
-			else
-				m_ptr->smart &= ~(SM_RES_FIRE);
-			if (p_ptr->oppose_fire)
-				m_ptr->smart |= (SM_OPP_FIRE);
-			else
-				m_ptr->smart &= ~(SM_OPP_FIRE);
-			if (p_ptr->immune_fire)
-				m_ptr->smart |= (SM_IMM_FIRE);
-			else
-				m_ptr->smart &= ~(SM_IMM_FIRE);
+			if (p_resist_pos(P_RES_FIRE)) m_ptr->smart |= (SM_RES_FIRE);
+			else m_ptr->smart &= ~(SM_RES_FIRE);
+			if (p_resist_strong(P_RES_FIRE)) m_ptr->smart |= (SM_RES_STRONG_FIRE);
+			else m_ptr->smart &= ~(SM_RES_STRONG_FIRE);
+			if (p_immune(P_RES_FIRE)) m_ptr->smart |= (SM_IMM_FIRE);
+			else m_ptr->smart &= ~(SM_IMM_FIRE);
 			break;
 		}
 
-			/* Cold attacks learn about Cold resists and immunities */
+		/* Cold attacks learn about Cold resists and immunities */
 		case LRN_COLD:
 		{
-			if (p_ptr->resist_cold)
-				m_ptr->smart |= (SM_RES_COLD);
-			else
-				m_ptr->smart &= ~(SM_RES_COLD);
-			if (p_ptr->oppose_cold)
-				m_ptr->smart |= (SM_OPP_COLD);
-			else
-				m_ptr->smart &= ~(SM_OPP_COLD);
-			if (p_ptr->immune_cold)
-				m_ptr->smart |= (SM_IMM_COLD);
-			else
-				m_ptr->smart &= ~(SM_IMM_COLD);
+			if (p_resist_pos(P_RES_COLD)) m_ptr->smart |= (SM_RES_COLD);
+			else m_ptr->smart &= ~(SM_RES_COLD);
+			if (p_resist_strong(P_RES_COLD)) m_ptr->smart |= (SM_RES_STRONG_COLD);
+			else m_ptr->smart &= ~(SM_RES_STRONG_COLD);
+			if (p_immune(P_RES_COLD)) m_ptr->smart |= (SM_IMM_COLD);
+			else m_ptr->smart &= ~(SM_IMM_COLD);
 			break;
 		}
 
-			/* Poison attacks learn about Poison resists */
+		/* Poison attacks learn about Poison resists */
 		case LRN_POIS:
 		{
-			if (p_ptr->resist_pois)
-				m_ptr->smart |= (SM_RES_POIS);
-			else
-				m_ptr->smart &= ~(SM_RES_POIS);
-			if (p_ptr->oppose_pois)
-				m_ptr->smart |= (SM_OPP_POIS);
-			else
-				m_ptr->smart &= ~(SM_OPP_POIS);
+			if (p_resist_pos(P_RES_POIS)) m_ptr->smart |= (SM_RES_POIS);
+			else m_ptr->smart &= ~(SM_RES_POIS);
+			if (p_resist_strong(P_RES_POIS)) m_ptr->smart |= (SM_RES_STRONG_POIS);
+			else m_ptr->smart &= ~(SM_RES_STRONG_POIS);
 			break;
 		}
 
-			/* Fear attacks learn about resist fear and saving throws */
+		/* Fear attacks learn about resist fear and saving throws */
 		case LRN_FEAR_SAVE:
 		{
-			if (p_ptr->skill_sav >= 75)
-				m_ptr->smart |= (SM_GOOD_SAVE);
-			else
-				m_ptr->smart &= ~(SM_GOOD_SAVE);
-			if (p_ptr->skill_sav >= 100)
-				m_ptr->smart |= (SM_PERF_SAVE);
-			else
-				m_ptr->smart &= ~(SM_PERF_SAVE);
-			if (p_ptr->resist_fear)
-				m_ptr->smart |= (SM_RES_FEAR);
-			else
-				m_ptr->smart &= ~(SM_RES_FEAR);
+			if (p_ptr->skill_sav >= 75) m_ptr->smart |= (SM_GOOD_SAVE);
+			else m_ptr->smart &= ~(SM_GOOD_SAVE);
+			if (p_ptr->skill_sav >= 100) m_ptr->smart |= (SM_PERF_SAVE);
+			else m_ptr->smart &= ~(SM_PERF_SAVE);
+			if (p_ptr->no_fear) m_ptr->smart |= (SM_RES_FEAR);
+			else m_ptr->smart &= ~(SM_RES_FEAR);
 			break;
 		}
 
-			/* Light attacks learn about light and blindness resistance */
+		/* Light attacks learn about light and blindness resistance */
 		case LRN_LITE:
 		{
-			if (p_ptr->resist_lite)
-				m_ptr->smart |= (SM_RES_LITE);
-			else
-				m_ptr->smart &= ~(SM_RES_LITE);
+			if (p_resist_pos(P_RES_LITE)) m_ptr->smart |= (SM_RES_LITE);
+			else m_ptr->smart &= ~(SM_RES_LITE);
 			break;
 		}
 
-			/* Darkness attacks learn about dark and blindness resistance */
+		/* Darkness attacks learn about dark and blindness resistance */
 		case LRN_DARK:
 		{
-			if (p_ptr->resist_dark)
-				m_ptr->smart |= (SM_RES_DARK);
-			else
-				m_ptr->smart &= ~(SM_RES_DARK);
+			if (p_resist_pos(P_RES_DARK)) m_ptr->smart |= (SM_RES_DARK);
+			else m_ptr->smart &= ~(SM_RES_DARK);
 			break;
 		}
 
-			/*
-			 * Some Blindness attacks learn about blindness resistance 
-			 * Others (below) do more
-			 */
+		/*
+		 * Some Blindness attacks learn about blindness resistance
+		 * Others (below) do more
+		 */
 		case LRN_BLIND:
 		{
-			if (p_ptr->resist_blind)
-				m_ptr->smart |= (SM_RES_BLIND);
-			else
-				m_ptr->smart &= ~(SM_RES_BLIND);
+			if (p_ptr->no_blind) m_ptr->smart |= (SM_RES_BLIND);
+			else m_ptr->smart &= ~(SM_RES_BLIND);
 			break;
 		}
 
-			/* 
-			 * Some Confusion attacks learn about confusion resistance
-			 * Others (below) do more
-			 */
+		/*
+		 * Some Confusion attacks learn about confusion resistance
+		 * Others (below) do more
+		 */
 		case LRN_CONFU:
 		{
-			if (p_ptr->resist_confu)
-				m_ptr->smart |= (SM_RES_CONFU);
-			else
-				m_ptr->smart &= ~(SM_RES_CONFU);
+			if (p_resist_pos(P_RES_CONFU)) m_ptr->smart |= (SM_RES_CONFU);
+			else m_ptr->smart &= ~(SM_RES_CONFU);
 			break;
 		}
 
-			/* 
-			 * Some sound attacks learn about sound and confusion resistance, and saving throws 
-			 * Others (below) do less.
-			 */
+		/*
+		 * Some sound attacks learn about sound and confusion resistance, and saving throws
+		 * Others (below) do less.
+		 */
 		case LRN_SOUND:
 		{
-			if (p_ptr->resist_sound)
-				m_ptr->smart |= (SM_RES_SOUND);
-			else
-				m_ptr->smart &= ~(SM_RES_SOUND);
-			if (p_ptr->resist_confu)
-				m_ptr->smart |= (SM_RES_CONFU);
-			else
-				m_ptr->smart &= ~(SM_RES_CONFU);
-			if (p_ptr->skill_sav >= 75)
-				m_ptr->smart |= (SM_GOOD_SAVE);
-			else
-				m_ptr->smart &= ~(SM_GOOD_SAVE);
-			if (p_ptr->skill_sav >= 100)
-				m_ptr->smart |= (SM_PERF_SAVE);
-			else
-				m_ptr->smart &= ~(SM_PERF_SAVE);
+			if (p_resist_pos(P_RES_SOUND)) m_ptr->smart |= (SM_RES_SOUND);
+			else m_ptr->smart &= ~(SM_RES_SOUND);
+			if (p_resist_pos(P_RES_CONFU)) m_ptr->smart |= (SM_RES_CONFU);
+			else m_ptr->smart &= ~(SM_RES_CONFU);
+			if (p_ptr->skill_sav >= 75) m_ptr->smart |= (SM_GOOD_SAVE);
+			else m_ptr->smart &= ~(SM_GOOD_SAVE);
+			if (p_ptr->skill_sav >= 100) m_ptr->smart |= (SM_PERF_SAVE);
+			else m_ptr->smart &= ~(SM_PERF_SAVE);
 			break;
 		}
 
-			/* Shards attacks learn about shards resistance */
+		/* Shards attacks learn about shards resistance */
 		case LRN_SHARD:
 		{
-			if (p_ptr->resist_shard)
-				m_ptr->smart |= (SM_RES_SHARD);
-			else
-				m_ptr->smart &= ~(SM_RES_SHARD);
+			if (p_resist_pos(P_RES_SHARD)) m_ptr->smart |= (SM_RES_SHARD);
+			else m_ptr->smart &= ~(SM_RES_SHARD);
 			break;
 		}
 
-			/*
-			 *  Some Nexus attacks learn about Nexus resistance only
-			 *  Others (below) do more
-			 */
+		/*
+		 *  Some Nexus attacks learn about Nexus resistance only
+		 *  Others (below) do more
+		 */
 		case LRN_NEXUS:
 		{
-			if (p_ptr->resist_nexus)
-				m_ptr->smart |= (SM_RES_NEXUS);
-			else
-				m_ptr->smart &= ~(SM_RES_NEXUS);
+			if (p_resist_pos(P_RES_NEXUS)) m_ptr->smart |= (SM_RES_NEXUS);
+			else m_ptr->smart &= ~(SM_RES_NEXUS);
 			break;
 		}
 
-			/* Nether attacks learn about Nether resistance */
+		/* Nether attacks learn about Nether resistance */
 		case LRN_NETHR:
 		{
-			if (p_ptr->resist_nethr)
-				m_ptr->smart |= (SM_RES_NETHR);
-			else
-				m_ptr->smart &= ~(SM_RES_NETHR);
+			if (p_resist_pos(P_RES_NETHR)) m_ptr->smart |= (SM_RES_NETHR);
+			else m_ptr->smart &= ~(SM_RES_NETHR);
 			break;
 		}
 
-			/* Chaos attacks learn about Chaos resistance */
+		/* Chaos attacks learn about Chaos resistance */
 		case LRN_CHAOS:
 		{
-			if (p_ptr->resist_chaos)
-				m_ptr->smart |= (SM_RES_CHAOS);
-			else
-				m_ptr->smart &= ~(SM_RES_CHAOS);
+			if (p_resist_pos(P_RES_CHAOS)) m_ptr->smart |= (SM_RES_CHAOS);
+			else m_ptr->smart &= ~(SM_RES_CHAOS);
 			break;
 		}
 
-			/* Disenchantment attacks learn about disenchantment resistance */
+		/* Disenchantment attacks learn about disenchantment resistance */
 		case LRN_DISEN:
 		{
-			if (p_ptr->resist_disen)
-				m_ptr->smart |= (SM_RES_DISEN);
-			else
-				m_ptr->smart &= ~(SM_RES_DISEN);
+			if (p_resist_pos(P_RES_DISEN)) m_ptr->smart |= (SM_RES_DISEN);
+			else m_ptr->smart &= ~(SM_RES_DISEN);
 			break;
 		}
 
-			/* Some attacks learn only about saving throws (cause wounds, etc) */
+		/* Some attacks learn only about saving throws (cause wounds, etc) */
 		case LRN_SAVE:
 		{
-			if (p_ptr->skill_sav >= 75)
-				m_ptr->smart |= (SM_GOOD_SAVE);
-			else
-				m_ptr->smart &= ~(SM_GOOD_SAVE);
-			if (p_ptr->skill_sav >= 100)
-				m_ptr->smart |= (SM_PERF_SAVE);
-			else
-				m_ptr->smart &= ~(SM_PERF_SAVE);
+			if (p_ptr->skill_sav >= 75) m_ptr->smart |= (SM_GOOD_SAVE);
+			else m_ptr->smart &= ~(SM_GOOD_SAVE);
+			if (p_ptr->skill_sav >= 100) m_ptr->smart |= (SM_PERF_SAVE);
+			else m_ptr->smart &= ~(SM_PERF_SAVE);
 		}
 
-			/* Archery attacks don't learn anything */
+		/* Archery attacks don't learn anything */
 		case LRN_ARCH:
 		{
 			break;
 		}
 
-			/* Poison archery attacks learn about poison resists */
+		/* Poison archery attacks learn about poison resists */
 		case LRN_PARCH:
 		{
-			if (p_ptr->resist_pois)
-				m_ptr->smart |= (SM_RES_POIS);
-			else
-				m_ptr->smart &= ~(SM_RES_POIS);
-			if (p_ptr->oppose_pois)
-				m_ptr->smart |= (SM_OPP_POIS);
-			else
-				m_ptr->smart &= ~(SM_OPP_POIS);
+			if (p_resist_pos(P_RES_POIS)) m_ptr->smart |= (SM_RES_POIS);
+			else m_ptr->smart &= ~(SM_RES_POIS);
+			if (p_resist_strong(P_RES_POIS)) m_ptr->smart |= (SM_RES_STRONG_POIS);
+			else m_ptr->smart &= ~(SM_RES_STRONG_POIS);
 			break;
 		}
 
-			/* Ice attacks learn aboyt sound/shards/cold resists and cold immunity */
+		/* Ice attacks learn aboyt sound/shards/cold resists and cold immunity */
 		case LRN_ICE:
 		{
-			if (p_ptr->resist_cold)
-				m_ptr->smart |= (SM_RES_COLD);
-			else
-				m_ptr->smart &= ~(SM_RES_COLD);
-			if (p_ptr->oppose_cold)
-				m_ptr->smart |= (SM_OPP_COLD);
-			else
-				m_ptr->smart &= ~(SM_OPP_COLD);
-			if (p_ptr->immune_cold)
-				m_ptr->smart |= (SM_IMM_COLD);
-			else
-				m_ptr->smart &= ~(SM_IMM_COLD);
-			if (p_ptr->resist_sound)
-				m_ptr->smart |= (SM_RES_SOUND);
-			else
-				m_ptr->smart &= ~(SM_RES_SOUND);
-			if (p_ptr->resist_shard)
-				m_ptr->smart |= (SM_RES_SHARD);
+			if (p_resist_pos(P_RES_COLD)) m_ptr->smart |= (SM_RES_COLD);
+			else m_ptr->smart &= ~(SM_RES_COLD);
+			if (p_resist_strong(P_RES_COLD)) m_ptr->smart |= (SM_RES_STRONG_COLD);
+			else m_ptr->smart &= ~(SM_RES_STRONG_COLD);
+			if (p_immune(P_RES_COLD)) m_ptr->smart |= (SM_IMM_COLD);
+			else m_ptr->smart &= ~(SM_IMM_COLD);
+			if (p_resist_pos(P_RES_SOUND)) m_ptr->smart |= (SM_RES_SOUND);
+			else m_ptr->smart &= ~(SM_RES_SOUND);
+			if (p_resist_pos(P_RES_SHARD)) m_ptr->smart |= (SM_RES_SHARD);
+			else m_ptr->smart &= ~(SM_RES_SHARD);
 			break;
 		}
 
-			/* Plasma attacks learn about fire/lightning resists/immunities */
+		/* Plasma attacks learn about fire/lightning resists/immunities */
 		case LRN_PLAS:
 		{
-			if (p_ptr->resist_elec)
-				m_ptr->smart |= (SM_RES_ELEC);
-			else
-				m_ptr->smart &= ~(SM_RES_ELEC);
-			if (p_ptr->oppose_elec)
-				m_ptr->smart |= (SM_OPP_ELEC);
-			else
-				m_ptr->smart &= ~(SM_OPP_ELEC);
-			if (p_ptr->immune_elec)
-				m_ptr->smart |= (SM_IMM_ELEC);
-			else
-				m_ptr->smart &= ~(SM_IMM_ELEC);
-			if (p_ptr->resist_fire)
-				m_ptr->smart |= (SM_RES_FIRE);
-			else
-				m_ptr->smart &= ~(SM_RES_FIRE);
-			if (p_ptr->oppose_fire)
-				m_ptr->smart |= (SM_OPP_FIRE);
-			else
-				m_ptr->smart &= ~(SM_OPP_FIRE);
-			if (p_ptr->immune_fire)
-				m_ptr->smart |= (SM_IMM_FIRE);
-			else
-				m_ptr->smart &= ~(SM_IMM_FIRE);
+			if (p_resist_pos(P_RES_ELEC)) m_ptr->smart |= (SM_RES_ELEC);
+			else m_ptr->smart &= ~(SM_RES_ELEC);
+			if (p_resist_strong(P_RES_ELEC)) m_ptr->smart |= (SM_RES_STRONG_ELEC);
+			else m_ptr->smart &= ~(SM_RES_STRONG_ELEC);
+			if (p_immune(P_RES_ELEC)) m_ptr->smart |= (SM_IMM_ELEC);
+			else m_ptr->smart &= ~(SM_IMM_ELEC);
+			if (p_resist_pos(P_RES_FIRE)) m_ptr->smart |= (SM_RES_FIRE);
+			else m_ptr->smart &= ~(SM_RES_FIRE);
+			if (p_resist_strong(P_RES_FIRE)) m_ptr->smart |= (SM_RES_STRONG_FIRE);
+			else m_ptr->smart &= ~(SM_RES_STRONG_FIRE);
+			if (p_immune(P_RES_FIRE)) m_ptr->smart |= (SM_IMM_FIRE);
+			else m_ptr->smart &= ~(SM_IMM_FIRE);
 			break;
 		}
 
-			/* 
-			 * Some sounds attacks learna about sound resistance only
-			 * Others (above) do more
-			 */
+		/*
+		 * Some sounds attacks learna about sound resistance only
+		 * Others (above) do more
+		 */
 		case LRN_SOUND2:
 		{
-			if (p_ptr->resist_sound)
-				m_ptr->smart |= (SM_RES_SOUND);
-			else
-				m_ptr->smart &= ~(SM_RES_SOUND);
+			if (p_resist_pos(P_RES_SOUND)) m_ptr->smart |= (SM_RES_SOUND);
+			else m_ptr->smart &= ~(SM_RES_SOUND);
 			break;
 		}
 
-			/* 
-			 * Storm attacks learn about Electrical/Cold/Acid resists/immunities,
-			 * and about confusion resist
-			 */
+		/*
+		 * Storm attacks learn about Electrical/Cold/Acid resists/immunities,
+		 * and about confusion resist
+		 */
 		case LRN_STORM:
 		{
-			if (p_ptr->resist_elec)
-				m_ptr->smart |= (SM_RES_ELEC);
-			else
-				m_ptr->smart &= ~(SM_RES_ELEC);
-			if (p_ptr->oppose_elec)
-				m_ptr->smart |= (SM_OPP_ELEC);
-			else
-				m_ptr->smart &= ~(SM_OPP_ELEC);
-			if (p_ptr->immune_elec)
-				m_ptr->smart |= (SM_IMM_ELEC);
-			else
-				m_ptr->smart &= ~(SM_IMM_ELEC);
-			if (p_ptr->resist_cold)
-				m_ptr->smart |= (SM_RES_COLD);
-			else
-				m_ptr->smart &= ~(SM_RES_COLD);
-			if (p_ptr->oppose_cold)
-				m_ptr->smart |= (SM_OPP_COLD);
-			else
-				m_ptr->smart &= ~(SM_OPP_COLD);
-			if (p_ptr->immune_cold)
-				m_ptr->smart |= (SM_IMM_COLD);
-			else
-				m_ptr->smart &= ~(SM_IMM_COLD);
-			if (p_ptr->resist_acid)
-				m_ptr->smart |= (SM_RES_ACID);
-			else
-				m_ptr->smart &= ~(SM_RES_ACID);
-			if (p_ptr->oppose_acid)
-				m_ptr->smart |= (SM_OPP_ACID);
-			else
-				m_ptr->smart &= ~(SM_OPP_ACID);
-			if (p_ptr->immune_acid)
-				m_ptr->smart |= (SM_IMM_ACID);
-			else
-				m_ptr->smart &= ~(SM_IMM_ACID);
-			if (p_ptr->resist_confu)
-				m_ptr->smart |= (SM_RES_CONFU);
+			if (p_resist_pos(P_RES_ELEC)) m_ptr->smart |= (SM_RES_ELEC);
+			else m_ptr->smart &= ~(SM_RES_ELEC);
+			if (p_resist_strong(P_RES_ELEC)) m_ptr->smart |= (SM_RES_STRONG_ELEC);
+			else m_ptr->smart &= ~(SM_RES_STRONG_ELEC);
+			if (p_immune(P_RES_ELEC)) m_ptr->smart |= (SM_IMM_ELEC);
+			else m_ptr->smart &= ~(SM_IMM_ELEC);
+			if (p_resist_pos(P_RES_COLD)) m_ptr->smart |= (SM_RES_COLD);
+			else m_ptr->smart &= ~(SM_RES_COLD);
+			if (p_resist_strong(P_RES_COLD)) m_ptr->smart |= (SM_RES_STRONG_COLD);
+			else m_ptr->smart &= ~(SM_RES_STRONG_COLD);
+			if (p_immune(P_RES_COLD)) m_ptr->smart |= (SM_IMM_COLD);
+			else m_ptr->smart &= ~(SM_IMM_COLD);
+			if (p_resist_pos(P_RES_ACID)) m_ptr->smart |= (SM_RES_ACID);
+			else m_ptr->smart &= ~(SM_RES_ACID);
+			if (p_resist_strong(P_RES_ACID)) m_ptr->smart |= (SM_RES_STRONG_ACID);
+			else m_ptr->smart &= ~(SM_RES_STRONG_ACID);
+			if (p_immune(P_RES_ACID)) m_ptr->smart |= (SM_IMM_ACID);
+			else m_ptr->smart &= ~(SM_IMM_ACID);
+			if (p_resist_pos(P_RES_CONFU)) m_ptr->smart |= (SM_RES_CONFU);
 		}
 
-			/* Water attacks learn about sound/confusion resists */
+		/* Water attacks learn about sound/confusion resists */
 		case LRN_WATER:
 		{
-			if (p_ptr->resist_sound)
-				m_ptr->smart |= (SM_RES_SOUND);
-			else
-				m_ptr->smart &= ~(SM_RES_SOUND);
-			if (p_ptr->resist_confu)
-				m_ptr->smart |= (SM_RES_CONFU);
-			else
-				m_ptr->smart &= ~(SM_RES_CONFU);
+			if (p_resist_pos(P_RES_SOUND)) m_ptr->smart |= (SM_RES_SOUND);
+			else m_ptr->smart &= ~(SM_RES_SOUND);
+			if (p_resist_pos(P_RES_CONFU)) m_ptr->smart |= (SM_RES_CONFU);
+			else m_ptr->smart &= ~(SM_RES_CONFU);
 		}
 
-			/* 
-			 * Some nexus attacks learn about Nexus resist and saving throws
-			 * Others (above) do more
-			 */
+		/*
+		 * Some nexus attacks learn about Nexus resist and saving throws
+		 * Others (above) do more
+		 */
 		case LRN_NEXUS_SAVE:
 		{
-			if (p_ptr->skill_sav >= 75)
-				m_ptr->smart |= (SM_GOOD_SAVE);
-			else
-				m_ptr->smart &= ~(SM_GOOD_SAVE);
-			if (p_ptr->skill_sav >= 100)
-				m_ptr->smart |= (SM_PERF_SAVE);
-			else
-				m_ptr->smart &= ~(SM_PERF_SAVE);
-			if (p_ptr->resist_nexus)
-				m_ptr->smart |= (SM_RES_NEXUS);
+			if (p_ptr->skill_sav >= 75) m_ptr->smart |= (SM_GOOD_SAVE);
+			else m_ptr->smart &= ~(SM_GOOD_SAVE);
+			if (p_ptr->skill_sav >= 100) m_ptr->smart |= (SM_PERF_SAVE);
+			else m_ptr->smart &= ~(SM_PERF_SAVE);
+			if (p_resist_pos(P_RES_NEXUS)) m_ptr->smart |= (SM_RES_NEXUS);
 			break;
 		}
 
-			/*
-			 * Some Blindness attacks learn about blindness resistance and saving throws
-			 * Others (above) do less
-			 */
+		/*
+		 * Some Blindness attacks learn about blindness resistance and saving throws
+		 * Others (above) do less
+		 */
 		case LRN_BLIND_SAVE:
 		{
-			if (p_ptr->skill_sav >= 75)
-				m_ptr->smart |= (SM_GOOD_SAVE);
-			else
-				m_ptr->smart &= ~(SM_GOOD_SAVE);
-			if (p_ptr->skill_sav >= 100)
-				m_ptr->smart |= (SM_PERF_SAVE);
-			else
-				m_ptr->smart &= ~(SM_PERF_SAVE);
-			if (p_ptr->resist_blind)
-				m_ptr->smart |= (SM_RES_BLIND);
+			if (p_ptr->skill_sav >= 75) m_ptr->smart |= (SM_GOOD_SAVE);
+			else m_ptr->smart &= ~(SM_GOOD_SAVE);
+			if (p_ptr->skill_sav >= 100) m_ptr->smart |= (SM_PERF_SAVE);
+			else m_ptr->smart &= ~(SM_PERF_SAVE);
+			if (p_ptr->no_blind) m_ptr->smart |= (SM_RES_BLIND);
 			break;
 		}
 
-			/* 
-			 * Some Confusion attacks learn about confusion resistance and saving throws
-			 * Others (above) do less
-			 */
+		/*
+		 * Some Confusion attacks learn about confusion resistance and saving throws
+		 * Others (above) do less
+		 */
 		case LRN_CONFU_SAVE:
 		{
-			if (p_ptr->skill_sav >= 75)
-				m_ptr->smart |= (SM_GOOD_SAVE);
-			else
-				m_ptr->smart &= ~(SM_GOOD_SAVE);
-			if (p_ptr->skill_sav >= 100)
-				m_ptr->smart |= (SM_PERF_SAVE);
-			else
-				m_ptr->smart &= ~(SM_PERF_SAVE);
-			if (p_ptr->resist_confu)
-				m_ptr->smart |= (SM_RES_CONFU);
-			else
-				m_ptr->smart &= ~(SM_RES_CONFU);
+			if (p_ptr->skill_sav >= 75) m_ptr->smart |= (SM_GOOD_SAVE);
+			else m_ptr->smart &= ~(SM_GOOD_SAVE);
+			if (p_ptr->skill_sav >= 100) m_ptr->smart |= (SM_PERF_SAVE);
+			else m_ptr->smart &= ~(SM_PERF_SAVE);
+			if (p_resist_pos(P_RES_CONFU)) m_ptr->smart |= (SM_RES_CONFU);
+			else m_ptr->smart &= ~(SM_RES_CONFU);
 			break;
 		}
 
 	}
-
-#endif /* DRS_SMART_OPTIONS */
-
 }
+

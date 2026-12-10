@@ -1,15 +1,14 @@
-
 /* File: generate.c */
 
-/* 
+/*
  * Dungeon generation
  *
- * Code for making, stocking, and populating levels when generated.  
- * Includes rooms of every kind, pits, vaults (inc. interpretation of 
- * v_info.txt), streamers, tunnelling, etc.  Level feelings and other 
+ * Code for making, stocking, and populating levels when generated.
+ * Includes rooms of every kind, pits, vaults (inc. interpretation of
+ * v_info.txt), streamers, tunnelling, etc.  Level feelings and other
  * messages, autoscummer behavior.  Creation of the town.
  *
- * Copyright (c) 2001 
+ * Copyright (c) 2001
  * Leon Marrick, Ben Harrison, James E. Wilson, Robert A. Koeneke
  *
  * This software may be copied and distributed for educational, research,
@@ -19,12 +18,11 @@
 
 #include "angband.h"
 
-#include "tnb.h" /* TNB */
 
 
 /*
- * Level generation is not an important bottleneck, though it can be 
- * annoyingly slow on older machines...  Thus we emphasize simplicity 
+ * Level generation is not an important bottleneck, though it can be
+ * annoyingly slow on older machines...  Thus we emphasize simplicity
  * and correctness over speed.  See individual functions for notes.
  *
  * This entire file is only needed for generating levels.
@@ -37,51 +35,51 @@
 /*
  * Dungeon generation values
  */
-#define DUN_ROOMS			30 /* Number of rooms to attempt */
-#define DEST_LEVEL_CHANCE	25 /* 1/chance of being a destroyed level */
-#define MORIA_LEVEL_CHANCE 	40 /* 1/chance of being a moria-style level */
+#define DUN_ROOMS			30	/* Number of rooms to attempt */
+#define DEST_LEVEL_CHANCE	25	/* 1/chance of being a destroyed level */
+#define MORIA_LEVEL_CHANCE 	40	/* 1/chance of being a moria-style level */
 #define THEMED_LEVEL_CHANCE	180	/* 1/chance of being a themed level */
 
 
 /*
  * Dungeon tunnel generation values
  */
-#define DUN_TUN_RND  	30 /* 1 in # chance of random direction */
-#define DUN_TUN_ADJ  	10 /* 1 in # chance of adjusting direction */
-#define DUN_TUN_PEN	35 /* Chance of doors at room entrances */
-#define DUN_TUN_JCT	70 /* Chance of doors at tunnel junctions */
+#define DUN_TUN_RND  	30	/* 1 in # chance of random direction */
+#define DUN_TUN_ADJ  	10	/* 1 in # chance of adjusting direction */
+#define DUN_TUN_PEN	35	/* Chance of doors at room entrances */
+#define DUN_TUN_JCT	70     /* Chance of doors at tunnel junctions */
 
 /*
  * Dungeon streamer generation values
  */
-#define DUN_STR_WID	2 /* Width of streamers (can sometimes be higher) */
-#define DUN_STR_MAG	3 /* Number of magma streamers */
-#define DUN_STR_MC	70 /* 1/chance of treasure per magma */
-#define DUN_STR_QUA	2 /* Number of quartz streamers */
-#define DUN_STR_QC	35 /* 1/chance of treasure per quartz */
-#define DUN_STR_CHG	16 /* 1/(4 + chance) of altering direction */
+#define DUN_STR_WID	2	/* Width of streamers (can sometimes be higher) */
+#define DUN_STR_MAG	3	/* Number of magma streamers */
+#define DUN_STR_MC	70	/* 1/chance of treasure per magma */
+#define DUN_STR_QUA	2	/* Number of quartz streamers */
+#define DUN_STR_QC	35	/* 1/chance of treasure per quartz */
+#define DUN_STR_CHG	16	/* 1/(4 + chance) of altering direction */
 
 /*
  * Dungeon treasure allocation values
  */
-#define DUN_AMT_ROOM	9 /* Amount of objects for rooms */
-#define DUN_AMT_ITEM	2 /* Amount of objects for rooms/corridors */
-#define DUN_AMT_GOLD	2 /* Amount of treasure for rooms/corridors */
+#define DUN_AMT_ROOM	9	/* Amount of objects for rooms */
+#define DUN_AMT_ITEM	2	/* Amount of objects for rooms/corridors */
+#define DUN_AMT_GOLD	2	/* Amount of treasure for rooms/corridors */
 
 /*
  * Hack -- Dungeon allocation "places"
  */
-#define ALLOC_SET_CORR		1 /* Hallway */
-#define ALLOC_SET_ROOM		2 /* Room */
-#define ALLOC_SET_BOTH		3 /* Anywhere */
+#define ALLOC_SET_CORR		1	/* Hallway */
+#define ALLOC_SET_ROOM		2	/* Room */
+#define ALLOC_SET_BOTH		3	/* Anywhere */
 
 /*
  * Hack -- Dungeon allocation "types"
  */
-#define ALLOC_TYP_RUBBLE	1 /* Rubble */
-#define ALLOC_TYP_TRAP		3 /* Trap */
-#define ALLOC_TYP_GOLD		4 /* Gold */
-#define ALLOC_TYP_OBJECT	5 /* Object */
+#define ALLOC_TYP_RUBBLE	1	/* Rubble */
+#define ALLOC_TYP_TRAP		3	/* Trap */
+#define ALLOC_TYP_GOLD		4	/* Gold */
+#define ALLOC_TYP_OBJECT	5	/* Object */
 
 
 /*
@@ -164,16 +162,17 @@ static dun_data *dun;
 
 
 /*
- * Holds index, height, width, min_depth, and max_depth information about 
+ * Holds index, height, width, min_depth, and max_depth information about
  * each currently available themed level.
  */
-static byte themed_levels[THEME_MAX][5] = {
-	{1, 66, 198, 35, 70},
-	{2, 66, 198, 40, 80},
-	{3, 66, 198, 30, 60},
-	{4, 66, 198, 60, 255},
-	{5, 66, 198, 20, 45},
-	{6, 66, 198, 20, 80}
+static byte themed_levels[THEME_MAX][5] =
+{
+	{ 1, 66, 198, 35,  70 },
+	{ 2, 66, 198, 40,  80 },
+	{ 3, 66, 198, 30,  60 },
+	{ 4, 66, 198, 60, 255 },
+	{ 5, 66, 198, 20,  45 },
+	{ 6, 66, 198, 20,  80 }
 };
 
 /*
@@ -197,53 +196,53 @@ struct room_data
 };
 
 /*
- * Table of values that control how many times each type of room will, 
- * on average, appear on 100 levels at various depths.  Each type of room 
- * has its own row, and each column corresponds to dungeon levels 0, 10, 
- * 20, and so on.  The final value is the minimum depth the room can appear 
+ * Table of values that control how many times each type of room will,
+ * on average, appear on 100 levels at various depths.  Each type of room
+ * has its own row, and each column corresponds to dungeon levels 0, 10,
+ * 20, and so on.  The final value is the minimum depth the room can appear
  * at.  -LM-
  *
  * Level 101 and below use the values for level 100.
  *
- * Rooms with lots of monsters or loot may not be generated if the object or 
- * monster lists are already nearly full.  Rooms will not appear above their 
- * minimum depth.  No type of room (other than type 1) can appear more than 
+ * Rooms with lots of monsters or loot may not be generated if the object or
+ * monster lists are already nearly full.  Rooms will not appear above their
+ * minimum depth.  No type of room (other than type 1) can appear more than
  * DUN_ROOMS/2 times in any level.
  *
- * The entries for room type 1 are blank because these rooms are built once 
- * all other rooms are finished -- until the level fills up, or the room 
+ * The entries for room type 1 are blank because these rooms are built once
+ * all other rooms are finished -- until the level fills up, or the room
  * count reaches the limit (DUN_ROOMS).
  */
-static room_data room[ROOM_MAX] = {
-	/* Depth:         0   10   20   30   40   50   60   70   80   90  100     min */
+static room_data room[ROOM_MAX] =
+{
+   /* Depth:         0   10   20   30   40   50   60   70   80   90  100     min */
 
-	/* Nothing */ {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0},
-	/* Simple */ {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 0},
-	/* Overlap */ {{60, 80, 100, 120, 140, 165, 180, 200, 220, 240, 260},
-		1},
-	/* Cross */ {{0, 25, 50, 70, 85, 100, 110, 120, 130, 140, 150}, 3},
-	/* Large */ {{0, 25, 50, 70, 85, 100, 110, 120, 130, 140, 150}, 3},
-	/* Pit      */ {{0, 5, 12, 25, 30, 35, 38, 40, 40, 40, 40}, 5},
-	/* Chambers */ {{0, 2, 6, 12, 15, 18, 19, 20, 20, 20, 20}, 5},
-	/* I. Room */ {{50, 60, 70, 80, 80, 80, 80, 80, 80, 80, 80}, 0},
-	/* L. Vault */ {{0, 1, 4, 9, 16, 27, 40, 55, 70, 80, 90}, 5},
-	/* G. Vault */ {{0, 0, 1, 2, 3, 4, 6, 7, 8, 10, 12}, 20},
-	/* Huge     */ {{0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4}, 41}
+   /* Nothing */  {{  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0 },  0 },
+   /* Simple */   {{  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0 },  0 },
+   /* Overlap */  {{ 60,  80, 100, 120, 140, 165, 180, 200, 220, 240, 260 },  1 },
+   /* Cross */    {{  0,  25,  50,  70,  85, 100, 110, 120, 130, 140, 150 },  3 },
+   /* Large */    {{  0,  25,  50,  70,  85, 100, 110, 120, 130, 140, 150 },  3 },
+   /* Pit      */ {{  0,   5,  12,  25,  30,  35,  38,  40,  40,  40,  40 },  5 },
+   /* Chambers */ {{  0,   2,   6,  12,  15,  18,  19,  20,  20,  20,  20 },  5 },
+   /* I. Room */  {{ 50,  60,  70,  80,  80,  80,  80,  80,  80,  80,  80 },  0 },
+   /* L. Vault */ {{  0,   1,   4,   9,  16,  27,  40,  55,  70,  80,  90 },  5 },
+   /* G. Vault */ {{  0,   0,   1,   2,   3,   4,   6,   7,   8,  10,  12 }, 20 },
+   /* Huge     */ {{  0,   0,   0,   0,   4,   4,   4,   4,   4,   4,   4 }, 41 }
 };
 
 
 
 /*
- * This table takes a depth, and returns a suitable monster symbol.  Depth 
- * input is assumed to be player depth.  It is also assumed that monsters 
+ * This table takes a depth, and returns a suitable monster symbol.  Depth
+ * input is assumed to be player depth.  It is also assumed that monsters
  * can be generated slightly out of depth.  -LM-
  *
  * Depths greater than 60 should map to the row for level 60.
  *
- * Monster pits use the first seven columns, and rooms of chambers use all  
- * thirteen.  Because rooms of chambers are about half as common as monster 
- * pits, and have fewer monsters, creatures in the first seven columns will 
- * be much more common than those in the last six.  On the other hand, 
+ * Monster pits use the first seven columns, and rooms of chambers use all
+ * thirteen.  Because rooms of chambers are about half as common as monster
+ * pits, and have fewer monsters, creatures in the first seven columns will
+ * be much more common than those in the last six.  On the other hand,
  * monsters in rooms of chambers have a lot more maneuver room...
  *
  * - Symbol '*' is any creature of a randomly-chosen racial char.
@@ -254,41 +253,42 @@ static room_data room[ROOM_MAX] = {
  * - Symbol '3' is any jelly, mold, icky thing ('i', 'j', or 'm').
  *
  * - Symbol '%' is any orc, ogre, troll, or giant.
- * - Symbol 'N' is any undead.  Upon occasion, deep in the dungeon, the 
+ * - Symbol 'N' is any undead.  Upon occasion, deep in the dungeon, the
  *   racial type may be forced to 'G', 'L', 'V', or 'W'.
- * - Symbols 'p' and 'h' may sometimes be found in combination.  If they 
- *   are, they are usually all of a given class (magical, pious, natural, 
+ * - Symbols 'p' and 'h' may sometimes be found in combination.  If they
+ *   are, they are usually all of a given class (magical, pious, natural,
  *   assassination/thievery, or warrior)
- * - Symbols 'E' and 'v' may be found in combination.  If they are, they 
+ * - Symbols 'E' and 'v' may be found in combination.  If they are, they
  *   will always be of a given elemental type.
- * - Symbols 'd' and 'D' both mean dragons of either char.  Dragons are 
+ * - Symbols 'd' and 'D' both mean dragons of either char.  Dragons are
  *   often of a particular type (blue, red, gold, shadow/ethereal etc.).
- * - Symbols 'u' and 'U' may mean lesser demons, greater demons, or both, 
- *   depending on depth. 
- * 
+ * - Symbols 'u' and 'U' may mean lesser demons, greater demons, or both,
+ *   depending on depth.
+ *
  * - Other symbols usually represent specific racial characters.
  */
-static char mon_symbol_at_depth[12][13] = {
+static char mon_symbol_at_depth[12][13] =
+{
 	/* Levels 5, 10, 15, and 20 */
-	{'A', 'A', '3', '3', '3', 'k', 'y', '*', '*', '1', 'a', '2', 'S'},
-	{'A', '3', '3', 'o', 'o', 'N', '1', '*', 'C', 'f', 'a', '2', 'S'},
-	{'A', '3', 'o', 'o', 'o', 'u', '*', '#', '#', 'S', 'E', '2', 'Z'},
-	{'A', '3', '3', 'o', 'T', 'T', '#', 'p', 'h', 'f', '1', '*', 'Z'},
+	{'A', 'A', '3', '3', '3', 'k', 'y',   '*', '*', '1', 'a', '2', 'S' },
+	{'A', '3', '3', 'o', 'o', 'N', '1',   '*', 'C', 'f', 'a', '2', 'S' },
+	{'A', '3', 'o', 'o', 'o', 'u', '*',   '#', '#', 'S', 'E', '2', 'Z' },
+	{'A', '3', '3', 'o', 'T', 'T', '#',   'p', 'h', 'f', '1', '*', 'Z' },
 
 	/* Levels 25, 30, 35, and 40 */
-	{'A', '3', 'T', 'T', 'u', 'P', 'P', 'p', 'v', 'd', '1', 'S', '2'},
-	{'A', 'A', 'T', 'P', 'P', 'N', 'd', 'p', 'h', 'f', 'v', 'g', 'Z'},
-	{'A', '3', 'T', 'P', 'N', 'u', 'd', 'p', 'H', 'E', '1', '*', '2'},
-	{'A', 'A', 'T', 'P', 'N', 'u', 'd', 'p', 'h', 'g', 'E', '*', 'Z'},
+	{'A', '3', 'T', 'T', 'u', 'P', 'P',   'p', 'v', 'd', '1', 'S', '2' },
+	{'A', 'A', 'T', 'P', 'P', 'N', 'd',   'p', 'h', 'f', 'v', 'g', 'Z' },
+	{'A', '3', 'T', 'P', 'N', 'u', 'd',   'p', 'H', 'E', '1', '*', '2' },
+	{'A', 'A', 'T', 'P', 'N', 'u', 'd',   'p', 'h', 'g', 'E', '*', 'Z' },
 
 	/* Levels 45, 50, 55, and 60 */
-	{'A', 'P', 'N', 'u', 'd', 'd', '*', 'p', 'h', 'v', 'E', '*', 'Z'},
-	{'N', 'N', 'U', 'U', 'D', 'D', '*', 'p', 'h', 'v', 'T', 'B', 'Z'},
-	{'A', 'N', 'U', 'U', 'D', 'D', '*', 'p', 'h', 'W', 'G', '*', 'Z'},
-	{'N', 'N', 'U', 'U', 'D', 'D', '*', 'p', 'h', 'v', '*', 'D', 'Z'}
+	{'A', 'P', 'N', 'u', 'd', 'd', '*',   'p', 'h', 'v', 'E', '*', 'Z' },
+	{'N', 'N', 'U', 'U', 'D', 'D', '*',   'p', 'h', 'v', 'T', 'B', 'Z' },
+	{'A', 'N', 'U', 'U', 'D', 'D', '*',   'p', 'h', 'W', 'G', '*', 'Z' },
+	{'N', 'N', 'U', 'U', 'D', 'D', '*',   'p', 'h', 'v', '*', 'D', 'Z' }
 };
 
-/* 
+/*
  * Restrictions on monsters, used in pits, vaults, and chambers.
  */
 static bool allow_unique;
@@ -300,10 +300,11 @@ static u32b breath_flag_mask;
 
 
 /*
- * Table of monster descriptions.  Used to make descriptions for kinds 
+ * Table of monster descriptions.  Used to make descriptions for kinds
  * of pits and rooms of chambers that have no special names.
  */
-cptr d_char_req_desc[] = {
+cptr d_char_req_desc[] =
+{
 	"B:bird",
 	"C:canine",
 	"D:dragon",
@@ -367,7 +368,7 @@ cptr d_char_req_desc[] = {
 
 
 /*
- * Hack - select beings of the four basic elements.  Used in the elemental 
+ * Hack - select beings of the four basic elements.  Used in the elemental
  * war themed level.
  */
 static bool vault_aux_elemental(int r_idx)
@@ -377,26 +378,23 @@ static bool vault_aux_elemental(int r_idx)
 
 
 	/* Demons are always welcome. */
-	if (r_ptr->d_char == 'U' || r_ptr->d_char == 'u')
-		return (TRUE);
+	if (r_ptr->d_char == 'U' || r_ptr->d_char == 'u') return (TRUE);
 
 	/* Certain names are a givaway. */
 	if (strstr(r_name + r_ptr->name, "Fire") ||
-		strstr(r_name + r_ptr->name, "Hell") ||
-		strstr(r_name + r_ptr->name, "Frost") ||
-		strstr(r_name + r_ptr->name, "Cold") ||
-		strstr(r_name + r_ptr->name, "Acid") ||
-		strstr(r_name + r_ptr->name, "Water") ||
-		strstr(r_name + r_ptr->name, "Energy"))
-		return (TRUE);
+	    strstr(r_name + r_ptr->name, "Hell") ||
+	    strstr(r_name + r_ptr->name, "Frost") ||
+	    strstr(r_name + r_ptr->name, "Cold") ||
+	    strstr(r_name + r_ptr->name, "Acid") ||
+	    strstr(r_name + r_ptr->name, "Water") ||
+	    strstr(r_name + r_ptr->name, "Energy")) return (TRUE);
 
 	/* Otherwise, try selecting by breath attacks. */
-	breaths_allowed =
-		(RF4_BRTH_ACID | RF4_BRTH_ELEC | RF4_BRTH_FIRE | RF4_BRTH_COLD);
+	breaths_allowed = (RF4_BRTH_ACID | RF4_BRTH_ELEC |
+		RF4_BRTH_FIRE | RF4_BRTH_COLD);
 
 	/* Must have at least one of the required breath attacks */
-	if (!(r_ptr->flags4 & breaths_allowed))
-		return (FALSE);
+	if (!(r_ptr->flags4 & breaths_allowed)) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -404,7 +402,7 @@ static bool vault_aux_elemental(int r_idx)
 
 
 /*
- * Use various selection criteria (set elsewhere) to restrict monster 
+ * Use various selection criteria (set elsewhere) to restrict monster
  * generation.
  *
  * This function is capable of selecting monsters by:
@@ -415,7 +413,7 @@ static bool vault_aux_elemental(int r_idx)
  *
  * Uniques may be forbidden, or allowed on rare occasions.
  *
- * Some situations (like the elemental war themed level) require special 
+ * Some situations (like the elemental war themed level) require special
  * processing; this is done in helper functions called from this one.
  */
 static bool mon_select(int r_idx)
@@ -434,63 +432,53 @@ static bool mon_select(int r_idx)
 	/* Require that the monster symbol be correct. */
 	if (d_char_req[0] != '\0')
 	{
-		if (strchr(d_char_req, r_ptr->d_char) == 0)
-			return (FALSE);
+		if (strchr(d_char_req, r_ptr->d_char) == 0) return (FALSE);
 	}
 
 	/* Require correct racial type. */
 	if (racial_flag_mask)
 	{
-		if (!(r_ptr->flags3 & (racial_flag_mask)))
-			return (FALSE);
+		if (!(r_ptr->flags3 & (racial_flag_mask))) return (FALSE);
 
 		/* Hack -- no invisible undead until deep. */
 		if ((p_ptr->depth < 40) && (r_ptr->flags3 & (RF3_UNDEAD)) &&
-			(r_ptr->flags2 & (RF2_INVISIBLE)))
-			return (FALSE);
+			(r_ptr->flags2 & (RF2_INVISIBLE))) return (FALSE);
 	}
 
 	/* Require that monster breaths be exactly those specified. */
 	if (breath_flag_mask)
 	{
-		if (r_ptr->flags4 != breath_flag_mask)
-			return (FALSE);
+		if (r_ptr->flags4 != breath_flag_mask) return (FALSE);
 	}
 
 	/* Require that the monster color be correct. */
 	if (d_attr_req[0])
 	{
 		/* Check all allowed colors, if given. */
-		if ((d_attr_req[0]) && (r_ptr->d_attr == d_attr_req[0]))
-			ok = TRUE;
-		if ((d_attr_req[1]) && (r_ptr->d_attr == d_attr_req[1]))
-			ok = TRUE;
-		if ((d_attr_req[2]) && (r_ptr->d_attr == d_attr_req[2]))
-			ok = TRUE;
-		if ((d_attr_req[3]) && (r_ptr->d_attr == d_attr_req[3]))
-			ok = TRUE;
+		if ((d_attr_req[0]) && (r_ptr->d_attr == d_attr_req[0])) ok = TRUE;
+		if ((d_attr_req[1]) && (r_ptr->d_attr == d_attr_req[1])) ok = TRUE;
+		if ((d_attr_req[2]) && (r_ptr->d_attr == d_attr_req[2])) ok = TRUE;
+		if ((d_attr_req[3]) && (r_ptr->d_attr == d_attr_req[3])) ok = TRUE;
 
 		/* Hack -- No multihued dragons allowed in the arcane dragon pit. */
 		if ((strchr(d_char_req, 'd') || strchr(d_char_req, 'D')) &&
 			(d_attr_req[0] == TERM_VIOLET) &&
-			(r_ptr->flags4 ==
-(RF4_BRTH_ACID | RF4_BRTH_ELEC | RF4_BRTH_FIRE | RF4_BRTH_COLD | RF4_BRTH_POIS)))
+			(r_ptr->flags4 == (RF4_BRTH_ACID |
+				RF4_BRTH_ELEC | RF4_BRTH_FIRE |
+				RF4_BRTH_COLD | RF4_BRTH_POIS)))
 		{
 			return (FALSE);
 		}
 
 		/* Doesn't match any of the given colors?  Not good. */
-		if (!ok)
-			return (FALSE);
+		if (!ok) return (FALSE);
 	}
 
 	/* Usually decline unique monsters. */
 	if (r_ptr->flags1 & (RF1_UNIQUE))
 	{
-		if (!allow_unique)
-			return (FALSE);
-		else if (rand_int(5) != 0)
-			return (FALSE);
+		if (!allow_unique) return (FALSE);
+		else if (rand_int(5) != 0) return (FALSE);
 	}
 
 	/* Okay */
@@ -498,19 +486,18 @@ static bool mon_select(int r_idx)
 }
 
 /*
- * Accept characters representing a race or group of monsters and 
- * an (adjusted) depth, and use these to set values for required racial 
+ * Accept characters representing a race or group of monsters and
+ * an (adjusted) depth, and use these to set values for required racial
  * type, monster symbol, monster symbol color, and breath type.  -LM-
  *
- * This function is called to set restrictions, point the monster 
- * allocation function to "mon_select()", and remake monster allocation.  
+ * This function is called to set restrictions, point the monster
+ * allocation function to "mon_select()", and remake monster allocation.
  * It undoes all of this things when called with the symbol '\0'.
- * 
- * Describe the monsters (used by cheat_room) and determine if they 
+ *
+ * Describe the monsters (used by cheat_room) and determine if they
  * should be neatly ordered or randomly placed (used in monster pits).
  */
-static char *mon_restrict(char symbol, byte depth, bool * ordered,
-	bool unique_ok)
+static char *mon_restrict(char symbol, byte depth, bool *ordered, bool unique_ok)
 {
 	int i, j;
 
@@ -519,12 +506,9 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 
 	/* Clear global monster restriction variables. */
 	allow_unique = unique_ok;
-	for (i = 0; i < 10; i++)
-		d_char_req[i] = '\0';
-	for (i = 0; i < 4; i++)
-		d_attr_req[i] = 0;
-	racial_flag_mask = 0;
-	breath_flag_mask = 0;
+	for (i = 0; i < 10; i++) d_char_req[i] = '\0';
+	for (i = 0; i < 4; i++) d_attr_req[i] = 0;
+	racial_flag_mask = 0; breath_flag_mask = 0;
 
 
 	/* No symbol, no restrictions. */
@@ -544,23 +528,22 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			j = randint(MAX_R_IDX - 1);
 
 			/* Must be a real monster */
-			if (!r_info[j].rarity)
-				continue;
+			if (!r_info[j].rarity) continue;
 
 			/* Try for close to depth, accept in-depth if necessary */
 			if (i < 200)
 			{
 				if ((!(r_info[j].flags1 & RF1_UNIQUE)) &&
-					(r_info[j].level != 0) && (r_info[j].level <= depth) &&
-					(ABS(r_info[j].level - p_ptr->depth) <
-						1 + (p_ptr->depth / 4)))
-					break;
+				      (r_info[j].level != 0) &&
+				      (r_info[j].level <= depth) &&
+				      (ABS(r_info[j].level - p_ptr->depth) <
+				      1 + (p_ptr->depth / 4))) break;
 			}
 			else
 			{
 				if ((!(r_info[j].flags1 & RF1_UNIQUE)) &&
-					(r_info[j].level != 0) && (r_info[j].level <= depth))
-					break;
+				      (r_info[j].level != 0) &&
+				      (r_info[j].level <= depth)) break;
 			}
 		}
 
@@ -580,7 +563,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 	/* Apply monster restrictions according to symbol. */
 	switch (symbol)
 	{
-			/* All animals */
+		/* All animals */
 		case 'A':
 		{
 			strcpy(name, "animal");
@@ -589,7 +572,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Insects */
+		/* Insects */
 		case '1':
 		{
 			strcpy(name, "insect");
@@ -598,7 +581,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Reptiles */
+		/* Reptiles */
 		case '2':
 		{
 			strcpy(name, "reptile");
@@ -607,7 +590,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Jellies, etc. */
+		/* Jellies, etc. */
 		case '3':
 		{
 			strcpy(name, "jelly");
@@ -616,7 +599,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Humans and humaniods */
+		/* Humans and humaniods */
 		case 'p':
 		case 'h':
 		{
@@ -683,17 +666,15 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			{
 				d_char_req[0] = symbol;
 
-				if (symbol == 'p')
-					strcpy(name, "human");
-				else if (symbol == 'h')
-					strcpy(name, "humanoid");
+				if (symbol == 'p') strcpy(name, "human");
+				else if (symbol == 'h') strcpy(name, "humanoid");
 			}
 
 			*ordered = FALSE;
 			break;
 		}
 
-			/* Orcs */
+		/* Orcs */
 		case 'o':
 		{
 			strcpy(name, "orc");
@@ -702,7 +683,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Trolls */
+		/* Trolls */
 		case 'T':
 		{
 			strcpy(name, "troll");
@@ -711,19 +692,18 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Giants (sometimes ogres at low levels) */
+		/* Giants (sometimes ogres at low levels) */
 		case 'P':
 		{
 			strcpy(name, "giant");
 			if ((p_ptr->depth < 30) && (rand_int(3) == 0))
-				strcpy(d_char_req, "O");
-			else
-				strcpy(d_char_req, "P");
+			     strcpy(d_char_req, "O");
+			else strcpy(d_char_req, "P");
 			*ordered = TRUE;
 			break;
 		}
 
-			/* Orcs, ogres, trolls, or giants */
+		/* Orcs, ogres, trolls, or giants */
 		case '%':
 		{
 			strcpy(name, "moria");
@@ -732,7 +712,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Monsters found in caves */
+		/* Monsters found in caves */
 		case '0':
 		{
 			strcpy(name, "dungeon monsters");
@@ -743,7 +723,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 
 
 
-			/* Undead */
+		/* Undead */
 		case 'N':
 		{
 			/* Sometimes, restrict by symbol. */
@@ -756,10 +736,10 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 
 					/* Require a non-unique undead. */
 					if ((r_info[j].flags3 & RF3_UNDEAD) &&
-						(!(r_info[j].flags1 & RF1_UNIQUE)) &&
-						(strchr("GLWV", r_info[j].d_char)) &&
-						(ABS(r_info[j].level - p_ptr->depth) <
-							1 + (p_ptr->depth / 4)))
+					    (!(r_info[j].flags1 & RF1_UNIQUE)) &&
+					    (strchr("GLWV", r_info[j].d_char)) &&
+					    (ABS(r_info[j].level - p_ptr->depth) <
+					    1 + (p_ptr->depth / 4)))
 					{
 						break;
 					}
@@ -794,22 +774,19 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Demons */
+		/* Demons */
 		case 'u':
 		case 'U':
 		{
 			strcpy(name, "demon");
-			if (depth > 55)
-				strcpy(d_char_req, "U");
-			else if (depth < 40)
-				strcpy(d_char_req, "u");
-			else
-				strcpy(d_char_req, "uU");
+			if (depth > 55)      strcpy(d_char_req, "U");
+			else if (depth < 40) strcpy(d_char_req, "u");
+			else                 strcpy(d_char_req, "uU");
 			*ordered = TRUE;
 			break;
 		}
 
-			/* Dragons */
+		/* Dragons */
 		case 'd':
 		case 'D':
 		{
@@ -822,16 +799,11 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 				*ordered = TRUE;
 
 				/* Some dragon types are not found everywhere */
-				if (depth > 70)
-					i = rand_int(35);
-				else if (depth > 45)
-					i = rand_int(32);
-				else if (depth > 32)
-					i = rand_int(30);
-				else if (depth > 23)
-					i = rand_int(28);
-				else
-					i = rand_int(24);
+				if (depth > 70) i = rand_int(35);
+				else if (depth > 45) i = rand_int(32);
+				else if (depth > 32) i = rand_int(30);
+				else if (depth > 23) i = rand_int(28);
+				else i = rand_int(24);
 
 				if (i < 4)
 				{
@@ -860,9 +832,9 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 				}
 				else if (i < 24)
 				{
-					breath_flag_mask =
-						(RF4_BRTH_ACID | RF4_BRTH_ELEC | RF4_BRTH_FIRE |
-						RF4_BRTH_COLD | RF4_BRTH_POIS);
+					breath_flag_mask = (RF4_BRTH_ACID |
+					    RF4_BRTH_ELEC | RF4_BRTH_FIRE |
+					    RF4_BRTH_COLD | RF4_BRTH_POIS);
 					strcpy(name, "dragon - multihued");
 				}
 				else if (i < 26)
@@ -877,7 +849,8 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 				}
 				else if (i < 30)
 				{
-					breath_flag_mask = (RF4_BRTH_LITE | RF4_BRTH_DARK);
+					breath_flag_mask = (RF4_BRTH_LITE |
+					                    RF4_BRTH_DARK);
 					strcpy(name, "dragon - ethereal");
 				}
 
@@ -900,7 +873,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Vortexes and elementals */
+		/* Vortexes and elementals */
 		case 'v':
 		case 'E':
 		{
@@ -909,10 +882,8 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			{
 				d_char_req[0] = symbol;
 
-				if (symbol == 'v')
-					strcpy(name, "vortex");
-				if (symbol == 'E')
-					strcpy(name, "elemental");
+				if (symbol == 'v') strcpy(name, "vortex");
+				if (symbol == 'E') strcpy(name, "elemental");
 			}
 
 			/* Sometimes, choose both 'v' and 'E's of one element */
@@ -957,7 +928,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Special case:  mimics and treasure */
+		/* Special case:  mimics and treasure */
 		case '!':
 		case '?':
 		case '=':
@@ -971,12 +942,10 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 				strcpy(name, "treasure");
 
 				/* Nothing but loot! */
-				if (rand_int(3) == 0)
-					strcpy(d_char_req, "$");
+				if (rand_int(3) == 0) strcpy(d_char_req, "$");
 
 				/* Guard the money well. */
-				else
-					strcpy(d_char_req, "$!?=~|.");
+				else strcpy(d_char_req, "$!?=~|.");
 			}
 			else
 			{
@@ -989,7 +958,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Special case:  creatures of earth. */
+		/* Special case:  creatures of earth. */
 		case 'X':
 		case '#':
 		{
@@ -999,7 +968,7 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Water creatures. */
+		/* Water creatures. */
 		case '6':
 		{
 			allow_unique = TRUE;
@@ -1008,13 +977,12 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Beings of fire or ice. */
+		/* Beings of fire or ice. */
 		case '7':
 		{
 			allow_unique = TRUE;
 			strcpy(d_char_req, "vE");
-			if (rand_int(2) == 0)
-				d_attr_req[0] = TERM_RED;
+			if (rand_int(2) == 0) d_attr_req[0] = TERM_RED;
 			else
 			{
 				d_attr_req[0] = TERM_L_WHITE;
@@ -1024,22 +992,20 @@ static char *mon_restrict(char symbol, byte depth, bool * ordered,
 			break;
 		}
 
-			/* Space for more monster types here. */
+		/* Space for more monster types here. */
 
 
-			/* Any symbol not handled elsewhere. */
+		/* Any symbol not handled elsewhere. */
 		default:
 		{
 			/* Accept the character. */
 			d_char_req[0] = symbol;
 
 			/* Some monsters should logically be ordered. */
-			if (strchr("knosuyzGLMOPTUVW", symbol))
-				*ordered = TRUE;
+			if (strchr("knosuyzGLMOPTUVW", symbol)) *ordered = TRUE;
 
 			/* Most should not */
-			else
-				*ordered = FALSE;
+			else *ordered = FALSE;
 
 			break;
 		}
@@ -1090,21 +1056,17 @@ static int next_to_walls(int y, int x)
 {
 	int k = 0;
 
-	if (cave_feat[y + 1][x] >= FEAT_MAGMA)
-		k++;
-	if (cave_feat[y - 1][x] >= FEAT_MAGMA)
-		k++;
-	if (cave_feat[y][x + 1] >= FEAT_MAGMA)
-		k++;
-	if (cave_feat[y][x - 1] >= FEAT_MAGMA)
-		k++;
+	if (cave_feat[y+1][x] >= FEAT_MAGMA) k++;
+	if (cave_feat[y-1][x] >= FEAT_MAGMA) k++;
+	if (cave_feat[y][x+1] >= FEAT_MAGMA) k++;
+	if (cave_feat[y][x-1] >= FEAT_MAGMA) k++;
 
 	return (k);
 }
 
 
 /*
- * Returns co-ordinates for the player.  Player prefers to be near 
+ * Returns co-ordinates for the player.  Player prefers to be near
  * walls, because large open spaces are dangerous.
  */
 static void new_player_spot(void)
@@ -1127,8 +1089,7 @@ static void new_player_spot(void)
 			x = dun->stair[i].x;
 
 			/* Require exactly three adjacent walls */
-			if (next_to_walls(y, x) != 3)
-				continue;
+			if (next_to_walls(y, x) != 3) continue;
 
 			/* If character starts on stairs, ... */
 			if (dungeon_stair)
@@ -1137,8 +1098,7 @@ static void new_player_spot(void)
 				if (p_ptr->create_down_stair)
 				{
 					/* Accept down stairs */
-					if (cave_feat[y][x] == FEAT_MORE)
-						break;
+					if (cave_feat[y][x] == FEAT_MORE) break;
 
 					/* Accept floors, build down stairs. */
 					if (cave_naked_bold(y, x))
@@ -1147,16 +1107,10 @@ static void new_player_spot(void)
 						break;
 					}
 				}
-#if 1 /* BUG -- TNB */
-				/* Falling thru a trap door shouldn't create a stair */
-				else if (p_ptr->create_up_stair)
-#else /* BUG -- TNB */
 				else
-#endif /* BUG -- TNB */
 				{
 					/* Accept up stairs */
-					if (cave_feat[y][x] == FEAT_LESS)
-						break;
+					if (cave_feat[y][x] == FEAT_LESS) break;
 
 					/* Accept floors, build up stairs. */
 					if (cave_naked_bold(y, x))
@@ -1171,8 +1125,7 @@ static void new_player_spot(void)
 			else
 			{
 				/* Accept only "naked" floor grids */
-				if (cave_naked_bold(y, x))
-					break;
+				if (cave_naked_bold(y, x)) break;
 			}
 		}
 
@@ -1184,18 +1137,14 @@ static void new_player_spot(void)
 			x = rand_int(DUNGEON_WID);
 
 			/* Refuse to start on anti-teleport (vault) grids */
-			if (cave_info[y][x] & (CAVE_ICKY))
-				continue;
+			if (cave_info[y][x] & (CAVE_ICKY)) continue;
 
 			/* Must be a "naked" floor grid */
-			if (!cave_naked_bold(y, x))
-				continue;
+			if (!cave_naked_bold(y, x)) continue;
 
 			/* Player prefers to be near walls. */
-			if (i < 300 && (next_to_walls(y, x) < 2))
-				continue;
-			else if (i < 600 && (next_to_walls(y, x) < 1))
-				continue;
+			if (i < 300 && (next_to_walls(y, x) < 2)) continue;
+			else if (i < 600 && (next_to_walls(y, x) < 1)) continue;
 
 			/* Success */
 			break;
@@ -1243,15 +1192,14 @@ static void place_down_stairs(int y, int x)
 static void place_random_stairs(int y, int x)
 {
 	/* Paranoia */
-	if (!cave_clean_bold(y, x))
-		return;
+	if (!cave_clean_bold(y, x)) return;
 
 	/* Choose a staircase */
 	if (!p_ptr->depth)
 	{
 		place_down_stairs(y, x);
 	}
-	else if (is_quest(p_ptr->depth) || (p_ptr->depth >= MAX_DEPTH - 1))
+	else if (is_quest(p_ptr->depth) || (p_ptr->depth >= MAX_DEPTH-1))
 	{
 		place_up_stairs(y, x);
 	}
@@ -1280,12 +1228,9 @@ static void alloc_stairs(int feat, int num, int walls)
 		for (j = 0; j < 3000; j++)
 		{
 			/* Cut some slack if necessary. */
-			if ((j > dun->stair_n) && (walls > 2))
-				walls = 2;
-			if ((j > 1000) && (walls > 1))
-				walls = 1;
-			if (j > 2000)
-				walls = 0;
+			if ((j > dun->stair_n) && (walls > 2)) walls = 2;
+			if ((j > 1000) && (walls > 1)) walls = 1;
+			if (j > 2000) walls = 0;
 
 			/* Use the stored stair locations first. */
 			if (j < dun->stair_n)
@@ -1303,12 +1248,10 @@ static void alloc_stairs(int feat, int num, int walls)
 			}
 
 			/* Require "naked" floor grid */
-			if (!cave_naked_bold(y, x))
-				continue;
+			if (!cave_naked_bold(y, x)) continue;
 
 			/* Require a certain number of adjacent walls */
-			if (next_to_walls(y, x) < walls)
-				continue;
+			if (next_to_walls(y, x) < walls) continue;
 
 			/* Town -- must go down */
 			if (!p_ptr->depth)
@@ -1318,8 +1261,7 @@ static void alloc_stairs(int feat, int num, int walls)
 			}
 
 			/* Quest -- must go up */
-			else if (is_quest(p_ptr->depth) ||
-				(p_ptr->depth >= MAX_DEPTH - 1))
+			else if (is_quest(p_ptr->depth) || (p_ptr->depth >= MAX_DEPTH-1))
 			{
 				/* Clear previous contents, add up stairs */
 				cave_set_feat(y, x, FEAT_LESS);
@@ -1359,19 +1301,16 @@ static void alloc_object(int set, int typ, int num)
 			x = rand_int(DUNGEON_WID);
 
 			/* Require "naked" floor grid */
-			if (!cave_naked_bold(y, x))
-				continue;
+			if (!cave_naked_bold(y, x)) continue;
 
 			/* Check for "room" */
 			room = (cave_info[y][x] & (CAVE_ROOM)) ? TRUE : FALSE;
 
 			/* Require corridor? */
-			if ((set == ALLOC_SET_CORR) && room)
-				continue;
+			if ((set == ALLOC_SET_CORR) && room) continue;
 
 			/* Require room? */
-			if ((set == ALLOC_SET_ROOM) && !room)
-				continue;
+			if ((set == ALLOC_SET_ROOM) && !room) continue;
 
 			/* Accept it */
 			break;
@@ -1411,10 +1350,11 @@ static void alloc_object(int set, int typ, int num)
 /*
  * Value "1" means the grid will be changed, value "0" means it won't.
  *
- * We have 47 entries because 47 is not divisible by any reasonable 
+ * We have 47 entries because 47 is not divisible by any reasonable
  * figure for streamer width.
  */
-static bool streamer_change_grid[47] = {
+static bool streamer_change_grid[47] =
+{
 	0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1,
 	1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0
 };
@@ -1444,12 +1384,9 @@ static void build_streamer(int feat, int chance)
 
 	/* Set standard width.  Vary width sometimes. */
 	int width = 2 * DUN_STR_WID + 1;
-	if (rand_int(6) == 0)
-		width += randint(3);
-	else if (rand_int(6) == 0)
-		width -= randint(3);
-	if (width < 1)
-		width = 1;
+	if (rand_int(6) == 0) width += randint(3);
+	else if (rand_int(6) == 0) width -= randint(3);
+	if (width < 1) width = 1;
 
 	/* Set expansion outward from centerline. */
 	out1 = width / 2;
@@ -1473,7 +1410,7 @@ static void build_streamer(int feat, int chance)
 		table_start += width;
 
 		/*
-		 * Change grids outwards along sides.  If moving diagonally, 
+		 * Change grids outwards along sides.  If moving diagonally,
 		 * change a cross-shaped area.
 		 */
 		if (ddy[dir])
@@ -1481,25 +1418,19 @@ static void build_streamer(int feat, int chance)
 			for (dx = x - out1; dx <= x + out2; dx++)
 			{
 				/* Stay within dungeon. */
-				if (!in_bounds(y, dx))
-					continue;
+				if (!in_bounds(y, dx)) continue;
 
 				/* Only convert "granite" walls */
-				if (cave_feat[y][dx] < FEAT_WALL_EXTRA)
-					continue;
-				if (cave_feat[y][dx] > FEAT_WALL_SOLID)
-					continue;
+				if (cave_feat[y][dx] < FEAT_WALL_EXTRA) continue;
+				if (cave_feat[y][dx] > FEAT_WALL_SOLID) continue;
 
 				i = table_start + dx - x;
 
-				if ((i < 47) && (i >= 0))
-					change = streamer_change_grid[i];
-				else
-					change = streamer_change_grid[i % 47];
+				if ((i < 47) && (i >= 0)) change = streamer_change_grid[i];
+				else change = streamer_change_grid[i % 47];
 
 				/* No change to be made. */
-				if (!change)
-					continue;
+				if (!change) continue;
 
 				/* Clear previous contents, add proper vein type */
 				cave_set_feat(y, dx, feat);
@@ -1521,25 +1452,19 @@ static void build_streamer(int feat, int chance)
 			for (dy = y - out1; dy <= y + out2; dy++)
 			{
 				/* Stay within dungeon. */
-				if (!in_bounds(dy, x))
-					continue;
+				if (!in_bounds(dy, x)) continue;
 
 				/* Only convert "granite" walls */
-				if (cave_feat[dy][x] < FEAT_WALL_EXTRA)
-					continue;
-				if (cave_feat[dy][x] > FEAT_WALL_SOLID)
-					continue;
+				if (cave_feat[dy][x] < FEAT_WALL_EXTRA) continue;
+				if (cave_feat[dy][x] > FEAT_WALL_SOLID) continue;
 
 				i = table_start + dy - y;
 
-				if ((i < 47) && (i >= 0))
-					change = streamer_change_grid[i];
-				else
-					change = streamer_change_grid[i % 47];
+				if ((i < 47) && (i >= 0)) change = streamer_change_grid[i];
+				else change = streamer_change_grid[i % 47];
 
 				/* No change to be made. */
-				if (!change)
-					continue;
+				if (!change) continue;
 
 				/* Clear previous contents, add proper vein type */
 				cave_set_feat(dy, x, feat);
@@ -1571,75 +1496,51 @@ static void build_streamer(int feat, int chance)
 			/* New direction is always close to start direction. */
 			if (start_dir == 2)
 			{
-				if (i == 0)
-					dir = 2;
-				if (i == 1)
-					dir = 1;
-				else
-					dir = 3;
+				if (i == 0) dir = 2;
+				if (i == 1) dir = 1;
+				else        dir = 3;
 			}
 			else if (start_dir == 8)
 			{
-				if (i == 0)
-					dir = 8;
-				if (i == 1)
-					dir = 9;
-				else
-					dir = 7;
+				if (i == 0) dir = 8;
+				if (i == 1) dir = 9;
+				else        dir = 7;
 			}
 			else if (start_dir == 6)
 			{
-				if (i == 0)
-					dir = 6;
-				if (i == 1)
-					dir = 3;
-				else
-					dir = 9;
+				if (i == 0) dir = 6;
+				if (i == 1) dir = 3;
+				else        dir = 9;
 			}
 			else if (start_dir == 4)
 			{
-				if (i == 0)
-					dir = 4;
-				if (i == 1)
-					dir = 7;
-				else
-					dir = 1;
+				if (i == 0) dir = 4;
+				if (i == 1) dir = 7;
+				else        dir = 1;
 			}
 			else if (start_dir == 3)
 			{
-				if (i == 0)
-					dir = 3;
-				if (i == 1)
-					dir = 2;
-				else
-					dir = 6;
+				if (i == 0) dir = 3;
+				if (i == 1) dir = 2;
+				else        dir = 6;
 			}
 			else if (start_dir == 1)
 			{
-				if (i == 0)
-					dir = 1;
-				if (i == 1)
-					dir = 4;
-				else
-					dir = 2;
+				if (i == 0) dir = 1;
+				if (i == 1) dir = 4;
+				else        dir = 2;
 			}
 			else if (start_dir == 9)
 			{
-				if (i == 0)
-					dir = 9;
-				if (i == 1)
-					dir = 6;
-				else
-					dir = 8;
+				if (i == 0) dir = 9;
+				if (i == 1) dir = 6;
+				else        dir = 8;
 			}
 			else if (start_dir == 7)
 			{
-				if (i == 0)
-					dir = 7;
-				if (i == 1)
-					dir = 8;
-				else
-					dir = 4;
+				if (i == 0) dir = 7;
+				if (i == 1) dir = 8;
+				else        dir = 4;
 			}
 		}
 
@@ -1648,8 +1549,7 @@ static void build_streamer(int feat, int chance)
 		x += ddx[dir];
 
 		/* Stop at dungeon edge */
-		if (!in_bounds(y, x))
-			break;
+		if (!in_bounds(y, x)) break;
 	}
 }
 
@@ -1664,21 +1564,18 @@ void destroy_level(bool new_level)
 
 
 	/* Note destroyed levels. */
-	if (cheat_room && new_level)
-		msg_print("Destroyed Level");
+	if (cheat_room && new_level) msg_print("Destroyed Level");
 
 	/* determine the maximum number of epicenters. */
-	if (new_level)
-		epicenter_max = randint(5) + 1;
-	else
-		epicenter_max = randint(5) + 5;
+	if (new_level) epicenter_max = randint(5) + 1;
+	else epicenter_max = randint(5) + 5;
 
 	/* Drop a few epi-centers */
 	for (n = 0; n < epicenter_max; n++)
 	{
 		/* Pick an epi-center */
-		x1 = rand_range(5, DUNGEON_WID - 1 - 5);
-		y1 = rand_range(5, DUNGEON_HGT - 1 - 5);
+		x1 = rand_range(5, DUNGEON_WID-1 - 5);
+		y1 = rand_range(5, DUNGEON_HGT-1 - 5);
 
 		/* Big area of affect */
 		for (y = (y1 - 15); y <= (y1 + 15); y++)
@@ -1686,15 +1583,13 @@ void destroy_level(bool new_level)
 			for (x = (x1 - 15); x <= (x1 + 15); x++)
 			{
 				/* Skip illegal grids */
-				if (!in_bounds_fully(y, x))
-					continue;
+				if (!in_bounds_fully(y, x)) continue;
 
 				/* Extract the distance */
 				k = distance(y1, x1, y, x);
 
 				/* Stay in the circle of death */
-				if (k >= 16)
-					continue;
+				if (k >= 16) continue;
 
 				/* Delete the monster (if any) */
 				delete_monster(y, x);
@@ -1765,16 +1660,15 @@ void destroy_level(bool new_level)
 
 
 /*
- * Place objects, up to the number asked for, in a rectangle centered on 
+ * Place objects, up to the number asked for, in a rectangle centered on
  * y0, x0.  Accept values for maximum vertical and horizontal displacement.
  *
- * Return prematurely if the code starts looping too much (this may happen 
+ * Return prematurely if the code starts looping too much (this may happen
  * if y0 or x0 are out of bounds, or the floor is already filled).
  */
-static void spread_objects(int depth, int num, int y0, int x0, int dy,
-	int dx)
+static void spread_objects(int depth, int num, int y0, int x0, int dy, int dx)
 {
-	int i, j; /* Limits on loops */
+	int i, j;	/* Limits on loops */
 	int count;
 	int y = y0, x = x0;
 
@@ -1785,10 +1679,8 @@ static void spread_objects(int depth, int num, int y0, int x0, int dy,
 		/* Get a location */
 		if ((dy == 0) && (dx == 0))
 		{
-			y = y0;
-			x = x0;
-			if (!in_bounds(y, x))
-				return;
+			y = y0; x = x0;
+			if (!in_bounds(y, x)) return;
 		}
 		else
 		{
@@ -1798,18 +1690,15 @@ static void spread_objects(int depth, int num, int y0, int x0, int dy,
 				x = rand_spread(x0, dx);
 				if (!in_bounds(y, x))
 				{
-					if (j < 9)
-						continue;
-					else
-						return;
+					if (j < 9) continue;
+					else return;
 				}
 				break;
 			}
 		}
 
 		/* Require "clean" floor space */
-		if (!cave_clean_bold(y, x))
-			continue;
+		if (!cave_clean_bold(y, x)) continue;
 
 		/* Place an item */
 		if (rand_int(100) < 67)
@@ -1831,15 +1720,15 @@ static void spread_objects(int depth, int num, int y0, int x0, int dy,
 
 
 /*
- * Place traps, up to the number asked for, in a rectangle centered on 
+ * Place traps, up to the number asked for, in a rectangle centered on
  * y0, x0.  Accept values for maximum vertical and horizontal displacement.
  *
- * Return prematurely if the code starts looping too much (this may happen 
+ * Return prematurely if the code starts looping too much (this may happen
  * if y0 or x0 are out of bounds, or the floor is already filled).
  */
 static void spread_traps(int num, int y0, int x0, int dy, int dx)
 {
-	int i, j; /* Limits on loops */
+	int i, j;	/* Limits on loops */
 	int count;
 	int y = y0, x = x0;
 
@@ -1849,10 +1738,8 @@ static void spread_traps(int num, int y0, int x0, int dy, int dx)
 		/* Get a location */
 		if ((dy == 0) && (dx == 0))
 		{
-			y = y0;
-			x = x0;
-			if (!in_bounds(y, x))
-				return;
+			y = y0; x = x0;
+			if (!in_bounds(y, x)) return;
 		}
 		else
 		{
@@ -1862,18 +1749,15 @@ static void spread_traps(int num, int y0, int x0, int dy, int dx)
 				x = rand_spread(x0, dx);
 				if (!in_bounds(y, x))
 				{
-					if (j < 9)
-						continue;
-					else
-						return;
+					if (j < 9) continue;
+					else return;
 				}
 				break;
 			}
 		}
 
 		/* Require "naked" floor grids */
-		if (!cave_naked_bold(y, x))
-			continue;
+		if (!cave_naked_bold(y, x)) continue;
 
 		/* Place the trap */
 		place_trap(y, x);
@@ -1886,32 +1770,31 @@ static void spread_traps(int num, int y0, int x0, int dy, int dx)
 
 
 /*
- * Place monsters, up to the number asked for, in a rectangle centered on 
- * y0, x0.  Accept values for monster depth, symbol, and maximum vertical 
- * and horizontal displacement.  Call monster restriction functions if 
+ * Place monsters, up to the number asked for, in a rectangle centered on
+ * y0, x0.  Accept values for monster depth, symbol, and maximum vertical
+ * and horizontal displacement.  Call monster restriction functions if
  * needed.
  *
- * Return prematurely if the code starts looping too much (this may happen 
+ * Return prematurely if the code starts looping too much (this may happen
  * if y0 or x0 are out of bounds, or the area is already occupied).
  */
-static void spread_monsters(char symbol, int depth, int num, int y0,
-	int x0, int dy, int dx)
+static void spread_monsters(char symbol, int depth, int num,
+	int y0, int x0, int dy, int dx)
 {
-	int i, j; /* Limits on loops */
+	int i, j;	/* Limits on loops */
 	int count;
 	int y = y0, x = x0;
 	int start_mon_num = m_max;
 	bool dummy;
 
 	/* Restrict monsters.  Allow uniques. */
-	(void) mon_restrict(symbol, (byte) depth, &dummy, TRUE);
+	(void)mon_restrict(symbol, (byte)depth, &dummy, TRUE);
 
 	/* Set generation level */
 	monster_level = depth;
 
 	/* Build the monster probability table. */
-	if (!get_mon_num(depth))
-		return;
+	if (!get_mon_num(depth)) return;
 
 
 	/* Try to summon monsters within our rectangle of effect. */
@@ -1920,10 +1803,8 @@ static void spread_monsters(char symbol, int depth, int num, int y0,
 		/* Get a location */
 		if ((dy == 0) && (dx == 0))
 		{
-			y = y0;
-			x = x0;
-			if (!in_bounds(y, x))
-				return;
+			y = y0; x = x0;
+			if (!in_bounds(y, x)) return;
 		}
 		else
 		{
@@ -1933,25 +1814,21 @@ static void spread_monsters(char symbol, int depth, int num, int y0,
 				x = rand_spread(x0, dx);
 				if (!in_bounds(y, x))
 				{
-					if (j < 9)
-						continue;
-					else
-						return;
+					if (j < 9) continue;
+					else return;
 				}
 				break;
 			}
 		}
 
 		/* Require "empty" floor grids */
-		if (!cave_empty_bold(y, x))
-			continue;
+		if (!cave_empty_bold(y, x)) continue;
 
 		/* Place the monster (sleeping, allow groups, quickly) */
-		(void) place_monster(y, x, TRUE, TRUE, TRUE);
+		(void)place_monster(y, x, TRUE, TRUE, TRUE);
 
 		/* Rein in monster groups and escorts a little. */
-		if (m_max - start_mon_num > num * 2)
-			break;
+		if (m_max - start_mon_num > num * 2) break;
 
 		/* Count the monster(s), reset the loop count */
 		count++;
@@ -1959,7 +1836,7 @@ static void spread_monsters(char symbol, int depth, int num, int y0,
 	}
 
 	/* Remove monster restrictions. */
-	(void) mon_restrict('\0', (byte) depth, &dummy, TRUE);
+	(void)mon_restrict('\0', (byte)depth, &dummy, TRUE);
 
 	/* Reset monster generation level. */
 	monster_level = p_ptr->depth;
@@ -1969,7 +1846,7 @@ static void spread_monsters(char symbol, int depth, int num, int y0,
 
 /*
  * Generate helper -- create a new room with optional light
- * 
+ *
  * Return FALSE if the room is not fully within the dungeon.
  */
 static bool generate_room(int y1, int x1, int y2, int x2, int light)
@@ -1977,16 +1854,14 @@ static bool generate_room(int y1, int x1, int y2, int x2, int light)
 	int y, x;
 
 	/* Confirm that room is in bounds. */
-	if ((!in_bounds(y1, x1)) || (!in_bounds(y2, x2)))
-		return (FALSE);
+	if ((!in_bounds(y1, x1)) || (!in_bounds(y2, x2))) return (FALSE);
 
 	for (y = y1; y <= y2; y++)
 	{
 		for (x = x1; x <= x2; x++)
 		{
 			cave_info[y][x] |= (CAVE_ROOM);
-			if (light)
-				cave_info[y][x] |= (CAVE_GLOW);
+			if (light) cave_info[y][x] |= (CAVE_GLOW);
 		}
 	}
 
@@ -2132,18 +2007,18 @@ static void generate_hole(int y1, int x1, int y2, int x2, int feat)
 
 
 /*
- * Find a good spot for the next room.  
+ * Find a good spot for the next room.
  *
- * Find and allocate a free space in the dungeon large enough to hold 
+ * Find and allocate a free space in the dungeon large enough to hold
  * the room calling this function.
  *
- * We allocate space in 11x11 blocks, but want to make sure that rooms 
- * align neatly on the standard screen.  Therefore, we make them use 
+ * We allocate space in 11x11 blocks, but want to make sure that rooms
+ * align neatly on the standard screen.  Therefore, we make them use
  * blocks in few 11x33 rectangles as possible.
  *
  * Be careful to include the edges of the room in height and width!
  *
- * Return TRUE and values for the center of the room if all went well.  
+ * Return TRUE and values for the center of the room if all went well.
  * Otherwise, return FALSE.
  */
 static bool find_space(int *y, int *x, int height, int width)
@@ -2160,8 +2035,7 @@ static bool find_space(int *y, int *x, int height, int width)
 	int blocks_wide = 1 + ((width - 1) / BLOCK_WID);
 
 	/* Sometimes, little rooms like to have more space. */
-	if ((blocks_wide == 2) && (rand_int(3) == 0))
-		blocks_wide = 3;
+	if ((blocks_wide == 2) && (rand_int(3) == 0)) blocks_wide = 3;
 	else if ((blocks_wide == 1) && (rand_int(2) == 0))
 		blocks_wide = 1 + randint(2);
 
@@ -2182,10 +2056,8 @@ static bool find_space(int *y, int *x, int height, int width)
 			/* Rooms that straddle a border must shift. */
 			if ((blocks_wide == 2) && ((block_x % 3) == 2))
 			{
-				if (rand_int(2) == 0)
-					block_x--;
-				else
-					block_x++;
+				if (rand_int(2) == 0) block_x--;
+				else block_x++;
 			}
 		}
 
@@ -2193,14 +2065,12 @@ static bool find_space(int *y, int *x, int height, int width)
 		else if ((blocks_wide % 3) == 0)
 		{
 			/* Align to the left edge of a 11x33 rectangle. */
-			if ((block_x % 3) == 2)
-				block_x++;
-			if ((block_x % 3) == 1)
-				block_x--;
+			if ((block_x % 3) == 2) block_x++;
+			if ((block_x % 3) == 1) block_x--;
 		}
 
 		/*
-		 * Big rooms that do not have a width divisible by 3 get 
+		 * Big rooms that do not have a width divisible by 3 get
 		 * aligned towards the edge of the dungeon closest to them.
 		 */
 		else
@@ -2210,8 +2080,7 @@ static bool find_space(int *y, int *x, int height, int width)
 			{
 				if (((block_x % 3) == 2) && ((blocks_wide % 3) == 2))
 					block_x--;
-				if ((block_x % 3) == 1)
-					block_x--;
+				if ((block_x % 3) == 1) block_x--;
 			}
 
 			/* Shift toward right edge of dungeon. */
@@ -2219,8 +2088,7 @@ static bool find_space(int *y, int *x, int height, int width)
 			{
 				if (((block_x % 3) == 2) && ((blocks_wide % 3) == 2))
 					block_x++;
-				if ((block_x % 3) == 1)
-					block_x++;
+				if ((block_x % 3) == 1) block_x++;
 			}
 		}
 
@@ -2231,10 +2099,8 @@ static bool find_space(int *y, int *x, int height, int width)
 		bx2 = block_x + blocks_wide;
 
 		/* Never run off the screen */
-		if ((by1 < 0) || (by2 > dun->row_rooms))
-			continue;
-		if ((bx1 < 0) || (bx2 > dun->col_rooms))
-			continue;
+		if ((by1 < 0) || (by2 > dun->row_rooms)) continue;
+		if ((bx1 < 0) || (bx2 > dun->col_rooms)) continue;
 
 		/* Verify available space */
 		for (by = by1; by < by2; by++)
@@ -2249,8 +2115,7 @@ static bool find_space(int *y, int *x, int height, int width)
 		}
 
 		/* If space filled, try again. */
-		if (filled)
-			continue;
+		if (filled) continue;
 
 
 		/* It is *extremely* important that the following calculation */
@@ -2294,16 +2159,21 @@ static bool find_space(int *y, int *x, int height, int width)
 static bool passable(int feat)
 {
 	/* Some kinds of terrain are passable. */
-	if ((feat == FEAT_FLOOR) || (feat == FEAT_SECRET) ||
-		(feat == FEAT_RUBBLE) || (feat == FEAT_WATER) ||
-		(feat == FEAT_TREE) || (feat == FEAT_INVIS) || (feat == FEAT_LAVA)
-		|| (feat == FEAT_OPEN) || (feat == FEAT_BROKEN) ||
-		(feat == FEAT_LESS) || (feat == FEAT_MORE))
-		return (TRUE);
+	if ((feat == FEAT_FLOOR) ||
+	    (feat == FEAT_SECRET) ||
+	    (feat == FEAT_RUBBLE) ||
+	    (feat == FEAT_WATER ) ||
+	    (feat == FEAT_TREE  ) ||
+	    (feat == FEAT_INVIS ) ||
+	    (feat == FEAT_LAVA  ) ||
+	    (feat == FEAT_OPEN  ) ||
+	    (feat == FEAT_BROKEN) ||
+	    (feat == FEAT_LESS  ) ||
+	    (feat == FEAT_MORE  )) return (TRUE);
 
 	/* Doors are passable. */
-	if ((feat >= FEAT_DOOR_HEAD) && (feat <= FEAT_DOOR_TAIL))
-		return (TRUE);
+	if ((feat >= FEAT_DOOR_HEAD) &&
+	    (feat <= FEAT_DOOR_TAIL)) return (TRUE);
 
 	/* Everything else is not passable. */
 	return (FALSE);
@@ -2315,29 +2185,29 @@ static bool passable(int feat)
  * Make a starburst room. -LM-
  *
  * Starburst rooms are made in three steps:
- * 1: Choose a room size-dependant number of arcs.  Large rooms need to 
- *    look less granular and alter their shape more often, so they need 
+ * 1: Choose a room size-dependant number of arcs.  Large rooms need to
+ *    look less granular and alter their shape more often, so they need
  *    more arcs.
- * 2: For each of the arcs, calculate the portion of the full circle it 
- *    includes, and its maximum effect range (how far in that direction 
- *    we can change features in).  This depends on room size, shape, and 
+ * 2: For each of the arcs, calculate the portion of the full circle it
+ *    includes, and its maximum effect range (how far in that direction
+ *    we can change features in).  This depends on room size, shape, and
  *    the maximum effect range of the previous arc.
- * 3: Use the table "get_angle_to_grid" to supply angles to each grid in 
- *    the room.  If the distance to that grid is not greater than the 
- *    maximum effect range that applies at that angle, change the feature 
+ * 3: Use the table "get_angle_to_grid" to supply angles to each grid in
+ *    the room.  If the distance to that grid is not greater than the
+ *    maximum effect range that applies at that angle, change the feature
  *    if appropriate (this depends on feature type).
  *
  * Usage notes:
- * - This function uses a table that cannot handle distances larger than 
+ * - This function uses a table that cannot handle distances larger than
  *   20, so it calculates a distance conversion factor for larger rooms.
- * - This function is not good at handling rooms much longer along one axis 
+ * - This function is not good at handling rooms much longer along one axis
  *   than the other, so it divides such rooms up, and calls itself to handle
- *   each section.  
- * - It is safe to call this function on areas that might contain vaults or 
+ *   each section.
+ * - It is safe to call this function on areas that might contain vaults or
  *   pits, because "icky" and occupied grids are left untouched.
  *
- * - Mixing these rooms (using normal floor) with rectangular ones on a 
- *   regular basis produces a somewhat chaotic looking dungeon.  However, 
+ * - Mixing these rooms (using normal floor) with rectangular ones on a
+ *   regular basis produces a somewhat chaotic looking dungeon.  However,
  *   this code does works well for lakes, etc.
  *
  */
@@ -2361,17 +2231,15 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 
 
 	/* Make certain the room does not cross the dungeon edge. */
-	if ((!in_bounds(y1, x1)) || (!in_bounds(y2, x2)))
-		return (FALSE);
+	if ((!in_bounds(y1, x1)) || (!in_bounds(y2, x2))) return (FALSE);
 
 	/* Robustness -- test sanity of input coordinates. */
-	if ((y1 + 2 >= y2) || (x1 + 2 >= x2))
-		return (FALSE);
+	if ((y1 + 2 >= y2) || (x1 + 2 >= x2)) return (FALSE);
 
 
 	/* Get room height and width. */
 	height = 1 + y2 - y1;
-	width = 1 + x2 - x1;
+	width  = 1 + x2 - x1;
 
 
 	/* Handle long, narrow rooms by dividing them up. */
@@ -2382,31 +2250,25 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 		/* Get bottom-left borders of the first room. */
 		tmp_ay = y2;
 		tmp_ax = x2;
-		if (height > width)
-			tmp_ay = y1 + 2 * height / 3;
-		else
-			tmp_ax = x1 + 2 * width / 3;
+		if (height > width) tmp_ay = y1 + 2 * height / 3;
+		else tmp_ax = x1 + 2 * width / 3;
 
 		/* Make the first room. */
-		(void) generate_starburst_room(y1, x1, tmp_ay, tmp_ax, light, feat,
-			FALSE);
+		(void)generate_starburst_room(y1, x1, tmp_ay, tmp_ax, light, feat, FALSE);
 
 
 		/* Get top_right borders of the second room. */
 		tmp_by = y1;
 		tmp_bx = x1;
-		if (height > width)
-			tmp_by = y1 + 1 * height / 3;
-		else
-			tmp_bx = x1 + 1 * width / 3;
+		if (height > width) tmp_by = y1 + 1 * height / 3;
+		else tmp_bx = x1 + 1 * width / 3;
 
 		/* Make the second room. */
-		(void) generate_starburst_room(tmp_by, tmp_bx, y2, x2, light, feat,
-			FALSE);
+		(void)generate_starburst_room(tmp_by, tmp_bx, y2, x2, light, feat, FALSE);
 
 
 		/*
-		 * Hack -- extend a "corridor" between room centers, to ensure 
+		 * Hack -- extend a "corridor" between room centers, to ensure
 		 * that the rooms are connected together.
 		 */
 		if (feat == FEAT_FLOOR)
@@ -2421,12 +2283,11 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 		}
 
 		/*
-		 * Hack -- Because rubble and trees are added randomly, and because 
-		 * water should have smooth edges, we need to fill any gap between 
+		 * Hack -- Because rubble and trees are added randomly, and because
+		 * water should have smooth edges, we need to fill any gap between
 		 * two starbursts of these kinds of terrain.
 		 */
-		if ((feat == FEAT_TREE) || (feat == FEAT_WATER) ||
-			(feat == FEAT_RUBBLE))
+		if ((feat == FEAT_TREE) || (feat == FEAT_WATER) || (feat == FEAT_RUBBLE))
 		{
 			int tmp_cy1, tmp_cx1, tmp_cy2, tmp_cx2;
 
@@ -2449,7 +2310,7 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 			}
 
 			/* Make the third room. */
-			(void) generate_starburst_room(tmp_cy1, tmp_cx1, tmp_cy2,
+			(void)generate_starburst_room(tmp_cy1, tmp_cx1, tmp_cy2,
 				tmp_cx2, light, feat, FALSE);
 		}
 
@@ -2461,13 +2322,10 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 	/* Get a shrinkage ratio for large rooms, as table is limited. */
 	if ((width > 44) || (height > 44))
 	{
-		if (width > height)
-			dist_conv = 10 * width / 44;
-		else
-			dist_conv = 10 * height / 44;
+		if (width > height) dist_conv = 10 * width  / 44;
+		else dist_conv = 10 * height / 44;
 	}
-	else
-		dist_conv = 10;
+	else dist_conv = 10;
 
 
 	/* Make a cloverleaf room sometimes. */
@@ -2483,16 +2341,14 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 		/* Ask for a reasonable number of arcs. */
 		arc_num = 8 + (height * width / 80);
 		arc_num = arc_num + 3 - rand_int(7);
-		if (arc_num < 8)
-			arc_num = 8;
-		if (arc_num > 45)
-			arc_num = 45;
+		if (arc_num < 8) arc_num = 8;
+		if (arc_num > 45) arc_num = 45;
 	}
 
 
 	/* Get the center of the starburst. */
 	y0 = y1 + height / 2;
-	x0 = x1 + width / 2;
+	x0 = x1 + width  / 2;
 
 	/* Start out at zero degrees. */
 	degree_first = 0;
@@ -2506,10 +2362,10 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 
 		/* Get a slightly randomized start degree for the next arc. */
 		degree_first += (180 + rand_int(arc_num)) / arc_num;
-		if (degree_first < 180 * (i + 1) / arc_num)
-			degree_first = 180 * (i + 1) / arc_num;
-		if (degree_first > (180 + arc_num) * (i + 1) / arc_num)
-			degree_first = (180 + arc_num) * (i + 1) / arc_num;
+		if (degree_first < 180 * (i+1) / arc_num)
+		    degree_first = 180 * (i+1) / arc_num;
+		if (degree_first > (180 + arc_num) * (i+1) / arc_num)
+		    degree_first = (180 + arc_num) * (i+1) / arc_num;
 
 
 		/* Get the center of the arc. */
@@ -2518,14 +2374,14 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 
 		/* Calculate a reasonable distance to expand vertically. */
 		if (((center_of_arc > 45) && (center_of_arc < 135)) ||
-			((center_of_arc > 225) && (center_of_arc < 315)))
+		    ((center_of_arc > 225) && (center_of_arc < 315)))
 		{
 			arc[i][1] = height / 4 + rand_int((height + 3) / 4);
 		}
 
 		/* Calculate a reasonable distance to expand horizontally. */
 		else if (((center_of_arc < 45) || (center_of_arc > 315)) ||
-			((center_of_arc < 225) && (center_of_arc > 135)))
+		         ((center_of_arc < 225) && (center_of_arc > 135)))
 		{
 			arc[i][1] = width / 4 + rand_int((width + 3) / 4);
 		}
@@ -2533,10 +2389,8 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 		/* Handle arcs that count as neither vertical nor horizontal */
 		else if (i != 0)
 		{
-			if (make_cloverleaf)
-				arc[i][1] = 0;
-			else
-				arc[i][1] = arc[i - 1][1] + 3 - rand_int(7);
+			if (make_cloverleaf) arc[i][1] = 0;
+			else arc[i][1] = arc[i-1][1] + 3 - rand_int(7);
 		}
 
 
@@ -2546,19 +2400,19 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 			/* Water edges must be quite smooth. */
 			if (feat == FEAT_WATER)
 			{
-				if (arc[i][1] > arc[i - 1][1] + 2)
-					arc[i][1] = arc[i - 1][1] + 2;
+				if (arc[i][1] > arc[i-1][1] + 2)
+				    arc[i][1] = arc[i-1][1] + 2;
 
-				if (arc[i][1] > arc[i - 1][1] - 2)
-					arc[i][1] = arc[i - 1][1] - 2;
+				if (arc[i][1] > arc[i-1][1] - 2)
+				    arc[i][1] = arc[i-1][1] - 2;
 			}
 			else
 			{
-				if (arc[i][1] > 3 * (arc[i - 1][1] + 1) / 2)
-					arc[i][1] = 3 * (arc[i - 1][1] + 1) / 2;
+				if (arc[i][1] > 3 * (arc[i-1][1] + 1) / 2)
+				    arc[i][1] = 3 * (arc[i-1][1] + 1) / 2;
 
-				if (arc[i][1] < 2 * (arc[i - 1][1] - 1) / 3)
-					arc[i][1] = 2 * (arc[i - 1][1] - 1) / 3;
+				if (arc[i][1] < 2 * (arc[i-1][1] - 1) / 3)
+				    arc[i][1] = 2 * (arc[i-1][1] - 1) / 3;
 			}
 		}
 
@@ -2582,14 +2436,11 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 		for (x = x1 + 1; x < x2; x++)
 		{
 			/* Do not touch "icky" grids. */
-			if (cave_info[y][x] & (CAVE_ICKY))
-				continue;
+			if (cave_info[y][x] & (CAVE_ICKY)) continue;
 
 			/* Do not touch occupied grids. */
-			if (cave_m_idx[y][x] != 0)
-				continue;
-			if (cave_o_idx[y][x] != 0)
-				continue;
+			if (cave_m_idx[y][x] != 0) continue;
+			if (cave_o_idx[y][x] != 0) continue;
 
 
 			/* Get distance to grid. */
@@ -2624,40 +2475,32 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 							{
 								cave_set_feat(y, x, feat);
 
-								if (feat == FEAT_FLOOR)
-									cave_info[y][x] |= (CAVE_ROOM);
-								else
-									cave_info[y][x] &= ~(CAVE_ROOM);
+								if (feat == FEAT_FLOOR) cave_info[y][x] |= (CAVE_ROOM);
+								else cave_info[y][x] &= ~(CAVE_ROOM);
 
-								if (light)
-									cave_info[y][x] |= (CAVE_GLOW);
-								else
-									cave_info[y][x] &= ~(CAVE_GLOW);
+								if (light) cave_info[y][x] |= (CAVE_GLOW);
+								else cave_info[y][x] &= ~(CAVE_GLOW);
 							}
 
 							/* If new feature is non-floor passable terrain, place it only over floor. */
 							else
 							{
 								/* Replace old feature in some cases. */
-								if ((feat == FEAT_TREE) ||
-									(feat == FEAT_RUBBLE))
+								if ((feat == FEAT_TREE) || (feat == FEAT_RUBBLE))
 								{
 									/* Make denser in the middle. */
 									if ((cave_feat[y][x] == FEAT_FLOOR) &&
-										(randint(max_dist + 5) >=
-											dist + 5))
+										(randint(max_dist + 5) >= dist + 5))
 										cave_set_feat(y, x, feat);
 								}
-								if ((feat == FEAT_WATER) ||
-									(feat == FEAT_LAVA))
+								if ((feat == FEAT_WATER) || (feat == FEAT_LAVA))
 								{
 									if (cave_feat[y][x] == FEAT_FLOOR)
 										cave_set_feat(y, x, feat);
 								}
 
 								/* Light grid. */
-								if (light)
-									cave_info[y][x] |= (CAVE_GLOW);
+								if (light) cave_info[y][x] |= (CAVE_GLOW);
 							}
 						}
 
@@ -2670,7 +2513,7 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 	}
 
 	/*
-	 * If we placed floors or dungeon granite, all dungeon granite next 
+	 * If we placed floors or dungeon granite, all dungeon granite next
 	 * to floors needs to become outer wall.
 	 */
 	if ((feat == FEAT_FLOOR) || (feat == FEAT_WALL_EXTRA))
@@ -2693,8 +2536,7 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 						cave_info[yy][xx] |= (CAVE_ROOM);
 
 						/* Illuminate if requested. */
-						if (light)
-							cave_info[yy][xx] |= (CAVE_GLOW);
+						if (light) cave_info[yy][xx] |= (CAVE_GLOW);
 
 						/* Look for dungeon granite. */
 						if (cave_feat[yy][xx] == FEAT_WALL_EXTRA)
@@ -2735,7 +2577,7 @@ static bool generate_starburst_room(int y1, int x1, int y2, int x2,
 
 
 /*
- * Special kind of room type 1, found only in moria-style dungeons.  Uses 
+ * Special kind of room type 1, found only in moria-style dungeons.  Uses
  * the "starburst room" code.
  */
 static bool build_type1_moria(bool light)
@@ -2759,35 +2601,30 @@ static bool build_type1_moria(bool light)
 		if ((i == 0) && (select % 15 == 0))
 		{
 			height = (1 + randint(2)) * height;
-			width = (2 + randint(3)) * width;
+			width =  (2 + randint(3)) * width;
 		}
 
 		/* Long, narrow room.  Sometimes tall and thin. */
 		else if (select % 4 != 0)
 		{
-			if (select % 15 == 5)
-				height = (2 + (select % 2)) * height;
-			else
-				width = (2 + (select % 3)) * width;
+			if (select % 15 == 5) height = (2 + (select % 2)) * height;
+			else width = (2 + (select % 3)) * width;
 		}
 
 		/* Find and reserve some space in the dungeon.  Get center of room. */
 		if (!find_space(&y0, &x0, height, width))
 		{
-			if (i == 0)
-				continue;
-			if (i == 1)
-				return (FALSE);
+			if (i == 0) continue;
+			if (i == 1) return (FALSE);
 		}
-		else
-			break;
+		else break;
 	}
 
 	/* Locate the room */
 	y1 = y0 - height / 2;
 	x1 = x0 - width / 2;
-	y2 = y1 + height - 1;
-	x2 = x1 + width - 1;
+	y2 =  y1 + height - 1;
+	x2 =  x1 + width - 1;
 
 
 	/* Generate starburst room.  Return immediately if out of bounds. */
@@ -2799,19 +2636,15 @@ static bool build_type1_moria(bool light)
 	/* Sometimes, the room may have rubble, water, or trees in it. */
 	select = rand_int(100);
 
-	if (select >= 99)
-		feat = FEAT_TREE;
-	else if (select >= 92)
-		feat = FEAT_WATER;
-	else if (select >= 88)
-		feat = FEAT_RUBBLE;
-	else
-		feat = 0;
+	if (select >= 99) feat = FEAT_TREE;
+	else if (select >= 92) feat = FEAT_WATER;
+	else if (select >= 88) feat = FEAT_RUBBLE;
+	else feat = 0;
 
 	/* Generate special terrain if necessary. */
 	if (feat)
 	{
-		(void) generate_starburst_room(y1 + rand_int(height / 4),
+		(void)generate_starburst_room(y1 + rand_int(height / 4),
 			x1 + rand_int(width / 4), y2 - rand_int(height / 4),
 			x2 - rand_int(width / 4), FALSE, feat, FALSE);
 	}
@@ -2824,7 +2657,7 @@ static bool build_type1_moria(bool light)
 /*
  * Type 1 -- normal rectangular rooms
  *
- * These rooms have the lowest build priority (this means that they 
+ * These rooms have the lowest build priority (this means that they
  * should not be very large), and are by far the most common type.
  */
 static bool build_type1(void)
@@ -2837,13 +2670,11 @@ static bool build_type1(void)
 	bool light = FALSE;
 
 	/* Occasional light */
-	if (p_ptr->depth <= randint(35))
-		light = TRUE;
+	if (p_ptr->depth <= randint(35)) light = TRUE;
 
 
 	/* Use an alternative function if on a moria level. */
-	if (moria_level)
-		return (build_type1_moria(light));
+	if (moria_level) return (build_type1_moria(light));
 
 
 
@@ -2852,23 +2683,21 @@ static bool build_type1(void)
 	y = 1 + randint(4) + randint(4);
 
 	/* Find and reserve some space in the dungeon.  Get center of room. */
-	if (!find_space(&y0, &x0, y + 2, x + 2))
-		return (FALSE);
+	if (!find_space(&y0, &x0, y+2, x+2)) return (FALSE);
 
 	/* Locate the room */
 	y1 = y0 - y / 2;
 	x1 = x0 - x / 2;
-	y2 = y1 + y - 1;
-	x2 = x1 + x - 1;
+	y2 =  y1 + y - 1;
+	x2 =  x1 + x - 1;
 
 
 	/* Generate new room.  Quit immediately if out of bounds. */
-	if (!generate_room(y1 - 1, x1 - 1, y2 + 1, x2 + 1, light))
-		return (FALSE);
+	if (!generate_room(y1-1, x1-1, y2+1, x2+1, light)) return (FALSE);
 
 
 	/* Generate outer walls */
-	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+	generate_draw(y1-1, x1-1, y2+1, x2+1, FEAT_WALL_OUTER);
 
 	/* Make a standard room. */
 	generate_fill(y1, x1, y2, x2, FEAT_FLOOR);
@@ -2877,27 +2706,22 @@ static bool build_type1(void)
 	if (rand_int(36) == 0)
 	{
 		/* Choose a room type.  Some types require odd dimensions. */
-		if ((y % 2 == 0) || (x % 2 == 0))
-			rand = 60 + rand_int(40);
-		else
-			rand = rand_int(100);
+		if ((y % 2 == 0) || (x % 2 == 0)) rand = 60 + rand_int(40);
+		else rand = rand_int(100);
 
 		/* Pillar room (requires odd dimensions) */
 		if (rand < 30)
 		{
 			int offsety = 0;
 			int offsetx = 0;
-			if (rand_int(2) == 0)
-				offsety = 1;
-			if (rand_int(2) == 0)
-				offsetx = 1;
+			if (rand_int(2) == 0) offsety = 1;
+			if (rand_int(2) == 0) offsetx = 1;
 
 			for (y = y1 + offsety; y <= y2 - offsety; y += 2)
 			{
 				for (x = x1 + offsetx; x <= x2 - offsetx; x += 2)
 				{
 					cave_set_feat(y, x, FEAT_WALL_INNER);
-					g_grid[y][x].xtra |= GRID_XTRA_PILLAR; /* TNB */
 				}
 			}
 		}
@@ -2906,23 +2730,18 @@ static bool build_type1(void)
 		else if (rand < 60)
 		{
 			int offset = 0;
-			if (rand_int(2) == 0)
-				offset = 1;
+			if (rand_int(2) == 0) offset = 1;
 
 			for (y = y1 + offset; y <= y2 - offset; y += 2)
 			{
 				cave_set_feat(y, x1, FEAT_WALL_INNER);
 				cave_set_feat(y, x2, FEAT_WALL_INNER);
-				g_grid[y][x1].xtra |= GRID_XTRA_PILLAR;	/* TNB */
-				g_grid[y][x2].xtra |= GRID_XTRA_PILLAR;	/* TNB */
 			}
 
 			for (x = x1 + offset; x <= x2 - offset; x += 2)
 			{
 				cave_set_feat(y1, x, FEAT_WALL_INNER);
 				cave_set_feat(y2, x, FEAT_WALL_INNER);
-				g_grid[y1][x].xtra |= GRID_XTRA_PILLAR;	/* TNB */
-				g_grid[y2][x].xtra |= GRID_XTRA_PILLAR;	/* TNB */
 			}
 		}
 
@@ -2976,8 +2795,8 @@ static bool build_type1(void)
 			/* Here, creatures of Earth dwell. */
 			if ((p_ptr->depth > 35) && (rand_int(3) == 0))
 			{
-				spread_monsters('X', p_ptr->depth, 2 + randint(3), y0, x0,
-					3, 9);
+				spread_monsters('X', p_ptr->depth, 2 + randint(3),
+				y0, x0, 3, 9);
 
 				/* No normal monsters. */
 				generate_mark(y1, x1, y2, x2, CAVE_TEMP);
@@ -2991,14 +2810,13 @@ static bool build_type1(void)
 
 			/* Where there is water, ... */
 			if (generate_starburst_room(y1 + rand_int(3), x1 + rand_int(5),
-					y2 - rand_int(3), x2 - rand_int(5), FALSE, FEAT_WATER,
-					FALSE))
+				y2 - rand_int(3), x2 - rand_int(5), FALSE, FEAT_WATER, FALSE))
 			{
 				/* ... there may be water creatures, ... */
 				if ((p_ptr->depth > 15) && (rand_int(4) == 0))
 				{
-					spread_monsters('6', p_ptr->depth, 2 + randint(4), y0,
-						x0, 3, 7);
+					spread_monsters('6', p_ptr->depth, 2 + randint(4),
+						y0, x0, 3, 7);
 
 					water_room = TRUE;
 				}
@@ -3008,11 +2826,12 @@ static bool build_type1(void)
 			if ((!water_room) && (rand_int(2) == 0))
 			{
 				/* From light and earth... */
+				/* Note that we also have to light the boundary walls. */
 				if (!light)
 				{
-					for (y = y1; y <= y2; y++)
+					for (y = y1 - 1; y <= y2 + 1; y++)
 					{
-						for (x = x1; x <= x2; x++)
+						for (x = x1 - 1; x <= x2 + 1; x++)
 						{
 							cave_info[y][x] |= (CAVE_GLOW);
 						}
@@ -3020,16 +2839,16 @@ static bool build_type1(void)
 				}
 
 				/* ... spring trees. */
-				(void) generate_starburst_room(y1, x1, y2, x2, FALSE,
+				(void)generate_starburst_room(y1, x1, y2, x2, FALSE,
 					FEAT_TREE, FALSE);
 
 				/* Animals love trees. */
 				if (rand_int(6) == 0)
-					spread_monsters('3', p_ptr->depth, 2 + rand_int(6), y0,
-						x0, 4, 11);
+					spread_monsters('3', p_ptr->depth, 2 +
+					rand_int(6), y0, x0, 4, 11);
 				else if (rand_int(3) == 0)
-					spread_monsters('A', p_ptr->depth, 2 + rand_int(5), y0,
-						x0, 4, 11);
+					spread_monsters('A', p_ptr->depth, 2 +
+					rand_int(5), y0, x0, 4, 11);
 			}
 		}
 	}
@@ -3052,8 +2871,7 @@ static bool build_type2(void)
 	int light = FALSE;
 
 	/* Occasional light */
-	if (p_ptr->depth <= randint(35))
-		light = TRUE;
+	if (p_ptr->depth <= randint(35)) light = TRUE;
 
 
 	/* Determine extents of room (a) */
@@ -3073,14 +2891,11 @@ static bool build_type2(void)
 	height = 11;
 
 	/* Calculate width */
-	if ((x1a < 8) && (x2a < 9) && (x1b < 8) && (x2b < 9))
-		width = 22;
-	else
-		width = 33;
+	if ((x1a < 8) && (x2a < 9) && (x1b < 8) && (x2b < 9)) width = 22;
+	else width = 33;
 
 	/* Find and reserve some space in the dungeon.  Get center of room. */
-	if (!find_space(&y0, &x0, height, width))
-		return (FALSE);
+	if (!find_space(&y0, &x0, height, width)) return (FALSE);
 
 	/* locate room (a) */
 	y1a = y0 - y1a;
@@ -3096,19 +2911,17 @@ static bool build_type2(void)
 
 
 	/* Generate new room (a).  Quit immediately if out of bounds. */
-	if (!generate_room(y1a - 1, x1a - 1, y2a + 1, x2a + 1, light))
-		return (FALSE);
+	if (!generate_room(y1a-1, x1a-1, y2a+1, x2a+1, light)) return (FALSE);
 
 	/* Generate new room (b).  Quit immediately if out of bounds. */
-	if (!generate_room(y1b - 1, x1b - 1, y2b + 1, x2b + 1, light))
-		return (FALSE);
+	if (!generate_room(y1b-1, x1b-1, y2b+1, x2b+1, light)) return (FALSE);
 
 
 	/* Generate outer walls (a) */
-	generate_draw(y1a - 1, x1a - 1, y2a + 1, x2a + 1, FEAT_WALL_OUTER);
+	generate_draw(y1a-1, x1a-1, y2a+1, x2a+1, FEAT_WALL_OUTER);
 
 	/* Generate outer walls (b) */
-	generate_draw(y1b - 1, x1b - 1, y2b + 1, x2b + 1, FEAT_WALL_OUTER);
+	generate_draw(y1b-1, x1b-1, y2b+1, x2b+1, FEAT_WALL_OUTER);
 
 	/* Generate inner floors (a) */
 	generate_fill(y1a, x1a, y2a, x2a, FEAT_FLOOR);
@@ -3124,24 +2937,22 @@ static bool build_type2(void)
 		if (rand_int(3) == 0)
 		{
 			/* Pool of lava */
-			(void) generate_starburst_room(y0 - randint(2),
-				x0 - randint(3), y0 + randint(2), x0 + randint(3), FALSE,
-				FEAT_LAVA, FALSE);
+			(void)generate_starburst_room(y0 - randint(2),
+				x0 - randint(3), y0 + randint(2), x0 + randint(3),
+				FALSE, FEAT_LAVA, FALSE);
 
-			if (p_ptr->depth > 45)
-				spread_monsters('U', p_ptr->depth, 3 + rand_int(5), y0, x0,
-					height / 2, width / 2);
-			else
-				spread_monsters('u', p_ptr->depth, 2 + rand_int(3), y0, x0,
-					height / 2, width / 2);
+			if (p_ptr->depth > 45) spread_monsters('U', p_ptr->depth,
+				3 + rand_int(5), y0, x0, height / 2, width / 2);
+			else spread_monsters('u', p_ptr->depth, 2 + rand_int(3),
+				y0, x0, height / 2, width / 2);
 		}
 
 		/* Beings of frost or fire */
 		else
 		{
 			/* Get some monsters. */
-			spread_monsters('7', p_ptr->depth, 2 + rand_int(5), y0, x0,
-				height / 2, width / 2);
+			spread_monsters('7', p_ptr->depth, 2 + rand_int(5),
+				y0, x0, height / 2, width / 2);
 		}
 	}
 
@@ -3175,8 +2986,7 @@ static bool build_type3(void)
 	int light = FALSE;
 
 	/* Occasional light */
-	if (p_ptr->depth <= randint(35))
-		light = TRUE;
+	if (p_ptr->depth <= randint(35)) light = TRUE;
 
 
 	/* Pick inner dimension */
@@ -3200,20 +3010,15 @@ static bool build_type3(void)
 	x2b = dx;
 
 	/* Calculate height */
-	if ((y1a + y2a + 1) > (y1b + y2b + 1))
-		height = y1a + y2a + 1;
-	else
-		height = y1b + y2b + 1;
+	if ((y1a + y2a + 1) > (y1b + y2b + 1)) height = y1a + y2a + 1;
+	else height = y1b + y2b + 1;
 
 	/* Calculate width */
-	if ((x1a + x2a + 1) > (x1b + x2b + 1))
-		width = x1a + x2a + 1;
-	else
-		width = x1b + x2b + 1;
+	if ((x1a + x2a + 1) > (x1b + x2b + 1)) width = x1a + x2a + 1;
+	else width = x1b + x2b + 1;
 
 	/* Find and reserve some space in the dungeon.  Get center of room. */
-	if (!find_space(&y0, &x0, height, width))
-		return (FALSE);
+	if (!find_space(&y0, &x0, height, width)) return (FALSE);
 
 	/* locate room (b) */
 	y1a = y0 - dy;
@@ -3229,19 +3034,17 @@ static bool build_type3(void)
 
 
 	/* Generate new room (a).  Quit immediately if out of bounds. */
-	if (!generate_room(y1a - 1, x1a - 1, y2a + 1, x2a + 1, light))
-		return (FALSE);
+	if (!generate_room(y1a-1, x1a-1, y2a+1, x2a+1, light)) return (FALSE);
 
 	/* Generate new room (b).  Quit immediately if out of bounds. */
-	if (!generate_room(y1b - 1, x1b - 1, y2b + 1, x2b + 1, light))
-		return (FALSE);
+	if (!generate_room(y1b-1, x1b-1, y2b+1, x2b+1, light)) return (FALSE);
 
 
 	/* Generate outer walls (a) */
-	generate_draw(y1a - 1, x1a - 1, y2a + 1, x2a + 1, FEAT_WALL_OUTER);
+	generate_draw(y1a-1, x1a-1, y2a+1, x2a+1, FEAT_WALL_OUTER);
 
 	/* Generate outer walls (b) */
-	generate_draw(y1b - 1, x1b - 1, y2b + 1, x2b + 1, FEAT_WALL_OUTER);
+	generate_draw(y1b-1, x1b-1, y2b+1, x2b+1, FEAT_WALL_OUTER);
 
 	/* Generate inner floors (a) */
 	generate_fill(y1a, x1a, y2a, x2a, FEAT_FLOOR);
@@ -3253,13 +3056,13 @@ static bool build_type3(void)
 	/* Special features */
 	switch (randint(4))
 	{
-			/* Nothing */
+		/* Nothing */
 		case 1:
 		{
 			break;
 		}
 
-			/* Large solid middle pillar */
+		/* Large solid middle pillar */
 		case 2:
 		{
 			/* Generate a small inner solid pillar */
@@ -3268,7 +3071,7 @@ static bool build_type3(void)
 			break;
 		}
 
-			/* Inner treasure vault */
+		/* Inner treasure vault */
 		case 3:
 		{
 			/* Generate a small inner vault */
@@ -3284,7 +3087,7 @@ static bool build_type3(void)
 
 			/* Let's guard the treasure well */
 			monster_level = p_ptr->depth + 4;
-			(void) place_monster(y0, x0, TRUE, TRUE, FALSE);
+			(void)place_monster(y0, x0, TRUE, TRUE, FALSE);
 			monster_level = p_ptr->depth;
 
 			/* Traps, naturally. */
@@ -3293,7 +3096,7 @@ static bool build_type3(void)
 			break;
 		}
 
-			/* Something else */
+		/* Something else */
 		case 4:
 		{
 			/* Occasionally pinch the center shut */
@@ -3302,8 +3105,7 @@ static bool build_type3(void)
 				/* Pinch the east/west sides */
 				for (y = y1b; y <= y2b; y++)
 				{
-					if (y == y0)
-						continue;
+					if (y == y0) continue;
 					cave_set_feat(y, x1a - 1, FEAT_WALL_INNER);
 					cave_set_feat(y, x2a + 1, FEAT_WALL_INNER);
 				}
@@ -3311,8 +3113,7 @@ static bool build_type3(void)
 				/* Pinch the north/south sides */
 				for (x = x1a; x <= x2a; x++)
 				{
-					if (x == x0)
-						continue;
+					if (x == x0) continue;
 					cave_set_feat(y1b - 1, x, FEAT_WALL_INNER);
 					cave_set_feat(y2b + 1, x, FEAT_WALL_INNER);
 				}
@@ -3320,8 +3121,7 @@ static bool build_type3(void)
 				/* Open sides with secret doors */
 				if (rand_int(3) == 0)
 				{
-					generate_open(y1b - 1, x1a - 1, y2b + 1, x2a + 1,
-						FEAT_SECRET);
+					generate_open(y1b-1, x1a-1, y2b+1, x2a+1, FEAT_SECRET);
 				}
 			}
 
@@ -3335,7 +3135,6 @@ static bool build_type3(void)
 			else if (rand_int(3) == 0)
 			{
 				cave_set_feat(y0, x0, FEAT_WALL_INNER);
-				g_grid[y0][x0].xtra |= GRID_XTRA_PILLAR; /* TNB */
 			}
 
 			break;
@@ -3364,8 +3163,7 @@ static bool build_type4(void)
 	int light = FALSE;
 
 	/* Occasional light */
-	if (p_ptr->depth <= randint(35))
-		light = TRUE;
+	if (p_ptr->depth <= randint(35)) light = TRUE;
 
 
 	/* Pick a room size (less border walls) */
@@ -3373,23 +3171,21 @@ static bool build_type4(void)
 	x = 23;
 
 	/* Find and reserve some space in the dungeon.  Get center of room. */
-	if (!find_space(&y0, &x0, y + 2, x + 2))
-		return (FALSE);
+	if (!find_space(&y0, &x0, y+2, x+2)) return (FALSE);
 
 	/* Locate the room */
 	y1 = y0 - y / 2;
 	x1 = x0 - x / 2;
-	y2 = y1 + y - 1;
-	x2 = x1 + x - 1;
+	y2 =  y1 + y - 1;
+	x2 =  x1 + x - 1;
 
 
 	/* Generate new room.  Quit immediately if out of bounds. */
-	if (!generate_room(y1 - 1, x1 - 1, y2 + 1, x2 + 1, light))
-		return (FALSE);
+	if (!generate_room(y1-1, x1-1, y2+1, x2+1, light)) return (FALSE);
 
 
 	/* Generate outer walls */
-	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+	generate_draw(y1-1, x1-1, y2+1, x2+1, FEAT_WALL_OUTER);
 
 	/* Generate inner floors */
 	generate_fill(y1, x1, y2, x2, FEAT_FLOOR);
@@ -3402,23 +3198,22 @@ static bool build_type4(void)
 	x2 = x2 - 2;
 
 	/* Generate inner walls */
-	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_INNER);
+	generate_draw(y1-1, x1-1, y2+1, x2+1, FEAT_WALL_INNER);
 
 	/* Inner room variations */
 	switch (randint(4))
 	{
-			/* An inner room with a small inner room */
+		/* An inner room with a small inner room */
 		case 1:
 		{
 			/* Open the inner room with a secret door */
-			generate_hole(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_SECRET);
+			generate_hole(y1-1, x1-1, y2+1, x2+1, FEAT_SECRET);
 
 			/* Place another inner room */
-			generate_draw(y0 - 1, x0 - 1, y0 + 1, x0 + 1, FEAT_WALL_INNER);
+			generate_draw(y0-1, x0-1, y0+1, x0+1, FEAT_WALL_INNER);
 
 			/* Open the inner room with a locked door */
-			generate_hole(y0 - 1, x0 - 1, y0 + 1, x0 + 1,
-				FEAT_DOOR_HEAD + randint(7));
+			generate_hole(y0-1, x0-1, y0+1, x0+1, FEAT_DOOR_HEAD + randint(7));
 
 			/* Monsters on guard */
 			spread_monsters('\0', p_ptr->depth + 2, 4, y0, x0, 2, 6);
@@ -3444,14 +3239,14 @@ static bool build_type4(void)
 		}
 
 
-			/* An inner room with an inner pillar or pillars */
+		/* An inner room with an inner pillar or pillars */
 		case 2:
 		{
 			/* Open the inner room with a secret door */
-			generate_hole(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_SECRET);
+			generate_hole(y1-1, x1-1, y2+1, x2+1, FEAT_SECRET);
 
 			/* Inner pillar */
-			generate_fill(y0 - 1, x0 - 1, y0 + 1, x0 + 1, FEAT_WALL_INNER);
+			generate_fill(y0-1, x0-1, y0+1, x0+1, FEAT_WALL_INNER);
 
 			/* Occasionally, two more large inner pillars */
 			if (rand_int(2) == 0)
@@ -3460,24 +3255,20 @@ static bool build_type4(void)
 				if (rand_int(100) < 50)
 				{
 					/* Inner pillar */
-					generate_fill(y0 - 1, x0 - 7, y0 + 1, x0 - 5,
-						FEAT_WALL_INNER);
+					generate_fill(y0-1, x0-7, y0+1, x0-5, FEAT_WALL_INNER);
 
 					/* Inner pillar */
-					generate_fill(y0 - 1, x0 + 5, y0 + 1, x0 + 7,
-						FEAT_WALL_INNER);
+					generate_fill(y0-1, x0+5, y0+1, x0+7, FEAT_WALL_INNER);
 				}
 
 				/* Two spaces */
 				else
 				{
 					/* Inner pillar */
-					generate_fill(y0 - 1, x0 - 6, y0 + 1, x0 - 4,
-						FEAT_WALL_INNER);
+					generate_fill(y0-1, x0-6, y0+1, x0-4, FEAT_WALL_INNER);
 
 					/* Inner pillar */
-					generate_fill(y0 - 1, x0 + 4, y0 + 1, x0 + 6,
-						FEAT_WALL_INNER);
+					generate_fill(y0-1, x0+4, y0+1, x0+6, FEAT_WALL_INNER);
 				}
 			}
 
@@ -3485,32 +3276,28 @@ static bool build_type4(void)
 			if (rand_int(3) == 0)
 			{
 				/* Inner rectangle */
-				generate_draw(y0 - 1, x0 - 5, y0 + 1, x0 + 5,
-					FEAT_WALL_INNER);
+				generate_draw(y0-1, x0-5, y0+1, x0+5, FEAT_WALL_INNER);
 
 				/* Secret doors (random top/bottom) */
 				place_secret_door(y0 - 3 + (randint(2) * 2), x0 - 3);
 				place_secret_door(y0 - 3 + (randint(2) * 2), x0 + 3);
 
 				/* Monsters */
-				spread_monsters('\0', p_ptr->depth, randint(4), y0, x0, 2,
-					7);
+				spread_monsters('\0', p_ptr->depth, randint(4), y0, x0, 2, 7);
 
 				/* Objects */
-				if (rand_int(3) == 0)
-					place_object(y0, x0 - 2, FALSE, FALSE, FALSE);
-				if (rand_int(3) == 0)
-					place_object(y0, x0 + 2, FALSE, FALSE, FALSE);
+				if (rand_int(3) == 0) place_object(y0, x0 - 2, FALSE, FALSE, FALSE);
+				if (rand_int(3) == 0) place_object(y0, x0 + 2, FALSE, FALSE, FALSE);
 			}
 
 			break;
 		}
 
-			/* An inner room with a checkerboard */
+		/* An inner room with a checkerboard */
 		case 3:
 		{
 			/* Open the inner room with a secret door */
-			generate_hole(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_SECRET);
+			generate_hole(y1-1, x1-1, y2+1, x2+1, FEAT_SECRET);
 
 			/* Checkerboard */
 			for (y = y1; y <= y2; y++)
@@ -3520,21 +3307,17 @@ static bool build_type4(void)
 					if ((x + y) & 0x01)
 					{
 						cave_set_feat(y, x, FEAT_WALL_INNER);
-						g_grid[y][x].xtra |= GRID_XTRA_PILLAR; /* TNB */
 					}
 				}
 			}
 
 			/* Monsters (especially undead) just love mazes. */
 			if (rand_int(3) == 0)
-				spread_monsters('N', p_ptr->depth, randint(6), y0, x0, 2,
-					9);
+				spread_monsters('N', p_ptr->depth, randint(6), y0, x0, 2, 9);
 			else if (rand_int(3) == 0)
-				spread_monsters('*', p_ptr->depth, randint(6), y0, x0, 2,
-					9);
+				spread_monsters('*', p_ptr->depth, randint(6), y0, x0, 2, 9);
 			else
-				spread_monsters('\0', p_ptr->depth, randint(6), y0, x0, 2,
-					9);
+				spread_monsters('\0', p_ptr->depth, randint(6), y0, x0, 2, 9);
 
 			/* No random monsters. */
 			generate_mark(y1, x1, y2, x2, CAVE_TEMP);
@@ -3548,7 +3331,7 @@ static bool build_type4(void)
 			break;
 		}
 
-			/* Four small rooms. */
+		/* Four small rooms. */
 		case 4:
 		{
 			/* Inner "cross" */
@@ -3576,8 +3359,7 @@ static bool build_type4(void)
 			spread_objects(p_ptr->depth, 2 + randint(2), y0, x0, 1, 1);
 
 			/* Gotta have some monsters */
-			spread_monsters('\0', p_ptr->depth, 6 + rand_int(11), y0, x0,
-				2, 9);
+			spread_monsters('\0', p_ptr->depth, 6 + rand_int(11), y0, x0, 2, 9);
 
 			break;
 		}
@@ -3592,10 +3374,10 @@ static bool build_type4(void)
  * Type 5 -- Monster pits
  *
  * A monster pit is a 11x33 room, with an inner room filled with monsters.
- * 
- * The type of monsters is determined by inputing the current dungeon 
+ *
+ * The type of monsters is determined by inputing the current dungeon
  * level into "mon_symbol_at_depth", and accepting the character returned.
- * After translating this into a set of selection criteria, monsters are 
+ * After translating this into a set of selection criteria, monsters are
  * chosen and arranged in the inner room.
  *
  * Monster pits will never contain unique monsters.
@@ -3620,23 +3402,21 @@ static bool build_type5(void)
 	x = 23;
 
 	/* Find and reserve some space in the dungeon.  Get center of room. */
-	if (!find_space(&y0, &x0, y + 2, x + 2))
-		return (FALSE);
+	if (!find_space(&y0, &x0, y+2, x+2)) return (FALSE);
 
 	/* Locate the room */
 	y1 = y0 - y / 2;
 	x1 = x0 - x / 2;
-	y2 = y1 + y - 1;
-	x2 = x1 + x - 1;
+	y2 =  y1 + y - 1;
+	x2 =  x1 + x - 1;
 
 
 	/* Generate new room.  Quit immediately if out of bounds. */
-	if (!generate_room(y1 - 1, x1 - 1, y2 + 1, x2 + 1, light))
-		return (FALSE);
+	if (!generate_room(y1-1, x1-1, y2+1, x2+1, light)) return (FALSE);
 
 
 	/* Generate outer walls */
-	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+	generate_draw(y1-1, x1-1, y2+1, x2+1, FEAT_WALL_OUTER);
 
 	/* Generate inner floors */
 	generate_fill(y1, x1, y2, x2, FEAT_FLOOR);
@@ -3648,39 +3428,35 @@ static bool build_type5(void)
 	x2 = x2 - 2;
 
 	/* Generate inner walls */
-	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_INNER);
+	generate_draw(y1-1, x1-1, y2+1, x2+1, FEAT_WALL_INNER);
 
 	/* Open the inner room with a secret door */
-	generate_hole(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_SECRET);
+	generate_hole(y1-1, x1-1, y2+1, x2+1, FEAT_SECRET);
 
 
 	/* Get a legal depth. */
 	depth = p_ptr->depth + rand_int(11) - 5;
-	if (depth > 60)
-		depth = 60;
-	if (depth < 5)
-		depth = 5;
+	if (depth > 60) depth = 60;
+	if (depth <  5) depth =  5;
 
 	/* Choose a monster type, using that depth. */
 	symbol = mon_symbol_at_depth[depth / 5 - 1][rand_int(7)];
 
 	/* Allow tougher monsters. */
-	depth = p_ptr->depth + 3 + (p_ptr->depth < 70 ? p_ptr->depth / 7 : 10);
+	depth = p_ptr->depth + 3 + (p_ptr->depth < 70 ? p_ptr->depth/7 : 10);
 
 
-	/* 
-	 * Set monster generation restrictions.  Decide how to order 
+	/*
+	 * Set monster generation restrictions.  Decide how to order
 	 * monsters.  Get a description of the monsters.
 	 */
-	name = mon_restrict(symbol, (byte) depth, &ordered, FALSE);
+	name = mon_restrict(symbol, (byte)depth, &ordered, FALSE);
 
 	/* A default description probably means trouble, so stop. */
-	if (streq(name, "misc") || !name[0])
-		return (TRUE);
+	if (streq(name, "misc") || !name[0]) return (TRUE);
 
 	/* Build the monster probability table.  Leave the room empty on failure. */
-	if (!get_mon_num(depth))
-		return (TRUE);
+	if (!get_mon_num(depth)) return (TRUE);
 
 
 	/* Arrange the monsters in the room randomly. */
@@ -3697,7 +3473,7 @@ static bool build_type5(void)
 				r_idx = get_mon_num_quick(depth);
 
 				/* Place a single monster */
-				(void) place_monster_aux(y, x, r_idx, FALSE, FALSE);
+				(void)place_monster_aux(y, x, r_idx, FALSE, FALSE);
 			}
 		}
 	}
@@ -3799,7 +3575,7 @@ static bool build_type5(void)
 	}
 
 	/* Remove restrictions */
-	(void) mon_restrict('\0', (byte) depth, &dummy, FALSE);
+	(void)mon_restrict('\0', (byte)depth, &dummy, FALSE);
 
 
 	/* Describe */
@@ -3826,9 +3602,9 @@ static bool build_type5(void)
 
 
 /*
- * Helper function to "build_type6".  Fill a room matching 
- * the rectangle input with magma, and surround it with inner wall.  
- * Create a door in a random inner wall grid along the border of the 
+ * Helper function to "build_type6".  Fill a room matching
+ * the rectangle input with magma, and surround it with inner wall.
+ * Create a door in a random inner wall grid along the border of the
  * rectangle.
  */
 static void make_chamber(int c_y1, int c_x1, int c_y2, int c_x2)
@@ -3837,7 +3613,7 @@ static void make_chamber(int c_y1, int c_x1, int c_y2, int c_x2)
 	int count;
 
 	/* Fill with soft granite (will later be replaced with floor). */
-	generate_fill(c_y1 + 1, c_x1 + 1, c_y2 - 1, c_x2 - 1, FEAT_MAGMA);
+	generate_fill(c_y1+1, c_x1+1, c_y2-1, c_x2-1, FEAT_MAGMA);
 
 	/* Generate inner walls over dungeon granite and magma. */
 	for (y = c_y1; y <= c_y2; y++)
@@ -3887,29 +3663,23 @@ static void make_chamber(int c_y1, int c_x1, int c_y2, int c_x2)
 		if (rand_int(2) == 0)
 		{
 			/* Somewhere along the (interior) side walls. */
-			if (rand_int(2))
-				x = c_x1;
-			else
-				x = c_x2;
+			if (rand_int(2)) x = c_x1;
+			else x = c_x2;
 			y = c_y1 + rand_int(1 + ABS(c_y2 - c_y1));
 		}
 		else
 		{
 			/* Somewhere along the (interior) top and bottom walls. */
-			if (rand_int(2))
-				y = c_y1;
-			else
-				y = c_y2;
+			if (rand_int(2)) y = c_y1;
+			else y = c_y2;
 			x = c_x1 + rand_int(1 + ABS(c_x2 - c_x1));
 		}
 
 		/* If not an inner wall square, try again. */
-		if (cave_feat[y][x] != FEAT_WALL_INNER)
-			continue;
+		if (cave_feat[y][x] != FEAT_WALL_INNER) continue;
 
 		/* Paranoia */
-		if (!in_bounds_fully(y, x))
-			continue;
+		if (!in_bounds_fully(y, x)) continue;
 
 		/* Reset wall count */
 		count = 0;
@@ -3922,16 +3692,13 @@ static void make_chamber(int c_y1, int c_x1, int c_y2, int c_x2)
 			int xx = x + ddx_ddd[d];
 
 			/* No doors beside doors. */
-			if (cave_feat[yy][xx] == FEAT_OPEN)
-				break;
+			if (cave_feat[yy][xx] == FEAT_OPEN) break;
 
 			/* Count the inner walls. */
-			if (cave_feat[yy][xx] == FEAT_WALL_INNER)
-				count++;
+			if (cave_feat[yy][xx] == FEAT_WALL_INNER) count++;
 
 			/* No more than two walls adjacent (plus the one we're on). */
-			if (count > 3)
-				break;
+			if (count > 3) break;
 
 			/* Checked every direction? */
 			if (d == 8)
@@ -3949,7 +3716,7 @@ static void make_chamber(int c_y1, int c_x1, int c_y2, int c_x2)
 
 
 /*
- * Expand in every direction from a start point, turning magma into rooms.  
+ * Expand in every direction from a start point, turning magma into rooms.
  * Stop only when the magma and the open doors totally run out.
  */
 static void hollow_out_room(int y, int x)
@@ -3986,23 +3753,23 @@ static void hollow_out_room(int y, int x)
 /*
  * Type 6 -- Rooms of chambers
  *
- * Build a room, varying in size between 22x22 and 44x66, consisting of 
- * many smaller, irregularly placed, chambers all connected by doors or 
+ * Build a room, varying in size between 22x22 and 44x66, consisting of
+ * many smaller, irregularly placed, chambers all connected by doors or
  * short tunnels. -LM-
  *
- * Plop down an area-dependent number of magma-filled chambers, and remove 
+ * Plop down an area-dependent number of magma-filled chambers, and remove
  * blind doors and tiny rooms.
  *
- * Hollow out a chamber near the center, connect it to new chambers, and 
- * hollow them out in turn.  Continue in this fashion until there are no 
+ * Hollow out a chamber near the center, connect it to new chambers, and
+ * hollow them out in turn.  Continue in this fashion until there are no
  * remaining chambers within two squares of any cleared chamber.
  *
- * Clean up doors.  Neaten up the wall types.  Turn floor grids into rooms, 
+ * Clean up doors.  Neaten up the wall types.  Turn floor grids into rooms,
  * illuminate if requested.
  *
- * Fill the room with up to 35 (sometimes up to 50) monsters of a creature 
- * race or type that offers a challenge at the character's depth.  This is 
- * similar to monster pits, except that we choose among a wider range of 
+ * Fill the room with up to 35 (sometimes up to 50) monsters of a creature
+ * race or type that offers a challenge at the character's depth.  This is
+ * similar to monster pits, except that we choose among a wider range of
  * monsters.
  *
  */
@@ -4031,20 +3798,16 @@ static bool build_type6(void)
 
 
 	/* Calculate a level-dependent room size modifier. */
-	if (p_ptr->depth > rand_int(160))
-		i = 4;
-	else if (p_ptr->depth > rand_int(100))
-		i = 3;
-	else
-		i = 2;
+	if (p_ptr->depth > rand_int(160)) i = 4;
+	else if (p_ptr->depth > rand_int(100)) i = 3;
+	else i = 2;
 
 	/* Calculate the room size. */
 	height = BLOCK_HGT * i;
 	width = BLOCK_WID * (i + rand_int(3));
 
 	/* Find and reserve some space in the dungeon.  Get center of room. */
-	if (!find_space(&y0, &x0, height, width))
-		return (FALSE);
+	if (!find_space(&y0, &x0, height, width)) return (FALSE);
 
 	/* Calculate the borders of the room. */
 	y1 = y0 - (height / 2);
@@ -4053,8 +3816,7 @@ static bool build_type6(void)
 	x2 = x0 + (width - 1) / 2;
 
 	/* Make certain the room does not cross the dungeon edge. */
-	if ((!in_bounds(y1, x1)) || (!in_bounds(y2, x2)))
-		return (FALSE);
+	if ((!in_bounds(y1, x1)) || (!in_bounds(y2, x2))) return (FALSE);
 
 
 	/* Determine how much space we have. */
@@ -4080,12 +3842,10 @@ static bool build_type6(void)
 
 		/* Determine lower-right corner of chamber. */
 		c_y2 = c_y1 + height;
-		if (c_y2 > y2)
-			c_y2 = y2;
+		if (c_y2 > y2) c_y2 = y2;
 
 		c_x2 = c_x1 + width;
-		if (c_x2 > x2)
-			c_x2 = x2;
+		if (c_x2 > x2) c_x2 = x2;
 
 		/* Make me a (magma filled) chamber. */
 		make_chamber(c_y1, c_x1, c_y2, c_x2);
@@ -4099,8 +3859,7 @@ static bool build_type6(void)
 			count = 0;
 
 			/* Stay legal. */
-			if (!in_bounds_fully(y, x))
-				continue;
+			if (!in_bounds_fully(y, x)) continue;
 
 			/* Check all adjacent grids. */
 			for (d = 0; d < 8; d++)
@@ -4111,8 +3870,7 @@ static bool build_type6(void)
 
 				/* Count the walls and dungeon granite. */
 				if ((cave_feat[yy][xx] == FEAT_WALL_INNER) ||
-					(cave_feat[yy][xx] == FEAT_WALL_EXTRA))
-					count++;
+					(cave_feat[yy][xx] == FEAT_WALL_EXTRA)) count++;
 			}
 
 			/* Five adjacent walls:  Change non-chamber to wall. */
@@ -4120,8 +3878,7 @@ static bool build_type6(void)
 				cave_set_feat(y, x, FEAT_WALL_INNER);
 
 			/* More than five adjacent walls:  Change anything to wall. */
-			else if (count > 5)
-				cave_set_feat(y, x, FEAT_WALL_INNER);
+			else if (count > 5) cave_set_feat(y, x, FEAT_WALL_INNER);
 		}
 	}
 
@@ -4130,8 +3887,7 @@ static bool build_type6(void)
 	{
 		y = y1 + ABS(y2 - y1) / 4 + rand_int(ABS(y2 - y1) / 2);
 		x = x1 + ABS(x2 - x1) / 4 + rand_int(ABS(x2 - x1) / 2);
-		if (cave_feat[y][x] == FEAT_MAGMA)
-			break;
+		if (cave_feat[y][x] == FEAT_MAGMA) break;
 	}
 
 
@@ -4152,12 +3908,10 @@ static bool build_type6(void)
 			for (x = x1; x < x2; x++)
 			{
 				/* Current grid must be magma. */
-				if (cave_feat[y][x] != FEAT_MAGMA)
-					continue;
+				if (cave_feat[y][x] != FEAT_MAGMA) continue;
 
 				/* Stay legal. */
-				if (!in_bounds_fully(y, x))
-					continue;
+				if (!in_bounds_fully(y, x)) continue;
 
 				/* Check only horizontal and vertical directions. */
 				for (d = 0; d < 4; d++)
@@ -4174,8 +3928,7 @@ static bool build_type6(void)
 						xx2 = xx1 + ddx_ddd[d];
 
 						/* If we find open floor, place a door. */
-						if ((in_bounds(yy2, xx2)) &&
-							(cave_feat[yy2][xx2] == FEAT_FLOOR))
+						if ((in_bounds(yy2, xx2)) && (cave_feat[yy2][xx2] == FEAT_FLOOR))
 						{
 							joy = TRUE;
 
@@ -4190,16 +3943,14 @@ static bool build_type6(void)
 						}
 
 						/* If we find more inner wall... */
-						if ((in_bounds(yy2, xx2)) &&
-							(cave_feat[yy2][xx2] == FEAT_WALL_INNER))
+						if ((in_bounds(yy2, xx2)) && (cave_feat[yy2][xx2] == FEAT_WALL_INNER))
 						{
 							/* ...Keep going in the same direction. */
 							yy3 = yy2 + ddy_ddd[d];
 							xx3 = xx2 + ddx_ddd[d];
 
 							/* If we /now/ find floor, make a tunnel. */
-							if ((in_bounds(yy3, xx3)) &&
-								(cave_feat[yy3][xx3] == FEAT_FLOOR))
+							if ((in_bounds(yy3, xx3)) && (cave_feat[yy3][xx3] == FEAT_FLOOR))
 							{
 								joy = TRUE;
 
@@ -4220,8 +3971,7 @@ static bool build_type6(void)
 		}
 
 		/* If we could find no work to do, stop. */
-		if (!joy)
-			break;
+		if (!joy) break;
 	}
 
 
@@ -4240,11 +3990,9 @@ static bool build_type6(void)
 
 	/* Turn all walls and magma not adjacent to floor into dungeon granite. */
 	/* Turn all floors and adjacent grids into rooms, sometimes lighting them. */
-	for (y = (y1 - 1 > 0 ? y1 - 1 : 0);
-		y < (y2 + 2 < DUNGEON_HGT ? y2 + 2 : DUNGEON_HGT); y++)
+	for (y = (y1-1 > 0 ? y1-1 : 0) ; y < (y2+2 < DUNGEON_HGT ? y2+2 : DUNGEON_HGT) ; y++)
 	{
-		for (x = (x1 - 1 > 0 ? x1 - 1 : 0);
-			x < (x2 + 2 < DUNGEON_WID ? x2 + 2 : DUNGEON_WID); x++)
+		for (x = (x1-1 > 0 ? x1-1 : 0) ; x < (x2+2 < DUNGEON_WID ? x2+2 : DUNGEON_WID) ; x++)
 		{
 			if ((cave_feat[y][x] == FEAT_WALL_INNER) ||
 				(cave_feat[y][x] == FEAT_MAGMA))
@@ -4256,12 +4004,10 @@ static bool build_type6(void)
 					int xx = x + ddx_ddd[d];
 
 					/* Stay legal */
-					if (!in_bounds(yy, xx))
-						continue;
+					if (!in_bounds(yy, xx)) continue;
 
 					/* No floors allowed */
-					if (cave_feat[yy][xx] == FEAT_FLOOR)
-						break;
+					if (cave_feat[yy][xx] == FEAT_FLOOR) break;
 
 					/* Turn me into dungeon granite. */
 					if (d == 8)
@@ -4279,15 +4025,13 @@ static bool build_type6(void)
 					int xx = x + ddx_ddd[d];
 
 					/* Stay legal */
-					if (!in_bounds(yy, xx))
-						continue;
+					if (!in_bounds(yy, xx)) continue;
 
 					/* Turn into room. */
 					cave_info[yy][xx] |= (CAVE_ROOM);
 
 					/* Illuminate if requested. */
-					if (light)
-						cave_info[yy][xx] |= (CAVE_GLOW);
+					if (light) cave_info[yy][xx] |= (CAVE_GLOW);
 				}
 			}
 		}
@@ -4295,15 +4039,12 @@ static bool build_type6(void)
 
 
 	/* Turn all inner wall grids adjacent to dungeon granite into outer walls. */
-	for (y = (y1 - 1 > 0 ? y1 - 1 : 0);
-		y < (y2 + 2 < DUNGEON_HGT ? y2 + 2 : DUNGEON_HGT); y++)
+	for (y = (y1-1 > 0 ? y1-1 : 0) ; y < (y2+2 < DUNGEON_HGT ? y2+2 : DUNGEON_HGT) ; y++)
 	{
-		for (x = (x1 - 1 > 0 ? x1 - 1 : 0);
-			x < (x2 + 2 < DUNGEON_WID ? x2 + 2 : DUNGEON_WID); x++)
+		for (x = (x1-1 > 0 ? x1-1 : 0) ; x < (x2+2 < DUNGEON_WID ? x2+2 : DUNGEON_WID) ; x++)
 		{
 			/* Stay legal. */
-			if (!in_bounds_fully(y, x))
-				continue;
+			if (!in_bounds_fully(y, x)) continue;
 
 			if (cave_feat[y][x] == FEAT_WALL_INNER)
 			{
@@ -4332,10 +4073,8 @@ static bool build_type6(void)
 
 	/* Get a legal depth. */
 	depth = p_ptr->depth + rand_int(11) - 5;
-	if (depth > 60)
-		depth = 60;
-	if (depth < 5)
-		depth = 5;
+	if (depth > 60) depth = 60;
+	if (depth <  5) depth =  5;
 
 	/* Choose a monster type, using that depth. */
 	symbol = mon_symbol_at_depth[depth / 5 - 1][rand_int(13)];
@@ -4345,15 +4084,13 @@ static bool build_type6(void)
 
 
 	/* Set monster generation restrictions.  Describe the monsters. */
-	name = mon_restrict(symbol, (byte) depth, &dummy, TRUE);
+	name = mon_restrict(symbol, (byte)depth, &dummy, TRUE);
 
 	/* A default description probably means trouble, so stop. */
-	if (streq(name, "misc") || !name[0])
-		return (TRUE);
+	if (streq(name, "misc") || !name[0]) return (TRUE);
 
 	/* Build the monster probability table. */
-	if (!get_mon_num(depth))
-		return (TRUE);
+	if (!get_mon_num(depth)) return (TRUE);
 
 
 	/* No normal monsters. */
@@ -4364,27 +4101,23 @@ static bool build_type6(void)
 	monsters_left = 35;
 
 	/* Fewer monsters near the surface. */
-	if (p_ptr->depth < 45)
-		monsters_left = 5 + 2 * p_ptr->depth / 3;
+	if (p_ptr->depth < 45) monsters_left = 5 + 2 * p_ptr->depth / 3;
 
 	/* More monsters of kinds that tend to be weak. */
-	if (strstr("abciBCFKRS", d_char_req))
-		monsters_left += 15;
+	if (strstr("abciBCFKRS", d_char_req)) monsters_left += 15;
 
 	/* Place the monsters. */
-	for (i = 0; i < 300; i++)
+	for(i = 0; i < 300; i++)
 	{
 		/* Check for early completion. */
-		if (!monsters_left)
-			break;
+		if (!monsters_left) break;
 
 		/* Pick a random in-room square. */
 		y = y1 + rand_int(1 + ABS(y2 - y1));
 		x = x1 + rand_int(1 + ABS(x2 - x1));
 
 		/* Require a floor square with no monster in it already. */
-		if (!cave_naked_bold(y, x))
-			continue;
+		if (!cave_naked_bold(y, x)) continue;
 
 		/* Place a single monster.  Sleeping 2/3rds of the time. */
 		place_monster_aux(y, x, get_mon_num_quick(depth),
@@ -4395,7 +4128,7 @@ static bool build_type6(void)
 	}
 
 	/* Remove our restrictions. */
-	(void) mon_restrict('\0', (byte) depth, &dummy, FALSE);
+	(void)mon_restrict('\0', (byte)depth, &dummy, FALSE);
 
 
 	/* Describe */
@@ -4429,10 +4162,8 @@ static void general_monster_restrictions(void)
 
 	/* Clear global monster restriction variables. */
 	allow_unique = TRUE;
-	for (i = 0; i < 10; i++)
-		d_char_req[i] = '\0';
-	for (i = 0; i < 4; i++)
-		d_attr_req[i] = 0;
+	for (i = 0; i < 10; i++) d_char_req[i] = '\0';
+	for (i = 0; i < 4; i++) d_attr_req[i] = 0;
 	racial_flag_mask = 0, breath_flag_mask = 0;
 
 	/* Assume no restrictions. */
@@ -4474,7 +4205,7 @@ static void general_monster_restrictions(void)
 			break;
 		}
 
-			/* All non-themed levels, and any themed levels not defined */
+		/* All non-themed levels, and any themed levels not defined */
 		default:
 		{
 			break;
@@ -4519,22 +4250,19 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 	}
 
 	/* Make certain that the vault does not cross the dungeon edge. */
-	if ((!in_bounds(y1, x1)) || (!in_bounds(y2, x2)))
-		return (FALSE);
+	if ((!in_bounds(y1, x1)) || (!in_bounds(y2, x2))) return (FALSE);
 
 
 	/* No random monsters in vaults and interesting rooms. */
-	if (!p_ptr->themed_level)
-		generate_mark(y1, x1, y2, x2, CAVE_TEMP);
+	if (!p_ptr->themed_level) generate_mark(y1, x1, y2, x2, CAVE_TEMP);
 
 
-	/* 
-	 * Themed levels usually have monster restrictions that take effect 
+	/*
+	 * Themed levels usually have monster restrictions that take effect
 	 * if no other restrictions are currently in force.  This can be ex-
 	 * panded to vaults too - imagine a "sorcerer's castle"...
 	 */
-	if (p_ptr->themed_level)
-		general_monster_restrictions();
+	if (p_ptr->themed_level) general_monster_restrictions();
 
 
 	/* Place dungeon features and objects */
@@ -4552,17 +4280,14 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 			cave_set_feat(y, x, FEAT_FLOOR);
 
 			/* Part of a vault.  Can be lit.  May be "icky". */
-			if (icky)
-				cave_info[y][x] |= (CAVE_ROOM | CAVE_ICKY);
-			else
-				cave_info[y][x] |= (CAVE_ROOM);
-			if (light)
-				cave_info[y][x] |= (CAVE_GLOW);
+			if (icky) cave_info[y][x] |= (CAVE_ROOM | CAVE_ICKY);
+			else cave_info[y][x] |= (CAVE_ROOM);
+			if (light) cave_info[y][x] |= (CAVE_GLOW);
 
 			/* Analyze the grid */
 			switch (*t)
 			{
-					/* Granite wall (outer) or outer edge of dungeon level. */
+				/* Granite wall (outer) or outer edge of dungeon level. */
 				case '%':
 				{
 					if (p_ptr->themed_level)
@@ -4571,52 +4296,51 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 						cave_set_feat(y, x, FEAT_WALL_OUTER);
 					break;
 				}
-					/* Granite wall (inner) */
+				/* Granite wall (inner) */
 				case '#':
 				{
 					cave_set_feat(y, x, FEAT_WALL_INNER);
 					break;
 				}
-					/* Permanent wall (inner) */
+				/* Permanent wall (inner) */
 				case 'X':
 				{
 					cave_set_feat(y, x, FEAT_PERM_INNER);
 					break;
 				}
-					/* Treasure seam, in either magma or quartz. */
+				/* Treasure seam, in either magma or quartz. */
 				case '*':
 				{
 					if (randint(2) == 1)
 						cave_set_feat(y, x, FEAT_MAGMA_K);
-					else
-						cave_set_feat(y, x, FEAT_QUARTZ_K);
+					else cave_set_feat(y, x, FEAT_QUARTZ_K);
 					break;
 				}
-					/* Lava. */
+				/* Lava. */
 				case '@':
 				{
 					cave_set_feat(y, x, FEAT_LAVA);
 					break;
 				}
-					/* Water. */
+				/* Water. */
 				case 'x':
 				{
 					cave_set_feat(y, x, FEAT_WATER);
 					break;
 				}
-					/* Tree. */
+				/* Tree. */
 				case ';':
 				{
 					cave_set_feat(y, x, FEAT_TREE);
 					break;
 				}
-					/* Rubble. */
+				/* Rubble. */
 				case ':':
 				{
 					cave_set_feat(y, x, FEAT_RUBBLE);
 					break;
 				}
-					/* Treasure/trap */
+				/* Treasure/trap */
 				case '&':
 				{
 					if (rand_int(100) < 50)
@@ -4629,19 +4353,19 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 					}
 					break;
 				}
-					/* Secret doors */
+				/* Secret doors */
 				case '+':
 				{
 					place_secret_door(y, x);
 					break;
 				}
-					/* Trap */
+				/* Trap */
 				case '^':
 				{
 					place_trap(y, x);
 					break;
 				}
-					/* Up stairs (and player location in themed level).  */
+				/* Up stairs (and player location in themed level).  */
 				case '<':
 				{
 					cave_set_feat(y, x, FEAT_LESS);
@@ -4655,13 +4379,12 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 
 					break;
 				}
-					/* Down stairs. */
+				/* Down stairs. */
 				case '>':
 				{
 					/* No down stairs at bottom or on quests */
 					if (is_quest(p_ptr->depth) ||
-						(p_ptr->depth >= MAX_DEPTH - 1))
-						break;
+						(p_ptr->depth >= MAX_DEPTH - 1)) break;
 
 					cave_set_feat(y, x, FEAT_MORE);
 					break;
@@ -4676,8 +4399,7 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 		for (x = x1; x <= x2; x++, t++)
 		{
 			/* Hack -- skip "non-grids" */
-			if (*t == ' ')
-				continue;
+			if (*t == ' ') continue;
 
 			/* Most alphabetic characters signify monster races. */
 			if (isalpha(*t) && (*t != 'x') && (*t != 'X'))
@@ -4691,320 +4413,295 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 			}
 
 			/* Otherwise, analyze the symbol */
-			else
-				switch (*t)
+			else switch (*t)
+			{
+				/* An ordinary monster, object (sometimes good), or trap. */
+				case '1':
 				{
-						/* An ordinary monster, object (sometimes good), or trap. */
-					case '1':
+					int rand = rand_int(4);
+
+					if (rand < 2)
 					{
-						int rand = rand_int(4);
-
-						if (rand < 2)
-						{
-							place_monster(y, x, TRUE, TRUE, FALSE);
-						}
-
-						/* I had not intended this function to create 
-						 * guaranteed "good" quality objects, but perhaps 
-						 * it's better that it does at least sometimes.
-						 */
-						else if (rand == 2)
-						{
-							if (rand_int(8) == 0)
-								place_object(y, x, TRUE, FALSE, FALSE);
-							else
-								place_object(y, x, FALSE, FALSE, FALSE);
-
-						}
-						else
-						{
-							place_trap(y, x);
-						}
-						break;
-					}
-						/* Slightly out of depth monster. */
-					case '2':
-					{
-						monster_level = p_ptr->depth + 3;
 						place_monster(y, x, TRUE, TRUE, FALSE);
-						monster_level = p_ptr->depth;
-						break;
 					}
-						/* Slightly out of depth object. */
-					case '3':
+
+					/* I had not intended this function to create
+					 * guaranteed "good" quality objects, but perhaps
+					 * it's better that it does at least sometimes.
+					 */
+					else if (rand == 2)
 					{
-						object_level = p_ptr->depth + 3;
-						place_object(y, x, FALSE, FALSE, FALSE);
-						object_level = p_ptr->depth;
-						break;
+						if (rand_int(8) == 0) place_object(y, x, TRUE, FALSE, FALSE);
+						else place_object(y, x, FALSE, FALSE, FALSE);
+
 					}
-						/* Monster and/or object */
-					case '4':
+					else
 					{
-						if (rand_int(100) < 50)
-						{
-							monster_level = p_ptr->depth + 4;
-							place_monster(y, x, TRUE, TRUE, FALSE);
-							monster_level = p_ptr->depth;
-						}
-						if (rand_int(100) < 50)
-						{
-							object_level = p_ptr->depth + 4;
-							place_object(y, x, FALSE, FALSE, FALSE);
-							object_level = p_ptr->depth;
-						}
-						break;
+						place_trap(y, x);
 					}
-						/* Out of depth object. */
-					case '5':
-					{
-						object_level = p_ptr->depth + 7;
-						place_object(y, x, FALSE, FALSE, FALSE);
-						object_level = p_ptr->depth;
-						break;
-					}
-						/* Out of depth monster. */
-					case '6':
-					{
-						monster_level = p_ptr->depth + 7;
-						place_monster(y, x, TRUE, TRUE, FALSE);
-						monster_level = p_ptr->depth;
-						break;
-					}
-						/* Very out of depth object. */
-					case '7':
-					{
-						object_level = p_ptr->depth + 15;
-						place_object(y, x, FALSE, FALSE, FALSE);
-						object_level = p_ptr->depth;
-						break;
-					}
-						/* Very out of depth monster. */
-					case '8':
-					{
-						monster_level = p_ptr->depth + 20;
-						place_monster(y, x, TRUE, TRUE, FALSE);
-						monster_level = p_ptr->depth;
-						break;
-					}
-						/* Meaner monster, plus "good" (or better) object */
-					case '9':
-					{
-						monster_level = p_ptr->depth + 15;
-						place_monster(y, x, TRUE, TRUE, FALSE);
-						monster_level = p_ptr->depth;
-						object_level = p_ptr->depth + 5;
-						place_object(y, x, TRUE, FALSE, FALSE);
-						object_level = p_ptr->depth;
-						break;
-					}
-
-						/* Nasty monster and "great" (or better) object */
-					case '0':
-					{
-						monster_level = p_ptr->depth + 30;
-						place_monster(y, x, TRUE, TRUE, FALSE);
-						monster_level = p_ptr->depth;
-						object_level = p_ptr->depth + 15;
-						place_object(y, x, TRUE, TRUE, FALSE);
-						object_level = p_ptr->depth;
-						break;
-					}
-
-						/* A chest. */
-					case '~':
-					{
-						required_tval = TV_CHEST;
-
-						object_level = p_ptr->depth + 5;
-						place_object(y, x, FALSE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
-						/* Treasure. */
-					case '$':
-					{
-						place_gold(y, x);
-						break;
-					}
-						/* Armour. */
-					case ']':
-					{
-						object_level = p_ptr->depth + 3;
-
-						if (randint(3) == 1)
-							temp = randint(9);
-						else
-							temp = randint(8);
-
-						if (temp == 1)
-							required_tval = TV_BOOTS;
-						else if (temp == 2)
-							required_tval = TV_GLOVES;
-						else if (temp == 3)
-							required_tval = TV_HELM;
-						else if (temp == 4)
-							required_tval = TV_CROWN;
-						else if (temp == 5)
-							required_tval = TV_SHIELD;
-						else if (temp == 6)
-							required_tval = TV_CLOAK;
-						else if (temp == 7)
-							required_tval = TV_SOFT_ARMOR;
-						else if (temp == 8)
-							required_tval = TV_HARD_ARMOR;
-						else
-							required_tval = TV_DRAG_ARMOR;
-
-						place_object(y, x, TRUE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
-						/* Weapon. */
-					case '|':
-					{
-						object_level = p_ptr->depth + 3;
-
-						temp = randint(3);
-
-						if (temp == 1)
-							required_tval = TV_SWORD;
-						else if (temp == 2)
-							required_tval = TV_POLEARM;
-						else if (temp == 3)
-							required_tval = TV_HAFTED;
-
-						place_object(y, x, TRUE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
-						/* Ring. */
-					case '=':
-					{
-						required_tval = TV_RING;
-
-						object_level = p_ptr->depth + 3;
-						if (randint(4) == 1)
-							place_object(y, x, TRUE, FALSE, TRUE);
-						else
-							place_object(y, x, FALSE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
-						/* Amulet. */
-					case '"':
-					{
-						required_tval = TV_AMULET;
-
-						object_level = p_ptr->depth + 3;
-						if (randint(4) == 1)
-							place_object(y, x, TRUE, FALSE, TRUE);
-						else
-							place_object(y, x, FALSE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
-						/* Potion. */
-					case '!':
-					{
-						required_tval = TV_POTION;
-
-						object_level = p_ptr->depth + 3;
-						if (randint(4) == 1)
-							place_object(y, x, TRUE, FALSE, TRUE);
-						else
-							place_object(y, x, FALSE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
-						/* Scroll. */
-					case '?':
-					{
-						required_tval = TV_SCROLL;
-
-						object_level = p_ptr->depth + 3;
-						if (randint(4) == 1)
-							place_object(y, x, TRUE, FALSE, TRUE);
-						else
-							place_object(y, x, FALSE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
-						/* Staff. */
-					case '_':
-					{
-						required_tval = TV_STAFF;
-
-						object_level = p_ptr->depth + 3;
-						if (randint(4) == 1)
-							place_object(y, x, TRUE, FALSE, TRUE);
-						else
-							place_object(y, x, FALSE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
-						/* Wand or rod. */
-					case '-':
-					{
-						if (rand_int(100) < 50)
-							required_tval = TV_WAND;
-						else
-							required_tval = TV_ROD;
-
-						object_level = p_ptr->depth + 3;
-						if (randint(4) == 1)
-							place_object(y, x, TRUE, FALSE, TRUE);
-						else
-							place_object(y, x, FALSE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
-						/* Food or mushroom. */
-					case ',':
-					{
-						required_tval = TV_FOOD;
-
-						object_level = p_ptr->depth + 3;
-						place_object(y, x, FALSE, FALSE, TRUE);
-						object_level = p_ptr->depth;
-
-						required_tval = 0;
-
-						break;
-					}
+					break;
 				}
+				/* Slightly out of depth monster. */
+				case '2':
+				{
+					monster_level = p_ptr->depth + 3;
+					place_monster(y, x, TRUE, TRUE, FALSE);
+					monster_level = p_ptr->depth;
+					break;
+				}
+				/* Slightly out of depth object. */
+				case '3':
+				{
+					object_level = p_ptr->depth + 3;
+					place_object(y, x, FALSE, FALSE, FALSE);
+					object_level = p_ptr->depth;
+					break;
+				}
+				/* Monster and/or object */
+				case '4':
+				{
+					if (rand_int(100) < 50)
+					{
+						monster_level = p_ptr->depth + 4;
+						place_monster(y, x, TRUE, TRUE, FALSE);
+						monster_level = p_ptr->depth;
+					}
+					if (rand_int(100) < 50)
+					{
+						object_level = p_ptr->depth + 4;
+						place_object(y, x, FALSE, FALSE, FALSE);
+						object_level = p_ptr->depth;
+					}
+					break;
+				}
+				/* Out of depth object. */
+				case '5':
+				{
+					object_level = p_ptr->depth + 7;
+					place_object(y, x, FALSE, FALSE, FALSE);
+					object_level = p_ptr->depth;
+					break;
+				}
+				/* Out of depth monster. */
+				case '6':
+				{
+					monster_level = p_ptr->depth + 7;
+					place_monster(y, x, TRUE, TRUE, FALSE);
+					monster_level = p_ptr->depth;
+					break;
+				}
+				/* Very out of depth object. */
+				case '7':
+				{
+					object_level = p_ptr->depth + 15;
+					place_object(y, x, FALSE, FALSE, FALSE);
+					object_level = p_ptr->depth;
+					break;
+				}
+				/* Very out of depth monster. */
+				case '8':
+				{
+					monster_level = p_ptr->depth + 20;
+					place_monster(y, x, TRUE, TRUE, FALSE);
+					monster_level = p_ptr->depth;
+					break;
+				}
+				/* Meaner monster, plus "good" (or better) object */
+				case '9':
+				{
+					monster_level = p_ptr->depth + 15;
+					place_monster(y, x, TRUE, TRUE, FALSE);
+					monster_level = p_ptr->depth;
+					object_level = p_ptr->depth + 5;
+					place_object(y, x, TRUE, FALSE, FALSE);
+					object_level = p_ptr->depth;
+					break;
+				}
+
+				/* Nasty monster and "great" (or better) object */
+				case '0':
+				{
+					monster_level = p_ptr->depth + 30;
+					place_monster(y, x, TRUE, TRUE, FALSE);
+					monster_level = p_ptr->depth;
+					object_level = p_ptr->depth + 15;
+					place_object(y, x, TRUE, TRUE, FALSE);
+					object_level = p_ptr->depth;
+					break;
+				}
+
+				/* A chest. */
+				case '~':
+				{
+					required_tval = TV_CHEST;
+
+					object_level = p_ptr->depth + 5;
+					place_object(y, x, FALSE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+				/* Treasure. */
+				case '$':
+				{
+					place_gold(y, x);
+					break;
+				}
+				/* Armour. */
+				case ']':
+				{
+					object_level = p_ptr->depth + 3;
+
+					if (randint(3) == 1) temp = randint(9);
+					else temp = randint(8);
+
+					if (temp == 1) required_tval = TV_BOOTS;
+					else if (temp == 2) required_tval = TV_GLOVES;
+					else if (temp == 3) required_tval = TV_HELM;
+					else if (temp == 4) required_tval = TV_CROWN;
+					else if (temp == 5) required_tval = TV_SHIELD;
+					else if (temp == 6) required_tval = TV_CLOAK;
+					else if (temp == 7) required_tval = TV_SOFT_ARMOR;
+					else if (temp == 8) required_tval = TV_HARD_ARMOR;
+					else required_tval = TV_DRAG_ARMOR;
+
+					place_object(y, x, TRUE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+				/* Weapon. */
+				case '|':
+				{
+					object_level = p_ptr->depth + 3;
+
+					temp = randint(3);
+
+					if (temp == 1) required_tval = TV_SWORD;
+					else if (temp == 2) required_tval = TV_POLEARM;
+					else if (temp == 3) required_tval = TV_HAFTED;
+
+					place_object(y, x, TRUE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+				/* Ring. */
+				case '=':
+				{
+					required_tval = TV_RING;
+
+					object_level = p_ptr->depth + 3;
+					if (randint(4) == 1)
+						place_object(y, x, TRUE, FALSE, TRUE);
+					else place_object(y, x, FALSE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+				/* Amulet. */
+				case '"':
+				{
+					required_tval = TV_AMULET;
+
+					object_level = p_ptr->depth + 3;
+					if (randint(4) == 1)
+						place_object(y, x, TRUE, FALSE, TRUE);
+					else place_object(y, x, FALSE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+				/* Potion. */
+				case '!':
+				{
+					required_tval = TV_POTION;
+
+					object_level = p_ptr->depth + 3;
+					if (randint(4) == 1)
+						place_object(y, x, TRUE, FALSE, TRUE);
+					else place_object(y, x, FALSE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+				/* Scroll. */
+				case '?':
+				{
+					required_tval = TV_SCROLL;
+
+					object_level = p_ptr->depth + 3;
+					if (randint(4) == 1)
+						place_object(y, x, TRUE, FALSE, TRUE);
+					else place_object(y, x, FALSE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+				/* Staff. */
+				case '_':
+				{
+					required_tval = TV_STAFF;
+
+					object_level = p_ptr->depth + 3;
+					if (randint(4) == 1)
+						place_object(y, x, TRUE, FALSE, TRUE);
+					else place_object(y, x, FALSE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+				/* Wand or rod. */
+				case '-':
+				{
+					if (rand_int(100) < 50) required_tval = TV_WAND;
+					else required_tval = TV_ROD;
+
+					object_level = p_ptr->depth + 3;
+					if (randint(4) == 1)
+						place_object(y, x, TRUE, FALSE, TRUE);
+					else place_object(y, x, FALSE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+				/* Food or mushroom. */
+				case ',':
+				{
+					required_tval = TV_FOOD;
+
+					object_level = p_ptr->depth + 3;
+					place_object(y, x, FALSE, FALSE, TRUE);
+					object_level = p_ptr->depth;
+
+					required_tval = 0;
+
+					break;
+				}
+			}
 		}
 	}
 
-	/* 
-	 * To avoid rebuilding the monster list too often (which can quickly 
+	/*
+	 * To avoid rebuilding the monster list too often (which can quickly
 	 * get expensive), we handle monsters of a specified race separately.
 	 */
 	for (i = 0; racial_symbol[i] != '\0'; i++)
@@ -5012,23 +4709,15 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 		/* Require correct race, allow uniques. */
 		allow_unique = TRUE;
 		sprintf(d_char_req, "%c", racial_symbol[i]);
-		d_attr_req[0] = 0;
-		d_attr_req[1] = 0;
-		d_attr_req[2] = 0;
-		d_attr_req[3] = 0;
+		d_attr_req[0] = 0; d_attr_req[1] = 0; d_attr_req[2] = 0; d_attr_req[3] = 0;
 		racial_flag_mask = 0, breath_flag_mask = 0;
 
 		/* Determine level of monster */
-		if (vault_type == 0)
-			temp = p_ptr->depth + 3;
-		else if (vault_type == 7)
-			temp = p_ptr->depth;
-		else if (vault_type == 8)
-			temp = p_ptr->depth + 3;
-		else if (vault_type == 9)
-			temp = p_ptr->depth + 6;
-		else
-			temp = p_ptr->depth;
+		if      (vault_type == 0) temp = p_ptr->depth + 3;
+		else if (vault_type == 7) temp = p_ptr->depth;
+		else if (vault_type == 8) temp = p_ptr->depth + 3;
+		else if (vault_type == 9) temp = p_ptr->depth + 6;
+		else                      temp = p_ptr->depth;
 
 		/* Apply our restrictions */
 		get_mon_num_hook = mon_select;
@@ -5037,8 +4726,7 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 		get_mon_num_prep();
 
 		/* Build the monster probability table. */
-		if (!get_mon_num(temp))
-			continue;
+		if (!get_mon_num(temp)) continue;
 
 
 		/* Place the monsters */
@@ -5049,8 +4737,7 @@ static bool build_vault(int y0, int x0, int ymax, int xmax, cptr data,
 				if (*t == racial_symbol[i])
 				{
 					/* Place a monster */
-					place_monster_aux(y, x, get_mon_num_quick(temp), FALSE,
-						FALSE);
+					place_monster_aux(y, x, get_mon_num_quick(temp), FALSE, FALSE);
 				}
 			}
 		}
@@ -5092,7 +4779,7 @@ static bool build_type7(void)
 
 		/* Accept each interesting room that is acceptable for this depth. */
 		if ((v_ptr->typ == 7) && (v_ptr->min_lev <= p_ptr->depth) &&
-			(v_ptr->max_lev >= p_ptr->depth))
+		    (v_ptr->max_lev >= p_ptr->depth))
 		{
 			v_idx[v_cnt++] = i;
 		}
@@ -5101,8 +4788,7 @@ static bool build_type7(void)
 	/* Access a random vault record */
 	v_ptr = &v_info[v_idx[rand_int(v_cnt)]];
 
-	if (!find_space(&y, &x, v_ptr->hgt, v_ptr->wid))
-		return (FALSE);
+	if (!find_space(&y, &x, v_ptr->hgt, v_ptr->wid)) return (FALSE);
 
 	/* Boost the rating */
 	rating += v_ptr->rat;
@@ -5110,8 +4796,7 @@ static bool build_type7(void)
 
 	/* Build the vault (sometimes lit, not icky, type 7) */
 	if (!build_vault(y, x, v_ptr->hgt, v_ptr->wid, v_text + v_ptr->text,
-			(p_ptr->depth < rand_int(37)), FALSE, 7))
-		return (FALSE);
+		(p_ptr->depth < rand_int(37)), FALSE, 7)) return (FALSE);
 
 	return (TRUE);
 }
@@ -5134,7 +4819,7 @@ static bool build_type8(void)
 
 		/* Accept each lesser vault that is acceptable for this depth. */
 		if ((v_ptr->typ == 8) && (v_ptr->min_lev <= p_ptr->depth) &&
-			(v_ptr->max_lev >= p_ptr->depth))
+		    (v_ptr->max_lev >= p_ptr->depth))
 		{
 			v_idx[v_cnt++] = i;
 		}
@@ -5145,28 +4830,25 @@ static bool build_type8(void)
 
 
 	/* Find and reserve some space in the dungeon.  Get center of room. */
-	if (!find_space(&y, &x, v_ptr->hgt, v_ptr->wid))
-		return (FALSE);
+	if (!find_space(&y, &x, v_ptr->hgt, v_ptr->wid)) return (FALSE);
 
 
 	/* Message */
-	if (cheat_room)
-		msg_print("Lesser Vault");
+	if (cheat_room) msg_print("Lesser Vault");
 
 	/* Boost the rating */
 	rating += v_ptr->rat;
 
 	/* (Sometimes) Cause a special feeling */
 	if ((p_ptr->depth <= 50) ||
-		(randint((p_ptr->depth - 40) * (p_ptr->depth - 40) + 1) < 400))
+	    (randint((p_ptr->depth - 40) * (p_ptr->depth - 40) + 1) < 400))
 	{
 		good_item_flag = TRUE;
 	}
 
 	/* Build the vault (never lit, icky, type 8) */
 	if (!build_vault(y, x, v_ptr->hgt, v_ptr->wid, v_text + v_ptr->text,
-			FALSE, TRUE, 8))
-		return (FALSE);
+		FALSE, TRUE, 8)) return (FALSE);
 
 	return (TRUE);
 }
@@ -5191,7 +4873,7 @@ static bool build_type9(void)
 
 		/* Accept each greater vault that is acceptable for this depth. */
 		if ((v_ptr->typ == 9) && (v_ptr->min_lev <= p_ptr->depth) &&
-			(v_ptr->max_lev >= p_ptr->depth))
+		    (v_ptr->max_lev >= p_ptr->depth))
 		{
 			v_idx[v_cnt++] = i;
 		}
@@ -5202,13 +4884,11 @@ static bool build_type9(void)
 
 
 	/* Find and reserve some space in the dungeon.  Get center of room. */
-	if (!find_space(&y, &x, v_ptr->hgt, v_ptr->wid))
-		return (FALSE);
+	if (!find_space(&y, &x, v_ptr->hgt, v_ptr->wid)) return (FALSE);
 
 
 	/* Message */
-	if (cheat_room)
-		msg_print("Greater Vault");
+	if (cheat_room) msg_print("Greater Vault");
 
 	/* Boost the rating */
 	rating += v_ptr->rat;
@@ -5219,8 +4899,7 @@ static bool build_type9(void)
 
 	/* Build the vault (never lit, icky, type 9) */
 	if (!build_vault(y, x, v_ptr->hgt, v_ptr->wid, v_text + v_ptr->text,
-			FALSE, TRUE, 9))
-		return (FALSE);
+		FALSE, TRUE, 9)) return (FALSE);
 
 	return (TRUE);
 }
@@ -5231,14 +4910,14 @@ static bool build_type9(void)
 
 /*
  * Type 10 -- Extremely large rooms.
- * 
+ *
  * These are the largest, most difficult to position, and thus highest-
- * priority rooms in the dungeon.  They should be rare, so as not to 
+ * priority rooms in the dungeon.  They should be rare, so as not to
  * interfere with greater vaults.
- * 
+ *
  *                     (huge chamber)
- * - A single starburst-shaped room of extreme size, usually dotted or 
- * even divided with irregularly-shaped fields of rubble. No special 
+ * - A single starburst-shaped room of extreme size, usually dotted or
+ * even divided with irregularly-shaped fields of rubble. No special
  * monsters.  Appears deeper than level 40.
  *
  */
@@ -5258,28 +4937,25 @@ static bool build_type10(void)
 	if (p_ptr->depth > 40)
 	{
 		/* This room is usually lit. */
-		if (rand_int(3) != 0)
-			light = TRUE;
-		else
-			light = FALSE;
+		if (rand_int(3) != 0) light = TRUE;
+		else light = FALSE;
 
 		/* Get a size */
 		height = (2 + randint(2)) * BLOCK_HGT;
-		width = (3 + randint(6)) * BLOCK_WID;
+		width  = (3 + randint(6)) * BLOCK_WID;
 
 		/* Find and reserve some space.  Get center of room. */
-		if (!find_space(&y0, &x0, height, width))
-			return (FALSE);
+		if (!find_space(&y0, &x0, height, width)) return (FALSE);
 
 		/* Locate the room */
 		y1 = y0 - height / 2;
 		x1 = x0 - width / 2;
-		y2 = y1 + height - 1;
-		x2 = x1 + width - 1;
+		y2 =  y1 + height - 1;
+		x2 =  x1 + width - 1;
 
 		/* Make a huge starburst room with optional light. */
-		if (!generate_starburst_room(y1, x1, y2, x2, light, FEAT_FLOOR,
-				FALSE)) return (FALSE);
+		if (!generate_starburst_room(y1, x1, y2, x2, light,
+			FEAT_FLOOR, FALSE)) return (FALSE);
 
 
 		/* Often, add rubble to break things up a bit. */
@@ -5301,8 +4977,8 @@ static bool build_type10(void)
 				x2_tmp = x1_tmp + width_tmp;
 
 				/* Make the rubble field. */
-				generate_starburst_room(y1_tmp, x1_tmp, y2_tmp, x2_tmp,
-					FALSE, FEAT_RUBBLE, FALSE);
+				generate_starburst_room(y1_tmp, x1_tmp, y2_tmp,
+					x2_tmp, FALSE, FEAT_RUBBLE, FALSE);
 			}
 		}
 
@@ -5318,7 +4994,7 @@ static bool build_type10(void)
 
 
 /*
- * Helper function that reads the room data table and returns the number 
+ * Helper function that reads the room data table and returns the number
  * of rooms, of a given type, we should build on this level.
  */
 static int num_rooms_allowed(int room_type)
@@ -5331,16 +5007,13 @@ static int num_rooms_allowed(int room_type)
 
 
 	/* No rooms allowed above their minimum depth. */
-	if (p_ptr->depth < rm_ptr->min_level)
-		return (0);
+	if (p_ptr->depth < rm_ptr->min_level) return (0);
 
 	/* No "nothing" rooms. */
-	if (room_type == 0)
-		return (0);
+	if (room_type == 0) return (0);
 
 	/* No special limit on ordinary rooms. */
-	if (room_type == 1)
-		return (DUN_ROOMS);
+	if (room_type == 1) return (DUN_ROOMS);
 
 
 	/* If below level 100, use the rarity value for level 100. */
@@ -5360,24 +5033,18 @@ static int num_rooms_allowed(int room_type)
 		/* Otherwise, use a weighted average of the nearest values. */
 		else
 		{
-			base_num =
-				((mod * rm_ptr->room_gen_num[(p_ptr->depth + 9) / 10]) +
-				((10 -
-						mod) * rm_ptr->room_gen_num[p_ptr->depth / 10])) /
-				10;
+			base_num = ((mod * rm_ptr->room_gen_num[(p_ptr->depth + 9) / 10]) +
+				((10 - mod) * rm_ptr->room_gen_num[p_ptr->depth / 10])) / 10;
 		}
 	}
 
 	/* Find out how many times we'll try to boost the room count. */
 	num_tries = 3 * base_num / 100;
-	if (num_tries < 2)
-		num_tries = (base_num < 12 ? 1 : 2);
-	if (num_tries > DUN_ROOMS / 2)
-		num_tries = DUN_ROOMS / 2;
+	if (num_tries < 2) num_tries = (base_num < 12 ? 1 : 2);
+	if (num_tries > DUN_ROOMS / 2) num_tries = DUN_ROOMS / 2;
 
 	/* No multiple huge rooms on any level. */
-	if (room_type == 10)
-		num_tries = 1;
+	if (room_type == 10) num_tries = 1;
 
 	/* Try several times to increase the number of rooms to build. */
 	for (i = 0; i < num_tries; i++)
@@ -5395,8 +5062,8 @@ static int num_rooms_allowed(int room_type)
 
 /*
  * Build a room of the given type.
- * 
- * Check to see if there will probably be enough space in the monster 
+ *
+ * Check to see if there will probably be enough space in the monster
  * and object arrays.
  */
 static bool room_build(int room_type)
@@ -5421,51 +5088,20 @@ static bool room_build(int room_type)
 	/* Build a room */
 	switch (room_type)
 	{
-			/* Find space for, position, and build the room asked for */
-		case 10:
-			if (!build_type10())
-				return (FALSE);
-			break;
-		case 9:
-			if (!build_type9())
-				return (FALSE);
-			break;
-		case 8:
-			if (!build_type8())
-				return (FALSE);
-			break;
-		case 7:
-			if (!build_type7())
-				return (FALSE);
-			break;
-		case 6:
-			if (!build_type6())
-				return (FALSE);
-			break;
-		case 5:
-			if (!build_type5())
-				return (FALSE);
-			break;
-		case 4:
-			if (!build_type4())
-				return (FALSE);
-			break;
-		case 3:
-			if (!build_type3())
-				return (FALSE);
-			break;
-		case 2:
-			if (!build_type2())
-				return (FALSE);
-			break;
-		case 1:
-			if (!build_type1())
-				return (FALSE);
-			break;
+		/* Find space for, position, and build the room asked for */
+		case 10: if (!build_type10()) return (FALSE); break;
+		case  9: if (!build_type9())  return (FALSE); break;
+		case  8: if (!build_type8())  return (FALSE); break;
+		case  7: if (!build_type7())  return (FALSE); break;
+		case  6: if (!build_type6())  return (FALSE); break;
+		case  5: if (!build_type5())  return (FALSE); break;
+		case  4: if (!build_type4())  return (FALSE); break;
+		case  3: if (!build_type3())  return (FALSE); break;
+		case  2: if (!build_type2())  return (FALSE); break;
+		case  1: if (!build_type1())  return (FALSE); break;
 
-			/* Paranoia */
-		default:
-			return (FALSE);
+		/* Paranoia */
+		default: return (FALSE);
 	}
 
 	/* Success */
@@ -5482,14 +5118,13 @@ static bool room_build(int room_type)
 
 
 /*
- * Given a current position (y1, x1), move towards the target grid 
+ * Given a current position (y1, x1), move towards the target grid
  * (y2, x2) either vertically or horizontally.
  *
- * If both vertical and horizontal directions seem equally good, 
+ * If both vertical and horizontal directions seem equally good,
  * prefer to move horizontally.
  */
-static void correct_dir(int *row_dir, int *col_dir, int y1, int x1, int y2,
-	int x2)
+static void correct_dir(int *row_dir, int *col_dir, int y1, int x1, int y2, int x2)
 {
 	/* Move vertically if vertical distance to target is greater. */
 	if (ABS(y1 - y2) > ABS(x1 - x2))
@@ -5508,11 +5143,10 @@ static void correct_dir(int *row_dir, int *col_dir, int y1, int x1, int y2,
 
 
 /*
- * Go in a semi-random direction from current location to target location.  
+ * Go in a semi-random direction from current location to target location.
  * Do not actually head away from the target grid.  Always make a turn.
  */
-static void adjust_dir(int *row_dir, int *col_dir, int y1, int x1, int y2,
-	int x2)
+static void adjust_dir(int *row_dir, int *col_dir, int y1, int x1, int y2, int x2)
 {
 	/* Always turn 90 degrees. */
 	if (*row_dir == 0)
@@ -5520,31 +5154,27 @@ static void adjust_dir(int *row_dir, int *col_dir, int y1, int x1, int y2,
 		*col_dir = 0;
 
 		/* On the y-axis of target - freely choose a side to turn to. */
-		if (y1 == y2)
-			*row_dir = ((rand_int(2) == 0) ? -1 : 1);
+		if (y1 == y2) *row_dir = ((rand_int(2) == 0) ? - 1 : 1);
 
 		/* Never turn away from target. */
-		else
-			*row_dir = ((y1 < y2) ? 1 : -1);
+		else *row_dir = ((y1 < y2) ? 1 : -1);
 	}
 	else
 	{
 		*row_dir = 0;
 
 		/* On the x-axis of target - freely choose a side to turn to. */
-		if (x1 == x2)
-			*col_dir = ((rand_int(2) == 0) ? -1 : 1);
+		if (x1 == x2) *col_dir = ((rand_int(2) == 0) ? - 1 : 1);
 
 		/* Never turn away from target. */
-		else
-			*col_dir = ((x1 < x2) ? 1 : -1);
+		else *col_dir = ((x1 < x2) ? 1 : -1);
 	}
 }
 
 
 /*
- * Go in a completely random orthongonal direction.  If we turn around 
- * 180 degrees, save the grid; it may be a good place to place stairs 
+ * Go in a completely random orthongonal direction.  If we turn around
+ * 180 degrees, save the grid; it may be a good place to place stairs
  * and/or the player.
  */
 static void rand_dir(int *row_dir, int *col_dir, int y, int x)
@@ -5576,11 +5206,13 @@ static void rand_dir(int *row_dir, int *col_dir, int y, int x)
 
 
 /* Terrain type is unalterable and impassable. */
-static bool unalterable(feat)
+static bool unalterable(byte feat)
 {
 	/* A few features are unalterable. */
-	if ((feat == FEAT_PERM_EXTRA) || (feat == FEAT_PERM_INNER) ||
-		(feat == FEAT_PERM_OUTER) || (feat == FEAT_PERM_SOLID))
+	if ((feat == FEAT_PERM_EXTRA) ||
+	    (feat == FEAT_PERM_INNER) ||
+	    (feat == FEAT_PERM_OUTER) ||
+	    (feat == FEAT_PERM_SOLID))
 	{
 		return (TRUE);
 	}
@@ -5590,7 +5222,7 @@ static bool unalterable(feat)
 }
 
 /*
- * Given a set of coordinates, return the index number of the room occupying 
+ * Given a set of coordinates, return the index number of the room occupying
  * the dungeon block this location is in.
  */
 static int get_room_index(int y, int x)
@@ -5600,8 +5232,7 @@ static int get_room_index(int y, int x)
 	int bx = x / BLOCK_WID;
 
 	/* Paranoia -- confirm that block is in the dungeon. */
-	if ((by > MAX_ROOMS_ROW) || (by > MAX_ROOMS_ROW))
-		return (-1);
+	if ((by > MAX_ROOMS_ROW) || (by > MAX_ROOMS_ROW)) return (-1);
 
 	/* Get the room index. */
 	return (dun->room_map[by][bx] - 1);
@@ -5613,7 +5244,7 @@ static int get_room_index(int y, int x)
  * Search for a vault entrance.
  *
  * Notes:
- * - This function looks in both directions, and chooses the nearest 
+ * - This function looks in both directions, and chooses the nearest
  *   entrance (if it has a choice).
  * - We assume rooms will have outer walls surrounding them.
  * - We assume the vault designer hasn't designed false entrances, or
@@ -5627,12 +5258,12 @@ static bool find_entrance(int row_dir, int col_dir, int *row1, int *col1)
 	int dy, dx;
 
 	/*
-	 * Initialize entrances found while looking in both directions, and 
+	 * Initialize entrances found while looking in both directions, and
 	 * the distances to them.
 	 */
-	int target_y[2] = { 0, 0 };
-	int target_x[2] = { 0, 0 };
-	int grids[2] = { 0, 0 };
+	int target_y[2] = {0, 0};
+	int target_x[2] = {0, 0};
+	int grids[2]    = {0, 0};
 
 
 	/* Search in both directions. */
@@ -5656,13 +5287,13 @@ static bool find_entrance(int row_dir, int col_dir, int *row1, int *col1)
 			{
 				if (dy_tmp == 0)
 				{
-					dy = ((j == 1) ? -1 : 1);
+					dy = ((j == 1) ? - 1 : 1);
 					dx = 0;
 				}
 				else
 				{
 					dy = 0;
-					dx = ((j == 1) ? -1 : 1);
+					dx = ((j == 1) ? - 1 : 1);
 				}
 
 				/* Look in chosen direction. */
@@ -5670,12 +5301,11 @@ static bool find_entrance(int row_dir, int col_dir, int *row1, int *col1)
 					(cave_feat[y + dy][x + dx] != FEAT_WALL_OUTER))
 				{
 					/*
-					 * Check the grid after this one.  If it belongs 
+					 * Check the grid after this one.  If it belongs
 					 * to the same room, we've found an entrance.
 					 */
-					if (get_room_index(y + dy,
-							x + dx) == get_room_index(y + dy + dy,
-							x + dx + dx))
+					if (get_room_index(y + dy, x + dx) ==
+						get_room_index(y + dy + dy, x + dx + dx))
 					{
 						target_y[i] = y + dy;
 						target_x[i] = x + dx;
@@ -5699,10 +5329,8 @@ static bool find_entrance(int row_dir, int col_dir, int *row1, int *col1)
 			}
 
 			/* Success or (known) failure. */
-			if (target_y[i] && target_x[i])
-				break;
-			if (stop_loop)
-				break;
+			if (target_y[i] && target_x[i]) break;
+			if (stop_loop) break;
 
 			/* Keep heading in the same direction. */
 			while (TRUE)
@@ -5715,7 +5343,7 @@ static bool find_entrance(int row_dir, int col_dir, int *row1, int *col1)
 				grids[i]++;
 
 				/*
-				 * We're back where we started.  Room either has no 
+				 * We're back where we started.  Room either has no
 				 * entrances, or we can't find them.
 				 */
 				if ((y == *row1) && (x == *col1))
@@ -5742,12 +5370,11 @@ static bool find_entrance(int row_dir, int col_dir, int *row1, int *col1)
 				else if (!unalterable(cave_feat[y + dy][x + dx]))
 				{
 					/*
-					 * Check the grid after this one.  If it belongs 
+					 * Check the grid after this one.  If it belongs
 					 * to the same room, we've found an entrance.
 					 */
-					if (get_room_index(y + dy,
-							x + dx) == get_room_index(y + dy + dy,
-							x + dx + dx))
+					if (get_room_index(y + dy, x + dx) ==
+						get_room_index(y + dy + dy, x + dx + dx))
 					{
 						target_y[i] = y + dy;
 						target_x[i] = x + dx;
@@ -5755,7 +5382,7 @@ static bool find_entrance(int row_dir, int col_dir, int *row1, int *col1)
 					}
 
 					/*
-					 * If we're in the same room, our likely best move 
+					 * If we're in the same room, our likely best move
 					 * is to keep moving along the permanent walls.
 					 */
 					else
@@ -5766,17 +5393,15 @@ static bool find_entrance(int row_dir, int col_dir, int *row1, int *col1)
 			}
 
 			/* Success. */
-			if (target_y[i] && target_x[i])
-				break;
+			if (target_y[i] && target_x[i]) break;
 
 			/* Failure. */
-			if (stop_loop)
-				break;
+			if (stop_loop) break;
 		}
 	}
 
 	/*
-	 * Compare reports.  Pick the only target available, or choose 
+	 * Compare reports.  Pick the only target available, or choose
 	 * the target that took less travelling to get to.
 	 */
 	if ((target_y[0] && target_x[0]) && (target_y[1] && target_x[1]))
@@ -5809,8 +5434,7 @@ static bool find_entrance(int row_dir, int col_dir, int *row1, int *col1)
 	}
 
 	/* No entrances found. */
-	else
-		return (FALSE);
+	else return (FALSE);
 }
 
 /*
@@ -5828,12 +5452,10 @@ static void try_entrance(int y0, int x0)
 		int x = x0 + ddx_ddd[i];
 
 		/* Ignore non-walls. */
-		if (cave_feat[y][x] < FEAT_MAGMA)
-			continue;
+		if (cave_feat[y][x] < FEAT_MAGMA) continue;
 
 		/* We require at least two walls. */
-		if ((k++) == 2)
-			place_random_door(y0, x0);
+		if ((k++) == 2) place_random_door(y0, x0);
 	}
 }
 
@@ -5847,12 +5469,10 @@ static void try_door(int y0, int x0)
 
 
 	/* Ignore walls */
-	if (cave_info[y0][x0] & (CAVE_WALL))
-		return;
+	if (cave_info[y0][x0] & (CAVE_WALL)) return;
 
 	/* Ignore room grids */
-	if (cave_info[y0][x0] & (CAVE_ROOM))
-		return;
+	if (cave_info[y0][x0] & (CAVE_ROOM)) return;
 
 	/* Occasional door (if allowed) */
 	if (rand_int(100) < DUN_TUN_JCT)
@@ -5865,30 +5485,27 @@ static void try_door(int y0, int x0)
 			x = x0 + ddx_ddd[i];
 
 			/* Skip impassable grids (or trees) */
-			if (cave_info[y][x] & (CAVE_WALL))
-				continue;
+			if (cave_info[y][x] & (CAVE_WALL)) continue;
 
 			/* Skip grids inside rooms */
-			if (cave_info[y][x] & (CAVE_ROOM))
-				continue;
+			if (cave_info[y][x] & (CAVE_ROOM)) continue;
 
 			/* We require at least two walls outside of rooms. */
-			if ((k++) == 2)
-				break;
+			if ((k++) == 2) break;
 		}
 
 		if (k == 2)
 		{
 			/* Check Vertical */
-			if ((cave_feat[y0 - 1][x0] >= FEAT_MAGMA) &&
-				(cave_feat[y0 + 1][x0] >= FEAT_MAGMA))
+			if ((cave_feat[y0-1][x0] >= FEAT_MAGMA) &&
+			    (cave_feat[y0+1][x0] >= FEAT_MAGMA))
 			{
 				place_random_door(y0, x0);
 			}
 
 			/* Check Horizontal */
-			else if ((cave_feat[y0][x0 - 1] >= FEAT_MAGMA) &&
-				(cave_feat[y0][x0 + 1] >= FEAT_MAGMA))
+			else if ((cave_feat[y0][x0-1] >= FEAT_MAGMA) &&
+			    (cave_feat[y0][x0+1] >= FEAT_MAGMA))
 			{
 				place_random_door(y0, x0);
 			}
@@ -5900,40 +5517,40 @@ static void try_door(int y0, int x0)
 
 
 /*
- * Constructs a tunnel between two points. 
+ * Constructs a tunnel between two points.
  *
  * The tunnelling code connects room centers together.  It is the respon-
- * sibility of rooms to ensure all grids in them are accessable from the 
+ * sibility of rooms to ensure all grids in them are accessable from the
  * center, or from a passable grid nearby if the center is a wall.
  *
  * (warnings)
- * This code is still beta-quality.  Use with care.  Known areas of 
- * weakness include: 
- * - A group of rooms may be connected to each other, and not to the rest 
+ * This code is still beta-quality.  Use with care.  Known areas of
+ * weakness include:
+ * - A group of rooms may be connected to each other, and not to the rest
  *   of the dungeon.  This problem is rare.
- * - While the entrance-finding code is very useful, sometimes the tunnel 
+ * - While the entrance-finding code is very useful, sometimes the tunnel
  *   gets lost on the way.
- * - On occasion, a tunnel will travel far too long.  It can even (rarely) 
+ * - On occasion, a tunnel will travel far too long.  It can even (rarely)
  *   happen that it would lock up the game if not artifically stopped.
- * - There are number of minor but annoying problems, both old and new, 
+ * - There are number of minor but annoying problems, both old and new,
  *   like excessive usage of tunnel grids, tunnels turning areas of the
  *   dungeon into Swiss cheese, and so on.
  * - This code is awfully, awfully long.
  *
  * (Handling the outer walls of rooms)
- * In order to place doors correctly, know when a room is connected, and 
- * keep entances and exits to rooms neat, we set and use several different 
- * kinds of granite.  Because of this, we must call this function before 
+ * In order to place doors correctly, know when a room is connected, and
+ * keep entances and exits to rooms neat, we set and use several different
+ * kinds of granite.  Because of this, we must call this function before
  * making streamers.
- * - "Outer" walls must surround rooms.  The code can handle outer walls 
+ * - "Outer" walls must surround rooms.  The code can handle outer walls
  * up to two grids thick (which is common in non-rectangular rooms).
- * - When outer wall is pierced, "solid" walls are created along the axis 
- * perpendicular to the direction of movement for three grids in each 
+ * - When outer wall is pierced, "solid" walls are created along the axis
+ * perpendicular to the direction of movement for three grids in each
  * direction.  This makes entrances tidy.
- * 
+ *
  * (Handling difficult terrain)
- * When an unalterable (permanent) wall is encountered, this code is 
- * capable of finding entrances and of using waypoints.  It is anticipated 
+ * When an unalterable (permanent) wall is encountered, this code is
+ * capable of finding entrances and of using waypoints.  It is anticipated
  * that this will make vaults behave better than they did.
  *
  * Useful terrain values:
@@ -5980,7 +5597,7 @@ void build_tunnel(int start_room, int end_room)
 
 	/* Initialize some movement counters */
 	int adjust_dir_timer = randint(DUN_TUN_ADJ * 2);
-	int rand_dir_timer = randint(DUN_TUN_RND * 2);
+	int rand_dir_timer   = randint(DUN_TUN_RND * 2);
 	int correct_dir_timer = 0;
 
 
@@ -5995,13 +5612,12 @@ void build_tunnel(int start_room, int end_room)
 	while ((row1 != initial_row2) || (col1 != initial_col2))
 	{
 		/* Stop when tunnel is too long, or we want to stop. */
-		if ((leave) || (dun->tunn_n == TUNN_MAX) || (j++ == 400))
-			break;
+		if ((leave) || (dun->tunn_n == TUNN_MAX) || (j++ == 400)) break;
 
-		/* 
-		 * If we've reached a waypoint, the source and destination rooms 
-		 * should be connected to each other now, but they may not be to 
-		 * the rest of the network.  Get another room center at random, 
+		/*
+		 * If we've reached a waypoint, the source and destination rooms
+		 * should be connected to each other now, but they may not be to
+		 * the rest of the network.  Get another room center at random,
 		 * and move towards it.
 		 */
 		if ((row1 == row2) && (col1 == col2))
@@ -6009,8 +5625,7 @@ void build_tunnel(int start_room, int end_room)
 			while (TRUE)
 			{
 				i = rand_int(dun->cent_n);
-				if ((i != start_room) && (i != end_room))
-					break;
+				if ((i != start_room) && (i != end_room)) break;
 			}
 
 			row2 = initial_row2 = dun->cent[i].y;
@@ -6062,12 +5677,9 @@ void build_tunnel(int start_room, int end_room)
 			else
 			{
 				/* Count down times until next movement changes. */
-				if (adjust_dir_timer > 0)
-					adjust_dir_timer--;
-				if (rand_dir_timer > 0)
-					rand_dir_timer--;
-				if (correct_dir_timer > 0)
-					correct_dir_timer--;
+				if (adjust_dir_timer > 0) adjust_dir_timer--;
+				if (rand_dir_timer > 0) rand_dir_timer--;
+				if (correct_dir_timer > 0) correct_dir_timer--;
 
 				/* Make a random turn, set timer. */
 				if (rand_dir_timer == 0)
@@ -6090,8 +5702,7 @@ void build_tunnel(int start_room, int end_room)
 				/* Go in correct direction. */
 				else if (correct_dir_timer == 0)
 				{
-					correct_dir(&row_dir, &col_dir, row1, col1, row2,
-						col2);
+					correct_dir(&row_dir, &col_dir, row1, col1, row2, col2);
 
 					/* Don't use again unless needed. */
 					correct_dir_timer = -1;
@@ -6115,8 +5726,7 @@ void build_tunnel(int start_room, int end_room)
 			tmp_col = col1 + col_dir;
 
 			/* Our destination is illegal - stop. */
-			if (!in_bounds_fully(tmp_row, tmp_col))
-				break;
+			if (!in_bounds_fully(tmp_row, tmp_col)) break;
 		}
 
 		/* Tunnel through dungeon granite. */
@@ -6149,43 +5759,36 @@ void build_tunnel(int start_room, int end_room)
 			x0 = tmp_col + col_dir;
 
 			/* No annoying little alcoves near edge. */
-			if (!in_bounds_fully(y0, x0))
-				continue;
+			if (!in_bounds_fully(y0, x0)) continue;
 
 
 			/* Disallow door in next grid */
 			door_flag = FALSE;
 
 			/* Hack -- delay turns */
-			adjust_dir_timer++;
-			rand_dir_timer++;
+			adjust_dir_timer++;  rand_dir_timer++;
 
 			/* Navigate around various kinds of walls */
 			if ((cave_feat[y0][x0] == FEAT_WALL_SOLID) ||
-				(cave_feat[y0][x0] == FEAT_WALL_INNER) ||
-				(unalterable(cave_feat[y0][x0])))
+			    (cave_feat[y0][x0] == FEAT_WALL_INNER) ||
+			    (unalterable(cave_feat[y0][x0])))
 			{
 				for (i = 0; i < 2; i++)
 				{
 					if (i == 0)
 					{
 						/* Check the more direct route first. */
-						adjust_dir(&row_dir, &col_dir, row1, col1, row2,
-							col2);
+						adjust_dir(&row_dir, &col_dir, row1, col1, row2, col2);
 
 						/* Verify that we haven't just been here. */
-						if ((dun->tunn_n == 0) ||
-							!(dun->tunn[dun->tunn_n - 1].y ==
-								row1 + row_dir) ||
-							!(dun->tunn[dun->tunn_n - 1].x ==
-								col1 + col_dir))
+						if ((dun->tunn_n == 0) || !(dun->tunn[dun->tunn_n - 1].y == row1 + row_dir) ||
+						    !(dun->tunn[dun->tunn_n - 1].x == col1 + col_dir))
 						{
 							tmp_row = row1 + row_dir;
 							tmp_col = col1 + col_dir;
 						}
 
-						else
-							continue;
+						else continue;
 					}
 
 					else
@@ -6196,9 +5799,9 @@ void build_tunnel(int start_room, int end_room)
 					}
 
 					if ((!unalterable(cave_feat[tmp_row][tmp_col])) &&
-						(cave_feat[tmp_row][tmp_col] != FEAT_WALL_SOLID) &&
-						(cave_feat[tmp_row][tmp_col] != FEAT_WALL_OUTER) &&
-						(cave_feat[tmp_row][tmp_col] != FEAT_WALL_INNER))
+					    (cave_feat[tmp_row][tmp_col] != FEAT_WALL_SOLID) &&
+					    (cave_feat[tmp_row][tmp_col] != FEAT_WALL_OUTER) &&
+					    (cave_feat[tmp_row][tmp_col] != FEAT_WALL_INNER))
 					{
 						/* Accept the location */
 						row1 = tmp_row;
@@ -6217,8 +5820,7 @@ void build_tunnel(int start_room, int end_room)
 					}
 
 					/* No luck. */
-					if (i == 1)
-						continue;
+					if (i == 1) continue;
 				}
 			}
 
@@ -6257,8 +5859,7 @@ void build_tunnel(int start_room, int end_room)
 						if (i == 0)
 						{
 							/* Check the more direct route first. */
-							adjust_dir(&row_dir, &col_dir, row1, col1,
-								row2, col2);
+							adjust_dir(&row_dir, &col_dir, row1, col1, row2, col2);
 
 							tmp_row = row1 + row_dir;
 							tmp_col = col1 + col_dir;
@@ -6271,12 +5872,9 @@ void build_tunnel(int start_room, int end_room)
 						}
 
 						if ((!unalterable(cave_feat[tmp_row][tmp_col])) &&
-							(cave_feat[tmp_row][tmp_col] !=
-								FEAT_WALL_SOLID) &&
-							(cave_feat[tmp_row][tmp_col] !=
-								FEAT_WALL_OUTER) &&
-							(cave_feat[tmp_row][tmp_col] !=
-								FEAT_WALL_INNER))
+						    (cave_feat[tmp_row][tmp_col] != FEAT_WALL_SOLID) &&
+						    (cave_feat[tmp_row][tmp_col] != FEAT_WALL_OUTER) &&
+						    (cave_feat[tmp_row][tmp_col] != FEAT_WALL_INNER))
 						{
 							/* Accept the location */
 							row1 = tmp_row;
@@ -6317,8 +5915,8 @@ void build_tunnel(int start_room, int end_room)
 			}
 
 			/* Forbid re-entry near this piercing. */
-			if ((!unalterable(cave_feat[row1 + row_dir][col1 + col_dir]))
-				&& (cave_info[row1][col1] & (CAVE_ROOM)))
+			if ((!unalterable(cave_feat[row1 + row_dir][col1 + col_dir])) &&
+				(cave_info[row1][col1] & (CAVE_ROOM)))
 			{
 				if (row_dir)
 				{
@@ -6326,7 +5924,7 @@ void build_tunnel(int start_room, int end_room)
 					{
 						/* Convert adjacent "outer" walls */
 						if ((in_bounds(row1, x)) &&
-							(cave_feat[row1][x] == FEAT_WALL_OUTER))
+						    (cave_feat[row1][x] == FEAT_WALL_OUTER))
 						{
 							/* Change the wall to a "solid" wall */
 							cave_set_feat(row1, x, FEAT_WALL_SOLID);
@@ -6339,7 +5937,7 @@ void build_tunnel(int start_room, int end_room)
 					{
 						/* Convert adjacent "outer" walls */
 						if ((in_bounds(y, col1)) &&
-							(cave_feat[y][col1] == FEAT_WALL_OUTER))
+						    (cave_feat[y][col1] == FEAT_WALL_OUTER))
 						{
 							/* Change the wall to a "solid" wall */
 							cave_set_feat(y, col1, FEAT_WALL_SOLID);
@@ -6359,8 +5957,7 @@ void build_tunnel(int start_room, int end_room)
 						dun->connected[start_room] = TRUE;
 
 						/* If our destination room is connected, we're done. */
-						if (dun->connected[end_room])
-							leave = TRUE;
+						if (dun->connected[end_room]) leave = TRUE;
 					}
 
 					/* If our start room was connected, this one is too. */
@@ -6391,8 +5988,8 @@ void build_tunnel(int start_room, int end_room)
 					y = tmp_row + row_dir;
 					x = tmp_col + col_dir;
 
-					/* If the next grid is outer wall, we know we need 
-					 * to find an entrance.  Otherwise, travel through 
+					/* If the next grid is outer wall, we know we need
+					 * to find an entrance.  Otherwise, travel through
 					 * the wall.
 					 */
 					if (cave_feat[y][x] != FEAT_WALL_OUTER)
@@ -6461,30 +6058,26 @@ void build_tunnel(int start_room, int end_room)
 				for (i = 0; i < 2; i++)
 				{
 					/*
-					 * Try going in the direction that best approches 
-					 * the target first.  On the 2nd try, check the 
+					 * Try going in the direction that best approches
+					 * the target first.  On the 2nd try, check the
 					 * opposite side.
 					 */
 					if (col_dir == 0)
 					{
 						dy = 0;
-						if (i == 0)
-							dx = ((col1 < col2) ? 1 : -1);
-						else
-							dx = ((col1 < col2) ? -1 : 1);
+						if (i == 0) dx = ((col1 < col2) ?  1 : -1);
+						else        dx = ((col1 < col2) ? -1 :  1);
 					}
 					else
 					{
 						dx = 0;
-						if (i == 0)
-							dy = ((row1 < row2) ? 1 : -1);
-						else
-							dy = ((row1 < row2) ? -1 : 1);
+						if (i == 0) dy = ((row1 < row2) ?  1 : -1);
+						else        dy = ((row1 < row2) ? -1 :  1);
 					}
 
 					/* Do not accept floor unless necessary. */
 					/* if ((cave_feat[row1 + dy][col1 + dx] == FEAT_FLOOR)
-					 * && (i == 0)) continue; */
+						&& (i == 0)) continue; */
 
 
 					/* Check to see if grid to this side is alterable. */
@@ -6509,8 +6102,7 @@ void build_tunnel(int start_room, int end_room)
 					else if (i == 1)
 					{
 						/* If we previously found floor, accept the floor. */
-						if (cave_feat[row1 - (dy)][col1 - (dx)] ==
-							FEAT_FLOOR)
+						if (cave_feat[row1 -(dy)][col1 -(dx)] == FEAT_FLOOR)
 						{
 							/* Change direction. */
 							row_dir = -(dy);
@@ -6595,7 +6187,7 @@ void build_tunnel(int start_room, int end_room)
 		}
 
 		/*
-		 * Handle all passable terrain outside of rooms (this is 
+		 * Handle all passable terrain outside of rooms (this is
 		 * usually another corridor).
 		 */
 		else if (passable(cave_feat[tmp_row][tmp_col]))
@@ -6621,8 +6213,8 @@ void build_tunnel(int start_room, int end_room)
 				/* Mark start room connected. */
 				dun->connected[start_room] = TRUE;
 
-				/* 
-				 * If our destination room isn't connected, jump to 
+				/*
+				 * If our destination room isn't connected, jump to
 				 * its center, and head towards the start room.
 				 */
 				if (dun->connected[end_room] == FALSE)
@@ -6677,8 +6269,7 @@ void build_tunnel(int start_room, int end_room)
 		x = dun->wall[i].x;
 
 		/* Sometimes, make a door in the entranceway */
-		if (rand_int(100) < DUN_TUN_PEN)
-			try_entrance(y, x);
+		if (rand_int(100) < DUN_TUN_PEN) try_entrance(y, x);
 	}
 
 
@@ -6694,14 +6285,14 @@ void build_tunnel(int start_room, int end_room)
 
 
 /*
- * Creation of themed levels.  Use a set of flags to ensure that no level 
- * is built more than once.  Store the current themed level number for later 
+ * Creation of themed levels.  Use a set of flags to ensure that no level
+ * is built more than once.  Store the current themed level number for later
  * reference.  -LM-
  *
- * Hack -- use a hardcoded table to obtain certain information we need 
- * before initializing the t_info arrays. 
+ * Hack -- use a hardcoded table to obtain certain information we need
+ * before initializing the t_info arrays.
  *
- * see "lib/edit/t_info.txt".  
+ * see "lib/edit/t_info.txt".
  */
 static bool build_themed_level(void)
 {
@@ -6713,11 +6304,10 @@ static bool build_themed_level(void)
 	 * Down stairs aren't allowed on quest levels, and we must give
 	 * a chance for the quest monsters to appear.
 	 */
-	if (is_quest(p_ptr->depth))
-		return (FALSE);
+	if (is_quest(p_ptr->depth)) return (FALSE);
 
 	/* Pick a themed level at random.  Our patience gives out after 40 tries. */
-	for (i = 0; i < 40; i++)
+	for(i = 0; i < 40; i++)
 	{
 		/* Select a random themed level record. */
 		choice = randint(THEME_MAX);
@@ -6727,20 +6317,17 @@ static bool build_themed_level(void)
 		 */
 		if ((!(p_ptr->themed_level_appeared & (1L << (choice - 1)))) &&
 			(themed_levels[choice - 1][3] <= p_ptr->depth) &&
-			(themed_levels[choice - 1][4] >= p_ptr->depth))
-			break;
+			(themed_levels[choice - 1][4] >= p_ptr->depth)) break;
 
 		/* Admit failure. */
-		if (i == 39)
-			return (FALSE);
+		if (i == 39) return (FALSE);
 	}
 
 	/*
-	 * Initialize the info arrays for the chosen themed level only.  Do 
+	 * Initialize the info arrays for the chosen themed level only.  Do
 	 * not build the themed level if forbidden, or if an error occurs.
 	 */
-	if (init_t_info(choice))
-		return (FALSE);
+	if (init_t_info(choice)) return (FALSE);
 
 	/* Access the chosen themed level */
 	t_ptr = &t_info[choice];
@@ -6750,8 +6337,7 @@ static bool build_themed_level(void)
 	msg_print("Please wait.  This may take a little while.");
 
 	/* Display the message */
-	if (!fresh_after)
-		Term_fresh();
+	if (!fresh_after) Term_fresh();
 
 
 	/* Indicate that the player is on the selected themed level. */
@@ -6759,8 +6345,8 @@ static bool build_themed_level(void)
 
 	/* Build the themed level. */
 	if (!build_vault(0, 0, themed_levels[choice - 1][1],
-			themed_levels[choice - 1][2], t_text + t_ptr->text, FALSE,
-			FALSE, 0))
+		themed_levels[choice - 1][2], t_text + t_ptr->text,
+		FALSE, FALSE, 0))
 	{
 		/* Oops.  We're /not/ on a themed level. */
 		p_ptr->themed_level = 0;
@@ -6771,7 +6357,6 @@ static bool build_themed_level(void)
 	/* Indicate that this theme is built, and should not appear again. */
 	p_ptr->themed_level_appeared |= (1L << (choice - 1));
 
-	angtk_eval("set", "saw_themed_level", "1", NULL); /* TNB */
 
 	/* Kill the themed level arrays */
 	kill_t_info();
@@ -6782,12 +6367,12 @@ static bool build_themed_level(void)
 
 
 /*
- * Generate a new dungeon level.  Determine if the level is destroyed, 
- * empty, or themed.  If themed, create a themed level.  Otherwise, build 
- * up to DUN_ROOMS rooms, type by type, in descending order of size and 
+ * Generate a new dungeon level.  Determine if the level is destroyed,
+ * empty, or themed.  If themed, create a themed level.  Otherwise, build
+ * up to DUN_ROOMS rooms, type by type, in descending order of size and
  * difficulty.
  *
- * Build the dungeon borders, scramble and connect the rooms.  Place stairs, 
+ * Build the dungeon borders, scramble and connect the rooms.  Place stairs,
  * doors, and random monsters, objects, and traps.  Place any quest monsters.
  *
  * We mark grids "icky" to indicate the presence of a vault.
@@ -6804,7 +6389,7 @@ static void cave_gen(void)
 	int rooms_built = 0;
 
 	/* Build rooms in descending order of difficulty. */
-	byte room_build_order[ROOM_MAX] = { 10, 9, 6, 8, 5, 7, 4, 3, 2, 1, 0 };
+	byte room_build_order[ROOM_MAX] = {10, 9, 6, 8, 5, 7, 4, 3, 2, 1, 0};
 
 	bool destroyed = FALSE;
 	bool dummy;
@@ -6820,11 +6405,10 @@ static void cave_gen(void)
 
 	/* It is possible for levels to be themed. */
 	if ((p_ptr->depth >= 20) && ((turn - old_turn) >= 1000) &&
-		(rand_int(THEMED_LEVEL_CHANCE) == 0) && build_themed_level())
+	    (rand_int(THEMED_LEVEL_CHANCE) == 0) && build_themed_level())
 	{
 		/* Message. */
-		if (cheat_room)
-			msg_print("Themed level");
+		if (cheat_room) msg_print("Themed level");
 
 		/* Nothing more to do. */
 		return;
@@ -6832,11 +6416,10 @@ static void cave_gen(void)
 
 	/* It is possible for levels to be moria-style. */
 	if ((p_ptr->depth >= 10) && (p_ptr->depth < 40) &&
-		(rand_int(MORIA_LEVEL_CHANCE) == 0))
+	    (rand_int(MORIA_LEVEL_CHANCE) == 0))
 	{
 		moria_level = TRUE;
-		if (cheat_room)
-			msg_print("Moria level");
+		if (cheat_room) msg_print("Moria level");
 
 		/* Moria levels do not have certain kinds of rooms. */
 		for (i = 0; i < ROOM_MAX; i++)
@@ -6855,8 +6438,7 @@ static void cave_gen(void)
 		/* Destroyed levels do not have certain kinds of rooms. */
 		for (i = 0; i < ROOM_MAX; i++)
 		{
-			if (room_build_order[i] > 5)
-				room_build_order[i] = 0;
+			if (room_build_order[i] > 5) room_build_order[i] = 0;
 		}
 	}
 
@@ -6909,7 +6491,7 @@ static void cave_gen(void)
 	dun->cent_n = 0;
 
 
-	/* 
+	/*
 	 * Build each type of room in turn until we cannot build any more.
 	 */
 	for (i = 0; i < ROOM_MAX; i++)
@@ -6921,33 +6503,27 @@ static void cave_gen(void)
 		num_to_build = num_rooms_allowed(room_type);
 
 		/* No vaults on Quest levels (for now) -BR- */
-		if (is_quest(p_ptr->depth) && ((room_type == 8) ||
-				(room_type == 9))) num_to_build = 0;
+		if (is_quest(p_ptr->depth) && ((room_type == 8) || (room_type ==9))) num_to_build = 0;
 
 		/* Try to build all we are allowed. */
 		for (j = 0; j < num_to_build; j++)
 		{
 			/* Stop building rooms when we hit the maximum. */
-			if (rooms_built >= DUN_ROOMS)
-				break;
+			if (rooms_built >= DUN_ROOMS) break;
 
 			/* Build the room. */
 			if (room_build(room_type))
 			{
 				/* Increase the room built count. */
-				if (room_type == 10)
-					rooms_built += 5;
+				if (room_type == 10) rooms_built += 5;
 				else if ((room_type == 6) || (room_type == 9))
 					rooms_built += 3;
-				else if (room_type == 8)
-					rooms_built += 2;
-				else
-					rooms_built++;
+				else if (room_type == 8) rooms_built += 2;
+				else rooms_built++;
 			}
 
 			/* Go to next type of room on failure. */
-			else
-				break;
+			else break;
 		}
 	}
 
@@ -7004,10 +6580,10 @@ static void cave_gen(void)
 		{
 			for (bx = 0; bx < 18; bx++)
 			{
-				if (dun->room_map[by][bx] == pick2 + 1)
-					dun->room_map[by][bx] = pick1 + 1;
+				if      (dun->room_map[by][bx] == pick2 + 1)
+				         dun->room_map[by][bx] =  pick1 + 1;
 				else if (dun->room_map[by][bx] == pick1 + 1)
-					dun->room_map[by][bx] = pick2 + 1;
+				         dun->room_map[by][bx] =  pick2 + 1;
 			}
 		}
 	}
@@ -7022,10 +6598,8 @@ static void cave_gen(void)
 	for (i = 0; i < dun->cent_n; i++)
 	{
 		/* Connect the room to the next room. */
-		if (i == dun->cent_n - 1)
-			build_tunnel(dun->cent_n - 1, 0);
-		else
-			build_tunnel(i, i + 1);
+		if (i == dun->cent_n - 1) build_tunnel(dun->cent_n - 1, 0);
+		else build_tunnel(i, i + 1);
 	}
 
 	/* Place tunnel doors */
@@ -7057,8 +6631,7 @@ static void cave_gen(void)
 
 
 	/* Destroy the level if necessary */
-	if (destroyed)
-		destroy_level(TRUE);
+	if (destroyed) destroy_level(TRUE);
 
 
 	/* Place 3 or 4 down stairs near some walls */
@@ -7073,34 +6646,31 @@ static void cave_gen(void)
 
 	/* Basic "amount" */
 	k = (p_ptr->depth / 3);
-	if (k > 10)
-		k = 10;
-	if (k < 2)
-		k = 2;
+	if (k > 10) k = 10;
+	if (k < 2) k = 2;
 
 
 	/* Pick a base number of monsters */
 	i = MIN_M_ALLOC_LEVEL + randint(8);
 
 	/* Moria levels have a lot more monsters. */
-	if (moria_level)
-		i *= 2;
+	if (moria_level) i *= 2;
 
 	/* Moria levels have a high proportion of cave dwellers. */
 	if (moria_level)
 	{
 		/* Set global monster restriction variables. */
-		mon_restrict('0', (byte) p_ptr->depth, &dummy, TRUE);
+		mon_restrict('0', (byte)p_ptr->depth, &dummy, TRUE);
 	}
 	else
 	{
 		/* Remove all monster restrictions. */
-		mon_restrict('\0', (byte) p_ptr->depth, &dummy, TRUE);
+		mon_restrict('\0', (byte)p_ptr->depth, &dummy, TRUE);
 	}
 
 	/* Build the monster probability table. */
 	monster_level = p_ptr->depth;
-	(void) get_mon_num(monster_level);
+	(void)get_mon_num(monster_level);
 
 	/* Put some monsters in the dungeon */
 	for (j = i + k; j > 0; j--)
@@ -7109,17 +6679,17 @@ static void cave_gen(void)
 		if ((get_mon_num_hook) && (j < 5))
 		{
 			/* Remove all monster restrictions. */
-			mon_restrict('\0', (byte) p_ptr->depth, &dummy, TRUE);
+			mon_restrict('\0', (byte)p_ptr->depth, &dummy, TRUE);
 
 			/* Build the monster probability table. */
-			(void) get_mon_num(p_ptr->depth);
+			(void)get_mon_num(p_ptr->depth);
 		}
 
-		/* 
-		 * Place a random monster (quickly), but not in grids marked 
+		/*
+		 * Place a random monster (quickly), but not in grids marked
 		 * "CAVE_TEMP".
 		 */
-		(void) alloc_monster(0, TRUE, TRUE);
+		(void)alloc_monster(0, TRUE, TRUE);
 	}
 
 	/* Ensure quest monsters */
@@ -7132,7 +6702,8 @@ static void cave_gen(void)
 
 			/* Ensure quest monsters */
 			if ((r_ptr->flags1 & (RF1_QUESTOR)) &&
-				(r_ptr->level == p_ptr->depth) && (r_ptr->cur_num <= 0))
+			    (r_ptr->level == p_ptr->depth) &&
+			    (r_ptr->cur_num < 1))
 			{
 				int y, x;
 
@@ -7142,8 +6713,7 @@ static void cave_gen(void)
 					y = rand_int(DUNGEON_HGT);
 					x = rand_int(DUNGEON_WID);
 
-					if (cave_naked_bold(y, x))
-						break;
+					if (cave_exist_mon(r_ptr, y, x, FALSE)) break;
 				}
 
 				/* Place the questor */
@@ -7159,14 +6729,11 @@ static void cave_gen(void)
 	alloc_object(ALLOC_SET_CORR, ALLOC_TYP_RUBBLE, randint(k));
 
 	/* Put some objects in rooms */
-	alloc_object(ALLOC_SET_ROOM, ALLOC_TYP_OBJECT,
-		Rand_normal(DUN_AMT_ROOM, 3));
+	alloc_object(ALLOC_SET_ROOM, ALLOC_TYP_OBJECT, Rand_normal(DUN_AMT_ROOM, 3));
 
 	/* Put some objects/gold in the dungeon */
-	alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_OBJECT,
-		Rand_normal(DUN_AMT_ITEM, 3));
-	alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_GOLD, Rand_normal(DUN_AMT_GOLD,
-			3));
+	alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_OBJECT, Rand_normal(DUN_AMT_ITEM, 3));
+	alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_GOLD, Rand_normal(DUN_AMT_GOLD, 3));
 
 
 	/* Clear "temp" flags. */
@@ -7207,13 +6774,9 @@ static void build_store(int n, int yy, int xx)
 {
 	int y, x, y0, x0, y1, x1, y2, x2, tmp;
 
-#if 1 /* TNB */
-	int qy = 0;
-	int qx = 0;
-#else /* TNB */
 	int qy = OLD_SCREEN_HGT;
 	int qx = OLD_SCREEN_WID;
-#endif /* TNB */
+
 
 	/* Find the "center" of the store */
 	y0 = qy + yy * 9 + 6;
@@ -7239,8 +6802,10 @@ static void build_store(int n, int yy, int xx)
 	tmp = rand_int(4);
 
 	/* Re-roll "annoying" doors */
-	if (((tmp == 0) && (yy == 1)) || ((tmp == 1) && (yy == 0)) ||
-		((tmp == 2) && (xx == 3)) || ((tmp == 3) && (xx == 0)))
+	if (((tmp == 0) && (yy == 1)) ||
+	    ((tmp == 1) && (yy == 0)) ||
+	    ((tmp == 2) && (xx == 3)) ||
+	    ((tmp == 3) && (xx == 0)))
 	{
 		/* Pick a new direction */
 		tmp = rand_int(4);
@@ -7249,7 +6814,7 @@ static void build_store(int n, int yy, int xx)
 	/* Extract a "door location" */
 	switch (tmp)
 	{
-			/* Bottom side */
+		/* Bottom side */
 		case 0:
 		{
 			y = y2;
@@ -7257,7 +6822,7 @@ static void build_store(int n, int yy, int xx)
 			break;
 		}
 
-			/* Top side */
+		/* Top side */
 		case 1:
 		{
 			y = y1;
@@ -7265,7 +6830,7 @@ static void build_store(int n, int yy, int xx)
 			break;
 		}
 
-			/* Right side */
+		/* Right side */
 		case 2:
 		{
 			y = rand_range(y1, y2);
@@ -7273,7 +6838,7 @@ static void build_store(int n, int yy, int xx)
 			break;
 		}
 
-			/* Left side */
+		/* Left side */
 		default:
 		{
 			y = rand_range(y1, y2);
@@ -7300,13 +6865,8 @@ static void town_gen_hack(void)
 {
 	int y, x, k, n;
 
-#if 1 /* TNB */
-	int qy = 0;
-	int qx = 0;
-#else /* TNB */
 	int qy = OLD_SCREEN_HGT;
 	int qx = OLD_SCREEN_WID;
-#endif /* TNB */
 
 	int rooms[MAX_STORES];
 
@@ -7319,8 +6879,7 @@ static void town_gen_hack(void)
 
 
 	/* Prepare an Array of "remaining stores", and count them */
-	for (n = 0; n < MAX_STORES; n++)
-		rooms[n] = n;
+	for (n = 0; n < MAX_STORES; n++) rooms[n] = n;
 
 	/* Place two rows of stores */
 	for (y = 0; y < 2; y++)
@@ -7349,8 +6908,7 @@ static void town_gen_hack(void)
 		x = qx + rand_range(3, OLD_SCREEN_WID - 4);
 
 		/* Require a "naked" floor grid */
-		if (cave_naked_bold(y, x))
-			break;
+		if (cave_naked_bold(y, x)) break;
 	}
 
 	/* Clear previous contents, add down stairs */
@@ -7426,15 +6984,6 @@ static void town_gen(void)
 		}
 	}
 
-#if 1 /* TNB */
-
-	g_cave_hgt = OLD_SCREEN_HGT;
-	g_cave_wid = OLD_SCREEN_WID;
-
-	qy = qx = 0;
-
-#endif /* TNB */
-
 	/* Boundary walls (see town_illuminate() */
 	for (x = qx; x < qx + OLD_SCREEN_WID; x++)
 	{
@@ -7450,9 +6999,9 @@ static void town_gen(void)
 	}
 
 	/* Then place some floors */
-	for (y = qy + 1; y < qy + OLD_SCREEN_HGT - 1; y++)
+	for (y = qy+1; y < qy+OLD_SCREEN_HGT-1; y++)
 	{
-		for (x = qx + 1; x < qx + OLD_SCREEN_WID - 1; x++)
+		for (x = qx+1; x < qx+OLD_SCREEN_WID-1; x++)
 		{
 			/* Create empty floor */
 			cave_set_feat(y, x, FEAT_FLOOR);
@@ -7469,7 +7018,7 @@ static void town_gen(void)
 	for (i = 0; i < residents; i++)
 	{
 		/* Make a resident */
-		(void) alloc_monster(3, TRUE, FALSE);
+		(void)alloc_monster(3, TRUE, FALSE);
 	}
 }
 
@@ -7482,8 +7031,8 @@ static void town_gen(void)
  * Hack -- allow auto-scumming via a gameplay option.
  *
  * Note that this function resets flow data and grid flags directly.
- * Note that this function does not reset features, monsters, or objects.  
- * Features are left to the town and dungeon generation functions, and 
+ * Note that this function does not reset features, monsters, or objects.
+ * Features are left to the town and dungeon generation functions, and
  * "wipe_m_list()" and "wipe_o_list()" handle monsters and objects.
  */
 void generate_cave(void)
@@ -7494,9 +7043,9 @@ void generate_cave(void)
 	character_dungeon = FALSE;
 
 	/* Reset trap detection region for disturbance */
-	p_ptr->dtrap_x = 0;
-	p_ptr->dtrap_y = 0;
-	p_ptr->dtrap_rad = 0;
+	p_ptr->dtrap_x=0;
+	p_ptr->dtrap_y=0;
+	p_ptr->dtrap_rad=0;
 
 	/* Assume level is not themed. */
 	p_ptr->themed_level = 0;
@@ -7526,9 +7075,6 @@ void generate_cave(void)
 				cave_when[y][x] = 0;
 #endif /* MONSTER_FLOW */
 
-				g_grid[y][x].dark = GRID_LITE_DARK; /* TNB */
-				g_grid[y][x].xtra = 0; /* TNB */
-				g_grid[y][x].shape = 0; /* TNB */
 			}
 		}
 
@@ -7550,22 +7096,12 @@ void generate_cave(void)
 		/* Nothing good here yet */
 		rating = 0;
 
-		g_cave_hgt = DUNGEON_HGT; /* TNB */
-		g_cave_wid = DUNGEON_WID; /* TNB */
-
 		/* Build the town */
 		if (!p_ptr->depth)
 		{
 			/* Make a town */
 			town_gen();
 		}
-
-#ifdef ALLOW_REMEMBER_RECALL /* TNB */
-		else if (wor_load())
-		{
-			return;
-		}
-#endif /* ALLOW_REMEMBER_RECALL -- TNB */
 
 		/* Build a real level */
 		else
@@ -7578,44 +7114,24 @@ void generate_cave(void)
 
 
 		/* Extract the feeling */
-		if (rating > 50 + p_ptr->depth)
-			feeling = 2;
-		else if (rating > 40 + 4 * p_ptr->depth / 5)
-			feeling = 3;
-		else if (rating > 30 + 3 * p_ptr->depth / 5)
-			feeling = 4;
-		else if (rating > 20 + 2 * p_ptr->depth / 5)
-			feeling = 5;
-		else if (rating > 15 + 1 * p_ptr->depth / 3)
-			feeling = 6;
-		else if (rating > 10 + 1 * p_ptr->depth / 5)
-			feeling = 7;
-		else if (rating > 5 + 1 * p_ptr->depth / 10)
-			feeling = 8;
-		else if (rating > 0)
-			feeling = 9;
-		else
-			feeling = 10;
+		if      (rating > 50 +     p_ptr->depth    ) feeling = 2;
+		else if (rating > 40 + 4 * p_ptr->depth / 5) feeling = 3;
+		else if (rating > 30 + 3 * p_ptr->depth / 5) feeling = 4;
+		else if (rating > 20 + 2 * p_ptr->depth / 5) feeling = 5;
+		else if (rating > 15 + 1 * p_ptr->depth / 3) feeling = 6;
+		else if (rating > 10 + 1 * p_ptr->depth / 5) feeling = 7;
+		else if (rating >  5 + 1 * p_ptr->depth /10) feeling = 8;
+		else if (rating >  0) feeling = 9;
+		else feeling = 10;
 
 		/* Hack -- Have a special feeling sometimes */
-		if (good_item_flag && !adult_preserve)
-			feeling = 1;
+		if (good_item_flag && !adult_preserve) feeling = 1;
 
-#if 1 /* TNB */
-		/*
-		 * Going down a level after creating a character should give a
-		 * level feeling.
-		 */
-		if (p_ptr_max_depth)
-#endif /* TNB */
-
-			/* It takes 1000 game turns for "feelings" to recharge */
-			if ((turn - old_turn) < 1000)
-				feeling = 0;
+		/* It takes 1000 game turns for "feelings" to recharge */
+		if ((turn - old_turn) < 1000) feeling = 0;
 
 		/* Hack -- no feeling in the town */
-		if (!p_ptr->depth)
-			feeling = 0;
+		if (!p_ptr->depth) feeling = 0;
 
 
 		/* Prevent object over-flow */
@@ -7642,13 +7158,15 @@ void generate_cave(void)
 		if (auto_scum && (num < 100))
 		{
 			/* Require "goodness" */
-			if ((feeling > 9) || ((p_ptr->depth >= 5) && (feeling > 8)) ||
-				((p_ptr->depth >= 10) && (feeling > 7)) ||
-				((p_ptr->depth >= 20) && (feeling > 6)) ||
-				((p_ptr->depth >= 40) && (feeling > 5)))
+			if ((feeling > 9) ||
+			    ((p_ptr->depth >= 5) && (feeling > 8)) ||
+			    ((p_ptr->depth >= 10) && (feeling > 7)) ||
+			    ((p_ptr->depth >= 20) && (feeling > 6)) ||
+			    ((p_ptr->depth >= 40) && (feeling > 5)))
 			{
 				/* Give message to cheaters */
-				if (cheat_room || cheat_hear || cheat_peek || cheat_xtra)
+				if (cheat_room || cheat_hear ||
+				    cheat_peek || cheat_xtra)
 				{
 					/* Message */
 					why = "boring level";
@@ -7659,26 +7177,12 @@ void generate_cave(void)
 			}
 		}
 
-#if 1 /* TNB */
-		if (okay)
-		{
-			int i = angtk_generate();
-			if (i != -1)
-			{
-				okay = i;
-				if (!okay)
-					why = "angband_generate";
-			}
-		}
-#endif /* TNB */
-
 		/* Message */
 		if ((cheat_room) && (why))
 			msg_format("Generation restarted (%s)", why);
 
 		/* Accept */
-		if (okay)
-			break;
+		if (okay) break;
 
 		/* Wipe the objects */
 		wipe_o_list();
@@ -7717,13 +7221,6 @@ void generate_cave(void)
 	num_trap_on_level = 0;
 	num_glyph_on_level = 0;
 	number_of_thefts_on_level = 0;
-
-#if 1 /* TNB */
-
-	/* Check each grid for door alignment */
-	angtk_cave_generated();
-
-#endif /* TNB */
 }
 
 
@@ -7737,8 +7234,7 @@ void map_panel_size(void)
 
 
 	/* Only if the map exists */
-	if (!character_dungeon)
-		return;
+	if (!character_dungeon) return;
 
 	/* Get size */
 	Term_get_size(&wid, &hgt);
@@ -7746,8 +7242,7 @@ void map_panel_size(void)
 	/* Offset */
 	wid -= COL_MAP + 1;
 
-	if (panel_extra_rows)
-		hgt -= 2;
+	if (panel_extra_rows) hgt -= 2;
 
 	/* reset panels */
 	/* Assume illegal panel */
@@ -7758,18 +7253,14 @@ void map_panel_size(void)
 
 #ifdef USE_TRANSPARENCY
 	/* String of terrain characters along one row of the map */
-	if (mp_ta)
-		C_KILL(mp_ta, map_wid_old, byte);
-	if (mp_tc)
-		C_KILL(mp_tc, map_wid_old, char);
+	if (mp_ta) C_KILL(mp_ta, map_wid_old, byte);
+	if (mp_tc) C_KILL(mp_tc, map_wid_old, char);
 
 #endif /* USE_TRANSPARENCY */
 
 	/* String of characters along one row of the map */
-	if (mp_a)
-		C_KILL(mp_a, map_wid_old, byte);
-	if (mp_c)
-		C_KILL(mp_c, map_wid_old, char);
+	if (mp_a) C_KILL(mp_a, map_wid_old, byte);
+	if (mp_c) C_KILL(mp_c, map_wid_old, char);
 
 	/* Save size */
 	map_wid_old = wid;

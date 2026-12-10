@@ -1,12 +1,14 @@
 /* File: attack.c */
 
-/* All player non-magical attack code.  Hit chance, critical hits when 
- * shooting/throwing and in melee, calculate ego multiplier, druid blows, 
- * bashing, melee attacks.  Chance of object breakage, the shooting code, 
- * the throwing code.
+/*
+ * The non-magical attack code.
  *
- * Copyright (c) 1999 Leon Marrick, Ben Harrison, James E. Wilson, 
- * Robert A. Koeneke
+ * Hit chance, critical hits in melee and when shooting/throwing, calculate
+ * ego multiplier, calculate Deadliness adjustment.  Melee attacks (and shield
+ * bashes).  Chance of object breakage, the shooting code, the throwing code.
+ *
+ * Copyright (c) 2001
+ * Leon Marrick, Ben Harrison, James E. Wilson, Robert A. Koeneke
  *
  * This software may be copied and distributed for educational, research,
  * and not for profit purposes provided that this copyright and statement
@@ -17,302 +19,586 @@
 #include "angband.h"
 
 
-#include "tnb.h" /* TNB */
-
-
 /*
- * Determine if the player "hits" a monster (non-magical combat).
+ * Determine if the player hits a monster (non-magical combat).
  *
- * Note -- Always miss 5%, always hit 5%, otherwise use variable "chance" to
- * determine whether the blow lands.
+ * 5% of all attacks are guaranteed to hit, and another 5% to miss.
+ * The remaining 90% compare attack chance to armour class.
  */
-static bool test_hit_combat(int chance, int ac, int vis)
+static bool test_hit_combat(int chance, int ac, int visible)
 {
 	int k;
 
 	/* Percentile dice */
 	k = rand_int(100);
 
-	/* Hack -- Instant hit.   Chance to miss removed in Oangband because
-	 * of the way monster ACs now work (fewer truly easy targets).
-	 */
-	if (k < 5)
-		return (TRUE);
+	/* Hack -- Instant miss or hit */
+	if (k < 10) return (k < 5);
 
 	/* Invisible monsters are harder to hit */
-	if (!vis)
-		chance = chance / 2;
+	if (!visible) chance = chance / 2;
 
-	/* Power competes against armor. */
-	if ((chance > 0) && (rand_int(chance) >= ac))
-		return (TRUE);
+	/* Power competes against armor */
+	if ((chance > 0) && (rand_int(chance) >= ac)) return (TRUE);
 
 	/* Assume miss */
 	return (FALSE);
 }
 
 
-/*
- * Calculation of critical hits for objects fired or thrown by the player. -LM-
- */
-static sint critical_shot(int chance, int sleeping_bonus,
-	bool thrown_weapon, char o_name[], char m_name[], int visible)
-{
-	int i, k;
-	int mult_a_crit = 10;
-
-	/* Extract missile power.  */
-	i = (chance + sleeping_bonus);
-
-	/* Test for critical hit. */
-	if (randint(i + 200) <= i)
-	{
-		/* Encourage the player to throw weapons at sleeping 
-		 * monsters.
-		 */
-		if (sleeping_bonus)
-		{
-			if ((p_ptr->pclass == CLASS_ASSASSIN) && (thrown_weapon))
-				message(MSG_HIT, 0, "Assassin Strike.");
-			else
-				message(MSG_HIT, 0, "You rudely awaken the monster.");
-		}
-
-		/* Determine level of critical hit */
-		k = randint(i) + randint(100);
-
-		/* This portion of the function determines the level of critical hit,
-		 * then adjusts the damage dice multiplier and displays an appropriate
-		 * combat message.
-		 * A distinction is made between visible and invisible monsters.
-		 */
-		if (k < 125)
-		{
-
-			if (!visible)
-			{
-				/* Invisible monster */
-				message_format(MSG_HIT, 0, "The %s finds a mark.", o_name);
-			}
-			else
-			{
-				/* Visible monster */
-				message_format(MSG_HIT, 0, "The %s strikes %s.", o_name,
-					m_name);
-			}
-			mult_a_crit = 15;
-		}
-		else if (k < 215)
-		{
-			sound(SNDGRP_EVENT, SND_ATTACK_GOOD, 0); /* ALLOW_SOUND */
-			if (!visible)
-			{
-				/* Invisible monster */
-				message_format(MSG_HIT, 0, "The %s finds a mark.", o_name);
-			}
-			else
-			{
-				/* Visible monster */
-				message_format(MSG_HIT, 0, "The %s penetrates %s.", o_name,
-					m_name);
-			}
-			mult_a_crit = 21;
-		}
-		else if (k < 275)
-		{
-			sound(SNDGRP_EVENT, SND_ATTACK_GREAT, 0); /* ALLOW_SOUND */
-			if (!visible)
-			{
-				/* Invisible monster */
-				message_format(MSG_HIT, 0, "The %s finds a mark.", o_name);
-			}
-			else
-			{
-				/* Visible monster */
-				message_format(MSG_HIT, 0, "The %s drives into %s.",
-					o_name, m_name);
-			}
-			mult_a_crit = 28;
-		}
-		else
-		{
-			sound(SNDGRP_EVENT, SND_ATTACK_SUPERB, 0); /* ALLOW_SOUND */
-			if (!visible)
-			{
-				/* Invisible monster */
-				message_format(MSG_HIT, 0, "The %s finds a mark.", o_name);
-			}
-			else
-			{
-				/* Visible monster */
-				message_format(MSG_HIT, 0, "The %s transpierces %s.",
-					o_name, m_name);
-			}
-			mult_a_crit = 35;
-		}
-	}
-	/* If the shot is not a critical hit, then the default message is shown. */
-	else
-	{
-		mult_a_crit = 10;
-		message_format(MSG_HIT, 0, "The %s hits %s.", o_name, m_name);
-	}
-
-	return (mult_a_crit);
-}
-
-
 
 /*
- * Calculation of critical hits by the player in hand-to-hand combat. -LM-
+ * Player attempts to inflict the Black Breath on a monster in combat. -BR-
  */
-static sint critical_melee(int chance, int sleeping_bonus, char m_name[],
-	object_type * o_ptr)
+void hit_monster_black_breath(int power, monster_type *m_ptr)
 {
-	int i, k;
-	int mult_m_crit;
-
-	/* Extract melee attack power.  */
-	i = (chance + sleeping_bonus);
-
-	/* Test for critical hit. */
-	if (randint(i + 200) <= i)
-	{
-		/* Encourage the player to make sneak attacks on 
-		 * sleeping monsters.
-		 */
-		if ((sleeping_bonus) && ((p_ptr->pclass == CLASS_ROGUE) ||
-				(p_ptr->pclass == CLASS_ASSASSIN)))
-			message(MSG_HIT, 0, "You ruthlessly sneak attack!");
-
-
-		/* Hack - Weapons that normally do little damage benefit most from 
-		 * critical hits (10x inflation).
-		 */
-		mult_m_crit = 120 / (o_ptr->dd * (o_ptr->ds + 1));
-		if (mult_m_crit > 20)
-			mult_m_crit = 20;
-		if (mult_m_crit < 10)
-			mult_m_crit = 10;
-
-
-		/* Determine level of critical hit */
-		k = randint(i) + randint(100);
-
-		/* This portion of the function determines the level of critical hit,
-		 * the critical mult_m_crit, and displays an appropriate combat 
-		 * message.  A distinction is often made between edged and blunt 
-		 * weapons.  Unfortunately, whips sometimes display rather odd 
-		 * messages... 
-		 */
-		if (k < 100)
-		{
-			sound(SNDGRP_EVENT, SND_ATTACK_GOOD, 0); /* ALLOW_SOUND */
-			mult_m_crit *= 15;
-			message_format(MSG_HIT, 0, "You strike %s.", m_name);
-		}
-		else if (k < 160)
-		{
-			mult_m_crit *= 17;
-
-			sound(SNDGRP_EVENT, SND_ATTACK_GREAT, 0); /* ALLOW_SOUND */
-			if ((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM))
-				message_format(MSG_HIT, 0, "You hack at %s.", m_name);
-			else
-				message_format(MSG_HIT, 0, "You bash %s.", m_name);
-		}
-		else if (k < 210)
-		{
-			mult_m_crit *= 20;
-
-			sound(SNDGRP_EVENT, SND_ATTACK_SUPERB, 0); /* ALLOW_SOUND */
-			if ((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM))
-				message_format(MSG_HIT, 0, "You slash %s.", m_name);
-			else
-				message_format(MSG_HIT, 0, "You pound %s.", m_name);
-		}
-		else if (k < 250)
-		{
-			mult_m_crit *= 23;
-
-			sound(SNDGRP_EVENT, SND_ATTACK_GREAT2, 0); /* ALLOW_SOUND */
-			if ((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM))
-				message_format(MSG_HIT, 0, "You score %s.", m_name);
-			else
-				message_format(MSG_HIT, 0, "You batter %s.", m_name);
-		}
-		else if (k < 280)
-		{
-			mult_m_crit *= 27;
-
-			sound(SNDGRP_EVENT, SND_ATTACK_SUPERB2, 0);	/* ALLOW_SOUND */
-			if ((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM))
-				message_format(MSG_HIT, 0, "You gouge %s.", m_name);
-			else
-				message_format(MSG_HIT, 0, "You bludgeon %s.", m_name);
-		}
-		else
-		{
-			mult_m_crit *= 32;
-			message_format(MSG_HIT, 0, "You *smite* %s.", m_name);
-		}
-
-
-		/* Compensate for the weak weapon bonus by deflating the critical 
-		 * hit multiplier.
-		 */
-		mult_m_crit /= 10;
-	}
-
-	/* If the blow is not a critical hit, display the default attack 
-	 * message and apply the standard multiplier.
-	 */
-	else
-	{
-		mult_m_crit = 10;
-		message_format(MSG_HIT, 0, "You hit %s.", m_name);
-	}
-
-	return (mult_m_crit);
-}
-
-
-
-/*
- * Calculate the ego multiplier. 
- *
- * Note that flasks of oil do NOT do fire damage, although they
- * certainly could be made to do so.  XXX XXX
- *
- * Most slays are x2, except Slay Animal (x1.7), and Slay Evil (x1.5).  
- * Weapons of *slaying* now get a larger bonus. All brands are x1.7. -LM-
- *
- * Players may have temporary magic branding.  Paladins do not get to apply 
- * temporary brands to missiles.  A nasty hack, but necessary. -LM-
- */
-static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
-	bool shooting)
-{
-	int mult_ego = 10;
-
 	monster_race *r_ptr = &r_info[m_ptr->r_idx];
 	monster_lore *l_ptr = &l_list[m_ptr->r_idx];
 
-	/* Assume temporary elemental brand is OK to use. */
-	bool allow_t_brand = TRUE;
+	char m_name[80];
 
-	u32b f1, f2, f3;
+	/* Extract monster name (or "it") */
+	monster_desc(m_name, m_ptr, 0);
 
-	/* Extract the flags */
-	object_flags(o_ptr, &f1, &f2, &f3);
+	/* The undead and Morgul casters are immune */
+	if ((r_ptr->flags3 & (RF3_UNDEAD)) || (r_ptr->flags2 & (RF2_MORGUL_MAGIC)))
+	{
+		if (m_ptr->ml) /* control for visibility */
+		{
+			l_ptr->flags3 |= (RF3_UNDEAD);
+			l_ptr->flags2 |= (RF2_MORGUL_MAGIC);
+		}
+
+		msg_format("%^s is immune!", m_name);
+	}
+	/* All other monsters get a saving throw. */
+	else if (rand_int(power) < r_ptr->level + randint(10))
+	{
+		msg_format("%^s wards off your deadly attack.", m_name);
+	}
+	/* Tasting some of their own medicine... */
+	else
+	{
+		m_ptr->black_breath = TRUE;
+		message_format(MSG_HIT, 0, "%^s is stricken with the Black Breath!", m_name);
+	}
+}
 
 
-	/* Hack -- paladins cannot take advantage of temporary elemental brands 
-	 * to rescue their lousy shooting skill.
+
+/*
+ * Player attempts to confuse a monster in combat. -BR-
+ *
+ * Not currently used for confusion from shield bashes.
+ */
+void hit_monster_confuse(int power, monster_type *m_ptr)
+{
+	monster_race *r_ptr = &r_info[m_ptr->r_idx];
+	monster_lore *l_ptr = &l_list[m_ptr->r_idx];
+
+	char m_name[80];
+
+	/* Extract monster name (or "it") */
+	monster_desc(m_name, m_ptr, 0);
+
+	/* Check for confusion */
+	if (r_ptr->flags3 & (RF3_NO_CONF))
+	{
+		if (m_ptr->ml)
+		{
+			l_ptr->flags3 |= (RF3_NO_CONF);
+		}
+
+		msg_format("%^s is unaffected.", m_name);
+	}
+	else if (rand_int(power) < r_ptr->level + randint(10))
+	{
+		msg_format("%^s is unaffected.", m_name);
+	}
+	else if (m_ptr->confused > 0)
+	{
+		if (m_ptr->ml) message_format(MSG_HIT, 0, "%^s appears more confused.", m_name);
+		else message_format(MSG_HIT, 0, "%^s sounds more confused.", m_name);
+		m_ptr->confused += 4 + rand_int(p_ptr->lev) / 12;
+	}
+	else
+	{
+		if (m_ptr->ml) message_format(MSG_HIT, 0, "%^s appears confused.", m_name);
+		else message_format(MSG_HIT, 0, "%^s sounds confused.", m_name);
+		m_ptr->confused += 10 + rand_int(p_ptr->lev) / 5;
+	}
+}
+
+
+
+/*
+ * Player attempts to slow a monster in combat. -BR-
+ */
+void hit_monster_slow(int power, monster_type *m_ptr)
+{
+	monster_race *r_ptr = &r_info[m_ptr->r_idx];
+
+	char m_name[80];
+
+	/* Extract monster name (or "it") */
+	monster_desc(m_name, m_ptr, 0);
+
+	/* Check for slow */
+	if (rand_int(power) < r_ptr->level + randint(10))
+	{
+		msg_format("%^s is unaffected.", m_name);
+	}
+	else if (m_ptr->mspeed > 60)
+	{
+		if (r_ptr->speed - m_ptr->mspeed <= 10)
+		{
+			m_ptr->mspeed -= 10;
+			if (m_ptr->ml) message_format(MSG_HIT, 0, "%^s starts moving slower.", m_name);
+			else message_format(MSG_HIT, 0, "%^s sounds slower.", m_name);
+		}
+	}
+}
+
+
+
+/*
+ * Calculates parameters needed to spread_target, which randomly
+ * retargets within about +/- 8 degrees of the original target.
+ *
+ * y, x are source position
+ * ty, tx are the actual target
+ *
+ * spread_y_cen, spread_x_cen are the centers of the random targeting
+ * zone.  These are coordinates on a line from (y,x) to (ty,tx) at a
+ * distance of 20 from (y,x)
+ *
+ * spread_roll is the magnitude of the randomness in the targeting
+ * roll needed to yield the 8 deg spread.
+ *
+ * spread_sign_y, spread_sign_x give a direction roughly perpendicular
+ * to the line of fire from (y,x) to (ty,tx); the direction on the
+ * perpendicular is random.
+ */
+void spread_target_prepare(int y, int x, int ty, int tx,
+			   int *spread_y_cen, int *spread_x_cen, int *spread_roll, int *spread_sign_y, int *spread_sign_x)
+{
+	int spread_dis;
+	int y_rel, x_rel;
+
+	/* Find distance to current target */
+	spread_dis = distance(y, x, ty, tx);
+
+	/* Special Case - Self targetted */
+	/* Target semi-randomly.  Maybe later change this to a true random spread from the source */
+	if (spread_dis == 0)
+	{
+		*spread_y_cen = y;
+		*spread_x_cen = x;
+		*spread_roll = 10;
+		*spread_sign_y = rand_int(3) -1;
+		*spread_sign_x = rand_int(3) -1;
+		return;
+	}
+
+	/* relative coordinates */
+	y_rel = (ty - y);
+	x_rel = (tx - x);
+
+	/* Scale out to range 20 for center of spread */
+	*spread_y_cen = (y_rel * 20 / spread_dis) + y;
+	*spread_x_cen = (x_rel * 20 / spread_dis) + x;
+
+	/*
+	 * Seed the scatter direction to something
+	 * roughly perpendicular to the path of
+	 * fire.
 	 */
-	if ((shooting) && (p_ptr->pclass == CLASS_PALADIN))
-		allow_t_brand = FALSE;
+	/* Shooting vertical - spread horizontal */
+	if ((x_rel == 0) || (abs(y_rel / 2) > abs(x_rel)))
+	{
+		*spread_sign_y = 0;
+		if (rand_int(2) == 0) *spread_sign_x = 1;
+		else *spread_sign_x = -1;
+		*spread_roll = 4;
+	}
+	/* Shooting horizontal - spread vertical */
+	else if ((y_rel == 0) || (abs(x_rel / 2) > abs(y_rel)))
+	{
+		if (rand_int(2) == 0) *spread_sign_y = 1;
+		else *spread_sign_y = -1;
+		*spread_sign_x = 0;
+		*spread_roll = 4;
+	}
+	/* Shooting diagonal - spread the other diagonal */
+	else if ((x_rel / y_rel) > 0)
+	{
+		if (rand_int(2) == 0) *spread_sign_y = 1;
+		else *spread_sign_y = -1;
+		*spread_sign_x = -1 * *spread_sign_y;
+		*spread_roll = 3;
+	}
+	/* Shooting diagonal - spread the other diagonal */
+	else
+	{
+		if (rand_int(2) == 0) *spread_sign_y = 1;
+		else *spread_sign_y = -1;
+		*spread_sign_x = 1 * *spread_sign_y;
+		*spread_roll = 3;
+	}
+}
 
+
+
+/*
+ * Using parameters Calculated in spread_target_prepare, randomly
+ * retargets within about +/- 8 degrees of the original target.
+ *
+ * spread_y_cen, spread_x_cen are the centers of the random targeting
+ * zone.  These are coordinates on a line from (y,x) to (ty,tx) at a
+ * distance of 20 from (y,x)
+ *
+ * spread_roll is the magnitude of the randomness in the targeting
+ * roll needed to yield the 8 deg spread.
+ *
+ * spread_sign_y, spread_sign_x give a direction roughly perpendicular
+ * to the line of fire from (y,x) to (ty,tx); the direction on the
+ * perpendicular is random.
+ *
+ * new_y, new_x are the modified target position.
+ *
+ * If "flip" is true, the direction indicated by spread_sign_* is
+ * reversed to ensure relatively even spreading.
+ */
+void spread_target(int spread_y_cen, int spread_x_cen, int spread_roll, int *spread_sign_y, int *spread_sign_x,
+	      bool flip, int *new_y, int *new_x)
+{
+	int spread_d;
+
+	/* Spread perpendicular to line of fire */
+	spread_d = rand_int(spread_roll);
+	*new_y = spread_y_cen + (spread_d * *spread_sign_y);
+	*new_x = spread_x_cen + (spread_d * *spread_sign_x);
+
+	/* Reverse scatter direction for next time */
+	if (flip)
+	{
+		*spread_sign_y *= -1;
+		*spread_sign_x *= -1;
+	}
+}
+
+
+/*
+ * Calculation of critical hits by the player in hand-to-hand combat.
+ * -LM-
+ *
+ * Critical hits represent the ability of a skilled fighter to make his
+ * weapon go where he wants it to.  This increased control is represented
+ * by adding damage dice; this makes the attack both more powerful and
+ * more reliable.
+ *
+ * Weapons with few damage dice are less reliable in combat (because the
+ * damage they do is more variable).  Their great saving grace is precisely
+ * this variablity; criticals benefit them more.
+ *
+ * Vorpal blades/weapons of concussion get lots of criticals.
+ * -- Not currently used in Oangband -BR-
+ *
+ * This function is responsible for the basic melee combat messages, which
+ * vary according to the quality of the hit.  A distinction is made between
+ * visible and invisible monsters.
+ */
+static sint critical_melee(int chance, int sleeping_bonus, bool visible,
+	char m_name[], const object_type *o_ptr)
+{
+	bool vorpal = FALSE;
+	bool armsman = FALSE;
+
+	/* Extract melee power. */
+	int power = (chance + sleeping_bonus);
+
+	/* Assume no added dice */
+	int add_dice = 0;
+
+	/* Special quality (vorpal blades/weapons of concussion) */
+	/*if (o_ptr->flags1 & (TR1_VORPAL))
+	{
+		power *= 2;            (this may be a little too much)
+		vorpal = TRUE;
+	}*/
+
+	/* Specialty Ability */
+	if ((visible) && (check_ability(SP_ARMSMAN)) && (rand_int(6) == 0))
+	{
+		armsman = TRUE;
+	}
+
+	/* Test for critical hit. */
+	if ((armsman) || (randint(power + 240) <= power))
+	{
+		/* Determine level of critical hit. */
+		if      (rand_int(40) == 0) add_dice = 5;
+		else if (rand_int(12) == 0) add_dice = 4;
+		else if (rand_int(3)  == 0) add_dice = 3;
+		else                        add_dice = 2;
+
+		/* Encourage the player to beat on sleeping monsters. */
+		if ((sleeping_bonus) && (visible))
+		{
+			/* More "interesting" messages if we get a seriously good hit. */
+			if ((add_dice >= 4) && (check_ability(SP_BACKSTAB)))
+			{
+				message(MSG_HIT, 0, "You ruthlessly sneak attack!");
+			}
+
+			/* Standard "wakeup call". */
+			else
+			{
+				message(MSG_HIT, 0, "You rudely awaken the monster.");
+			}
+		}
+
+                /* Credit where credit is due - but not if we already have a special message */
+                else if (armsman) message(MSG_HIT, 0, "Armsman hit!");
+
+		/* Print special messages if monster is visible. */
+		if (visible)
+		{
+			/*
+			 * Messages depend on quality of critical hit.  A distinction
+			 * is often made between edged and blunt weapons.  Unfortu-
+			 * nately, whips sometimes display rather odd messages...
+			 */
+			if (add_dice <= 2)
+			{
+				message_format(MSG_HIT, 0, "You strike %s.", m_name);
+			}
+
+			else if (add_dice == 3)
+			{
+				if ((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM))
+				{
+					message_format(MSG_HIT, 0, "You hack at %s.", m_name);
+				}
+				else
+				{
+					message_format(MSG_HIT, 0, "You pound %s.", m_name);
+				}
+			}
+
+			else if (add_dice == 4)
+			{
+				if ((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM))
+				{
+					if (vorpal)
+					{
+						message_format(MSG_HIT, 0,
+							"Your vorpal blade goes snicker-snack!", m_name);
+					}
+					else
+					{
+						message_format(MSG_HIT, 0, "You slice into %s.", m_name);
+					}
+				}
+				else
+				{
+					message_format(MSG_HIT, 0, "You bludgeon %s.", m_name);
+				}
+			}
+
+			else if (add_dice >= 5)
+			{
+				if ((vorpal) && ((o_ptr->tval == TV_SWORD) ||
+					(o_ptr->tval == TV_POLEARM)))
+				{
+					message_format(MSG_HIT, 0,
+						"Your vorpal blade goes snicker-snack!", m_name);
+				}
+				else
+				{
+					message_format(MSG_HIT, 0, "You *smite* %s!", m_name);
+				}
+			}
+		}
+	}
+
+	/* If the blow is not a critical hit, then the default message is shown. */
+	else if (visible)
+	{
+		message_format(MSG_HIT, 0, "You hit %s.", m_name);
+	}
+
+	/* Hits on non-visible monsters always generate the same message. */
+	if (!visible)
+	{
+		message(MSG_HIT, 0, "You hit something.");
+	}
+
+	/* Return the number of damage dice to add. */
+	return (add_dice);
+}
+
+
+
+/*
+ * Calculation of critical hits for objects fired or thrown by the player.
+ * -LM-
+ *
+ * Critical shots represent the ability of a skilled fighter to make his
+ * missiles go where he wants them to.  This increased control is
+ * represented by adding damage dice; this makes the attack both more
+ * powerful and more reliable.  Because ammo normally rolls one die,
+ * critical hits are very powerful in archery.
+ *
+ * This function is responsible for the basic archery and throwing combat
+ * messages, which vary according to the quality of the hit.  A distinction
+ * is made between visible and invisible monsters.
+ */
+static sint critical_shot(int chance, int sleeping_bonus, bool thrown_weapon,
+	bool visible, char m_name[], object_type *o_ptr)
+{
+	char o_name[80];
+
+	bool marksman = FALSE;
+
+	/* Extract missile power. */
+	int power = (chance + sleeping_bonus);
+
+	/* Assume no added dice */
+	int add_dice = 0;
+
+	/* Throwing weapons get lots of critical hits. */
+	if (thrown_weapon) power = power * 3 / 2;
+
+	/* Special quality (vorpal blades/weapons of concussion) */
+	/*if (o_ptr->flags1 & (TR1_VORPAL))
+	{
+		power *= 2;            (this may be a little too much)
+		vorpal = TRUE;
+	}*/
+
+	/* Specialty Ability */
+	if ((visible) && (check_ability(SP_MARKSMAN)) && (rand_int(6) == 0))
+	{
+		marksman = TRUE;
+	}
+
+	/* Obtain an item description */
+	object_desc(o_name, o_ptr, FALSE, 0);
+
+	/* Test for critical hit. */
+	if (marksman || (randint(power + 360) <= power))
+	{
+		/* Determine level of critical hit. */
+		if (rand_int(50) == 0) add_dice = 3;
+		else if (rand_int(10) == 0) add_dice = 2;
+		else add_dice = 1;
+
+		/* Encourage the player to throw and shoot things at sleeping monsters. */
+		if ((sleeping_bonus) && (visible))
+		{
+			if ((thrown_weapon) && (add_dice >= 2))
+			{
+				message(MSG_HIT, 0, "Assassin strike!");
+			}
+
+			else
+			{
+				message(MSG_HIT, 0, "You rudely awaken the monster.");
+			}
+		}
+
+                /* Credit where credit is due - but not if we already have a special message */
+                else if (marksman) message(MSG_HIT, 0, "Marksmanship!");
+
+		/* Print special messages if monster is visible. */
+		if (visible)
+		{
+			/* Messages depend on quality of critical hit. */
+			if (add_dice == 1)
+			{
+				message_format(MSG_HIT, 0, "The %s penetrates %s.", o_name, m_name);
+			}
+
+			else if (add_dice == 2)
+			{
+				message_format(MSG_HIT, 0, "The %s drives into %s.", o_name, m_name);
+			}
+
+			else if (add_dice >= 3)
+			{
+				message_format(MSG_HIT, 0, "The %s transpierces %s!", o_name, m_name);
+			}
+		}
+	}
+
+	/* If the shot is not a critical hit, then the default message is shown. */
+	else if (visible)
+	{
+		message_format(MSG_HIT, 0, "The %s hits %s.", o_name, m_name);
+	}
+
+	/* Hits on non-visible monsters always generate the same message. */
+	if (!visible)
+	{
+		message_format(MSG_HIT, 0, "The %s finds a mark.", o_name);
+	}
+
+	/* Return the number of damage dice to add. */
+	return (add_dice);
+}
+
+
+/*
+ * Handle all special adjustments to the damage done by a non-magical attack.
+ *
+ * At present, only weapons (including digging tools) and ammo have their
+ * damage adjusted.  Flasks of oil could do fire damage, but they currently
+ * don't.
+ *
+ * Most slays are x2, except Slay Animal (x1.7), and Slay Evil (x1.5).
+ * Weapons of *slaying* now get a larger bonus.  All brands are x1.7.
+ * All slays and brands also add to the base damage.
+ *
+ * Examples:  (assuming monster is an orc)
+ * Dagger of Slay Orc:    1d4 * 2.0 + 10:   Average: 15 damage.
+ * Dagger of *Slay Orc*:  1d4 * 2.5 + 15:   Average: just over 21 damage.
+ *
+ * Players may have temporary magic branding.  Paladins do not get to apply
+ * temporary brands to missiles.  A nasty hack, but necessary. -LM-
+ */
+static sint adjust_dam(long *die_average, object_type *o_ptr, monster_type *m_ptr, u32b f1, u32b f2, u32b f3)
+{
+	monster_race *r_ptr = &r_info[m_ptr->r_idx];
+	monster_lore *l_ptr = &l_list[m_ptr->r_idx];
+
+	/*
+	 * Assume no special adjustments to damage.  We normally multiply damage
+	 * by 10 for accuracy.
+	 */
+	int mul = 10;
+	int add = 0;
+
+
+	/* Add temporary bonuses */
+	/* Hack -- paladins (and priests) cannot take advantage of
+	 * temporary elemental brands to rescue their
+	 * lousy shooting skill.
+	 *
+	 * Missile weapons are "kind of" edged, right?
+	 */
+	if (((o_ptr->tval == TV_SHOT) ||
+	     (o_ptr->tval == TV_ARROW) ||
+	     (o_ptr->tval == TV_BOLT)) &&
+	    (check_ability(SP_BLESS_WEAPON)))
+	{
+		if (p_ptr->special_attack & (ATTACK_ACID)) f1 |= TR1_BRAND_ACID;
+		if (p_ptr->special_attack & (ATTACK_FIRE)) f1 |= TR1_BRAND_FIRE;
+		if (p_ptr->special_attack & (ATTACK_ELEC)) f1 |= TR1_BRAND_ELEC;
+		if (p_ptr->special_attack & (ATTACK_COLD)) f1 |= TR1_BRAND_COLD;
+		if (p_ptr->special_attack & (ATTACK_POIS)) f1 |= TR1_BRAND_POIS;
+	}
+	if (p_ptr->special_attack & (ATTACK_HOLY)) f1 |= TR1_SLAY_EVIL;
 
 	/* Wielded weapons and diggers and fired missiles may do extra damage. */
 	switch (o_ptr->tval)
@@ -320,12 +606,6 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 		case TV_SHOT:
 		case TV_ARROW:
 		case TV_BOLT:
-		{
-			/* Hack -- Special Paladin elemental blows don't effect archery */
-			shooting = TRUE;
-
-			/* Fall through. */
-		}
 		case TV_HAFTED:
 		case TV_POLEARM:
 		case TV_SWORD:
@@ -339,28 +619,20 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 					l_ptr->flags3 |= (RF3_ANIMAL);
 				}
 
-				if ((o_ptr->name2 == EGO_KILL_ANIMAL) && (mult_ego < 20))
-					mult_ego = 20;
-
-				else if (mult_ego < 17)
-					mult_ego = 17;
+				if ((f1 & (TR1_SLAY_KILL)) && (mul < 20)) mul = 20;
+				else if (mul < 17) mul = 17;
 			}
 
 			/* Slay Evil */
-			if (((f1 & (TR1_SLAY_EVIL)) ||
-					(p_ptr->special_attack & (ATTACK_HOLY))) &&
-				(r_ptr->flags3 & (RF3_EVIL)))
+			if ((f1 & (TR1_SLAY_EVIL)) && (r_ptr->flags3 & (RF3_EVIL)))
 			{
 				if (m_ptr->ml)
 				{
 					l_ptr->flags3 |= (RF3_EVIL);
 				}
 
-				if ((o_ptr->name2 == EGO_KILL_EVIL) && (mult_ego < 17))
-					mult_ego = 17;
-
-				else if (mult_ego < 15)
-					mult_ego = 15;
+				if ((f1 & (TR1_SLAY_KILL)) && (mul < 17)) mul = 17;
+				else if (mul < 15) mul = 15;
 			}
 
 			/* Slay Undead */
@@ -371,11 +643,8 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 					l_ptr->flags3 |= (RF3_UNDEAD);
 				}
 
-				if ((o_ptr->name2 == EGO_KILL_UNDEAD) && (mult_ego < 25))
-					mult_ego = 25;
-
-				else if (mult_ego < 20)
-					mult_ego = 20;
+				if (f1 & (TR1_SLAY_KILL) && (mul < 25)) mul = 25;
+				else if (f1 & (TR1_SLAY_UNDEAD) && (mul < 20)) mul = 20;
 			}
 
 			/* Slay Demon */
@@ -386,11 +655,8 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 					l_ptr->flags3 |= (RF3_DEMON);
 				}
 
-				if ((o_ptr->name2 == EGO_KILL_DEMON) && (mult_ego < 25))
-					mult_ego = 25;
-
-				else if (mult_ego < 20)
-					mult_ego = 20;
+				if ((f1 & (TR1_SLAY_KILL)) && (mul < 25)) mul = 25;
+				else if (mul < 20) mul = 20;
 			}
 
 			/* Slay Orc */
@@ -401,11 +667,8 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 					l_ptr->flags3 |= (RF3_ORC);
 				}
 
-				if ((o_ptr->name2 == EGO_KILL_ORC) && (mult_ego < 25))
-					mult_ego = 25;
-
-				else if (mult_ego < 20)
-					mult_ego = 20;
+				if ((f1 & (TR1_SLAY_KILL)) && (mul < 25)) mul = 25;
+				else if (mul < 20) mul = 20;
 			}
 
 			/* Slay Troll */
@@ -416,11 +679,8 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 					l_ptr->flags3 |= (RF3_TROLL);
 				}
 
-				if ((o_ptr->name2 == EGO_KILL_TROLL) && (mult_ego < 25))
-					mult_ego = 25;
-
-				else if (mult_ego < 20)
-					mult_ego = 20;
+				if ((f1 & (TR1_SLAY_KILL)) && (mul < 25)) mul = 25;
+				else if (mul < 20) mul = 20;
 			}
 
 			/* Slay Giant */
@@ -431,11 +691,8 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 					l_ptr->flags3 |= (RF3_GIANT);
 				}
 
-				if ((o_ptr->name2 == EGO_KILL_GIANT) && (mult_ego < 25))
-					mult_ego = 25;
-
-				else if (mult_ego < 20)
-					mult_ego = 20;
+				if ((f1 & (TR1_SLAY_KILL)) && (mul < 25)) mul = 25;
+				else if (mul < 20) mul = 20;
 			}
 
 			/* Slay Dragon */
@@ -446,17 +703,12 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 					l_ptr->flags3 |= (RF3_DRAGON);
 				}
 
-				if ((o_ptr->name2 == EGO_KILL_DRAGON) && (mult_ego < 25))
-					mult_ego = 25;
-
-				else if (mult_ego < 20)
-					mult_ego = 20;
+				if ((f1 & (TR1_SLAY_KILL)) && (mul < 25)) mul = 25;
+				else if (mul < 20) mul = 20;
 			}
 
 			/* Brand (Acid) */
-			if ((f1 & (TR1_BRAND_ACID)) ||
-				((p_ptr->special_attack & (ATTACK_ACID)) &&
-					(allow_t_brand)))
+			if (f1 & (TR1_BRAND_ACID))
 			{
 				/* Notice immunity */
 				if (r_ptr->flags3 & (RF3_IM_ACID))
@@ -468,14 +720,11 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 				}
 
 				/* Otherwise, take extra damage */
-				else if (mult_ego < 17)
-					mult_ego = 17;
+				else if (mul < 17) mul = 17;
 			}
 
 			/* Brand (Elec) */
-			if ((f1 & (TR1_BRAND_ELEC)) ||
-				((p_ptr->special_attack & (ATTACK_ELEC)) &&
-					(allow_t_brand)))
+			if (f1 & (TR1_BRAND_ELEC))
 			{
 				/* Notice immunity */
 				if (r_ptr->flags3 & (RF3_IM_ELEC))
@@ -487,14 +736,11 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 				}
 
 				/* Otherwise, take extra damage */
-				else if (mult_ego < 17)
-					mult_ego = 17;
+				else if (mul < 17) mul = 17;
 			}
 
 			/* Brand (Fire) */
-			if ((f1 & (TR1_BRAND_FIRE)) ||
-				((p_ptr->special_attack & (ATTACK_FIRE)) &&
-					(allow_t_brand)))
+			if (f1 & (TR1_BRAND_FIRE))
 			{
 				/* Notice immunity */
 				if (r_ptr->flags3 & (RF3_IM_FIRE))
@@ -508,17 +754,14 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 				/* Otherwise, take extra damage */
 				else
 				{
-					if ((o_ptr->name2 == EGO_BALROG) && (mult_ego < 30))
-						mult_ego = 30;
-					else if (mult_ego < 17)
-						mult_ego = 17;
+					if ((o_ptr->name2 == EGO_BALROG) &&
+						(mul < 30)) mul = 30;
+					else if (mul < 17) mul = 17;
 				}
 			}
 
 			/* Brand (Cold) */
-			if ((f1 & (TR1_BRAND_COLD)) ||
-				((p_ptr->special_attack & (ATTACK_COLD)) &&
-					(allow_t_brand)))
+			if (f1 & (TR1_BRAND_COLD))
 			{
 				/* Notice immunity */
 				if (r_ptr->flags3 & (RF3_IM_COLD))
@@ -530,14 +773,11 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 				}
 
 				/* Otherwise, take extra damage */
-				else if (mult_ego < 17)
-					mult_ego = 17;
+				else if (mul < 17) mul = 17;
 			}
 
 			/* Brand (Poison) */
-			if ((f1 & (TR1_BRAND_POIS)) ||
-				((p_ptr->special_attack & (ATTACK_POIS)) &&
-					(allow_t_brand)))
+			if (f1 & (TR1_BRAND_POIS))
 			{
 				/* Notice immunity */
 				if (r_ptr->flags3 & (RF3_IM_POIS))
@@ -549,8 +789,31 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 				}
 
 				/* Otherwise, take extra damage */
-				else if (mult_ego < 17)
-					mult_ego = 17;
+				else if (mul < 17) mul = 17;
+			}
+
+			/* Additional bonus for Holy Light */
+			if (check_ability(SP_HOLY_LIGHT))
+			{
+				/* +2 or +3 versus Undead and light-sensitive creatures */
+				if ((r_ptr->flags3 & (RF3_UNDEAD)) || (r_ptr->flags3 & (RF3_HURT_LITE)))
+				{
+					mul += (mul + 10) / 10;
+				}
+
+				/* +1 or +2 versus other Evil creatures */
+				else if (r_ptr->flags3 & (RF3_EVIL))
+				{
+					mul += mul / 10;
+				}
+
+				/* Notice */
+				if (m_ptr->ml)
+				{
+					l_ptr->flags3 |= (r_ptr->flags3 & RF3_UNDEAD);
+					l_ptr->flags3 |= (r_ptr->flags3 & RF3_EVIL);
+					l_ptr->flags3 |= (r_ptr->flags3 & RF3_HURT_LITE);
+				}
 			}
 
 			break;
@@ -562,106 +825,227 @@ static sint tot_dam_aux(object_type * o_ptr, monster_type * m_ptr,
 	{
 		p_ptr->special_attack &= ~(ATTACK_HOLY);
 		msg_print("Your temporary Holy attack has dissipated.");
+
+		/* Redraw the state */
+		p_ptr->redraw |= (PR_STATUS);
 	}
 
 
-	/* Return the final damage multiplier. */
-	return (mult_ego);
-}
-
-/* Calculate the damage done by a druid fighting barehanded, display an
- * appropriate message, and determine if the blow is capable of causing
- * monster confusion. -LM-
- */
-static int get_druid_damage(int plev, char m_name[])
-{
-	cptr description;
-	int dd = 0, ds = 0;
-	int chance1, chance2, damage;
-	int b_select = 0;
-
-	/* Roll twice and keep the better of the two results, or the second
-	 * if equal.
+	/*
+	 * In addition to multiplying the base damage, slays and brands also
+	 * add to it.  This means that a dagger of Slay Orc (1d4) is a lot
+	 * better against orcs than is a dagger (1d9).
 	 */
-	chance1 = randint(2 * plev / 5);
-	chance2 = randint(2 * plev / 5);
-	if (chance1 > chance2)
-		b_select = chance1;
-	if (chance2 >= chance1)
-		b_select = chance2;
+	if (mul > 10) add = (mul - 10);
 
-	/* Just to make sure... */
-	if (b_select > NUM_D_BLOWS)
-		b_select = NUM_D_BLOWS;
 
-	/* Now, get the description and calculate the damage. */
-	description = d_blow[b_select - 1].description;
-	dd = d_blow[b_select - 1].dd;
-	ds = d_blow[b_select - 1].ds;
-	damage = damroll(dd, ds);
+	/* Apply multiplier to the die average now. */
+	*die_average *= mul;
 
-	sound(SNDGRP_MARTIAL_ART, b_select - 1, 0);	/* ALLOW_SOUND */
-
-	/* Druids can also confuse monsters. */
-	if (plev > rand_int(300))
-	{
-		/* Use the special druid confusion attack. */
-		p_ptr->special_attack |= (ATTACK_DRUID_CONFU);
-
-		/* And display the attack message. */
-		message_format(MSG_HIT, 0, "You %s and attempt to confuse %s.",
-			description, m_name);
-	}
-	else
-	{
-		/* Basic attack message. */
-		message_format(MSG_HIT, 0, "You %s %s.", description, m_name);
-	}
-	return (damage);
+	/* Return the addend for later handling. */
+	return (add);
 }
 
 
 
 /*
- * Player attacks a (poor, defenseless) creature in melee. -RAK-, -BEN-, -LM-
+ * Calculate the damage done by a druid fighting barehanded, display an
+ * appropriate message, and determine if the blow is capable of causing
+ * monster confusion. -LM-
  *
- * Determine sleeping bonus, terrain modifiers, and try for a shield bash.
- * For each legal blow calculate base damage, then (if a weapon is wielded)
- * multiply it by the critical hit multiplier, the ego multiplier, and the 
- * Deadliness multiplier (from a table).  If a weapon is not wielded, Druids 
- * get various bare-handed attacks and everyone else gets two fist strikes.  
- * Check for various special attack effects.
+ * Added minimum attack quality and a bonus for deadliness.  Also changed
+ * the chance of confusion to depend on skill rather than plev.
+ */
+static int get_druid_damage(int plev, char m_name[], int power, int deadliness)
+{
+	cptr description;
+	int dd = 0, ds = 0;
+	int chance, n, n_chances, i;
+	int damage;
+	int b_select;
+	bool power_strike = FALSE;
+
+        /* Specialty Ability */
+        if ((check_ability(SP_MARTIAL_ARTS) && (rand_int(6) == 0))
+	    || (check_ability(SP_POWER_STRIKE) && (rand_int(8) == 0)))
+	{
+		power_strike = TRUE;
+	}
+
+	/*
+	 * Minimum attack quality.
+	 * That this is not zero makes very little difference in
+	 * terms of mean damage.  It just makes players feel better
+	 * to not get the low end attacks at high plev. -BR-
+	 */
+	b_select = 1 + (plev / 10);
+
+	/*
+	 * How many chances we get to choose an attack is
+	 * based on deadliness.  For each chance we will
+	 * choose an attack, and and keep the best one -BR-
+	 */
+
+	/* Minimum deadliness (No negative deadliness for druid blows) */
+	if (deadliness < 1) i = 0;
+
+	/* Otherwise */
+	else i = deadliness_conversion[deadliness];
+
+	/* Get between 2 and 5 chances */
+	n_chances = 2 + (i / 100);
+
+	/* Deal with fractional chances */
+	if (rand_int(100) < (i % 100)) n_chances++;
+
+	/* Loop over number of number of chances */
+	for (n=0; n < n_chances; n++)
+	{
+		/* Choose a (level restricted) attack */
+		chance = randint(2 * plev / 5);
+
+		/* Keep the best attack */
+		if (chance > b_select) b_select = chance;
+	}
+
+	/* Better Hits on a Power Strike - sometimes better than normally allowed */
+	if (power_strike && (b_select < NUM_D_BLOWS)) b_select++;
+
+	/* Just to make sure... */
+	if (b_select  > NUM_D_BLOWS) b_select = NUM_D_BLOWS;
+
+	/*
+	 * Now, get the description and calculate the damage.
+	 * Maximize for power stikes.
+	 */
+	description = d_blow[b_select - 1].description;
+	dd = d_blow[b_select - 1].dd;
+	ds = d_blow[b_select - 1].ds;
+	if (power_strike) damage = (dd * ds);
+	else damage = damroll(dd, ds);
+
+	/* Druids can also confuse monsters. */
+	if ((power_strike && (rand_int(3) != 0)) || (power > rand_int(500) + 25))
+	{
+		/* Use the special druid confusion attack. */
+		p_ptr->special_attack |= (ATTACK_DRUID_CONFU);
+
+		/* And display the attack message. Feedback for Power Strike Specialty */
+		if (power_strike) message_format(MSG_HIT, 0, "Power Strike! You attempt to confuse %s.", m_name);
+		else message_format(MSG_HIT, 0, "You %s and attempt to confuse %s.", description, m_name);
+	}
+	else
+	{
+		/* Basic attack message. */
+		if (power_strike) message_format(MSG_HIT, 0, "Power Strike! You %s %s.", description, m_name);
+		else message_format(MSG_HIT, 0, "You %s %s.", description, m_name);
+	}
+	return(damage);
+}
+
+
+/*
+ * Deadliness multiplies the damage done by a percentage, which varies
+ * from 0% (no damage done at all) to at most 355% (damage is multiplied
+ * by more than three and a half times!).
+ *
+ * We use the table "deadliness_conversion" to translate internal plusses
+ * to deadliness to percentage values.
+ *
+ * This function multiplies damage by 100.
+ */
+static void apply_deadliness(long *die_average, int deadliness)
+{
+	int i;
+
+	/* Paranoia - ensure legal table access. */
+	if (deadliness >  150) deadliness =  150;
+	if (deadliness < -150) deadliness = -150;
+
+	/* Deadliness is positive - damage is increased */
+	if (deadliness >= 0)
+	{
+		i = deadliness_conversion[deadliness];
+
+		*die_average *= (100 + i);
+	}
+
+	/* Deadliness is negative - damage is decreased */
+	else
+	{
+		i = deadliness_conversion[ABS(deadliness)];
+
+		if (i >= 100) *die_average = 0;
+		else *die_average *= (100 - i);
+	}
+}
+
+
+/*
+ * Player attacks a (poor, defenseless) creature in melee.
+ * -RAK-, -BEN-, -LM-, -BR-
+ *
+ * Handle various bonuses, and try for a shield bash.
+ *
+ * (What happens when the character hits a monster)
+ *      Critical hits may increase the number of dice rolled.  Slays, brands,
+ * monster resistances, and the Deadliness percentage all affect the average
+ * value of each die (this produces the same effect as simply multiplying
+ * the damage, but produces a smoother graph of possible damages).
+ *      Once both the number of dice and the dice sides are adjusted, they
+ * are rolled.  Any special adjustments to damage (like those from slays)
+ * are then applied.
+ *
+ * Example:
+ * 1) Dagger (1d4):
+ *    1 die rolling four
+ * 2) Gets a small critical hit for +2 damage dice:
+ *    3 dice rolling four.  Average of each die is 2.5
+ * 3) Dagger is a weapon of Slay Orc, and monster is an orc:
+ *    average of each die is 2.5 * 2.0 = 5.0
+ * 4) Player has a Deadliness value of +72, which gives a bonus of 200%:
+ *    5.0 * (100% + 200%) -> average of each die is now 15
+ * 5) Roll three dice, each with an average of 15, to get an average damage
+ *    of 45.
+ * 6) Finally, the special bonus for orc slaying weapons against orcs is
+ *    added:
+ *    45 + 10 bonus = average damage of 55.
+ *
+ * If a weapon is not wielded, characters get fist strikes.
+ *
+ * Successful hits may induce various special effects, including earthquakes,
+ * confusion blows, monsters panicking, and so on.
  */
 void py_attack(int y, int x)
 {
-	/* Number of dice, also total damage. */
-	long k;
-
-	/* The whole and fractional damage dice and their resulting damage. */
-	int k_remainder, k_whole;
+	/* Damage */
+	long damage;
+	bool bonus_attack = FALSE;
 
 	/* blow count */
 	int num = 0;
+	int blows = p_ptr->num_blow;
 
-	/* hit count. */
-	int hits = 0;
-
-	/* Bonus to attack if monster is sleeping, for certain classes. */
+	/* Bonus to attack if monster is sleeping. */
 	int sleeping_bonus = 0;
 
-	/* Bonus to effective monster ac if it can take cover in terrain. */
+	/* AC Bonus (penalty) for terrain */
 	int terrain_bonus = 0;
 
+	/* Skill and Deadliness */
 	int bonus, chance, total_deadliness;
 
+	/* Variables for the bashing code */
 	int bash_chance, bash_quality, bash_dam;
 
-	int blows;
+	bool first_hit = TRUE;
 
 	monster_type *m_ptr;
 	monster_race *r_ptr;
 	monster_lore *l_ptr;
+
 	object_type *o_ptr;
+	u32b f1, f2, f3;
 
 	char m_name[80];
 
@@ -669,48 +1053,36 @@ void py_attack(int y, int x)
 
 	bool do_quake = FALSE;
 
+	bool did_burn = FALSE;
 
-	/* Access the monster */
+	/* Get the monster */
 	m_ptr = &m_list[cave_m_idx[y][x]];
 	r_ptr = &r_info[m_ptr->r_idx];
 	l_ptr = &l_list[m_ptr->r_idx];
 
-	/* Disturb the player */
-	disturb(0, 0);
-
-	/* Initial blows available. */
-	blows = p_ptr->num_blow;
-
-	/* If the monster is sleeping and visible, it can be hit more effectively 
-	 * by some classes.
+	/*
+	 * If the monster is sleeping and visible, it can be hit more easily.
 	 */
 	if ((m_ptr->csleep) && (m_ptr->ml))
 	{
-		if (p_ptr->pclass == CLASS_ROGUE)
-			sleeping_bonus = 10 + 2 * p_ptr->lev / 5;
-		else if (p_ptr->pclass == CLASS_ASSASSIN)
-			sleeping_bonus = 5 + p_ptr->lev / 5;
-		else
-			sleeping_bonus = 0;
+		sleeping_bonus =  5 + 1 * p_ptr->lev / 5;
+		if (check_ability(SP_BACKSTAB))
+			sleeping_bonus *= 2;
+		else if (check_ability(SP_ASSASSINATE))
+		        sleeping_bonus = (3 * sleeping_bonus / 2);
 	}
 
-
 	/* Disturb the monster */
-#if 1 /* TNB */
-	monster_disturb(cave_m_idx[y][x]);
-#else
 	m_ptr->csleep = 0;
-#endif
 
+	/* Disturb the player */
+	disturb(0, 0);
 
 	/* Auto-Recall if possible and visible */
-	if (m_ptr->ml)
-		monster_race_track(m_ptr->r_idx);
+	if (m_ptr->ml) monster_race_track(m_ptr->r_idx);
 
 	/* Track a new monster */
-	if (m_ptr->ml)
-		health_track(cave_m_idx[y][x]);
-
+	if (m_ptr->ml) health_track(cave_m_idx[y][x]);
 
 	/* Extract monster name (or "it") */
 	monster_desc(m_name, m_ptr, 0);
@@ -718,8 +1090,6 @@ void py_attack(int y, int x)
 	/* Handle player fear */
 	if (p_ptr->afraid)
 	{
-		sound(SNDGRP_EVENT, SND_STATE_AFRAID, 0); /* ALLOW_SOUND */
-
 		if (m_ptr->ml)
 		{
 			/* Message */
@@ -727,25 +1097,24 @@ void py_attack(int y, int x)
 		}
 		else
 		{
-			/* Special Message. */
-			msg_print("You sense something too frightful to combat!");
+			/* Special Message */
+			msg_print("Something scary is in your way!");
 		}
 
 		/* Done */
 		return;
 	}
 
-
 	/* Monsters in rubble can take advantage of cover. */
 	if (cave_feat[y][x] == FEAT_RUBBLE)
 	{
 		terrain_bonus = r_ptr->ac / 7 + 5;
 	}
-	/* Monsters in trees can take advantage of cover, except 
+	/* Monsters in trees can take advantage of cover, except
 	 * from players who know nature lore.
 	 */
 	if ((cave_feat[y][x] == FEAT_TREE) &&
-		(mp_ptr->spell_book != TV_DRUID_BOOK))
+	    (!check_ability(SP_WOODSMAN)))
 	{
 		terrain_bonus = r_ptr->ac / 7 + 5;
 	}
@@ -765,60 +1134,58 @@ void py_attack(int y, int x)
 	}
 
 	/*
-	 * Players do not bash if they could otherwise take advantage of special 
-	 * bonuses against sleeping monsters, or if the monster is low-level or 
+	 * Players do not bash if they could otherwise take advantage of special
+	 * bonuses against sleeping monsters, or if the monster is low-level or
 	 * not visible.
 	 */
-	else if ((sleeping_bonus) || (r_ptr->level < p_ptr->lev / 2) ||
-		(!m_ptr->ml))
+	else if ((sleeping_bonus) || (!m_ptr->ml) || (r_ptr->level < p_ptr->lev / 2))
 	{
 		bash_chance = 0;
 	}
 
 	/* Bashing chance depends on melee Skill, Dex, and a class level bonus. */
-	else
-		bash_chance =
-			p_ptr->skill_thn + (adj_dex_th[p_ptr->stat_ind[A_DEX]]) - 128 +
-			((p_ptr->pclass == CLASS_WARRIOR ||
-				p_ptr->pclass == CLASS_PALADIN) ? p_ptr->lev : 0);
+	else bash_chance = p_ptr->skill_thn +
+		(adj_dex_th[p_ptr->stat_ind[A_DEX]]) - 128
+		+ ((check_ability(SP_STRONG_BASHES)) ?
+		p_ptr->lev : 0);
 
-	/* Some classes don't bash very often. */
-	if ((p_ptr->pclass == CLASS_MAGE) || (p_ptr->pclass == CLASS_MAGE) ||
-		(p_ptr->pclass == CLASS_DRUID) || (p_ptr->pclass == CLASS_NECRO))
+	/* Spell casters don't bash much - except for those who like the "blunt" nature of bashes. */
+	if ((check_ability(SP_STRONG_MAGIC)) && (!(check_ability(SP_BLESS_WEAPON))))
 	{
 		bash_chance /= 3;
 	}
 
 	/* Players bash more often when they see a real need. */
-	if (bash_chance)
+	/* Unarmed and unskilled */
+	if ((!(inventory[INVEN_WIELD].k_idx)) && (bash_chance) &&
+	    (!(check_ability(SP_UNARMED_COMBAT))) && (!(check_ability(SP_MARTIAL_ARTS))))
 	{
-		if ((!inventory[INVEN_WIELD].k_idx) &&
-			(p_ptr->pclass != CLASS_DRUID))
-			bash_chance *= 3;
-		else if ((inventory[INVEN_WIELD].dd * inventory[INVEN_WIELD].ds *
-				blows) <
-			(inventory[INVEN_ARM].dd * inventory[INVEN_ARM].ds * 3))
-			bash_chance *= 2;
+		bash_chance *= 4;
+	}
+
+	/* ... or armed with a puny weapon */
+	if ((inventory[INVEN_WIELD].k_idx) && (bash_chance) &&
+	    ((inventory[INVEN_WIELD].dd * inventory[INVEN_WIELD].ds * blows)
+	     < (inventory[INVEN_ARM].dd * inventory[INVEN_ARM].ds * 3)))
+	{
+		bash_chance *= 2;
 	}
 
 	/* Try to get in a shield bash. */
 	if (bash_chance > rand_int(240 + r_ptr->level * 9))
 	{
-#if 1 /* TNB */
-		sound(SNDGRP_EVENT, SND_BASH, 0); /* ALLOW_SOUND */
-		angtk_invert_spot(y, x);
-#endif /* TNB */
-
 		message(MSG_HIT, 0, "You get in a shield bash!");
 
 		/* Calculate attack quality, a mix of momentum and accuracy. */
-		bash_quality =
-			p_ptr->skill_thn + (p_ptr->wt / 8) +
+		bash_quality = p_ptr->skill_thn + (p_ptr->wt / 8) +
 			(p_ptr->total_weight / 80) + (inventory[INVEN_ARM].weight / 3);
 
+		/* Enhanced for shield masters */
+		if (check_ability(SP_SHIELD_MAST))
+		        bash_quality += inventory[INVEN_ARM].weight / 5;
+
 		/* Calculate damage.  Big shields are deadly. */
-		bash_dam =
-			damroll(inventory[INVEN_ARM].dd, inventory[INVEN_ARM].ds);
+		bash_dam = damroll(inventory[INVEN_ARM].dd, inventory[INVEN_ARM].ds);
 
 		/* Multiply by quality and experience factors */
 		bash_dam *= bash_quality / 20 + p_ptr->lev / 7;
@@ -827,19 +1194,44 @@ void py_attack(int y, int x)
 		bash_dam += (adj_str_td[p_ptr->stat_ind[A_STR]] - 128);
 
 		/* Paranoia. */
-		if (bash_dam > 125)
-			bash_dam = 125;
+		if (bash_dam > 125) bash_dam = 125;
 
 		/* Encourage the player to keep wearing that heavy shield. */
 		if (randint(bash_dam) > 30 + randint(bash_dam / 2))
 		{
-			sound(SNDGRP_EVENT, SND_ATTACK_GREAT, 0); /* ALLOW_SOUND */
 			message(MSG_HIT, 0, "WHAMM!");
 		}
 
 		/* Damage, check for fear and death. */
 		if (mon_take_hit(cave_m_idx[y][x], bash_dam, &fear, NULL))
 		{
+			/*
+			 * Hack -- High-level warriors can spread their attacks out
+			 * among weaker foes.
+			 * In this case a shield bash kill takes the same time one
+			 * attack.
+			 */
+			if ((check_ability(SP_SPREAD_ATTACKS)) && (p_ptr->energy_use) &&
+			    (p_ptr->lev > 39))
+			{
+				p_ptr->energy_use = p_ptr->energy_use / blows;
+			}
+
+			/* Specialty Ability Fury */
+			if (check_ability(SP_FURY))
+			{
+				int boost_value;
+
+				/* Mega-Hack - base bonus value on energy used this round */
+				/* value = 15 * (energy_use/100) * (10/energy per turn) */
+				boost_value = (3 * p_ptr->energy_use) / (extract_energy[p_ptr->pspeed] * 2);
+
+				/* Minimum boost */
+				boost_value = ((boost_value > 0) ? boost_value : 1);
+
+				add_speed_boost(boost_value);
+			}
+
 			/* Fight's over. */
 			return;
 		}
@@ -847,16 +1239,15 @@ void py_attack(int y, int x)
 		/* Stunning. */
 		if (bash_quality + p_ptr->lev > randint(200 + r_ptr->level * 4))
 		{
-			message_format(MSG_HIT, 0, "%^s is stunned.", m_name);
+		       message_format(MSG_HIT, 0, "%^s is stunned.", m_name);
 
 			m_ptr->stunned += rand_int(p_ptr->lev / 5) + 4;
-			if (m_ptr->stunned > 24)
-				m_ptr->stunned = 24;
+			if (m_ptr->stunned > 24) m_ptr->stunned = 24;
 		}
 
 		/* Confusion. */
 		if (bash_quality + p_ptr->lev > randint(300 + r_ptr->level * 6) &&
-			(!r_ptr->flags3 & (RF3_NO_CONF)))
+			!(r_ptr->flags3 & (RF3_NO_CONF)))
 		{
 			message_format(MSG_HIT, 0, "%^s appears confused.", m_name);
 
@@ -865,154 +1256,170 @@ void py_attack(int y, int x)
 
 		/* The player will sometimes stumble. */
 		if ((30 + adj_dex_th[p_ptr->stat_ind[A_DEX]] - 128) < randint(60))
+		{
 			blows -= randint(blows);
+
+			message(MSG_GENERIC, 0, "You stumble!");
+		}
 	}
 
-	/* Access the weapon */
+
+	/* Get the weapon */
 	o_ptr = &inventory[INVEN_WIELD];
 
-	/* Initialize. */
+	/* Extract the object's flags. */
+	object_flags(o_ptr, &f1, &f2, &f3);
+
+	/* Calculate the attack quality */
+	bonus = p_ptr->to_h + o_ptr->to_h;
+	chance = p_ptr->skill_thn + (BTH_PLUS_ADJ * bonus);
+
+	/* Calculate deadliness */
 	total_deadliness = p_ptr->to_d + o_ptr->to_d;
 
 	/* Paranoia.  Ensure legal table access. */
-	if (total_deadliness > 150)
-		total_deadliness = 150;
+	if (total_deadliness > 150) total_deadliness = 150;
 
-	/* Calculate the "attack quality".  As BTH_PLUS_ADJ has been reduced
-	 * to 1, base skill and modifiers to skill are given equal weight.
-	 */
-	bonus = p_ptr->to_h + o_ptr->to_h;
-	chance = (p_ptr->skill_thn + (bonus * BTH_PLUS_ADJ));
+	/* Specialty Ability */
+	if ((check_ability(SP_FAST_ATTACK)) && (randint(8) <= p_ptr->num_blow))
+	{
+		blows++;
+		bonus_attack = TRUE;
+	}
 
 	/* Attack once for each legal blow */
 	while (num++ < blows)
 	{
+		int crit_dice = 0;
+
+		/* Credit where credit is due */
+		if (bonus_attack && (num == blows)) msg_print("Extra Attack!");
+
 		/* Test for hit */
-		if (test_hit_combat(chance + sleeping_bonus,
-				r_ptr->ac + terrain_bonus, m_ptr->ml))
+		if (test_hit_combat(chance + sleeping_bonus, r_ptr->ac + terrain_bonus, m_ptr->ml))
 		{
-			/* count hits. */
-			hits++;
-
 			/* Sound */
-#if 1 /* ALLOW_SOUND */
-			sound(SNDGRP_EVENT, SND_ATTACK_HIT, 0);
-#else
 			sound(SOUND_HIT);
-#endif
-
-#if 1 /* TNB */
-			angtk_invert_spot(y, x);
-#endif /* TNB */
 
 			/* If this is the first hit, make some noise. */
-			if (hits == 1)
+			if (first_hit)
 			{
-				/* Hack -- Rogues and Assassins are silent melee 
+				/* Only 1 first hit per round */
+				first_hit = FALSE;
+
+				/* Hack -- Rogues and Assassins are silent melee
 				 * killers. */
-				if ((p_ptr->pclass == CLASS_ROGUE) ||
-					(p_ptr->pclass == CLASS_ASSASSIN))
-					add_wakeup_chance =
-						p_ptr->base_wakeup_chance / 4 + 500;
+				if ((check_ability(SP_BACKSTAB)) ||
+				    (check_ability(SP_ASSASSINATE)))
+				add_wakeup_chance = p_ptr->base_wakeup_chance / 4 + 500;
 
 				/* Otherwise, make the standard amount of noise. */
-				else
-					add_wakeup_chance =
-						p_ptr->base_wakeup_chance / 2 + 1000;
+				 else add_wakeup_chance =
+					p_ptr->base_wakeup_chance / 2 + 1000;
 			}
 
 
-			/* If a weapon is wielded, the number of damage dice it rolls 
-			 * is multiplied by the slay/brand multiplier, the critical hit 
-			 * multiplier (both x10 of actual, for precision), and the 
-			 * percentage bonus to damage corresponding to total Deadliness.  
-			 * We then deflate and roll the whole number of damage dice, 
-			 * roll the fractional die, and add the two damages together.
-			 *
-			 * This calculation and that for archery are the cornerstones of             * the reformed combat system. -LM-
-			 */
+			/* Character is wielding a weapon. */
 			if (o_ptr->k_idx)
 			{
-				/* base damage dice. */
-				k = o_ptr->dd;
+				int dice, add;
+				long die_average, temp, sides;
 
-				/* multiply by slays or brands. (10x inflation) */
-				k *= tot_dam_aux(o_ptr, m_ptr, FALSE);
+				/* Base damage dice */
+				dice = o_ptr->dd;
 
-				/* multiply by critical hit. (10x inflation) */
-				k *= critical_melee(chance, sleeping_bonus, m_name, o_ptr);
+				/* Calculate criticals. */
+				crit_dice = critical_melee(chance, sleeping_bonus, m_ptr->ml,
+				                       m_name, o_ptr);
 
-				/* Convert total Deadliness into a percentage, and apply
-				 * it as a bonus or penalty. (100x inflation)
-				 */
-				if (total_deadliness > 0)
-					k *= (100 + deadliness_conversion[total_deadliness]);
-				else if (total_deadliness > -31)
-					k *=
-						(100 -
-						deadliness_conversion[ABS(total_deadliness)]);
-				else
-					k = 0;
+				/* Critical hits may add damage dice. */
+				dice += crit_dice;
 
-				/* Get the whole number of dice by deflating the result. */
-				k_whole = k / 10000;
+				/* Mana Burn Specialty */
+				if ((crit_dice > 0) && (!did_burn) && check_ability(SP_MANA_BURN) && (m_ptr->mana))
+				{
+					/* Base burn amount */
+					int burn = BASE_MANA_BURN;
 
-				/* Calculate the remainder (the fractional die, x10000). */
-				k_remainder = k % 10000;
+					/* Only one per round! */
+					did_burn = TRUE;
+
+					/* Can only burn what we have */
+					if (burn > m_ptr->mana) burn = m_ptr->mana;
+
+					/* Hit mana and add to damage */
+					m_ptr->mana -= burn;
+					dice++;
+
+					message(MSG_HIT, 0, "Mana Burn!");
+				}
+
+				/* Get the average value of a single damage die. (x10) */
+				die_average = (10 * (o_ptr->ds + 1)) / 2;
+
+				/* Adjust the average for slays and brands. (10x inflation) */
+				add = adjust_dam(&die_average, o_ptr, m_ptr, f1, f2, f3);
+
+				/* Apply deadliness to average. (100x inflation) */
+				apply_deadliness(&die_average, total_deadliness);
 
 
-				/* Calculate and combine the damages of the whole and 
-				 * fractional dice.
-				 */
-				k =
-					damroll(k_whole, o_ptr->ds) + (k_remainder * damroll(1,
-						o_ptr->ds) / 10000);
+				/* Convert die average to die sides. */
+				temp = (2 * die_average) - 10000;
+
+				/* Calculate the actual number of sides to each die. */
+				sides = (temp / 10000) +
+				        (rand_int(10000) < (temp % 10000) ? 1 : 0);
 
 
-				/* hack -- check for earthquake. */
-				if (p_ptr->impact && (k > 49))
-					do_quake = TRUE;
+				/* Roll out the damage. */
+				damage = damroll(dice, (s16b)sides);
+
+				/* Apply any special additions to damage. */
+				damage += add;
+
 			}
 
 			else
 			{
-				/* Hack - If no weapon is wielded, Druids are able to fight 
-				 * effectively.   All other classes only get 1 damage, plus 
+				/* Hack - If no weapon is wielded, Druids are
+				 * able to fight effectively.   All other classes only get 1 damage, plus
 				 * whatever bonus their strength gives them. -LM-
 				 */
-				if (p_ptr->pclass == CLASS_DRUID)
+				if ((check_ability(SP_UNARMED_COMBAT)) || check_ability(SP_MARTIAL_ARTS))
 				{
-					k = get_druid_damage(p_ptr->lev, m_name);
+					damage = get_druid_damage(p_ptr->lev, m_name, chance + sleeping_bonus, total_deadliness);
 				}
 				else
 				{
-					k =
-						1 + ((int) (adj_str_td[p_ptr->stat_ind[A_STR]]) -
-						128);
+					damage = 1 + ((int)(adj_str_td[p_ptr->stat_ind[A_STR]]) - 128);
 					message_format(MSG_HIT, 0, "You punch %s.", m_name);
 				}
 			}
 
-			/* No negative damage */
-			if (k < 0)
-				k = 0;
+			/* Paranoia -- No negative damage */
+			if (damage < 0) damage = 0;
 
+			/* Hack -- check for earthquake. */
+			if (p_ptr->impact && (damage > 49)) do_quake = TRUE;
 
 			/* The verbose wizard message has been moved to mon_take_hit. */
 
-
 			/* Damage, check for fear and death. */
-			if (mon_take_hit(cave_m_idx[y][x], k, &fear, NULL))
+			if (mon_take_hit(cave_m_idx[y][x], (s16b)damage, &fear, NULL))
 			{
-				/* Hack -- High-level warriors can spread their attacks out 
-				 * among weaker foes. -LM-
+				/*
+				 * Hack -- High-level warriors can spread their attacks out
+				 * among weaker foes.
 				 */
-				if ((p_ptr->pclass == CLASS_WARRIOR) && (p_ptr->lev > 39)
-					&& (num < p_ptr->num_blow) && (p_ptr->energy_use))
+				if ((check_ability(SP_SPREAD_ATTACKS)) && (p_ptr->energy_use) &&
+				    (p_ptr->lev > 39) && (num < blows))
 				{
-					p_ptr->energy_use =
-						p_ptr->energy_use * num / p_ptr->num_blow;
+					p_ptr->energy_use = p_ptr->energy_use * num / blows;
 				}
+
+				/* No "holding over" druid confusion attacks */
+				p_ptr->special_attack &= ~(ATTACK_DRUID_CONFU);
 
 				/* Fight's over. */
 				break;
@@ -1023,33 +1430,16 @@ void py_attack(int y, int x)
 				(p_ptr->special_attack & (ATTACK_DRUID_CONFU)))
 			{
 				/* Message */
-				if (!(p_ptr->special_attack & (ATTACK_DRUID_CONFU)))
-					message(MSG_HIT, 0, "Your hands stop glowing.");
+				if (!( p_ptr->special_attack & (ATTACK_DRUID_CONFU)))
+				  message(MSG_HIT, 0, "Your hands stop glowing.");
 
 				/* Cancel special confusion attack */
 				p_ptr->special_attack &= ~(ATTACK_CONFUSE);
 				p_ptr->special_attack &= ~(ATTACK_DRUID_CONFU);
+				p_ptr->redraw |= PR_STATUS;
 
 				/* Confuse the monster */
-				if (r_ptr->flags3 & (RF3_NO_CONF))
-				{
-					if (m_ptr->ml)
-					{
-						l_ptr->flags3 |= (RF3_NO_CONF);
-					}
-
-					msg_format("%^s is unaffected.", m_name);
-				}
-				else if (rand_int(110) < r_ptr->level + randint(10))
-				{
-					msg_format("%^s is unaffected.", m_name);
-				}
-				else
-				{
-					message_format(MSG_HIT, 0, "%^s appears confused.",
-						m_name);
-					m_ptr->confused += 10 + rand_int(p_ptr->lev) / 5;
-				}
+				hit_monster_confuse(110, m_ptr);
 			}
 
 			/* Black Breath attack. -LM- */
@@ -1061,28 +1451,11 @@ void py_attack(int y, int x)
 				/* Message */
 				msg_print("Your hands stop radiating Night.");
 
-				/* The undead are immune */
-				if (r_ptr->flags3 & (RF3_UNDEAD))
-				{
-					if (m_ptr->ml) /* control for visibility */
-					{
-						l_ptr->flags3 |= (RF3_UNDEAD);
-					}
+				/* Redraw the state */
+				p_ptr->redraw |= (PR_STATUS);
 
-					msg_format("%^s is immune!", m_name);
-				}
-				/* All other monsters get a saving throw. */
-				else if ((rand_int(160)) < (r_ptr->level + rand_int(60)))
-				{
-					msg_format("%^s wards off your deadly blow.", m_name);
-				}
-				/* Tasting some of their own medicine... */
-				else
-				{
-					m_ptr->black_breath = TRUE;
-					message_format(MSG_HIT, 0,
-						"%^s is stricken with the Black Breath!", m_name);
-				}
+				/* Apply Black Breath to the monster */
+				hit_monster_black_breath(160, m_ptr);
 			}
 
 			/* Rogue "Hit and Run" attack. -LM- */
@@ -1097,40 +1470,67 @@ void py_attack(int y, int x)
 				/* Teleport. */
 				teleport_player(6 + p_ptr->lev / 5, TRUE);
 
+				/* Redraw the state */
+				p_ptr->redraw |= (PR_STATUS);
+
+				/* Specialty Ability Fury */
+				if (check_ability(SP_FURY))
+				{
+					int boost_value;
+
+					/* Mega-Hack - base bonus value on energy used this round */
+					/* value = 15 * (energy_use/100) * (10/energy per turn) */
+					boost_value = (3 * p_ptr->energy_use) / (extract_energy[p_ptr->pspeed] * 2);
+
+					/* Minimum boost */
+					boost_value = ((boost_value > 0) ? boost_value : 1);
+
+					add_speed_boost(boost_value);
+				}
+
 				/* Fight's over. */
 				return;
 			}
 
-
+			/* Monster is no longer asleep */
+			sleeping_bonus = 0;
 		}
 
 		/* Player misses */
 		else
 		{
 			/* Sound */
-#if 1 /* ALLOW_SOUND */
-			sound(SNDGRP_EVENT, SND_ATTACK_MISS, 0);
-#else
 			sound(SOUND_MISS);
-#endif
 
 			/* Message */
 			message_format(MSG_MISS, 0, "You miss %s.", m_name);
 		}
 	}
 
+	/* Specialty Ability Fury */
+	if (check_ability(SP_FURY))
+	{
+		int boost_value;
 
-	/* Hack -- delay fear messages */
+		/* Mega-Hack - base bonus value on energy used this round */
+		/* value = 15 * (energy_use/100) * (10/energy per turn) */
+		boost_value = (3 * p_ptr->energy_use) / (extract_energy[p_ptr->pspeed] * 2);
+
+		/* Minimum boost */
+		boost_value = ((boost_value > 0) ? boost_value : 1);
+
+		add_speed_boost(boost_value);
+	}
+
+	/* Hack -- delayed fear messages */
 	if (fear && m_ptr->ml)
 	{
 		/* Sound */
-#ifndef ALLOW_SOUND
 		sound(SOUND_FLEE);
-#endif
 
 		/* Message */
-		message_format(MSG_FLEE, m_ptr->r_idx, "%^s flees in terror!",
-			m_name);
+		message_format(MSG_FLEE, m_ptr->r_idx,
+			       "%^s flees in terror!", m_name);
 	}
 
 
@@ -1140,7 +1540,6 @@ void py_attack(int y, int x)
 		int py = p_ptr->py;
 		int px = p_ptr->px;
 
-		sound(SNDGRP_EVENT, SND_SPELL_EARTHQUAKE, 0x02); /* ALLOW_SOUND */
 		earthquake(py, px, 4, FALSE);
 	}
 }
@@ -1148,16 +1547,16 @@ void py_attack(int y, int x)
 
 
 /*
- * Determines the odds of an object breaking when thrown at a monster
+ * Determine the odds of an object breaking when thrown at a monster.
  *
- * Note that artifacts never break, see the "drop_near()" function.
+ * Note that artifacts never break; see the "drop_near()" function.
  */
-static int breakage_chance(object_type * o_ptr)
+static int breakage_chance(object_type *o_ptr)
 {
 	/* Examine the item type */
 	switch (o_ptr->tval)
 	{
-			/* Always break */
+		/* Always break */
 		case TV_FLASK:
 		case TV_POTION:
 		case TV_BOTTLE:
@@ -1167,20 +1566,20 @@ static int breakage_chance(object_type * o_ptr)
 			return (100);
 		}
 
-			/* Often break */
+		/* Often break */
 		case TV_LITE:
 		case TV_SCROLL:
 		case TV_SKELETON:
 		{
 			return (40);
 		}
-			/* Frequently break */
+		/* Frequently break */
 		case TV_ARROW:
 		{
 			return (30);
 		}
 
-			/* Sometimes break */
+		/* Sometimes break */
 		case TV_WAND:
 		case TV_SHOT:
 		case TV_BOLT:
@@ -1198,34 +1597,47 @@ static int breakage_chance(object_type * o_ptr)
 /*
  * Fire an object from the pack or floor.
  *
- * You may only fire items that "match" your missile launcher.  Project 
- * the missile along the path from player to target.
- * Take terrain and sleeping bonuses into account, make noise,	and check
- * for a hit.  If the missile hits, multiply the base damage die by the 
- * launcher, slay/brand, critical hit, and Deadliness multipliers in turn.
+ * You may only fire items that match your missile launcher.
+ *
+ * Project the missile along the path from player to target.
+ * If it enters a grid occupied by a monster, check for a hit.
+ *
+ * The basic damage calculations in archery are the same as in melee,
+ * except that a launcher multiplier is also applied to the dice sides.
+ *
  * Apply any special attack or class bonuses, and check for death.
  * Drop the missile near the target (or end of path), sometimes breaking it.
+ *
+ * Returns true if a shot is actually fired.
  */
-void do_cmd_fire(void)
+bool do_cmd_fire(int mode)
 {
 	int py = p_ptr->py;
 	int px = p_ptr->px;
 
 	int dir, item;
 	int i, j, y, x, ty, tx;
-	int tdis, thits, tmul;
+	int tdis;
+
+	int break_chance;
 
 	int armour, bonus, chance, total_deadliness;
 
 	int sleeping_bonus = 0;
 	int terrain_bonus = 0;
 
-	long tdam;
-	int tdam_remainder, tdam_whole;
+	int damage = 0;
+
+	int multi;
+	int spread_y_cen = 0;
+	int spread_x_cen = 0;
+	int spread_sign_y = 0;
+	int spread_sign_x = 0;
+	int spread_roll = 1;
 
 	/* Assume no weapon of velocity or accuracy bonus. */
-	int special_dam = 0;
-	int special_hit = 0;
+	bool special_dam = FALSE;
+	bool special_hit = FALSE;
 
 	object_type *o_ptr;
 	object_type *j_ptr;
@@ -1233,12 +1645,17 @@ void do_cmd_fire(void)
 	object_type *i_ptr;
 	object_type object_type_body;
 
+	u32b f1_temp, f2_temp, f3_temp;
+	u32b f1, f2, f3;
+
 	bool hit_body = FALSE;
+	bool did_pierce = FALSE;
+	bool did_miss = FALSE;
 
 	byte missile_attr;
 	char missile_char;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 	char m_name[80];
 
 	int path_n = 0;
@@ -1248,16 +1665,14 @@ void do_cmd_fire(void)
 
 	int msec = op_ptr->delay_factor * op_ptr->delay_factor;
 
-
 	/* Get the "bow" (if any) */
-	j_ptr = &inventory[INVEN_BOW];
+	o_ptr = &inventory[INVEN_BOW];
 
 	/* Require a usable launcher */
-	if (!j_ptr->tval || !p_ptr->ammo_tval)
+	if (!o_ptr->tval || !p_ptr->ammo_tval)
 	{
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 		msg_print("You have nothing to fire with.");
-		return;
+		return(FALSE);
 	}
 
 	/* Require proper missile */
@@ -1266,50 +1681,26 @@ void do_cmd_fire(void)
 	/* Get an item */
 	q = "Fire which item? ";
 	s = "You have nothing to fire.";
-	if (!get_item(&item, q, s, (USE_INVEN | USE_EQUIP | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_INVEN | USE_EQUIP | USE_FLOOR))) return(FALSE);
 
 	/* Access the item (if in the pack) */
 	if (item >= 0)
 	{
-		o_ptr = &inventory[item];
+		j_ptr = &inventory[item];
 	}
 	else
 	{
-		o_ptr = &o_list[0 - item];
+		j_ptr = &o_list[0 - item];
 	}
 
 	/* Get a direction (or cancel) */
-	if (!get_aim_dir(&dir))
-		return;
-
-	/* Missile launchers of Velocity and Accuracy sometimes "supercharge" */
-	if ((j_ptr->name2 == EGO_VELOCITY) || (j_ptr->name2 == EGO_ACCURACY))
-	{
-		/* Occasional boost to shot. */
-		if (randint(16) == 1)
-		{
-			if (j_ptr->name2 == EGO_VELOCITY)
-				special_dam = TRUE;
-			else if (j_ptr->name2 == EGO_ACCURACY)
-				special_hit = TRUE;
-
-			/* Describe the object */
-			object_desc(o_name, j_ptr, FALSE, 0);
-
-			/* Let player know that weapon is activated. */
-			msg_format("You feel your %s tremble in your hand.", o_name);
-		}
-	}
+	if (!get_aim_dir(&dir)) return(FALSE);
 
 	/* Get local object */
 	i_ptr = &object_type_body;
 
 	/* Obtain a local object */
-	object_copy(i_ptr, o_ptr);
-
-	/* sum all the applicable additions to Deadliness. */
-	total_deadliness = p_ptr->to_d + i_ptr->to_d + j_ptr->to_d;
+	object_copy(i_ptr, j_ptr);
 
 	/* Single object */
 	i_ptr->number = 1;
@@ -1329,12 +1720,84 @@ void do_cmd_fire(void)
 		floor_item_optimize(0 - item);
 	}
 
+	/* Extract the ammo flags. */
+	object_flags(i_ptr, &f1_temp, &f2_temp, &f3_temp);
+
+	/* Store them */
+	f1 = f1_temp;
+	f2 = f2_temp;
+	f3 = f3_temp;
+
+	/* Extract the launcher flags. */
+	object_flags(o_ptr, &f1_temp, &f2_temp, &f3_temp);
+
+	/* Store them */
+	f1 |= f1_temp;
+	f2 |= f2_temp;
+	f3 |= f3_temp;
+
+	/* Extra flags from modal shots */
+	if (mode == FIRE_MODE_STORM) f1 |= TR1_BRAND_ELEC;
+	if (mode == FIRE_MODE_POISON) f1 |= TR1_BRAND_POIS;
+	if (mode == FIRE_MODE_SLAY_DRAGON) f1 |= TR1_SLAY_DRAGON;
+	if (mode == FIRE_MODE_SCOURGE)
+	{
+		f1 |= TR1_SLAY_ORC;
+		f1 |= TR1_SLAY_TROLL;
+	}
+
+	/* Take a (partial) turn */
+	p_ptr->energy_use = (1000 / p_ptr->num_fire);
+
 	/* Sound */
-#if 1	/* ALLOW_SOUND */
-	sound(SNDGRP_EVENT, SND_ATTACK_BOW, 0);
-#else
 	sound(SOUND_SHOOT);
-#endif
+
+	/* Missile launchers of Velocity sometimes "supercharge" */
+	if ((o_ptr->name2 == EGO_VELOCITY) && (rand_int(5) == 0))
+	{
+		object_desc(o_name, o_ptr, FALSE, 0);
+
+		/* Set special damage */
+		special_dam = TRUE;
+
+		/* Give a hint to the player. */
+		if (!object_known_p(o_ptr)) msg_format("You feel a strange aura of power around your %s.", o_name);
+		else msg_format("Your %s feels very powerful.", o_name);
+	}
+
+	/* Missile launchers of Accuracy sometimes "supercharge" */
+	if ((o_ptr->name2 == EGO_ACCURACY) && (rand_int(5) == 0))
+	{
+		object_desc(o_name, o_ptr, FALSE, 0);
+
+		/* Set special accuracy */
+		special_hit = TRUE;
+
+		/* Give a hint to the player. */
+		if (!object_known_p(o_ptr)) msg_format("You feel a strange aura of power around your %s.", o_name);
+		else msg_format("Your %s feels very accurate.", o_name);
+	}
+
+	/* Fire ammo of backbiting, and it will turn on you.  -LM- */
+	if (i_ptr->name2 == EGO_BACKBITING)
+	{
+		/* Message. */
+		msg_print("Your missile turns in midair and strikes you!");
+
+		/* Calculate damage. */
+		damage = damroll(p_ptr->ammo_mult * i_ptr->dd * randint(2), i_ptr->ds * 4);
+		if (special_dam)
+		{
+			damage += 15;
+		}
+
+		/* Inflict both normal and wound damage. */
+		take_hit(damage, "ammo of backbiting");
+		set_cut(randint(damage * 3));
+
+		/* That ends that shot! */
+		return(TRUE);
+	}
 
 	/* Describe the object */
 	object_desc(o_name, i_ptr, FALSE, 3);
@@ -1343,43 +1806,19 @@ void do_cmd_fire(void)
 	missile_attr = object_attr(i_ptr);
 	missile_char = object_char(i_ptr);
 
-	/* Use the proper number of shots */
-	thits = p_ptr->num_fire;
 
-	/* Use a base distance */
-	tdis = 10;
+	/* Base range  (XXX - this formula is a little weird) */
+	tdis = 10 + 5 * p_ptr->ammo_mult;
 
-	/* Actually "fire" the object. */
-	bonus = (p_ptr->to_h + i_ptr->to_h + j_ptr->to_h);
-	chance = (p_ptr->skill_thb + (bonus * BTH_PLUS_ADJ));
+	/* Calculate the quality of the shot */
+	bonus = (p_ptr->to_h + o_ptr->to_h + i_ptr->to_h);
+	chance = p_ptr->skill_thb + (BTH_PLUS_ADJ * bonus);
 
-	/* Assume a base multiplier */
-	tmul = p_ptr->ammo_mult;
+	/* Accuracy bonus for deadeye shots */
+	if (mode == FIRE_MODE_DEADEYE) chance += 15;
 
-	/* Base range XXX XXX */
-	tdis = 10 + 5 * tmul;
-
-	/* Take a (partial) turn */
-	p_ptr->energy_use = (100 / thits);
-
-
-	/* Fire ammo of backbiting, and it will turn on you. -LM- */
-	if (i_ptr->name2 == EGO_BACKBITING)
-	{
-		/* Message. */
-		msg_print("Your missile turns in midair and strikes you!");
-
-		/* Calculate damage. */
-		tdam = damroll(p_ptr->ammo_mult * 4, i_ptr->ds);
-
-		/* Inflict both normal and wound damage. */
-		take_hit(tdam, "ammo of backbiting.");
-		set_cut(randint(tdam * 3));
-
-		/* That ends that shot! */
-		return;
-	}
-
+	/* Sum all the applicable additions to Deadliness. */
+	total_deadliness = p_ptr->to_d + o_ptr->to_d + i_ptr->to_d;
 
 	/* Start at the player */
 	y = py;
@@ -1397,253 +1836,258 @@ void do_cmd_fire(void)
 	}
 
 	/* Calculate the path */
-	path_n = project_path(path_g, tdis, py, px, ty, tx, 0);
+	path_n = project_path(path_g, tdis, py, px, ty, tx, PROJECT_THRU);
 
 	/* Hack -- Handle stuff */
 	handle_stuff();
 
-	/* Project along the path */
-	for (i = 0; i < path_n; ++i)
+	/* Multishot mode? */
+	multi = ((mode == FIRE_MODE_MULTI) ? (randint(3) + 2) : 1);
+
+	/* Later shots may spread out, save some numbers */
+	if (multi > 1) spread_target_prepare(py, px, ty, tx, &spread_y_cen, &spread_x_cen, &spread_roll, &spread_sign_y, &spread_sign_x);
+
+	/* Split if needed */
+	for (j = 0; j < multi; j++)
 	{
-#if 1 /* TNB */
-		int oy = y;
-		int ox = x;
-#endif /* TNB */
+		/* Treat each as a fresh shot */
+		hit_body = FALSE;
+		did_pierce = FALSE;
+		did_miss = FALSE;
 
-		int ny = GRID_Y(path_g[i]);
-		int nx = GRID_X(path_g[i]);
-
-		/* Hack -- Stop before hitting walls */
-		if (!cave_floor_bold(ny, nx))
-			break;
-
-		/* Advance */
-		x = nx;
-		y = ny;
-
-		/* Only do visuals if the player can "see" the missile */
-#if 1 /* TNB */
-		if (player_can_see_bold(y, x))
+		/* Multi-shots may spread somewhat */
+		if (j > 0)
 		{
-			int dir = motion_dir(oy, ox, y, x);
+			int new_y;
+			int new_x;
 
-			angtk_effect_ammo(y, x, i_ptr, dir);
-			if (fresh_before)
-				Term_fresh();
-			Term_xtra(TERM_XTRA_DELAY, msec);
-			angtk_effect_clear(y, x);
-			if (fresh_before)
-				Term_fresh();
+			/* Spread perpendicular to line of fire */
+			spread_target(spread_y_cen, spread_x_cen, spread_roll, &spread_sign_y, &spread_sign_x, TRUE, &new_y, &new_x);
 
-#else /* TNB */
-
-		if (panel_contains(y, x) && player_can_see_bold(y, x))
-		{
-			/* Visual effects */
-			print_rel(missile_char, missile_attr, y, x);
-			move_cursor_relative(y, x);
-			if (fresh_before)
-				Term_fresh();
-			Term_xtra(TERM_XTRA_DELAY, msec);
-			lite_spot(y, x);
-			if (fresh_before)
-				Term_fresh();
-
-#endif /* TNB */
+			/* Recalculate path */
+			path_n = project_path(path_g, tdis, py, px, new_y, new_x, PROJECT_THRU);
 		}
 
-		/* Delay anyway for consistency */
-		else
+		/* Project along the path */
+		for (i = 0; i < path_n; ++i)
 		{
-			/* Pause anyway, for consistancy */
-			Term_xtra(TERM_XTRA_DELAY, msec);
-		}
+			int ny = GRID_Y(path_g[i]);
+			int nx = GRID_X(path_g[i]);
 
-		/* Handle monster */
-		if (cave_m_idx[y][x] > 0)
-		{
-			monster_type *m_ptr = &m_list[cave_m_idx[y][x]];
-			monster_race *r_ptr = &r_info[m_ptr->r_idx];
+			/* Hack -- Stop before hitting walls */
+			if (!cave_floor_bold(ny, nx)) break;
 
-			int visible = m_ptr->ml;
+			/* Advance */
+			x = nx;
+			y = ny;
 
-			int chance2 = chance - distance(py, px, y, x);
-
-			/* Note the (attempted) collision */
-			hit_body = TRUE;
-
-			/* Get "the monster" or "it" */
-			monster_desc(m_name, m_ptr, 0);
-
-
-			/* Sleeping, visible monsters are easier to hit. */
-			if ((m_ptr->csleep) && (visible))
-				sleeping_bonus = 5 + p_ptr->lev / 5;
-
-
-			/* Monsters in rubble can take advantage of cover. */
-			if (cave_feat[y][x] == FEAT_RUBBLE)
+			/* Only do visuals if the player can "see" the missile */
+			if (panel_contains(y, x) && player_can_see_bold(y, x))
 			{
-				terrain_bonus = r_ptr->ac / 5 + 5;
-			}
-			/* Monsters in trees can take advantage of cover, except from 
-			 * players who know nature lore.
-			 */
-			if ((cave_feat[y][x] == FEAT_TREE) &&
-				(mp_ptr->spell_book != TV_DRUID_BOOK))
-			{
-				terrain_bonus = r_ptr->ac / 5 + 5;
-			}
-			/* Monsters in water are vulnerable. */
-			if (cave_feat[y][x] == FEAT_WATER)
-			{
-				terrain_bonus -= r_ptr->ac / 4;
+				/* Visual effects */
+				print_rel(missile_char, missile_attr, y, x);
+				move_cursor_relative(y, x);
+				if (fresh_before) Term_fresh();
+				Term_xtra(TERM_XTRA_DELAY, msec);
+				lite_spot(y, x);
+				if (fresh_before) Term_fresh();
 			}
 
-			/* Get effective armour class of monster. */
-			armour = r_ptr->ac + terrain_bonus;
-
-			/* Weapons of velocity sometimes almost negate monster armour. */
-			if (special_hit)
-				armour /= 3;
-
-			/* Did we hit it (penalize distance travelled) */
-			if (test_hit_combat(chance2 + sleeping_bonus, armour,
-					m_ptr->ml))
+			/* Delay anyway for consistency */
+			else
 			{
+				/* Pause anyway, for consistancy */
+				Term_xtra(TERM_XTRA_DELAY, msec);
+			}
+
+			/* Handle monster */
+			if (cave_m_idx[y][x] > 0)
+			{
+				monster_type *m_ptr = &m_list[cave_m_idx[y][x]];
+				monster_race *r_ptr = &r_info[m_ptr->r_idx];
+
 				bool fear = FALSE;
+
+				int dice, add;
+				long die_average, temp, sides;
+				int cur_range, base_range, chance2;
 
 				/* Assume a default death */
 				cptr note_dies = " dies.";
 
-				sound(SNDGRP_EVENT, SND_MISSILE_HIT, 0); /* ALLOW_SOUND */
+				/* Find Range */
+				cur_range = distance(py, px, y, x);
 
-#if 1 /* TNB */
-				angtk_invert_spot(y, x);
-#endif /* TNB */
+				/* Most Accurate Range */
+				base_range = tdis / 2;
+				if (base_range > 10) base_range = 10;
+
+				/* Penalize Range */
+				if (cur_range > base_range) chance2 = chance - cur_range + base_range;
+				else chance2 = chance;
+
+				/* Note the (attempted) collision */
+				hit_body = TRUE;
+
+				/* Get "the monster" or "it" */
+				monster_desc(m_name, m_ptr, 0);
+
+				/* 2nd hit on a pierce is easier */
+				if (did_pierce) chance2 += chance2/2;
+
+				/* Hard to hit after a miss */
+				else if (did_miss) chance2 -= chance2/3;
+
+				/* Sleeping, visible monsters are easier to hit. */
+				if ((m_ptr->csleep) && (m_ptr->ml))
+				{
+					sleeping_bonus = 5 + p_ptr->lev / 5;
+				}
+
+				/* Monsters in rubble can take advantage of cover. */
+				if (cave_feat[y][x] == FEAT_RUBBLE)
+				{
+					terrain_bonus = r_ptr->ac / 5 + 5;
+				}
+
+				/* Monsters in trees can take advantage of cover, except from
+				 * players who know nature lore.
+				 */
+				if ((cave_feat[y][x] == FEAT_TREE) &&
+				    (!check_ability(SP_WOODSMAN)))
+				{
+					terrain_bonus = r_ptr->ac / 5 + 5;
+				}
+				/* Monsters in water are vulnerable. */
+				if (cave_feat[y][x] == FEAT_WATER)
+				{
+					terrain_bonus -= r_ptr->ac / 4;
+				}
+
+				/* Get effective armour class of monster. */
+				armour = r_ptr->ac + terrain_bonus;
+
+				/* Weapons of velocity sometimes almost negate monster armour. */
+				if (special_hit) armour /= 3;
+
+				/* Did we miss it (penalize distance travelled) */
+				if (!(test_hit_combat(chance2 + sleeping_bonus, armour, m_ptr->ml)))
+				{
+					did_miss = TRUE;
+
+					/* Keep Going */
+					continue;
+				}
 
 				/* Some monsters get "destroyed" */
 				if ((r_ptr->flags3 & (RF3_DEMON)) ||
-					(r_ptr->flags3 & (RF3_UNDEAD)) ||
-					(r_ptr->flags2 & (RF2_STUPID)) ||
-					(strchr("Evg", r_ptr->d_char)))
+				    (r_ptr->flags3 & (RF3_UNDEAD)) ||
+				    (r_ptr->flags2 & (RF2_STUPID)) ||
+				    (strchr("Evg", r_ptr->d_char)))
 				{
 					/* Special note at death */
 					note_dies = " is destroyed.";
 				}
 
-
-				/* Make some noise.  Hack -- Assassins are silent 
+				/* Make some noise.  Hack -- Assassins are silent
 				 * missile weapon killers.
 				 */
-				if (p_ptr->pclass == CLASS_ASSASSIN)
-					add_wakeup_chance =
-						p_ptr->base_wakeup_chance / 4 + 600;
-				else
-					add_wakeup_chance =
-						p_ptr->base_wakeup_chance / 3 + 1200;
+				if (check_ability(SP_ASSASSINATE)) add_wakeup_chance =
+					p_ptr->base_wakeup_chance / 4 + 600;
+				else add_wakeup_chance =
+					p_ptr->base_wakeup_chance / 3 + 1200;
 
-
-				/* Hack -- Track this monster race, if critter is visible */
-				if (m_ptr->ml)
-					monster_race_track(m_ptr->r_idx);
+				/* Hack -- Track this monster race, if monster is visible */
+				if (m_ptr->ml) monster_race_track(m_ptr->r_idx);
 
 				/* Hack -- Track this monster, if visible */
-				if (m_ptr->ml)
-					health_track(cave_m_idx[y][x]);
+				if (m_ptr->ml) health_track(cave_m_idx[y][x]);
 
-
-				/* The basic damage-determination formula is the same in
+				/*
+				 * The basic damage-determination formula is the same in
 				 * archery as it is in melee (apart from the launcher mul-
-				 * tiplier).  See formula "py_attack" in "cmd1.c" for more 
-				 * details. -LM-
+				 * tiplier).
 				 */
 
-				/* Base damage dice. */
-				tdam = i_ptr->dd;
+				/* base damage dice */
+				dice = i_ptr->dd;
 
-				/* Multiply by the missile weapon multiplier. */
-				tdam *= tmul;
-
-
-				/* multiply by slays or brands. (10x inflation) */
-				tdam *= tot_dam_aux(i_ptr, m_ptr, TRUE);
-
-				/* multiply by critical shot. (10x inflation) */
-				tdam *=
-					critical_shot(chance2, sleeping_bonus, FALSE, o_name,
-					m_name, visible);
-
-				/* Convert total Deadliness into a percentage, and apply
-				 * it as a bonus or penalty. (100x inflation)
-				 */
-				if (total_deadliness > 0)
-					tdam *=
-						(100 + deadliness_conversion[total_deadliness]);
-				else if (total_deadliness > -31)
-					tdam *=
-						(100 -
-						deadliness_conversion[ABS(total_deadliness)]);
-				else
-					tdam = 0;
-
-				/* Get the whole number of dice by deflating the result. */
-				tdam_whole = tdam / 10000;
-
-				/* Calculate the remainder (the fractional die, x10000). */
-				tdam_remainder = tdam % 10000;
-
-				/* Calculate and combine the damages of the whole and 
-				 * fractional dice.
-				 */
-				tdam =
-					damroll(tdam_whole,
-					o_ptr->ds) + (tdam_remainder * damroll(1,
-						o_ptr->ds) / 10000);
+				/* Critical hits may add damage dice. */
+				dice += critical_shot(chance2, sleeping_bonus, FALSE, m_ptr->ml,
+				                       m_name, i_ptr);
 
 
-				/* If an "enhance missile" spell has been cast, increase 
-				 * the damage, and cancel the spell.
-				 */
-				if (p_ptr->special_attack & (ATTACK_SUPERSHOT))
-				{
-					tdam = 5 * tdam / 4 + 35;
-					p_ptr->special_attack &= ~(ATTACK_SUPERSHOT);
-				}
+				/* Get the average value of a single damage die. (x10) */
+				die_average = (10 * (i_ptr->ds + 1)) / 2;
+
+				/* Apply the launcher multiplier. */
+				die_average *= p_ptr->ammo_mult;
+
+				/* Adjust the average for slays and brands. (10x inflation) */
+				add = adjust_dam(&die_average, i_ptr, m_ptr, f1, f2, f3);
+
+				/* Apply deadliness to average. (100x inflation) */
+				apply_deadliness(&die_average, total_deadliness);
+
+				/* Convert die average to die sides. */
+				temp = (2 * die_average) - 10000;
+
+				/* Calculate the actual number of sides to each die. */
+				sides = (temp / 10000) +
+				        (rand_int(10000) < (temp % 10000) ? 1 : 0);
+
+				/* Roll out the damage. */
+				damage = damroll(dice, (s16b)sides);
+
+				/* Apply any special additions to damage. */
+				damage += add;
 
 				/* If a weapon of velocity activates, increase damage. */
 				if (special_dam)
 				{
-					tdam += 15;
+					damage += 15;
+				}
+
+				/* If an "enhance missile" spell has been cast, increase
+				 * the damage, and cancel the spell.
+				 */
+				if (p_ptr->special_attack & (ATTACK_SUPERSHOT))
+				{
+					damage = 5 * damage / 4 + 35;
+					p_ptr->special_attack &= ~(ATTACK_SUPERSHOT);
+
+					/* Redraw the state */
+					p_ptr->redraw |= (PR_STATUS);
 				}
 
 				/* Hack - Assassins are deadly... */
-				if (p_ptr->pclass == CLASS_ASSASSIN)
+				if (check_ability(SP_STRONG_SHOOT))
 				{
 					/* Increase damage directly (to avoid excessive total
 					 * damage by granting too high a Deadliness).
 					 */
 					if (p_ptr->ammo_tval == TV_SHOT)
 					{
-
-						tdam += p_ptr->lev / 2;
+						damage += p_ptr->lev / 2;
 					}
 					if (p_ptr->ammo_tval == TV_ARROW)
 					{
-						tdam += 2 * p_ptr->lev / 5;
+						damage += 2 * p_ptr->lev / 5;
 					}
 					if (p_ptr->ammo_tval == TV_BOLT)
 					{
-						tdam += p_ptr->lev / 3;
+						damage += p_ptr->lev / 3;
 					}
 				}
 
+				/* Is this a multishot? */
+				if (mode == FIRE_MODE_MULTI) damage = damage / 2;
+
 				/* No negative damage */
-				if (tdam < 0)
-					tdam = 0;
+				if (damage < 0) damage = 0;
 
 				/* Hit the monster, check for death. */
-				if (mon_take_hit(cave_m_idx[y][x], tdam, &fear, note_dies))
+				if (mon_take_hit(cave_m_idx[y][x], damage, &fear, note_dies))
 				{
 					/* Dead monster */
 				}
@@ -1652,71 +2096,91 @@ void do_cmd_fire(void)
 				else
 				{
 					/* Message */
-					message_pain(cave_m_idx[y][x], tdam);
+					message_pain(cave_m_idx[y][x], damage);
 
 					/* Take note */
 					if (fear && m_ptr->ml)
 					{
 						/* Sound */
-#ifndef ALLOW_SOUND
 						sound(SOUND_FLEE);
-#endif
 
 						/* Message */
 						message_format(MSG_FLEE, m_ptr->r_idx,
-							"%^s flees in terror!", m_name);
+							       "%^s flees in terror!", m_name);
 					}
 				}
-			}
 
-#ifdef ALLOW_SOUND /* TNB */
-			/* Miss */
-			else
-			{
-				sound(SNDGRP_EVENT, SND_MISSILE_MISS, 0x02);
-			}
-#endif /* ALLOW_SOUND -- TNB */
+				/* Storm mode creates thunderclaps */
+				if (mode == FIRE_MODE_STORM)
+				{
+					fire_meteor(0, GF_SOUND, y, x, p_ptr->lev, 1, FALSE);
+				}
 
-			/* Stop looking */
-			break;
+				/* Check for piercing */
+				if ((check_ability(SP_PIERCE_SHOT)) &&
+				    (rand_int(2) == 0) &&
+				    ((p_ptr->ammo_tval == TV_ARROW) ||
+				     (p_ptr->ammo_tval == TV_BOLT)))
+				{
+					msg_print("Pierce!");
+					did_pierce = TRUE;
+
+					continue;
+				}
+
+				/* Otherwise Stop looking */
+				else break;
+			}
 		}
 	}
 
 	/* Chance of breakage (during attacks) */
-	j = (hit_body ? breakage_chance(i_ptr) : 0);
+	break_chance = (hit_body ? breakage_chance(i_ptr) : 0);
+
+	/* Certain special shots always disappear */
+	if (mode == FIRE_MODE_MULTI) break_chance = 100;
+	if (mode == FIRE_MODE_STORM) break_chance = 100;
 
 	/* Drop (or break) near that location */
-	drop_near(i_ptr, j, y, x);
+	drop_near(i_ptr, break_chance, y, x);
+
+	return(TRUE);
 }
 
 
 
 /*
- * Throw an object from the pack or floor.  Now allows for throwing weapons.  
- * Unlike all other thrown objects, throwing weapons can take advantage of 
- * bonuses to Skill or Deadliness from other equipped items.
+ * Throw an object from the pack or floor.
  *
- * Note: "unseen" monsters are very hard to hit.
+ * Now allows for throwing weapons.  Unlike all other thrown objects,
+ * throwing weapons can get critical hits and take advantage of bonuses to
+ * Skill and Deadliness from other equipped items.
+ *
+ * Unlikely shooting, thrown weapons do not continue on after a miss.
+ * It's too annoying to send your nice throwing weapons halfway across the
+ * dungeon.
+ *
+ * Returns true if a shot is actually fired.
  */
-void do_cmd_throw(void)
+bool do_cmd_throw(int mode)
 {
 	int py = p_ptr->py;
 	int px = p_ptr->px;
 
 	int dir, item;
-	int i, j, y, x, ty, tx;
+	int i, y, x, ty, tx;
 	int chance, tdis;
 	int mul, div;
+
+	int break_chance;
 
 	int total_deadliness;
 	int sleeping_bonus = 0;
 	int terrain_bonus = 0;
 
-	long tdam;
-	int tdam_remainder, tdam_whole;
+	int damage;
 
 	object_type *o_ptr;
-
 	object_type *i_ptr;
 	object_type object_type_body;
 
@@ -1725,7 +2189,7 @@ void do_cmd_throw(void)
 	byte missile_attr;
 	char missile_char;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 	char m_name[80];
 
 	int path_n = 0;
@@ -1741,8 +2205,7 @@ void do_cmd_throw(void)
 	/* Get an item */
 	q = "Throw which item? ";
 	s = "You have nothing to throw.";
-	if (!get_item(&item, q, s, (USE_INVEN | USE_EQUIP | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_INVEN | USE_EQUIP | USE_FLOOR))) return(FALSE);
 
 	/* Access the item (if in the pack) */
 	if (item >= 0)
@@ -1757,10 +2220,8 @@ void do_cmd_throw(void)
 
 
 	/* Get a direction (or cancel) */
-	if (!get_aim_dir(&dir))
-		return;
+	if (!get_aim_dir(&dir)) return(FALSE);
 
-	sound(SNDGRP_EVENT, SND_ATTACK_THROW, 0x02); /* ALLOW_SOUND */
 
 	/* Get local object */
 	i_ptr = &object_type_body;
@@ -1796,7 +2257,7 @@ void do_cmd_throw(void)
 	/* Description */
 	object_desc(o_name, i_ptr, FALSE, 3);
 
-	/* Find the color and symbol for the object for throwing */
+	/* Get the color and symbol of the thrown object */
 	missile_attr = object_attr(i_ptr);
 	missile_char = object_char(i_ptr);
 
@@ -1804,32 +2265,38 @@ void do_cmd_throw(void)
 	/* Extract a "distance multiplier" */
 	mul = 10;
 
-	/* Enforce a minimum "weight" of one pound */
+	/* Enforce a minimum weight of one pound */
 	div = ((i_ptr->weight > 10) ? i_ptr->weight : 10);
 
 	/* Hack -- Distance -- Reward strength, penalize weight */
 	tdis = (adj_str_blow[p_ptr->stat_ind[A_STR]] + 20) * mul / div;
 
 	/* Max distance of 10 */
-	if (tdis > 10)
-		tdis = 10;
+	if (tdis > 10) tdis = 10;
 
+	/* Specialty Ability Mighty Throw */
+	if (check_ability(SP_MIGHTY_THROW)) tdis *= 2;
 
-	/* Chance of hitting.  Other thrown objects are easier to use, but 
-	 * only throwing weapons take advantage of bonuses to Skill from 
-	 * other items. -LM-
+	/*
+	 * Other thrown objects are easier to use, but only throwing weapons
+	 * take advantage of bonuses to Skill and Deadliness from other
+	 * equipped items.
 	 */
 	if (f1 & (TR1_THROWING))
-		chance =
-			((p_ptr->skill_tht) + ((p_ptr->to_h +
-			   i_ptr->to_h) * BTH_PLUS_ADJ));
+	{
+		chance = p_ptr->skill_tht + BTH_PLUS_ADJ * (p_ptr->to_h + i_ptr->to_h);
+		total_deadliness = p_ptr->to_d + i_ptr->to_d;
+	}
 	else
-		chance =
-			((3 * p_ptr->skill_tht / 2) + (i_ptr->to_h * BTH_PLUS_ADJ));
+	{
+		chance = (3 * p_ptr->skill_tht / 2) + (BTH_PLUS_ADJ * i_ptr->to_h);
+		total_deadliness = i_ptr->to_d;
+	}
 
 
 	/* Take a turn */
 	p_ptr->energy_use = 100;
+
 
 	/* Start at the player */
 	y = py;
@@ -1860,41 +2327,22 @@ void do_cmd_throw(void)
 		int nx = GRID_X(path_g[i]);
 
 		/* Hack -- Stop before hitting walls */
-		if (!cave_floor_bold(ny, nx))
-			break;
+		if (!cave_floor_bold(ny, nx)) break;
 
 		/* Advance */
 		x = nx;
 		y = ny;
 
 		/* Only do visuals if the player can "see" the missile */
-#if 1 /* TNB */
-
-		if (player_can_see_bold(y, x))
-		{
-			angtk_effect_object(y, x, i_ptr);
-			if (fresh_before)
-				Term_fresh();
-			Term_xtra(TERM_XTRA_DELAY, msec);
-			angtk_effect_clear(y, x);
-			if (fresh_before)
-				Term_fresh();
-
-#else /* TNB */
-
 		if (panel_contains(y, x) && player_can_see_bold(y, x))
 		{
 			/* Visual effects */
 			print_rel(missile_char, missile_attr, y, x);
 			move_cursor_relative(y, x);
-			if (fresh_before)
-				Term_fresh();
+			if (fresh_before) Term_fresh();
 			Term_xtra(TERM_XTRA_DELAY, msec);
 			lite_spot(y, x);
-			if (fresh_before)
-				Term_fresh();
-
-#endif /* TNB */
+			if (fresh_before) Term_fresh();
 		}
 
 		/* Delay anyway for consistency */
@@ -1910,21 +2358,34 @@ void do_cmd_throw(void)
 			monster_type *m_ptr = &m_list[cave_m_idx[y][x]];
 			monster_race *r_ptr = &r_info[m_ptr->r_idx];
 
-			int visible = m_ptr->ml;
+			bool fear = FALSE;
 
-			/* Calculate the projectile accuracy, modified by distance. */
-			int chance2 = chance - distance(py, px, y, x);
+			int dice, add;
+			long die_average, temp, sides;
+			int cur_range, base_range, chance2;
 
+			/* Assume a default death */
+			cptr note_dies = " dies.";
 
-			/* If the monster is sleeping, it'd better pray there are no 
+			/* Find Range */
+			cur_range = distance(py, px, y, x);
+
+			/* Most Accurate Range */
+			base_range = tdis / 2;
+			if (base_range > 10) base_range = 10;
+
+			/* Penalize Range */
+			if (cur_range > base_range) chance2 = chance - cur_range + base_range;
+			else chance2 = chance;
+
+			/* If the monster is sleeping, it'd better pray there are no
 			 * Assassins with throwing weapons nearby. -LM-
 			 */
-			if ((m_ptr->csleep) && (visible) && (f1 & (TR1_THROWING)))
+			if ((m_ptr->csleep) && (m_ptr->ml) && (f1 & (TR1_THROWING)))
 			{
-				if (p_ptr->pclass == CLASS_ASSASSIN)
+				if (check_ability(SP_ASSASSINATE))
 					sleeping_bonus = 15 + p_ptr->lev / 2;
-				else
-					sleeping_bonus = 0;
+				else sleeping_bonus = 0;
 			}
 
 			/* Monsters in rubble can take advantage of cover. */
@@ -1932,11 +2393,11 @@ void do_cmd_throw(void)
 			{
 				terrain_bonus = r_ptr->ac / 5 + 5;
 			}
-			/* Monsters in trees can take advantage of cover, except from 
+			/* Monsters in trees can take advantage of cover, except from
 			 * players who know nature lore.
 			 */
 			if ((cave_feat[y][x] == FEAT_TREE) &&
-				(mp_ptr->spell_book != TV_DRUID_BOOK))
+			    (!check_ability(SP_WOODSMAN)))
 			{
 				terrain_bonus = r_ptr->ac / 5 + 5;
 			}
@@ -1954,192 +2415,144 @@ void do_cmd_throw(void)
 			/* Note the collision */
 			hit_body = TRUE;
 
-			/* Did we hit it (penalize range) */
-			if (test_hit_combat(chance2 + sleeping_bonus,
-					r_ptr->ac + terrain_bonus, m_ptr->ml))
+			/* Did we miss it (penalize range)? */
+			if (!(test_hit_combat(chance2 + sleeping_bonus, r_ptr->ac + terrain_bonus, m_ptr->ml)))
 			{
-				bool fear = FALSE;
-
-				/* Assume a default death */
-				cptr note_dies = " dies.";
-
-				sound(SNDGRP_EVENT, SND_MISSILE_HIT, 0); /* ALLOW_SOUND */
-
-#if 1 /* TNB */
-				angtk_invert_spot(y, x);
-#endif /* TNB */
-
-				/* Some monsters get "destroyed" */
-				if ((r_ptr->flags3 & (RF3_DEMON)) ||
-					(r_ptr->flags3 & (RF3_UNDEAD)) ||
-					(r_ptr->flags2 & (RF2_STUPID)) ||
-					(strchr("Evg", r_ptr->d_char)))
-				{
-					/* Special note at death */
-					note_dies = " is destroyed.";
-				}
-
-
-				/* Make some noise.  Hack -- Assassins are silent 
-				 * missile weapon killers.
-				 */
-				if (p_ptr->pclass == CLASS_ASSASSIN)
-					add_wakeup_chance =
-						p_ptr->base_wakeup_chance / 4 + 300;
-				else
-					add_wakeup_chance =
-						p_ptr->base_wakeup_chance / 3 + 1200;
-
-
-				/* Hack -- Track this monster race, if critter is visible */
-				if (m_ptr->ml)
-					monster_race_track(m_ptr->r_idx);
-
-				/* Hack -- Track this monster, if visible */
-				if (m_ptr->ml)
-					health_track(cave_m_idx[y][x]);
-
-
-				/* sum all the applicable additions to Deadliness. */
-				total_deadliness = p_ptr->to_d + i_ptr->to_d;
-
-
-				/* The basic damage-determination formula is the same in
-				 * throwing as it is in melee (apart from the thrown weapon 
-				 * multiplier, and the ignoring of non-object bonuses to
-				 * Deadliness for objects that are not thrown weapons).   See 
-				 * formula "py_attack" in "cmd1.c" for more details. -LM-
-				 */
-
-				tdam = i_ptr->dd;
-
-				/* Multiply the number of damage dice by the throwing weapon 
-				 * multiplier, if applicable.  This is not the prettiest 
-				 * equation, but it does at least try to keep throwing 
-				 * weapons competitive.
-				 */
-				if (f1 & (TR1_THROWING))
-				{
-					tdam *= 2 + p_ptr->lev / 12;
-
-					/* Perfectly balanced weapons do even more damage. */
-					if (f1 & (TR1_PERFECT_BALANCE))
-						tdam *= 2;
-				}
-
-
-				/* multiply by slays or brands. (10x inflation) */
-				tdam *= tot_dam_aux(i_ptr, m_ptr, TRUE);
-
-				/* Only allow critical hits if the object is a throwing 
-				 * weapon.  Otherwise, grant the default multiplier.
-				 * (10x inflation)
-				 */
-				if (f1 & (TR1_THROWING))
-					tdam *=
-						critical_shot(chance2, sleeping_bonus, TRUE,
-						o_name, m_name, visible);
-				else
-					tdam *= 10;
-
-				/* Convert total or object-only Deadliness into a percen-
-				 * tage, and apply it as a bonus or penalty (100x inflation)
-				 */
-				if (f1 & (TR1_THROWING))
-				{
-					if (total_deadliness > 0)
-						tdam *=
-							(100 +
-							deadliness_conversion[total_deadliness]);
-					else if (total_deadliness > -31)
-						tdam *=
-							(100 -
-							deadliness_conversion[ABS(total_deadliness)]);
-					else
-						tdam = 0;
-				}
-
-				else
-				{
-					if (i_ptr->to_d > 0)
-						tdam *= (100 + deadliness_conversion[i_ptr->to_d]);
-					else if (i_ptr->to_d > -31)
-						tdam *=
-							(100 -
-							deadliness_conversion[ABS(i_ptr->to_d)]);
-					else
-						tdam = 0;
-				}
-
-				/* Get the whole number of dice by deflating the result. */
-				tdam_whole = tdam / 10000;
-
-				/* Calculate the remainder (the fractional die, x10000). */
-				tdam_remainder = tdam % 10000;
-
-
-				/* Calculate and combine the damages of the whole and 
-				 * fractional dice.
-				 */
-				tdam =
-					damroll(tdam_whole,
-					i_ptr->ds) + (tdam_remainder * damroll(1,
-						i_ptr->ds) / 10000);
-
-
-				/* No negative damage */
-				if (tdam < 0)
-					tdam = 0;
-
-				/* Hit the monster, check for death */
-				if (mon_take_hit(cave_m_idx[y][x], tdam, &fear, note_dies))
-				{
-					/* Dead monster */
-				}
-
-				/* No death */
-				else
-				{
-					/* Message */
-					message_pain(cave_m_idx[y][x], tdam);
-
-					/* Take note */
-					if (fear && m_ptr->ml)
-					{
-						/* Sound */
-#ifndef ALLOW_SOUND
-						sound(SOUND_FLEE);
-#endif
-
-						/* Message */
-						msg_format("%^s flees in terror!", m_name);
-					}
-				}
+				/* Keep Going */
+				break;
 			}
 
-#ifdef ALLOW_SOUND /* TNB */
-			/* Miss */
+			/* Some monsters get "destroyed" */
+			if ((r_ptr->flags3 & (RF3_DEMON)) ||
+			    (r_ptr->flags3 & (RF3_UNDEAD)) ||
+			    (r_ptr->flags2 & (RF2_STUPID)) ||
+			    (strchr("Evg", r_ptr->d_char)))
+			{
+				/* Special note at death */
+				note_dies = " is destroyed.";
+			}
+
+			/* Make some noise.  Hack -- Assassins are silent
+			 * missile weapon killers.
+			 */
+			if (check_ability(SP_ASSASSINATE)) add_wakeup_chance =
+				p_ptr->base_wakeup_chance / 4 + 300;
+			else add_wakeup_chance =
+				p_ptr->base_wakeup_chance / 3 + 1200;
+
+
+			/* Hack -- Track this monster race, if critter is visible */
+			if (m_ptr->ml) monster_race_track(m_ptr->r_idx);
+
+			/* Hack -- Track this monster, if visible */
+			if (m_ptr->ml) health_track(cave_m_idx[y][x]);
+
+			/*
+			 * The basic damage-determination formula is the same in
+			 * throwing as it is in melee (apart from the thrown weapon
+			 * multiplier, and the ignoring of non-object bonuses to
+			 * Deadliness for objects that are not thrown weapons).
+			 */
+
+			/* Base damage dice */
+			dice = i_ptr->dd;
+
+			/* Object is a throwing weapon. */
+			if (f1 & (TR1_THROWING))
+			{
+				/* Perfectly balanced weapons do even more damage. */
+				if (f1 & (TR1_PERFECT_BALANCE)) dice *= 2;
+
+				/* Critical hits may add damage dice. */
+				dice += critical_shot(chance2, sleeping_bonus, TRUE,
+				                      m_ptr->ml, m_name, i_ptr);
+
+				/*
+				 * Multiply the number of damage dice by the throwing
+				 * weapon multiplier, if applicable.  This is not the
+				 * prettiest equation, but it does at least try to keep
+				 * throwing weapons competitive.
+				 */
+				dice *= 2 + p_ptr->lev / 12;
+			}
+
+			/* Ordinary thrown object */
 			else
 			{
-				sound(SNDGRP_EVENT, SND_MISSILE_MISS, 0x02);
+				/* Display a default hit message. */
+				if (m_ptr->ml)
+				{
+					message_format(MSG_HIT, 0, "The %s hits %s.", o_name, m_name);
+				}
+				else
+				{
+					message_format(MSG_HIT, 0, "The %s finds a mark.", o_name);
+				}
 			}
-#endif /* ALLOW_SOUND -- TNB */
 
-			/* Stop looking */
+			/* Get the average value of a single damage die. (x10) */
+			die_average = (10 * (i_ptr->ds + 1)) / 2;
+
+			/* Adjust the average for slays and brands. (10x inflation) */
+			add = adjust_dam(&die_average, i_ptr, m_ptr, f1, f2, f3);
+
+			/* Apply deadliness to average. (100x inflation) */
+			apply_deadliness(&die_average, total_deadliness);
+
+			/* Convert die average to die sides. */
+			temp = (2 * die_average) - 10000;
+
+			/* Calculate the actual number of sides to each die. */
+			sides = (temp / 10000) +
+			        (rand_int(10000) < (temp % 10000) ? 1 : 0);
+
+			/* Roll out the damage. */
+			damage = damroll(dice, (s16b)sides);
+
+			/* Apply any special additions to damage. */
+			damage += add;
+
+			/* No negative damage */
+			if (damage < 0) damage = 0;
+
+			/* Hit the monster, check for death */
+			if (mon_take_hit(cave_m_idx[y][x], damage, &fear, note_dies))
+			{
+				/* Dead monster */
+			}
+
+			/* No death */
+			else
+			{
+				/* Apply Black Breath to the monster */
+				if (mode == THROW_MODE_BLKBRTH) hit_monster_black_breath(120, m_ptr);
+
+				/* Message */
+				message_pain(cave_m_idx[y][x], damage);
+
+				/* Take note */
+				if (fear && m_ptr->ml)
+				{
+					/* Sound */
+					sound(SOUND_FLEE);
+
+					/* Message */
+					msg_format("%^s flees in terror!", m_name);
+				}
+			}
+
+			/* Object falls to the floor */
 			break;
 		}
 	}
 
-	/* Chance of breakage (during attacks).   Throwing weapons are designed 
-	 * not to break.  -LM-
-	 */
-	if (f1 & (TR1_PERFECT_BALANCE))
-		j = 0;
-	else if (f1 & (TR1_THROWING))
-		j = (hit_body ? 2 : 0);
-	else
-		j = (hit_body ? breakage_chance(i_ptr) : 0);
+	/* Chance of breakage.   Throwing weapons are designed not to break. */
+	if (f1 & (TR1_PERFECT_BALANCE)) break_chance = 0;
+	else if (f1 & (TR1_THROWING)) break_chance = (hit_body ? 1 : 0);
+	else break_chance = (hit_body ? breakage_chance(i_ptr) : (breakage_chance(i_ptr) / 2));
 
 	/* Drop (or break) near that location */
-	drop_near(i_ptr, j, y, x);
+	drop_near(i_ptr, break_chance, y, x);
+
+	return(TRUE);
 }

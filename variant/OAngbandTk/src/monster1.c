@@ -1,6 +1,6 @@
 /* File: monster1.c */
 
-/* how the char gains new monster info and the monster recall, including 
+/* how the char gains new monster info and the monster recall, including
  * all descriptions.  The player ghost code.
  *
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
@@ -13,13 +13,13 @@
 #include "angband.h"
 
 
-#if 0 /* TNB */
-
 /*
  * Pronoun arrays, by gender.
  */
-static cptr wd_he[3] = { "it", "he", "she" };
-static cptr wd_his[3] = { "its", "his", "her" };
+static cptr wd_he[3] =
+{ "it", "he", "she" };
+static cptr wd_his[3] =
+{ "its", "his", "her" };
 
 /*
  * Descriptions of monster rarity.
@@ -30,35 +30,25 @@ static char *wd_rarity(byte rarity, bool unique)
 
 	if (unique)
 	{
-		if (rarity == 1)
-			strcpy(rarity_desc, "very often encountered");
-		else if (rarity == 2)
-			strcpy(rarity_desc, "often encountered");
-		else if (rarity == 3)
-			strcpy(rarity_desc, "fairly often encountered");
-		else if (rarity == 4)
-			strcpy(rarity_desc, "infrequently encountered");
+		if (rarity == 1) strcpy(rarity_desc, "very often encountered");
+		else if (rarity == 2) strcpy(rarity_desc, "often encountered");
+		else if (rarity == 3) strcpy(rarity_desc, "fairly often encountered");
+		else if (rarity == 4) strcpy(rarity_desc, "infrequently encountered");
 		else if ((rarity == 5) || (rarity == 6))
 			strcpy(rarity_desc, "seldom encountered");
-		else if (rarity < 10)
-			strcpy(rarity_desc, "very seldom encountered");
-		else
-			strcpy(rarity_desc, "almost never encountered");
+		else if (rarity < 10) strcpy(rarity_desc, "very seldom encountered");
+		else strcpy(rarity_desc, "almost never encountered");
 	}
 	else
 	{
-		if (rarity == 1)
-			strcpy(rarity_desc, "very common");
-		else if (rarity == 2)
-			strcpy(rarity_desc, "common");
-		else if (rarity == 3)
-			strcpy(rarity_desc, "not very common");
+		if (rarity == 1) strcpy(rarity_desc, "very common");
+		else if (rarity == 2) strcpy(rarity_desc, "common");
+		else if (rarity == 3) strcpy(rarity_desc, "not very common");
 		else if ((rarity == 4) || (rarity == 5))
 			strcpy(rarity_desc, "fairly rare");
 		else if (rarity < 9)
 			strcpy(rarity_desc, "rare");
-		else
-			strcpy(rarity_desc, "extremely rare");
+		else strcpy(rarity_desc, "extremely rare");
 	}
 
 	return rarity_desc;
@@ -83,20 +73,16 @@ static bool know_armour(int r_idx)
 	s32b kills = l_list[r_idx].tkills;
 
 	/* Rangers learn quickly. */
-	if (p_ptr->pclass == CLASS_RANGER)
-		kills *= 2;
+	if (check_ability(SP_LORE)) kills *= 2;
 
 	/* Normal monsters */
-	if (kills > 304 / (4 + level))
-		return (TRUE);
+	if (kills > 304 / (4 + level)) return (TRUE);
 
 	/* Skip non-uniques */
-	if (!(r_ptr->flags1 & (RF1_UNIQUE)))
-		return (FALSE);
+	if (!(r_ptr->flags1 & (RF1_UNIQUE))) return (FALSE);
 
 	/* Unique monsters */
-	if (kills > 304 / (38 + (5 * level) / 4))
-		return (TRUE);
+	if (kills > 304 / (38 + (5*level) / 4)) return (TRUE);
 
 	/* Assume false */
 	return (FALSE);
@@ -115,21 +101,17 @@ static bool know_mana(int r_idx)
 
 	s32b kills = l_list[r_idx].tkills;
 
-	/* Mages learn quickly. */
-	if (p_ptr->pclass == CLASS_MAGE)
-		kills *= 2;
+	/* Stong sorcery users (i.e. Mages) learn quickly. */
+	if ((mp_ptr->spell_book == TV_MAGIC_BOOK) && (check_ability(SP_STRONG_MAGIC))) kills *= 2;
 
 	/* Normal monsters */
-	if (kills > 304 / (4 + level))
-		return (TRUE);
+	if (kills > 304 / (4 + level)) return (TRUE);
 
 	/* Skip non-uniques */
-	if (!(r_ptr->flags1 & (RF1_UNIQUE)))
-		return (FALSE);
+	if (!(r_ptr->flags1 & (RF1_UNIQUE))) return (FALSE);
 
 	/* Unique monsters */
-	if (kills > 304 / (38 + (5 * level) / 4))
-		return (TRUE);
+	if (kills > 304 / (38 + (5*level) / 4)) return (TRUE);
 
 	/* Assume false */
 	return (FALSE);
@@ -155,24 +137,19 @@ static bool know_damage(int r_idx, int i)
 	s32b d = d1 * d2;
 
 	/* Hack - keep the target number reasonable */
-	if (d > 100)
-		d = 100;
+	if (d > 100) d = 100;
 
 	/* Hack -- Rangers learn quickly. */
-	if (p_ptr->pclass == CLASS_RANGER)
-		level = 10 + 3 * level / 2;
+	if (check_ability(SP_LORE)) level = 10 + 3 * level / 2;
 
 	/* Normal monsters */
-	if ((4 + level) * a > 80 * d)
-		return (TRUE);
+	if ((4 + level) * a > 80 * d) return (TRUE);
 
 	/* Skip non-uniques */
-	if (!(r_ptr->flags1 & (RF1_UNIQUE)))
-		return (FALSE);
+	if (!(r_ptr->flags1 & (RF1_UNIQUE))) return (FALSE);
 
 	/* Unique monsters */
-	if ((4 + level) * (2 * a) > 80 * d)
-		return (TRUE);
+	if ((4 + level) * (2 * a) > 80 * d) return (TRUE);
 
 	/* Assume false */
 	return (FALSE);
@@ -193,7 +170,7 @@ static bool know_damage(int r_idx, int i)
  */
 static void roff_aux(int r_idx)
 {
-	monster_race *r_ptr;
+	const monster_race *r_ptr;
 	monster_lore *l_ptr;
 
 	bool old = FALSE;
@@ -223,7 +200,7 @@ static void roff_aux(int r_idx)
 	int vn = 0;
 	cptr vp[64];
 
-	monster_race save_mem;
+	monster_lore save_mem;
 
 #if 0
 
@@ -255,7 +232,7 @@ static void roff_aux(int r_idx)
 		/* XXX XXX XXX */
 
 		/* Hack -- save memory */
-		COPY(&save_mem, r_ptr, monster_race);
+		COPY(&save_mem, l_ptr, monster_lore);
 
 		/* Hack -- Maximal kills */
 		l_ptr->tkills = MAX_SHORT;
@@ -276,18 +253,29 @@ static void roff_aux(int r_idx)
 
 		/* Hack -- maximal drops */
 		l_ptr->drop_gold = l_ptr->drop_item =
-			(((r_ptr->flags1 & (RF1_DROP_4D2)) ? 8 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_3D2)) ? 6 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_2D2)) ? 4 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_1D2)) ? 2 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_90)) ? 1 : 0) +
-			((r_ptr->flags1 & (RF1_DROP_60)) ? 1 : 0));
+		(((r_ptr->flags1 & (RF1_DROP_TWO)) ? 2 : 0) +
+		 ((r_ptr->flags1 & (RF1_DROP_ONE)) ? 1 : 0) +
+		 ((r_ptr->flags1 & (RF1_DROP_60))  ? 1 : 0) +
+		 ((r_ptr->flags1 & (RF1_DROP_40))  ? 1 : 0));
+
+		/* Decode level boost */
+		l_ptr->drop_boost += (r_ptr->flags1 & (RF1_DROP_PLUS_5)) ? 5 : 0;
+		l_ptr->drop_boost += (r_ptr->flags1 & (RF1_DROP_PLUS_10)) ? 10 : 0;
 
 		/* Hack -- but only "valid" drops */
+		if (r_ptr->flags1 & (RF1_ONLY_GOLD)) l_ptr->drop_item = 0;
+		if (r_ptr->flags1 & (RF1_ONLY_ITEM)) l_ptr->drop_gold = 0;
+
+		/*
+		 * Mega-Hack - the Living Dungeon hack
+		 * Creatures with enhanced drop depth and only gold,
+		 * actually get more drops as well.
+		 */
 		if (r_ptr->flags1 & (RF1_ONLY_GOLD))
-			l_ptr->drop_item = 0;
-		if (r_ptr->flags1 & (RF1_ONLY_ITEM))
-			l_ptr->drop_gold = 0;
+		{
+			l_ptr->drop_gold += (r_ptr->flags1 & (RF1_DROP_PLUS_5)) ? 3 : 0;
+			l_ptr->drop_gold += (r_ptr->flags1 & (RF1_DROP_PLUS_10)) ? 6 : 0;
+		}
 
 		/* Hack -- observe many spells */
 		l_ptr->cast_inate = MAX_UCHAR;
@@ -305,10 +293,8 @@ static void roff_aux(int r_idx)
 
 
 	/* Extract a gender (if applicable) */
-	if (r_ptr->flags1 & (RF1_FEMALE))
-		msex = 2;
-	else if (r_ptr->flags1 & (RF1_MALE))
-		msex = 1;
+	if (r_ptr->flags1 & (RF1_FEMALE)) msex = 2;
+	else if (r_ptr->flags1 & (RF1_MALE)) msex = 1;
 
 
 	/* Obtain a copy of the "known" flags */
@@ -322,56 +308,37 @@ static void roff_aux(int r_idx)
 
 
 	/* Assume some "obvious" flags */
-	if (r_ptr->flags1 & (RF1_UNIQUE))
-		flags1 |= (RF1_UNIQUE);
-	if (r_ptr->flags1 & (RF1_QUESTOR))
-		flags1 |= (RF1_QUESTOR);
-	if (r_ptr->flags1 & (RF1_MALE))
-		flags1 |= (RF1_MALE);
-	if (r_ptr->flags1 & (RF1_FEMALE))
-		flags1 |= (RF1_FEMALE);
+	if (r_ptr->flags1 & (RF1_UNIQUE)) flags1 |= (RF1_UNIQUE);
+	if (r_ptr->flags1 & (RF1_QUESTOR)) flags1 |= (RF1_QUESTOR);
+	if (r_ptr->flags1 & (RF1_MALE)) flags1 |= (RF1_MALE);
+	if (r_ptr->flags1 & (RF1_FEMALE)) flags1 |= (RF1_FEMALE);
 
 	/* Assume some "creation" flags */
-	if (r_ptr->flags1 & (RF1_FRIEND))
-		flags1 |= (RF1_FRIEND);
-	if (r_ptr->flags1 & (RF1_FRIENDS))
-		flags1 |= (RF1_FRIENDS);
-	if (r_ptr->flags1 & (RF1_ESCORT))
-		flags1 |= (RF1_ESCORT);
-	if (r_ptr->flags1 & (RF1_ESCORTS))
-		flags1 |= (RF1_ESCORTS);
+	if (r_ptr->flags1 & (RF1_FRIEND)) flags1 |= (RF1_FRIEND);
+	if (r_ptr->flags1 & (RF1_FRIENDS)) flags1 |= (RF1_FRIENDS);
+	if (r_ptr->flags1 & (RF1_ESCORT)) flags1 |= (RF1_ESCORT);
+	if (r_ptr->flags1 & (RF1_ESCORTS)) flags1 |= (RF1_ESCORTS);
 
 	/* Killing a monster reveals some properties */
 	if (l_ptr->tkills)
 	{
 		/* Know "race" flags */
-		if (r_ptr->flags3 & (RF3_ORC))
-			flags3 |= (RF3_ORC);
-		if (r_ptr->flags3 & (RF3_TROLL))
-			flags3 |= (RF3_TROLL);
-		if (r_ptr->flags3 & (RF3_GIANT))
-			flags3 |= (RF3_GIANT);
-		if (r_ptr->flags3 & (RF3_DRAGON))
-			flags3 |= (RF3_DRAGON);
-		if (r_ptr->flags3 & (RF3_DEMON))
-			flags3 |= (RF3_DEMON);
-		if (r_ptr->flags3 & (RF3_UNDEAD))
-			flags3 |= (RF3_UNDEAD);
-		if (r_ptr->flags3 & (RF3_EVIL))
-			flags3 |= (RF3_EVIL);
-		if (r_ptr->flags3 & (RF3_ANIMAL))
-			flags3 |= (RF3_ANIMAL);
+		if (r_ptr->flags3 & (RF3_ORC)) flags3 |= (RF3_ORC);
+		if (r_ptr->flags3 & (RF3_TROLL)) flags3 |= (RF3_TROLL);
+		if (r_ptr->flags3 & (RF3_GIANT)) flags3 |= (RF3_GIANT);
+		if (r_ptr->flags3 & (RF3_DRAGON)) flags3 |= (RF3_DRAGON);
+		if (r_ptr->flags3 & (RF3_DEMON)) flags3 |= (RF3_DEMON);
+		if (r_ptr->flags3 & (RF3_UNDEAD)) flags3 |= (RF3_UNDEAD);
+		if (r_ptr->flags3 & (RF3_EVIL)) flags3 |= (RF3_EVIL);
+		if (r_ptr->flags3 & (RF3_ANIMAL)) flags3 |= (RF3_ANIMAL);
 
 		/* Know "forced" flags */
-		if (r_ptr->flags1 & (RF1_FORCE_DEPTH))
-			flags1 |= (RF1_FORCE_DEPTH);
-		if (r_ptr->flags1 & (RF1_FORCE_MAXHP))
-			flags1 |= (RF1_FORCE_MAXHP);
+		if (r_ptr->flags1 & (RF1_FORCE_DEPTH)) flags1 |= (RF1_FORCE_DEPTH);
+		if (r_ptr->flags1 & (RF1_FORCE_MAXHP)) flags1 |= (RF1_FORCE_MAXHP);
 	}
 
 	/* Define a convenience variable */
-	if (r_ptr->flags1 & (RF1_UNIQUE))
-		unique = TRUE;
+	if (r_ptr->flags1 & (RF1_UNIQUE)) unique = TRUE;
 
 	/* Descriptions */
 	if (show_details)
@@ -407,7 +374,7 @@ static void roff_aux(int r_idx)
 			len = r_head->text_size - r_ptr->text;
 
 			/* Actual length */
-			for (i = r_idx + 1; i < MAX_R_IDX; i++)
+			for (i = r_idx+1; i < MAX_R_IDX; i++)
 			{
 				/* Actual length */
 				if (r_info[i].text > r_ptr->text)
@@ -421,8 +388,7 @@ static void roff_aux(int r_idx)
 			}
 
 			/* Maximal length */
-			if (len > 2048)
-				len = 2048;
+			if (len > 2048) len = 2048;
 
 #endif
 
@@ -456,8 +422,7 @@ static void roff_aux(int r_idx)
 	/* Notice "Quest" monsters */
 	if (flags1 & (RF1_QUESTOR))
 	{
-		c_roff(TERM_VIOLET,
-			"You feel an intense desire to kill this monster...  ", 0, 0);
+		c_roff(TERM_VIOLET, "You feel an intense desire to kill this monster...  ", 0, 0);
 	}
 
 	/* New paragraph. */
@@ -479,21 +444,26 @@ static void roff_aux(int r_idx)
 		if (l_ptr->deaths)
 		{
 			/* Killed ancestors */
-			roff(format("%^s has slain %d of your ancestors", wd_he[msex],
-					l_ptr->deaths), 0, 0);
+			roff(format("%^s has slain ",
+				    wd_he[msex]), 0, 0);
+
+			c_roff(TERM_WHITE, format("%d ",
+				    l_ptr->deaths), 0, 0);
+
+			roff("of your ancestors", 0, 0);
 
 			/* But we've also killed it */
 			if (dead)
 			{
 				roff(format(", but you have avenged %s!  ",
-						plural(l_ptr->deaths, "him", "them")), 0, 0);
+					    plural(l_ptr->deaths, "him", "them")), 0, 0);
 			}
 
 			/* Unavenged (ever) */
 			else
 			{
-				roff(format(", who %s unavenged.  ", plural(l_ptr->deaths,
-							"remains", "remain")), 0, 0);
+				roff(format(", who %s unavenged.  ",
+					    plural(l_ptr->deaths, "remains", "remain")), 0, 0);
 			}
 		}
 
@@ -502,40 +472,38 @@ static void roff_aux(int r_idx)
 		{
 			roff("You have slain this foe.  ", 0, 0);
 		}
-
 	}
 
 	/* Not unique, but killed us */
 	else if (l_ptr->deaths)
 	{
 		/* Dead ancestors */
-		roff(format
-			("%d of your ancestors %s been killed by this creature, ",
-				l_ptr->deaths, plural(l_ptr->deaths, "has", "have")), 0,
-			0);
+		c_roff(TERM_WHITE, format("%d ", l_ptr->deaths), 0, 0);
+
+		roff(format("of your ancestors %s been killed by this creature, ",
+			plural(l_ptr->deaths, "has", "have")), 0, 0);
 
 		/* Some kills this life */
 		if (l_ptr->pkills)
 		{
-			roff(format
-				("and you have exterminated at least %d of the creatures.  ",
-					l_ptr->pkills), 0, 0);
+			roff("and you have exterminated at least ", 0, 0);
+			c_roff(TERM_WHITE, format("%d ", l_ptr->pkills), 0, 0);
+			roff("of the creatures.  ", 0, 0);
 		}
 
 		/* Some kills past lives */
 		else if (l_ptr->tkills)
 		{
-			roff(format
-				("and %s have exterminated at least %d of the creatures.  ",
-					"your ancestors", l_ptr->tkills), 0, 0);
+			roff("and your ancestors have exterminated at least ", 0, 0);
+			c_roff(TERM_WHITE, format("%d ", l_ptr->tkills), 0, 0);
+			roff("of the creatures.  ", 0, 0);
 		}
 
 		/* No kills */
 		else
 		{
-			roff(format
-				("and %s is not ever known to have been defeated.  ",
-			 wd_he[msex]), 0, 0);
+			c_roff(TERM_RED, format("and %s is not ever known to have been defeated.  ",
+				wd_he[msex]), 0, 0);
 		}
 	}
 
@@ -545,23 +513,23 @@ static void roff_aux(int r_idx)
 		/* Killed some this life */
 		if (l_ptr->pkills)
 		{
-			roff(format
-				("You have killed at least %d of these creatures.  ",
-			 l_ptr->pkills), 0, 0);
+			roff("You have killed at least ", 0, 0);
+			c_roff(TERM_WHITE, format("%d ", l_ptr->pkills), 0, 0);
+			roff("of these creatures.  ", 0, 0);
 		}
 
 		/* Killed some last life */
 		else if (l_ptr->tkills)
 		{
-			roff(format
-				("Your ancestors have killed at least %d of these creatures.  ",
-					l_ptr->tkills), 0, 0);
+			roff("Your ancestors have killed at least ", 0, 0);
+			c_roff(TERM_WHITE, format("%d ", l_ptr->tkills), 0, 0);
+			roff("of these creatures.  ", 0, 0);
 		}
 
 		/* Killed none */
 		else
 		{
-			roff("No battles to the death are recalled.  ", 0, 0);
+			c_roff(TERM_RED, "No battles to the death are recalled.  ", 0, 0);
 		}
 	}
 
@@ -571,47 +539,53 @@ static void roff_aux(int r_idx)
 	/* Describe location */
 	if (r_ptr->level == 0)
 	{
-		roff(format("%^s lives in the town", wd_he[msex]), 0, 0);
+		c_roff(TERM_SLATE, format("%^s lives in the town", wd_he[msex]), 0, 0);
 		old = TRUE;
 	}
 	else if (l_ptr->tkills)
 	{
 		char depth_desc[80];
 
+		byte con_color = TERM_WHITE;
+
 		if ((depth_in_feet) && (use_metric))
 		{
-			strcpy(depth_desc, format("at depths of %d meters",
-					r_ptr->level * 15));
+			strcpy(depth_desc, format("at depths of %d meters", r_ptr->level * 15));
 		}
 		else if (depth_in_feet)
 		{
-			strcpy(depth_desc, format("at depths of %d feet",
-					r_ptr->level * 50));
+			strcpy(depth_desc, format("at depths of %d feet", r_ptr->level * 50));
 		}
 		else
 		{
-			strcpy(depth_desc, format("on dungeon level %d",
-					r_ptr->level));
+			strcpy(depth_desc, format("on dungeon level %d", r_ptr->level));
 		}
 
+		/* Determine "con" of the monster (default is TERM_WHITE) */
+		if (r_ptr->level < p_ptr->max_depth - 5) con_color = TERM_SLATE;
+		if (r_ptr->level > p_ptr->max_depth + 1) con_color = TERM_RED;
 
 		/* Build the description of rarity and location. */
 		if (r_ptr->flags1 & (RF1_QUESTOR))
 		{
 			/* Questor monsters are fixed-depth, and always appear. */
-			roff(format("%^s is always found %s", wd_he[msex], depth_desc),
-				0, 0);
+			roff(format("%^s is always found ", wd_he[msex]), 0, 0);
+			c_roff(con_color, format("%s", depth_desc), 0, 0);
 		}
 
 		else if (r_ptr->flags1 & (RF1_FORCE_DEPTH))
 		{
-			roff(format("%^s is %s, always found %s", wd_he[msex],
-					wd_rarity(r_ptr->rarity, unique), depth_desc), 0, 0);
+			roff(format("%^s is %s, always found ", wd_he[msex],
+				wd_rarity(r_ptr->rarity, unique)), 0, 0);
+			c_roff(con_color, format("%s",
+				depth_desc), 0, 0);
 		}
 		else
 		{
-			roff(format("%^s is %s, normally found %s", wd_he[msex],
-					wd_rarity(r_ptr->rarity, unique), depth_desc), 0, 0);
+			roff(format("%^s is %s, normally found ", wd_he[msex],
+				wd_rarity(r_ptr->rarity, unique)), 0, 0);
+			c_roff(con_color, format("%s",
+				depth_desc), 0, 0);
 		}
 
 		old = TRUE;
@@ -632,10 +606,8 @@ static void roff_aux(int r_idx)
 			roff(format("%^s ", wd_he[msex]), 0, 0);
 			old = TRUE;
 		}
-		if (flags1 & (RF1_NEVER_MOVE))
-			roff("acts", 0, 0);
-		else
-			roff("moves", 0, 0);
+		if (flags1 & (RF1_NEVER_MOVE)) roff("acts", 0, 0);
+		else roff("moves", 0, 0);
 
 		/* Random-ness */
 		if ((flags1 & (RF1_RAND_50)) || (flags1 & (RF1_RAND_25)))
@@ -658,32 +630,26 @@ static void roff_aux(int r_idx)
 			roff(" erratically", 0, 0);
 
 			/* Hack -- Occasional conjunction */
-			if (r_ptr->speed != 110)
-				roff(", and", 0, 0);
+			if (r_ptr->speed != 110) roff(", and", 0, 0);
 		}
 
 		/* Speed */
 		if (r_ptr->speed > 110)
 		{
-			if (r_ptr->speed > 130)
-				roff(" incredibly", 0, 0);
-			else if (r_ptr->speed > 120)
-				roff(" very", 0, 0);
-			else if (r_ptr->speed < 116)
-				roff(" fairly", 0, 0);
-			roff(" quickly", 0, 0);
+			if (r_ptr->speed > 130) c_roff(TERM_UMBER, " incredibly", 0, 0);
+			else if (r_ptr->speed > 120) c_roff(TERM_UMBER, " very", 0, 0);
+			else if (r_ptr->speed < 116) c_roff(TERM_UMBER, " fairly", 0, 0);
+			c_roff(TERM_UMBER, " quickly", 0, 0);
 		}
 		else if (r_ptr->speed < 110)
 		{
-			if (r_ptr->speed < 90)
-				roff(" extremely", 0, 0);
-			else if (r_ptr->speed < 100)
-				roff(" very", 0, 0);
-			roff(" slowly", 0, 0);
+			if (r_ptr->speed < 90) c_roff(TERM_UMBER, " extremely", 0, 0);
+			else if (r_ptr->speed < 100) c_roff(TERM_UMBER, " very", 0, 0);
+			c_roff(TERM_UMBER, " slowly", 0, 0);
 		}
 		else
 		{
-			roff(" at normal speed", 0, 0);
+			c_roff(TERM_UMBER, " at normal speed", 0, 0);
 		}
 	}
 
@@ -727,26 +693,17 @@ static void roff_aux(int r_idx)
 		}
 
 		/* Describe the "quality" */
-		if (flags3 & (RF3_ANIMAL))
-			roff(" natural", 0, 0);
-		if (flags3 & (RF3_EVIL))
-			roff(" evil", 0, 0);
-		if (flags3 & (RF3_UNDEAD))
-			roff(" undead", 0, 0);
+		if (flags3 & (RF3_ANIMAL)) c_roff(TERM_BLUE, " natural", 0, 0);
+		if (flags3 & (RF3_EVIL)) c_roff(TERM_BLUE, " evil", 0, 0);
+		if (flags3 & (RF3_UNDEAD)) c_roff(TERM_BLUE, " undead", 0, 0);
 
 		/* Describe the "race" */
-		if (flags3 & (RF3_DRAGON))
-			roff(" dragon", 0, 0);
-		else if (flags3 & (RF3_DEMON))
-			roff(" demon", 0, 0);
-		else if (flags3 & (RF3_GIANT))
-			roff(" giant", 0, 0);
-		else if (flags3 & (RF3_TROLL))
-			roff(" troll", 0, 0);
-		else if (flags3 & (RF3_ORC))
-			roff(" orc", 0, 0);
-		else
-			roff(" creature", 0, 0);
+		if (flags3 & (RF3_DRAGON)) c_roff(TERM_BLUE, " dragon", 0, 0);
+		else if (flags3 & (RF3_DEMON)) c_roff(TERM_BLUE, " demon", 0, 0);
+		else if (flags3 & (RF3_GIANT)) c_roff(TERM_BLUE, " giant", 0, 0);
+		else if (flags3 & (RF3_TROLL)) c_roff(TERM_BLUE, " troll", 0, 0);
+		else if (flags3 & (RF3_ORC)) c_roff(TERM_BLUE, " orc", 0, 0);
+		else roff(" creature", 0, 0);
 
 		/* Group some variables */
 		if (TRUE)
@@ -754,38 +711,36 @@ static void roff_aux(int r_idx)
 			long i, j;
 
 			/* calculate the integer exp part */
-			i = (long) r_ptr->mexp * r_ptr->level / p_ptr->lev;
+			i = (long)r_ptr->mexp * r_ptr->level / p_ptr->lev;
 
 			/* calculate the fractional exp part scaled by 100, */
 			/* must use long arithmetic to avoid overflow  */
-			j =
-				((((long) r_ptr->mexp * r_ptr->level % p_ptr->lev) *
-					(long) 1000 / p_ptr->lev + 5) / 10);
+			j = ((((long)r_ptr->mexp * r_ptr->level % p_ptr->lev) *
+			      (long)1000 / p_ptr->lev + 5) / 10);
 
 			/* Mention the experience */
-			roff(format(" is worth %ld.%02ld point%s", (long) i, (long) j,
-					(((i == 1) && (j == 0)) ? "" : "s")), 0, 0);
+			roff(" is worth ", 0, 0);
+			c_roff(TERM_VIOLET, format("%ld.%02ld ",
+				    (long)i, (long)j), 0, 0);
+			roff(format("point%s",
+				    (((i == 1) && (j == 0)) ? "" : "s")), 0, 0);
 
 			/* Take account of annoying English */
 			p = "th";
 			i = p_ptr->lev % 10;
-			if ((p_ptr->lev / 10) == 1) /* nothing */ ;
-			else if (i == 1)
-				p = "st";
-			else if (i == 2)
-				p = "nd";
-			else if (i == 3)
-				p = "rd";
+			if ((p_ptr->lev / 10) == 1) /* nothing */;
+			else if (i == 1) p = "st";
+			else if (i == 2) p = "nd";
+			else if (i == 3) p = "rd";
 
 			/* Take account of "leading vowels" in numbers */
 			q = "";
 			i = p_ptr->lev;
-			if ((i == 8) || (i == 11) || (i == 18))
-				q = "n";
+			if ((i == 8) || (i == 11) || (i == 18)) q = "n";
 
 			/* Mention the dependance on the player's level */
-			roff(format(" for a%s %lu%s level character.  ", q, (long) i,
-					p), 0, 0);
+			roff(format(" for a%s %lu%s level character.  ",
+				    q, (long)i, p), 0, 0);
 		}
 	}
 	/* If no kills, known racial information should still be displayed. */
@@ -799,8 +754,7 @@ static void roff_aux(int r_idx)
 		/* Pronoun. */
 		if (flags1 & (RF1_UNIQUE))
 			roff(format("%^s is a", wd_he[msex]), 0, 0);
-		else
-			roff("It is a", 0, 0);
+		else roff("It is a", 0, 0);
 
 		/* Describe the "quality" */
 		if (flags3 & (RF3_ANIMAL))
@@ -810,39 +764,28 @@ static void roff_aux(int r_idx)
 		}
 		if (flags3 & (RF3_EVIL))
 		{
-			if (add)
-				roff(" evil", 0, 0);
-			else
-				roff("n evil", 0, 0);
+			if (add) roff(" evil", 0, 0);
+			else roff("n evil", 0, 0);
 			add = TRUE;
 		}
 		if (flags3 & (RF3_UNDEAD))
 		{
-			if (add)
-				roff(" undead", 0, 0);
-			else
-				roff("n undead", 0, 0);
+			if (add) roff(" undead", 0, 0);
+			else roff("n undead", 0, 0);
 			add = TRUE;
 		}
 
 		/* Describe the "race" */
-		if (flags3 & (RF3_DRAGON))
-			roff(" dragon", 0, 0);
-		else if (flags3 & (RF3_DEMON))
-			roff(" demon", 0, 0);
-		else if (flags3 & (RF3_GIANT))
-			roff(" giant", 0, 0);
-		else if (flags3 & (RF3_TROLL))
-			roff(" troll", 0, 0);
+		if (flags3 & (RF3_DRAGON)) roff(" dragon", 0, 0);
+		else if (flags3 & (RF3_DEMON)) roff(" demon", 0, 0);
+		else if (flags3 & (RF3_GIANT)) roff(" giant", 0, 0);
+		else if (flags3 & (RF3_TROLL)) roff(" troll", 0, 0);
 		else if (flags3 & (RF3_ORC))
 		{
-			if (add)
-				roff(" orc", 0, 0);
-			else
-				roff("n orc", 0, 0);
+			if (add) roff(" orc", 0, 0);
+			else roff("n orc", 0, 0);
 		}
-		else
-			roff(" creature", 0, 0);
+		else roff(" creature", 0, 0);
 
 		/* End sentence. */
 		roff(".  ", 0, 0);
@@ -851,15 +794,15 @@ static void roff_aux(int r_idx)
 	/* Describe escorts */
 	if ((flags1 & (RF1_ESCORT)) || (flags1 & (RF1_ESCORTS)))
 	{
-		roff(format("%^s usually appears with escorts.  ", wd_he[msex]), 0,
-			0);
+		roff(format("%^s usually appears with escorts.  ",
+			    wd_he[msex]), 0, 0);
 	}
 
 	/* Describe friends */
 	else if ((flags1 & (RF1_FRIEND)) || (flags1 & (RF1_FRIENDS)))
 	{
-		roff(format("%^s usually appears in groups.  ", wd_he[msex]), 0,
-			0);
+		roff(format("%^s usually appears in groups.  ",
+			    wd_he[msex]), 0, 0);
 	}
 
 	/* Get spell power */
@@ -868,8 +811,7 @@ static void roff_aux(int r_idx)
 
 	/* Collect inate attacks */
 	vn = 0;
-	if (flags4 & (RF4_SHRIEK))
-		vp[vn++] = "shriek for help";
+	if (flags4 & (RF4_SHRIEK))		vp[vn++] = "shriek for help";
 	if (flags4 & (RF4_LASH))
 	{
 		if (flags3 & (RF3_ANIMAL) || (r_ptr->blow[0].effect == RBE_ACID))
@@ -879,53 +821,37 @@ static void roff_aux(int r_idx)
 	}
 	if (flags4 & (RF4_BOULDER))
 	{
-		if (spower < 10)
-			vp[vn++] = "throw rocks";
-		else
-			vp[vn++] = "throw boulders";
+		if (spower < 10) vp[vn++] = "throw rocks";
+		else vp[vn++] = "throw boulders";
 	}
 	if (flags4 & (RF4_SHOT))
 	{
-		if (spower < 5)
-			vp[vn++] = "sling pebbles";
-		else if (spower < 15)
-			vp[vn++] = "sling leaden pellets";
-		else
-			vp[vn++] = "sling seeker shot";
+		if (spower < 5) vp[vn++] = "sling pebbles";
+		else if (spower < 15) vp[vn++] = "sling leaden pellets";
+		else vp[vn++] = "sling seeker shots";
 	}
 	if (flags4 & (RF4_ARROW))
 	{
-		if (spower < 8)
-			vp[vn++] = "shoot little arrows";
-		else if (spower < 15)
-			vp[vn++] = "shoot arrows";
-		else
-			vp[vn++] = "shoot seeker arrows";
+		if (spower < 8) vp[vn++] = "shoot little arrows";
+		else if (spower < 15) vp[vn++] = "shoot arrows";
+		else vp[vn++] = "shoot seeker arrows";
 	}
 	if (flags4 & (RF4_BOLT))
 	{
-		if (spower < 8)
-			vp[vn++] = "fire bolts";
-		else if (spower < 15)
-			vp[vn++] = "fire crossbow quarrels";
-		else
-			vp[vn++] = "fire seeker bolts";
+		if (spower < 8) vp[vn++] = "fire bolts";
+		else if (spower < 15) vp[vn++] = "fire crossbow quarrels";
+		else vp[vn++] = "fire seeker bolts";
 	}
 	if (flags4 & (RF4_MISSL))
 	{
-		if (spower < 8)
-			vp[vn++] = "fire little missiles";
-		else if (spower < 15)
-			vp[vn++] = "fire missiles";
-		else
-			vp[vn++] = "fire heavy missiles";
+		if (spower < 8) vp[vn++] = "fire little missiles";
+		else if (spower < 15) vp[vn++] = "fire missiles";
+		else vp[vn++] = "fire heavy missiles";
 	}
 	if (flags4 & (RF4_PMISSL))
 	{
-		if (flags2 & (RF2_MORGUL_MAGIC))
-			vp[vn++] = "hurl black darts";
-		else
-			vp[vn++] = "whip poisoned darts";
+		if (flags2 & (RF2_MORGUL_MAGIC)) vp[vn++] = "hurl black darts";
+		else vp[vn++] = "whip poisoned darts";
 	}
 
 	/* Describe inate attacks */
@@ -941,18 +867,14 @@ static void roff_aux(int r_idx)
 			if (n == 0)
 			{
 				roff(" may ", 0, 0);
-				if (flags2 & (RF2_ARCHER))
-					roff("frequently ", 0, 0);
+				if (flags2 & (RF2_ARCHER)) roff("frequently ", 0, 0);
 			}
-			else if (n < vn - 1)
-				roff(", ", 0, 0);
-			else if (n == 1)
-				roff(" or ", 0, 0);
-			else
-				roff(", or ", 0, 0);
+			else if (n < vn-1) roff(", ", 0, 0);
+			else if (n == 1) roff(" or ", 0, 0);
+			else roff(", or ", 0, 0);
 
 			/* Dump */
-			roff(vp[n], 0, 0);
+			c_roff(TERM_L_RED, vp[n], 0, 0);
 		}
 
 		/* End */
@@ -961,62 +883,37 @@ static void roff_aux(int r_idx)
 
 	/* Collect breaths */
 	vn = 0;
-	if (flags4 & (RF4_BRTH_ACID))
-		vp[vn++] = "acid";
-	if (flags4 & (RF4_BRTH_ELEC))
-		vp[vn++] = "lightning";
-	if (flags4 & (RF4_BRTH_FIRE))
-		vp[vn++] = "fire";
-	if (flags4 & (RF4_BRTH_COLD))
-		vp[vn++] = "frost";
-	if (flags4 & (RF4_BRTH_POIS))
-		vp[vn++] = "poison";
-	if (flags4 & (RF4_BRTH_PLAS))
-		vp[vn++] = "plasma";
+	if (flags4 & (RF4_BRTH_ACID))		vp[vn++] = "acid";
+	if (flags4 & (RF4_BRTH_ELEC))		vp[vn++] = "lightning";
+	if (flags4 & (RF4_BRTH_FIRE))		vp[vn++] = "fire";
+	if (flags4 & (RF4_BRTH_COLD))		vp[vn++] = "frost";
+	if (flags4 & (RF4_BRTH_POIS))		vp[vn++] = "poison";
+	if (flags4 & (RF4_BRTH_PLAS))		vp[vn++] = "plasma";
 
-	if (flags4 & (RF4_BRTH_LITE))
-		vp[vn++] = "light";
+	if (flags4 & (RF4_BRTH_LITE))		vp[vn++] = "light";
 	if (flags4 & (RF4_BRTH_DARK))
 	{
-		if (flags2 & (RF2_MORGUL_MAGIC))
-			vp[vn++] = "Night";
-		else
-			vp[vn++] = "darkness";
+		if (flags2 & (RF2_MORGUL_MAGIC)) vp[vn++] = "Night";
+		else vp[vn++] = "darkness";
 	}
-	if (flags4 & (RF4_BRTH_CONFU))
-		vp[vn++] = "confusion";
-	if (flags4 & (RF4_BRTH_SOUND))
-		vp[vn++] = "sound";
-	if (flags4 & (RF4_BRTH_SHARD))
-		vp[vn++] = "shards";
-	if (flags4 & (RF4_BRTH_INER))
-		vp[vn++] = "inertia";
-	if (flags4 & (RF4_BRTH_GRAV))
-		vp[vn++] = "gravity";
-	if (flags4 & (RF4_BRTH_FORCE))
-		vp[vn++] = "force";
+	if (flags4 & (RF4_BRTH_CONFU))	vp[vn++] = "confusion";
+	if (flags4 & (RF4_BRTH_SOUND))	vp[vn++] = "sound";
+	if (flags4 & (RF4_BRTH_SHARD))	vp[vn++] = "shards";
+	if (flags4 & (RF4_BRTH_INER))		vp[vn++] = "inertia";
+	if (flags4 & (RF4_BRTH_GRAV))		vp[vn++] = "gravity";
+	if (flags4 & (RF4_BRTH_FORCE))	vp[vn++] = "force";
 
-	if (flags4 & (RF4_BRTH_NEXUS))
-		vp[vn++] = "nexus";
-	if (flags4 & (RF4_BRTH_NETHR))
-		vp[vn++] = "nether";
-	if (flags4 & (RF4_BRTH_CHAOS))
-		vp[vn++] = "chaos";
-	if (flags4 & (RF4_BRTH_DISEN))
-		vp[vn++] = "disenchantment";
-	if (flags4 & (RF4_BRTH_TIME))
-		vp[vn++] = "time";
+	if (flags4 & (RF4_BRTH_NEXUS))	vp[vn++] = "nexus";
+	if (flags4 & (RF4_BRTH_NETHR))	vp[vn++] = "nether";
+	if (flags4 & (RF4_BRTH_CHAOS))	vp[vn++] = "chaos";
+	if (flags4 & (RF4_BRTH_DISEN))	vp[vn++] = "disenchantment";
+	if (flags4 & (RF4_BRTH_TIME))		vp[vn++] = "time";
 
-	if (flags4 & (RF4_XXX2))
-		vp[vn++] = "something";
-	if (flags4 & (RF4_XXX3))
-		vp[vn++] = "something";
-	if (flags4 & (RF4_XXX4))
-		vp[vn++] = "something";
-	if (flags4 & (RF4_XXX5))
-		vp[vn++] = "something";
-	if (flags4 & (RF4_XXX6))
-		vp[vn++] = "something";
+	if (flags4 & (RF4_XXX2))		vp[vn++] = "something";
+	if (flags4 & (RF4_XXX3))		vp[vn++] = "something";
+	if (flags4 & (RF4_XXX4))		vp[vn++] = "something";
+	if (flags4 & (RF4_XXX5))		vp[vn++] = "something";
+	if (flags4 & (RF4_XXX6))		vp[vn++] = "something";
 
 	/* Describe breaths */
 	if (vn)
@@ -1031,20 +928,15 @@ static void roff_aux(int r_idx)
 		for (n = 0; n < vn; n++)
 		{
 			/* Intro */
-			if (n == 0)
-				roff(" may breathe ", 0, 0);
-			else if (n < vn - 1)
-				roff(", ", 0, 0);
-			else if (n == 1)
-				roff(" or ", 0, 0);
-			else
-				roff(", or ", 0, 0);
+			if (n == 0) roff(" may breathe ", 0, 0);
+			else if (n < vn-1) roff(", ", 0, 0);
+			else if (n == 1) roff(" or ", 0, 0);
+			else roff(", or ", 0, 0);
 
 			/* Dump */
-			roff(vp[n], 0, 0);
+			c_roff(TERM_L_RED, vp[n], 0, 0);
 		}
-		if (flags2 & (RF2_POWERFUL))
-			roff(" powerfully", 0, 0);
+		if (flags2 & (RF2_POWERFUL)) roff(" powerfully", 0, 0);
 	}
 
 
@@ -1052,287 +944,192 @@ static void roff_aux(int r_idx)
 	vn = 0;
 	if (flags5 & (RF5_BALL_ACID))
 	{
-		if (spower < 70)
-			vp[vn++] = "produce acid balls";
-		else
-			vp[vn++] = "produce acid storms";
+		if (spower < 70) vp[vn++] = "produce acid balls";
+		else vp[vn++] = "produce acid storms";
 	}
 	if (flags5 & (RF5_BALL_ELEC))
 	{
-		if (spower < 70)
-			vp[vn++] = "produce lightning balls";
-		else
-			vp[vn++] = "produce lightning storms";
+		if (spower < 70) vp[vn++] = "produce lightning balls";
+		else vp[vn++] = "produce lightning storms";
 	}
 	if (flags5 & (RF5_BALL_FIRE))
 	{
 		if (flags2 & (RF2_UDUN_MAGIC))
 		{
-			if (spower < 70)
-				vp[vn++] = "produce balls of hellfire";
-			else if (spower < 110)
-				vp[vn++] = "invoke storms of Udun-fire";
-			else
-				vp[vn++] = "call upon the fires of Udun";
+			if (spower < 70) vp[vn++] = "produce balls of hellfire";
+			else if (spower < 110) vp[vn++] = "invoke storms of Udun-fire";
+			else vp[vn++] = "call upon the fires of Udun";
 		}
 		else
 		{
-			if (spower < 70)
-				vp[vn++] = "produce fire balls";
-			else
-				vp[vn++] = "produce fire storms";
+			if (spower < 70) vp[vn++] = "produce fire balls";
+			else vp[vn++] = "produce fire storms";
 		}
 	}
 	if (flags5 & (RF5_BALL_COLD))
 	{
 		if (flags2 & (RF2_MORGUL_MAGIC))
 		{
-			if (spower < 70)
-				vp[vn++] = "produce spheres of deadly cold";
-			else
-				vp[vn++] = "invoke storms of deadly cold";
+			if (spower < 70) vp[vn++] = "produce spheres of deadly cold";
+			else vp[vn++] = "invoke storms of deadly cold";
 		}
 		else
 		{
-			if (spower < 70)
-				vp[vn++] = "produce frost balls";
-			else
-				vp[vn++] = "produce frost storms";
+			if (spower < 70) vp[vn++] = "produce frost balls";
+			else vp[vn++] = "produce frost storms";
 		}
 	}
 	if (flags5 & (RF5_BALL_POIS))
 	{
 		if (flags2 & (RF2_MORGUL_MAGIC))
 		{
-			if (spower < 15)
-				vp[vn++] = "produce clouds of venom";
-			else if (spower < 70)
-				vp[vn++] = "produce venomous balls";
-			else
-				vp[vn++] = "raise storms of venom";
+			if (spower < 15) vp[vn++] = "produce clouds of venom";
+			else if (spower < 70) vp[vn++] = "produce venomous balls";
+			else vp[vn++] = "raise storms of venom";
 		}
 		else
 		{
-			if (spower < 15)
-				vp[vn++] = "produce stinking clouds";
-			else if (spower < 70)
-				vp[vn++] = "produce poison balls";
-			else
-				vp[vn++] = "produce storms of poison";
+			if (spower < 15) vp[vn++] = "produce stinking clouds";
+			else if (spower < 70) vp[vn++] = "produce poison balls";
+			else vp[vn++] = "produce storms of poison";
 		}
 	}
 	if (flags5 & (RF5_BALL_LITE))
 	{
-		if (spower < 15)
-			vp[vn++] = "produce spheres of light";
-		else if (spower < 70)
-			vp[vn++] = "produce explosions of light";
-		else
-			vp[vn++] = "invoke starbursts";
+		if (spower < 15) vp[vn++] = "produce spheres of light";
+		else if (spower < 70) vp[vn++] = "produce explosions of light";
+		else vp[vn++] = "invoke starbursts";
 	}
 	if (flags5 & (RF5_BALL_DARK))
 	{
 		if (flags2 & (RF2_MORGUL_MAGIC))
 		{
-			if (spower < 70)
-				vp[vn++] = "produce spheres of Night";
-			else
-				vp[vn++] = "conjure up storms of Night";
+			if (spower < 70) vp[vn++] = "produce spheres of Night";
+			else vp[vn++] = "conjure up storms of Night";
 		}
 		else
 		{
-			if (spower < 70)
-				vp[vn++] = "produce balls of darkness";
-			else
-				vp[vn++] = "produce storms of darkness";
+			if (spower < 70) vp[vn++] = "produce balls of darkness";
+			else vp[vn++] = "produce storms of darkness";
 		}
 	}
 	if (flags5 & (RF5_BALL_CONFU))
 	{
-		if (spower < 70)
-			vp[vn++] = "produce confusion balls";
-		else
-			vp[vn++] = "produce storms of confusion";
+		if (spower < 70) vp[vn++] = "produce confusion balls";
+		else vp[vn++] = "produce storms of confusion";
 	}
 	if (flags5 & (RF5_BALL_SOUND))
 	{
-		if (spower < 15)
-			vp[vn++] = "produce explosions of sound";
-		else if (spower < 70)
-			vp[vn++] = "produce thunderclaps";
-		else
-			vp[vn++] = "unleash storms of sound";
+		if (spower < 15) vp[vn++] = "produce explosions of sound";
+		else if (spower < 70) vp[vn++] = "produce thunderclaps";
+		else vp[vn++] = "unleash storms of sound";
 	}
 	if (flags5 & (RF5_BALL_SHARD))
 	{
-		if (spower < 15)
-			vp[vn++] = "produce blasts of shards";
-		else if (spower < 90)
-			vp[vn++] = "produce whirlwinds of shards";
-		else
-			vp[vn++] = "call up shardstorms";
+		if (spower < 15) vp[vn++] = "produce blasts of shards";
+		else if (spower < 90) vp[vn++] = "produce whirlwinds of shards";
+		else vp[vn++] = "call up shardstorms";
 	}
 	if (flags5 & (RF5_BALL_STORM))
 	{
-		if (spower < 30)
-			vp[vn++] = "produce little storms";
-		else if (spower < 70)
-			vp[vn++] = "produce whirlpools";
-		else
-			vp[vn++] = "call up raging storms";
+		if (spower < 30) vp[vn++] = "produce little storms";
+		else if (spower < 70) vp[vn++] = "produce whirlpools";
+		else vp[vn++] = "call up raging storms";
 	}
 	if (flags5 & (RF5_BALL_NETHR))
 	{
-		if (spower < 30)
-			vp[vn++] = "produce nether orbs";
-		else if (spower < 70)
-			vp[vn++] = "produce nether balls";
-		else
-			vp[vn++] = "invoke nether storms";
+		if (spower < 30) vp[vn++] = "produce nether orbs";
+		else if (spower < 70) vp[vn++] = "produce nether balls";
+		else vp[vn++] = "invoke nether storms";
 	}
 	if (flags5 & (RF5_BALL_CHAOS))
 	{
-		if (spower < 20)
-			vp[vn++] = "produce spheres of chaos";
-		else if (spower < 70)
-			vp[vn++] = "produce explosions of chaos";
-		else
-			vp[vn++] = "call up maelstroms of raw chaos";
+		if (spower < 20) vp[vn++] = "produce spheres of chaos";
+		else if (spower < 70) vp[vn++] = "produce explosions of chaos";
+		else vp[vn++] = "call up maelstroms of raw chaos";
 	}
 	if (flags5 & (RF5_BALL_MANA))
 	{
-		if (spower < 40)
-			vp[vn++] = "produce manabursts";
-		else if (spower < 90)
-			vp[vn++] = "produce balls of mana";
-		else
-			vp[vn++] = "invoke mana storms";
+		if (spower < 40) vp[vn++] = "produce manabursts";
+		else if (spower < 90) vp[vn++] = "produce balls of mana";
+		else vp[vn++] = "invoke mana storms";
 	}
-	if (flags5 & (RF5_BOLT_ACID))
-		vp[vn++] = "produce acid bolts";
-	if (flags5 & (RF5_BOLT_ELEC))
-		vp[vn++] = "produce lightning bolts";
-	if (flags5 & (RF5_BOLT_FIRE))
-		vp[vn++] = "produce fire bolts";
-	if (flags5 & (RF5_BOLT_COLD))
-		vp[vn++] = "produce frost bolts";
-	if (flags5 & (RF5_BOLT_POIS))
-		vp[vn++] = "produce poison bolts";
-	if (flags5 & (RF5_BOLT_PLAS))
-		vp[vn++] = "produce plasma bolts";
-	if (flags5 & (RF5_BOLT_ICE))
-		vp[vn++] = "produce ice bolts";
-	if (flags5 & (RF5_BOLT_WATER))
-		vp[vn++] = "produce water bolts";
-	if (flags5 & (RF5_BOLT_NETHR))
-		vp[vn++] = "produce nether bolts";
-	if (flags5 & (RF5_BOLT_MANA))
-		vp[vn++] = "produce mana bolts";
-	if (flags5 & (RF5_BEAM_ELEC))
-		vp[vn++] = "shoot sparks of lightning";
-	if (flags5 & (RF5_BEAM_ICE))
-		vp[vn++] = "cast lances of ice";
+	if (flags5 & (RF5_BOLT_ACID))		vp[vn++] = "produce acid bolts";
+	if (flags5 & (RF5_BOLT_ELEC))		vp[vn++] = "produce lightning bolts";
+	if (flags5 & (RF5_BOLT_FIRE))		vp[vn++] = "produce fire bolts";
+	if (flags5 & (RF5_BOLT_COLD))		vp[vn++] = "produce frost bolts";
+	if (flags5 & (RF5_BOLT_POIS))		vp[vn++] = "produce poison bolts";
+	if (flags5 & (RF5_BOLT_PLAS))		vp[vn++] = "produce plasma bolts";
+	if (flags5 & (RF5_BOLT_ICE))		vp[vn++] = "produce ice bolts";
+	if (flags5 & (RF5_BOLT_WATER))	vp[vn++] = "produce water bolts";
+	if (flags5 & (RF5_BOLT_NETHR))	vp[vn++] = "produce nether bolts";
+	if (flags5 & (RF5_BOLT_MANA))		vp[vn++] = "produce mana bolts";
+	if (flags5 & (RF5_BEAM_ELEC))		vp[vn++] = "shoot sparks of lightning";
+	if (flags5 & (RF5_BEAM_ICE))		vp[vn++] = "cast lances of ice";
 	if (flags5 & (RF5_BEAM_NETHR))
 	{
-		if (spower < 40)
-			vp[vn++] = "cast beams of nether";
-		else if (spower < 90)
-			vp[vn++] = "hurl lances of nether";
-		else
-			vp[vn++] = "shoot rays of death";
+		if (spower < 40) vp[vn++] = "cast beams of nether";
+		else if (spower < 90) vp[vn++] = "hurl lances of nether";
+		else vp[vn++] = "shoot rays of death";
 	}
 	if (flags5 & (RF5_ARC__HFIRE))
 	{
 		if (flags2 & (RF2_UDUN_MAGIC))
 		{
-			if (spower < 50)
-				vp[vn++] = "produce columns of hellfire";
-			else if (spower < 100)
-				vp[vn++] = "envelop you in hellfire";
-			else
-				vp[vn++] = "breath like the Balrog";
+			if (spower < 50) vp[vn++] = "produce columns of hellfire";
+			else if (spower < 100) vp[vn++] = "envelop you in hellfire";
+			else vp[vn++] = "breath like the Balrog";
 		}
 		else
 		{
-			if (spower < 50)
-				vp[vn++] = "produce columns of fire";
-			else if (spower < 100)
-				vp[vn++] = "envelop you in fire";
-			else
-				vp[vn++] = "envelop you in flamestrikes";
+			if (spower < 50) vp[vn++] = "produce columns of fire";
+			else if (spower < 100) vp[vn++] = "envelop you in fire";
+			else vp[vn++] = "envelop you in flamestrikes";
 		}
 	}
 	if (flags5 & (RF5_ARC__FORCE))
 	{
-		if (spower < 50)
-			vp[vn++] = "thrust you away";
-		else if (spower < 100)
-			vp[vn++] = "hurl you away";
-		else
-			vp[vn++] = "snatch you up, and throws you away";
+		if (spower < 50) vp[vn++] = "thrust you away";
+		else if (spower < 100) vp[vn++] = "hurl you away";
+		else vp[vn++] = "snatch you up, and throws you away";
 	}
-	if (flags6 & (RF6_HASTE))
-		vp[vn++] = "haste-self";
-	if (flags6 & (RF6_ADD_MANA))
-		vp[vn++] = "restore mana";
-	if (flags6 & (RF6_HEAL))
-		vp[vn++] = "heal-self";
-	if (flags6 & (RF6_CURE))
-		vp[vn++] = "cure what ails it";
-	if (flags6 & (RF6_BLINK))
-		vp[vn++] = "blink-self";
-	if (flags6 & (RF6_TPORT))
-		vp[vn++] = "teleport-self";
-	if (flags6 & (RF6_TELE_TO))
-		vp[vn++] = "teleport to";
-	if (flags6 & (RF6_TELE_AWAY))
-		vp[vn++] = "teleport away";
-	if (flags6 & (RF6_TELE_LEVEL))
-		vp[vn++] = "teleport level";
-	if (flags6 & (RF6_DARKNESS))
-		vp[vn++] = "create darkness";
-	if (flags6 & (RF6_TRAPS))
-		vp[vn++] = "create traps";
-	if (flags6 & (RF6_FORGET))
-		vp[vn++] = "cause amnesia";
-	if (flags6 & (RF6_DRAIN_MANA))
-		vp[vn++] = "drain mana";
-	if (flags6 & (RF6_MIND_BLAST))
-		vp[vn++] = "cause mind blasting";
-	if (flags6 & (RF6_BRAIN_SMASH))
-		vp[vn++] = "cause brain smashing";
+	if (flags6 & (RF6_HASTE))		vp[vn++] = "haste-self";
+	if (flags6 & (RF6_ADD_MANA))		vp[vn++] = "restore mana";
+	if (flags6 & (RF6_HEAL))		vp[vn++] = "heal-self";
+	if (flags6 & (RF6_CURE))		vp[vn++] = "cure what ails it";
+	if (flags6 & (RF6_BLINK))		vp[vn++] = "blink-self";
+	if (flags6 & (RF6_TPORT))		vp[vn++] = "teleport-self";
+	if (flags6 & (RF6_TELE_SELF_TO))	vp[vn++] = "teleport toward you";
+	if (flags6 & (RF6_TELE_TO))		vp[vn++] = "teleport to";
+	if (flags6 & (RF6_TELE_AWAY))		vp[vn++] = "teleport away";
+	if (flags6 & (RF6_TELE_LEVEL))	vp[vn++] = "teleport level";
+	if (flags6 & (RF6_DARKNESS))		vp[vn++] = "create darkness";
+	if (flags6 & (RF6_TRAPS))		vp[vn++] = "create traps";
+	if (flags6 & (RF6_FORGET))		vp[vn++] = "cause amnesia";
+	if (flags6 & (RF6_DRAIN_MANA))	vp[vn++] = "drain mana";
+	if (flags6 & (RF6_DISPEL))	vp[vn++] = "dispel magic";
+	if (flags6 & (RF6_MIND_BLAST))	vp[vn++] = "cause mind blasting";
+	if (flags6 & (RF6_BRAIN_SMASH))	vp[vn++] = "cause brain smashing";
 	if (flags6 & (RF6_WOUND))
 	{
-		if (spower < 7)
-			vp[vn++] = "cause light wounds";
-		else if (spower < 15)
-			vp[vn++] = "cause medium wounds";
-		else if (spower < 30)
-			vp[vn++] = "cause serious wounds";
-		else if (spower < 50)
-			vp[vn++] = "cause critical wounds";
-		else
-			vp[vn++] = "cause mortal wounds";
+		if (spower < 7) vp[vn++] = "cause light wounds";
+		else if (spower < 15) vp[vn++] = "cause medium wounds";
+		else if (spower < 30) vp[vn++] = "cause serious wounds";
+		else if (spower < 50) vp[vn++] = "cause critical wounds";
+		else vp[vn++] = "cause mortal wounds";
 	}
-	if (flags6 & (RF6_SCARE))
-		vp[vn++] = "terrify";
-	if (flags6 & (RF6_BLIND))
-		vp[vn++] = "blind";
-	if (flags6 & (RF6_CONF))
-		vp[vn++] = "confuse";
-	if (flags6 & (RF6_SLOW))
-		vp[vn++] = "slow";
-	if (flags6 & (RF6_HOLD))
-		vp[vn++] = "paralyze";
+	if (flags6 & (RF6_SCARE))		vp[vn++] = "terrify";
+	if (flags6 & (RF6_BLIND))		vp[vn++] = "blind";
+	if (flags6 & (RF6_CONF))		vp[vn++] = "confuse";
+	if (flags6 & (RF6_SLOW))		vp[vn++] = "slow";
+	if (flags6 & (RF6_HOLD))		vp[vn++] = "paralyze";
 
-	m = 0;
+	/* Save current spell. */
+	m = vn;
 
 	/* Summons are described somewhat differently. */
 	if (flags7)
 	{
-		/* Save current spell. */
-		m = vn;
-
 		/* Summons */
 		if (flags7 & (RF7_S_KIN))
 		{
@@ -1341,38 +1138,22 @@ static void roff_aux(int r_idx)
 			else
 				vp[vn++] = "similar monsters";
 		}
-		if (flags7 & (RF7_S_MONSTER))
-			vp[vn++] = "a monster";
-		if (flags7 & (RF7_S_MONSTERS))
-			vp[vn++] = "monsters";
-		if (flags7 & (RF7_S_ANT))
-			vp[vn++] = "ants";
-		if (flags7 & (RF7_S_SPIDER))
-			vp[vn++] = "spiders";
-		if (flags7 & (RF7_S_HOUND))
-			vp[vn++] = "hounds";
-		if (flags7 & (RF7_S_ANIMAL))
-			vp[vn++] = "natural creatures";
-		if (flags7 & (RF7_S_THIEF))
-			vp[vn++] = "thieves";
-		if (flags7 & (RF7_S_BERTBILLTOM))
-			vp[vn++] = "his friends";
-		if (flags7 & (RF7_S_DRAGON))
-			vp[vn++] = "a dragon";
-		if (flags7 & (RF7_S_HI_DRAGON))
-			vp[vn++] = "Ancient Dragons";
-		if (flags7 & (RF7_S_DEMON))
-			vp[vn++] = "a demon";
-		if (flags7 & (RF7_S_HI_DEMON))
-			vp[vn++] = "Greater Demons";
-		if (flags7 & (RF7_S_UNDEAD))
-			vp[vn++] = "an undead";
-		if (flags7 & (RF7_S_HI_UNDEAD))
-			vp[vn++] = "Greater Undead";
-		if (flags7 & (RF7_S_WRAITH))
-			vp[vn++] = "the Ringwraiths";
-		if (flags7 & (RF7_S_UNIQUE))
-			vp[vn++] = "Unique Monsters";
+		if (flags7 & (RF7_S_MONSTER))		vp[vn++] = "a monster";
+		if (flags7 & (RF7_S_MONSTERS))	vp[vn++] = "monsters";
+		if (flags7 & (RF7_S_ANT))		vp[vn++] = "ants";
+		if (flags7 & (RF7_S_SPIDER))		vp[vn++] = "spiders";
+		if (flags7 & (RF7_S_HOUND))		vp[vn++] = "hounds";
+		if (flags7 & (RF7_S_ANIMAL))		vp[vn++] = "natural creatures";
+		if (flags7 & (RF7_S_THIEF))		vp[vn++] = "thieves";
+		if (flags7 & (RF7_S_BERTBILLTOM))	vp[vn++] = "his friends";
+		if (flags7 & (RF7_S_DRAGON))		vp[vn++] = "a dragon";
+		if (flags7 & (RF7_S_HI_DRAGON))	vp[vn++] = "Ancient Dragons";
+		if (flags7 & (RF7_S_DEMON))		vp[vn++] = "a demon";
+		if (flags7 & (RF7_S_HI_DEMON))	vp[vn++] = "Greater Demons";
+		if (flags7 & (RF7_S_UNDEAD))		vp[vn++] = "an undead";
+		if (flags7 & (RF7_S_HI_UNDEAD))	vp[vn++] = "Greater Undead";
+		if (flags7 & (RF7_S_WRAITH))		vp[vn++] = "the Ringwraiths";
+		if (flags7 & (RF7_S_UNIQUE))		vp[vn++] = "Unique Monsters";
 	}
 
 	/* Describe spells */
@@ -1397,21 +1178,24 @@ static void roff_aux(int r_idx)
 
 		/* Describe magic */
 		if ((flags2 & (RF2_UDUN_MAGIC)) && (flags2 & (RF2_MORGUL_MAGIC)))
-			roff(" perilous spells of Udun and of Morgul", 0, 0);
-		else if (flags2 & (RF2_MORGUL_MAGIC))
-			roff(" Morgul-spells", 0, 0);
+		{
+			c_roff(TERM_RED, " perilous spells of Udun and of Morgul", 0, 0);
+		}
+		else if (flags2 & (RF2_MORGUL_MAGIC)) c_roff(TERM_RED, " Morgul-spells", 0, 0);
 		else if (flags2 & (RF2_UDUN_MAGIC))
-			roff(" spells of Udun", 0, 0);
+		{
+			roff(" spells of", 0, 0);
+			c_roff(TERM_RED, " Udun", 0, 0);
+		}
 
-		else
-			roff(" spells", 0, 0);
+		else roff(" spells", 0, 0);
 
 		/* Adverb */
 		if (flags2 & (RF2_SMART))
 		{
 			/* Suppress text if monster has both Udun and Morgul-magic. */
 			if (!((flags2 & (RF2_UDUN_MAGIC)) &&
-					(flags2 & (RF2_MORGUL_MAGIC))))
+				(flags2 & (RF2_MORGUL_MAGIC))))
 			{
 				roff(" intelligently", 0, 0);
 			}
@@ -1421,28 +1205,23 @@ static void roff_aux(int r_idx)
 		for (n = 0; n < vn; n++)
 		{
 			/* Intro */
-			if ((m) && (n == m))
+			if ((vn > m) && (n == m))
 			{
-				if (m > 1)
-					roff(",", 0, 0);
-				roff(" or summon ", 0, 0);
+				if (m > 1) roff(",", 0, 0);
+				if (m > 0) roff(" or", 0, 0);
+				c_roff(TERM_L_RED, " summon ", 0, 0);
 			}
-			else if (n == 0)
-				roff(" which ", 0, 0);
-			else if (n < vn - 1)
-				roff(", ", 0, 0);
-			else if (n == 1)
-				roff(" or ", 0, 0);
+			else if (n == 0) roff(" which ", 0, 0);
+			else if (n < vn-1) roff(", ", 0, 0);
+			else if (n == 1) roff(" or ", 0, 0);
 			else
 			{
-				if ((m) && (m == vn - 2))
-					roff(" or ", 0, 0);
-				else
-					roff(", or ", 0, 0);
+				if ((vn > m) && (m == vn - 2)) roff(" or ", 0, 0);
+				else roff(", or ", 0, 0);
 			}
 
 			/* Dump */
-			roff(vp[n], 0, 0);
+			c_roff(TERM_L_RED, vp[n], 0, 0);
 		}
 	}
 
@@ -1453,27 +1232,30 @@ static void roff_aux(int r_idx)
 		m = l_ptr->cast_inate + l_ptr->cast_spell;
 
 		/* Average frequency */
-		n = (r_ptr->freq_inate + r_ptr->freq_spell) / 2;
-
-		/* Describe the spell frequency */
-		if (m > 100)
-		{
-			roff(format("; 1 time in %d", 100 / n), 0, 0);
-		}
+		n = (r_ptr->freq_ranged);
 
 		/* Guess at the frequency */
-		else if (m)
+		if (m < 100)
 		{
 			n = ((n + 9) / 10) * 10;
-			roff(format("; about 1 time in %d", 100 / n), 0, 0);
+		}
+
+		/* Describe the spell frequency */
+		if (m)
+		{
+			roff("; ", 0, 0);
+			c_roff(TERM_L_GREEN, "1 ", 0, 0);
+			roff("time in ", 0, 0);
+			c_roff(TERM_L_GREEN, format("%d", 100 / n), 0, 0);
 		}
 
 		/* Describe monster mana */
 		if (r_ptr->mana && know_mana(r_idx))
 		{
 			/* Mana */
-			roff(format(" with a mana rating of %d", r_ptr->mana), 0, 0);
-
+			roff(" with a mana rating of ", 0, 0);
+			c_roff(TERM_L_GREEN, format("%d",
+				    r_ptr->mana), 0, 0);
 		}
 
 		/* End this sentence */
@@ -1485,43 +1267,40 @@ static void roff_aux(int r_idx)
 	if (know_armour(r_idx))
 	{
 		/* Armor */
-		roff(format("%^s has an armour rating of %d", wd_he[msex],
-				r_ptr->ac), 0, 0);
+		roff(format("%^s has an armour rating of ",
+			    wd_he[msex]), 0, 0);
+		c_roff(TERM_L_GREEN, format("%d", r_ptr->ac), 0, 0);
 
 		/* Maximized hitpoints */
 		if (flags1 & (RF1_FORCE_MAXHP))
 		{
-			roff(format(" and a life rating of %d.  ",
-					r_ptr->hdice * r_ptr->hside), 0, 0);
+			roff(" and a life rating of ", 0, 0);
+			c_roff(TERM_L_GREEN, format("%d",
+				    r_ptr->hdice * r_ptr->hside), 0, 0);
+			roff(".  ", 0, 0);
 		}
 
 		/* Variable hitpoints */
 		else
 		{
-			roff(format(" and an average life rating of %d.  ",
-					(r_ptr->hdice * (r_ptr->hside + 1)) / 2), 0, 0);
+			roff(" and an average life rating of ", 0, 0);
+			c_roff(TERM_L_GREEN, format("%d",
+				    (r_ptr->hdice * (r_ptr->hside + 1)) / 2), 0, 0);
+			roff(".  ", 0, 0);
 		}
 	}
 
 
 	/* Collect special abilities. */
 	vn = 0;
-	if (flags2 & (RF2_OPEN_DOOR))
-		vp[vn++] = "open doors";
-	if (flags2 & (RF2_BASH_DOOR))
-		vp[vn++] = "bash down doors";
-	if (flags2 & (RF2_PASS_WALL))
-		vp[vn++] = "pass through walls";
-	if (flags2 & (RF2_KILL_WALL))
-		vp[vn++] = "bore through walls";
-	if (flags2 & (RF2_MOVE_BODY))
-		vp[vn++] = "push past other monsters";
-	if (flags2 & (RF2_KILL_BODY))
-		vp[vn++] = "destroy weaker monsters";
-	if (flags2 & (RF2_TAKE_ITEM))
-		vp[vn++] = "pick up objects";
-	if (flags2 & (RF2_KILL_ITEM))
-		vp[vn++] = "destroy objects";
+	if (flags2 & (RF2_OPEN_DOOR)) vp[vn++] = "open doors";
+	if (flags2 & (RF2_BASH_DOOR)) vp[vn++] = "bash down doors";
+	if (flags2 & (RF2_PASS_WALL)) vp[vn++] = "pass through walls";
+	if (flags2 & (RF2_KILL_WALL)) vp[vn++] = "bore through walls";
+	if (flags2 & (RF2_MOVE_BODY)) vp[vn++] = "push past other monsters";
+	if (flags2 & (RF2_KILL_BODY)) vp[vn++] = "destroy weaker monsters";
+	if (flags2 & (RF2_TAKE_ITEM)) vp[vn++] = "pick up objects";
+	if (flags2 & (RF2_KILL_ITEM)) vp[vn++] = "destroy objects";
 
 	/* Describe special abilities. */
 	if (vn)
@@ -1533,17 +1312,13 @@ static void roff_aux(int r_idx)
 		for (n = 0; n < vn; n++)
 		{
 			/* Intro */
-			if (n == 0)
-				roff(" can ", 0, 0);
-			else if (n < vn - 1)
-				roff(", ", 0, 0);
-			else if (n == 1)
-				roff(" and ", 0, 0);
-			else
-				roff(", and ", 0, 0);
+			if (n == 0) roff(" can ", 0, 0);
+			else if (n < vn-1) roff(", ", 0, 0);
+			else if (n == 1) roff(" and ", 0, 0);
+			else roff(", and ", 0, 0);
 
 			/* Dump */
-			roff(vp[n], 0, 0);
+			c_roff(TERM_L_UMBER, vp[n], 0, 0);
 		}
 
 		/* End */
@@ -1554,42 +1329,36 @@ static void roff_aux(int r_idx)
 	/* Describe special abilities. */
 	if (flags2 & (RF2_INVISIBLE))
 	{
-		roff(format("%^s is invisible.  ", wd_he[msex]), 0, 0);
+		c_roff(TERM_L_UMBER, format("%^s is invisible.  ", wd_he[msex]), 0, 0);
 	}
 	if (flags2 & (RF2_COLD_BLOOD))
 	{
-		roff(format("%^s is cold blooded.  ", wd_he[msex]), 0, 0);
+		c_roff(TERM_L_UMBER, format("%^s is cold blooded.  ", wd_he[msex]), 0, 0);
 	}
 	if (flags2 & (RF2_EMPTY_MIND))
 	{
-		roff(format("%^s is not detected by telepathy.  ", wd_he[msex]), 0,
-			0);
+		c_roff(TERM_L_UMBER, format("%^s is not detected by telepathy.  ", wd_he[msex]), 0, 0);
 	}
 	if (flags2 & (RF2_WEIRD_MIND))
 	{
-		roff(format("%^s is rarely detected by telepathy.  ", wd_he[msex]),
-			0, 0);
+		c_roff(TERM_L_UMBER, format("%^s is rarely detected by telepathy.  ", wd_he[msex]), 0, 0);
 	}
 	if (flags2 & (RF2_MULTIPLY))
 	{
-		roff(format("%^s breeds explosively.  ", wd_he[msex]), 0, 0);
+		c_roff(TERM_L_UMBER, format("%^s breeds explosively.  ", wd_he[msex]), 0, 0);
 	}
 	if (flags2 & (RF2_REGENERATE))
 	{
-		roff(format("%^s regenerates quickly.  ", wd_he[msex]), 0, 0);
+		c_roff(TERM_L_UMBER, format("%^s regenerates quickly.  ", wd_he[msex]), 0, 0);
 	}
 
 
 	/* Collect susceptibilities */
 	vn = 0;
-	if (flags3 & (RF3_HURT_ROCK))
-		vp[vn++] = "rock remover";
-	if (flags3 & (RF3_HURT_LITE))
-		vp[vn++] = "bright light";
-	if (flags3 & (RF3_HURT_FIRE))
-		vp[vn++] = "fire";
-	if (flags3 & (RF3_HURT_COLD))
-		vp[vn++] = "cold";
+	if (flags3 & (RF3_HURT_ROCK)) vp[vn++] = "rock remover";
+	if (flags3 & (RF3_HURT_LITE)) vp[vn++] = "bright light";
+	if (flags3 & (RF3_HURT_FIRE)) vp[vn++] = "fire";
+	if (flags3 & (RF3_HURT_COLD)) vp[vn++] = "cold";
 
 	/* Describe susceptibilities */
 	if (vn)
@@ -1601,17 +1370,13 @@ static void roff_aux(int r_idx)
 		for (n = 0; n < vn; n++)
 		{
 			/* Intro */
-			if (n == 0)
-				roff(" is hurt by ", 0, 0);
-			else if (n < vn - 1)
-				roff(", ", 0, 0);
-			else if (n == 1)
-				roff(" and ", 0, 0);
-			else
-				roff(", and ", 0, 0);
+			if (n == 0) roff(" is hurt by ", 0, 0);
+			else if (n < vn-1) roff(", ", 0, 0);
+			else if (n == 1) roff(" and ", 0, 0);
+			else roff(", and ", 0, 0);
 
 			/* Dump */
-			roff(vp[n], 0, 0);
+			c_roff(TERM_YELLOW, vp[n], 0, 0);
 		}
 
 		/* End */
@@ -1621,16 +1386,11 @@ static void roff_aux(int r_idx)
 
 	/* Collect immunities */
 	vn = 0;
-	if (flags3 & (RF3_IM_ACID))
-		vp[vn++] = "acid";
-	if (flags3 & (RF3_IM_ELEC))
-		vp[vn++] = "lightning";
-	if (flags3 & (RF3_IM_FIRE))
-		vp[vn++] = "fire";
-	if (flags3 & (RF3_IM_COLD))
-		vp[vn++] = "cold";
-	if (flags3 & (RF3_IM_POIS))
-		vp[vn++] = "poison";
+	if (flags3 & (RF3_IM_ACID)) vp[vn++] = "acid";
+	if (flags3 & (RF3_IM_ELEC)) vp[vn++] = "lightning";
+	if (flags3 & (RF3_IM_FIRE)) vp[vn++] = "fire";
+	if (flags3 & (RF3_IM_COLD)) vp[vn++] = "cold";
+	if (flags3 & (RF3_IM_POIS)) vp[vn++] = "poison";
 
 	/* Describe immunities */
 	if (vn)
@@ -1642,17 +1402,13 @@ static void roff_aux(int r_idx)
 		for (n = 0; n < vn; n++)
 		{
 			/* Intro */
-			if (n == 0)
-				roff(" resists ", 0, 0);
-			else if (n < vn - 1)
-				roff(", ", 0, 0);
-			else if (n == 1)
-				roff(" and ", 0, 0);
-			else
-				roff(", and ", 0, 0);
+			if (n == 0) roff(" resists ", 0, 0);
+			else if (n < vn-1) roff(", ", 0, 0);
+			else if (n == 1) roff(" and ", 0, 0);
+			else roff(", and ", 0, 0);
 
 			/* Dump */
-			roff(vp[n], 0, 0);
+			c_roff(TERM_ORANGE, vp[n], 0, 0);
 		}
 
 		/* End */
@@ -1663,41 +1419,30 @@ static void roff_aux(int r_idx)
 	/* Collect resistances */
 	/* Neatness: mention some borderline high-level resistances only if others have already been. */
 	vn = 0;
-	if (flags4 & (RF4_BRTH_LITE))
-		vp[vn++] = "light";
-	if ((flags4 & (RF4_BRTH_DARK)) || (flags2 & (RF2_MORGUL_MAGIC)) ||
-		(flags3 & (RF3_ORC)))
-		vp[vn++] = "darkness";
+	if (flags4 & (RF4_BRTH_LITE)) vp[vn++] = "light";
+	if ((flags4 & (RF4_BRTH_DARK)) || (flags2 & (RF2_MORGUL_MAGIC))
+		|| (flags3 & (RF3_ORC))) vp[vn++] = "darkness";
 
-	if (flags4 & (RF4_BRTH_CONFU))
-		vp[vn++] = "confusion";
-	if (flags4 & (RF4_BRTH_SOUND))
-		vp[vn++] = "sound";
-	if (flags4 & (RF4_BRTH_SHARD))
-		vp[vn++] = "shards";
-	if (flags4 & (RF4_BRTH_INER))
-		vp[vn++] = "inertia";
-	if (flags4 & (RF4_BRTH_GRAV))
-		vp[vn++] = "gravity";
-	if (flags4 & (RF4_BRTH_FORCE))
-		vp[vn++] = "force";
+	if (flags4 & (RF4_BRTH_CONFU)) vp[vn++] = "confusion";
+	if (flags4 & (RF4_BRTH_SOUND)) vp[vn++] = "sound";
+	if (flags4 & (RF4_BRTH_SHARD)) vp[vn++] = "shards";
+	if (flags4 & (RF4_BRTH_INER)) vp[vn++] = "inertia";
+	if (flags4 & (RF4_BRTH_GRAV)) vp[vn++] = "gravity";
+	if (flags4 & (RF4_BRTH_FORCE)) vp[vn++] = "force";
 	if ((flags3 & (RF3_RES_WATE)) || (prefix(name, "Water")))
 		vp[vn++] = "water";
 
-	if ((flags4 & (RF4_BRTH_PLAS)) || (flags3 & (RF3_RES_PLAS)) || ((vn) &&
-			((flags3 & (RF3_IM_ELEC)) || (flags3 & (RF3_IM_FIRE)))) ||
-		prefix(name, "Plasma"))
-		vp[vn++] = "plasma";
+	if ((flags4 & (RF4_BRTH_PLAS)) || (flags3 & (RF3_RES_PLAS)) ||
+		((vn) && ((flags3 & (RF3_IM_ELEC)) || (flags3 & (RF3_IM_FIRE)))) ||
+		prefix(name, "Plasma")) vp[vn++] = "plasma";
 
 	if ((flags3 & (RF3_RES_NEXU)) || prefix(name, "Nexus") ||
 		(flags4 & (RF4_BRTH_NEXUS))) vp[vn++] = "nexus";
 	if ((flags3 & (RF3_UNDEAD)) || (flags3 & (RF3_RES_NETH)) ||
 		(flags4 & (RF4_BRTH_NETHR))) vp[vn++] = "nether";
 	if ((flags3 & (RF3_RES_DISE)) || (flags4 & (RF4_BRTH_DISEN)) ||
-		prefix(name, "Disen"))
-		vp[vn++] = "disenchantment";
-	if (flags4 & (RF4_BRTH_TIME))
-		vp[vn++] = "time";
+		prefix(name, "Disen")) vp[vn++] = "disenchantment";
+	if (flags4 & (RF4_BRTH_TIME)) vp[vn++] = "time";
 
 
 	/* Describe resistances */
@@ -1710,17 +1455,13 @@ static void roff_aux(int r_idx)
 		for (n = 0; n < vn; n++)
 		{
 			/* Intro */
-			if (n == 0)
-				roff(" resists ", 0, 0);
-			else if (n < vn - 1)
-				roff(", ", 0, 0);
-			else if (n == 1)
-				roff(" and ", 0, 0);
-			else
-				roff(", and ", 0, 0);
+			if (n == 0) roff(" resists ", 0, 0);
+			else if (n < vn-1) roff(", ", 0, 0);
+			else if (n == 1) roff(" and ", 0, 0);
+			else roff(", and ", 0, 0);
 
 			/* Dump */
-			roff(vp[n], 0, 0);
+			c_roff(TERM_ORANGE, vp[n], 0, 0);
 		}
 
 		/* End */
@@ -1731,15 +1472,11 @@ static void roff_aux(int r_idx)
 	/* Collect non-effects */
 	vn = 0;
 	if ((flags3 & (RF3_NO_STUN)) || (flags4 & (RF4_BRTH_SOUND)) ||
-		(flags4 & (RF4_BRTH_FORCE)))
-		vp[vn++] = "stunned";
-	if (flags3 & (RF3_NO_FEAR))
-		vp[vn++] = "frightened";
+		(flags4 & (RF4_BRTH_FORCE))) vp[vn++] = "stunned";
+	if (flags3 & (RF3_NO_FEAR)) vp[vn++] = "frightened";
 	if ((flags3 & (RF3_NO_CONF)) || (flags4 & (RF4_BRTH_CONFU)) ||
-		(flags4 & (RF4_BRTH_CHAOS)))
-		vp[vn++] = "confused";
-	if (flags3 & (RF3_NO_SLEEP))
-		vp[vn++] = "slept";
+		(flags4 & (RF4_BRTH_CHAOS))) vp[vn++] = "confused";
+	if (flags3 & (RF3_NO_SLEEP)) vp[vn++] = "slept";
 
 	/* Describe non-effects */
 	if (vn)
@@ -1751,17 +1488,13 @@ static void roff_aux(int r_idx)
 		for (n = 0; n < vn; n++)
 		{
 			/* Intro */
-			if (n == 0)
-				roff(" cannot be ", 0, 0);
-			else if (n < vn - 1)
-				roff(", ", 0, 0);
-			else if (n == 1)
-				roff(" or ", 0, 0);
-			else
-				roff(", or ", 0, 0);
+			if (n == 0) roff(" cannot be ", 0, 0);
+			else if (n < vn-1) roff(", ", 0, 0);
+			else if (n == 1) roff(" or ", 0, 0);
+			else roff(", or ", 0, 0);
 
 			/* Dump */
-			roff(vp[n], 0, 0);
+			c_roff(TERM_YELLOW, vp[n], 0, 0);
 		}
 
 		/* End */
@@ -1770,9 +1503,9 @@ static void roff_aux(int r_idx)
 
 
 	/* Do we know how aware it is? */
-	if ((((int) l_ptr->wake * (int) l_ptr->wake) > r_ptr->sleep) ||
-		(l_ptr->ignore == MAX_UCHAR) || ((r_ptr->sleep == 0) &&
-			(l_ptr->tkills >= 10)))
+	if ((((int)l_ptr->wake * (int)l_ptr->wake) > r_ptr->sleep) ||
+	    (l_ptr->ignore == MAX_UCHAR) ||
+	    ((r_ptr->sleep == 0) && (l_ptr->tkills >= 10)))
 	{
 		cptr act;
 
@@ -1821,9 +1554,10 @@ static void roff_aux(int r_idx)
 			act = "is ever vigilant for";
 		}
 
-		roff(format
-			("%^s %s intruders, which %s may notice from %d feet.  ",
-		 wd_he[msex], act, wd_he[msex], 10 * r_ptr->aaf), 0, 0);
+		roff(format("%^s %s intruders, which %s may notice from ",
+			    wd_he[msex], act, wd_he[msex]), 0, 0);
+		c_roff(TERM_WHITE, format("%d feet.  ",
+			    10 * r_ptr->aaf), 0, 0);
 	}
 
 
@@ -1862,14 +1596,20 @@ static void roff_aux(int r_idx)
 		/* Great */
 		if (flags1 & (RF1_DROP_GREAT))
 		{
-			p = " exceptional";
+			p = (l_ptr->drop_boost > 0) ? " extraordinary" : " exceptional";
 		}
 
 		/* Good (no "n" needed) */
 		else if (flags1 & (RF1_DROP_GOOD))
 		{
-			p = " good";
+			p = (l_ptr->drop_boost > 0) ? " very good" : " good";
 			sin = FALSE;
+		}
+
+		/* Decent */
+		else if (l_ptr->drop_boost > 0)
+		{
+			p = " above average";
 		}
 
 		/* Okay */
@@ -1883,19 +1623,14 @@ static void roff_aux(int r_idx)
 		if (l_ptr->drop_item)
 		{
 			/* Handle singular "an" */
-			if ((sin) && (!(r_ptr->flags1 & (RF1_DROP_CHEST))))
-				roff("n", 0, 0);
+			if ((sin) && (!(r_ptr->flags1 & (RF1_DROP_CHEST)))) roff("n", 0, 0);
 			sin = FALSE;
 
 			/* Dump "object(s)" */
-			if (p)
-				roff(p, 0, 0);
-			if (r_ptr->flags1 & (RF1_DROP_CHEST))
-				roff(" chest", 0, 0);
-			else
-				roff(" object", 0, 0);
-			if (n != 1)
-				roff("s", 0, 0);
+			if (p) roff(p, 0, 0);
+			if (r_ptr->flags1 & (RF1_DROP_CHEST)) roff(" chest", 0, 0);
+			else roff(" object", 0, 0);
+			if (n != 1) roff("s", 0, 0);
 
 			/* Conjunction replaces variety, if needed for "gold" below */
 			p = " or";
@@ -1905,20 +1640,16 @@ static void roff_aux(int r_idx)
 		if (l_ptr->drop_gold)
 		{
 			/* Cancel prefix */
-			if (!p)
-				sin = FALSE;
+			if (!p) sin = FALSE;
 
 			/* Handle singular "an" */
-			if (sin)
-				roff("n", 0, 0);
+			if (sin) roff("n", 0, 0);
 			sin = FALSE;
 
 			/* Dump "treasure(s)" */
-			if (p)
-				roff(p, 0, 0);
+			if (p) roff(p, 0, 0);
 			roff(" treasure", 0, 0);
-			if (n != 1)
-				roff("s", 0, 0);
+			if (n != 1) roff("s", 0, 0);
 		}
 
 		/* End this sentence */
@@ -1930,12 +1661,10 @@ static void roff_aux(int r_idx)
 	for (n = 0, m = 0; m < 4; m++)
 	{
 		/* Skip non-attacks */
-		if (!r_ptr->blow[m].method)
-			continue;
+		if (!r_ptr->blow[m].method) continue;
 
 		/* Count known attacks */
-		if (l_ptr->blows[m])
-			n++;
+		if (l_ptr->blows[m]) n++;
 	}
 
 	/* Examine (and count) the actual attacks */
@@ -1944,12 +1673,10 @@ static void roff_aux(int r_idx)
 		int method, effect, d1, d2;
 
 		/* Skip non-attacks */
-		if (!r_ptr->blow[m].method)
-			continue;
+		if (!r_ptr->blow[m].method) continue;
 
 		/* Skip unknown attacks */
-		if (!l_ptr->blows[m])
-			continue;
+		if (!l_ptr->blows[m]) continue;
 
 
 		/* Extract the attack info */
@@ -1965,74 +1692,30 @@ static void roff_aux(int r_idx)
 		/* Acquire the method */
 		switch (method)
 		{
-			case RBM_HIT:
-				p = "hit";
-				break;
-			case RBM_TOUCH:
-				p = "touch";
-				break;
-			case RBM_PUNCH:
-				p = "punch";
-				break;
-			case RBM_KICK:
-				p = "kick";
-				break;
-			case RBM_CLAW:
-				p = "claw";
-				break;
-			case RBM_BITE:
-				p = "bite";
-				break;
-			case RBM_STING:
-				p = "sting";
-				break;
-			case RBM_XXX1:
-				break;
-			case RBM_BUTT:
-				p = "butt";
-				break;
-			case RBM_CRUSH:
-				p = "crush";
-				break;
-			case RBM_ENGULF:
-				p = "engulf";
-				break;
-			case RBM_XXX2:
-				break;
-			case RBM_CRAWL:
-				p = "crawl on you";
-				break;
-			case RBM_DROOL:
-				p = "drool on you";
-				break;
-			case RBM_SPIT:
-				p = "spit";
-				break;
-			case RBM_XXX3:
-				break;
-			case RBM_GAZE:
-				p = "gaze";
-				break;
-			case RBM_WAIL:
-				p = "wail";
-				break;
-			case RBM_SPORE:
-				p = "release spores";
-				break;
-			case RBM_XXX4:
-				break;
-			case RBM_BEG:
-				p = "beg";
-				break;
-			case RBM_INSULT:
-				p = "insult";
-				break;
-			case RBM_SNEER:
-				p = "sneer";
-				break;
-			case RBM_REQUEST:
-				p = "offer to trade";
-				break;
+			case RBM_HIT:	p = "hit"; break;
+			case RBM_TOUCH:	p = "touch"; break;
+			case RBM_PUNCH:	p = "punch"; break;
+			case RBM_KICK:	p = "kick"; break;
+			case RBM_CLAW:	p = "claw"; break;
+			case RBM_BITE:	p = "bite"; break;
+			case RBM_STING:	p = "sting"; break;
+			case RBM_XXX1:	break;
+			case RBM_BUTT:	p = "butt"; break;
+			case RBM_CRUSH:	p = "crush"; break;
+			case RBM_ENGULF:	p = "engulf"; break;
+			case RBM_XXX2:	break;
+			case RBM_CRAWL:	p = "crawl on you"; break;
+			case RBM_DROOL:	p = "drool on you"; break;
+			case RBM_SPIT:	p = "spit"; break;
+			case RBM_XXX3:	break;
+			case RBM_GAZE:	p = "gaze"; break;
+			case RBM_WAIL:	p = "wail"; break;
+			case RBM_SPORE:	p = "release spores"; break;
+			case RBM_XXX4:	break;
+			case RBM_BEG:	p = "beg"; break;
+			case RBM_INSULT:	p = "insult"; break;
+			case RBM_SNEER:	p = "sneer"; break;
+			case RBM_REQUEST:	p = "offer to trade"; break;
 		}
 
 
@@ -2042,90 +1725,34 @@ static void roff_aux(int r_idx)
 		/* Acquire the effect */
 		switch (effect)
 		{
-			case RBE_HURT:
-				q = "attack";
-				break;
-			case RBE_POISON:
-				q = "poison";
-				break;
-			case RBE_UN_BONUS:
-				q = "disenchant";
-				break;
-			case RBE_UN_POWER:
-				q = "drain charges";
-				break;
-			case RBE_EAT_GOLD:
-				q = "steal gold";
-				break;
-			case RBE_EAT_ITEM:
-				q = "steal items";
-				break;
-			case RBE_EAT_FOOD:
-				q = "eat your food";
-				break;
-			case RBE_EAT_LITE:
-				q = "absorb light";
-				break;
-			case RBE_ACID:
-				q = "shoot acid";
-				break;
-			case RBE_ELEC:
-				q = "electrify";
-				break;
-			case RBE_FIRE:
-				q = "burn";
-				break;
-			case RBE_COLD:
-				q = "freeze";
-				break;
-			case RBE_BLIND:
-				q = "blind";
-				break;
-			case RBE_CONFUSE:
-				q = "confuse";
-				break;
-			case RBE_TERRIFY:
-				q = "terrify";
-				break;
-			case RBE_PARALYZE:
-				q = "paralyze";
-				break;
-			case RBE_LOSE_STR:
-				q = "reduce strength";
-				break;
-			case RBE_LOSE_INT:
-				q = "reduce intelligence";
-				break;
-			case RBE_LOSE_WIS:
-				q = "reduce wisdom";
-				break;
-			case RBE_LOSE_DEX:
-				q = "reduce dexterity";
-				break;
-			case RBE_LOSE_CON:
-				q = "reduce constitution";
-				break;
-			case RBE_LOSE_CHR:
-				q = "reduce charisma";
-				break;
-			case RBE_LOSE_ALL:
-				q = "reduce all stats";
-				break;
-			case RBE_SHATTER:
-				q = "shatter";
-				break;
-			case RBE_EXP_10:
-				q = "lower experience (by 10d6+)";
-				break;
-			case RBE_EXP_20:
-				q = "lower experience (by 20d6+)";
-				break;
-			case RBE_EXP_40:
-				q = "lower experience (by 40d6+)";
-				break;
-			case RBE_EXP_80:
-				q = "lower experience (by 80d6+)";
-				break;
+			case RBE_HURT:	q = "attack"; break;
+			case RBE_POISON:	q = "poison"; break;
+			case RBE_UN_BONUS:	q = "disenchant"; break;
+			case RBE_UN_POWER:	q = "drain charges"; break;
+			case RBE_EAT_GOLD:	q = "steal gold"; break;
+			case RBE_EAT_ITEM:	q = "steal items"; break;
+			case RBE_EAT_FOOD:	q = "eat your food"; break;
+			case RBE_EAT_LITE:	q = "absorb light"; break;
+			case RBE_ACID:	q = "shoot acid"; break;
+			case RBE_ELEC:	q = "electrify"; break;
+			case RBE_FIRE:	q = "burn"; break;
+			case RBE_COLD:	q = "freeze"; break;
+			case RBE_BLIND:	q = "blind"; break;
+			case RBE_CONFUSE:	q = "confuse"; break;
+			case RBE_TERRIFY:	q = "terrify"; break;
+			case RBE_PARALYZE:	q = "paralyze"; break;
+			case RBE_LOSE_STR:	q = "reduce strength"; break;
+			case RBE_LOSE_INT:	q = "reduce intelligence"; break;
+			case RBE_LOSE_WIS:	q = "reduce wisdom"; break;
+			case RBE_LOSE_DEX:	q = "reduce dexterity"; break;
+			case RBE_LOSE_CON:	q = "reduce constitution"; break;
+			case RBE_LOSE_CHR:	q = "reduce charisma"; break;
+			case RBE_LOSE_ALL:	q = "reduce all stats"; break;
+			case RBE_SHATTER:	q = "shatter"; break;
+			case RBE_EXP_10:	q = "lower experience (by 10d6+)"; break;
+			case RBE_EXP_20:	q = "lower experience (by 20d6+)"; break;
+			case RBE_EXP_40:	q = "lower experience (by 40d6+)"; break;
+			case RBE_EXP_80:	q = "lower experience (by 80d6+)"; break;
 		}
 
 
@@ -2134,7 +1761,7 @@ static void roff_aux(int r_idx)
 		{
 			roff(format("%^s can ", wd_he[msex]), 0, 0);
 		}
-		else if (r < n - 1)
+		else if (r < n-1)
 		{
 			roff(", ", 0, 0);
 		}
@@ -2145,8 +1772,7 @@ static void roff_aux(int r_idx)
 
 
 		/* Hack -- force a method */
-		if (!p)
-			p = "do something weird";
+		if (!p) p = "do something weird";
 
 		/* Describe the method */
 		roff(p, 0, 0);
@@ -2157,14 +1783,14 @@ static void roff_aux(int r_idx)
 		{
 			/* Describe the attack type */
 			roff(" to ", 0, 0);
-			roff(q, 0, 0);
+			c_roff(TERM_L_RED, q, 0, 0);
 
 			/* Describe damage (if known) */
 			if (d1 && d2 && know_damage(r_idx, m))
 			{
 				/* Display the damage */
 				roff(" with damage", 0, 0);
-				roff(format(" %dd%d", d1, d2), 0, 0);
+				c_roff(TERM_GREEN, format(" %dd%d", d1, d2), 0, 0);
 			}
 		}
 
@@ -2188,8 +1814,7 @@ static void roff_aux(int r_idx)
 	/* Or describe the lack of knowledge */
 	else
 	{
-		roff(format("Nothing is known about %s attack.  ", wd_his[msex]),
-			0, 0);
+		roff(format("Nothing is known about %s attack.  ", wd_his[msex]), 0, 0);
 	}
 
 	/* All done */
@@ -2199,7 +1824,7 @@ static void roff_aux(int r_idx)
 	if ((cheat_know) || (r_ptr->flags2 & (RF2_PLAYER_GHOST)))
 	{
 		/* Hack -- restore memory */
-		COPY(r_ptr, &save_mem, monster_race);
+		COPY(l_ptr, &save_mem, monster_lore);
 	}
 }
 
@@ -2247,8 +1872,7 @@ static void roff_top(int r_idx)
 	}
 
 	/* For all other monsters, dump the racial name. */
-	else
-		Term_addstr(-1, TERM_WHITE, (r_name + r_ptr->name));
+	else Term_addstr(-1, TERM_WHITE, (r_name + r_ptr->name));
 
 	/* Append the "standard" attr/char info */
 	Term_addstr(-1, TERM_WHITE, " ('");
@@ -2308,46 +1932,42 @@ void display_roff(int r_idx)
 	roff_top(r_idx);
 }
 
-#endif /* 0 -- TNB */
 
-/* 
+/*
  * Add various player ghost attributes depending on race. -LM-
  */
-static void process_ghost_race(int ghost_race, int r_idx,
-	monster_type * m_ptr)
+static void process_ghost_race(int ghost_race, int r_idx, monster_type *m_ptr)
 {
 	monster_race *r_ptr = &r_info[r_idx];
 	byte n;
 
-	switch (ghost_race)
+	switch(ghost_race)
 	{
-			/* Human */
+		/* Human */
 		case 0:
 		{
 			/* No differences */
 			break;
 		}
-			/* Half-Elf */
+		/* Half-Elf */
 		case 1:
 		{
-			if (r_ptr->freq_spell)
-				r_ptr->freq_spell += 3;
+			if (r_ptr->freq_ranged) r_ptr->freq_ranged += 3;
 			r_ptr->aaf += 2;
 			r_ptr->hdice = 6 * r_ptr->hdice / 7;
 			break;
 		}
-			/* Elf */
+		/* Elf */
 		case 2:
 		{
-			if (r_ptr->freq_spell)
-				r_ptr->freq_spell += 5;
+			if (r_ptr->freq_ranged) r_ptr->freq_ranged += 5;
 			r_ptr->aaf += 4;
 			r_ptr->hdice = 4 * r_ptr->hdice / 5;
 			if (r_ptr->flags3 & (RF3_HURT_LITE))
 				r_ptr->flags3 &= ~(RF3_HURT_LITE);
 			break;
 		}
-			/* Hobbit */
+		/* Hobbit */
 		case 3:
 		{
 			r_ptr->hdice = 4 * r_ptr->hdice / 5;
@@ -2356,24 +1976,19 @@ static void process_ghost_race(int ghost_race, int r_idx,
 			{
 				if (r_ptr->blow[n].effect == RBE_HURT)
 				{
-					if (n == 1)
-						r_ptr->blow[n].effect = RBE_EAT_GOLD;
-
-					if (n == 2)
-						r_ptr->blow[n].effect = RBE_EAT_ITEM;
-
+					if (n == 1) r_ptr->blow[n].effect = RBE_EAT_GOLD;
+					if (n == 2) r_ptr->blow[n].effect = RBE_EAT_ITEM;
 					break;
 				}
 			}
 
-			if (r_ptr->freq_spell == 0)
-				r_ptr->freq_spell = 4;
+			if (r_ptr->freq_ranged == 0) r_ptr->freq_ranged = 4;
 
 			r_ptr->flags4 |= (RF4_SHOT);
 
 			break;
 		}
-			/* Gnome */
+		/* Gnome */
 		case 4:
 		{
 			r_ptr->flags6 |= (RF6_BLINK);
@@ -2381,25 +1996,24 @@ static void process_ghost_race(int ghost_race, int r_idx,
 			r_ptr->hdice = 5 * r_ptr->hdice / 6;
 			break;
 		}
-			/* Dwarf */
+		/* Dwarf */
 		case 5:
 		{
 			r_ptr->hdice = 6 * r_ptr->hdice / 5;
 			break;
 		}
-			/* Half-Orc */
+		/* Half-Orc */
 		case 6:
 		{
 			r_ptr->flags3 |= (RF3_ORC);
 			break;
 		}
-			/* Half-Troll */
+		/* Half-Troll */
 		case 7:
 		{
-			if (!r_ptr->freq_spell)
-				r_ptr->freq_spell = 5;
-			if (r_ptr->freq_spell > 5)
-				r_ptr->freq_spell = 2 * r_ptr->freq_spell / 3;
+			if (!r_ptr->freq_ranged) r_ptr->freq_ranged = 5;
+			if (r_ptr->freq_ranged > 5)
+				r_ptr->freq_ranged = 2 * r_ptr->freq_ranged / 3;
 
 			r_ptr->flags4 |= (RF4_BOULDER);
 			r_ptr->flags3 |= (RF3_TROLL);
@@ -2418,7 +2032,7 @@ static void process_ghost_race(int ghost_race, int r_idx,
 
 			break;
 		}
-			/* Dunadan */
+		/* Dunadan */
 		case 8:
 		{
 			r_ptr->ac += r_ptr->level / 10 + 5;
@@ -2430,43 +2044,39 @@ static void process_ghost_race(int ghost_race, int r_idx,
 			}
 			break;
 		}
-			/* High-Elf */
+		/* High-Elf */
 		case 9:
 		{
 			r_ptr->ac += r_ptr->level / 10 + 2;
 
-			if (r_ptr->freq_spell)
-				r_ptr->freq_spell += 8;
+			if (r_ptr->freq_ranged) r_ptr->freq_ranged += 8;
 			r_ptr->aaf += 5;
 			if (r_ptr->flags3 & (RF3_HURT_LITE))
 				r_ptr->flags3 &= ~(RF3_HURT_LITE);
 			break;
 		}
 
-			/* Maia */
+		/* Maia */
 		case 10:
 		{
-			if (r_ptr->freq_spell)
-				r_ptr->freq_spell += 5;
+			if (r_ptr->freq_ranged) r_ptr->freq_ranged += 5;
 			r_ptr->ac += r_ptr->level / 10 + 5;
 			r_ptr->aaf += 4;
 			r_ptr->hdice = 5 * r_ptr->hdice / 4;
 			break;
 		}
 
-			/* Shadow Fairy */
+		/* Shadow Fairy */
 		case 11:
 		{
-			if (r_ptr->level < 15)
-				r_ptr->flags6 |= (RF6_BLIND);
-			else
-				r_ptr->flags2 |= (RF2_INVISIBLE);
+			if (r_ptr->level < 15) r_ptr->flags6 |= (RF6_BLIND);
+			else r_ptr->flags2 |= (RF2_INVISIBLE);
 			r_ptr->hdice = 3 * r_ptr->hdice / 4;
 			r_ptr->flags3 |= (RF3_HURT_LITE);
 			break;
 		}
 
-			/* Ent */
+		/* Ent */
 		case 12:
 		{
 			r_ptr->flags3 |= (RF3_ANIMAL);
@@ -2478,32 +2088,29 @@ static void process_ghost_race(int ghost_race, int r_idx,
 	}
 }
 
-/* 
- * Add various player ghost attributes depending on class. -LM- 
+/*
+ * Add various player ghost attributes depending on class. -LM-
  */
-static void process_ghost_class(int ghost_class, int r_idx,
-	monster_type * m_ptr)
+static void process_ghost_class(int ghost_class, int r_idx, monster_type *m_ptr)
 {
 	monster_race *r_ptr = &r_info[r_idx];
 	int dun_level = r_ptr->level;
 	byte n, k;
 
-	/* Note the care taken to make sure that all monsters that get spells 
+	/* Note the care taken to make sure that all monsters that get spells
 	 * can also cast them, since not all racial templates include spells.
 	 */
-	switch (ghost_class)
+	switch(ghost_class)
 	{
-			/* Warrior */
+		/* Warrior */
 		case 0:
 		{
-			if (r_ptr->freq_spell <= 10)
-				r_ptr->freq_spell = 5;
-			else
-				r_ptr->freq_spell -= 5;
+			if (r_ptr->freq_ranged <= 10) r_ptr->freq_ranged = 5;
+			else r_ptr->freq_ranged -= 5;
 
-			if ((dun_level > 24) && (r_ptr->freq_spell))
+			if ((dun_level > 24) && (r_ptr->freq_ranged))
 				r_ptr->flags4 |= (RF4_BOLT);
-			if ((dun_level > 54) && (r_ptr->freq_spell))
+			if ((dun_level > 54) && (r_ptr->freq_ranged))
 				r_ptr->flags2 |= (RF2_ARCHER);
 
 			r_ptr->spell_power = 2 * r_ptr->spell_power / 3;
@@ -2514,61 +2121,43 @@ static void process_ghost_class(int ghost_class, int r_idx,
 			for (n = 0; n < 4; n++)
 			{
 				r_ptr->blow[n].d_side = 3 * r_ptr->blow[n].d_side / 2;
-				break;
 			}
 
 			break;
 		}
-			/* Mage */
+		/* Mage */
 		case 1:
 		{
-			if (r_ptr->freq_spell == 0)
-				r_ptr->freq_spell = 10;
-			else
-				r_ptr->freq_spell += 10;
+			if (r_ptr->freq_ranged == 0) r_ptr->freq_ranged = 10;
+			else r_ptr->freq_ranged += 10;
 
-			if (r_ptr->flags4 & (RF4_SHOT))
-				r_ptr->flags4 &= ~(RF4_SHOT);
-			if (r_ptr->flags4 & (RF4_ARROW))
-				r_ptr->flags4 &= ~(RF4_ARROW);
-			if (r_ptr->flags4 & (RF4_BOLT))
-				r_ptr->flags4 &= ~(RF4_BOLT);
+			if (r_ptr->flags4 & (RF4_SHOT)) r_ptr->flags4 &= ~(RF4_SHOT);
+			if (r_ptr->flags4 & (RF4_ARROW)) r_ptr->flags4 &= ~(RF4_ARROW);
+			if (r_ptr->flags4 & (RF4_BOLT)) r_ptr->flags4 &= ~(RF4_BOLT);
 
 			r_ptr->flags5 |= (RF5_BOLT_MANA);
 
-			if (dun_level > 11)
-				r_ptr->flags5 |= (RF5_BALL_POIS);
+			if (dun_level > 11) r_ptr->flags5 |= (RF5_BALL_POIS);
 			if ((dun_level > 13) && (dun_level < 25))
 				r_ptr->flags5 |= (RF5_BOLT_ELEC);
 			if ((dun_level > 16) && (dun_level < 35))
 				r_ptr->flags5 |= (RF5_BEAM_ICE);
-			if (dun_level > 24)
-				r_ptr->flags5 |= (RF5_BALL_ELEC);
-			if (dun_level > 34)
-				r_ptr->flags5 |= (RF5_BALL_COLD);
-			if (dun_level > 44)
-				r_ptr->flags5 |= (RF5_BALL_ACID);
-			if (dun_level > 64)
-				r_ptr->flags5 |= (RF5_BALL_MANA);
+			if (dun_level > 24) r_ptr->flags5 |= (RF5_BALL_ELEC);
+			if (dun_level > 34) r_ptr->flags5 |= (RF5_BALL_COLD);
+			if (dun_level > 44) r_ptr->flags5 |= (RF5_BALL_ACID);
+			if (dun_level > 64) r_ptr->flags5 |= (RF5_BALL_MANA);
 
-			if (dun_level > 19)
-				r_ptr->flags6 |= (RF6_SLOW);
-			if (dun_level > 39)
-				r_ptr->flags6 |= (RF6_HOLD);
+			if (dun_level > 19) r_ptr->flags6 |= (RF6_SLOW);
+			if (dun_level > 39) r_ptr->flags6 |= (RF6_HOLD);
 
-			if (dun_level > 19)
-				r_ptr->flags6 |= (RF6_HASTE);
-			if (dun_level > 39)
-				m_ptr->mspeed += 5;
-			if (m_ptr->mspeed > 130)
-				m_ptr->mspeed = 130;
+			if (dun_level > 19) r_ptr->flags6 |= (RF6_HASTE);
+			if (dun_level > 39) m_ptr->mspeed += 5;
+			if (m_ptr->mspeed > 130) m_ptr->mspeed = 130;
 
 			r_ptr->flags6 |= (RF6_BLINK);
 			r_ptr->flags6 |= (RF6_BLIND);
-			if (dun_level > 26)
-				r_ptr->flags6 |= (RF6_TPORT);
-			if (dun_level > 55)
-				r_ptr->flags6 |= (RF6_TELE_AWAY);
+			if (dun_level > 26) r_ptr->flags6 |= (RF6_TPORT);
+			if (dun_level > 55) r_ptr->flags6 |= (RF6_TELE_AWAY);
 
 			r_ptr->hdice = 3 * r_ptr->hdice / 4;
 
@@ -2577,91 +2166,68 @@ static void process_ghost_class(int ghost_class, int r_idx,
 				r_ptr->blow[n].d_side = 2 * r_ptr->blow[n].d_side / 3;
 			}
 
-			r_ptr->mana = 3 * (r_ptr->mana / 2);
+			r_ptr->mana = 3*(r_ptr->mana/2);
 
 			break;
 		}
-			/* Priest */
+		/* Priest */
 		case 2:
 		{
-			if (r_ptr->freq_spell == 0)
-				r_ptr->freq_spell = 10;
-			else
-				r_ptr->freq_spell += 5;
+			if (r_ptr->freq_ranged == 0) r_ptr->freq_ranged = 10;
+			else r_ptr->freq_ranged += 5;
 
 			r_ptr->flags6 |= (RF6_WOUND);
-			if (dun_level > 34)
-				r_ptr->flags5 |= (RF5_BALL_LITE);
-			if (dun_level > 64)
-				r_ptr->flags5 |= (RF5_BEAM_NETHR);
+			if (dun_level > 34) r_ptr->flags5 |= (RF5_BALL_LITE);
+			if (dun_level > 64) r_ptr->flags5 |= (RF5_BEAM_NETHR);
 
-			if (dun_level > 29)
-				r_ptr->flags6 |= (RF6_BLINK);
+			if (dun_level > 29) r_ptr->flags6 |= (RF6_BLINK);
 
 			r_ptr->flags6 |= (RF6_SCARE);
-			if (dun_level > 44)
-				r_ptr->flags6 |= (RF6_HOLD);
-			if (dun_level > 54)
-				r_ptr->flags6 |= (RF6_FORGET);
+			if (dun_level > 44) r_ptr->flags6 |= (RF6_HOLD);
+			if (dun_level > 54) r_ptr->flags6 |= (RF6_FORGET);
 
 			r_ptr->flags6 |= (RF6_HEAL);
-			if (dun_level > 24)
-				r_ptr->flags6 |= (RF6_CURE);
+			if (dun_level > 24) r_ptr->flags6 |= (RF6_CURE);
 
-			if (dun_level > 29)
-				r_ptr->flags7 |= (RF7_S_MONSTER);
-			if (dun_level > 49)
-				r_ptr->flags7 |= (RF7_S_MONSTERS);
+			if (dun_level > 29) r_ptr->flags7 |= (RF7_S_MONSTER);
+			if (dun_level > 49) r_ptr->flags7 |= (RF7_S_MONSTERS);
 
 			r_ptr->hdice = 4 * r_ptr->hdice / 5;
 
-			r_ptr->mana = 4 * (r_ptr->mana / 3);
+			r_ptr->mana = 4*(r_ptr->mana/3);
 
 			break;
 		}
-			/* Rogue */
+		/* Rogue */
 		case 3:
 		{
-			if (r_ptr->freq_spell == 0)
-				r_ptr->freq_spell = 8;
+			if (r_ptr->freq_ranged == 0) r_ptr->freq_ranged = 8;
 
-			if (dun_level > 24)
-				r_ptr->flags6 |= (RF6_HASTE);
-			if (dun_level > 34)
-				m_ptr->mspeed += 5;
-			if (m_ptr->mspeed > 130)
-				m_ptr->mspeed = 130;
+			if (dun_level > 24) r_ptr->flags6 |= (RF6_HASTE);
+			if (dun_level > 34) m_ptr->mspeed += 5;
+			if (m_ptr->mspeed > 130) m_ptr->mspeed = 130;
 
 			r_ptr->hdice = 4 * r_ptr->hdice / 5;
 
-			if (dun_level > 11)
-				r_ptr->flags4 |= (RF4_SHOT);
-			if ((dun_level > 44) && (r_ptr->freq_spell))
+			if (dun_level > 11) r_ptr->flags4 |= (RF4_SHOT);
+			if ((dun_level > 44) && (r_ptr->freq_ranged))
 				r_ptr->flags2 |= (RF2_ARCHER);
 
-			if (dun_level > 24)
-				r_ptr->flags5 |= (RF5_BALL_POIS);
+			if (dun_level > 24) r_ptr->flags5 |= (RF5_BALL_POIS);
 
 			r_ptr->flags6 |= (RF6_DARKNESS);
-			if (dun_level > 16)
-				r_ptr->flags6 |= (RF6_TRAPS);
-			if (dun_level > 34)
-				r_ptr->flags6 |= (RF6_TELE_TO);
-			if (dun_level > 19)
-				r_ptr->flags6 |= (RF6_BLINK);
-			if (dun_level > 24)
-				r_ptr->flags6 |= (RF6_BLIND);
+			if (dun_level > 16) r_ptr->flags6 |= (RF6_TRAPS);
+			if (dun_level > 34) r_ptr->flags6 |= (RF6_TELE_TO);
+			if (dun_level > 19) r_ptr->flags6 |= (RF6_BLINK);
+			if (dun_level > 24) r_ptr->flags6 |= (RF6_BLIND);
 
-			if (dun_level > 39)
-				r_ptr->flags2 |= (RF2_EMPTY_MIND);
+			if (dun_level > 39) r_ptr->flags2 |= (RF2_EMPTY_MIND);
 			else if (dun_level > 19)
 				r_ptr->flags2 |= (RF2_WEIRD_MIND);
 
-			if (dun_level > 39)
-				r_ptr->flags2 |= (RF2_INVISIBLE);
+			if (dun_level > 39) r_ptr->flags2 |= (RF2_INVISIBLE);
 
-			if (dun_level > 44)
-				r_ptr->flags7 |= (RF7_S_THIEF);
+			if (dun_level > 44) r_ptr->flags7 |= (RF7_S_THIEF);
 
 			if (r_ptr->blow[0].effect == RBE_HURT)
 			{
@@ -2672,189 +2238,131 @@ static void process_ghost_class(int ghost_class, int r_idx,
 				r_ptr->blow[2].effect = RBE_EAT_ITEM;
 			}
 
-			r_ptr->mana = 5 * (r_ptr->mana / 4);
+			r_ptr->mana = 5*(r_ptr->mana/4);
 
 			break;
 		}
-			/* Ranger */
+		/* Ranger */
 		case 4:
 		{
-			if (r_ptr->freq_spell == 0)
-				r_ptr->freq_spell = 8;
+			if (r_ptr->freq_ranged == 0) r_ptr->freq_ranged = 8;
 			r_ptr->aaf += 5;
 
 			r_ptr->flags4 |= (RF4_ARROW);
-			if ((dun_level > 24) && (r_ptr->freq_spell))
+			if ((dun_level > 24) && (r_ptr->freq_ranged))
 				r_ptr->flags2 |= (RF2_ARCHER);
 
 			r_ptr->flags6 |= (RF6_BLINK);
-			if (dun_level > 34)
-				r_ptr->flags6 |= (RF6_CURE);
-			if (dun_level > 44)
-				r_ptr->flags6 |= (RF6_HOLD);
-			if (dun_level > 54)
-				r_ptr->flags6 |= (RF6_HEAL);
+			if (dun_level > 34) r_ptr->flags6 |= (RF6_CURE);
+			if (dun_level > 44) r_ptr->flags6 |= (RF6_HOLD);
+			if (dun_level > 54) r_ptr->flags6 |= (RF6_HEAL);
 
-			r_ptr->mana = 5 * (r_ptr->mana / 4);
+			r_ptr->mana = 5*(r_ptr->mana/4);
 
 			break;
 		}
-			/* Paladin */
+		/* Paladin */
 		case 5:
 		{
-			if (r_ptr->freq_spell == 0)
-				r_ptr->freq_spell = 8;
+			if (r_ptr->freq_ranged == 0) r_ptr->freq_ranged = 8;
 
-			if (r_ptr->flags4 & (RF4_SHOT))
-				r_ptr->flags4 &= ~(RF4_SHOT);
-			if (r_ptr->flags4 & (RF4_ARROW))
-				r_ptr->flags4 &= ~(RF4_ARROW);
-			if (r_ptr->flags4 & (RF4_BOLT))
-				r_ptr->flags4 &= ~(RF4_BOLT);
+			if (r_ptr->flags4 & (RF4_SHOT)) r_ptr->flags4 &= ~(RF4_SHOT);
+			if (r_ptr->flags4 & (RF4_ARROW)) r_ptr->flags4 &= ~(RF4_ARROW);
+			if (r_ptr->flags4 & (RF4_BOLT)) r_ptr->flags4 &= ~(RF4_BOLT);
 
-			if (dun_level > 59)
-				r_ptr->flags5 |= (RF5_BALL_LITE);
+			if (dun_level > 59) r_ptr->flags5 |= (RF5_BALL_LITE);
 
 			r_ptr->flags4 |= (RF4_SHRIEK);
 			r_ptr->flags6 |= (RF6_SCARE);
-			if (dun_level > 5)
-				r_ptr->flags6 |= (RF6_WOUND);
-			if (dun_level > 24)
-				r_ptr->flags6 |= (RF6_CURE);
-			if (dun_level > 29)
-				r_ptr->flags6 |= (RF6_HEAL);
-			if (dun_level > 34)
-				r_ptr->flags6 |= (RF6_BLINK);
-			if (dun_level > 44)
-				r_ptr->flags6 |= (RF6_HOLD);
+			if (dun_level > 5) r_ptr->flags6 |= (RF6_WOUND);
+			if (dun_level > 24) r_ptr->flags6 |= (RF6_CURE);
+			if (dun_level > 29) r_ptr->flags6 |= (RF6_HEAL);
+			if (dun_level > 34) r_ptr->flags6 |= (RF6_BLINK);
+			if (dun_level > 44) r_ptr->flags6 |= (RF6_HOLD);
 
-			r_ptr->flags3 |=
-				(RF3_IM_FIRE | RF3_IM_COLD | RF3_IM_ELEC | RF3_IM_ACID);
+			r_ptr->flags3 |= (RF3_IM_FIRE |
+					RF3_IM_COLD | RF3_IM_ELEC | RF3_IM_ACID);
 
-			r_ptr->mana = 5 * (r_ptr->mana / 4);
+			r_ptr->mana = 5*(r_ptr->mana/4);
 
 			break;
 		}
-			/* Druid */
+		/* Druid */
 		case 6:
 		{
-			if (r_ptr->freq_spell == 0)
-				r_ptr->freq_spell = 10;
-			else
-				r_ptr->freq_spell += 5;
+			if (r_ptr->freq_ranged == 0) r_ptr->freq_ranged = 10;
+			else r_ptr->freq_ranged += 5;
 
-			if (dun_level > 29)
-				r_ptr->flags5 |= (RF5_BALL_ELEC);
-			else
-				r_ptr->flags5 |= (RF5_BEAM_ELEC);
+			if (dun_level > 29) r_ptr->flags5 |= (RF5_BALL_ELEC);
+			else r_ptr->flags5 |= (RF5_BEAM_ELEC);
 
-			if (dun_level > 34)
-				r_ptr->flags5 |= (RF5_BALL_COLD);
-			else if (dun_level > 9)
-				r_ptr->flags5 |= (RF5_BOLT_COLD);
+			if (dun_level > 34) r_ptr->flags5 |= (RF5_BALL_COLD);
+			else if (dun_level > 9) r_ptr->flags5 |= (RF5_BOLT_COLD);
 
-			if (dun_level > 39)
-				r_ptr->flags5 |= (RF5_BALL_FIRE);
-			else if (dun_level > 14)
-				r_ptr->flags5 |= (RF5_BOLT_FIRE);
+			if (dun_level > 39) r_ptr->flags5 |= (RF5_BALL_FIRE);
+			else if (dun_level > 14) r_ptr->flags5 |= (RF5_BOLT_FIRE);
 
-			if (dun_level > 39)
-				r_ptr->flags5 |= (RF5_BALL_ACID);
-			else if (dun_level > 19)
-				r_ptr->flags5 |= (RF5_BOLT_ACID);
+			if (dun_level > 39) r_ptr->flags5 |= (RF5_BALL_ACID);
+			else if (dun_level > 19) r_ptr->flags5 |= (RF5_BOLT_ACID);
 
-			if (dun_level > 44)
-				r_ptr->flags5 |= (RF5_BALL_POIS);
-			else if (dun_level > 24)
-				r_ptr->flags5 |= (RF5_BOLT_POIS);
+			if (dun_level > 44) r_ptr->flags5 |= (RF5_BALL_POIS);
+			else if (dun_level > 24) r_ptr->flags5 |= (RF5_BOLT_POIS);
 
-			if (dun_level > 29)
-				r_ptr->flags5 |= (RF5_BOLT_PLAS);
+			if (dun_level > 29) r_ptr->flags5 |= (RF5_BOLT_PLAS);
 
-			if (dun_level > 49)
-				r_ptr->flags5 |= (RF5_BALL_STORM);
-			else if (dun_level > 34)
-				r_ptr->flags5 |= (RF5_BOLT_WATER);
+			if (dun_level > 49) r_ptr->flags5 |= (RF5_BALL_STORM);
+			else if (dun_level > 34) r_ptr->flags5 |= (RF5_BOLT_WATER);
 
-			if (dun_level > 54)
-				r_ptr->flags5 |= (RF5_BALL_SOUND);
-			if (dun_level > 54)
-				r_ptr->flags5 |= (RF5_BALL_SHARD);
-			if (dun_level > 59)
-				r_ptr->flags5 |= (RF5_ARC__FORCE);
+			if (dun_level > 54) r_ptr->flags5 |= (RF5_BALL_SOUND);
+			if (dun_level > 54) r_ptr->flags5 |= (RF5_BALL_SHARD);
+			if (dun_level > 59) r_ptr->flags5 |= (RF5_ARC__FORCE);
 
-			if (dun_level > 24)
-				r_ptr->flags6 |= (RF6_CURE);
-			if (dun_level > 54)
-				r_ptr->flags6 |= (RF6_HEAL);
+			if (dun_level > 24) r_ptr->flags6 |= (RF6_CURE);
+			if (dun_level > 54) r_ptr->flags6 |= (RF6_HEAL);
 
-			if (dun_level < 40)
-				r_ptr->flags7 |= (RF7_S_ANT);
-			if (dun_level < 40)
-				r_ptr->flags7 |= (RF7_S_SPIDER);
-			if (dun_level > 20)
-				r_ptr->flags7 |= (RF7_S_ANIMAL);
-			if (dun_level > 20)
-				r_ptr->flags7 |= (RF7_S_HOUND);
+			if (dun_level < 40) r_ptr->flags7 |= (RF7_S_ANT);
+			if (dun_level < 40) r_ptr->flags7 |= (RF7_S_SPIDER);
+			if (dun_level > 20) r_ptr->flags7 |= (RF7_S_ANIMAL);
+			if (dun_level > 20) r_ptr->flags7 |= (RF7_S_HOUND);
 
 			r_ptr->hdice = 4 * r_ptr->hdice / 5;
 
-			r_ptr->mana = 4 * (r_ptr->mana / 3);
+			r_ptr->mana = 4*(r_ptr->mana/3);
 
 			break;
 		}
-			/* Necromancer */
+		/* Necromancer */
 		case 7:
 		{
-			if (r_ptr->freq_spell == 0)
-				r_ptr->freq_spell = 10;
-			else
-				r_ptr->freq_spell += 10;
+			if (r_ptr->freq_ranged == 0) r_ptr->freq_ranged = 10;
+			else r_ptr->freq_ranged += 10;
 
-			if (dun_level > 49)
-				r_ptr->flags2 |= (RF2_MORGUL_MAGIC);
+			if (dun_level > 49) r_ptr->flags2 |= (RF2_MORGUL_MAGIC);
 
 			r_ptr->flags5 |= (RF5_BOLT_MANA);
 			r_ptr->flags6 |= (RF6_WOUND);
 			r_ptr->flags6 |= (RF6_DARKNESS);
 
-			if (dun_level > 4)
-				r_ptr->flags5 |= (RF5_BALL_POIS);
-			if (dun_level > 14)
-				r_ptr->flags5 |= (RF5_BALL_DARK);
-			if (dun_level > 44)
-				r_ptr->flags5 |= (RF5_BALL_NETHR);
-			if (dun_level > 54)
-				r_ptr->flags5 |= (RF5_BALL_MANA);
-			if (dun_level > 54)
-				r_ptr->flags5 |= (RF5_ARC__HFIRE);
+			if (dun_level > 4) r_ptr->flags5 |= (RF5_BALL_POIS);
+			if (dun_level > 14) r_ptr->flags5 |= (RF5_BALL_DARK);
+			if (dun_level > 44) r_ptr->flags5 |= (RF5_BALL_NETHR);
+			if (dun_level > 54) r_ptr->flags5 |= (RF5_BALL_MANA);
+			if (dun_level > 54) r_ptr->flags5 |= (RF5_ARC__HFIRE);
 
-			if (dun_level > 9)
-				r_ptr->flags6 |= (RF6_BLINK);
-			if (dun_level > 9)
-				r_ptr->flags6 |= (RF6_BLIND);
-			if (dun_level > 9)
-				r_ptr->flags6 |= (RF6_SCARE);
-			if (dun_level > 19)
-				r_ptr->flags6 |= (RF6_CONF);
-			if (dun_level > 29)
-				r_ptr->flags6 |= (RF6_TPORT);
-			if (dun_level > 39)
-				r_ptr->flags6 |= (RF6_HOLD);
+			if (dun_level > 9) r_ptr->flags6 |= (RF6_BLINK);
+			if (dun_level > 9) r_ptr->flags6 |= (RF6_BLIND);
+			if (dun_level > 9) r_ptr->flags6 |= (RF6_SCARE);
+			if (dun_level > 19) r_ptr->flags6 |= (RF6_CONF);
+			if (dun_level > 29) r_ptr->flags6 |= (RF6_TPORT);
+			if (dun_level > 39) r_ptr->flags6 |= (RF6_HOLD);
 
-			if (dun_level > 49)
-				r_ptr->flags6 |= (RF6_BRAIN_SMASH);
-			else if (dun_level > 29)
-				r_ptr->flags6 |= (RF6_MIND_BLAST);
+			if (dun_level > 49) r_ptr->flags6 |= (RF6_BRAIN_SMASH);
+			else if (dun_level > 29) r_ptr->flags6 |= (RF6_MIND_BLAST);
 
-			if (dun_level > 19)
-				r_ptr->flags7 |= (RF7_S_DEMON);
-			if (dun_level > 69)
-				r_ptr->flags7 |= (RF7_S_HI_DEMON);
-			if (dun_level > 29)
-				r_ptr->flags7 |= (RF7_S_UNDEAD);
-			if (dun_level > 79)
-				r_ptr->flags7 |= (RF7_S_HI_UNDEAD);
+			if (dun_level > 19) r_ptr->flags7 |= (RF7_S_DEMON);
+			if (dun_level > 69) r_ptr->flags7 |= (RF7_S_HI_DEMON);
+			if (dun_level > 29) r_ptr->flags7 |= (RF7_S_UNDEAD);
+			if (dun_level > 79) r_ptr->flags7 |= (RF7_S_HI_UNDEAD);
 
 			r_ptr->hdice = 3 * r_ptr->hdice / 4;
 
@@ -2863,56 +2371,40 @@ static void process_ghost_class(int ghost_class, int r_idx,
 				r_ptr->blow[n].d_side = 2 * r_ptr->blow[n].d_side / 3;
 			}
 
-			r_ptr->mana = 3 * (r_ptr->mana / 2);
+			r_ptr->mana = 3*(r_ptr->mana/2);
 
 			break;
 		}
-			/* Assassin */
+		/* Assassin */
 		case 8:
 		{
-			if ((dun_level > 9) && (r_ptr->freq_spell == 0))
-				r_ptr->freq_spell = 6;
-			else
-				r_ptr->freq_spell = 3 * r_ptr->freq_spell / 4;
+			if ((dun_level > 9) && (r_ptr->freq_ranged == 0))
+				r_ptr->freq_ranged = 6;
+			else r_ptr->freq_ranged = 3 * r_ptr->freq_ranged / 4;
 
 			if ((dun_level > 11) && (dun_level < 45))
 				r_ptr->flags4 |= (RF4_MISSL);
-			if (dun_level > 44)
-				r_ptr->flags4 |= (RF4_PMISSL);
+			if (dun_level > 44) r_ptr->flags4 |= (RF4_PMISSL);
 
-			if (dun_level > 49)
-				r_ptr->flags2 |= (RF2_ARCHER);
-			if (dun_level > 54)
-				r_ptr->flags2 |= (RF2_MORGUL_MAGIC);
+			if (dun_level > 49) r_ptr->flags2 |= (RF2_ARCHER);
+			if (dun_level > 54) r_ptr->flags2 |= (RF2_MORGUL_MAGIC);
 
-			if (dun_level > 14)
-				r_ptr->flags5 |= (RF5_BOLT_POIS);
-			if (dun_level > 24)
-				r_ptr->flags5 |= (RF5_BOLT_MANA);
-			if (dun_level > 54)
-				r_ptr->flags5 |= (RF5_BOLT_NETHR);
+			if (dun_level > 14) r_ptr->flags5 |= (RF5_BOLT_POIS);
+			if (dun_level > 24) r_ptr->flags5 |= (RF5_BOLT_MANA);
+			if (dun_level > 54) r_ptr->flags5 |= (RF5_BOLT_NETHR);
 
-			if (dun_level > 9)
-				r_ptr->flags6 |= (RF6_DARKNESS);
-			if (dun_level > 14)
-				r_ptr->flags6 |= (RF6_SCARE);
-			if (dun_level > 14)
-				r_ptr->flags6 |= (RF6_SLOW);
-			if (dun_level > 24)
-				r_ptr->flags6 |= (RF6_BLINK);
-			if (dun_level > 29)
-				r_ptr->flags6 |= (RF6_BLIND);
-			if (dun_level > 39)
-				r_ptr->flags6 |= (RF6_TRAPS);
-			if (dun_level > 49)
-				r_ptr->flags6 |= (RF6_TPORT);
-			if (dun_level > 59)
-				r_ptr->flags6 |= (RF6_HOLD);
+			if (dun_level > 9) r_ptr->flags6 |= (RF6_DARKNESS);
+			if (dun_level > 14) r_ptr->flags6 |= (RF6_SCARE);
+			if (dun_level > 14) r_ptr->flags6 |= (RF6_SLOW);
+			if (dun_level > 24) r_ptr->flags6 |= (RF6_BLINK);
+			if (dun_level > 29) r_ptr->flags6 |= (RF6_BLIND);
+			if (dun_level > 39) r_ptr->flags6 |= (RF6_TRAPS);
+			if (dun_level > 49) r_ptr->flags6 |= (RF6_TPORT);
+			if (dun_level > 59) r_ptr->flags6 |= (RF6_HOLD);
 
 			if (dun_level > 34)
 				r_ptr->flags2 |= (RF2_WEIRD_MIND);
-			if (dun_level > 44)
-				r_ptr->flags2 |= (RF2_INVISIBLE);
+			if (dun_level > 44) r_ptr->flags2 |= (RF2_INVISIBLE);
 
 			if (dun_level > 29)
 			{
@@ -2924,17 +2416,14 @@ static void process_ghost_class(int ghost_class, int r_idx,
 
 						if (k == 0)
 							r_ptr->blow[n].effect = RBE_POISON;
-						if (k == 1)
-							r_ptr->blow[n].effect = RBE_BLIND;
-						if (k == 2)
-							r_ptr->blow[n].effect = RBE_CONFUSE;
-						if (k == 3)
-							r_ptr->blow[n].effect = RBE_EAT_ITEM;
+						if (k == 1) r_ptr->blow[n].effect = RBE_BLIND;
+						if (k == 2) r_ptr->blow[n].effect = RBE_CONFUSE;
+						if (k == 3) r_ptr->blow[n].effect = RBE_EAT_ITEM;
 					}
 				}
 			}
 
-			r_ptr->mana = 5 * (r_ptr->mana / 4);
+			r_ptr->mana = 5*(r_ptr->mana/4);
 
 			break;
 		}
@@ -2942,28 +2431,27 @@ static void process_ghost_class(int ghost_class, int r_idx,
 }
 
 /*
- * Once a monster with the flag "PLAYER_GHOST" is generated, it needs 
- * to have a little color added, if it hasn't been prepared before.  
- * This function uses a bones file to get a name, give the ghost a 
- * gender, and add flags depending on the race and class of the slain 
+ * Once a monster with the flag "PLAYER_GHOST" is generated, it needs
+ * to have a little color added, if it hasn't been prepared before.
+ * This function uses a bones file to get a name, give the ghost a
+ * gender, and add flags depending on the race and class of the slain
  * adventurer.  -LM-
  */
-bool prepare_ghost(int r_idx, monster_type * m_ptr, bool from_savefile)
+bool prepare_ghost(int r_idx, monster_type *m_ptr, bool from_savefile)
 {
-	int ghost_sex, ghost_race, ghost_class = 0;
-	byte try, i, backup_file_selector;
+	int		ghost_sex, ghost_race, ghost_class = 0;
+	byte		try, i, backup_file_selector;
 
 	monster_race *r_ptr = &r_info[r_idx];
 	monster_lore *l_ptr = &l_list[r_idx];
 
-	FILE *fp;
-	bool err = FALSE;
-	char path[1024];
+	FILE		*fp;
+	bool		err = FALSE;
+	char		path[1024];
 
 
 	/* Paranoia. */
-	if (!(r_ptr->flags2 & (RF2_PLAYER_GHOST)))
-		return (TRUE);
+	if (!(r_ptr->flags2 & (RF2_PLAYER_GHOST))) return (TRUE);
 
 	/* Hack -- If the ghost has a sex, then it must already have been prepared. */
 	if ((r_ptr->flags1 & RF1_MALE) || (r_ptr->flags1 & RF1_FEMALE))
@@ -2975,10 +2463,10 @@ bool prepare_ghost(int r_idx, monster_type * m_ptr, bool from_savefile)
 		return (TRUE);
 	}
 
-	/* Hack -- No easy player ghosts, unless the ghost is from a savefile.  
-	 * This also makes player ghosts much rarer, and effectively (almost) 
+	/* Hack -- No easy player ghosts, unless the ghost is from a savefile.
+	 * This also makes player ghosts much rarer, and effectively (almost)
 	 * prevents more than one from being on a level.
-	 * From 0.5.1, other code makes it is formally impossible to have more 
+	 * From 0.5.1, other code makes it is formally impossible to have more
 	 * than one ghost at a time. -BR-
 	 */
 	if ((r_ptr->level < p_ptr->depth - 5) && (from_savefile == FALSE))
@@ -2987,8 +2475,8 @@ bool prepare_ghost(int r_idx, monster_type * m_ptr, bool from_savefile)
 	/* Store the index of the base race. */
 	r_ghost = r_idx;
 
-	/* Choose a bones file.  Use the variable bones_selector if it has any 
-	 * information in it (this allows saved ghosts to reacquire all special 
+	/* Choose a bones file.  Use the variable bones_selector if it has any
+	 * information in it (this allows saved ghosts to reacquire all special
 	 * features), then use the current depth, and finally pick at random.
 	 */
 	for (try = 0; try < 40; ++try)
@@ -2998,21 +2486,18 @@ bool prepare_ghost(int r_idx, monster_type * m_ptr, bool from_savefile)
 		{
 			if (bones_selector)
 			{
-				sprintf(path, "%s/bone.%03d", ANGBAND_DIR_BONE,
-					bones_selector);
+				sprintf(path, "%s/bone.%03d", ANGBAND_DIR_BONE, bones_selector);
 			}
 			else
 			{
-				sprintf(path, "%s/bone.%03d", ANGBAND_DIR_BONE,
-					p_ptr->depth);
-				bones_selector = (byte) p_ptr->depth;
+				sprintf(path, "%s/bone.%03d", ANGBAND_DIR_BONE, p_ptr->depth);
+				bones_selector = (byte)p_ptr->depth;
 			}
 		}
 		else
 		{
 			backup_file_selector = randint(MAX_DEPTH - 1);
-			sprintf(path, "%s/bone.%03d", ANGBAND_DIR_BONE,
-				backup_file_selector);
+			sprintf(path, "%s/bone.%03d", ANGBAND_DIR_BONE, backup_file_selector);
 			bones_selector = backup_file_selector;
 		}
 
@@ -3027,20 +2512,16 @@ bool prepare_ghost(int r_idx, monster_type * m_ptr, bool from_savefile)
 		}
 
 		/* Success. */
-		if (fp)
-			break;
+		if (fp) break;
 	}
 
 	/* No bones file found, so no Ghost is made. */
-	if (!fp)
-		return (FALSE);
+	if (!fp) return (FALSE);
 
 
 	/* XXX XXX XXX Scan the file (new style) */
-	err =
-		(fscanf(fp, "%[^\n]\n%d\n%d\n%d\n%d:%[^\n]", ghost_name,
-		  &ghost_sex, &ghost_race, &ghost_class, &ghost_string_type,
-			ghost_string) != 6);
+	err = (fscanf(fp, "%[^\n]\n%d\n%d\n%d\n%d:%[^\n]", ghost_name,
+		&ghost_sex, &ghost_race, &ghost_class, &ghost_string_type, ghost_string) != 6);
 
 	if (err)
 	{
@@ -3049,9 +2530,8 @@ bool prepare_ghost(int r_idx, monster_type * m_ptr, bool from_savefile)
 		/* Close, open, and reread the file (old style). */
 		my_fclose(fp);
 		fp = my_fopen(path, "r");
-		err =
-			(fscanf(fp, "%[^\n]\n%d\n%d\n%d", ghost_name, &ghost_sex,
-			  &ghost_race, &ghost_class) != 4);
+		err = (fscanf(fp, "%[^\n]\n%d\n%d\n%d", ghost_name,
+			&ghost_sex, &ghost_race, &ghost_class) != 4);
 	}
 
 	/* Close the file */
@@ -3067,39 +2547,31 @@ bool prepare_ghost(int r_idx, monster_type * m_ptr, bool from_savefile)
 	/*** Process the ghost name and store it in a global variable. ***/
 
 	/* XXX XXX XXX Find the first comma, or end of string */
-	for (i = 0; (i < 16) && (ghost_name[i]) && (ghost_name[i] != ',');
-		i++);
+	for (i = 0; (i < 16) && (ghost_name[i]) && (ghost_name[i] != ','); i++);
 
 	/* Terminate the name */
 	ghost_name[i] = '\0';
 
 	/* Force a name */
-	if (!ghost_name[0])
-		strcpy(ghost_name, "Nobody");
+	if (!ghost_name[0]) strcpy(ghost_name, "Nobody");
 
 	/* Capitalize the name */
-	if (islower(ghost_name[0]))
-		ghost_name[0] = toupper(ghost_name[0]);
-
+	if (islower(ghost_name[0])) ghost_name[0] = toupper(ghost_name[0]);
 
 	/*** Process sex. ***/
 
 	/* Sanity check. */
-	if ((ghost_sex >= MAX_SEXES) || (ghost_class < 0))
-		ghost_sex = rand_int(MAX_SEXES);
+	if ((ghost_sex >= MAX_SEXES) || (ghost_class < 0)) ghost_sex = rand_int(MAX_SEXES);
 
 	/* And use that number to toggle on either the male or the female flag. */
-	if (ghost_sex == 0)
-		r_ptr->flags1 |= (RF1_FEMALE);
-	if (ghost_sex == 1)
-		r_ptr->flags1 |= (RF1_MALE);
+	if (ghost_sex == 0) r_ptr->flags1 |= (RF1_FEMALE);
+	if (ghost_sex == 1) r_ptr->flags1 |= (RF1_MALE);
 
 
 	/*** Process race. ***/
 
 	/* Sanity check. */
-	if (ghost_race >= MAX_P_IDX)
-		ghost_race = rand_int(MAX_P_IDX);
+	if (ghost_race >= MAX_P_IDX) ghost_race = rand_int(MAX_P_IDX);
 
 	/* And use the ghost race to gain some flags. */
 	process_ghost_race(ghost_race, r_idx, m_ptr);
@@ -3108,15 +2580,13 @@ bool prepare_ghost(int r_idx, monster_type * m_ptr, bool from_savefile)
 	/*** Process class. ***/
 
 	/* Sanity check. */
-	if (ghost_class >= MAX_CLASS)
-		ghost_class = rand_int(MAX_CLASS);
+	if (ghost_class >= MAX_CLASS) ghost_class = rand_int(MAX_CLASS);
 
 	/* And use the ghost class to gain some flags. */
 	process_ghost_class(ghost_class, r_idx, m_ptr);
 
 	/* Hack - a little extra help for the deepest ghosts */
-	if (p_ptr->depth > 75)
-		r_ptr->spell_power += 3 * (p_ptr->depth - 75) / 2;
+	if (p_ptr->depth > 75) r_ptr->spell_power += 3 * (p_ptr->depth - 75) / 2;
 
 	/* Hack -- increase the level feeling */
 	rating += 10;
@@ -3124,7 +2594,7 @@ bool prepare_ghost(int r_idx, monster_type * m_ptr, bool from_savefile)
 	/* A ghost makes the level special */
 	good_item_flag = TRUE;
 
-	/* Hack - Player ghosts are "seen" whenever generated, to conform with  
+	/* Hack - Player ghosts are "seen" whenever generated, to conform with
 	 * previous practice.
 	 */
 	l_ptr->sights = 1;

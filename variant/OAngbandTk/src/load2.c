@@ -12,12 +12,8 @@
 #include "angband.h"
 
 
-#include "tnb.h" /* TNB */
-static errr rd_tnb(void); /* TNB */
-
-
 /*
- * This file loads savefiles from Angband 2.7.X and 2.8.X, and from all 
+ * This file loads savefiles from Angband 2.7.X and 2.8.X, and from all
  * (non-beta) versions of Oangband.
  *
  * Ancient savefiles (pre-2.7.0) are loaded by another file.
@@ -49,22 +45,22 @@ static errr rd_tnb(void); /* TNB */
 /*
  * Local "savefile" pointer
  */
-static FILE *fff;
+static FILE	*fff;
 
 /*
  * Hack -- old "encryption" byte
  */
-static byte xor_byte;
+static byte	xor_byte;
 
 /*
  * Hack -- simple "checksum" on the actual values
  */
-static u32b v_check = 0L;
+static u32b	v_check = 0L;
 
 /*
  * Hack -- simple "checksum" on the encoded bytes
  */
-static u32b x_check = 0L;
+static u32b	x_check = 0L;
 
 
 
@@ -75,22 +71,16 @@ static u32b x_check = 0L;
 static bool older_than(byte x, byte y, byte z)
 {
 	/* Much older, or much more recent */
-	if (sf_major < x)
-		return (TRUE);
-	if (sf_major > x)
-		return (FALSE);
+	if (sf_major < x) return (TRUE);
+	if (sf_major > x) return (FALSE);
 
 	/* Distinctly older, or distinctly more recent */
-	if (sf_minor < y)
-		return (TRUE);
-	if (sf_minor > y)
-		return (FALSE);
+	if (sf_minor < y) return (TRUE);
+	if (sf_minor > y) return (FALSE);
 
 	/* Barely older, or barely more recent */
-	if (sf_patch < z)
-		return (TRUE);
-	if (sf_patch > z)
-		return (FALSE);
+	if (sf_patch < z) return (TRUE);
+	if (sf_patch > z) return (FALSE);
 
 	/* Identical versions */
 	return (FALSE);
@@ -99,28 +89,22 @@ static bool older_than(byte x, byte y, byte z)
 /*
  * This function determines if the version of the savefile
  * currently being read is older than Oangband version "x.y.z".
- * Note that savefiles from both Oangband version 0.1.0 and 
+ * Note that savefiles from both Oangband version 0.1.0 and
  * 0.2.0 are treated as 0.2.0.
  */
 static bool o_older_than(byte x, byte y, byte z)
 {
 	/* Much older, or much more recent */
-	if (o_sf_major < x)
-		return (TRUE);
-	if (o_sf_major > x)
-		return (FALSE);
+	if (o_sf_major < x) return (TRUE);
+	if (o_sf_major > x) return (FALSE);
 
 	/* Distinctly older, or distinctly more recent */
-	if (o_sf_minor < y)
-		return (TRUE);
-	if (o_sf_minor > y)
-		return (FALSE);
+	if (o_sf_minor < y) return (TRUE);
+	if (o_sf_minor > y) return (FALSE);
 
 	/* Barely older, or barely more recent */
-	if (o_sf_patch < z)
-		return (TRUE);
-	if (o_sf_patch > z)
-		return (FALSE);
+	if (o_sf_patch < z) return (TRUE);
+	if (o_sf_patch > z) return (FALSE);
 
 	/* Identical versions */
 	return (FALSE);
@@ -135,32 +119,23 @@ static bool o_older_than(byte x, byte y, byte z)
  */
 static void note(cptr msg)
 {
-#if 1 /* TNB */
-
-	angtk_eval("angband_load", "note", msg, NULL);
-
-#else /* TNB */
-
 	static int y = 2;
 
 	/* Draw the message */
 	prt(msg, y, 0);
 
 	/* Advance one line (wrap if needed) */
-	if (++y >= 24)
-		y = 2;
+	if (++y >= 24) y = 2;
 
 	/* Flush it */
 	Term_fresh();
-
-#endif /* TNB */
 }
 
 
 /*
  * Hack -- determine if an item is "wearable" (or a missile)
  */
-static bool wearable_p(object_type * o_ptr)
+static bool wearable_p(object_type *o_ptr)
 {
 	/* Valid "tval" codes */
 	switch (o_ptr->tval)
@@ -195,60 +170,6 @@ static bool wearable_p(object_type * o_ptr)
 }
 
 
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-
-static byte *data_head;	/* Temporary buffer */
-static byte *data_next;	/* Pointer into temporary buffer */
-static u32b data_size; /* Size of buffer */
-
-/*
- * Read some more data from the file.
- */
-static void fill_buffer(void)
-{
-	/* Actually read data from the file */
-	data_size = fread(data_head, 1, SAVEFILE_BUFFER_MAX, fff);
-
-	/* Reset */
-	data_next = data_head;
-}
-
-/*
- * Get a byte from the file buffer. Read more if it is empty.
- */
-static byte get_byte(void)
-{
-	/* Fill/reset the buffer when empty */
-	if (data_next >= data_head + data_size)
-		fill_buffer();
-
-	/* Handle read past EOF */
-	if (!data_size)
-		return (0);
-
-	/* Get the next byte to our buffer */
-	return *data_next++;
-}
-
-static byte sf_get(void)
-{
-	byte c, v;
-
-	/* Get a character, decode the value */
-	c = get_byte();
-	v = c ^ xor_byte;
-	xor_byte = c;
-
-	/* Maintain the checksum info */
-	v_check += v;
-	x_check += xor_byte;
-
-	/* Return the value */
-	return (v);
-}
-
-#else /* ALLOW_SAVEFILE_BUFFER -- TNB */
-
 /*
  * The following functions are used to load the basic building blocks
  * of savefiles.  They also maintain the "checksum" info for 2.7.0+
@@ -271,36 +192,33 @@ static byte sf_get(void)
 	return (v);
 }
 
-#endif /* ALLOW_SAVEFILE_BUFFER -- TNB */
-
-
-static void rd_byte(byte * ip)
+static void rd_byte(byte *ip)
 {
 	*ip = sf_get();
 }
 
-static void rd_u16b(u16b * ip)
+static void rd_u16b(u16b *ip)
 {
 	(*ip) = sf_get();
-	(*ip) |= ((u16b) (sf_get()) << 8);
+	(*ip) |= ((u16b)(sf_get()) << 8);
 }
 
-static void rd_s16b(s16b * ip)
+static void rd_s16b(s16b *ip)
 {
-	rd_u16b((u16b *) ip);
+	rd_u16b((u16b*)ip);
 }
 
-static void rd_u32b(u32b * ip)
+static void rd_u32b(u32b *ip)
 {
 	(*ip) = sf_get();
-	(*ip) |= ((u32b) (sf_get()) << 8);
-	(*ip) |= ((u32b) (sf_get()) << 16);
-	(*ip) |= ((u32b) (sf_get()) << 24);
+	(*ip) |= ((u32b)(sf_get()) << 8);
+	(*ip) |= ((u32b)(sf_get()) << 16);
+	(*ip) |= ((u32b)(sf_get()) << 24);
 }
 
-static void rd_s32b(s32b * ip)
+static void rd_s32b(s32b *ip)
 {
-	rd_u32b((u32b *) ip);
+	rd_u32b((u32b*)ip);
 }
 
 
@@ -320,16 +238,14 @@ static void rd_string(char *str, int max)
 		rd_byte(&tmp8u);
 
 		/* Collect string while legal */
-		if (i < max)
-			str[i] = tmp8u;
+		if (i < max) str[i] = tmp8u;
 
 		/* End of string */
-		if (!tmp8u)
-			break;
+		if (!tmp8u) break;
 	}
 
 	/* Terminate */
-	str[max - 1] = '\0';
+	str[max-1] = '\0';
 }
 
 
@@ -341,8 +257,7 @@ static void strip_bytes(int n)
 	byte tmp8u;
 
 	/* Strip the bytes */
-	while (n--)
-		rd_byte(&tmp8u);
+	while (n--) rd_byte(&tmp8u);
 }
 
 
@@ -350,7 +265,8 @@ static void strip_bytes(int n)
  * Owner Conversion -- pre-2.7.8 to 2.7.8
  * Shop is column, Owner is Row, see "tables.c"
  */
-static byte convert_owner[24] = {
+static byte convert_owner[24] =
+{
 	1, 3, 1, 0, 2, 3, 2, 0,
 	0, 1, 3, 1, 0, 1, 1, 0,
 	3, 2, 0, 2, 1, 2, 3, 0
@@ -359,23 +275,24 @@ static byte convert_owner[24] = {
 
 
 /*
- * Monster conversion -- pre-Oangband 0.5.1 to Oangband 0.5.1. 
+ * Monster conversion -- pre-Oangband 0.5.1 to Oangband 0.5.1.
  *
- * The figure "-1" means that an old monster has no new counterpart, or one 
+ * The figure "-1" means that an old monster has no new counterpart, or one
  * that is so much more dangerous as to be an insta-kill risk.
  */
-static int mon_index_conv[] = {
-	0, 1, 12, 13, 14, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-	11, 30, 31, 23, 24, 32, 33, 28, 78, 26, 20, 40, 29, 34,
-	25, 27, 21, 22, 52, 54, 45, 37, 38, 60, 39, 53, 55, 46,
-	43, 47, 56, 41, 664, 666, 51, 50, 49, 42, 665, 67, 72, 61,
-	63, 71, 66, 68, 69, 59, 44, 65, 77, 64, 80, 70, 48, 76,
-	75, 81, 82, 79, 104, 62, 667, 39, 92, 88, 94, 89, 85, 93,
-	87, 119, 131, 86, 106, 60, 37, 38, 105, 101, 139, 108, 107, 103,
-	121, 116, 124, 91, 120, 118, 115, 117, 145, 123, 111, 114, 668, 669,
-	670, 129, 76, 130, 152, 122, 75, 134, 133, -1, 137, 142, 141, 90,
+static int mon_index_conv[] =
+{
+	  0,   1,  12,  13,  14,   2,   3,   4,   5,   6,   7,   8,   9,  10,
+	 11,  30,  31,  23,  24,  32,  33,  28,  78,  26,  20,  40,  29,  34,
+	 25,  27,  21,  22,  52,  54,  45,  37,  38,  60,  39,  53,  55,  46,
+	 43,  47,  56,  41, 664, 666,  51,  50,  49,  42, 665,  67,  72,  61,
+	 63,  71,  66,  68,  69,  59,  44,  65,  77,  64,  80,  70,  48,  76,
+	 75,  81,  82,  79, 104,  62, 667,  39,  92,  88,  94,  89,  85,  93,
+	 87, 119, 131,  86, 106,  60,  37,  38, 105, 101, 139, 108, 107, 103,
+	121, 116, 124,  91, 120, 118, 115, 117, 145, 123, 111, 114, 668, 669,
+	670, 129,  76, 130, 152, 122,  75, 134, 133,  -1, 137, 142, 141,  90,
 	144, 146, 147, 149, 148, 175, 113, 671, 140, 156, 153, 672, 154, 162,
-	673, 157, 160, 161, 164, 165, 166, 158, 159, 155, 335, 193, 172, -1,
+	673, 157, 160, 161, 164, 165, 166, 158, 159, 155, 335, 193, 172,  -1,
 	169, 189, 182, 183, 234, 676, 179, 207, 288, 185, 163, 215, 209, 174,
 	178, 180, 184, 211, 181, 677, 201, 250, 319, 208, 192, 191, 246, 678,
 	197, 199, 202, 173, 196, 198, 204, 213, 243, 214, 226, 221, 222, 228,
@@ -385,7 +302,7 @@ static int mon_index_conv[] = {
 	301, 302, 297, 303, 304, 306, 305, 267, 296, 328, 687, 686, 265, 332,
 	323, 324, 325, 364, 342, 281, 340, 212, 158, 346, 690, 422, 298, 345,
 	347, 248, 688, 689, 352, 355, 353, 691, 692, 330, 354, 358, 327, 341,
-	410, 359, 311, 253, 695, -1, 254, 307, 293, 374, 698, 337, 375, 360,
+	410, 359, 311, 253, 695,  -1, 254, 307, 293, 374, 698, 337, 375, 360,
 	372, 373, 201, 706, 361, 378, 380, 390, 389, 386, 696, 387, 393, 697,
 	395, 381, 379, 404, 402, 406, 273, 274, 284, 308, 432, 314, 203, 411,
 	320, 336, 349, 388, 398, 417, 201, 425, 710, 421, 431, 423, 405, 433,
@@ -403,16 +320,17 @@ static int mon_index_conv[] = {
 	726, 727, 747, 634, 754, 535, 594, 735, 596, 576, 632, 586, 588, 608,
 	729, 730, 601, 522, 733, 744, 751, 736, 639, 740, 749, 482, 750, 619,
 	600, 615, 616, 620, 760, 761, 627, 622, 626, 648, 766, 758, 757, 630,
-	762, 759, 770, 764, 763, 652, 769, 765, 752, 743, 746, 753, -1, 771,
-	775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+	762, 759, 770, 764, 763, 652, 769, 765, 752, 743, 746, 753,  -1, 771,
+	775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787,   0,
+	  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+	  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0
 };
 
 /*
- * Artifact conversion -- pre-Oangband 0.3.6 to Oangband 0.3.6 
+ * Artifact conversion -- pre-Oangband 0.3.6 to Oangband 0.3.6
  */
-static byte conv_arti[128] = {
+static byte conv_arti[128] =
+{
 	0,
 	ART_GALADRIEL,
 	ART_ELENDIL,
@@ -423,7 +341,7 @@ static byte conv_arti[128] = {
 	ART_BOROMIR,
 	ART_FARAMIR,
 	ART_BARAHIR,
-	ART_TULKAS,	/* old artifact index 10 */
+	ART_TULKAS,			/* old artifact index 10 */
 	ART_NARYA,
 	ART_NENYA,
 	ART_VILYA,
@@ -434,7 +352,7 @@ static byte conv_arti[128] = {
 	ART_BLADETURNER,
 	0,
 	ART_SOULKEEPER,
-	ART_ISILDUR, /* 20  */
+	ART_ISILDUR,		/* 20  */
 	ART_ROHIRRIM,
 	ART_BELEGENNON,
 	ART_CELEBORN,
@@ -445,7 +363,7 @@ static byte conv_arti[128] = {
 	ART_THALKETTOTH,
 
 	ART_ELEMENTS,
-	ART_THORIN,	/* 30 */
+	ART_THORIN,			/* 30 */
 	ART_CELEGORM,
 	ART_ANARION,
 	ART_GIL_GALAD,
@@ -456,7 +374,7 @@ static byte conv_arti[128] = {
 	ART_THENGEL,
 	ART_HAMMERHAND,
 	ART_DOR,
-	ART_HOLHENNETH,	/* 40 */
+	ART_HOLHENNETH,		/* 40 */
 	ART_GORLIM,
 	ART_GONDOR,
 	ART_NUMENOR,
@@ -467,7 +385,7 @@ static byte conv_arti[128] = {
 	ART_THORONGIL,
 	ART_COLANNON,
 	ART_LUTHIEN,
-	ART_TUOR, /* 50 */
+	ART_TUOR,			/* 50 */
 	0,
 
 	ART_CAMBELEG,
@@ -479,7 +397,7 @@ static byte conv_arti[128] = {
 	ART_CAMLOST,
 	ART_FINGOLFIN,
 
-	ART_FEANOR,	/* 60 */
+	ART_FEANOR,			/* 60 */
 	ART_DAL,
 	ART_THROR,
 	ART_NEVRAST,
@@ -490,7 +408,7 @@ static byte conv_arti[128] = {
 	ART_NIMTHANC,
 	ART_DETHANC,
 	ART_RILIA,
-	ART_BELANGIL, /* 70 */
+	ART_BELANGIL,		/* 70 */
 	ART_CALRIS,
 	ART_ARUNRUTH,
 	ART_GLAMDRING,
@@ -500,7 +418,7 @@ static byte conv_arti[128] = {
 	ART_ZARCUTHRA,
 	ART_MORMEGIL,
 	ART_GONDRICAM,
-	ART_CRISDURIAN,	/* 80 */
+	ART_CRISDURIAN,		/* 80 */
 	ART_AGLARANG,
 	ART_RINGIL,
 	ART_ANDURIL,
@@ -510,7 +428,7 @@ static byte conv_arti[128] = {
 	ART_CARETH,
 	ART_STING,
 	ART_HARADEKKET,
-	ART_GILETTAR, /* 90 */
+	ART_GILETTAR,		/* 90 */
 	ART_DOOMCALLER,
 	0,
 
@@ -521,7 +439,7 @@ static byte conv_arti[128] = {
 	ART_AEGLOS,
 	ART_OROME,
 	ART_NIMLOTH,
-	ART_EORLINGAS, /* 100 */
+	ART_EORLINGAS,		/* 100 */
 	ART_DURIN,
 	ART_EONWE,
 	ART_BALLI,
@@ -531,7 +449,7 @@ static byte conv_arti[128] = {
 	ART_WRATH,
 	ART_ULMO,
 	ART_AVAVIR,
-	0, /* 110 */
+	0,				/* 110 */
 
 	ART_GROND,
 	ART_TOTILA,
@@ -542,7 +460,7 @@ static byte conv_arti[128] = {
 	ART_AULE,
 	ART_NAR,
 	ART_ERIRIL,
-	ART_OLORIN,	/* 120 */
+	ART_OLORIN,			/* 120 */
 	ART_DEATHWREAKER,
 	ART_TURMIL,
 
@@ -550,23 +468,24 @@ static byte conv_arti[128] = {
 	ART_BELTHRONDING,
 	ART_BARD,
 	ART_CUBRAGOL,
-	ART_BUCKLAND /* 127 */
+	ART_BUCKLAND		/* 127 */
 };
 
 /*
- * Object conversion -- pre-Oangband 0.3.6 to Oangband 0.3.6. 
+ * Object conversion -- pre-Oangband 0.3.6 to Oangband 0.3.6.
  */
-static int obj_index_conv[] = {
-	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
-	10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
-	20, 29, 30, 31, 32, 33, 34, 35, 36, 37,
-	0, 61, 58, 0, 56, 50, 70, 65, 45, 52,
-	68, 60, 57, 44, 47, 51, 48, 42, 78, 72,
-	83, 88, 82, 75, 73, 78, 85, 90, 0, 105,
-	108, 110, 109, 103, 97, 100, 115, 120, 117, 0,
+static int obj_index_conv[] =
+{
+	  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,
+	 10,  11,  12,  13,  14,  15,  16,  17,  18,  19,
+	 20,  29,  30,  31,  32,  33,  34,  35,  36,  37,
+	  0,  61,  58,   0,  56,  50,  70,  65,  45,  52,
+	 68,  60,  57,  44,  47,  51,  48,  42,  78,  72,
+	 83,  88,  82,  75,  73,  78,  85,  90,   0, 105,
+	108, 110, 109, 103,  97, 100, 115, 120, 117,   0,
 	106, 112, 125, 130, 131, 134, 135, 127, 142, 143,
 	146, 147, 138, 139, 150, 151, 152, 153, 154, 155,
-	0, 159, 160, 161, 167, 168, 170, 171, 175, 176,
+	  0, 159, 160, 161, 167, 168, 170, 171, 175, 176,
 	177, 181, 180, 182, 183, 184, 185, 188, 192, 193,
 	190, 195, 197, 198, 200, 201, 203, 205, 211, 209,
 	207, 196, 253, 230, 233, 237, 238, 240, 245, 247,
@@ -575,8 +494,8 @@ static int obj_index_conv[] = {
 	263, 289, 288, 276, 261, 282, 270, 271, 272, 274,
 	275, 265, 290, 308, 309, 307, 303, 305, 306, 304,
 	311, 310, 302, 337, 338, 336, 332, 333, 343, 360,
-	334, 344, 0, 0, 324, 328, 329, 330, 356, 345,
-	358, 335, 346, 347, 348, 0, 0, 349, 366, 367,
+	334, 344,   0,   0, 324, 328, 329, 330, 356, 345,
+	358, 335, 346, 347, 348,   0,   0, 349, 366, 367,
 	365, 350, 321, 327, 359, 339, 342, 364, 320, 357,
 	352, 362, 341, 323, 340, 322, 325, 353, 353, 355,
 	331, 361, 382, 381, 380, 428, 396, 422, 429, 397,
@@ -586,7 +505,7 @@ static int obj_index_conv[] = {
 	421, 410, 411, 405, 406, 407, 420, 404, 434, 462,
 	472, 474, 473, 461, 468, 455, 456, 464, 465, 463,
 	467, 460, 470, 457, 466, 458, 459, 476, 478, 477,
-	469, 475, 479, 0, 471, 0, 0, 0, 480, 484,
+	469, 475, 479,   0, 471,   0,   0,   0, 480, 484,
 	512, 510, 511, 504, 528, 503, 508, 529, 507, 502,
 	521, 520, 516, 514, 522, 501, 513, 506, 515, 517,
 	524, 523, 500, 527, 525, 519, 505, 526, 509, 518,
@@ -595,18 +514,18 @@ static int obj_index_conv[] = {
 	630, 569, 568, 575, 571, 572, 583, 589, 591, 590,
 	587, 585, 584, 586, 581, 582, 593, 595, 594, 592,
 	588, 573, 570, 576, 577, 578, 579, 596, 597, 598,
-	599, 0, 0, 0, 0, 0, 0, 0, 0, 638,
-	639, 641, 642, 644, 643, 648, 647, 646, 645, 0,
+	599,   0,   0,   0,   0,   0,   0,   0,   0, 638,
+	639, 641, 642, 644, 643, 648, 647, 646, 645,   0,
 	213, 214, 215, 216, 217, 218, 220, 222, 224, 225,
-	227, 228, 229, 0, 0, 403, 395, 402, 435, 418,
-	419, 438, 437, 0, 0, 0, 0, 0, 0, 0,
+	227, 228, 229,   0,   0, 403, 395, 402, 435, 418,
+	419, 438, 437,   0,   0,   0,   0,   0,   0,   0,
 	650, 651, 652, 653, 654, 655, 656, 657, 658, 660,
 	661, 662, 663, 664, 665, 666, 667, 668, 670, 671,
 	672, 673, 674, 675, 676, 677, 678, 680, 681, 682,
-	683, 684, 685, 686, 687, 688, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 747, 739, 740,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 731, 732,
+	683, 684, 685, 686, 687, 688,   0,   0,   0,   0,
+	  0,   0,   0,   0,   0,   0,   0, 747, 739, 740,
+	  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
+	  0,   0,   0,   0,   0,   0,   0,   0, 731, 732,
 	733, 734, 735, 736, 737, 738, 741, 742, 743, 744,
 	745, 746
 };
@@ -635,32 +554,20 @@ static s16b convert_slot(int old)
 	/* Move slots */
 	switch (old)
 	{
-		case OLD_INVEN_WIELD:
-			return (INVEN_WIELD);
-		case OLD_INVEN_HEAD:
-			return (INVEN_HEAD);
-		case OLD_INVEN_NECK:
-			return (INVEN_NECK);
-		case OLD_INVEN_BODY:
-			return (INVEN_BODY);
-		case OLD_INVEN_ARM:
-			return (INVEN_ARM);
-		case OLD_INVEN_HANDS:
-			return (INVEN_HANDS);
-		case OLD_INVEN_RIGHT:
-			return (INVEN_RIGHT);
-		case OLD_INVEN_LEFT:
-			return (INVEN_LEFT);
-		case OLD_INVEN_FEET:
-			return (INVEN_FEET);
-		case OLD_INVEN_OUTER:
-			return (INVEN_OUTER);
-		case OLD_INVEN_LITE:
-			return (INVEN_LITE);
+		case OLD_INVEN_WIELD: return (INVEN_WIELD);
+		case OLD_INVEN_HEAD: return (INVEN_HEAD);
+		case OLD_INVEN_NECK: return (INVEN_NECK);
+		case OLD_INVEN_BODY: return (INVEN_BODY);
+		case OLD_INVEN_ARM: return (INVEN_ARM);
+		case OLD_INVEN_HANDS: return (INVEN_HANDS);
+		case OLD_INVEN_RIGHT: return (INVEN_RIGHT);
+		case OLD_INVEN_LEFT: return (INVEN_LEFT);
+		case OLD_INVEN_FEET: return (INVEN_FEET);
+		case OLD_INVEN_OUTER: return (INVEN_OUTER);
+		case OLD_INVEN_LITE: return (INVEN_LITE);
 
-			/* Hack -- "hold" old aux items */
-		case OLD_INVEN_AUX:
-			return (INVEN_WIELD - 1);
+		/* Hack -- "hold" old aux items */
+		case OLD_INVEN_AUX: return (INVEN_WIELD - 1);
 	}
 
 	/* Default */
@@ -674,135 +581,136 @@ static s16b convert_slot(int old)
 /*
  * Hack -- convert pre-2.7.8 ego-item indexes
  */
-static byte convert_ego_item[128] = {
-	0, /* 0 */
-	EGO_RESISTANCE,	/* 1 = EGO_RESIST (XXX) */
-	EGO_RESIST_ACID, /* 2 = EGO_RESIST_A (XXX) */
-	EGO_RESIST_FIRE, /* 3 = EGO_RESIST_F (XXX) */
-	EGO_RESIST_COLD, /* 4 = EGO_RESIST_C (XXX) */
-	EGO_RESIST_ELEC, /* 5 = EGO_RESIST_E (XXX) */
-	EGO_HA,	/* 6 = EGO_HA */
-	EGO_DF,	/* 7 = EGO_DF */
-	EGO_SLAY_ANIMAL, /* 8 = EGO_SLAY_ANIMAL */
-	EGO_SLAY_DRAGON, /* 9 = EGO_SLAY_DRAGON */
-	EGO_SLAY_EVIL, /* 10 = EGO_SLAY_EVIL (XXX) */
-	EGO_SLAY_UNDEAD, /* 11 = EGO_SLAY_UNDEAD (XXX) */
-	EGO_BRAND_FIRE,	/* 12 = EGO_FT */
-	EGO_BRAND_COLD,	/* 13 = EGO_FB */
-	EGO_FREE_ACTION, /* 14 = EGO_FREE_ACTION (XXX) */
-	EGO_SLAYING, /* 15 = EGO_SLAYING */
-	0, /* 16 */
-	0, /* 17 */
-	EGO_SLOW_DESCENT, /* 18 = EGO_SLOW_DESCENT */
-	EGO_SPEED, /* 19 = EGO_SPEED */
-	EGO_STEALTH, /* 20 = EGO_STEALTH (XXX) */
-	0, /* 21 */
-	0, /* 22 */
-	0, /* 23 */
-	EGO_INTELLIGENCE, /* 24 = EGO_INTELLIGENCE */
-	EGO_WISDOM,	/* 25 = EGO_WISDOM */
-	EGO_SERENITY, /* 26 = EGO_INFRAVISION */
-	EGO_MIGHT, /* 27 = EGO_MIGHT */
-	EGO_LORDLINESS,	/* 28 = EGO_LORDLINESS */
-	EGO_MAGI, /* 29 = EGO_MAGI (XXX) */
-	EGO_BEAUTY,	/* 30 = EGO_BEAUTY */
-	EGO_SEEING,	/* 31 = EGO_SEEING (XXX) */
-	EGO_REGENERATION, /* 32 = EGO_REGENERATION */
-	0, /* 33 */
-	0, /* 34 */
-	0, /* 35 */
-	0, /* 36 */
-	0, /* 37 */
-	EGO_PERMANENCE,	/* 38 = EGO_ROBE_MAGI */
-	EGO_PROTECTION,	/* 39 = EGO_PROTECTION */
-	0, /* 40 */
-	0, /* 41 */
-	0, /* 42 */
-	EGO_BRAND_FIRE,	/* 43 = EGO_FIRE (XXX) */
-	EGO_HURT_EVIL, /* 44 = EGO_AMMO_EVIL */
-	EGO_HURT_DRAGON, /* 45 = EGO_AMMO_DRAGON */
-	0, /* 46 */
-	0, /* 47 */
-	0, /* 48 */
-	0, /* 49 */
-	EGO_FLAME, /* 50 = EGO_AMMO_FIRE */
-	0, /* 51 *//* oops */
-	EGO_FROST, /* 52 = EGO_AMMO_SLAYING */
-	0, /* 53 */
-	0, /* 54 */
-	EGO_HURT_ANIMAL, /* 55 = EGO_AMMO_ANIMAL */
-	0, /* 56 */
-	0, /* 57 */
-	0, /* 58 */
-	0, /* 59 */
-	EGO_EXTRA_MIGHT1, /* 60 = EGO_EXTRA_MIGHT */
-	EGO_EXTRA_SHOTS, /* 61 = EGO_EXTRA_SHOTS */
-	0, /* 62 */
-	0, /* 63 */
-	EGO_VELOCITY, /* 64 = EGO_VELOCITY */
-	EGO_ACCURACY, /* 65 = EGO_ACCURACY */
-	0, /* 66 */
-	EGO_SLAY_ORC, /* 67 = EGO_SLAY_ORC */
-	EGO_POWER, /* 68 = EGO_POWER */
-	0, /* 69 */
-	0, /* 70 */
-	EGO_WEST, /* 71 = EGO_WEST */
-	EGO_BLESS_BLADE, /* 72 = EGO_BLESS_BLADE */
-	EGO_SLAY_DEMON,	/* 73 = EGO_SLAY_DEMON */
-	EGO_SLAY_TROLL,	/* 74 = EGO_SLAY_TROLL */
-	0, /* 75 */
-	0, /* 76 */
-	EGO_WOUNDING, /* 77 = EGO_AMMO_WOUNDING */
-	0, /* 78 */
-	0, /* 79 */
-	0, /* 80 */
-	EGO_LITE, /* 81 = EGO_LITE */
-	EGO_AGILITY, /* 82 = EGO_AGILITY */
-	0, /* 83 */
-	0, /* 84 */
-	EGO_SLAY_GIANT,	/* 85 = EGO_SLAY_GIANT */
-	EGO_TELEPATHY, /* 86 = EGO_TELEPATHY */
-	EGO_ELVENKIND, /* 87 = EGO_ELVENKIND (XXX) */
-	0, /* 88 */
-	0, /* 89 */
-	0, /* Extra attack ego-items are lost. */
-	EGO_AMAN, /* 91 = EGO_AMAN */
-	0, /* 92 */
-	0, /* 93 */
-	0, /* 94 */
-	0, /* 95 */
-	0, /* 96 */
-	0, /* 97 */
-	0, /* 98 */
-	0, /* 99 */
-	0, /* 100 */
-	0, /* 101 */
-	0, /* 102 */
-	0, /* 103 */
-	EGO_WEAKNESS, /* 104 = EGO_WEAKNESS */
-	EGO_STUPIDITY, /* 105 = EGO_STUPIDITY */
-	EGO_NAIVETY, /* 106 = EGO_DULLNESS */
-	EGO_SICKLINESS,	/* 107 = EGO_SICKLINESS */
-	EGO_CLUMSINESS,	/* 108 = EGO_CLUMSINESS */
-	EGO_UGLINESS, /* 109 = EGO_UGLINESS */
-	EGO_TELEPORTATION, /* 110 = EGO_TELEPORTATION */
-	0, /* 111 */
-	EGO_IRRITATION,	/* 112 = EGO_IRRITATION */
-	EGO_VULNERABILITY, /* 113 = EGO_VULNERABILITY */
-	EGO_ENVELOPING,	/* 114 = EGO_ENVELOPING */
-	0, /* 115 */
-	EGO_SLOWNESS, /* 116 = EGO_SLOWNESS */
-	EGO_NOISE, /* 117 = EGO_NOISE */
-	EGO_TORMENT, /* 118 = EGO_GREAT_MASS */
-	0, /* 119 */
-	EGO_BACKBITING,	/* 120 = EGO_BACKBITING */
-	0, /* 121 */
-	0, /* 122 */
-	0, /* 123 */
-	EGO_MORGUL,	/* 124 = EGO_MORGUL */
-	0, /* 125 */
-	EGO_SHATTERED, /* 126 = EGO_SHATTERED */
-	EGO_BLASTED	/* 127 = EGO_BLASTED (XXX) */
+static byte convert_ego_item[128] =
+{
+	0,					/* 0 */
+	EGO_RESISTANCE,		/* 1 = EGO_RESIST (XXX) */
+	EGO_RESIST_ACID,	/* 2 = EGO_RESIST_A (XXX) */
+	EGO_RESIST_FIRE,	/* 3 = EGO_RESIST_F (XXX) */
+	EGO_RESIST_COLD,	/* 4 = EGO_RESIST_C (XXX) */
+	EGO_RESIST_ELEC,	/* 5 = EGO_RESIST_E (XXX) */
+	EGO_HA,				/* 6 = EGO_HA */
+	EGO_DF,				/* 7 = EGO_DF */
+	EGO_SLAY_ANIMAL,	/* 8 = EGO_SLAY_ANIMAL */
+	EGO_SLAY_DRAGON,	/* 9 = EGO_SLAY_DRAGON */
+	EGO_SLAY_EVIL,		/* 10 = EGO_SLAY_EVIL (XXX) */
+	EGO_SLAY_UNDEAD,	/* 11 = EGO_SLAY_UNDEAD (XXX) */
+	EGO_BRAND_FIRE,		/* 12 = EGO_FT */
+	EGO_BRAND_COLD,		/* 13 = EGO_FB */
+	EGO_FREE_ACTION,	/* 14 = EGO_FREE_ACTION (XXX) */
+	EGO_SLAYING,		/* 15 = EGO_SLAYING */
+	0,					/* 16 */
+	0,					/* 17 */
+	EGO_SLOW_DESCENT,	/* 18 = EGO_SLOW_DESCENT */
+	EGO_SPEED,			/* 19 = EGO_SPEED */
+	EGO_STEALTH,		/* 20 = EGO_STEALTH (XXX) */
+	0,					/* 21 */
+	0,					/* 22 */
+	0,					/* 23 */
+	EGO_INTELLIGENCE,	/* 24 = EGO_INTELLIGENCE */
+	EGO_WISDOM,			/* 25 = EGO_WISDOM */
+	EGO_SERENITY,	/* 26 = EGO_INFRAVISION */
+	EGO_MIGHT,			/* 27 = EGO_MIGHT */
+	EGO_LORDLINESS,		/* 28 = EGO_LORDLINESS */
+	EGO_MAGI,			/* 29 = EGO_MAGI (XXX) */
+	EGO_BEAUTY,			/* 30 = EGO_BEAUTY */
+	EGO_SEEING,			/* 31 = EGO_SEEING (XXX) */
+	EGO_REGENERATION,	/* 32 = EGO_REGENERATION */
+	0,					/* 33 */
+	0,					/* 34 */
+	0,					/* 35 */
+	0,					/* 36 */
+	0,					/* 37 */
+	EGO_PERMANENCE,		/* 38 = EGO_ROBE_MAGI */
+	EGO_PROTECTION,		/* 39 = EGO_PROTECTION */
+	0,					/* 40 */
+	0,					/* 41 */
+	0,					/* 42 */
+	EGO_BRAND_FIRE,		/* 43 = EGO_FIRE (XXX) */
+	EGO_HURT_EVIL,		/* 44 = EGO_AMMO_EVIL */
+	EGO_HURT_DRAGON,	/* 45 = EGO_AMMO_DRAGON */
+	0,					/* 46 */
+	0,					/* 47 */
+	0,					/* 48 */
+	0,					/* 49 */
+	EGO_FLAME,			/* 50 = EGO_AMMO_FIRE */
+	0,					/* 51 */	/* oops */
+	EGO_FROST,			/* 52 = EGO_AMMO_SLAYING */
+	0,					/* 53 */
+	0,					/* 54 */
+	EGO_HURT_ANIMAL,	/* 55 = EGO_AMMO_ANIMAL */
+	0,					/* 56 */
+	0,					/* 57 */
+	0,					/* 58 */
+	0,					/* 59 */
+	EGO_EXTRA_MIGHT1,	/* 60 = EGO_EXTRA_MIGHT */
+	EGO_EXTRA_SHOTS,	/* 61 = EGO_EXTRA_SHOTS */
+	0,					/* 62 */
+	0,					/* 63 */
+	EGO_VELOCITY,		/* 64 = EGO_VELOCITY */
+	EGO_ACCURACY,		/* 65 = EGO_ACCURACY */
+	0,					/* 66 */
+	EGO_SLAY_ORC,		/* 67 = EGO_SLAY_ORC */
+	EGO_POWER,			/* 68 = EGO_POWER */
+	0,					/* 69 */
+	0,					/* 70 */
+	EGO_WEST,			/* 71 = EGO_WEST */
+	EGO_BLESS_BLADE,	/* 72 = EGO_BLESS_BLADE */
+	EGO_SLAY_DEMON,		/* 73 = EGO_SLAY_DEMON */
+	EGO_SLAY_TROLL,		/* 74 = EGO_SLAY_TROLL */
+	0,					/* 75 */
+	0,					/* 76 */
+	EGO_WOUNDING,		/* 77 = EGO_AMMO_WOUNDING */
+	0,					/* 78 */
+	0,					/* 79 */
+	0,					/* 80 */
+	EGO_LITE,			/* 81 = EGO_LITE */
+	EGO_AGILITY,		/* 82 = EGO_AGILITY */
+	0,					/* 83 */
+	0,					/* 84 */
+	EGO_SLAY_GIANT,		/* 85 = EGO_SLAY_GIANT */
+	EGO_TELEPATHY,		/* 86 = EGO_TELEPATHY */
+	EGO_ELVENKIND,		/* 87 = EGO_ELVENKIND (XXX) */
+	0,					/* 88 */
+	0,					/* 89 */
+	0,				/* Extra attack ego-items are lost. */
+	EGO_AMAN,			/* 91 = EGO_AMAN */
+	0,					/* 92 */
+	0,					/* 93 */
+	0,					/* 94 */
+	0,					/* 95 */
+	0,					/* 96 */
+	0,					/* 97 */
+	0,					/* 98 */
+	0,					/* 99 */
+	0,					/* 100 */
+	0,					/* 101 */
+	0,					/* 102 */
+	0,					/* 103 */
+	EGO_WEAKNESS,		/* 104 = EGO_WEAKNESS */
+	EGO_STUPIDITY,		/* 105 = EGO_STUPIDITY */
+	EGO_NAIVETY,		/* 106 = EGO_DULLNESS */
+	EGO_SICKLINESS,		/* 107 = EGO_SICKLINESS */
+	EGO_CLUMSINESS,		/* 108 = EGO_CLUMSINESS */
+	EGO_UGLINESS,		/* 109 = EGO_UGLINESS */
+	EGO_TELEPORTATION,	/* 110 = EGO_TELEPORTATION */
+	0,					/* 111 */
+	EGO_IRRITATION,		/* 112 = EGO_IRRITATION */
+	EGO_VULNERABILITY,	/* 113 = EGO_VULNERABILITY */
+	EGO_ENVELOPING,		/* 114 = EGO_ENVELOPING */
+	0,					/* 115 */
+	EGO_SLOWNESS,		/* 116 = EGO_SLOWNESS */
+	EGO_NOISE,			/* 117 = EGO_NOISE */
+	EGO_TORMENT,		/* 118 = EGO_GREAT_MASS */
+	0,					/* 119 */
+	EGO_BACKBITING,		/* 120 = EGO_BACKBITING */
+	0,					/* 121 */
+	0,					/* 122 */
+	0,					/* 123 */
+	EGO_MORGUL,			/* 124 = EGO_MORGUL */
+	0,					/* 125 */
+	EGO_SHATTERED,		/* 126 = EGO_SHATTERED */
+	EGO_BLASTED			/* 127 = EGO_BLASTED (XXX) */
 };
 
 
@@ -824,19 +732,19 @@ static byte convert_ego_item[128] = {
  * a complete hack, items which are inscribed with "uncursed" will be
  * "uncursed" when imported from pre-2.7.9 savefiles.
  *
- * Oangband 0.3.0 changed how rods and wands work, so old-style pvals 
- * are converted.  It also changed how artifact and object activations 
- * work, so code is included to properly translate old-style activatable 
+ * Oangband 0.3.0 changed how rods and wands work, so old-style pvals
+ * are converted.  It also changed how artifact and object activations
+ * work, so code is included to properly translate old-style activatable
  * items. -LM-
  *
- * Oangband 0.3.6 changed the object and artifact indexes, so old items 
+ * Oangband 0.3.6 changed the object and artifact indexes, so old items
  * must be converted to new. -LM-
  *
  * Change extra might to non-pval form if needed -LM-
  *
  * Deal with themed level, gylphs/traps count, player ghosts -LM-
  */
-static void rd_item(object_type * o_ptr)
+static void rd_item(object_type *o_ptr)
 {
 	byte old_dd;
 	byte old_ds;
@@ -919,7 +827,7 @@ static void rd_item(object_type * o_ptr)
 	strip_bytes(12);
 
 	/* Old version */
-	if (older_than(2, 8, 0))
+	if (older_than(2,8,0))
 	{
 		/* Old something */
 		strip_bytes(2);
@@ -932,7 +840,7 @@ static void rd_item(object_type * o_ptr)
 		rd_s16b(&o_ptr->held_m_idx);
 	}
 
-	if (older_than(2, 8, 2))
+	if (older_than(2,8,2))
 	{
 		/* Old special powers */
 		strip_bytes(2);
@@ -963,8 +871,7 @@ static void rd_item(object_type * o_ptr)
 		for (i = 0; i < FEEL_MAX; i++)
 		{
 			/* Skip "empty" feelings */
-			if (feel_text[i] == NULL)
-				continue;
+			if (feel_text[i] == NULL) continue;
 
 			/* Found a match */
 			if (streq(buf, feel_text[i]))
@@ -982,8 +889,7 @@ static void rd_item(object_type * o_ptr)
 	}
 
 	/* Save the inscription */
-	if (buf[0])
-		o_ptr->note = quark_add(buf);
+	if (buf[0]) o_ptr->note = quark_add(buf);
 
 
 	/* Mega-Hack -- handle "dungeon objects" later */
@@ -1026,15 +932,14 @@ static void rd_item(object_type * o_ptr)
 
 
 	/* Hack -- notice "broken" items */
-	if (k_ptr->cost <= 0)
-		o_ptr->ident |= (IDENT_BROKEN);
+	if (k_ptr->cost <= 0) o_ptr->ident |= (IDENT_BROKEN);
 
 
 	/* Hack -- the "gold" values changed in 2.7.8 */
 	if (older_than(2, 7, 8) && (o_ptr->tval == TV_GOLD))
 	{
 		/* Extract the value */
-		o_ptr->pval = (s16b) old_cost;
+		o_ptr->pval = (s16b)old_cost;
 
 		/* Done */
 		return;
@@ -1047,28 +952,10 @@ static void rd_item(object_type * o_ptr)
 	/* Ensure that old-style rods and wands obtain appropriate pvals. */
 	if (o_older_than(0, 3, 0))
 	{
-		if (o_ptr->tval == TV_ROD)
-			o_ptr->pval = k_ptr->pval * o_ptr->number;
-		if (o_ptr->tval == TV_WAND)
-			o_ptr->pval *= o_ptr->number;
+		if (o_ptr->tval == TV_ROD) o_ptr->pval = k_ptr->pval * o_ptr->number;
+		if (o_ptr->tval == TV_WAND) o_ptr->pval *= o_ptr->number;
 	}
 
-#if 1 /* BUG -- TNB */
-	/*
-	 * Fix a bug in the remember_recall option.
-	 */
-	if ((o_ptr->tval == TV_ROD) &&
-		(o_ptr->pval != k_ptr->pval * o_ptr->number))
-	{
-		plog_fmt("The pval of%s %d Rod%s of %s\n"
-			"was incorrectly set to %d.\n\n"
-			"The pval has been changed to %d.",
-			(o_ptr->number > 1) ? " a stack of" : "", o_ptr->number,
-			(o_ptr->number > 1) ? "s" : "", k_name + k_ptr->name,
-			o_ptr->pval, k_ptr->pval * o_ptr->number);
-		o_ptr->pval = k_ptr->pval * o_ptr->number;
-	}
-#endif /* BUG -- TNB */
 
 	/* Repair non "wearable" items */
 	if (!wearable_p(o_ptr))
@@ -1084,8 +971,7 @@ static void rd_item(object_type * o_ptr)
 		o_ptr->ds = k_ptr->ds;
 
 		/* Acquire correct weight, unless an artifact. */
-		if (!o_ptr->name1)
-			o_ptr->weight = k_ptr->weight;
+		if (!o_ptr->name1) o_ptr->weight = k_ptr->weight;
 
 
 		/* All done */
@@ -1103,8 +989,9 @@ static void rd_item(object_type * o_ptr)
 		o_ptr->name2 = convert_ego_item[o_ptr->name2];
 
 		/* Hack -- fix some "Ammo" */
-		if ((o_ptr->tval == TV_BOLT) || (o_ptr->tval == TV_ARROW) ||
-			(o_ptr->tval == TV_SHOT))
+		if ((o_ptr->tval == TV_BOLT) ||
+		    (o_ptr->tval == TV_ARROW) ||
+		    (o_ptr->tval == TV_SHOT))
 		{
 			/* Special ego-item indexes */
 			if (o_ptr->name2 == EGO_BRAND_FIRE)
@@ -1213,8 +1100,7 @@ static void rd_item(object_type * o_ptr)
 
 		/* Hack -- shift a few old artifact indexes. */
 		if ((o_older_than(0, 2, 0)) && (o_ptr->name1 < 14) &&
-			(o_ptr->name1 > 7))
-			o_ptr->name1++;
+			(o_ptr->name1 > 7)) o_ptr->name1++;
 
 		/* Artifact indexes changed in Oangband 0.3.6. Convert old to new. */
 		if (o_older_than(0, 3, 6))
@@ -1235,8 +1121,7 @@ static void rd_item(object_type * o_ptr)
 		a_ptr = &a_info[o_ptr->name1];
 
 		/* Verify that artifact */
-		if (!a_ptr->name)
-			o_ptr->name1 = 0;
+		if (!a_ptr->name) o_ptr->name1 = 0;
 	}
 
 	/* Paranoia */
@@ -1248,29 +1133,25 @@ static void rd_item(object_type * o_ptr)
 		e_ptr = &e_info[o_ptr->name2];
 
 		/* Verify that ego-item */
-		if (!e_ptr->name)
-			o_ptr->name2 = 0;
+		if (!e_ptr->name) o_ptr->name2 = 0;
 	}
 
 	/* Acquire standard fields, unless the item is blasted or shattered. */
 	if ((o_ptr->name2 != EGO_BLASTED) && (o_ptr->name2 != EGO_SHATTERED))
-		o_ptr->ac = k_ptr->ac;
+		 o_ptr->ac = k_ptr->ac;
 	if ((o_ptr->name2 != EGO_BLASTED) && (o_ptr->name2 != EGO_SHATTERED))
-		o_ptr->dd = k_ptr->dd;
+		 o_ptr->dd = k_ptr->dd;
 	if ((o_ptr->name2 != EGO_BLASTED) && (o_ptr->name2 != EGO_SHATTERED))
-		o_ptr->ds = k_ptr->ds;
+		 o_ptr->ds = k_ptr->ds;
 
-	if (o_ptr->name2 == EGO_BALROG)
-		o_ptr->dd = old_dd;
-	if (o_ptr->name2 == EGO_DWARVEN)
-		o_ptr->ac += 5;
+	if (o_ptr->name2 == EGO_BALROG) o_ptr->dd = old_dd;
+	if (o_ptr->name2 == EGO_DWARVEN) o_ptr->ac += 5;
 
 	/* Acquire standard weight, unless an ego-item. */
-	if (!o_ptr->name2)
-		o_ptr->weight = k_ptr->weight;
+	if (!o_ptr->name2) o_ptr->weight = k_ptr->weight;
 
-	/* Starting with Oangband 0.3.0, dragon scale mail activations are assigned 
-	 * to the object like any other quality.  Perform this task for old dragon 
+	/* Starting with Oangband 0.3.0, dragon scale mail activations are assigned
+	 * to the object like any other quality.  Perform this task for old dragon
 	 * scale mails. -LM-
 	 */
 	if ((o_older_than(0, 3, 0)) && (o_ptr->tval == TV_DRAG_ARMOR))
@@ -1278,45 +1159,20 @@ static void rd_item(object_type * o_ptr)
 		o_ptr->xtra1 = OBJECT_XTRA_TYPE_ACTIVATION;
 		switch (o_ptr->sval)
 		{
-			case SV_DRAGON_BLACK:
-				o_ptr->xtra2 = ACT_DRAGON_BLACK;
+			case SV_DRAGON_BLACK: o_ptr->xtra2 = ACT_DRAGON_BLACK; break;
+			case SV_DRAGON_BLUE: o_ptr->xtra2 = ACT_DRAGON_BLUE; break;
+			case SV_DRAGON_WHITE: o_ptr->xtra2 = ACT_DRAGON_WHITE; break;
+			case SV_DRAGON_RED: o_ptr->xtra2 = ACT_DRAGON_RED; break;
+			case SV_DRAGON_GREEN: o_ptr->xtra2 = ACT_DRAGON_GREEN; break;
+			case SV_DRAGON_MULTIHUED: o_ptr->xtra2 = ACT_DRAGON_MULTIHUED;
 				break;
-			case SV_DRAGON_BLUE:
-				o_ptr->xtra2 = ACT_DRAGON_BLUE;
-				break;
-			case SV_DRAGON_WHITE:
-				o_ptr->xtra2 = ACT_DRAGON_WHITE;
-				break;
-			case SV_DRAGON_RED:
-				o_ptr->xtra2 = ACT_DRAGON_RED;
-				break;
-			case SV_DRAGON_GREEN:
-				o_ptr->xtra2 = ACT_DRAGON_GREEN;
-				break;
-			case SV_DRAGON_MULTIHUED:
-				o_ptr->xtra2 = ACT_DRAGON_MULTIHUED;
-				break;
-			case SV_DRAGON_SHINING:
-				o_ptr->xtra2 = ACT_DRAGON_SHINING;
-				break;
-			case SV_DRAGON_LAW:
-				o_ptr->xtra2 = ACT_DRAGON_LAW;
-				break;
-			case SV_DRAGON_BRONZE:
-				o_ptr->xtra2 = ACT_DRAGON_BRONZE;
-				break;
-			case SV_DRAGON_GOLD:
-				o_ptr->xtra2 = ACT_DRAGON_GOLD;
-				break;
-			case SV_DRAGON_CHAOS:
-				o_ptr->xtra2 = ACT_DRAGON_CHAOS;
-				break;
-			case SV_DRAGON_BALANCE:
-				o_ptr->xtra2 = ACT_DRAGON_BALANCE;
-				break;
-			case SV_DRAGON_POWER:
-				o_ptr->xtra2 = ACT_DRAGON_POWER;
-				break;
+			case SV_DRAGON_SHINING: o_ptr->xtra2 = ACT_DRAGON_SHINING; break;
+			case SV_DRAGON_LAW: o_ptr->xtra2 = ACT_DRAGON_LAW; break;
+			case SV_DRAGON_BRONZE: o_ptr->xtra2 = ACT_DRAGON_BRONZE; break;
+			case SV_DRAGON_GOLD: o_ptr->xtra2 = ACT_DRAGON_GOLD; break;
+			case SV_DRAGON_CHAOS: o_ptr->xtra2 = ACT_DRAGON_CHAOS; break;
+			case SV_DRAGON_BALANCE: o_ptr->xtra2 = ACT_DRAGON_BALANCE; break;
+			case SV_DRAGON_POWER: o_ptr->xtra2 = ACT_DRAGON_POWER; break;
 		}
 	}
 
@@ -1328,8 +1184,7 @@ static void rd_item(object_type * o_ptr)
 	}
 
 	/* Hack -- extract the "broken" flag */
-	if (!o_ptr->pval < 0)
-		o_ptr->ident |= (IDENT_BROKEN);
+	if (!o_ptr->pval < 0) o_ptr->ident |= (IDENT_BROKEN);
 
 
 	/* Artifacts */
@@ -1352,15 +1207,13 @@ static void rd_item(object_type * o_ptr)
 		o_ptr->weight = a_ptr->weight;
 
 		/* Hack -- extract the "broken" flag */
-		if (!a_ptr->cost)
-			o_ptr->ident |= (IDENT_BROKEN);
+		if (!a_ptr->cost) o_ptr->ident |= (IDENT_BROKEN);
 
 		/* Hack -- assume "curse" */
 		if (older_than(2, 7, 9))
 		{
 			/* Hack -- assume cursed */
-			if (a_ptr->flags3 & (TR3_LIGHT_CURSE))
-				o_ptr->ident |= (IDENT_CURSED);
+			if (a_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 		}
 
 		/* If artifact index includes an activation, assign it. */
@@ -1380,23 +1233,20 @@ static void rd_item(object_type * o_ptr)
 		e_ptr = &e_info[o_ptr->name2];
 
 		/* Hack -- extract the "broken" flag */
-		if (!e_ptr->cost)
-			o_ptr->ident |= (IDENT_BROKEN);
+		if (!e_ptr->cost) o_ptr->ident |= (IDENT_BROKEN);
 
 		/* Hack -- assume "curse" */
 		if (older_than(2, 7, 9))
 		{
 			/* Hack -- assume cursed */
-			if (e_ptr->flags3 & (TR3_LIGHT_CURSE))
-				o_ptr->ident |= (IDENT_CURSED);
+			if (e_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 		}
 
 		/* Hack -- enforce legal pval */
 		if (e_ptr->flags1 & (TR1_PVAL_MASK))
 		{
 			/* Force a meaningful pval */
-			if (!o_ptr->pval)
-				o_ptr->pval = 1;
+			if (!o_ptr->pval) o_ptr->pval = 1;
 		}
 	}
 
@@ -1405,12 +1255,10 @@ static void rd_item(object_type * o_ptr)
 	if (older_than(2, 7, 9))
 	{
 		/* Hack -- assume cursed */
-		if (k_ptr->flags3 & (TR3_LIGHT_CURSE))
-			o_ptr->ident |= (IDENT_CURSED);
+		if (k_ptr->flags3 & (TR3_LIGHT_CURSE)) o_ptr->ident |= (IDENT_CURSED);
 
 		/* Hack -- apply "uncursed" incription */
-		if (streq(buf, "uncursed"))
-			o_ptr->ident &= ~(IDENT_CURSED);
+		if (streq(buf, "uncursed")) o_ptr->ident &= ~(IDENT_CURSED);
 	}
 }
 
@@ -1420,7 +1268,7 @@ static void rd_item(object_type * o_ptr)
 /*
  * Read a monster
  */
-static void rd_monster(monster_type * m_ptr)
+static void rd_monster(monster_type *m_ptr)
 {
 	byte tmp8u;
 	s16b tmp16u;
@@ -1429,12 +1277,10 @@ static void rd_monster(monster_type * m_ptr)
 	rd_s16b(&tmp16u);
 
 	/* Convert monster indexes for pre 0.5.1 savefiles. */
-	if (o_older_than(0, 5, 1))
-		m_ptr->r_idx = mon_index_conv[tmp16u];
+	if (o_older_than(0, 5, 1)) m_ptr->r_idx = mon_index_conv[tmp16u];
 
 	/* Otherwise, accept the index stored. */
-	else
-		m_ptr->r_idx = tmp16u;
+	else m_ptr->r_idx = tmp16u;
 
 	/* Read the other information */
 	rd_byte(&m_ptr->fy);
@@ -1449,10 +1295,8 @@ static void rd_monster(monster_type * m_ptr)
 	rd_byte(&m_ptr->monfear);
 
 	/* Oangband 0.3.3 added monster stasis. */
-	if (o_older_than(0, 3, 3))
-		rd_byte(&tmp8u);
-	else
-		rd_byte(&m_ptr->stasis);
+	if (o_older_than(0, 3, 3)) rd_byte(&tmp8u);
+	else rd_byte(&m_ptr->stasis);
 
 	/* Verify monster HPs. */
 	if ((o_older_than(0, 5, 1)) && (m_ptr->hp > m_ptr->maxhp))
@@ -1463,9 +1307,11 @@ static void rd_monster(monster_type * m_ptr)
 	 * Black Breath state.
 	 */
 	if (!o_older_than(0, 5, 0))
-		rd_byte(&m_ptr->black_breath);
-	if (!o_older_than(0, 5, 0))
-		rd_u32b(&m_ptr->smart);
+	{
+		rd_byte(&tmp8u);
+		m_ptr->black_breath = tmp8u;
+	}
+	if (!o_older_than(0, 5, 0)) rd_u32b(&m_ptr->smart);
 
 	/* Oangband 0.5.0 saves some more data not yet in use */
 	if (!o_older_than(0, 5, 0))
@@ -1482,7 +1328,7 @@ static void rd_monster(monster_type * m_ptr)
 		rd_byte(&m_ptr->harass);
 	}
 
-	/* 
+	/*
 	 * Monster mana.
 	 * 0.5.0 saves a placeholder.
 	 * 0.5.1 saves real data.
@@ -1493,8 +1339,7 @@ static void rd_monster(monster_type * m_ptr)
 	}
 
 	/* Spare */
-	if (!o_older_than(0, 5, 0))
-		rd_s16b(&tmp16u);
+	if (!o_older_than(0, 5, 0)) rd_s16b(&tmp16u);
 
 }
 
@@ -1592,7 +1437,7 @@ static void rd_lore(int r_idx)
 		rd_u32b(&l_ptr->flags4);
 		rd_u32b(&l_ptr->flags5);
 		rd_u32b(&l_ptr->flags6);
-
+		if (!o_older_than(1, 1, 0)) rd_u32b(&l_ptr->flags7);
 
 		/* Read the "Racial" monster limit per level */
 		rd_byte(&r_ptr->max_num);
@@ -1610,6 +1455,7 @@ static void rd_lore(int r_idx)
 	l_ptr->flags4 &= r_ptr->flags4;
 	l_ptr->flags5 &= r_ptr->flags5;
 	l_ptr->flags6 &= r_ptr->flags6;
+	if (!o_older_than(1, 1, 0)) l_ptr->flags7 &= r_ptr->flags7;
 }
 
 
@@ -1684,8 +1530,7 @@ static void rd_randomizer(void)
 	u16b tmp16u;
 
 	/* Old version */
-	if (older_than(2, 8, 0))
-		return;
+	if (older_than(2, 8, 0)) return;
 
 	/* Tmp */
 	rd_u16b(&tmp16u);
@@ -1703,74 +1548,7 @@ static void rd_randomizer(void)
 	Rand_quick = FALSE;
 }
 
-#if 1 /* TNB */
 
-static void convert_options(u32b flag[8], u32b mask[8])
-{
-	int i;
-
-	u32b flag_new[8] = { 0L };
-	u32b mask_new[8] = { 0L };
-
-	byte opt_map[OPT_MAX];
-
-	/* By default each option is unchanged */
-	for (i = 0; i < OPT_MAX; i++)
-		opt_map[i] = i;
-
-	if (o_older_than(0, 4, 0))
-	{
-		/* Map options to their new positions */
-		opt_map[14] = OPT_ring_bell;
-		opt_map[30] = OPT_easy_sense;
-		opt_map[31] = OPT_easy_open;
-#if 0
-		opt_map[42] = OPT_flow_by_sound;
-		opt_map[43] = OPT_flow_by_smell;
-#endif
-		opt_map[44] = OPT_easy_alter;
-		opt_map[45] = OPT_remember_recall;
-/*		opt_map[57] = OPT_empty_levels; */
-
-		/* Set new options to their defaults */
-		op_ptr->opt[OPT_metric] = option_norm[OPT_metric];
-	}
-
-	if (o_older_than(0, 4, 1))
-	{
-		/* Set new options to their defaults */
-		op_ptr->opt[OPT_verify_destroy_junk] =
-			option_norm[OPT_verify_destroy_junk];
-		op_ptr->opt[OPT_center_player] = option_norm[OPT_center_player];
-		op_ptr->opt[OPT_center_running] = option_norm[OPT_center_running];
-	}
-
-	/* Analyze the options */
-	for (i = 0; i < OPT_MAX; i++)
-	{
-		int old_os = i / 32;
-		int old_ob = i % 32;
-
-		int j = opt_map[i];
-		int new_os = j / 32;
-		int new_ob = j % 32;
-
-		if (flag[old_os] & (1L << old_ob))
-			flag_new[new_os] |= (1L << new_ob);
-
-		if (mask[old_os] & (1L << old_ob))
-			mask_new[new_os] |= (1L << new_ob);
-	}
-
-	for (i = 0; i < 8; i++)
-	{
-		dbwin("flag[%d] was %#lX is %#lX\n", i, flag[i], flag_new[i]);
-		flag[i] = flag_new[i];
-		mask[i] = mask_new[i];
-	}
-}
-
-#endif /* TNB */
 
 /*
  * Read options (ignore most pre-2.8.0 options)
@@ -1823,23 +1601,16 @@ static void rd_options(void)
 	rd_u16b(&c); /* Old Cheating options.  Cheaters get a freebe when they convert. */
 
 	/* Pre-2.8.0 savefiles are done */
-	if (older_than(2, 8, 0))
-		return;
+	if (older_than(2, 8, 0)) return;
 
 
 	/*** Normal Options ***/
 
 	/* Read the option flags */
-	for (n = 0; n < 8; n++)
-		rd_u32b(&flag[n]);
+	for (n = 0; n < 8; n++) rd_u32b(&flag[n]);
 
 	/* Read the option masks */
-	for (n = 0; n < 8; n++)
-		rd_u32b(&mask[n]);
-
-#if 1 /* TNB */
-	convert_options(flag, mask);
-#endif /* TNB */
+	for (n = 0; n < 8; n++) rd_u32b(&mask[n]);
 
 	/* Analyze the options */
 	for (i = 0; i < OPT_MAX; i++)
@@ -1874,12 +1645,10 @@ static void rd_options(void)
 	/*** Window Options ***/
 
 	/* Read the window flags */
-	for (n = 0; n < 8; n++)
-		rd_u32b(&flag[n]);
+	for (n = 0; n < 8; n++) rd_u32b(&flag[n]);
 
 	/* Read the window masks */
-	for (n = 0; n < 8; n++)
-		rd_u32b(&mask[n]);
+	for (n = 0; n < 8; n++) rd_u32b(&mask[n]);
 
 	/* Analyze the options */
 	for (n = 0; n < 8; n++)
@@ -1939,18 +1708,17 @@ static void rd_ghost(void)
 
 
 /* String-handling function from Greg Wooledge's random artifact generator. */
-static char *my_strdup(const char *s)
+static char *my_strdup (const char *s)
 {
-	char *t = malloc(strlen(s) + 1);
-	if (t)
-		strcpy(t, s);
+	char *t = malloc(strlen (s) + 1);
+	if (t) strcpy (t, s);
 	return t;
 }
 
 
 /*
- * Read the saved random artifacts from a savefile, and add them to the 
- * a_name structure.  This code is adopted from Greg Wooledge's random 
+ * Read the saved random artifacts from a savefile, and add them to the
+ * a_name structure.  This code is adopted from Greg Wooledge's random
  * artifacts.
  */
 static int convert_saved_names(void)
@@ -1985,7 +1753,7 @@ static int convert_saved_names(void)
 	name_size = 1;
 	for (i = 0; i < MAX_A_IDX; i++)
 	{
-		name_size += strlen(names[i]) + 1; /* skip first char */
+		name_size += strlen(names[i]) + 1;	/* skip first char */
 	}
 	if ((a_base = ralloc(name_size)) == NULL)
 	{
@@ -1994,18 +1762,18 @@ static int convert_saved_names(void)
 	}
 
 
-	a_next = a_base + 1; /* skip first char */
+	a_next = a_base + 1;	/* skip first char */
 	for (i = 0; i < MAX_A_IDX; i++)
 	{
 		strcpy(a_next, names[i]);
-		if (a_info[i].tval > 0)	/* skip unused! */
+		if (a_info[i].tval > 0)		/* skip unused! */
 			a_info[i].name = a_next - a_base;
 		a_next += strlen(names[i]) + 1;
 	}
 
 
 	/* Free some of our now unneeded memory. */
-	KILL(a_name, char);
+	KILL (a_name, char);
 	for (i = ART_MIN_RANDOM; i < MAX_A_IDX; i++)
 	{
 		free(names[i]);
@@ -2040,15 +1808,14 @@ static errr rd_extra(void)
 	rd_byte(&p_ptr->prace);
 	rd_byte(&p_ptr->pclass);
 	rd_byte(&p_ptr->psex);
-	rd_byte(&tmp8u); /* oops */
+	rd_byte(&tmp8u);	/* oops */
 
 	/* Repair psex (2.8.1 beta) */
-	if (p_ptr->psex > MAX_SEXES - 1)
-		p_ptr->psex = MAX_SEXES - 1;
+	if (p_ptr->psex > MAX_SEXES - 1) p_ptr->psex = MAX_SEXES - 1;
 
 	/* Special Race/Class info */
 	rd_byte(&p_ptr->hitdie);
-	rd_byte(&p_ptr->expfact);
+	strip_bytes(1);
 
 	/* Age/Height/Weight */
 	rd_s16b(&p_ptr->age);
@@ -2056,12 +1823,10 @@ static errr rd_extra(void)
 	rd_s16b(&p_ptr->wt);
 
 	/* Read the stat info */
-	for (i = 0; i < 6; i++)
-		rd_s16b(&p_ptr->stat_max[i]);
-	for (i = 0; i < 6; i++)
-		rd_s16b(&p_ptr->stat_cur[i]);
+	for (i = 0; i < A_MAX; i++) rd_s16b(&p_ptr->stat_max[i]);
+	for (i = 0; i < A_MAX; i++) rd_s16b(&p_ptr->stat_cur[i]);
 
-	strip_bytes(24); /* oops */
+	strip_bytes(24);	/* oops */
 
 	rd_s32b(&p_ptr->au);
 
@@ -2082,21 +1847,30 @@ static errr rd_extra(void)
 	rd_s16b(&p_ptr->max_depth);
 
 	/* Hack -- Repair maximum player level */
-	if (p_ptr->max_lev < p_ptr->lev)
-		p_ptr->max_lev = p_ptr->lev;
+	if (p_ptr->max_lev < p_ptr->lev) p_ptr->max_lev = p_ptr->lev;
 
 	/* Hack -- Repair maximum dungeon level */
-	if (p_ptr->max_depth < 0)
-		p_ptr->max_depth = 1;
+	if (p_ptr->max_depth < 0) p_ptr->max_depth = 1;
 
 	/* More info */
-	strip_bytes(8);
+	if (!o_older_than(0, 6, 2))
+	{
+		rd_s16b(&p_ptr->speed_boost);
+		rd_s16b(&p_ptr->heighten_power);
+	}
+	else strip_bytes(4);
+	if (!o_older_than(1, 1, 0))
+	{
+		rd_byte(&p_ptr->attune_tval);
+		rd_byte(&p_ptr->attune_sval);
+	}
+	else strip_bytes(2);
+	strip_bytes(2);
 	rd_s16b(&p_ptr->sc);
 	strip_bytes(2);
 
 	/* Ignore old redundant info */
-	if (older_than(2, 7, 7))
-		strip_bytes(24);
+	if (older_than(2, 7, 7)) strip_bytes(24);
 
 	/* Read the flags */
 	strip_bytes(2);	/* Old "rest" */
@@ -2138,8 +1912,7 @@ static errr rd_extra(void)
 	rd_s16b(&p_ptr->oppose_pois);
 
 	/* Old redundant flags */
-	if (older_than(2, 7, 7))
-		strip_bytes(34);
+	if (older_than(2, 7, 7)) strip_bytes(34);
 
 
 	if (!o_older_than(0, 3, 5))
@@ -2149,33 +1922,31 @@ static errr rd_extra(void)
 	}
 	else
 	{
-		rd_byte(&tmp8u); /* Old confusing attack */
+		rd_byte(&tmp8u);	/* Old confusing attack */
 	}
 
-	rd_byte(&tmp8u); /* oops */
-	rd_byte(&tmp8u); /* oops */
+	rd_byte(&tmp8u);	/* oops */
+	rd_byte(&tmp8u);	/* oops */
 
-	rd_byte((byte *) & p_ptr->black_breath); /* Status of Black Breath. */
+	rd_byte((byte *) &p_ptr->black_breath);	/* Status of Black Breath. */
 
 	rd_byte(&p_ptr->searching);
 
+	/* Was maximize mode */
+	rd_byte(&tmp8u);
 
 	/* If using an old Angband or a version of O based on an old Angband,
-	 * use the old maximize and preserve bytes.
+	 * use the old preserve byte.
 	 */
 
 	rd_byte(&tmp8u);
-	if (older_than(2, 8, 5))
-		adult_maximize = tmp8u;
-	rd_byte(&tmp8u);
-	if (older_than(2, 8, 5))
-		adult_preserve = tmp8u;
+	if (older_than(2, 8, 5)) adult_preserve = tmp8u;
 
 	/* Current shapechange. Note: this byte is related to random artifacts
 	 * in some versions of Standard Angband */
 	rd_byte(&p_ptr->schange);
 
-	/* The number of the bone file (if any) that player ghosts should use to 
+	/* The number of the bone file (if any) that player ghosts should use to
 	 * reacquire a name, sex, class, and race.
 	 */
 	rd_byte(&bones_selector);
@@ -2195,14 +1966,23 @@ static errr rd_extra(void)
 	/* What themed levels have already appeared? */
 	rd_u32b(&p_ptr->themed_level_appeared);
 
-	for (i = 0; i < 24; i++)
-		rd_byte(&squelch_level[i]);
-	for (i = 0; i < 15; i++)
-		rd_byte(&tmp8u);
+	/* Item Squelch */
+	for (i = 0; i < 24; i++) rd_byte(&squelch_level[i]);
+	for (i = 0; i < 15; i++) rd_byte(&tmp8u);
+
+	/* Specialty Abilities -BR- */
+        if (!o_older_than(0, 5, 3))
+	{
+		for (i = 0; i < MAX_SPECIALTIES; i++) rd_byte(&p_ptr->specialty_order[i]);
+	}
+	else
+	{
+		for (i = 0; i < MAX_SPECIALTIES; i++) p_ptr->specialty_order[i] = SP_NO_SPECIALTY;
+		strip_bytes(10);
+	}
 
 	/* Skip the flags */
-	strip_bytes(12);
-
+	strip_bytes(2);
 
 	/* Hack -- the two "special seeds" */
 	rd_u32b(&seed_flavor);
@@ -2247,17 +2027,10 @@ static errr rd_extra(void)
 
 
 	/* Read spell info */
-	rd_u32b(&p_ptr->spell_learned1);
-	rd_u32b(&p_ptr->spell_learned2);
+	strip_bytes(8);
 	rd_u32b(&p_ptr->spell_worked1);
 	rd_u32b(&p_ptr->spell_worked2);
-	rd_u32b(&p_ptr->spell_forgotten1);
-	rd_u32b(&p_ptr->spell_forgotten2);
-
-	for (i = 0; i < 64; i++)
-	{
-		rd_byte(&p_ptr->spell_order[i]);
-	}
+	strip_bytes(72);
 
 	return (0);
 }
@@ -2293,8 +2066,7 @@ static errr rd_inventory(void)
 		rd_u16b(&n);
 
 		/* Nope, we reached the end */
-		if (n == 0xFFFF)
-			break;
+		if (n == 0xFFFF) break;
 
 		/* Get local object */
 		i_ptr = &object_type_body;
@@ -2312,12 +2084,10 @@ static errr rd_inventory(void)
 		}
 
 		/* Hack -- verify item */
-		if (!i_ptr->k_idx)
-			return (53);
+		if (!i_ptr->k_idx) return(53);
 
 		/* Hack -- convert old slot numbers */
-		if (older_than(2, 7, 4))
-			n = convert_slot(n);
+		if (older_than(2, 7, 4)) n = convert_slot(n);
 
 		/* Wield equipment */
 		if (n >= INVEN_WIELD)
@@ -2372,9 +2142,9 @@ static void rd_messages(void)
 {
 	int i;
 	char buf[128];
+	u16b tmp16u;
 
 	s16b num;
-	u16b tmp16u;
 
 	/* Total */
 	rd_s16b(&num);
@@ -2402,27 +2172,27 @@ static void rd_messages(void)
 /*
  * Old "cave grid" flags -- saved in savefile
  */
-#define OLD_GRID_W_01	0x0001 /* Wall type (bit 1) */
-#define OLD_GRID_W_02	0x0002 /* Wall type (bit 2) */
-#define OLD_GRID_PERM	0x0004 /* Wall type is permanent */
-#define OLD_GRID_QQQQ	0x0008 /* Unused */
-#define OLD_GRID_MARK	0x0010 /* Grid is memorized */
-#define OLD_GRID_GLOW	0x0020 /* Grid is illuminated */
-#define OLD_GRID_ROOM	0x0040 /* Grid is part of a room */
-#define OLD_GRID_ICKY	0x0080 /* Grid is anti-teleport */
+#define OLD_GRID_W_01	0x0001	/* Wall type (bit 1) */
+#define OLD_GRID_W_02	0x0002	/* Wall type (bit 2) */
+#define OLD_GRID_PERM	0x0004	/* Wall type is permanent */
+#define OLD_GRID_QQQQ	0x0008	/* Unused */
+#define OLD_GRID_MARK	0x0010	/* Grid is memorized */
+#define OLD_GRID_GLOW	0x0020	/* Grid is illuminated */
+#define OLD_GRID_ROOM	0x0040	/* Grid is part of a room */
+#define OLD_GRID_ICKY	0x0080	/* Grid is anti-teleport */
 
 /*
  * Masks for the new grid types
  */
-#define OLD_GRID_WALL_MASK	0x0003 /* Wall type */
+#define OLD_GRID_WALL_MASK	0x0003	/* Wall type */
 
 /*
  * Legal results of OLD_GRID_WALL_MASK
  */
-#define OLD_GRID_WALL_NONE		0x0000 /* No wall */
-#define OLD_GRID_WALL_MAGMA		0x0001 /* Magma vein */
-#define OLD_GRID_WALL_QUARTZ	0x0002 /* Quartz vein */
-#define OLD_GRID_WALL_GRANITE	0x0003 /* Granite wall */
+#define OLD_GRID_WALL_NONE		0x0000	/* No wall */
+#define OLD_GRID_WALL_MAGMA		0x0001	/* Magma vein */
+#define OLD_GRID_WALL_QUARTZ	0x0002	/* Quartz vein */
+#define OLD_GRID_WALL_GRANITE	0x0003	/* Granite wall */
 
 
 /*
@@ -2441,7 +2211,7 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 	u16b limit;
 
 	/* Read the dungeon */
-	for (y = x = 0; y < DUNGEON_HGT;)
+	for (y = x = 0; y < DUNGEON_HGT; )
 	{
 		/* Extract some RLE info */
 		rd_byte(&count);
@@ -2457,12 +2227,9 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 			if (older_than(2, 7, 5))
 			{
 				/* Extract the old "info" flags */
-				if ((tmp8u >> 4) & 0x1)
-					info |= (CAVE_ROOM);
-				if ((tmp8u >> 5) & 0x1)
-					info |= (CAVE_MARK);
-				if ((tmp8u >> 6) & 0x1)
-					info |= (CAVE_GLOW);
+				if ((tmp8u >> 4) & 0x1) info |= (CAVE_ROOM);
+				if ((tmp8u >> 5) & 0x1) info |= (CAVE_MARK);
+				if ((tmp8u >> 6) & 0x1) info |= (CAVE_GLOW);
 
 				/* Hack -- process old style "light" */
 				if (info & (CAVE_GLOW))
@@ -2479,26 +2246,26 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 				/* Process the "floor type" */
 				switch (tmp8u & 0x0F)
 				{
-						/* Lite Room Floor */
+					/* Lite Room Floor */
 					case 2:
 					{
 						info |= (CAVE_GLOW);
 					}
 
-						/* Dark Room Floor */
+					/* Dark Room Floor */
 					case 1:
 					{
 						info |= (CAVE_ROOM);
 						break;
 					}
 
-						/* Lite Vault Floor */
+					/* Lite Vault Floor */
 					case 4:
 					{
 						info |= (CAVE_GLOW);
 					}
 
-						/* Dark Vault Floor */
+					/* Dark Vault Floor */
 					case 3:
 					{
 						info |= (CAVE_ROOM);
@@ -2506,34 +2273,34 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 						break;
 					}
 
-						/* Corridor Floor */
+					/* Corridor Floor */
 					case 5:
 					{
 						break;
 					}
 
-						/* Perma-wall */
+					/* Perma-wall */
 					case 15:
 					{
 						feat = FEAT_PERM_SOLID;
 						break;
 					}
 
-						/* Granite wall */
+					/* Granite wall */
 					case 12:
 					{
 						feat = FEAT_WALL_EXTRA;
 						break;
 					}
 
-						/* Quartz vein */
+					/* Quartz vein */
 					case 13:
 					{
 						feat = FEAT_QUARTZ;
 						break;
 					}
 
-						/* Magma vein */
+					/* Magma vein */
 					case 14:
 					{
 						feat = FEAT_MAGMA;
@@ -2546,24 +2313,20 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 			else
 			{
 				/* The old "vault" flag */
-				if (tmp8u & (OLD_GRID_ICKY))
-					info |= (CAVE_ICKY);
+				if (tmp8u & (OLD_GRID_ICKY)) info |= (CAVE_ICKY);
 
 				/* The old "room" flag */
-				if (tmp8u & (OLD_GRID_ROOM))
-					info |= (CAVE_ROOM);
+				if (tmp8u & (OLD_GRID_ROOM)) info |= (CAVE_ROOM);
 
 				/* The old "glow" flag */
-				if (tmp8u & (OLD_GRID_GLOW))
-					info |= (CAVE_GLOW);
+				if (tmp8u & (OLD_GRID_GLOW)) info |= (CAVE_GLOW);
 
 				/* The old "mark" flag */
-				if (tmp8u & (OLD_GRID_MARK))
-					info |= (CAVE_MARK);
+				if (tmp8u & (OLD_GRID_MARK)) info |= (CAVE_MARK);
 
 				/* The old "wall" flags -- granite wall */
 				if ((tmp8u & (OLD_GRID_WALL_MASK)) ==
-					OLD_GRID_WALL_GRANITE)
+				    OLD_GRID_WALL_GRANITE)
 				{
 					/* Permanent wall */
 					if (tmp8u & (OLD_GRID_PERM))
@@ -2580,7 +2343,7 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 
 				/* The old "wall" flags -- quartz vein */
 				else if ((tmp8u & (OLD_GRID_WALL_MASK)) ==
-					OLD_GRID_WALL_QUARTZ)
+				         OLD_GRID_WALL_QUARTZ)
 				{
 					/* Assume no treasure */
 					feat = FEAT_QUARTZ;
@@ -2588,7 +2351,7 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 
 				/* The old "wall" flags -- magma vein */
 				else if ((tmp8u & (OLD_GRID_WALL_MASK)) ==
-					OLD_GRID_WALL_MAGMA)
+				         OLD_GRID_WALL_MAGMA)
 				{
 					/* Assume no treasure */
 					feat = FEAT_MAGMA;
@@ -2608,8 +2371,7 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 				x = 0;
 
 				/* Advance/Wrap */
-				if (++y >= DUNGEON_HGT)
-					break;
+				if (++y >= DUNGEON_HGT) break;
 			}
 		}
 	}
@@ -2662,12 +2424,11 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 
 
 		/* Skip dead objects */
-		if (!i_ptr->k_idx)
-			continue;
+		if (!i_ptr->k_idx) continue;
 
 
 		/* Hack -- convert old "dungeon" objects */
-		if ((older_than(2, 8, 3)) && (i_ptr->k_idx >= 445) &&
+		if ((older_than(2,8,3)) && (i_ptr->k_idx >= 445) &&
 			(i_ptr->k_idx <= 479))
 		{
 			byte feat = FEAT_FLOOR;
@@ -2675,20 +2436,19 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 			bool invis = FALSE;
 
 			/* Hack -- catch "invisible traps" */
-			if (i_ptr->tval == 101)
-				invis = TRUE;
+			if (i_ptr->tval == 101) invis = TRUE;
 
 			/* Analyze the "dungeon objects" */
 			switch (i_ptr->k_idx)
 			{
-					/* Rubble */
+				/* Rubble */
 				case 445:
 				{
 					feat = FEAT_RUBBLE;
 					break;
 				}
 
-					/* Open Door */
+				/* Open Door */
 				case 446:
 				{
 					/* Broken door */
@@ -2706,15 +2466,14 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 					break;
 				}
 
-					/* Closed Door */
+				/* Closed Door */
 				case 447:
 				{
 					/* Jammed door */
 					if (i_ptr->pval < 0)
 					{
 						feat = (0 - i_ptr->pval) / 2;
-						if (feat > 0x07)
-							feat = 0x07;
+						if (feat > 0x07) feat = 0x07;
 						feat = FEAT_DOOR_HEAD + 0x08 + feat;
 					}
 
@@ -2722,218 +2481,217 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 					else
 					{
 						feat = i_ptr->pval / 2;
-						if (feat > 0x07)
-							feat = 0x07;
+						if (feat > 0x07) feat = 0x07;
 						feat = FEAT_DOOR_HEAD + feat;
 					}
 
 					break;
 				}
 
-					/* Secret Door */
+				/* Secret Door */
 				case 448:
 				{
 					feat = FEAT_SECRET;
 					break;
 				}
 
-					/* Up Stairs */
+				/* Up Stairs */
 				case 449:
 				{
 					feat = FEAT_LESS;
 					break;
 				}
 
-					/* Down Stairs */
+				/* Down Stairs */
 				case 450:
 				{
 					feat = FEAT_MORE;
 					break;
 				}
 
-					/* Store '1' */
+				/* Store '1' */
 				case 451:
 				{
 					feat = FEAT_SHOP_HEAD + 0x00;
 					break;
 				}
 
-					/* Store '2' */
+				/* Store '2' */
 				case 452:
 				{
 					feat = FEAT_SHOP_HEAD + 0x01;
 					break;
 				}
 
-					/* Store '3' */
+				/* Store '3' */
 				case 453:
 				{
 					feat = FEAT_SHOP_HEAD + 0x02;
 					break;
 				}
 
-					/* Store '4' */
+				/* Store '4' */
 				case 454:
 				{
 					feat = FEAT_SHOP_HEAD + 0x03;
 					break;
 				}
 
-					/* Store '5' */
+				/* Store '5' */
 				case 455:
 				{
 					feat = FEAT_SHOP_HEAD + 0x04;
 					break;
 				}
 
-					/* Store '6' */
+				/* Store '6' */
 				case 456:
 				{
 					feat = FEAT_SHOP_HEAD + 0x05;
 					break;
 				}
 
-					/* Store '7' */
+				/* Store '7' */
 				case 457:
 				{
 					feat = FEAT_SHOP_HEAD + 0x06;
 					break;
 				}
 
-					/* Store '8' */
+				/* Store '8' */
 				case 458:
 				{
 					feat = FEAT_SHOP_HEAD + 0x07;
 					break;
 				}
 
-					/* Glyph of Warding */
+				/* Glyph of Warding */
 				case 459:
 				{
 					feat = FEAT_GLYPH;
 					break;
 				}
 
-					/* Trap -- Pit */
+				/* Trap -- Pit */
 				case 460:
 				{
 					feat = FEAT_TRAP_HEAD + 0x01;
 					break;
 				}
 
-					/* Trap -- Spiked Pit */
+				/* Trap -- Spiked Pit */
 				case 461:
 				{
 					feat = FEAT_TRAP_HEAD + 0x02;
 					break;
 				}
 
-					/* Trap -- Trap Door */
+				/* Trap -- Trap Door */
 				case 462:
 				{
 					feat = FEAT_TRAP_HEAD + 0x00;
 					break;
 				}
 
-					/* Trap -- Gas -- Sleep */
+				/* Trap -- Gas -- Sleep */
 				case 463:
 				{
 					feat = FEAT_TRAP_HEAD + 0x0F;
 					break;
 				}
 
-					/* Trap -- Loose rock */
+				/* Trap -- Loose rock */
 				case 464:
 				{
 					feat = FEAT_TRAP_HEAD + 0x01;
 					break;
 				}
 
-					/* Trap -- Dart -- lose str */
+				/* Trap -- Dart -- lose str */
 				case 465:
 				{
 					feat = FEAT_TRAP_HEAD + 0x09;
 					break;
 				}
 
-					/* Trap -- Teleport */
+				/* Trap -- Teleport */
 				case 466:
 				{
 					feat = FEAT_TRAP_HEAD + 0x05;
 					break;
 				}
 
-					/* Trap -- Falling rock */
+				/* Trap -- Falling rock */
 				case 467:
 				{
 					feat = FEAT_TRAP_HEAD + 0x03;
 					break;
 				}
 
-					/* Trap -- Dart -- lose dex */
+				/* Trap -- Dart -- lose dex */
 				case 468:
 				{
 					feat = FEAT_TRAP_HEAD + 0x0A;
 					break;
 				}
 
-					/* Trap -- Summoning */
+				/* Trap -- Summoning */
 				case 469:
 				{
 					feat = FEAT_TRAP_HEAD + 0x04;
 					break;
 				}
 
-					/* Trap -- Fire */
+				/* Trap -- Fire */
 				case 470:
 				{
 					feat = FEAT_TRAP_HEAD + 0x06;
 					break;
 				}
 
-					/* Trap -- Acid */
+				/* Trap -- Acid */
 				case 471:
 				{
 					feat = FEAT_TRAP_HEAD + 0x07;
 					break;
 				}
 
-					/* Trap -- Gas -- poison */
+				/* Trap -- Gas -- poison */
 				case 472:
 				{
 					feat = FEAT_TRAP_HEAD + 0x0E;
 					break;
 				}
 
-					/* Trap -- Gas -- blind */
+				/* Trap -- Gas -- blind */
 				case 473:
 				{
 					feat = FEAT_TRAP_HEAD + 0x0C;
 					break;
 				}
 
-					/* Trap -- Gas -- confuse */
+				/* Trap -- Gas -- confuse */
 				case 474:
 				{
 					feat = FEAT_TRAP_HEAD + 0x0D;
 					break;
 				}
 
-					/* Trap -- Dart -- slow */
+				/* Trap -- Dart -- slow */
 				case 475:
 				{
 					feat = FEAT_TRAP_HEAD + 0x08;
 					break;
 				}
 
-					/* Trap -- Dart -- lose con */
+				/* Trap -- Dart -- lose con */
 				case 476:
 				{
 					feat = FEAT_TRAP_HEAD + 0x0B;
 					break;
 				}
 
-					/* Trap -- Arrow */
+				/* Trap -- Arrow */
 				case 477:
 				{
 					feat = FEAT_TRAP_HEAD + 0x08;
@@ -2942,8 +2700,7 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 			}
 
 			/* Hack -- handle "invisible traps" */
-			if (invis)
-				feat = FEAT_INVIS;
+			if (invis) feat = FEAT_INVIS;
 
 			/* Set new bits */
 			cave_set_feat(y, x, feat);
@@ -2958,7 +2715,7 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 		{
 			/* Quartz + treasure */
 			if ((cave_feat[y][x] == FEAT_QUARTZ) ||
-				(cave_feat[y][x] == FEAT_MAGMA))
+			    (cave_feat[y][x] == FEAT_MAGMA))
 			{
 				/* Add known treasure */
 				cave_set_feat(y, x, cave_feat[y][x] + 0x04);
@@ -3002,18 +2759,16 @@ static errr rd_dungeon_aux(s16b depth, s16b py, s16b px)
 		n_ptr = &monster_type_body;
 
 		/* Clear the monster */
-		(void) WIPE(n_ptr, monster_type);
+		(void)WIPE(n_ptr, monster_type);
 
 		/* Read the monster */
 		rd_monster(n_ptr);
 
 		/* Hack -- ignore "broken" monsters */
-		if (n_ptr->r_idx <= 0)
-			continue;
+		if (n_ptr->r_idx <= 0) continue;
 
 		/* Hack -- no illegal monsters. */
-		if (n_ptr->r_idx >= MAX_R_IDX)
-			continue;
+		if (n_ptr->r_idx >= MAX_R_IDX) continue;
 
 
 		/* Place monster in dungeon */
@@ -3087,7 +2842,8 @@ static errr rd_dungeon(void)
 	}
 
 	/* Ignore illegal dungeons */
-	if ((px < 0) || (px >= DUNGEON_WID) || (py < 0) || (py >= DUNGEON_HGT))
+	if ((px < 0) || (px >= DUNGEON_WID) ||
+	    (py < 0) || (py >= DUNGEON_HGT))
 	{
 		note(format("Ignoring illegal player location (%d,%d).", px, py));
 		return (1);
@@ -3095,7 +2851,7 @@ static errr rd_dungeon(void)
 
 
 	/* Old method */
-	if (older_than(2, 8, 0))
+	if (older_than(2,8,0))
 	{
 		return (rd_dungeon_aux(depth, py, px));
 	}
@@ -3104,7 +2860,7 @@ static errr rd_dungeon(void)
 	/*** Run length decoding ***/
 
 	/* Load the dungeon data */
-	for (x = y = 0; y < DUNGEON_HGT;)
+	for (x = y = 0; y < DUNGEON_HGT; )
 	{
 		/* Grab RLE info */
 		rd_byte(&count);
@@ -3123,8 +2879,7 @@ static errr rd_dungeon(void)
 				x = 0;
 
 				/* Advance/Wrap */
-				if (++y >= DUNGEON_HGT)
-					break;
+				if (++y >= DUNGEON_HGT) break;
 			}
 		}
 	}
@@ -3133,7 +2888,7 @@ static errr rd_dungeon(void)
 	/*** Run length decoding ***/
 
 	/* Load the dungeon data */
-	for (x = y = 0; y < DUNGEON_HGT;)
+	for (x = y = 0; y < DUNGEON_HGT; )
 	{
 		/* Grab RLE info */
 		rd_byte(&count);
@@ -3152,8 +2907,7 @@ static errr rd_dungeon(void)
 				x = 0;
 
 				/* Advance/Wrap */
-				if (++y >= DUNGEON_HGT)
-					break;
+				if (++y >= DUNGEON_HGT) break;
 			}
 		}
 	}
@@ -3250,18 +3004,16 @@ static errr rd_dungeon(void)
 		n_ptr = &monster_type_body;
 
 		/* Clear the monster */
-		(void) WIPE(n_ptr, monster_type);
+		(void)WIPE(n_ptr, monster_type);
 
 		/* Read the monster */
 		rd_monster(n_ptr);
 
 		/* Hack -- ignore "broken" monsters */
-		if (n_ptr->r_idx <= 0)
-			continue;
+		if (n_ptr->r_idx <= 0) continue;
 
 		/* Hack -- no illegal monsters. */
-		if (n_ptr->r_idx >= MAX_R_IDX)
-			continue;
+		if (n_ptr->r_idx >= MAX_R_IDX) continue;
 
 
 		/* Access the "r_idx" of the chosen monster */
@@ -3298,10 +3050,8 @@ static errr rd_dungeon(void)
 	for (i = o_max; i > 0; i--)
 	{
 		object_type *o_ptr = &o_list[i];
-		if (!o_ptr->held_m_idx)
-			continue;
-		if (m_list[o_ptr->held_m_idx].hold_o_idx)
-			continue;
+		if (!o_ptr->held_m_idx) continue;
+		if (m_list[o_ptr->held_m_idx].hold_o_idx) continue;
 		m_list[o_ptr->held_m_idx].hold_o_idx = i;
 	}
 
@@ -3342,28 +3092,12 @@ static errr rd_savefile_new_aux(void)
 	/* Mention the savefile version if not current */
 	if (o_older_than(O_VERSION_MAJOR, O_VERSION_MINOR, O_VERSION_PATCH))
 	{
-#if 1 /* TNB */
 		if ((o_sf_major == 0) && (o_sf_minor == 2))
-		{
-			angtk_eval("angband_load", "note",
-				format("Loading an Angband %d.%d.%d savefile.", sf_major,
-					sf_minor, sf_patch), NULL);
-		}
-		else
-		{
-			angtk_eval("angband_load", "note",
-				format("Loading an OAngband %d.%d.%d savefile.",
-					o_sf_major, o_sf_minor, o_sf_patch), NULL);
-		}
-#else /* TNB */
-		if ((o_sf_major == 0) && (o_sf_minor == 2))
-			msg_format("Loading an Angband %d.%d.%d savefile.", sf_major,
-				sf_minor, sf_patch);
-		else
-			msg_format("Loading an Oangband %d.%d.%d savefile.",
-				o_sf_major, o_sf_minor, o_sf_patch);
+			msg_format("Loading an Angband %d.%d.%d savefile.",
+			sf_major, sf_minor, sf_patch);
+		else msg_format("Loading an Oangband %d.%d.%d savefile.",
+			o_sf_major, o_sf_minor, o_sf_patch);
 		msg_print(NULL);
-#endif /* TNB */
 	}
 
 
@@ -3407,19 +3141,16 @@ static errr rd_savefile_new_aux(void)
 
 	/* Read RNG state */
 	rd_randomizer();
-	if (arg_fiddle)
-		note("Loaded Randomizer Info");
+	if (arg_fiddle) note("Loaded Randomizer Info");
 
 
 	/* Then the options */
 	rd_options();
-	if (arg_fiddle)
-		note("Loaded Option Flags");
+	if (arg_fiddle) note("Loaded Option Flags");
 
 	/* Then the "messages" */
 	rd_messages();
-	if (arg_fiddle)
-		note("Loaded Messages");
+	if (arg_fiddle) note("Loaded Messages");
 
 
 	/* Monster Memory */
@@ -3446,11 +3177,9 @@ static errr rd_savefile_new_aux(void)
 			j = mon_index_conv[i];
 
 			/* Hack -- handle monsters we can't convert. */
-			if ((j < 0) || (j > MAX_R_IDX))
-				j = 0;
+			if ((j < 0) || (j > MAX_R_IDX)) j = 0;
 		}
-		else
-			j = i;
+		else j = i;
 
 		/* Read the lore */
 		rd_lore(j);
@@ -3479,13 +3208,11 @@ static errr rd_savefile_new_aux(void)
 				l_ptr->pkills = 0;
 
 				/* Handle dead uniques */
-				if (r_ptr->max_num == 0)
-					l_ptr->pkills = 1;
+				if (r_ptr->max_num == 0) l_ptr->pkills = 1;
 			}
 		}
 	}
-	if (arg_fiddle)
-		note("Loaded Monster Memory");
+	if (arg_fiddle) note("Loaded Monster Memory");
 
 
 	/* Object Memory */
@@ -3522,13 +3249,12 @@ static errr rd_savefile_new_aux(void)
 
 		rd_byte(&tmp8u);
 
-		k_ptr->aware = (tmp8u & 0x01) ? TRUE : FALSE;
-		k_ptr->tried = (tmp8u & 0x02) ? TRUE : FALSE;
-		k_ptr->known_effect = (tmp8u & 0x04) ? TRUE : FALSE;
-		k_ptr->squelch = (tmp8u & 0x08) ? TRUE : FALSE;
+		k_ptr->aware = (tmp8u & 0x01) ? TRUE: FALSE;
+		k_ptr->tried = (tmp8u & 0x02) ? TRUE: FALSE;
+		k_ptr->known_effect = (tmp8u & 0x04) ? TRUE: FALSE;
+		k_ptr->squelch = (tmp8u & 0x08) ? TRUE: FALSE;
 	}
-	if (arg_fiddle)
-		note("Loaded Object Memory");
+	if (arg_fiddle) note("Loaded Object Memory");
 
 
 	/* Load the Quests */
@@ -3550,18 +3276,17 @@ static errr rd_savefile_new_aux(void)
 		rd_byte(&tmp8u);
 		rd_byte(&tmp8u);
 	}
-	if (arg_fiddle)
-		note("Loaded Quests");
+	if (arg_fiddle) note("Loaded Quests");
 
 
 	/* Load the Artifacts */
 	rd_u16b(&tmp16u);
 	total_artifacts = tmp16u;
 
-	/* If an Oangband 0.3.0 savefile or newer, load the random artifacts. 
+	/* If an Oangband 0.3.0 savefile or newer, load the random artifacts.
 	 * Although this value is not currently used, it may be useful someday.
 	 */
-	if (!(o_older_than(0, 3, 0)))
+	if (!(o_older_than(0,3,0)))
 	{
 		rd_u16b(&tmp16u);
 		random_artifacts = tmp16u;
@@ -3576,7 +3301,7 @@ static errr rd_savefile_new_aux(void)
 
 
 	/* Reading an old savefile, with no random artifacts. */
-	if (o_older_than(0, 3, 0))
+	if (o_older_than(0,3,0))
 	{
 		/* Read the artifact flags */
 		for (i = 0; i < total_artifacts; i++)
@@ -3588,13 +3313,12 @@ static errr rd_savefile_new_aux(void)
 			rd_byte(&tmp8u);
 		}
 
-		/* Later, we need to create the random artifacts, just as if 
+		/* Later, we need to create the random artifacts, just as if
 		 * the player were being born.
 		 */
 		need_random_artifacts = TRUE;
 
-		if (arg_fiddle)
-			note("Loaded artifacts, will create random artifacts.");
+		if (arg_fiddle) note("Loaded artifacts, will create random artifacts.");
 	}
 
 	/* Reading a Oangband 0.3.0+ savefile, with random artifacts. */
@@ -3605,18 +3329,17 @@ static errr rd_savefile_new_aux(void)
 		{
 			int j;
 
-			/* Most regular artifact info is stored in a_info.raw.  0.3.X 
-			 * savefiles have 127 regular artifacts, with indexes that need 
-			 * converting, and newer savefiles have 209, with up-to-date 
+			/* Most regular artifact info is stored in a_info.raw.  0.3.X
+			 * savefiles have 127 regular artifacts, with indexes that need
+			 * converting, and newer savefiles have 209, with up-to-date
 			 * indexes.
 			 */
-			if (i < (o_older_than(0, 3, 6) ? 128 : ART_MIN_RANDOM))
+			if (i < (o_older_than(0,3,6) ? 128 : ART_MIN_RANDOM))
 			{
 				rd_byte(&tmp8u);
-				if (o_older_than(0, 3, 6))
+				if (o_older_than(0,3,6))
 					a_info[conv_arti[i]].creat_stat = tmp8u;
-				else
-					a_info[i].creat_stat = tmp8u;
+				else a_info[i].creat_stat = tmp8u;
 				rd_byte(&tmp8u);
 				rd_byte(&tmp8u);
 				rd_byte(&tmp8u);
@@ -3627,10 +3350,8 @@ static errr rd_savefile_new_aux(void)
 			else
 			{
 				/* Hack - Shift random artifacts for 0.3.X savefiles. */
-				if (o_older_than(0, 3, 6))
-					j = i + 82;
-				else
-					j = i;
+				if (o_older_than(0,3,6)) j = i + 82;
+				else j = i;
 
 				rd_u16b(&tmp16u);
 				a_info[j].name = tmp16u;
@@ -3684,12 +3405,11 @@ static errr rd_savefile_new_aux(void)
 				rd_u32b(&tmp32u);
 			}
 		}
-		if (arg_fiddle)
-			note("Loaded artifacts.");
+		if (arg_fiddle) note("Loaded artifacts.");
 	}
 
 
-	/* If random artifacts do not need to be generated, read the 
+	/* If random artifacts do not need to be generated, read the
 	 * random artifact names, and add them to the a_name array.
 	 */
 	if (!need_random_artifacts)
@@ -3699,17 +3419,13 @@ static errr rd_savefile_new_aux(void)
 		/* Find out how many random artifacts have stored names. */
 		rd_u16b(&num_of_random_arts);
 
-		/* Verify that number, and warn the chap who modified the game that 
+		/* Verify that number, and warn the chap who modified the game that
 		 * he still has work to do on failure.
 		 */
 		if (num_of_random_arts != (MAX_A_IDX - ART_MIN_RANDOM))
 		{
-			note(format
-				("Number of stored random artifact names (%d) does not",
-					num_of_random_arts));
-			note(format
-				("match the number of random artifacts in your copy of Oangband (%d).",
-					MAX_A_IDX - ART_MIN_RANDOM));
+			note(format("Number of stored random artifact names (%d) does not", num_of_random_arts));
+			note(format("match the number of random artifacts in your copy of Oangband (%d).", MAX_A_IDX - ART_MIN_RANDOM));
 		}
 
 
@@ -3719,36 +3435,35 @@ static errr rd_savefile_new_aux(void)
 			int err = convert_saved_names();
 
 			/* Complain if naming fails. */
-			if (err)
-				note("Warning - random artifact naming failed!");
+			if (err) note("Warning - random artifact naming failed!");
 		}
 	}
 
 	/* Read the extra stuff */
-	if (rd_extra())
-		return (25);
+	if (rd_extra()) return (25);
 
-	if (arg_fiddle)
-		note("Loaded extra information");
+	if (arg_fiddle) note("Loaded extra information");
 
 	/* Important -- Initialize the sex */
 	sp_ptr = &sex_info[p_ptr->psex];
 
 	/* Important -- Initialize the race/class */
-	rp_ptr = &p_info[p_ptr->prace];
-	cp_ptr = &class_info[p_ptr->pclass];
+	rp_ptr = &rp_info[p_ptr->prace];
+	cp_ptr = &cp_info[p_ptr->pclass];
 
 	/* Important -- Initialize the magic */
-	mp_ptr = &magic_info[p_ptr->pclass];
+	mp_ptr = &mp_info[p_ptr->pclass];
 
-	/* Now that the player information is known, we can generate a set 
+	/* Important -- Initialize the chest_drops */
+	ch_ptr = &ch_info[p_ptr->pclass];
+
+	/* Now that the player information is known, we can generate a set
 	 * of random artifacts, if needed.
 	 */
 	if (need_random_artifacts)
 	{
 		initialize_random_artifacts();
-		if (arg_fiddle)
-			note("Generated random artifacts");
+		if (arg_fiddle) note("Generated random artifacts");
 	}
 
 
@@ -3763,8 +3478,7 @@ static errr rd_savefile_new_aux(void)
 	rd_u16b(&tmp16u);
 	for (i = 0; i < tmp16u; i++)
 	{
-		if (rd_store(i))
-			return (22);
+		if (rd_store(i)) return (22);
 	}
 
 	/* I'm not dead yet... */
@@ -3786,7 +3500,7 @@ static errr rd_savefile_new_aux(void)
 #ifdef VERIFY_CHECKSUMS
 
 	/* Recent version */
-	if (!older_than(2, 8, 2))
+	if (!older_than(2,8,2))
 	{
 		/* Save the checksum */
 		n_v_check = v_check;
@@ -3819,46 +3533,13 @@ static errr rd_savefile_new_aux(void)
 
 
 	/* Hack -- no old-style ghosts. */
-	if (older_than(2, 8, 3))
-		r_info[548].max_num = 0;
+	if (older_than(2, 8, 3)) r_info[548].max_num = 0;
 
-#if 1 /* TNB */
-
-#ifndef VERIFY_CHECKSUMS
-
-	/* Read (and discard) checksum info */
-	if (!older_than(2, 8, 2))
-	{
-		rd_u32b(&tmp32u);
-		rd_u32b(&tmp32u);
-	}
-
-#endif /* VERIFY_CHECKSUMS */
-
-	/* Read savefile extension */
-	if (rd_tnb())
-	{
-		note("Error reading savefile extension");
-		return (35);
-	}
-
-	/*
-	 * XXX Hack -- If no savefile extension was present, then set
-	 * Tk-specific options to their defaults.
-	 */
-	if (!g_grid_xtra_init)
-	{
-		op_ptr->opt[OPT_easy_sense] = option_norm[OPT_easy_sense];
-		op_ptr->opt[OPT_remember_recall] =
-			option_norm[OPT_remember_recall];
-	}
-
-#endif /* TNB */
 
 	/* Success */
 	return (0);
 
-}
+ }
 
 
 /*
@@ -3872,29 +3553,13 @@ errr rd_savefile_new(void)
 	fff = my_fopen(savefile, "rb");
 
 	/* Paranoia */
-	if (!fff)
-		return (-1);
-
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-	/* Temporary file buffer */
-	C_MAKE(data_head, SAVEFILE_BUFFER_MAX, byte);
-
-	/* Reset */
-	data_next = data_head;
-	data_size = 0;
-#endif /* TNB */
+	if (!fff) return (-1);
 
 	/* Call the sub-function */
 	err = rd_savefile_new_aux();
 
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-	/* Kill the buffer */
-	C_KILL(data_head, SAVEFILE_BUFFER_MAX, byte);
-#endif /* TNB */
-
 	/* Check for errors */
-	if (ferror(fff))
-		err = -1;
+	if (ferror(fff)) err = -1;
 
 	/* Close the file */
 	my_fclose(fff);
@@ -3905,8 +3570,8 @@ errr rd_savefile_new(void)
 
 
 /*
- * Open the savefile chosen earlier, and read and save Angband and 
- * Oangband version information.  This code is awfully hackish, but it 
+ * Open the savefile chosen earlier, and read and save Angband and
+ * Oangband version information.  This code is awfully hackish, but it
  * can be adopted for any additional variant version information. -LM-
  */
 errr rd_version_info(void)
@@ -3917,13 +3582,12 @@ errr rd_version_info(void)
 	fd = fd_open(savefile, O_RDONLY);
 
 	/* No file.  Report error. */
-	if (fd < 0)
-		return (-1);
+	if (fd < 0) return (-1);
 
-	fd_read(fd, (char *) &sf_major, 1);
-	fd_read(fd, (char *) &sf_minor, 1);
-	fd_read(fd, (char *) &sf_patch, 1);
-	fd_read(fd, (char *) &sf_extra, 1);
+	fd_read(fd, (char*)&sf_major, 1);
+	fd_read(fd, (char*)&sf_minor, 1);
+	fd_read(fd, (char*)&sf_patch, 1);
+	fd_read(fd, (char*)&sf_extra, 1);
 
 	/* Close the file */
 	fd_close(fd);
@@ -3931,18 +3595,6 @@ errr rd_version_info(void)
 
 	/* Open the file */
 	fff = my_fopen(savefile, "rb");
-
-	if (!fff)
-		return (-1); /* TNB */
-
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-	/* Temporary file buffer */
-	C_MAKE(data_head, SAVEFILE_BUFFER_MAX, byte);
-
-	/* Reset */
-	data_next = data_head;
-	data_size = 0;
-#endif /* TNB */
 
 	strip_bytes(4);
 
@@ -3957,249 +3609,15 @@ errr rd_version_info(void)
 	rd_byte(&o_sf_patch);
 	rd_byte(&o_sf_extra);
 
-	/* Assign a version number of 0.2.0 to savefiles from Angband or 
+	/* Assign a version number of 0.2.0 to savefiles from Angband or
 	 * before Oangband 0.3.0.
 	 */
-	if ((o_sf_major == 0) && (o_sf_minor == 0))
-		o_sf_minor = 2;
+	if ((o_sf_major == 0) && (o_sf_minor == 0)) o_sf_minor = 2;
 
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-	/* Kill the buffer */
-	C_KILL(data_head, SAVEFILE_BUFFER_MAX, byte);
-#endif /* TNB */
 
 	/* Close the file */
 	my_fclose(fff);
 
 	/* Success. */
-	return (0);
+	return(0);
 }
-
-#if 1 /* TNB */
-
-/*
- * Savefile extension. All my stuff appears at the end of an
- * Angband savefile. We look for a 'TNB ' indicator.
- *
- * Extension History:
- * v1.0.0 : First version
- * v1.0.1 : Added squelch
- */
-
-/*
- * Version of savefile extension.
- */
-static byte sf_major_tnb, sf_minor_tnb, sf_patch_tnb;
-
-/*
- * This function determines if the version of the savefile extension
- * currently being read is older than version "x.y.z".
- */
-static bool older_than_tnb(byte x, byte y, byte z)
-{
-	/* Much older, or much more recent */
-	if (sf_major_tnb < x)
-		return (TRUE);
-	if (sf_major_tnb > x)
-		return (FALSE);
-
-	/* Distinctly older, or distinctly more recent */
-	if (sf_minor_tnb < y)
-		return (TRUE);
-	if (sf_minor_tnb > y)
-		return (FALSE);
-
-	/* Barely older, or barely more recent */
-	if (sf_patch_tnb < z)
-		return (TRUE);
-	if (sf_patch_tnb > z)
-		return (FALSE);
-
-	/* Identical versions */
-	return (FALSE);
-}
-
-static errr rd_grid_xtra(void)
-{
-	int i;
-	byte count;
-	byte ychar, xchar;
-	byte tmp8u;
-	int ymax, xmax;
-	int total_count;
-
-	dbwin("rd_grid_xtra\n");
-
-	/* Only read as necessary */
-	ymax = DUNGEON_HGT;
-	xmax = DUNGEON_WID;
-
-	/* Read in the actual "cave" data */
-	total_count = 0;
-	xchar = ychar = 0;
-
-	/* Read until done */
-	while (total_count < ymax * xmax)
-	{
-		/* Extract some RLE info */
-		rd_byte(&count);
-		rd_byte(&tmp8u);
-
-		/* Apply the RLE info */
-		for (i = count; i > 0; i--)
-		{
-			/* Prevent over-run */
-			if ((ychar >= ymax) || (xchar >= xmax))
-			{
-				return (81);
-			}
-
-			/* Save the flags */
-			g_grid[ychar][xchar].xtra = (int) tmp8u;
-
-			/* Advance the cave pointers */
-			xchar++;
-
-			/* Wrap to the next line */
-			if (xchar >= xmax)
-			{
-				xchar = 0;
-				ychar++;
-			}
-		}
-
-		/* Advance the count */
-		total_count += count;
-	}
-
-	/* Note that we have the flags */
-	g_grid_xtra_init = TRUE;
-
-	/* Success */
-	return (0);
-}
-
-static errr rd_squelch(void)
-{
-	int i;
-	u16b tmp16u;
-
-	rd_u16b(&tmp16u);
-
-	/* Incompatible save files */
-	if (tmp16u > MAX_K_IDX)
-	{
-		note(format("Too many (%u) squelch entries!", tmp16u));
-		return (1);
-	}
-
-	for (i = 0; i < tmp16u; i++)
-	{
-		object_kind *k_ptr = &k_info[i];
-		byte tmp8u;
-		rd_byte(&tmp8u);
-
-		/* Paranoia */
-		if (tmp8u > 4) tmp8u = 0;
-
-		k_ptr->squelch = tmp8u;
-	}
-
-	/* Success */
-	return (0);
-}
-
-/*
- * Try to load my extra stuff from the end of a savefile.
- * Look for the 'TNB ' indicator. Careful about changing
- * the xor_byte and checksum information.
- */
-static errr rd_tnb(void)
-{
-	byte fake[4];
-	u32b tmp32u;
-	char buf[80];
-
-	dbwin("rd_tnb\n");
-
-	/* First check that the file version is 0.3.2 or greater. */
-	if (o_older_than(0, 3, 2))
-		return (0);
-
-	/*
-	 * Check for the 'TNB ' indicator. If it's not there, then
-	 * exit without an error.
-	 */
-	xor_byte = 0;
-	rd_byte(&fake[0]);
-	xor_byte = 0;
-	rd_byte(&fake[1]);
-	xor_byte = 0;
-	rd_byte(&fake[2]);
-	xor_byte = 0;
-	rd_byte(&fake[3]);
-
-	/* My extra stuff isn't present */
-	if (fake[0] != 'T' || fake[1] != 'N' || fake[2] != 'B' ||
-		fake[3] != ' ') return (0);
-
-	/* Get the version info */
-	xor_byte = 0;
-	rd_byte(&sf_major_tnb);
-	xor_byte = 0;
-	rd_byte(&sf_minor_tnb);
-	xor_byte = 0;
-	rd_byte(&sf_patch_tnb);
-	xor_byte = 0;
-	rd_byte(&xor_byte);
-
-	/* Build a message */
-	sprintf(buf, "Loading %d.%d.%d extension...", sf_major_tnb,
-		sf_minor_tnb, sf_patch_tnb);
-
-	/* Display the message */
-	note(buf);
-
-	/* Ignore extension from newer version of the game */
-	if ((sf_major_tnb > VERSION_MAJOR_TNB) ||
-		(sf_minor_tnb > VERSION_MINOR_TNB) ||
-		((sf_minor_tnb == VERSION_MINOR_TNB) &&
-			(sf_patch_tnb > VERSION_PATCH_TNB)))
-	{
-		note("Warning -- Ignoring newer extension.");
-		return (0);
-	}
-
-	/* Clear the checksums */
-	v_check = 0L;
-	x_check = 0L;
-
-	if (!p_ptr->is_dead)
-	{
-		/* Read the grid[].xtra array */
-		if (rd_grid_xtra())
-		{
-			note("Error reading grid[].xtra array!");
-			return (36);
-		}
-	}
-
-	if (!older_than_tnb(1, 0, 1))
-	{
-		/* Read k_ptr->squelch */
-		if (rd_squelch())
-		{
-			note("Error reading squelch array!");
-			return (37);
-		}
-	}
-
-	/* XXX XXX Verify checksum */
-	rd_u32b(&tmp32u);
-	rd_u32b(&tmp32u);
-
-	/* Success */
-	return (0);
-}
-
-#endif /* TNB */

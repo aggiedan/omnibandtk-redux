@@ -71,7 +71,11 @@
 #define p_ptr_equip_cnt p_ptr->equip_cnt
 #define p_ptr_point_based adult_point_based
 #define p_ptr_auto_roller adult_auto_roller
+#if defined(OANGBANDTK)
+#define p_ptr_maximize 1
+#else
 #define p_ptr_maximize adult_maximize
+#endif
 #define p_ptr_preserve adult_preserve
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 #define mp_ptr_spell_type cp_ptr->spell_type
@@ -84,16 +88,31 @@
 #define SPELL_WEIGHT cp_ptr->spell_weight
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(OANGBANDTK)
+#ifndef O_NAME_MAX
+#define O_NAME_MAX 120
+#endif
 #define mp_ptr_spell_type (mp_ptr->spell_book - TV_MAGIC_BOOK)
 #define easy_floor 1
 #define MAX_SHAPE 11
 #define MAX_VALID_R_IDX MAX_R_IDX
-#define CLASS_NAME(i) (class_info[i].title)
-#define PLAYER_TITLE() (player_title[p_ptr->pclass][(p_ptr->lev - 1) / 5])
+#define CLASS_NAME(i) (cp_name + cp_info[i].name)
+#define PLAYER_TITLE() (cp_text + cp_ptr->title[(p_ptr->lev - 1) / 5])
 #define SPELL_BOOK mp_ptr->spell_book
 #define SPELL_FIRST mp_ptr->spell_first
 #define SPELL_STAT mp_ptr->spell_stat
-#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_WEIGHT mp_ptr->spell_weight1
+#define p_info rp_info
+#define p_name rp_name
+#define class_info cp_info
+#define CLASS_WARRIOR 0
+#define CLASS_MAGE 1
+#define CLASS_PRIEST 2
+#define CLASS_ROGUE 3
+#define CLASS_RANGER 4
+#define CLASS_PALADIN 5
+#define CLASS_DRUID 6
+#define CLASS_NECRO 7
+#define CLASS_ASSASSIN 8
 #endif /* OANGBANDTK */
 #define set_user_inscription(o,q) o->note = q
 #define get_user_inscription(o) o->note

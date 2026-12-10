@@ -1,13 +1,13 @@
 /* File: spells1.c */
 
-/* Polymorph, teleport monster, teleport player, colors and ascii 
+/* Polymorph, teleport monster, teleport player, colors and ascii
  * graphics for spells, hurt and kill player, melting/burning/freezing/
- * electrocuting items, effects of these attacks on the player and his 
- * stuff, spells that increase, decrease, and restore stats, disenchant, 
+ * electrocuting items, effects of these attacks on the player and his
+ * stuff, spells that increase, decrease, and restore stats, disenchant,
  * nexus, destroy and create terrain features, light+dark, destroy ob-
- * jects.  handlers for beam/bolt/ball spells that do damage to a monster, 
- * other player combat spells, special effects of monster and player 
- * breaths and	spells to the player, monsters, and dungeon terrain.  The 
+ * jects.  handlers for beam/bolt/ball spells that do damage to a monster,
+ * other player combat spells, special effects of monster and player
+ * breaths and spells to the player, monsters, and dungeon terrain.  The
  * projection code.
  *
  * Copyright (c) 1997 Ben Harrison, James E. Wilson, Robert A. Koeneke
@@ -20,8 +20,16 @@
 #include "angband.h"
 
 
-#include "tnb.h" /* TNB */
 
+/*
+ * Attempts a saving throw with a difficulty of "roll".
+ *
+ * Returns true on successful save.
+ */
+bool check_save(int roll)
+{
+	return (rand_int(roll) < p_ptr->skill_sav);
+}
 
 /*
  * Return another race for a monster to polymorph into.
@@ -47,11 +55,10 @@ s16b poly_r_idx(int base_idx)
 	char d_char = r_ptr->d_char;
 
 	/* Hack -- Uniques never polymorph */
-	if (r_ptr->flags1 & (RF1_UNIQUE))
-		return (base_idx);
+	if (r_ptr->flags1 & (RF1_UNIQUE)) return (base_idx);
 
 	/* Allowable level of new monster */
-	min_lev = (MAX(1, r_lev - 1 - r_lev / 5));
+	min_lev = (MAX(	       1, r_lev - 1 - r_lev / 5));
 	max_lev = (MIN(MAX_DEPTH, r_lev + 1 + r_lev / 5));
 
 
@@ -66,47 +73,39 @@ s16b poly_r_idx(int base_idx)
 		table[i].prob3 = 0;
 
 		/* Ignore illegal monsters - only those that don't get generated. */
-		if (!table[i].prob1)
-			continue;
+		if (!table[i].prob1) continue;
 
 		/* Not below the minimum base depth */
-		if (table[i].level < min_lev)
-			continue;
+		if (table[i].level < min_lev) continue;
 
 		/* Not above the maximum base depth */
-		if (table[i].level > max_lev)
-			continue;
+		if (table[i].level > max_lev) continue;
 
 		/* Get the monster index */
 		r_idx = table[i].index;
 
 		/* We're polymorphing -- we don't want the same monster */
-		if (r_idx == base_idx)
-			continue;
+		if (r_idx == base_idx) continue;
 
 		/* Get the actual race */
 		r_ptr = &r_info[r_idx];
 
 		/* Hack -- No uniques */
-		if (r_ptr->flags1 & (RF1_UNIQUE))
-			continue;
+		if (r_ptr->flags1 & (RF1_UNIQUE)) continue;
 
 		/* Forced-depth monsters only appear at their level. */
 		if ((r_ptr->flags1 & (RF1_FORCE_DEPTH)) &&
-			(r_ptr->level != p_ptr->depth)) continue;
+		    (r_ptr->level != p_ptr->depth)) continue;
 
 		/* Accept */
 		table[i].prob3 = table[i].prob2;
 
 		/* Bias against monsters far from inital monster's depth */
-		if (table[i].level < (min_lev + r_lev) / 2)
-			table[i].prob3 /= 4;
-		if (table[i].level > (max_lev + r_lev) / 2)
-			table[i].prob3 /= 4;
+		if (table[i].level < (min_lev + r_lev) / 2) table[i].prob3 /= 4;
+		if (table[i].level > (max_lev + r_lev) / 2) table[i].prob3 /= 4;
 
 		/* Bias against monsters not of the same symbol */
-		if (r_ptr->d_char != d_char)
-			table[i].prob3 /= 4;
+		if (r_ptr->d_char != d_char) table[i].prob3 /= 4;
 
 		/* Sum up probabilities */
 		alloc_race_total += table[i].prob3;
@@ -126,8 +125,7 @@ s16b poly_r_idx(int base_idx)
 	for (i = 0; i < alloc_race_size; i++)
 	{
 		/* Found the entry */
-		if (value < table[i].prob3)
-			break;
+		if (value < table[i].prob3) break;
 
 		/* Decrement */
 		value = value - table[i].prob3;
@@ -148,16 +146,15 @@ s16b poly_r_idx(int base_idx)
  */
 void teleport_away(int m_idx, int dis)
 {
+	monster_type *m_ptr = &m_list[m_idx];
+	monster_race *r_ptr = &r_info[m_ptr->r_idx];
+
 	int ny, nx, oy, ox, d, i, min;
 
 	bool look = TRUE;
 
-	monster_type *m_ptr = &m_list[m_idx];
-
-
 	/* Paranoia */
-	if (!m_ptr->r_idx)
-		return;
+	if (!m_ptr->r_idx) return;
 
 	/* Save the old location */
 	oy = m_ptr->fy;
@@ -170,8 +167,7 @@ void teleport_away(int m_idx, int dis)
 	while (look)
 	{
 		/* Verify max distance */
-		if (dis > 200)
-			dis = 200;
+		if (dis > 200) dis = 200;
 
 		/* Try several locations */
 		for (i = 0; i < 500; i++)
@@ -182,24 +178,14 @@ void teleport_away(int m_idx, int dis)
 				ny = rand_spread(oy, dis);
 				nx = rand_spread(ox, dis);
 				d = distance(oy, ox, ny, nx);
-				if ((d >= min) && (d <= dis))
-					break;
+				if ((d >= min) && (d <= dis)) break;
 			}
 
 			/* Ignore illegal locations */
-			if (!in_bounds_fully(ny, nx))
-				continue;
+			if (!in_bounds_fully(ny, nx)) continue;
 
-			/* Require "empty" floor space */
-			if (!cave_empty_bold(ny, nx))
-				continue;
-
-			/* Hack -- no teleport onto glyph of warding */
-			if (cave_feat[ny][nx] == FEAT_GLYPH)
-				continue;
-
-			/* No teleporting into vaults and such */
-			/* if (cave_info[ny][nx] & (CAVE_ICKY)) continue; */
+			/* Require a grid that the monster can (safely) exist in. */
+			if (!cave_exist_mon(r_ptr, ny, nx, FALSE)) continue;
 
 			/* This grid looks good */
 			look = FALSE;
@@ -216,11 +202,7 @@ void teleport_away(int m_idx, int dis)
 	}
 
 	/* Sound */
-#ifdef ALLOW_SOUND
-	sound(SNDGRP_EVENT, SND_MONSTER_TELEPORT, 0x02);
-#else
 	sound(SOUND_TPOTHER);
-#endif
 
 	/* Swap the monsters */
 	monster_swap(oy, ox, ny, nx);
@@ -231,11 +213,11 @@ void teleport_away(int m_idx, int dis)
 
 
 /*
- * Thrust the player or a monster away from the source of a projection.   
- * Used for GF_FORCE only (GF_STORM and GF_GRAVITY blink the player in 
- * a random direction).    -LM-
+ * Thrust the player or a monster away from the source of a projection.
+ * Used for GF_FORCE only (GF_STORM and GF_GRAVITY blink the player in
+ * a random direction).  -LM-
  *
- * Monsters and players can be pushed past monsters or players weaker than 
+ * Monsters and players can be pushed past monsters or players weaker than
  * they are.
  */
 static void thrust_away(int who, int t_y, int t_x, int grids_away)
@@ -274,7 +256,7 @@ static void thrust_away(int who, int t_y, int t_x, int grids_away)
 	y = t_y;
 	x = t_x;
 
-	/* Up to the number of grids requested, force the target away from the 
+	/* Up to the number of grids requested, force the target away from the
 	 * source of the projection, until it hits something it can't travel around.
 	 */
 	for (i = 0; i < grids_away; i++)
@@ -288,43 +270,35 @@ static void thrust_away(int who, int t_y, int t_x, int grids_away)
 			/* Reject angles more than 44 degrees from line. */
 			if (d % 8 == 0)	/* 135 */
 			{
-				if ((angle > 157) || (angle < 114))
-					continue;
+				if ((angle > 157) || (angle < 114)) continue;
 			}
 			if (d % 8 == 1)	/* 45 */
 			{
-				if ((angle > 66) || (angle < 23))
-					continue;
+				if ((angle > 66) || (angle < 23)) continue;
 			}
 			if (d % 8 == 2)	/* 0 */
 			{
-				if ((angle > 21) && (angle < 159))
-					continue;
+				if ((angle > 21) && (angle < 159)) continue;
 			}
 			if (d % 8 == 3)	/* 90 */
 			{
-				if ((angle > 112) || (angle < 68))
-					continue;
+				if ((angle > 112) || (angle < 68)) continue;
 			}
 			if (d % 8 == 4)	/* 158 */
 			{
-				if ((angle > 179) || (angle < 136))
-					continue;
+				if ((angle > 179) || (angle < 136)) continue;
 			}
 			if (d % 8 == 5)	/* 113 */
 			{
-				if ((angle > 134) || (angle < 91))
-					continue;
+				if ((angle > 134) || (angle < 91)) continue;
 			}
 			if (d % 8 == 6)	/* 22 */
 			{
-				if ((angle > 44) || (angle < 1))
-					continue;
+				if ((angle > 44) || (angle < 1)) continue;
 			}
 			if (d % 8 == 7)	/* 67 */
 			{
-				if ((angle > 89) || (angle < 46))
-					continue;
+				if ((angle > 89) || (angle < 46)) continue;
 			}
 
 			/* Extract adjacent location */
@@ -345,8 +319,7 @@ static void thrust_away(int who, int t_y, int t_x, int grids_away)
 						monster_type *n_ptr = &m_list[cave_m_idx[yy][xx]];
 
 						/* Monsters cannot pass by stronger monsters. */
-						if (r_info[n_ptr->r_idx].mexp >
-							r_info[m_ptr->r_idx].mexp)
+						if (r_info[n_ptr->r_idx].mexp > r_info[m_ptr->r_idx].mexp)
 							continue;
 					}
 					else
@@ -395,8 +368,7 @@ static void thrust_away(int who, int t_y, int t_x, int grids_away)
 				else if (d == (8 + first_d - 1))
 				{
 					/* Message for player. */
-					if (cave_m_idx[y][x] < 0)
-						msg_print("You come to rest next to a wall.");
+					if (cave_m_idx[y][x] < 0) msg_print("You come to rest next to a wall.");
 					i = grids_away;
 				}
 			}
@@ -441,13 +413,13 @@ static void thrust_away(int who, int t_y, int t_x, int grids_away)
 		{
 			if ((strchr("uU", r_ptr->d_char)) ||
 				((r_ptr->flags4 & (RF4_BRTH_FIRE)) &&
-					(!r_ptr->flags2 & (RF2_FLYING))))
+				(!r_ptr->flags2 & (RF2_FLYING))))
 			{
 				note_dies = " is drowned.";
 
 				/* Hurt the monster.  No fear. */
-				mon_take_hit(cave_m_idx[y][x], damroll(2,
-						18 + m_ptr->maxhp / 12), FALSE, note_dies);
+				mon_take_hit(cave_m_idx[y][x],
+					damroll(2, 18 + m_ptr->maxhp / 12), FALSE, note_dies);
 
 				/* XXX - If still alive, monster escapes. */
 				teleport_away(cave_m_idx[y][x], 3);
@@ -461,8 +433,8 @@ static void thrust_away(int who, int t_y, int t_x, int grids_away)
 				note_dies = " is burnt up.";
 
 				/* Hurt the monster.  No fear. */
-				mon_take_hit(cave_m_idx[y][x], damroll(2,
-						18 + m_ptr->maxhp / 12), FALSE, note_dies);
+				mon_take_hit(cave_m_idx[y][x],
+					damroll(2, 18 + m_ptr->maxhp / 12), FALSE, note_dies);
 
 				/* XXX - If still alive, monster escapes. */
 				teleport_away(cave_m_idx[y][x], 3);
@@ -480,7 +452,7 @@ static void thrust_away(int who, int t_y, int t_x, int grids_away)
  * If no such spaces are readily available, the distance may increase.
  * Try very hard to move the player at least a quarter that distance.
  *
- * If "unsafe" is TRUE, then feel free to slam the player into trees, 
+ * If "unsafe" is TRUE, then feel free to slam the player into trees,
  * dunk him in water, or burn him in lava.
  */
 void teleport_player(int dis, bool safe)
@@ -499,16 +471,20 @@ void teleport_player(int dis, bool safe)
 
 	/* Minimum distance */
 	min = dis / 2;
-	if (min < 1)
-		min = 1;
+	if (min < 1) min = 1;
 
+	/* Check for specialty resistance on unsafe teleports */
+	if ((safe == FALSE) && (check_ability(SP_PHASEWALK)) && (check_save(100)))
+	{
+		msg_print("Teleport Resistance!");
+		return;
+	}
 
 	/* Look until done */
 	while (look)
 	{
 		/* Verify max distance */
-		if (dis > 200)
-			dis = 200;
+		if (dis > 200) dis = 200;
 
 		/* Try several locations  */
 		for (i = 0; i < 20 + dis * 3; i++)
@@ -519,33 +495,27 @@ void teleport_player(int dis, bool safe)
 				y = rand_spread(py, dis);
 				x = rand_spread(px, dis);
 				d = distance(py, px, y, x);
-				if ((d >= min) && (d <= dis))
-					break;
+				if ((d >= min) && (d <= dis)) break;
 			}
 
 			/* Ignore illegal locations */
-			if (!in_bounds_fully(y, x))
-				continue;
+			if (!in_bounds_fully(y, x)) continue;
 
 			if (safe)
 			{
 				/* Require unoccupied floor space */
-				if (!cave_empty_bold(y, x))
-					continue;
+				if (!cave_empty_bold(y, x)) continue;
 
 				/* No teleporting into vaults and such */
-				if (cave_info[y][x] & (CAVE_ICKY))
-					continue;
+				if (cave_info[y][x] & (CAVE_ICKY)) continue;
 			}
 			else
 			{
 				/* Require any terrain capable of holding the player. */
-				if (!cave_passable_bold(y, x))
-					continue;
+				if (!cave_passable_bold(y, x)) continue;
 
 				/* Must be unoccupied. */
-				if (cave_m_idx[y][x] != 0)
-					continue;
+				if (cave_m_idx[y][x] != 0) continue;
 
 				/* Can teleport into vaults and such. */
 			}
@@ -565,17 +535,19 @@ void teleport_player(int dis, bool safe)
 	}
 
 	/* Sound */
-#ifdef ALLOW_SOUND
-	sound(SNDGRP_EVENT, SND_SPELL_TELEPORT, 0x02);
-#else
 	sound(SOUND_TELEPORT);
-#endif
-
-	/* HACK - forget the flow */
-	p_ptr->update |= (PU_FORGET_FLOW);
 
 	/* Move player */
 	monster_swap(py, px, y, x);
+
+	/* Check for specialty speed boost on safe teleports */
+	if ((safe == TRUE) && (check_ability(SP_PHASEWALK)))
+	{
+		/* Calculate Distance */
+		d = distance(py, px, y, x);
+
+		add_speed_boost(20 + d);
+	}
 
 	if (!safe)
 	{
@@ -584,17 +556,14 @@ void teleport_player(int dis, bool safe)
 		{
 			msg_print("You hit a tree!");
 			take_hit(damroll(2, 8), "hurtled into a tree by gravity");
-			if (rand_int(3) != 0)
-				set_stun(p_ptr->stun + damroll(2, 8));
+			if (rand_int(3) != 0) set_stun(p_ptr->stun + damroll(2, 8));
 		}
 		else if ((cave_feat[y][x] == FEAT_RUBBLE) && (rand_int(2) == 0))
 		{
 			msg_print("You slam into jagged rock!");
 			take_hit(damroll(2, 14), "slammed into rubble by gravity");
-			if (rand_int(3) == 0)
-				set_stun(p_ptr->stun + damroll(2, 14));
-			if (rand_int(3) != 0)
-				set_cut(p_ptr->cut + damroll(2, 14) * 2);
+			if (rand_int(3) == 0) set_stun(p_ptr->stun + damroll(2, 14));
+			if (rand_int(3) != 0) set_cut(p_ptr->cut + damroll(2, 14) * 2);
 		}
 		else if (cave_feat[y][x] == FEAT_LAVA)
 		{
@@ -607,8 +576,7 @@ void teleport_player(int dis, bool safe)
 	cave_info[y][x] &= ~(CAVE_TEMP);
 
 	/* Handle stuff XXX XXX XXX */
-	if (safe)
-		handle_stuff();
+	if (safe) handle_stuff();
 }
 
 /*
@@ -639,8 +607,7 @@ void teleport_towards(int oy, int ox, int ny, int nx)
 		{
 			y = rand_spread(ny, max);
 			x = rand_spread(nx, max);
-			if (in_bounds_fully(y, x))
-				break;
+			if (in_bounds_fully(y, x)) break;
 		}
 
 		/* Consider all unoccupied floor grids */
@@ -650,8 +617,7 @@ void teleport_towards(int oy, int ox, int ny, int nx)
 			dist = distance(ny, nx, y, x);
 
 			/* Accept grids that are the right distance away. */
-			if ((dist >= min) && (dist <= max))
-				break;
+			if ((dist >= min) && (dist <= max)) break;
 		}
 
 		/* Occasionally relax the constraints */
@@ -660,16 +626,12 @@ void teleport_towards(int oy, int ox, int ny, int nx)
 			ctr = 0;
 
 			max++;
-			if (max > 5)
-				min = 0;
+			if (max > 5) min = 0;
 		}
 	}
 
 	/* Sound (assumes monster is moving) */
-#ifndef ALLOW_SOUND
 	sound(SOUND_TPOTHER);
-#endif
-
 
 	/* Move monster */
 	monster_swap(oy, ox, y, x);
@@ -687,7 +649,7 @@ void teleport_towards(int oy, int ox, int ny, int nx)
  * This function is slightly obsessive about correctness.
  * This function allows teleporting into vaults (!)
  */
-void teleport_player_to(int ny, int nx)
+void teleport_player_to(int ny, int nx, bool friendly)
 {
 	int py = p_ptr->py;
 	int px = p_ptr->px;
@@ -700,6 +662,13 @@ void teleport_player_to(int ny, int nx)
 	y = py;
 	x = px;
 
+	/* Check for specialty resistance on hostile teleports */
+	if ((friendly == FALSE) && (check_ability(SP_PHASEWALK)) && (check_save(100)))
+	{
+		msg_print("Teleport Resistance!");
+		return;
+	}
+
 	/* Find a usable location */
 	while (1)
 	{
@@ -708,13 +677,11 @@ void teleport_player_to(int ny, int nx)
 		{
 			y = rand_spread(ny, dis);
 			x = rand_spread(nx, dis);
-			if (in_bounds_fully(y, x))
-				break;
+			if (in_bounds_fully(y, x)) break;
 		}
 
 		/* Accept "naked" floor grids */
-		if (cave_naked_bold(y, x))
-			break;
+		if (cave_naked_bold(y, x)) break;
 
 		/* Occasionally advance the distance */
 		if (++ctr > (4 * dis * dis + 4 * dis + 1))
@@ -724,15 +691,17 @@ void teleport_player_to(int ny, int nx)
 		}
 	}
 
-	/* Sound */
-#ifdef ALLOW_SOUND
-	sound(SNDGRP_EVENT, SND_SPELL_TELEPORT, 0x02);
-#else
-	sound(SOUND_TELEPORT);
-#endif
+	/* Check for specialty speed boost on friendly teleports */
+	if ((friendly == TRUE) && (check_ability(SP_PHASEWALK)))
+	{
+		/* Calculate Distance */
+		int d = distance(py, px, y, x);
 
-	/* HACK - forget the flow */
-	p_ptr->update |= (PU_FORGET_FLOW);
+		add_speed_boost(20 + d);
+	}
+
+	/* Sound */
+	sound(SOUND_TELEPORT);
 
 	/* Move player */
 	monster_swap(py, px, y, x);
@@ -747,11 +716,17 @@ void teleport_player_to(int ny, int nx)
 /*
  * Teleport the player one level up or down (random when legal)
  */
-void teleport_player_level(void)
+void teleport_player_level(bool friendly)
 {
+	/* Check for specialty resistance on hostile teleports */
+	if ((friendly == FALSE) && (check_ability(SP_PHASEWALK)))
+	{
+		msg_print("Teleport Resistance!");
+		return;
+	}
+
 	if (!p_ptr->depth)
 	{
-		sound(SNDGRP_EVENT, SND_DEPTH_JUMP, 0);	/* ALLOW_SOUND */
 		message(MSG_TPLEVEL, 0, "You sink through the floor.");
 
 		/* New depth */
@@ -761,9 +736,8 @@ void teleport_player_level(void)
 		p_ptr->leaving = TRUE;
 	}
 
-	else if (is_quest(p_ptr->depth) || (p_ptr->depth >= MAX_DEPTH - 1))
+	else if (is_quest(p_ptr->depth) || (p_ptr->depth >= MAX_DEPTH-1))
 	{
-		sound(SNDGRP_EVENT, SND_DEPTH_JUMP, 0);	/* ALLOW_SOUND */
 		message(MSG_TPLEVEL, 0, "You rise up through the ceiling.");
 
 		/* New depth */
@@ -775,7 +749,6 @@ void teleport_player_level(void)
 
 	else if (rand_int(100) < 50)
 	{
-		sound(SNDGRP_EVENT, SND_DEPTH_JUMP, 0);	/* ALLOW_SOUND */
 		message(MSG_TPLEVEL, 0, "You rise up through the ceiling.");
 
 		/* New depth */
@@ -787,7 +760,6 @@ void teleport_player_level(void)
 
 	else
 	{
-		sound(SNDGRP_EVENT, SND_DEPTH_JUMP, 0);	/* ALLOW_SOUND */
 		message(MSG_TPLEVEL, 0, "You sink through the floor.");
 
 		/* New depth */
@@ -798,10 +770,9 @@ void teleport_player_level(void)
 	}
 
 	/* Sound */
-#ifndef ALLOW_SOUND
 	sound(SOUND_TPLEVEL);
-#endif
 }
+
 
 
 
@@ -810,94 +781,54 @@ void teleport_player_level(void)
 /*
  * Return a color to use for the bolt/ball spells
  */
-#if 1 /* TNB */
 byte spell_color(int type)
-#else
-static byte spell_color(int type)
-#endif
 {
 	/* Analyze */
 	switch (type)
 	{
-		case GF_ROCK:
-			return (TERM_SLATE);
-		case GF_SHOT:
-			return (TERM_SLATE);
-		case GF_ARROW:
-			return (TERM_L_UMBER);
-		case GF_MISSILE:
-			return (TERM_UMBER);
-		case GF_PMISSILE:
-			return (TERM_GREEN);
-		case GF_WHIP:
-			return (TERM_UMBER);
+		case GF_ROCK:	     return (TERM_SLATE);
+		case GF_SHOT:	     return (TERM_SLATE);
+		case GF_ARROW:	     return (TERM_L_UMBER);
+		case GF_MISSILE:     return (TERM_UMBER);
+		case GF_PMISSILE:    return (TERM_GREEN);
+		case GF_WHIP:	     return (TERM_UMBER);
 
-		case GF_ACID:
-			return (TERM_SLATE);
-		case GF_ELEC:
-			return (TERM_BLUE);
-		case GF_FIRE:
-			return (TERM_RED);
-		case GF_COLD:
-			return (TERM_WHITE);
-		case GF_POIS:
-			return (TERM_GREEN);
+		case GF_ACID:	     return (TERM_SLATE);
+		case GF_ELEC:	     return (TERM_BLUE);
+		case GF_FIRE:	     return (TERM_RED);
+		case GF_COLD:	     return (TERM_WHITE);
+		case GF_POIS:	     return (TERM_GREEN);
 
-		case GF_PLASMA:
-			return (TERM_RED);
-		case GF_HELLFIRE:
-			return (TERM_RED);
-		case GF_ICE:
-			return (TERM_WHITE);
+		case GF_PLASMA:	     return (TERM_RED);
+		case GF_HELLFIRE:    return (TERM_RED);
+		case GF_ICE:	     return (TERM_WHITE);
 
 
-		case GF_LITE_WEAK:
-			return (TERM_ORANGE);
-		case GF_LITE:
-			return (TERM_ORANGE);
-		case GF_DARK_WEAK:
-			return (TERM_L_DARK);
-		case GF_DARK:
-			return (TERM_L_DARK);
-		case GF_MORGUL_DARK:
-			return (TERM_L_DARK);
+		case GF_LITE_WEAK:  return (TERM_ORANGE);
+		case GF_LITE:	    return (TERM_ORANGE);
+		case GF_DARK_WEAK:  return (TERM_L_DARK);
+		case GF_DARK:	    return (TERM_L_DARK);
+		case GF_MORGUL_DARK:return (TERM_L_DARK);
 
-		case GF_CONFUSION:
-			return (TERM_L_UMBER);
-		case GF_SOUND:
-			return (TERM_YELLOW);
-		case GF_SHARD:
-			return (TERM_UMBER);
-		case GF_INERTIA:
-			return (TERM_L_WHITE);
-		case GF_GRAVITY:
-			return (TERM_L_WHITE);
-		case GF_FORCE:
-			return (TERM_UMBER);
-		case GF_WATER:
-			return (TERM_SLATE);
-		case GF_STORM:
-			return (TERM_SLATE);
+		case GF_CONFUSION:  return (TERM_L_UMBER);
+		case GF_SOUND:	    return (TERM_YELLOW);
+		case GF_SHARD:	    return (TERM_UMBER);
+		case GF_INERTIA:    return (TERM_L_WHITE);
+		case GF_GRAVITY:    return (TERM_L_WHITE);
+		case GF_FORCE:	    return (TERM_UMBER);
+		case GF_WATER:	    return (TERM_SLATE);
+		case GF_STORM:	    return (TERM_SLATE);
 
-		case GF_NEXUS:
-			return (TERM_L_RED);
-		case GF_NETHER:
-			return (TERM_L_GREEN);
-		case GF_CHAOS:
-			return (TERM_VIOLET);
-		case GF_DISENCHANT:
-			return (TERM_VIOLET);
-		case GF_TIME:
-			return (TERM_L_BLUE);
+		case GF_NEXUS:	    return (TERM_L_RED);
+		case GF_NETHER:	    return (TERM_L_GREEN);
+		case GF_CHAOS:	    return (TERM_VIOLET);
+		case GF_DISENCHANT: return (TERM_VIOLET);
+		case GF_TIME:	    return (TERM_L_BLUE);
 
-		case GF_MANA:
-			return (TERM_VIOLET);
-		case GF_HOLY_ORB:
-			return (TERM_L_DARK);
-		case GF_METEOR:
-			return (TERM_RED);
-		case GF_SPIRIT:
-			return (TERM_L_DARK);
+		case GF_MANA:	    return (TERM_VIOLET);
+		case GF_HOLY_ORB:   return (TERM_L_DARK);
+		case GF_METEOR:	    return (TERM_RED);
+		case GF_SPIRIT:	    return (TERM_L_DARK);
 	}
 
 	/* Standard "color" */
@@ -905,7 +836,6 @@ static byte spell_color(int type)
 }
 
 
-#if 0 /* TNB */
 
 /*
  * Find the attr/char pair to use for a spell effect
@@ -924,42 +854,112 @@ static u16b bolt_pict(int y, int x, int ny, int nx, int typ)
 	char c;
 
 	/* No motion (*) */
-	if ((ny == y) && (nx == x))
-		base = 0x30;
+	if ((ny == y) && (nx == x)) base = 0x30;
 
 	/* Vertical (|) */
-	else if (nx == x)
-		base = 0x40;
+	else if (nx == x) base = 0x40;
 
 	/* Horizontal (-) */
-	else if (ny == y)
-		base = 0x50;
+	else if (ny == y) base = 0x50;
 
 	/* Diagonal (/) */
-	else if ((ny - y) == (x - nx))
-		base = 0x60;
+	else if ((ny-y) == (x-nx)) base = 0x60;
 
 	/* Diagonal (\) */
-	else if ((ny - y) == (nx - x))
-		base = 0x70;
+	else if ((ny-y) == (nx-x)) base = 0x70;
 
 	/* Weird  */
-	else
-		base = 0x30;
+	else base = 0x30;
 
 	/* Basic spell color */
 	k = spell_color(typ);
 
 	/* Obtain attr/char */
-	a = misc_to_attr[base + k];
-	c = misc_to_char[base + k];
+	a = misc_to_attr[base+k];
+	c = misc_to_char[base+k];
 
 	/* Create pict */
-	return (PICT(a, c));
+	return (PICT(a,c));
 }
 
-#endif /* TNB */
 
+/*
+ * Increase the short term "heighten power".  Initially used for special
+ * ability "Heighten Power".
+ */
+void add_heighten_power(int value)
+{
+	int max_heighten_power = 60 + ((5 * p_ptr->lev) / 2);
+
+	/* Not already max-ed */
+	if (p_ptr->heighten_power < max_heighten_power)
+	{
+		/* Increase Hieghten Power */
+		p_ptr->heighten_power += value;
+
+		/* Apply Cap */
+		p_ptr->heighten_power = (p_ptr->heighten_power > max_heighten_power ? max_heighten_power : p_ptr->heighten_power);
+	}
+
+	/* Redraw mana display */
+	p_ptr->redraw |= (PR_MANA);
+}
+
+/*
+ * Increase the short term "speed boost".  Initially used for special
+ * ability "Fury".
+ */
+void add_speed_boost(int value)
+{
+	int max_speed_boost = 25 + ((3 * p_ptr->lev) / 2);
+
+	/* Not already max-ed */
+	if (p_ptr->speed_boost < max_speed_boost)
+	{
+		/* Increase Speed Boost */
+		p_ptr->speed_boost += value;
+
+		/* Apply Cap */
+		p_ptr->speed_boost = (p_ptr->speed_boost > max_speed_boost ? max_speed_boost : p_ptr->speed_boost);
+
+		/* Recalculate bonuses */
+		p_ptr->update |= (PU_BONUS);
+	}
+}
+
+/*
+ * Reduce dam by an amount appropriate to the players resistance to
+ * the damage type.
+ *
+ * Return damage reduction calculated.
+ *
+ * Rand factor should be 0 for low elements and informational queries,
+ * 1 for damage from most high elements, 2 damage from chaos.
+ */
+int resist_damage(int dam, byte resist, byte rand_factor)
+{
+	/* Base Value */
+	int resist_percentage = extract_resistance[p_ptr->res_list[resist]];
+
+	/* Randomize if requested */
+	/* No randomization of vulnerability */
+	if ((rand_factor != 0) & (resist_percentage > 0) & (resist_percentage < 100))
+	{
+		int max_range, range;
+
+		/* How far is the closer of zero and 100 */
+		max_range = ((resist_percentage > 50) ? (100-resist_percentage) : resist_percentage);
+
+		/* Random range is rand_factor times 10% of that range */
+		range = (rand_factor * max_range) / 10;
+
+		/* Randomize */
+		resist_percentage = resist_percentage - range + rand_int((2 * range) + 1);
+	}
+
+	/* Return damage reduction */
+	return (((dam * resist_percentage) + 99) / 100);
+}
 
 /*
  * Decreases players hit points and sets death flag if necessary
@@ -974,17 +974,18 @@ void take_hit(int dam, cptr kb_str)
 
 	int warning = (p_ptr->mhp * op_ptr->hitpoint_warn / 10);
 
-
 	/* Paranoia */
-	if (p_ptr->is_dead)
-		return;
-
+	if (p_ptr->is_dead) return;
 
 	/* Disturb */
-	disturb(1, 0);
+	if (dam > 0) disturb(2, 0);
+	else disturb(1, 0);
 
 	/* Hurt the player */
 	p_ptr->chp -= dam;
+
+	/* Specialty Ability Fury */
+	if (check_ability(SP_FURY)) add_speed_boost(1 + ((dam * 70) / p_ptr->mhp));
 
 	/* Display the hitpoints */
 	p_ptr->redraw |= (PR_HP);
@@ -996,11 +997,7 @@ void take_hit(int dam, cptr kb_str)
 	if (p_ptr->chp < 0)
 	{
 		/* Sound */
-#ifdef ALLOW_SOUND
-		sound(SNDGRP_EVENT, SND_CHARACTER_DEATH, 0);
-#else
 		sound(SOUND_DEATH);
-#endif
 
 		/* Hack -- Note death */
 		message(MSG_DEATH, 0, "You die.");
@@ -1028,11 +1025,7 @@ void take_hit(int dam, cptr kb_str)
 		/* Hack -- bell on first notice */
 		if (alert_hitpoint && (old_chp > warning))
 		{
-#ifdef ALLOW_SOUND
-			sound(SNDGRP_EVENT, SND_WARN_HITPOINT, 0);
-#else
 			bell("Low hitpoint warning!");
-#endif
 		}
 
 		/* Message */
@@ -1049,12 +1042,12 @@ void take_hit(int dam, cptr kb_str)
  * Does a given class of objects (usually) hate acid?
  * Note that acid can either melt or corrode something.
  */
-static bool hates_acid(object_type * o_ptr)
+static bool hates_acid(object_type *o_ptr)
 {
 	/* Analyze the type */
 	switch (o_ptr->tval)
 	{
-			/* Wearable items */
+		/* Wearable items */
 		case TV_ARROW:
 		case TV_BOLT:
 		case TV_BOW:
@@ -1074,20 +1067,20 @@ static bool hates_acid(object_type * o_ptr)
 			return (TRUE);
 		}
 
-			/* Staffs/Scrolls are wood/paper */
+		/* Staffs/Scrolls are wood/paper */
 		case TV_STAFF:
 		case TV_SCROLL:
 		{
 			return (TRUE);
 		}
 
-			/* Ouch */
+		/* Ouch */
 		case TV_CHEST:
 		{
 			return (TRUE);
 		}
 
-			/* Junk is useless */
+		/* Junk is useless */
 		case TV_SKELETON:
 		case TV_BOTTLE:
 		case TV_JUNK:
@@ -1103,7 +1096,7 @@ static bool hates_acid(object_type * o_ptr)
 /*
  * Does a given object (usually) hate electricity?
  */
-static bool hates_elec(object_type * o_ptr)
+static bool hates_elec(object_type *o_ptr)
 {
 	switch (o_ptr->tval)
 	{
@@ -1124,12 +1117,12 @@ static bool hates_elec(object_type * o_ptr)
  * Hafted/Polearm weapons have wooden shafts.
  * Arrows/Bows are mostly wooden.
  */
-static bool hates_fire(object_type * o_ptr)
+static bool hates_fire(object_type *o_ptr)
 {
 	/* Analyze the type */
 	switch (o_ptr->tval)
 	{
-			/* Wearable */
+		/* Wearable */
 		case TV_LITE:
 		case TV_ARROW:
 		case TV_BOW:
@@ -1143,7 +1136,7 @@ static bool hates_fire(object_type * o_ptr)
 			return (TRUE);
 		}
 
-			/* Books */
+		/* Books */
 		case TV_MAGIC_BOOK:
 		case TV_PRAYER_BOOK:
 		case TV_DRUID_BOOK:
@@ -1152,13 +1145,13 @@ static bool hates_fire(object_type * o_ptr)
 			return (TRUE);
 		}
 
-			/* Chests */
+		/* Chests */
 		case TV_CHEST:
 		{
 			return (TRUE);
 		}
 
-			/* Staffs/Scrolls burn */
+		/* Staffs/Scrolls burn */
 		case TV_STAFF:
 		case TV_SCROLL:
 		{
@@ -1173,7 +1166,7 @@ static bool hates_fire(object_type * o_ptr)
 /*
  * Does a given object (usually) hate cold?
  */
-static bool hates_cold(object_type * o_ptr)
+static bool hates_cold(object_type *o_ptr)
 {
 	switch (o_ptr->tval)
 	{
@@ -1199,14 +1192,12 @@ static bool hates_cold(object_type * o_ptr)
 /*
  * Melt something
  */
-static int set_acid_destroy(object_type * o_ptr)
+static int set_acid_destroy(object_type *o_ptr)
 {
 	u32b f1, f2, f3;
-	if (!hates_acid(o_ptr))
-		return (FALSE);
+	if (!hates_acid(o_ptr)) return (FALSE);
 	object_flags(o_ptr, &f1, &f2, &f3);
-	if (f3 & (TR3_IGNORE_ACID))
-		return (FALSE);
+	if (f3 & (TR3_IGNORE_ACID)) return (FALSE);
 	return (TRUE);
 }
 
@@ -1214,14 +1205,12 @@ static int set_acid_destroy(object_type * o_ptr)
 /*
  * Electrical damage
  */
-static int set_elec_destroy(object_type * o_ptr)
+static int set_elec_destroy(object_type *o_ptr)
 {
 	u32b f1, f2, f3;
-	if (!hates_elec(o_ptr))
-		return (FALSE);
+	if (!hates_elec(o_ptr)) return (FALSE);
 	object_flags(o_ptr, &f1, &f2, &f3);
-	if (f3 & (TR3_IGNORE_ELEC))
-		return (FALSE);
+	if (f3 & (TR3_IGNORE_ELEC)) return (FALSE);
 	return (TRUE);
 }
 
@@ -1229,14 +1218,12 @@ static int set_elec_destroy(object_type * o_ptr)
 /*
  * Burn something
  */
-static int set_fire_destroy(object_type * o_ptr)
+static int set_fire_destroy(object_type *o_ptr)
 {
 	u32b f1, f2, f3;
-	if (!hates_fire(o_ptr))
-		return (FALSE);
+	if (!hates_fire(o_ptr)) return (FALSE);
 	object_flags(o_ptr, &f1, &f2, &f3);
-	if (f3 & (TR3_IGNORE_FIRE))
-		return (FALSE);
+	if (f3 & (TR3_IGNORE_FIRE)) return (FALSE);
 	return (TRUE);
 }
 
@@ -1244,14 +1231,12 @@ static int set_fire_destroy(object_type * o_ptr)
 /*
  * Freeze things
  */
-static int set_cold_destroy(object_type * o_ptr)
+static int set_cold_destroy(object_type *o_ptr)
 {
 	u32b f1, f2, f3;
-	if (!hates_cold(o_ptr))
-		return (FALSE);
+	if (!hates_cold(o_ptr)) return (FALSE);
 	object_flags(o_ptr, &f1, &f2, &f3);
-	if (f3 & (TR3_IGNORE_COLD))
-		return (FALSE);
+	if (f3 & (TR3_IGNORE_COLD)) return (FALSE);
 	return (TRUE);
 }
 
@@ -1261,7 +1246,7 @@ static int set_cold_destroy(object_type * o_ptr)
 /*
  * This seems like a pretty standard "typedef"
  */
-typedef int (*inven_func) (object_type *);
+typedef int (*inven_func)(object_type *);
 
 /*
  * Destroys a type of item on a given percent chance
@@ -1276,7 +1261,7 @@ static int inven_damage(inven_func typ, int perc)
 
 	object_type *o_ptr;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 
 	/* Count the casualties */
@@ -1288,30 +1273,26 @@ static int inven_damage(inven_func typ, int perc)
 		o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Hack -- for now, skip artifacts */
-		if (artifact_p(o_ptr))
-			continue;
+		if (artifact_p(o_ptr)) continue;
 
 		/* Give this item slot a shot at death */
-		if ((*typ) (o_ptr))
+		if ((*typ)(o_ptr))
 		{
 			/* Scrolls and potions are more vulnerable. */
-			if ((o_ptr->tval == TV_POTION) || (o_ptr->tval == TV_POTION))
+			if ((o_ptr->tval == TV_SCROLL) || (o_ptr->tval == TV_POTION))
 			{
 				perc = 3 * perc / 2;
 			}
 			/* Rods are tough. */
-			if (o_ptr->tval == TV_ROD)
-				perc = (perc / 4);
+			if (o_ptr->tval == TV_ROD) perc = (perc / 4);
 
 			/* Count the casualties. */
 			for (amt = j = 0; j < o_ptr->number; ++j)
 			{
-				if (rand_int(1000) < perc)
-					amt++;
+				if (rand_int(1000) < perc) amt++;
 			}
 
 			/* Some casualities */
@@ -1321,16 +1302,15 @@ static int inven_damage(inven_func typ, int perc)
 				object_desc(o_name, o_ptr, FALSE, 3);
 
 				/* Message */
-				sound(SNDGRP_EVENT, SND_PACK_DESTROY, 0); /* ALLOW_SOUND */
 				msg_format("%sour %s (%c) %s destroyed!",
-					((o_ptr->number > 1) ? ((amt ==
-								o_ptr->number) ? "All of y" : (amt >
-								1 ? "Some of y" : "One of y")) : "Y"),
-					o_name, index_to_label(i),
-					((amt > 1) ? "were" : "was"));
+					   ((o_ptr->number > 1) ?
+					    ((amt == o_ptr->number) ? "All of y" :
+					     (amt > 1 ? "Some of y" : "One of y")) : "Y"),
+					   o_name, index_to_label(i),
+					   ((amt > 1) ? "were" : "was"));
 
-				/* Hack -- If rods or wand are destroyed, the total maximum 
-				 * timeout or charges of the stack needs to be reduced, 
+				/* Hack -- If rods or wand are destroyed, the total maximum
+				 * timeout or charges of the stack needs to be reduced,
 				 * unless all the items are being destroyed. -LM-
 				 */
 				if (((o_ptr->tval == TV_WAND) || (o_ptr->tval == TV_ROD))
@@ -1371,44 +1351,43 @@ static int minus_ac(int dam)
 
 	u32b f1, f2, f3;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 	/* If the player has shapechanged, their armor is part of their
 	 * body, and cannot be damaged. -JL-
 	 */
-	if (SCHANGE)
-		return (FALSE);
+	if (SCHANGE) return (FALSE);
+
+	/* Not all attacks hurt armour */
+	if (dam < 15)
+	{
+		if (randint(3) <= 2) return (FALSE);
+	}
+	else if (dam < 25)
+	{
+		if (randint(2) == 1) return (FALSE);
+	}
+	else if (dam < 50)
+	{
+		if (randint(3) == 1) return (FALSE);
+	}
 
 	/* Pick a (possibly empty) equipment slot */
 	switch (randint(6))
 	{
-		case 1:
-			o_ptr = &inventory[INVEN_BODY];
-			break;
-		case 2:
-			o_ptr = &inventory[INVEN_ARM];
-			break;
-		case 3:
-			o_ptr = &inventory[INVEN_OUTER];
-			break;
-		case 4:
-			o_ptr = &inventory[INVEN_HANDS];
-			break;
-		case 5:
-			o_ptr = &inventory[INVEN_HEAD];
-			break;
-		case 6:
-			o_ptr = &inventory[INVEN_FEET];
-			break;
+		case 1: o_ptr = &inventory[INVEN_BODY]; break;
+		case 2: o_ptr = &inventory[INVEN_ARM]; break;
+		case 3: o_ptr = &inventory[INVEN_OUTER]; break;
+		case 4: o_ptr = &inventory[INVEN_HANDS]; break;
+		case 5: o_ptr = &inventory[INVEN_HEAD]; break;
+		case 6: o_ptr = &inventory[INVEN_FEET]; break;
 	}
 
 	/* Nothing to damage */
-	if (!o_ptr->k_idx)
-		return (FALSE);
+	if (!o_ptr->k_idx) return (FALSE);
 
 	/* No damage left to be done */
-	if (o_ptr->ac + o_ptr->to_a <= 0)
-		return (FALSE);
+	if (o_ptr->ac + o_ptr->to_a <= 0) return (FALSE);
 
 
 	/* Describe */
@@ -1426,7 +1405,6 @@ static int minus_ac(int dam)
 	}
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_PACK_DAMAGE_ACID, 0); /* ALLOW_SOUND */
 	msg_format("Your %s is damaged!", o_name);
 
 	/* Damage the item */
@@ -1452,40 +1430,27 @@ void acid_dam(int dam, cptr kb_str)
 	int inv = 0;
 
 	/* No damage. */
-	if (dam <= 0)
-		return;
+	if (dam <= 0) return;
 
 
 	/* If any armor gets hit, defend the player and his backpack */
-	if (minus_ac(dam))
-		dam = 2 * dam / 3;
+	if (minus_ac(dam)) dam = 2 * dam / 3;
 
-	/* Determine the chance in 1000 of an inventory item being lost (note 
+	/* Determine the chance in 1000 of an inventory item being lost (note
 	 * that scrolls and potions have a +50% extra chance to be lost).
 	 */
 	inv = 3 + dam / 15;
-	if (inv > 30)
-		inv = 30;
-	if (p_ptr->immune_acid)
-		inv /= 5;
-	else if ((p_ptr->resist_acid) || (p_ptr->oppose_acid))
-		inv /= 2;
+	if (inv > 30) inv = 30;
 
-
-	/* Total (bodily) Immunity */
-	if (p_ptr->immune_acid)
-		dam = 0;
+	/* Partial resistance to inventory damage */
+	inv -= resist_damage(((4 * inv) / 5), P_RES_ACID, 0);
 
 	/* Resist the damage */
-	if (p_ptr->resist_acid)
-		dam = (dam + 2) / 3;
-	if (p_ptr->oppose_acid)
-		dam = (dam + 2) / 3;
+	dam -= resist_damage(dam, P_RES_ACID, 0);
 
 	/* Players can lose unsustained CHR to strong, unresisted acid */
-	if ((!(p_ptr->oppose_acid || p_ptr->resist_acid)) &&
-		(randint(HURT_CHANCE) == 1) && (dam > 9) && (!p_ptr->sustain_chr))
-		(void) do_dec_stat(A_CHR);
+	if ((!p_resist_pos(P_RES_ACID)) && (randint(HURT_CHANCE) == 1) && (dam > 9))
+	    (void) do_dec_stat(A_CHR);
 
 	/* Take damage */
 	take_hit(dam, kb_str);
@@ -1497,7 +1462,7 @@ void acid_dam(int dam, cptr kb_str)
 
 /*
  * Hurt the player with electricity.  Resistances now reduce inventory
- * destruction.   Electricity can reduce DEX, as in Zangband.  Electricity can 
+ * destruction.   Electricity can reduce DEX, as in Zangband.  Electricity can
  * stun the player. -LM-
  */
 void elec_dam(int dam, cptr kb_str)
@@ -1505,44 +1470,30 @@ void elec_dam(int dam, cptr kb_str)
 	int inv = 0;
 
 	/* No damage. */
-	if (dam <= 0)
-		return;
+	if (dam <= 0) return;
 
 
-	/* Determine the chance in 1000 of an inventory item being lost (note 
+	/* Determine the chance in 1000 of an inventory item being lost (note
 	 * that scrolls and potions have a +50% extra chance to be lost).
 	 */
 	inv = 3 + dam / 15;
-	if (inv > 30)
-		inv = 30;
-	if (p_ptr->immune_elec)
-		inv /= 5;
-	else if ((p_ptr->resist_elec) || (p_ptr->oppose_elec))
-		inv /= 2;
+	if (inv > 30) inv = 30;
 
-
-	/* Total (bodily) Immunity */
-	if (p_ptr->immune_elec)
-		dam = 0;
+	/* Partial resistance to inventory damage */
+	inv -= resist_damage(((4 * inv) / 5), P_RES_ELEC, 0);
 
 	/* Resist the damage */
-	if (p_ptr->oppose_elec)
-		dam = (dam + 2) / 3;
-	if (p_ptr->resist_elec)
-		dam = (dam + 2) / 3;
-
+	dam -= resist_damage(dam, P_RES_ELEC, 0);
 
 	/* Players can lose unsustained DEX to strong, unresisted electricity */
-	if ((!(p_ptr->oppose_elec || p_ptr->resist_elec)) &&
-		(randint(HURT_CHANCE) == 1) && (dam > 9))
-		(void) do_dec_stat(A_DEX);
+	if ((!p_resist_pos(P_RES_ELEC)) && (randint(HURT_CHANCE) == 1) && (dam > 9))
+		  (void) do_dec_stat(A_DEX);
 
 	/* Can stun, if enough damage is done. */
 	if (dam > 30)
 	{
 		if (randint(dam - 15) > dam / 2)
-			set_stun(p_ptr->stun +=
-				(int) rand_int(dam > 900 ? 50 : 5 + dam / 20));
+			set_stun(p_ptr->stun += (int)rand_int(dam > 900 ? 50 : 5 + dam / 20));
 	}
 
 	/* Take damage */
@@ -1562,38 +1513,24 @@ void fire_dam(int dam, cptr kb_str)
 	int inv = 0;
 
 	/* No damage. */
-	if (dam <= 0)
-		return;
+	if (dam <= 0) return;
 
 
-	/* Determine the chance in 1000 of an inventory item being lost (note 
+	/* Determine the chance in 1000 of an inventory item being lost (note
 	 * that scrolls and potions have a 50% chance to be lost).
 	 */
 	inv = 3 + dam / 15;
-	if (inv > 30)
-		inv = 30;
-	if (p_ptr->immune_fire)
-		inv /= 5;
-	else if ((p_ptr->resist_fire) || (p_ptr->oppose_fire))
-		inv /= 2;
+	if (inv > 30) inv = 30;
 
-
-
-	/* Total (bodily) Immunity */
-	if (p_ptr->immune_fire)
-		dam = 0;
+	/* Partial resistance to inventory damage */
+	inv -= resist_damage(((4 * inv) / 5), P_RES_FIRE, 0);
 
 	/* Resist the damage */
-	if (p_ptr->resist_fire)
-		dam = (dam + 2) / 3;
-	if (p_ptr->oppose_fire)
-		dam = (dam + 2) / 3;
-
+	dam -= resist_damage(dam, P_RES_FIRE, 0);
 
 	/* Players can lose unsustained STR to strong, unresisted fire */
-	if ((!(p_ptr->oppose_fire || p_ptr->resist_fire)) &&
-		randint(HURT_CHANCE) == 1 && (dam > 9) && (!p_ptr->sustain_str))
-		(void) do_dec_stat(A_STR);
+	if ((!p_resist_pos(P_RES_FIRE)) && (randint(HURT_CHANCE) == 1) && (dam > 9))
+	  (void) do_dec_stat(A_STR);
 
 	/* Take damage */
 	take_hit(dam, kb_str);
@@ -1612,43 +1549,91 @@ void cold_dam(int dam, cptr kb_str)
 	int inv = 0;
 
 	/* No damage. */
-	if (dam <= 0)
-		return;
+	if (dam <= 0) return;
 
 
-	/* Determine the chance in 1000 of an inventory item being lost (note 
+	/* Determine the chance in 1000 of an inventory item being lost (note
 	 * that scrolls and potions have a +50% extra chance to be lost).
 	 */
 	inv = 3 + dam / 15;
-	if (inv > 30)
-		inv = 30;
-	if (p_ptr->immune_cold)
-		inv /= 5;
-	else if ((p_ptr->resist_cold) || (p_ptr->oppose_cold))
-		inv /= 2;
+	if (inv > 30) inv = 30;
 
-
-	/* Total (bodily) Immunity */
-	if (p_ptr->immune_cold)
-		dam = 0;
+	/* Partial resistance to inventory damage */
+	inv -= resist_damage(((4 * inv) / 5), P_RES_COLD, 0);
 
 	/* Resist the damage */
-	if (p_ptr->resist_cold)
-		dam = (dam + 2) / 3;
-	if (p_ptr->oppose_cold)
-		dam = (dam + 2) / 3;
-
+	dam -= resist_damage(dam, P_RES_COLD, 0);
 
 	/* Players can lose unsustained CON to strong, unresisted cold */
-	if ((!(p_ptr->oppose_cold || p_ptr->resist_cold)) &&
-		(randint(HURT_CHANCE) == 1) && (dam > 9) && (!p_ptr->sustain_con))
-		(void) do_dec_stat(A_CON);
+	if ((!p_resist_pos(P_RES_COLD)) && (randint(HURT_CHANCE) == 1) && (dam > 9))
+	    (void)do_dec_stat(A_CON);
 
 	/* Take damage */
 	take_hit(dam, kb_str);
 
 	/* Inventory damage */
 	inven_damage(set_cold_destroy, inv);
+}
+
+
+/*
+ * Hurt the player with Poison.
+ */
+void pois_dam(int dam, cptr kb_str)
+{
+	/* No damage. */
+	if (dam <= 0) return;
+
+	/* Poison Effect */
+	pois_hit(dam);
+
+	/* Resist the damage */
+	dam -= resist_damage(dam, P_RES_POIS, 0);
+
+	/* Take damage */
+	take_hit(dam, kb_str);
+
+	return;
+}
+
+
+/*
+ * Add to the player's poison count.
+ *
+ * Returns true is poison added.
+ */
+bool pois_hit(int pois_inc)
+{
+	/* Has the attack done anything? */
+	bool did_harm = FALSE;
+
+	/* No damage. */
+	if (pois_inc <= 0) return(did_harm);
+
+	/* Take "poison" effect if not strongly resistant */
+	if (!p_resist_strong(P_RES_POIS))
+	{
+		/* Resist the toxin */
+		pois_inc -= resist_damage(pois_inc, P_RES_POIS, 0);
+
+		/* Poison is not fully cumulative. */
+		if (p_ptr->poisoned)
+		{
+			/* 1/3 to 2/3 pois_inc + 2. */
+			if (set_poisoned(p_ptr->poisoned + 2 + randint((pois_inc + 2) / 3) +
+				(pois_inc / 3)))
+				did_harm = TRUE;
+		}
+		else
+		{
+			/* 1/2 to whole pois_inc, plus 8. */
+			if (set_poisoned(p_ptr->poisoned + 8 + randint((pois_inc + 1) / 2) +
+				(pois_inc / 2)))
+				did_harm = TRUE;
+		}
+	}
+
+	return(did_harm);
 }
 
 
@@ -1668,7 +1653,7 @@ bool inc_stat(int stat)
 	value = p_ptr->stat_cur[stat];
 
 	/* Cannot go above 18/100 */
-	if (value < 18 + 100)
+	if (value < 18+100)
 	{
 		/* Gain one (sometimes two) points */
 		if (value < 18)
@@ -1678,21 +1663,19 @@ bool inc_stat(int stat)
 		}
 
 		/* Gain 1/6 to 1/3 of distance to 18/100 */
-		else if (value < 18 + 98)
+		else if (value < 18+98)
 		{
 			/* Approximate gain value */
-			gain = (((18 + 100) - value) / 2 + 3) / 2;
+			gain = (((18+100) - value) / 2 + 3) / 2;
 
 			/* Paranoia */
-			if (gain < 1)
-				gain = 1;
+			if (gain < 1) gain = 1;
 
 			/* Apply the bonus */
 			value += randint(gain) + gain / 2;
 
 			/* Maximal value */
-			if (value > 18 + 99)
-				value = 18 + 99;
+			if (value > 18+99) value = 18 + 99;
 		}
 
 		/* Gain one point at a time */
@@ -1750,12 +1733,9 @@ bool dec_stat(int stat, int amount, int permanent)
 		/* Handle "low" values */
 		if (cur <= 18)
 		{
-			if (amount > 90)
-				cur--;
-			if (amount > 50)
-				cur--;
-			if (amount > 20)
-				cur--;
+			if (amount > 90) cur--;
+			if (amount > 50) cur--;
+			if (amount > 20) cur--;
 			cur--;
 		}
 
@@ -1765,34 +1745,29 @@ bool dec_stat(int stat, int amount, int permanent)
 			/* Hack -- Decrement by a random amount between one-quarter */
 			/* and one-half of the stat bonus times the percentage, with a */
 			/* minimum damage of half the percentage. -CWS */
-			loss = (((cur - 18) / 2 + 1) / 2 + 1);
+			loss = (((cur-18) / 2 + 1) / 2 + 1);
 
 			/* Paranoia */
-			if (loss < 1)
-				loss = 1;
+			if (loss < 1) loss = 1;
 
 			/* Randomize the loss */
 			loss = ((randint(loss) + loss) * amount) / 100;
 
 			/* Maximal loss */
-			if (loss < amount / 2)
-				loss = amount / 2;
+			if (loss < amount/2) loss = amount/2;
 
 			/* Lose some points */
 			cur = cur - loss;
 
 			/* Hack -- Only reduce stat to 17 sometimes */
-			if (cur < 18)
-				cur = (amount <= 20) ? 18 : 17;
+			if (cur < 18) cur = (amount <= 20) ? 18 : 17;
 		}
 
 		/* Prevent illegal values */
-		if (cur < 3)
-			cur = 3;
+		if (cur < 3) cur = 3;
 
 		/* Something happened */
-		if (cur != p_ptr->stat_cur[stat])
-			res = TRUE;
+		if (cur != p_ptr->stat_cur[stat]) res = TRUE;
 	}
 
 	/* Damage "max" value */
@@ -1801,12 +1776,9 @@ bool dec_stat(int stat, int amount, int permanent)
 		/* Handle "low" values */
 		if (max <= 18)
 		{
-			if (amount > 90)
-				max--;
-			if (amount > 50)
-				max--;
-			if (amount > 20)
-				max--;
+			if (amount > 90) max--;
+			if (amount > 50) max--;
+			if (amount > 20) max--;
 			max--;
 		}
 
@@ -1816,28 +1788,23 @@ bool dec_stat(int stat, int amount, int permanent)
 			/* Hack -- Decrement by a random amount between one-quarter */
 			/* and one-half of the stat bonus times the percentage, with a */
 			/* minimum damage of half the percentage. -CWS */
-			loss = (((max - 18) / 2 + 1) / 2 + 1);
-			if (loss < 1)
-				loss = 1;
+			loss = (((max-18) / 2 + 1) / 2 + 1);
+			if (loss < 1) loss = 1;
 			loss = ((randint(loss) + loss) * amount) / 100;
-			if (loss < amount / 2)
-				loss = amount / 2;
+			if (loss < amount/2) loss = amount/2;
 
 			/* Lose some points */
 			max = max - loss;
 
 			/* Hack -- Only reduce stat to 17 sometimes */
-			if (max < 18)
-				max = (amount <= 20) ? 18 : 17;
+			if (max < 18) max = (amount <= 20) ? 18 : 17;
 		}
 
 		/* Hack -- keep it clean */
-		if (same || (max < cur))
-			max = cur;
+		if (same || (max < cur)) max = cur;
 
 		/* Something happened */
-		if (max != p_ptr->stat_max[stat])
-			res = TRUE;
+		if (max != p_ptr->stat_max[stat]) res = TRUE;
 	}
 
 	/* Apply changes */
@@ -1879,6 +1846,172 @@ bool res_stat(int stat)
 }
 
 
+/*
+ * Hostile removal of player mana.
+ *
+ * "power" is the amount of mana to try to remove.
+ *
+ * Return the number amount removed.
+ */
+int remove_player_mana(int power)
+{
+	/* Full drain */
+	if (power >= p_ptr->csp)
+	{
+		power = p_ptr->csp;
+		p_ptr->csp = 0;
+		p_ptr->csp_frac = 0;
+	}
+
+	/* Partial drain */
+	else
+	{
+		p_ptr->csp -= power;
+	}
+
+	return(power);
+}
+
+
+/*
+ * "Dispel Magic" - remove temporary enhancements from the player.
+ *
+ * "power" is the size of the dieroll for the saving throw vs each effect.
+ *
+ * Return the number of effects removed.
+ */
+int apply_dispel(int power)
+{
+	int num_effects = 0;
+
+	if (p_ptr->fast && (!check_save(power)))
+	{
+		set_fast(0);
+		num_effects += 1;
+	}
+	if (p_ptr->protevil && (!check_save(power)))
+	{
+		set_protevil(0);
+		num_effects += 1;
+	}
+	if (p_ptr->magicdef && (!check_save(power)))
+	{
+		set_extra_defences(0);
+		num_effects += 1;
+	}
+	if (p_ptr->hero && (!check_save(power)))
+	{
+		set_hero(0);
+		num_effects += 1;
+	}
+	if (p_ptr->shero && (!check_save(power)))
+	{
+		set_shero(0);
+		num_effects += 1;
+	}
+	if (p_ptr->shield && (!check_save(power)))
+	{
+		set_shield(0);
+		num_effects += 1;
+	}
+	if (p_ptr->blessed && (!check_save(power)))
+	{
+		set_blessed(0);
+		num_effects += 1;
+	}
+	if (p_ptr->tim_invis && (!check_save(power)))
+	{
+		set_tim_invis(0);
+		num_effects += 1;
+	}
+	if (p_ptr->tim_infra && (!check_save(power)))
+	{
+		set_tim_infra(0);
+		num_effects += 1;
+	}
+	if (p_ptr->tim_esp && (!check_save(power)))
+	{
+		set_tim_esp(0);
+		num_effects += 1;
+	}
+	if (p_ptr->superstealth && (!check_save(power)))
+	{
+		set_superstealth(0);
+		num_effects += 1;
+	}
+	if (p_ptr->ele_attack && (!check_save(power)))
+	{
+		set_ele_attack(0, 0);
+		num_effects += 1;
+	}
+	if (p_ptr->oppose_acid && (!check_save(power)))
+	{
+		set_oppose_acid(0);
+		num_effects += 1;
+	}
+	if (p_ptr->oppose_elec && (!check_save(power)))
+	{
+		set_oppose_elec(0);
+		num_effects += 1;
+	}
+	if (p_ptr->oppose_fire && (!check_save(power)))
+	{
+		set_oppose_fire(0);
+		num_effects += 1;
+	}
+	if (p_ptr->oppose_cold && (!check_save(power)))
+	{
+		set_oppose_cold(0);
+		num_effects += 1;
+	}
+	if (p_ptr->oppose_pois && (!check_save(power)))
+	{
+		set_oppose_pois(0);
+		num_effects += 1;
+	}
+	if (p_ptr->word_recall && (!check_save(power)))
+	{
+		set_recall(0);
+		num_effects += 1;
+	}
+	if ((p_ptr->special_attack & (ATTACK_CONFUSE)) && (!check_save(power)))
+	{
+		p_ptr->special_attack &= ~(ATTACK_CONFUSE);
+		msg_print("Your hands stop glowing.");
+		num_effects += 1;
+	}
+	if ((p_ptr->special_attack & (ATTACK_BLKBRTH)) && (!check_save(power)))
+	{
+		p_ptr->special_attack &= ~(ATTACK_BLKBRTH);
+		msg_print("Your hands stop radiating Night.");
+		num_effects += 1;
+	}
+	if ((p_ptr->special_attack & (ATTACK_FLEE)) && (!check_save(power)))
+	{
+		p_ptr->special_attack &= ~(ATTACK_FLEE);
+		msg_print("You forget your escape plan.");
+		num_effects += 1;
+	}
+	if ((p_ptr->special_attack & (ATTACK_SUPERSHOT)) && (!check_save(power)))
+	{
+		p_ptr->special_attack &= ~(ATTACK_SUPERSHOT);
+		msg_print("Your ready crossbow bolt seems less dangerous.");
+		num_effects += 1;
+	}
+	if ((p_ptr->special_attack & (ATTACK_HOLY)) && (!check_save(power)))
+	{
+		p_ptr->special_attack &= ~(ATTACK_HOLY);
+		msg_print("Your Holy attack dissipates.");
+		num_effects += 1;
+	}
+	if (SCHANGE && (!check_save(power)))
+	{
+		shapechange(SHAPE_NORMAL);
+		num_effects += 1;
+	}
+
+	return(num_effects);
+}
 
 
 /*
@@ -1897,18 +2030,17 @@ bool apply_disenchant(int dam)
 
 	object_type *o_ptr;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 
 	/* Disenchantment can force the player back into his normal form. */
-	if ((SCHANGE) && (randint(dam) > 20 + (dam / 3)) &&
-		(randint(150) > p_ptr->skill_sav))
+	if ((SCHANGE) && (randint(dam) > (20 + (dam/3))) && (!check_save(150)))
 	{
 		/* Change back to normal form. */
 		shapechange(SHAPE_NORMAL);
 	}
 
-	/* If the player retains his shapeshift, his equipment cannot be harmed 
+	/* If the player retains his shapeshift, his equipment cannot be harmed
 	 * by disenchantment.
 	 */
 	if (SCHANGE)
@@ -1919,38 +2051,21 @@ bool apply_disenchant(int dam)
 	/* Pick a random slot */
 	switch (randint(8))
 	{
-		case 1:
-			t = INVEN_WIELD;
-			break;
-		case 2:
-			t = INVEN_BOW;
-			break;
-		case 3:
-			t = INVEN_BODY;
-			break;
-		case 4:
-			t = INVEN_OUTER;
-			break;
-		case 5:
-			t = INVEN_ARM;
-			break;
-		case 6:
-			t = INVEN_HEAD;
-			break;
-		case 7:
-			t = INVEN_HANDS;
-			break;
-		case 8:
-			t = INVEN_FEET;
-			break;
+		case 1: t = INVEN_WIELD; break;
+		case 2: t = INVEN_BOW; break;
+		case 3: t = INVEN_BODY; break;
+		case 4: t = INVEN_OUTER; break;
+		case 5: t = INVEN_ARM; break;
+		case 6: t = INVEN_HEAD; break;
+		case 7: t = INVEN_HANDS; break;
+		case 8: t = INVEN_FEET; break;
 	}
 
 	/* Get the item */
 	o_ptr = &inventory[t];
 
 	/* No item, nothing happens */
-	if (!o_ptr->k_idx)
-		return (FALSE);
+	if (!o_ptr->k_idx) return (FALSE);
 
 
 	/* Nothing to disenchant */
@@ -1969,8 +2084,9 @@ bool apply_disenchant(int dam)
 	if (artifact_p(o_ptr) && (rand_int(100) < 70))
 	{
 		/* Message */
-		msg_format("Your %s (%c) resist%s disenchantment!", o_name,
-			index_to_label(t), ((o_ptr->number != 1) ? "" : "s"));
+		msg_format("Your %s (%c) resist%s disenchantment!",
+			   o_name, index_to_label(t),
+			   ((o_ptr->number != 1) ? "" : "s"));
 
 		/* Notice */
 		return (TRUE);
@@ -1978,27 +2094,21 @@ bool apply_disenchant(int dam)
 
 
 	/* Disenchant tohit */
-	if (o_ptr->to_h > 0)
-		o_ptr->to_h--;
-	if ((o_ptr->to_h > 5) && (rand_int(100) < 20))
-		o_ptr->to_h--;
+	if (o_ptr->to_h > 0) o_ptr->to_h--;
+	if ((o_ptr->to_h > 5) && (rand_int(100) < 20)) o_ptr->to_h--;
 
 	/* Disenchant todam */
-	if (o_ptr->to_d > 0)
-		o_ptr->to_d--;
-	if ((o_ptr->to_d > 5) && (rand_int(100) < 20))
-		o_ptr->to_d--;
+	if (o_ptr->to_d > 0) o_ptr->to_d--;
+	if ((o_ptr->to_d > 5) && (rand_int(100) < 20)) o_ptr->to_d--;
 
 	/* Disenchant toac */
-	if (o_ptr->to_a > 0)
-		o_ptr->to_a--;
-	if ((o_ptr->to_a > 5) && (rand_int(100) < 20))
-		o_ptr->to_a--;
+	if (o_ptr->to_a > 0) o_ptr->to_a--;
+	if ((o_ptr->to_a > 5) && (rand_int(100) < 20)) o_ptr->to_a--;
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_PACK_DISENCHANT, 0); /* ALLOW_SOUND */
-	msg_format("Your %s (%c) %s disenchanted!", o_name, index_to_label(t),
-		((o_ptr->number != 1) ? "were" : "was"));
+	msg_format("Your %s (%c) %s disenchanted!",
+		   o_name, index_to_label(t),
+		   ((o_ptr->number != 1) ? "were" : "was"));
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -2014,54 +2124,54 @@ bool apply_disenchant(int dam)
 /*
  * Apply Nexus
  */
-static void apply_nexus(monster_type * m_ptr)
+static void apply_nexus(monster_type *m_ptr)
 {
 	int max1, cur1, max2, cur2, ii, jj;
 
 	switch (randint(7))
 	{
-		case 1:
-		case 2:
-		case 3:
+		case 1: case 2: case 3:
 		{
+
 			teleport_player(200, FALSE);
+
 			break;
 		}
 
-		case 4:
-		case 5:
+		case 4: case 5:
 		{
-			teleport_player_to(m_ptr->fy, m_ptr->fx);
+
+			teleport_player_to(m_ptr->fy, m_ptr->fx, FALSE);
+
 			break;
 		}
 
 		case 6:
 		{
-			if (rand_int(100) < p_ptr->skill_sav)
+			if (check_save(100))
 			{
 				msg_print("You resist the effects!");
 				break;
 			}
 
 			/* Teleport Level */
-			teleport_player_level();
+			teleport_player_level(FALSE);
 			break;
 		}
 
 		case 7:
 		{
-			if (rand_int(100) < p_ptr->skill_sav)
+			if (check_save(100))
 			{
 				msg_print("You resist the effects!");
 				break;
 			}
 
-			sound(SNDGRP_EVENT, SND_STAT_DRAIN, 0);	/* ALLOW_SOUND */
 			msg_print("Your body starts to scramble...");
 
 			/* Pick a pair of stats */
 			ii = rand_int(A_MAX);
-			for (jj = ii; jj == ii; jj = rand_int(A_MAX)) /* loop */ ;
+			for (jj = ii; jj == ii; jj = rand_int(A_MAX)) /* loop */;
 
 			max1 = p_ptr->stat_max[ii];
 			cur1 = p_ptr->stat_cur[ii];
@@ -2107,10 +2217,10 @@ static int project_m_y;
  *
  * Perhaps we should affect doors and/or walls.
  *
- * Handle Oangband terrain.  Some terrain types that change the damage 
- * done by various projections are marked (using the CAVE_TEMP flag) for 
- * later processing.  This prevents a fire breath, for example, changing 
- * floor to lava and then getting the damage bonuses that accrue to fire 
+ * Handle Oangband terrain.  Some terrain types that change the damage
+ * done by various projections are marked (using the CAVE_TEMP flag) for
+ * later processing.  This prevents a fire breath, for example, changing
+ * floor to lava and then getting the damage bonuses that accrue to fire
  * spells on lava.  We use "dist" to keep terrain alteration under control.
  */
 static bool project_f(int who, int y, int x, int dist, int dam, int typ)
@@ -2120,7 +2230,7 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 	/* Analyze the type */
 	switch (typ)
 	{
-			/* Ignore most effects */
+		/* Ignore most effects */
 		case GF_ACID:
 		case GF_ELEC:
 		case GF_METEOR:
@@ -2133,7 +2243,7 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			break;
 		}
 
-			/* Can solidify lava.  See "project_t()". */
+		/* Can solidify lava.  See "project_t()". */
 		case GF_COLD:
 		case GF_ICE:
 		{
@@ -2143,7 +2253,7 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			break;
 		}
 
-			/* Can burn, evaporate, and even make lava.  See "project_t()". */
+		/* Can burn, evaporate, and even make lava.  See "project_t()". */
 		case GF_FIRE:
 		case GF_HELLFIRE:
 		case GF_PLASMA:
@@ -2156,7 +2266,7 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			break;
 		}
 
-			/* Can make pools.  See "project_t()". */
+		/* Can make pools.  See "project_t()". */
 		case GF_WATER:
 		case GF_STORM:
 		{
@@ -2169,13 +2279,13 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			break;
 		}
 
-			/* Destroy Traps (and Locks) */
+		/* Destroy Traps (and Locks) */
 		case GF_KILL_TRAP:
 		{
 			/* Destroy traps */
 			if ((cave_feat[y][x] == FEAT_INVIS) ||
-				((cave_feat[y][x] >= FEAT_TRAP_HEAD) &&
-					(cave_feat[y][x] <= FEAT_TRAP_TAIL)))
+			    ((cave_feat[y][x] >= FEAT_TRAP_HEAD) &&
+			     (cave_feat[y][x] <= FEAT_TRAP_TAIL)))
 			{
 				/* 95% chance of success. */
 				if (randint(20) != 20)
@@ -2197,14 +2307,14 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 				else
 				{
 					msg_print("Your magic was too weak!");
-					(void) hit_trap(y, x);
+					(void)hit_trap(y, x);
 				}
 			}
 
 			/* Secret / Locked doors are (always) found and unlocked */
 			else if ((cave_feat[y][x] == FEAT_SECRET) ||
-				((cave_feat[y][x] >= FEAT_DOOR_HEAD + 0x01) &&
-					(cave_feat[y][x] <= FEAT_DOOR_HEAD + 0x07)))
+				 ((cave_feat[y][x] >= FEAT_DOOR_HEAD + 0x01) &&
+				  (cave_feat[y][x] <= FEAT_DOOR_HEAD + 0x07)))
 			{
 				/* Unlock the door */
 				place_unlocked_door(y, x);
@@ -2212,7 +2322,6 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 				/* Check line of sound */
 				if (player_has_los_bold(y, x))
 				{
-					sound(SNDGRP_EVENT, SND_DISARM, 0);	/* ALLOW_SOUND */
 					msg_print("Click!");
 					obvious = TRUE;
 				}
@@ -2221,15 +2330,15 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			break;
 		}
 
-			/* Destroy Doors */
+		/* Destroy Doors */
 		case GF_KILL_DOOR:
 		{
 			/* Destroy all doors.  Traps are not affected in Oangband. */
 			if ((cave_feat[y][x] == FEAT_OPEN) ||
-				(cave_feat[y][x] == FEAT_BROKEN) ||
-				(cave_feat[y][x] == FEAT_SECRET) ||
-				((cave_feat[y][x] >= FEAT_DOOR_HEAD) &&
-					(cave_feat[y][x] <= FEAT_DOOR_TAIL)))
+			    (cave_feat[y][x] == FEAT_BROKEN) ||
+			    (cave_feat[y][x] == FEAT_SECRET) ||
+			    ((cave_feat[y][x] >= FEAT_DOOR_HEAD) &&
+			     (cave_feat[y][x] <= FEAT_DOOR_TAIL)))
 			{
 				/* Check line of sight */
 				if (player_has_los_bold(y, x))
@@ -2240,7 +2349,7 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 
 					/* Visibility change */
 					if ((cave_feat[y][x] >= FEAT_DOOR_HEAD) &&
-						(cave_feat[y][x] <= FEAT_DOOR_TAIL))
+					    (cave_feat[y][x] <= FEAT_DOOR_TAIL))
 					{
 						/* Update the visuals */
 						p_ptr->update |= (PU_UPDATE_VIEW | PU_MONSTERS);
@@ -2257,20 +2366,17 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			break;
 		}
 
-			/* Destroy walls, rubble, and doors */
+		/* Destroy walls, rubble, and doors */
 		case GF_KILL_WALL:
 		{
 			/* Non-walls (etc) */
-			if (cave_floor_bold(y, x))
-				break;
+			if (cave_floor_bold(y, x)) break;
 
 			/* Trees are unaffected. */
-			if (cave_feat[y][x] == FEAT_TREE)
-				break;
+			if (cave_feat[y][x] == FEAT_TREE) break;
 
 			/* Permanent walls and stores. */
-			if (cave_feat[y][x] >= FEAT_PERM_EXTRA)
-				break;
+			if (cave_feat[y][x] >= FEAT_PERM_EXTRA) break;
 
 			/* Granite */
 			if (cave_feat[y][x] >= FEAT_WALL_EXTRA)
@@ -2349,8 +2455,7 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 					/* Found something */
 					if (player_can_see_bold(y, x))
 					{
-						msg_print
-							("There was something buried in the rubble!");
+						msg_print("There was something buried in the rubble!");
 						obvious = TRUE;
 					}
 
@@ -2379,25 +2484,20 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			/* Update the visuals */
 			p_ptr->update |= (PU_UPDATE_VIEW | PU_MONSTERS);
 
-			/* Fully update the flow */
-			p_ptr->update |= (PU_FORGET_FLOW | PU_UPDATE_FLOW);
-
 			break;
 		}
 
-			/* Make doors */
+		/* Make doors */
 		case GF_MAKE_DOOR:
 		{
 			/* Require a "naked" floor grid */
-			if (!cave_naked_bold(y, x))
-				break;
+			if (!cave_naked_bold(y, x)) break;
 
 			/* Create closed door */
 			cave_set_feat(y, x, FEAT_DOOR_HEAD + 0x00);
 
 			/* Observe */
-			if (cave_info[y][x] & (CAVE_MARK))
-				obvious = TRUE;
+			if (cave_info[y][x] & (CAVE_MARK)) obvious = TRUE;
 
 			/* Update the visuals */
 			p_ptr->update |= (PU_UPDATE_VIEW | PU_MONSTERS);
@@ -2405,12 +2505,11 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			break;
 		}
 
-			/* Make traps */
+		/* Make traps */
 		case GF_MAKE_TRAP:
 		{
 			/* Require a "naked" floor grid */
-			if (!cave_naked_bold(y, x))
-				break;
+			if (!cave_naked_bold(y, x)) break;
 
 			/* Place a trap */
 			place_trap(y, x);
@@ -2418,12 +2517,12 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			break;
 		}
 
-			/* Hold door or monster. */
+		/* Hold door or monster. */
 		case GF_HOLD:
 		{
 			/* Require any door. */
 			if ((cave_feat[y][x] >= FEAT_DOOR_HEAD) &&
-				(cave_feat[y][x] <= FEAT_DOOR_TAIL))
+			     (cave_feat[y][x] <= FEAT_DOOR_TAIL))
 			{
 				/* Message. */
 				msg_print("You cast a binding spell on the door.");
@@ -2433,7 +2532,7 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			}
 		}
 
-			/* Light up the grid */
+		/* Light up the grid */
 		case GF_LITE_WEAK:
 		case GF_LITE:
 		{
@@ -2447,14 +2546,13 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 				obvious = TRUE;
 
 				/* Fully update the visuals */
-				p_ptr->update |=
-					(PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS);
+				p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS);
 			}
 
 			break;
 		}
 
-			/* Darken the grid */
+		/* Darken the grid */
 		case GF_DARK_WEAK:
 		case GF_DARK:
 		{
@@ -2462,11 +2560,7 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 			cave_info[y][x] &= ~(CAVE_GLOW);
 
 			/* Hack -- Forget "boring" grids */
-#if 1 /* TNB */
-			if (g_feat_flag[cave_feat[y][x]] & FEAT_FLAG_BORING)
-#else /* TNB */
 			if (cave_feat[y][x] <= FEAT_INVIS)
-#endif /* TNB */
 			{
 				/* Forget */
 				cave_info[y][x] &= ~(CAVE_MARK);
@@ -2479,8 +2573,7 @@ static bool project_f(int who, int y, int x, int dist, int dam, int typ)
 				obvious = TRUE;
 
 				/* Fully update the visuals */
-				p_ptr->update |=
-					(PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS);
+				p_ptr->update |= (PU_FORGET_VIEW | PU_UPDATE_VIEW | PU_MONSTERS);
 			}
 
 			/* All done */
@@ -2513,12 +2606,11 @@ static bool project_o(int who, int y, int x, int dam, int typ)
 
 	u32b f1, f2, f3;
 
-	char o_name[O_NAME_MAX];
+	char o_name[120];
 
 
 	/* Scan all objects in the grid */
-	for (this_o_idx = cave_o_idx[y][x]; this_o_idx;
-		this_o_idx = next_o_idx)
+	for (this_o_idx = cave_o_idx[y][x]; this_o_idx; this_o_idx = next_o_idx)
 	{
 		object_type *o_ptr;
 
@@ -2539,113 +2631,101 @@ static bool project_o(int who, int y, int x, int dam, int typ)
 		object_flags(o_ptr, &f1, &f2, &f3);
 
 		/* Get the "plural"-ness */
-		if (o_ptr->number > 1)
-			plural = TRUE;
+		if (o_ptr->number > 1) plural = TRUE;
 
 		/* Check for artifact */
-		if (artifact_p(o_ptr))
-			is_art = TRUE;
+		if (artifact_p(o_ptr)) is_art = TRUE;
 
 		/* Analyze the type */
 		switch (typ)
 		{
-				/* Acid -- Lots of things */
+			/* Acid -- Lots of things */
 			case GF_ACID:
 			{
 				if (hates_acid(o_ptr) && dam > rand_int(50))
 				{
 					do_kill = TRUE;
 					note_kill = (plural ? " melt!" : " melts!");
-					if (f3 & (TR3_IGNORE_ACID))
-						ignore = TRUE;
+					if (f3 & (TR3_IGNORE_ACID)) ignore = TRUE;
 				}
 				break;
 			}
 
-				/* Elec -- Rings and Wands */
+			/* Elec -- Rings and Wands */
 			case GF_ELEC:
 			{
 				if (hates_elec(o_ptr) && dam > rand_int(40))
 				{
 					do_kill = TRUE;
-					note_kill =
-						(plural ? " are destroyed!" : " is destroyed!");
-					if (f3 & (TR3_IGNORE_ELEC))
-						ignore = TRUE;
+					note_kill = (plural ? " are destroyed!" : " is destroyed!");
+					if (f3 & (TR3_IGNORE_ELEC)) ignore = TRUE;
 				}
 				break;
 			}
 
-				/* Fire -- Flammable objects */
+			/* Fire -- Flammable objects */
 			case GF_FIRE:
 			{
 				if (hates_fire(o_ptr) && dam > rand_int(40))
 				{
 					do_kill = TRUE;
 					note_kill = (plural ? " burn up!" : " burns up!");
-					if (f3 & (TR3_IGNORE_FIRE))
-						ignore = TRUE;
+					if (f3 & (TR3_IGNORE_FIRE)) ignore = TRUE;
 				}
 				break;
 			}
 
-				/* Cold -- potions and flasks */
+			/* Cold -- potions and flasks */
 			case GF_COLD:
 			{
 				if (hates_cold(o_ptr) && dam > rand_int(40))
 				{
 					note_kill = (plural ? " shatter!" : " shatters!");
 					do_kill = TRUE;
-					if (f3 & (TR3_IGNORE_COLD))
-						ignore = TRUE;
+					if (f3 & (TR3_IGNORE_COLD)) ignore = TRUE;
 				}
 				break;
 			}
 
-				/* Fire + Elec */
+			/* Fire + Elec */
 			case GF_PLASMA:
 			{
 				if (hates_fire(o_ptr) && (dam > rand_int(40)))
 				{
 					do_kill = TRUE;
 					note_kill = (plural ? " burn up!" : " burns up!");
-					if (f3 & (TR3_IGNORE_FIRE))
-						ignore = TRUE;
+					if (f3 & (TR3_IGNORE_FIRE)) ignore = TRUE;
 				}
 				if (hates_elec(o_ptr) && (dam > rand_int(40)))
 				{
 					ignore = FALSE;
 					do_kill = TRUE;
-					note_kill =
-						(plural ? " are destroyed!" : " is destroyed!");
-					if (f3 & (TR3_IGNORE_ELEC))
-						ignore = TRUE;
+					note_kill = (plural ? " are destroyed!" : " is destroyed!");
+					if (f3 & (TR3_IGNORE_ELEC)) ignore = TRUE;
 				}
 				break;
 			}
 
-				/* Fire + Cold */
+			/* Fire + Cold */
 			case GF_METEOR:
 			{
 				if (hates_fire(o_ptr))
 				{
 					do_kill = TRUE;
 					note_kill = (plural ? " burn up!" : " burns up!");
-					if (f3 & (TR3_IGNORE_FIRE))
-						ignore = TRUE;
+					if (f3 & (TR3_IGNORE_FIRE)) ignore = TRUE;
 				}
 				if (hates_cold(o_ptr))
 				{
 					ignore = FALSE;
 					do_kill = TRUE;
 					note_kill = (plural ? " shatter!" : " shatters!");
-					if (f3 & (TR3_IGNORE_COLD))
-						ignore = TRUE;
+					if (f3 & (TR3_IGNORE_COLD)) ignore = TRUE;
 				}
 				break;
 			}
 
-				/* Hack -- break potions and such */
+			/* Hack -- break potions and such */
 			case GF_ICE:
 			case GF_SHARD:
 			case GF_FORCE:
@@ -2659,27 +2739,25 @@ static bool project_o(int who, int y, int x, int dam, int typ)
 				break;
 			}
 
-				/* Mana -- destroys everything */
+			/* Mana -- destroys everything */
 			case GF_MANA:
 			{
 				do_kill = TRUE;
-				note_kill =
-					(plural ? " are destroyed!" : " is destroyed!");
+				note_kill = (plural ? " are destroyed!" : " is destroyed!");
 			}
 
-				/* Holy Orb -- destroys cursed non-artifacts */
+			/* Holy Orb -- destroys cursed non-artifacts */
 			case GF_HOLY_ORB:
 			{
 				if (cursed_p(o_ptr))
 				{
 					do_kill = TRUE;
-					note_kill =
-						(plural ? " are destroyed!" : " is destroyed!");
+					note_kill = (plural ? " are destroyed!" : " is destroyed!");
 				}
 				break;
 			}
 
-				/* Unlock chests */
+			/* Unlock chests */
 			case GF_KILL_TRAP:
 			{
 				/* Chests are noticed only if trapped or locked */
@@ -2697,19 +2775,9 @@ static bool project_o(int who, int y, int x, int dam, int typ)
 						/* Notice */
 						if (o_ptr->marked)
 						{
-							sound(SNDGRP_EVENT, SND_DISARM, 0);	/* ALLOW_SOUND */
 							msg_print("Click!");
 							obvious = TRUE;
 						}
-#if 1 /* TNB */
-						/* Call lite_spot so [angband cave track] can update the display */
-
-						/* Note the spot */
-						note_spot(y, x);
-
-						/* Draw the spot */
-						lite_spot(y, x);
-#endif /* TNB */
 					}
 				}
 
@@ -2734,8 +2802,8 @@ static bool project_o(int who, int y, int x, int dam, int typ)
 				/* Observe the resist */
 				if (o_ptr->marked)
 				{
-					msg_format("The %s %s unaffected!", o_name,
-						(plural ? "are" : "is"));
+					msg_format("The %s %s unaffected!",
+						   o_name, (plural ? "are" : "is"));
 				}
 			}
 
@@ -2745,7 +2813,6 @@ static bool project_o(int who, int y, int x, int dam, int typ)
 				/* Describe if needed */
 				if (o_ptr->marked && note_kill)
 				{
-					sound(SNDGRP_EVENT, SND_OBJECT_DESTROYED, 0); /* ALLOW_SOUND */
 					msg_format("The %s%s", o_name, note_kill);
 				}
 
@@ -2800,7 +2867,7 @@ static bool project_o(int who, int y, int x, int dam, int typ)
  * We assume "Nether" is an evil, necromantic force, so it doesn't hurt undead,
  * and hurts evil less.   If can breath nether, then it resists it as well.
  *
- * XXX XXX - For monsters, hellfire is the same as fire, and morgul-dark the 
+ * XXX XXX - For monsters, hellfire is the same as fire, and morgul-dark the
  * same as darkness.
  *
  * Variable damage reductions for monster resistances use the following formulas:
@@ -2818,6 +2885,9 @@ static bool project_o(int who, int y, int x, int dam, int typ)
 static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 {
 	int tmp;
+	int charm_boost, turn_all_boost, turn_evil_boost, turn_undead_boost;
+
+	bool beguile;
 
 	monster_type *m_ptr;
 	monster_race *r_ptr;
@@ -2838,7 +2908,6 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 
 	/* Were the effects "irrelevant"? */
 	bool skipped = FALSE;
-
 
 	/* Polymorph setting (true or false) */
 	int do_poly = 0;
@@ -2866,24 +2935,20 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 	cptr note_dies = " dies.";
 
 	/* No monster here */
-	if (!(cave_m_idx[y][x] > 0))
-		return (FALSE);
+	if (!(cave_m_idx[y][x] > 0)) return (FALSE);
 
 	/* Walls and doors entirely protect monsters, but rubble and trees do not. */
-	if (!cave_passable_bold(y, x))
-		return (FALSE);
+	if (!cave_passable_bold(y,x)) return (FALSE);
 
 	/* Never affect projector */
-	if (cave_m_idx[y][x] == who)
-		return (FALSE);
+	if (cave_m_idx[y][x] == who) return (FALSE);
 
 	/* Obtain monster info */
 	m_ptr = &m_list[cave_m_idx[y][x]];
 	r_ptr = &r_info[m_ptr->r_idx];
 	l_ptr = &l_list[m_ptr->r_idx];
 	name = (r_name + r_ptr->name);
-	if (m_ptr->ml)
-		seen = TRUE;
+	if (m_ptr->ml) seen = TRUE;
 
 	/* Breathers don't blast members of the same race. */
 	if ((who > 0) && (flg & (PROJECT_SAFE)))
@@ -2892,8 +2957,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		m2_ptr = &m_list[who];
 
 		/* Skip monsters with the same racial index */
-		if (m2_ptr->r_idx == m_ptr->r_idx)
-			return (FALSE);
+		if (m2_ptr->r_idx == m_ptr->r_idx) return (FALSE);
 	}
 
 	/* Get the monster name (BEFORE polymorphing) */
@@ -2906,61 +2970,86 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		return (FALSE);
 	}
 
+	/*
+	 * Various bonuses to beguiling spells
+	 */
+
+	/* Specialty beguiling */
+	beguile = check_ability(SP_BEGUILE);
+
+	/* Charmers are good with some types of slow/sleep/confusion spells */
+	charm_boost = 0;
+	if (check_ability(SP_CHARM)) charm_boost = 1;
+
+	/* Strong holy casters are good at turning */
+	turn_all_boost = 0;
+	if ((check_ability(SP_HOLY)) && (check_ability(SP_STRONG_MAGIC))) turn_all_boost = 1;
+
+	/* Strong evil casters are great at turning undead; Strong holy casters are good at it */
+	turn_undead_boost = 0;
+	if ((check_ability(SP_EVIL)) && (check_ability(SP_STRONG_MAGIC))) turn_undead_boost = 2;
+	else if ((check_ability(SP_HOLY)) && (check_ability(SP_STRONG_MAGIC))) turn_undead_boost = 1;
+
+	/* Strong holy casters are great at turning evil; Weak holy, and strong evil casters are good at it */
+	turn_evil_boost = 0;
+	if ((check_ability(SP_HOLY)) && (check_ability(SP_STRONG_MAGIC))) turn_evil_boost = 2;
+	else if (check_ability(SP_HOLY)) turn_evil_boost = 1;
+	else if ((check_ability(SP_EVIL)) && (check_ability(SP_STRONG_MAGIC))) turn_evil_boost = 1;
 
 	/* Determine if terrain is capable of adjusting physical damage. */
 	switch (cave_feat[y][x])
 	{
-			/* Monsters can duck behind rubble, or take only partial damage. */
+		/* Monsters can duck behind rubble, or take only partial damage. */
 		case FEAT_RUBBLE:
 		{
-			if (rand_int(4) == 0)
+			if ((rand_int(4) == 0) && (!((r_ptr->flags1) & RF1_NEVER_MOVE)))
 			{
 				msg_format("%^s ducks behind a boulder!", m_name);
 				return (FALSE);
 			}
-			else
-				terrain_adjustment -= dam / 4;
+			else terrain_adjustment -= dam / 4;
 			break;
 		}
 
-			/* Fire-based spells suffer, but water spells come into their own. */
+		/* Fire-based spells suffer, but water spells come into their own. */
 		case FEAT_WATER:
 		{
 			if ((typ == GF_FIRE) || (typ == GF_HELLFIRE) ||
 				(typ == GF_PLASMA)) terrain_adjustment -= dam / 2;
-			else if ((typ == GF_WATER) || (GF_STORM))
+			else if ((typ == GF_WATER) || (typ == GF_STORM))
 				terrain_adjustment = dam / 3;
 			break;
 		}
 
-			/* Cold and water-based spells suffer, and fire-based spells benefit. */
+		/* Cold and water-based spells suffer, and fire-based spells benefit. */
 		case FEAT_LAVA:
 		{
-			if ((typ == GF_COLD) || (typ == GF_ICE) || (typ == GF_WATER) ||
-				(typ == GF_STORM))
+			if ((typ == GF_COLD) || (typ == GF_ICE) ||
+				(typ == GF_WATER) || (typ == GF_STORM))
 				terrain_adjustment -= dam / 3;
 			else if ((typ == GF_FIRE) || (typ == GF_HELLFIRE) ||
 				(typ == GF_PLASMA)) terrain_adjustment = dam / 5;
 			break;
 		}
 
-			/* Monsters can duck, or take only partial damage. */
+		/* Monsters can duck, or take only partial damage. */
 		case FEAT_TREE:
 		{
-			if (randint(4) == 1)
+			if ((rand_int(4) == 0) && (!((r_ptr->flags1) & RF1_NEVER_MOVE)))
 			{
 				msg_format("%^s hides behind a tree!", m_name);
-				return (FALSE);
+				return(FALSE);
 			}
-			else
-				terrain_adjustment -= dam / 4;
+			else terrain_adjustment -= dam / 4;
 			break;
 		}
 	}
 
 	/* Some monsters get "destroyed" */
-	if ((r_ptr->flags3 & (RF3_DEMON)) || (r_ptr->flags3 & (RF3_UNDEAD)) ||
-		(r_ptr->flags2 & (RF2_STUPID)) || (strchr("Evg", r_ptr->d_char)))
+	if ((r_ptr->flags3 & (RF3_DEMON)) ||
+	    (r_ptr->flags3 & (RF3_UNDEAD)) ||
+	    (r_ptr->flags2 & (RF2_STUPID)) ||
+	    (strchr("Evg", r_ptr->d_char)))
 	{
 		/* Special note at death */
 		note_dies = " is destroyed.";
@@ -2970,7 +3059,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 	/* Analyze the damage type */
 	switch (typ)
 	{
-			/* Boulders -- damage, possibly stunning.  Can miss. */
+		/* Boulders -- damage, possibly stunning.  Can miss. */
 		case GF_ROCK:
 		{
 			/* Affected by terrain. */
@@ -2987,12 +3076,11 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			if ((dam > 15) && rand_int(2) == 0)
 				do_stun = randint(dam > 240 ? 32 : dam / 8);
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			break;
 		}
 
-			/* Arrows and Missiles -- XXX: damage only.  Can miss. */
+		/* Arrows and Missiles -- XXX: damage only.  Can miss. */
 		case GF_SHOT:
 		case GF_ARROW:
 		case GF_MISSILE:
@@ -3008,44 +3096,39 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 				dam = 0;
 			}
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			break;
 		}
 
 
-			/* Acid */
+		/* Acid */
 		case GF_ACID:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags3 & (RF3_IM_ACID))
 			{
 				note = " resists a lot.";
 				dam /= 9;
-				if (seen)
-					l_ptr->flags3 |= (RF3_IM_ACID);
+				if (seen) l_ptr->flags3 |= (RF3_IM_ACID);
 			}
 			break;
 		}
 
-			/* Electricity */
+		/* Electricity */
 		case GF_ELEC:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags3 & (RF3_IM_ELEC))
 			{
 				note = " resists a lot.";
 				dam /= 9;
-				if (seen)
-					l_ptr->flags3 |= (RF3_IM_ELEC);
+				if (seen) l_ptr->flags3 |= (RF3_IM_ELEC);
 			}
 			/* Can stun, if enough damage is done. */
 			else if ((dam > 10) && (rand_int(2) == 0))
@@ -3054,75 +3137,67 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Fire damage */
+		/* Fire damage */
 		case GF_FIRE:
 		case GF_HELLFIRE:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags3 & (RF3_IM_FIRE))
 			{
 				note = " resists a lot.";
 				dam /= 9;
-				if (seen)
-					l_ptr->flags3 |= (RF3_IM_FIRE);
+				if (seen) l_ptr->flags3 |= (RF3_IM_FIRE);
 			}
 			break;
 		}
 
-			/* Cold */
+		/* Cold */
 		case GF_COLD:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags3 & (RF3_IM_COLD))
 			{
 				note = " resists a lot.";
 				dam /= 9;
-				if (seen)
-					l_ptr->flags3 |= (RF3_IM_COLD);
+				if (seen) l_ptr->flags3 |= (RF3_IM_COLD);
 			}
 			break;
 		}
 
-			/* Poison */
+		/* Poison */
 		case GF_POIS:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags3 & (RF3_IM_POIS))
 			{
 				note = " resists a lot.";
 				dam /= 9;
-				if (seen)
-					l_ptr->flags3 |= (RF3_IM_POIS);
+				if (seen) l_ptr->flags3 |= (RF3_IM_POIS);
 			}
 			break;
 		}
 
-			/* Ice -- Cold + Stun */
+		/* Ice -- Cold + Stun */
 		case GF_ICE:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags3 & (RF3_IM_COLD))
 			{
 				note = " resists a lot.";
 				dam /= 9;
-				if (seen)
-					l_ptr->flags3 |= (RF3_IM_COLD);
+				if (seen) l_ptr->flags3 |= (RF3_IM_COLD);
 			}
 			else
 			{
@@ -3131,42 +3206,35 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Plasma  */
+		/* Plasma  */
 		case GF_PLASMA:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
-			if (prefix(name, "Plasma") || (r_ptr->flags4 & (RF4_BRTH_PLAS))
-				|| (r_ptr->flags3 & (RF3_RES_PLAS)))
+			if (seen) obvious = TRUE;
+			if (prefix(name, "Plasma") ||
+				(r_ptr->flags4 & (RF4_BRTH_PLAS)) ||
+				(r_ptr->flags3 & (RF3_RES_PLAS)))
 			{
 				note = " resists a lot.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 
-			else if ((r_ptr->flags3 & (RF3_IM_ELEC)) ||
-				(r_ptr->flags3 & (RF3_IM_FIRE)))
+			else if ((r_ptr->flags3 & (RF3_IM_ELEC)) || (r_ptr->flags3 & (RF3_IM_FIRE)))
 			{
-				if ((r_ptr->flags3 & (RF3_IM_ELEC)) &&
-					(r_ptr->flags3 & (RF3_IM_FIRE)))
+				if ((r_ptr->flags3 & (RF3_IM_ELEC)) && (r_ptr->flags3 & (RF3_IM_FIRE)))
 				{
 					note = " resists a lot.";
-					dam *= 3;
-					dam /= 11 + rand_int(3);
+					dam *= 3; dam /= 11 + rand_int(3);
 
-					if (seen)
-						l_ptr->flags3 |= (RF3_IM_FIRE);
-					if (seen)
-						l_ptr->flags3 |= (RF3_IM_ELEC);
+					if (seen) l_ptr->flags3 |= (RF3_IM_FIRE);
+					if (seen) l_ptr->flags3 |= (RF3_IM_ELEC);
 				}
 				else
 				{
 					note = " resists somewhat.";
-					dam *= 3;
-					dam /= 5 + rand_int(3);
+					dam *= 3; dam /= 5 + rand_int(3);
 
 					if (seen)
 					{
@@ -3182,7 +3250,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Light, but only hurts susceptible creatures */
+		/* Light, but only hurts susceptible creatures */
 		case GF_LITE_WEAK:
 		{
 			/* Slightly affected by terrain. */
@@ -3192,12 +3260,10 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			if (r_ptr->flags3 & (RF3_HURT_LITE))
 			{
 				/* Obvious effect */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 				/* Memorize the effects */
-				if (seen)
-					l_ptr->flags3 |= (RF3_HURT_LITE);
+				if (seen) l_ptr->flags3 |= (RF3_HURT_LITE);
 
 				/* Special effect */
 				note = " cringes from the light!";
@@ -3211,157 +3277,186 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 				dam = 0;
 			}
 
+			/* Holy Light gives a chance to scare targets */
+			if ((who < 0) &&
+			    ((r_ptr->flags3 & (RF3_UNDEAD)) ||
+			     (r_ptr->flags3 & (RF3_HURT_LITE)) ||
+			     (r_ptr->flags3 & (RF3_EVIL))) &&
+			    (check_ability(SP_HOLY_LIGHT)) &
+			    (randint(5) == 1))
+			{
+				if (r_ptr->flags1 & (RF1_UNIQUE)) tmp = r_ptr->level + 20;
+				else tmp = r_ptr->level + 2;
+
+				/* Afraid */
+				if (tmp <= randint(p_ptr->lev + 10))
+				{
+					/* Apply some fear */
+					do_fear = damroll(3, (p_ptr->lev / 2)) + 1;
+					obvious = FALSE;
+
+					/* Give Feedback */
+					note = " is dismayed by the Light!";
+				}
+			}
+
 			break;
 		}
 
-			/* Light -- opposite of Dark */
+		/* Light -- opposite of Dark */
 		case GF_LITE:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags4 & (RF4_BRTH_LITE))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 			else if (r_ptr->flags3 & (RF3_HURT_LITE))
 			{
-				if (seen)
-					l_ptr->flags3 |= (RF3_HURT_LITE);
+				if (seen) l_ptr->flags3 |= (RF3_HURT_LITE);
 				note = " cringes from the light!";
 				note_dies = " shrivels away in the light!";
 				dam = 3 * dam / 2;
 			}
+
+			/* Holy Light gives a chance to scare targets */
+			if ((who < 0) &&
+			    ((r_ptr->flags3 & (RF3_UNDEAD)) ||
+			     (r_ptr->flags3 & (RF3_HURT_LITE)) ||
+			     (r_ptr->flags3 & (RF3_EVIL))) &&
+			    (check_ability(SP_HOLY_LIGHT)) &
+			    (randint(3) == 1))
+			{
+				if (r_ptr->flags1 & (RF1_UNIQUE)) tmp = r_ptr->level + 20;
+				else tmp = r_ptr->level + 2;
+
+				/* Afraid */
+				if (tmp <= randint((3 * p_ptr->lev / 2) + 15))
+				{
+					/* Apply some fear */
+					do_fear = damroll(3, (3 * p_ptr->lev / 4)) + 1;
+					obvious = FALSE;
+
+					/* Give Feedback */
+					note = " is dismayed by the Light!";
+				}
+			}
+
 			break;
 		}
 
 
-			/* Dark -- opposite of Lite */
+		/* Dark -- opposite of Lite */
 		case GF_DARK:
 		case GF_MORGUL_DARK:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags4 & (RF4_BRTH_DARK))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 
 			/* Creatures that use Morgul-magic are resistant to darkness. */
 			else if (r_ptr->flags2 & (RF2_MORGUL_MAGIC))
 			{
 				note = " resists somewhat.";
-				dam *= 3;
-				dam /= 5 + rand_int(3);
+				dam *= 3; dam /= 5 + rand_int(3);
 			}
 
 			/* Orcs partially resist darkness. */
 			else if (r_ptr->flags3 & (RF3_ORC))
 			{
 				note = " resists somewhat.";
-				dam *= 3;
-				dam /= 5 + rand_int(3);
+				dam *= 3; dam /= 5 + rand_int(3);
 			}
 			break;
 		}
 
-			/* Confusion */
+		/* Confusion */
 		case GF_CONFUSION:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			do_conf = randint(dam > 240 ? 15 : dam / 16);
 			if (r_ptr->flags4 & (RF4_BRTH_CONFU))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 			else if (r_ptr->flags3 & (RF3_NO_CONF))
 			{
 				note = " resists somewhat.";
-				dam *= 3;
-				dam /= 5 + rand_int(3);
+				dam *= 3; dam /= 5 + rand_int(3);
 			}
 			break;
 		}
 
-			/* Sound -- Sound breathers resist, others may be stunned. */
+		/* Sound -- Sound breathers resist, others may be stunned. */
 		case GF_SOUND:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 			do_stun = randint(dam > 240 ? 30 : dam / 8);
 
 			if (r_ptr->flags4 & (RF4_BRTH_SOUND))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 			break;
 		}
 
-			/* Shards -- Shard breathers resist */
+		/* Shards -- Shard breathers resist */
 		case GF_SHARD:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags4 & (RF4_BRTH_SHARD))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 			break;
 		}
 
-			/* Inertia -- breathers resist */
+		/* Inertia -- breathers resist */
 		case GF_INERTIA:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags4 & (RF4_BRTH_INER))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 			break;
 		}
 
-			/* Gravity -- breathers resist */
+		/* Gravity -- breathers resist */
 		case GF_GRAVITY:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags4 & (RF4_BRTH_GRAV))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 
 			/* Mark grid for later processing. */
@@ -3370,20 +3465,18 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Force.  Can stun. */
+		/* Force.  Can stun. */
 		case GF_FORCE:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			do_stun = randint(dam > 240 ? 20 : dam / 12);
 			if (r_ptr->flags4 & (RF4_BRTH_FORCE))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 
 			/* Mark grid for later processing. */
@@ -3392,16 +3485,14 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Water (acid) damage -- Water spirits/elementals are immune */
+		/* Water (acid) damage -- Water spirits/elementals are immune */
 		case GF_WATER:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
-			if ((r_ptr->flags3 & (RF3_RES_WATE)) ||
-				(prefix(name, "Water")))
+			if (seen) obvious = TRUE;
+			if ((r_ptr->flags3 & (RF3_RES_WATE)) || (prefix(name, "Water")))
 			{
 				note = " is immune.";
 				dam = 0;
@@ -3409,16 +3500,14 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Storm damage -- Various immunities, resistances, & effects */
+		/* Storm damage -- Various immunities, resistances, & effects */
 		case GF_STORM:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
-			if ((r_ptr->flags3 & (RF3_RES_WATE)) ||
-				(prefix(name, "Water")))
+			if (seen) obvious = TRUE;
+			if ((r_ptr->flags3 & (RF3_RES_WATE)) || (prefix(name, "Water")))
 			{
 				note = " is immune.";
 				dam = 0;
@@ -3428,8 +3517,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			if (r_ptr->flags3 & (RF3_IM_ELEC))
 			{
 				note = " resists.";
-				if (seen)
-					l_ptr->flags3 |= (RF3_IM_ELEC);
+				if (seen) l_ptr->flags3 |= (RF3_IM_ELEC);
 				dam /= 2;
 			}
 			else if ((dam) && rand_int(6) == 0)
@@ -3449,8 +3537,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			if (r_ptr->flags3 & (RF3_NO_CONF))
 			{
 				/* Memorize a flag. */
-				if (seen)
-					l_ptr->flags3 |= (RF3_NO_CONF);
+				if (seen) l_ptr->flags3 |= (RF3_NO_CONF);
 			}
 			else if ((dam > 20) && rand_int(3) == 0)
 			{
@@ -3465,18 +3552,15 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Nexus -- Breathers and Nexus beings resist */
+		/* Nexus -- Breathers and Nexus beings resist */
 		case GF_NEXUS:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if ((r_ptr->flags3 & (RF3_RES_NEXU)) ||
-				(r_ptr->flags4 & (RF4_BRTH_NEXUS)) ||
-				prefix(name, "Nexus"))
+				(r_ptr->flags4 & (RF4_BRTH_NEXUS)) || prefix(name, "Nexus"))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 
 			/* Mark grid for later processing. */
@@ -3485,129 +3569,119 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Nether -- see above */
+		/* Nether -- see above */
 		case GF_NETHER:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags3 & (RF3_UNDEAD))
 			{
 				note = " is immune.";
 				dam = 0;
-				if (seen)
-					l_ptr->flags3 |= (RF3_UNDEAD);
+				if (seen) l_ptr->flags3 |= (RF3_UNDEAD);
 			}
 			else if ((r_ptr->flags3 & (RF3_RES_NETH)) ||
 				(r_ptr->flags4 & (RF4_BRTH_NETHR)))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 			else if (r_ptr->flags3 & (RF3_EVIL))
 			{
 				dam = 2 * dam / 3;
 				note = " resists somewhat.";
-				if (seen)
-					l_ptr->flags3 |= (RF3_EVIL);
+				if (seen) l_ptr->flags3 |= (RF3_EVIL);
 			}
 			break;
 		}
 
-			/* Chaos -- Chaos breathers resist */
+		/* Chaos -- Chaos breathers resist */
 		case GF_CHAOS:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			do_poly = TRUE;
 			do_conf = randint(dam > 240 ? 20 : dam / 12);
 			if (r_ptr->flags4 & (RF4_BRTH_CHAOS))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 				do_poly = FALSE;
 			}
 			break;
 		}
 
-			/* Disenchantment -- Breathers and Disenchanters resist */
+		/* Disenchantment -- Breathers and Disenchanters resist */
 		case GF_DISENCHANT:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if ((r_ptr->flags3 & (RF3_RES_DISE)) ||
-				(r_ptr->flags4 & (RF4_BRTH_DISEN)) ||
-				prefix(name, "Disen"))
+				(r_ptr->flags4 & (RF4_BRTH_DISEN)) || prefix(name, "Disen"))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
+			}
+			/* If not resistant, drain mana */
+			else if (m_ptr->mana)
+			{
+				m_ptr->mana -= ((m_ptr->mana > (dam / 5)) ? (dam / 5) : m_ptr->mana);
 			}
 			break;
 		}
 
-			/* Time -- breathers resist */
+		/* Time -- breathers resist */
 		case GF_TIME:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags4 & (RF4_BRTH_TIME))
 			{
 				note = " resists.";
-				dam *= 3;
-				dam /= 14 + rand_int(3);
+				dam *= 3; dam /= 14 + rand_int(3);
 			}
 			break;
 		}
 
-			/* Pure damage */
+		/* Pure damage */
 		case GF_MANA:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			break;
 		}
 
-			/* Holy Orb -- hurts Evil */
+		/* Holy Orb -- hurts Evil */
 		case GF_HOLY_ORB:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if (r_ptr->flags3 & (RF3_EVIL))
 			{
 				dam = 3 * dam / 2;
 				note = " is hit hard.";
-				if (seen)
-					l_ptr->flags3 |= (RF3_EVIL);
+				if (seen) l_ptr->flags3 |= (RF3_EVIL);
 			}
 			break;
 		}
 
-			/* Meteor -- powerful magic missile */
+		/* Meteor -- powerful magic missile */
 		case GF_METEOR:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			break;
 		}
 
-			/* Spirit (hurts all but undead).  From Sangband. */
+		/* Spirit (hurts all but undead).  From Sangband. */
 		case GF_SPIRIT:
 		{
 			if (r_ptr->flags3 & (RF3_UNDEAD))
@@ -3629,27 +3703,24 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 
 
 
-			/* Drain Life */
+		/* Drain Life */
 		case GF_OLD_DRAIN:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 			if ((r_ptr->flags3 & (RF3_UNDEAD)) ||
-				(r_ptr->flags3 & (RF3_DEMON)) ||
-				(strchr("Egv", r_ptr->d_char)))
+			    (r_ptr->flags3 & (RF3_DEMON)) ||
+			    (strchr("Egv", r_ptr->d_char)))
 			{
 				if (r_ptr->flags3 & (RF3_UNDEAD))
 				{
-					if (seen)
-						l_ptr->flags3 |= (RF3_UNDEAD);
+					if (seen) l_ptr->flags3 |= (RF3_UNDEAD);
 				}
 				if (r_ptr->flags3 & (RF3_DEMON))
 				{
-					if (seen)
-						l_ptr->flags3 |= (RF3_DEMON);
+					if (seen) l_ptr->flags3 |= (RF3_DEMON);
 				}
 
 				note = " is unaffected!";
@@ -3660,19 +3731,17 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Polymorph monster (Use "dam" as "power") */
+		/* Polymorph monster (Use "dam" as "power") */
 		case GF_OLD_POLY:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 			/* Attempt to polymorph (see below) */
 			do_poly = TRUE;
 
 			/* Powerful monsters can resist */
 			if ((r_ptr->flags1 & (RF1_UNIQUE)) ||
-				(r_ptr->level > randint((dam - 10) <
-						1 ? 1 : (dam - 10)) + 10))
+			    (r_ptr->level > randint((dam - 10) < 1 ? 1 : (dam - 10)) + 10))
 			{
 				note = " is unaffected!";
 				do_poly = FALSE;
@@ -3686,18 +3755,16 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Clone monsters (Ignore "dam") */
+		/* Clone monsters (Ignore "dam") */
 		case GF_OLD_CLONE:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 			/* Heal fully */
 			m_ptr->hp = m_ptr->maxhp;
 
 			/* Speed up.  Bonus to speed reduced in Oangband. */
-			if (m_ptr->mspeed < 150)
-				m_ptr->mspeed += 5;
+			if (m_ptr->mspeed < 150) m_ptr->mspeed += 5;
 
 			/* Attempt to clone. */
 			if (multiply_monster(cave_m_idx[y][x]))
@@ -3712,29 +3779,22 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Heal Monster (use "dam" as amount of healing) */
+		/* Heal Monster (use "dam" as amount of healing) */
 		case GF_OLD_HEAL:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 			/* Wake up */
-#if 1 /* TNB */
-			monster_disturb(cave_m_idx[y][x]);
-#else
 			m_ptr->csleep = 0;
-#endif
 
 			/* Heal */
 			m_ptr->hp += dam;
 
 			/* No overflow */
-			if (m_ptr->hp > m_ptr->maxhp)
-				m_ptr->hp = m_ptr->maxhp;
+			if (m_ptr->hp > m_ptr->maxhp) m_ptr->hp = m_ptr->maxhp;
 
 			/* Redraw (later) if needed */
-			if (p_ptr->health_who == cave_m_idx[y][x])
-				p_ptr->redraw |= (PR_HEALTH);
+			if (p_ptr->health_who == cave_m_idx[y][x]) p_ptr->redraw |= (PR_HEALTH);
 
 			/* Message */
 			note = " looks healthier.";
@@ -3745,15 +3805,13 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Speed Monster (Ignore "dam") */
+		/* Speed Monster (Ignore "dam") */
 		case GF_OLD_SPEED:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 			/* Speed up */
-			if (m_ptr->mspeed < 150)
-				m_ptr->mspeed += 10;
+			if (m_ptr->mspeed < 150) m_ptr->mspeed += 10;
 			note = " starts moving faster.";
 
 			/* No "real" damage */
@@ -3762,28 +3820,25 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Slow Monster (Use "dam" as "power").   Reworked in Oangband. */
+		/* Slow Monster (Use "dam" as "power").   Reworked in Oangband. */
 		case GF_OLD_SLOW:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 
 			/* Sometimes super-charge the spell. */
-			if (((p_ptr->pclass == CLASS_MAGE) ||
-					(p_ptr->pclass == CLASS_DRUID)) && (randint(3) == 1))
+			if ((charm_boost > 0) && (randint(3) == 1))
 			{
 				dam += dam / 2;
 			}
-			else if (randint(6) == 1)
-				dam += dam / 3;
+			else if (randint(6) == 1) dam += dam / 3;
 
+			/* Beguiling specialty ability */
+			if (beguile) dam += dam / 2;
 
 			/* Determine monster's power to resist. */
-			if (r_ptr->flags1 & (RF1_UNIQUE))
-				tmp = r_ptr->level + 20;
-			else
-				tmp = r_ptr->level + 2;
+			if (r_ptr->flags1 & (RF1_UNIQUE)) tmp = r_ptr->level + 20;
+			else tmp = r_ptr->level + 2;
 
 			/* Attempt a saving throw. */
 			if (tmp > randint(dam))
@@ -3811,28 +3866,25 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Sleep (Use "dam" as "power").  Reworked in Oangband. */
+		/* Sleep (Use "dam" as "power").  Reworked in Oangband. */
 		case GF_OLD_SLEEP:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 
 			/* Sometimes super-charge the spell. */
-			if (((p_ptr->pclass == CLASS_MAGE) ||
-					(p_ptr->pclass == CLASS_DRUID)) && (randint(3) == 1))
+			if ((charm_boost > 0) && (randint(3) == 1))
 			{
 				dam += dam / 2;
 			}
-			else if (randint(6) == 1)
-				dam += dam / 3;
+			else if (randint(6) == 1) dam += dam / 3;
 
+			/* Beguiling specialty ability */
+			if (beguile) dam += dam / 2;
 
 			/* Determine monster's power to resist. */
-			if (r_ptr->flags1 & (RF1_UNIQUE))
-				tmp = r_ptr->level + 20;
-			else
-				tmp = r_ptr->level + 2;
+			if (r_ptr->flags1 & (RF1_UNIQUE)) tmp = r_ptr->level + 20;
+			else tmp = r_ptr->level + 2;
 
 			/* Attempt a saving throw. */
 			if ((tmp > randint(dam)) || (r_ptr->flags3 & (RF3_NO_SLEEP)))
@@ -3840,8 +3892,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 				/* Memorize a flag */
 				if (r_ptr->flags3 & (RF3_NO_SLEEP))
 				{
-					if (seen)
-						l_ptr->flags3 |= (RF3_NO_SLEEP);
+					if (seen) l_ptr->flags3 |= (RF3_NO_SLEEP);
 				}
 
 				/* No obvious effect */
@@ -3863,30 +3914,26 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Confusion (Use "dam" as "power").  Reworked in Oangband. */
+		/* Confusion (Use "dam" as "power").  Reworked in Oangband. */
 		case GF_OLD_CONF:
 		{
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 
 			/* Sometimes super-charge the spell. */
-			if (((p_ptr->pclass == CLASS_MAGE) ||
-					(p_ptr->pclass == CLASS_DRUID)) && (randint(3) == 1))
+			if ((charm_boost > 0) && (randint(3) == 1))
 			{
 				dam += dam / 2;
 			}
-			else if (randint(6) == 1)
-				dam += dam / 3;
+			else if (randint(6) == 1) dam += dam / 3;
 
+			/* Beguiling specialty ability */
+			if (beguile) dam += dam / 2;
 
 			/* Determine monster's power to resist.   */
-			if (r_ptr->flags1 & (RF1_UNIQUE))
-				tmp = r_ptr->level + 20;
-			else if (r_ptr->flags3 & (RF3_UNDEAD))
-				tmp = r_ptr->level + 15;
-			else
-				tmp = r_ptr->level + 2;
+			if (r_ptr->flags1 & (RF1_UNIQUE)) tmp = r_ptr->level + 20;
+			else if (r_ptr->flags3 & (RF3_UNDEAD)) tmp = r_ptr->level + 15;
+			else tmp = r_ptr->level + 2;
 
 			/* Attempt a saving throw.  No rescue from previous confusion. */
 			if ((tmp > randint(dam)) || (r_ptr->flags3 & (RF3_NO_CONF)))
@@ -3894,8 +3941,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 				/* Memorize a flag */
 				if (r_ptr->flags3 & (RF3_NO_CONF))
 				{
-					if (seen)
-						l_ptr->flags3 |= (RF3_NO_CONF);
+					if (seen) l_ptr->flags3 |= (RF3_NO_CONF);
 				}
 
 				/* No obvious effect */
@@ -3915,28 +3961,26 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Hold door or monster. */
+		/* Hold door or monster. */
 		case GF_HOLD:
 		{
 			/* Attempt a saving throw. */
 			if ((randint(3 * r_ptr->level / 2) > p_ptr->lev * 2) ||
-				rand_int(4) == 0)
-				note = " fights off your spell.";
+				rand_int(4) == 0) note = " fights off your spell.";
 			else
 			{
-				m_ptr->stasis = (byte) (5 + rand_int(6));
+				m_ptr->stasis = (byte)(5 + rand_int(6));
 				note = " is Held within your magics!";
 			}
 			/* Obvious effect */
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 			/* No physical damage. */
 			dam = 0;
 			break;
 		}
 
-			/* Powerful Holding magics against undead only. */
+		/* Powerful Holding magics against undead only. */
 		case GF_HOLD_UNDEAD:
 		{
 			/* Only affect undead */
@@ -3944,16 +3988,14 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			{
 				/* Attempt a saving throw. */
 				if ((randint(r_ptr->level) > p_ptr->lev * 2) ||
-					rand_int(5) == 0)
-					note = " fights off your spell.";
+					rand_int(5) == 0) note = " fights off your spell.";
 				else
 				{
-					m_ptr->stasis = (byte) (6 + rand_int(7));
+					m_ptr->stasis = (byte)(6 + rand_int(7));
 					note = " is Held within your magics!";
 				}
 				/* Obvious effect */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 			}
 
 			/* Others ignore */
@@ -3966,19 +4008,17 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Stone to Mud */
+		/* Stone to Mud */
 		case GF_KILL_WALL:
 		{
 			/* Hurt by rock remover */
 			if (r_ptr->flags3 & (RF3_HURT_ROCK))
 			{
 				/* Notice effect */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 				/* Memorize the effects */
-				if (seen)
-					l_ptr->flags3 |= (RF3_HURT_ROCK);
+				if (seen) l_ptr->flags3 |= (RF3_HURT_ROCK);
 
 				/* Cute little message */
 				note = " loses some skin!";
@@ -3995,7 +4035,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Teleport undead (Use "dam" as "power") */
+		/* Teleport undead (Use "dam" as "power") */
 		case GF_AWAY_UNDEAD:
 		{
 			/* Mark grid for later processing. */
@@ -4007,7 +4047,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Teleport evil (Use "dam" as "power") */
+		/* Teleport evil (Use "dam" as "power") */
 		case GF_AWAY_EVIL:
 		{
 			/* Mark grid for later processing. */
@@ -4020,7 +4060,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Teleport monsters and player (Use "dam" as "power") */
+		/* Teleport monsters and player (Use "dam" as "power") */
 		case GF_AWAY_ALL:
 		{
 			/* Mark grid for later processing. */
@@ -4032,40 +4072,36 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Turn undead (Use "dam" as "power").  Reworked in Oangband. */
+		/* Turn undead (Use "dam" as "power").  Reworked in Oangband. */
 		case GF_TURN_UNDEAD:
 		{
 			/* Only affect undead */
 			if (r_ptr->flags3 & (RF3_UNDEAD))
 			{
 				/* Learn about type */
-				if (seen)
-					l_ptr->flags3 |= (RF3_UNDEAD);
+				if (seen) l_ptr->flags3 |= (RF3_UNDEAD);
 
 				/* Obvious */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 
 				/* Sometimes super-charge the spell. */
-				if ((p_ptr->pclass == CLASS_NECRO) && (randint(2) == 1))
+				if ((turn_undead_boost > 1) && (randint(2) == 1))
 				{
 					dam += dam / 2;
 				}
-				else if ((p_ptr->pclass == CLASS_PRIEST) &&
-					(randint(4) == 1))
+				else if ((turn_undead_boost == 1) && (randint(4) == 1))
 				{
 					dam += dam / 2;
 				}
-				else if (randint(6) == 1)
-					dam += dam / 3;
+				else if (randint(6) == 1) dam += dam / 3;
 
+				/* Beguiling specialty ability */
+				if (beguile) dam += dam / 2;
 
 				/* Determine monster's power to resist. */
-				if (r_ptr->flags1 & (RF1_UNIQUE))
-					tmp = r_ptr->level + 10;
-				else
-					tmp = r_ptr->level + 2;
+				if (r_ptr->flags1 & (RF1_UNIQUE)) tmp = r_ptr->level + 10;
+				else tmp = r_ptr->level + 2;
 
 				/* Attempt a saving throw.  No rescue from previous fear.  */
 				if (tmp > randint(dam))
@@ -4097,53 +4133,45 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Turn evil (Use "dam" as "power").  Reworked in Oangband. */
+		/* Turn evil (Use "dam" as "power").  Reworked in Oangband. */
 		case GF_TURN_EVIL:
 		{
 			/* Only affect undead */
 			if (r_ptr->flags3 & (RF3_EVIL))
 			{
 				/* Learn about type */
-				if (seen)
-					l_ptr->flags3 |= (RF3_EVIL);
+				if (seen) l_ptr->flags3 |= (RF3_EVIL);
 
 				/* Obvious */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 
 				/* Sometimes super-charge the spell. */
-				if ((p_ptr->pclass == CLASS_PRIEST) && (randint(3) == 1))
+				if ((turn_evil_boost > 1) && (randint(3) == 1))
 				{
 					dam += dam / 2;
 				}
-				else if (((p_ptr->pclass == CLASS_PALADIN) ||
-						(p_ptr->pclass == CLASS_NECRO)) &&
-					(randint(4) == 1))
+				else if ((turn_evil_boost == 1) && (randint(4) == 1))
 				{
 					dam += dam / 3;
 				}
-				else if (randint(6) == 1)
-					dam += dam / 3;
+				else if (randint(6) == 1) dam += dam / 3;
 
+				/* Beguiling specialty ability */
+				if (beguile) dam += dam / 2;
 
 				/* Determine monster's power to resist.   */
-				if (r_ptr->flags1 & (RF1_UNIQUE))
-					tmp = r_ptr->level + 20;
-				else if (r_ptr->flags3 & (RF3_UNDEAD))
-					tmp = r_ptr->level + 10;
-				else
-					tmp = r_ptr->level + 2;
+				if (r_ptr->flags1 & (RF1_UNIQUE)) tmp = r_ptr->level + 20;
+				else if (r_ptr->flags3 & (RF3_UNDEAD)) tmp = r_ptr->level + 10;
+				else tmp = r_ptr->level + 2;
 
 				/* Attempt a saving throw.  No rescue from previous fear. */
-				if ((tmp > randint(dam)) ||
-					(r_ptr->flags3 & (RF3_NO_FEAR)))
+				if ((tmp > randint(dam)) || (r_ptr->flags3 & (RF3_NO_FEAR)))
 				{
 					/* Memorize a flag */
 					if (r_ptr->flags3 & (RF3_NO_FEAR))
 					{
-						if (seen)
-							l_ptr->flags3 |= (RF3_NO_FEAR);
+						if (seen) l_ptr->flags3 |= (RF3_NO_FEAR);
 					}
 
 					/* No obvious effect */
@@ -4171,31 +4199,29 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Frighten monsters (Use "dam" as "power").  Reworked in Oangband. */
+		/* Frighten monsters (Use "dam" as "power").  Reworked in Oangband. */
 		case GF_TURN_ALL:
 		{
 			/* Obvious */
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 
 			/* Sometimes super-charge the spell. */
 
-			if ((p_ptr->pclass == CLASS_PRIEST) && (randint(3) == 1))
+			if ((turn_all_boost > 0) &&
+				(randint(3) == 1))
 			{
 				dam += dam / 3;
 			}
-			else if (randint(6) == 1)
-				dam += dam / 3;
+			else if (randint(6) == 1) dam += dam / 3;
 
+			/* Beguiling specialty ability */
+			if (beguile) dam += dam / 2;
 
 			/* Determine monster's power to resist.   */
-			if (r_ptr->flags1 & (RF1_UNIQUE))
-				tmp = r_ptr->level + 20;
-			else if (r_ptr->flags3 & (RF3_UNDEAD))
-				tmp = r_ptr->level + 20;
-			else
-				tmp = r_ptr->level + 2;
+			if (r_ptr->flags1 & (RF1_UNIQUE)) tmp = r_ptr->level + 20;
+			else if (r_ptr->flags3 & (RF3_UNDEAD)) tmp = r_ptr->level + 20;
+			else tmp = r_ptr->level + 2;
 
 			/* Attempt a saving throw.  No rescue from previous fear.  */
 			if ((tmp > randint(dam)) || (r_ptr->flags3 & (RF3_NO_FEAR)))
@@ -4203,8 +4229,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 				/* Memorize a flag */
 				if (r_ptr->flags3 & (RF3_NO_FEAR))
 				{
-					if (seen)
-						l_ptr->flags3 |= (RF3_NO_FEAR);
+					if (seen) l_ptr->flags3 |= (RF3_NO_FEAR);
 				}
 
 				/* No obvious effect */
@@ -4225,19 +4250,17 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Dispel undead */
+		/* Dispel undead */
 		case GF_DISP_UNDEAD:
 		{
 			/* Only affect undead */
 			if (r_ptr->flags3 & (RF3_UNDEAD))
 			{
 				/* Learn about type */
-				if (seen)
-					l_ptr->flags3 |= (RF3_UNDEAD);
+				if (seen) l_ptr->flags3 |= (RF3_UNDEAD);
 
 				/* Obvious */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 				/* Message */
 				note = " shudders.";
@@ -4258,19 +4281,17 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		}
 
 
-			/* Dispel evil */
+		/* Dispel evil */
 		case GF_DISP_EVIL:
 		{
 			/* Only affect evil */
 			if (r_ptr->flags3 & (RF3_EVIL))
 			{
 				/* Learn about type */
-				if (seen)
-					l_ptr->flags3 |= (RF3_EVIL);
+				if (seen) l_ptr->flags3 |= (RF3_EVIL);
 
 				/* Obvious */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 				/* Message */
 				note = " shudders.";
@@ -4290,7 +4311,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Dispel all but evil. */
+		/* Dispel all but evil. */
 		case GF_DISP_NOT_EVIL:
 		{
 			/* Evil is immune. */
@@ -4307,8 +4328,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			else
 			{
 				/* Obvious */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 				/* Message */
 				note = " shudders.";
@@ -4318,19 +4338,17 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Dispel demons. Be stingy with this capacity. */
+		/* Dispel demons. Be stingy with this capacity. */
 		case GF_DISP_DEMON:
 		{
 			/* Only affect evil */
 			if (r_ptr->flags3 & (RF3_DEMON))
 			{
 				/* Learn about type */
-				if (seen)
-					l_ptr->flags3 |= (RF3_DEMON);
+				if (seen) l_ptr->flags3 |= (RF3_DEMON);
 
 				/* Obvious */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 				/* Message */
 				note = " shudders.";
@@ -4350,19 +4368,17 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Dispel dragons. Be stingy with this capacity. */
+		/* Dispel dragons. Be stingy with this capacity. */
 		case GF_DISP_DRAGON:
 		{
 			/* Only affect evil */
 			if (r_ptr->flags3 & (RF3_DRAGON))
 			{
 				/* Learn about type */
-				if (seen)
-					l_ptr->flags3 |= (RF3_DRAGON);
+				if (seen) l_ptr->flags3 |= (RF3_DRAGON);
 
 				/* Obvious */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 				/* Message */
 				note = " shudders.";
@@ -4382,12 +4398,11 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Dispel monster */
+		/* Dispel monster */
 		case GF_DISP_ALL:
 		{
 			/* Obvious */
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 			/* Message */
 			note = " shudders.";
@@ -4396,12 +4411,11 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Dispel only weak monsters. */
+		/* Dispel only weak monsters. */
 		case GF_DISP_SMALL_ALL:
 		{
 			/* Obvious */
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 			/* Only effect the weakest creatures. */
 			if (m_ptr->hp >= dam)
@@ -4413,26 +4427,19 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			{
 				tmp = rand_int(18);
 				/* Colorful messages */
-				if (tmp <= 11)
-					note_dies = " collapses.";
-				if (tmp == 12)
-					note_dies = " falls suddenly silent!";
-				if (tmp == 13)
-					note_dies = " lies stiff and still!";
-				if (tmp == 14)
-					note_dies = " dies in a fit of agony!";
-				if (tmp == 15)
-					note_dies = " squeals and topples over!";
-				if (tmp == 16)
-					note_dies = " is snuffed out!";
-				if (tmp == 17)
-					note_dies = " shrieks in mortal pain!";
+				if (tmp <= 11) note_dies = " collapses.";
+				if (tmp == 12) note_dies = " falls suddenly silent!";
+				if (tmp == 13) note_dies = " lies stiff and still!";
+				if (tmp == 14) note_dies = " dies in a fit of agony!";
+				if (tmp == 15) note_dies = " squeals and topples over!";
+				if (tmp == 16) note_dies = " is snuffed out!";
+				if (tmp == 17) note_dies = " shrieks in mortal pain!";
 			}
 
 			break;
 		}
 
-			/* Default */
+		/* Default */
 		default:
 		{
 			/* Irrelevant */
@@ -4447,13 +4454,11 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 
 
 	/* Absolutely no effect */
-	if (skipped)
-		return (FALSE);
+	if (skipped) return (FALSE);
 
 
 	/* "Unique" monsters cannot be polymorphed */
-	if (r_ptr->flags1 & (RF1_UNIQUE))
-		do_poly = FALSE;
+	if (r_ptr->flags1 & (RF1_UNIQUE)) do_poly = FALSE;
 
 
 
@@ -4462,8 +4467,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 	if (r_ptr->flags1 & (RF1_UNIQUE))
 	{
 		/* Uniques may only be killed by the player */
-		if ((who > 0) && (dam > m_ptr->hp))
-			dam = m_ptr->hp;
+		if ((who > 0) && (dam > m_ptr->hp)) dam = m_ptr->hp;
 	}
 
 	/* Check for death */
@@ -4486,8 +4490,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		if (tmp != m_ptr->r_idx)
 		{
 			/* Obvious */
-			if (seen)
-				obvious = TRUE;
+			if (seen) obvious = TRUE;
 
 			/* Monster polymorphs */
 			note = " changes!";
@@ -4499,7 +4502,7 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			delete_monster_idx(cave_m_idx[y][x]);
 
 			/* Create a new monster (no groups) */
-			(void) place_monster_aux(y, x, tmp, FALSE, FALSE);
+			(void)place_monster_aux(y, x, tmp, FALSE, FALSE);
 
 			/* Hack -- Assume success XXX XXX XXX */
 
@@ -4512,12 +4515,12 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 	}
 
 	/* Sound and Impact breathers never stun */
-	else if (do_stun && !(r_ptr->flags4 & (RF4_BRTH_SOUND)) &&
-		!(r_ptr->flags4 & (RF4_BRTH_FORCE)))
+	else if (do_stun &&
+		 !(r_ptr->flags4 & (RF4_BRTH_SOUND)) &&
+		 !(r_ptr->flags4 & (RF4_BRTH_FORCE)))
 	{
 		/* Obvious */
-		if (seen)
-			obvious = TRUE;
+		if (seen) obvious = TRUE;
 
 		/* Get confused */
 		if (m_ptr->stunned)
@@ -4536,13 +4539,13 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 	}
 
 	/* Confusion and Chaos breathers (and sleepers) never confuse */
-	else if (do_conf && !(r_ptr->flags3 & (RF3_NO_CONF)) &&
-		!(r_ptr->flags4 & (RF4_BRTH_CONFU)) &&
-		!(r_ptr->flags4 & (RF4_BRTH_CHAOS)))
+	else if (do_conf &&
+		 !(r_ptr->flags3 & (RF3_NO_CONF)) &&
+		 !(r_ptr->flags4 & (RF4_BRTH_CONFU)) &&
+		 !(r_ptr->flags4 & (RF4_BRTH_CHAOS)))
 	{
 		/* Obvious */
-		if (seen)
-			obvious = TRUE;
+		if (seen) obvious = TRUE;
 
 		/* Already partially confused */
 		if (m_ptr->confused)
@@ -4581,15 +4584,13 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 	if (who > 0)
 	{
 		/* Redraw (later) if needed */
-		if (p_ptr->health_who == cave_m_idx[y][x])
-			p_ptr->redraw |= (PR_HEALTH);
+		if (p_ptr->health_who == cave_m_idx[y][x]) p_ptr->redraw |= (PR_HEALTH);
 
 		/* Wake the monster up */
-#if 1 /* TNB */
-			monster_disturb(cave_m_idx[y][x]);
-#else
-			m_ptr->csleep = 0;
-#endif
+		m_ptr->csleep = 0;
+
+		/* Go active */
+		m_ptr->mflag |= (MFLAG_ACTV);
 
 		/* Hurt the monster */
 		m_ptr->hp -= dam;
@@ -4604,24 +4605,27 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 			delete_monster_idx(cave_m_idx[y][x]);
 
 			/* Give detailed messages if destroyed */
-			if (note)
-				msg_format("%^s%s", m_name, note);
+			if (note) msg_format("%^s%s", m_name, note);
 		}
 
 		/* Damaged monster */
 		else
 		{
 			/* Give detailed messages if visible or destroyed */
-			if (note && seen)
-				msg_format("%^s%s", m_name, note);
+			if (note && seen) msg_format("%^s%s", m_name, note);
 
 			/* Hack -- Pain message */
-			else if (dam > 0)
-				message_pain(cave_m_idx[y][x], dam);
+			else if (dam > 0) message_pain(cave_m_idx[y][x], dam);
 
 			/* Hack -- handle sleep */
 			if (do_sleep)
+			{
+				/* Sleep */
 				m_ptr->csleep = do_sleep;
+
+				/* Go inactive */
+				m_ptr->mflag &= ~(MFLAG_ACTV);
+			}
 		}
 	}
 
@@ -4635,24 +4639,21 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		{
 			/* Dead monster */
 		}
+
 		/* Damaged monster */
 		else
 		{
 			/* Give detailed messages if visible or destroyed */
-			if (note && seen)
-				msg_format("%^s%s", m_name, note);
+			if (note && seen) msg_format("%^s%s", m_name, note);
 
 			/* Hack -- Pain message */
-			else if (dam > 0)
-				message_pain(cave_m_idx[y][x], dam);
+			else if (dam > 0) message_pain(cave_m_idx[y][x], dam);
 
 			/* Take note */
 			if ((fear || do_fear) && (m_ptr->ml))
 			{
 				/* Sound */
-#ifndef ALLOW_SOUND
 				sound(SOUND_FLEE);
-#endif
 
 				/* Message */
 				msg_format("%^s flees in terror!", m_name);
@@ -4660,15 +4661,15 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 
 			/* Hack -- handle sleep */
 			if (do_sleep)
+			{
+				/* Sleep */
 				m_ptr->csleep = do_sleep;
+
+				/* Go inactive */
+				m_ptr->mflag &= ~(MFLAG_ACTV);
+			}
 		}
 	}
-
-#if 1 /* BUG -- TNB */
-	/* Don't do this for dead monster */
-	if (cave_m_idx[y][x] > 0)
-	{
-#endif /* TNB */
 
 	/* Verify this code XXX XXX XXX */
 
@@ -4686,9 +4687,6 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 		p_ptr->window |= (PW_MONSTER);
 	}
 
-#if 1 /* BUG -- TNB */
-	}
-#endif /* TNB */
 
 	/* Track it */
 	project_m_n++;
@@ -4700,8 +4698,8 @@ static bool project_m(int who, int y, int x, int dam, int typ, int flg)
 	if (typ == GF_SOUND)
 		add_wakeup_chance = 10000;
 
-	/* Otherwise, if this is the first monster hit, the spell was capable 
-	 * of causing damage, and the player was the source of the spell, 
+	/* Otherwise, if this is the first monster hit, the spell was capable
+	 * of causing damage, and the player was the source of the spell,
 	 * make noise. -LM-
 	 */
 	else if ((project_m_n == 1) && (who <= 0) && (dam))
@@ -4739,6 +4737,9 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 {
 	int k = 0;
 
+	/* Self Inflicted? */
+	bool self = FALSE;
+
 	/* Adjustment to damage caused by terrain, if any. */
 	int terrain_adjustment = 0;
 
@@ -4764,27 +4765,19 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 	/* Hack -- messages */
 	cptr act = NULL;
 
-
 	/* No player here */
-	if (!(cave_m_idx[y][x] < 0))
-		return (FALSE);
+	if (!(cave_m_idx[y][x] < 0)) return (FALSE);
 
-
-	/* Hacks -- Adjust damages for certain races. */
-	if (((rp_ptr->flags_special) & PS_SHADOW) && (typ == GF_LITE))
-		dam += dam / 3;
-	if (((rp_ptr->flags_special) & PS_WOODEN) && (typ == GF_FIRE))
-		dam += dam / 3;
-
+	/* Check for self inflicted damage */
+	if (!(who > 0)) self = TRUE;
 
 	/* Limit maximum damage XXX XXX XXX */
-	if (dam > 1600)
-		dam = 1600;
+	if (dam > 1600) dam = 1600;
 
 	/* Determine if terrain is capable of adjusting physical damage. */
 	switch (cave_feat[y][x])
 	{
-			/* A player behind rubble takes less damage. */
+		/* A player behind rubble takes less damage. */
 		case FEAT_RUBBLE:
 		{
 			if (randint(10) == 1)
@@ -4792,91 +4785,102 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 				msg_print("You duck behind a boulder!");
 				return (FALSE);
 			}
-			else
-				terrain_adjustment -= dam / 6;
+			else terrain_adjustment -= dam / 6;
 			break;
 		}
 
-			/* Fire-based spells suffer, but other spells benefit slightly 
-			 * (player is easier to hit).  Water spells come into their own.
-			 */
+		/* Fire-based spells suffer, but other spells benefit slightly
+		 * (player is easier to hit).  Water spells come into their own.
+		 */
 		case FEAT_WATER:
 		{
 			if ((typ == GF_FIRE) || (typ == GF_HELLFIRE) ||
 				(typ == GF_PLASMA)) terrain_adjustment -= dam / 4;
-			else if ((typ == GF_WATER) || (GF_STORM))
+			else if ((typ == GF_WATER) || (typ == GF_STORM))
 				terrain_adjustment = dam / 2;
-			else
-				terrain_adjustment = dam / 10;
+			else terrain_adjustment = dam / 10;
 			break;
 		}
 
-			/* Cold and water-based spells suffer, and fire-based spells benefit. */
+		/* Cold and water-based spells suffer, and fire-based spells benefit. */
 		case FEAT_LAVA:
 		{
-			if ((typ == GF_COLD) || (typ == GF_ICE) || (typ == GF_WATER) ||
-				(typ == GF_STORM))
+			if ((typ == GF_COLD) || (typ == GF_ICE) ||
+				(typ == GF_WATER) || (typ == GF_STORM))
 				terrain_adjustment -= dam / 4;
 			else if ((typ == GF_FIRE) || (typ == GF_HELLFIRE) ||
 				(typ == GF_PLASMA)) terrain_adjustment = dam / 4;
 			break;
 		}
-			/* Ranger and druids can duck, and any player will take less damage. */
+		/* Ranger and druids can duck, and any player will take less damage. */
 		case FEAT_TREE:
 		{
-			if ((randint(8) == 1) && ((p_ptr->pclass == CLASS_RANGER) ||
-					(p_ptr->pclass == CLASS_DRUID)))
+			if ((randint(8) == 1) && (check_ability(SP_WOODSMAN)))
 			{
 				msg_print("You dodge behind a tree!");
 				return (FALSE);
 			}
-			else
-				terrain_adjustment -= dam / 6;
+			else terrain_adjustment -= dam / 6;
 			break;
 		}
 	}
 
+	/* Hack -
+	 * Darkness protects those who serve it.
+	 */
+	if (((cave_info[p_ptr->py][p_ptr->px] & (CAVE_GLOW)) == 0) &&
+	    (p_ptr->cur_lite <= 0) &&
+	    check_ability(SP_UNLIGHT)) terrain_adjustment -= dam / 4;
 
 	/* If the player is blind, be more descriptive */
-	if (blind)
-		fuzzy = TRUE;
+	if (blind) fuzzy = TRUE;
 
+	/* Is this cast by a monster*/
+	if (!self)
+	{
+		/* Get the source monster */
+		m_ptr = &m_list[who];
 
-	/* Get the source monster */
-	m_ptr = &m_list[who];
+		/* Get the monster race. */
+		r_ptr = &r_info[m_ptr->r_idx];
 
-	/* Get the monster race. */
-	r_ptr = &r_info[m_ptr->r_idx];
+		/* Get the monster name */
+		monster_desc(m_name, m_ptr, 0);
 
-	/* Get the monster name */
-	monster_desc(m_name, m_ptr, 0);
+		/* Get the monster's real name */
+		monster_desc(killer, m_ptr, 0x88);
+	}
 
-	/* Get the monster's real name */
-	monster_desc(killer, m_ptr, 0x88);
-
+	/* Default 'killer' for self inflicted damage */
+	else strcpy(killer, "Dangerous Forces");
 
 	/* Analyze the damage */
 	switch (typ)
 	{
-			/* Boulders -- Can be dodged.  Crushing.  Armour protects a little. */
+		/* Boulders -- Can be dodged.  Crushing.  Armour protects a little. */
 		case GF_ROCK:
 		{
 			int dodging = 0;
 
+			/* Try for Evasion */
+			if (check_ability(SP_EVASION) & (randint(75) <= p_ptr->evasion_chance))
+			{
+				/* Message */
+				msg_print("You Evade the boulder!");
+				dam = 0;
+			}
+
 			/* Dodging takes alertness, agility, speed, and a light pack. */
-			if ((!p_ptr->blind) && (!p_ptr->confused) &&
-				(!p_ptr->paralyzed))
+			else if ((!p_ptr->blind) && (!p_ptr->confused) && (!p_ptr->paralyzed))
 			{
 				/* Value for dodging should normally be between 18 and 75. */
-				dodging =
-					2 * (adj_dex_ta[p_ptr->stat_ind[A_DEX]] - 124) +
+				dodging = 2 * (adj_dex_ta[p_ptr->stat_ind[A_DEX]] - 124) +
 					extract_energy[p_ptr->pspeed] +
 					5 * adj_str_wgt[p_ptr->stat_ind[A_STR]] * 100 /
-					(p_ptr->total_weight >
-					300 ? p_ptr->total_weight : 300);
+					(p_ptr->total_weight > 300 ? p_ptr->total_weight : 300);
 
 				/* Do we dodge the boulder? */
-				if (dodging > 10 + rand_int(r_ptr->level))
+				if ((!self) && (dodging > 10 + rand_int(r_ptr->level)))
 				{
 					msg_print("You nimbly dodge aside.");
 					dam = 0;
@@ -4890,28 +4894,22 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 				dam += terrain_adjustment;
 
 				/* Player armor reduces total damage (a little) */
-				dam -=
-					(dam * ((p_ptr->ac + p_ptr->to_a <
-						 150) ? p_ptr->ac + p_ptr->to_a : 150) / 300);
+				dam -= (dam * ((p_ptr->ac + p_ptr->to_a < 150) ?
+					p_ptr->ac + p_ptr->to_a : 150) / 300);
 
 				/* Player can be crushed. */
 				if (rand_int(3) == 0)
 				{
-					if (fuzzy)
-						msg_print("You are crushed by a boulder!");
-					else
-						msg_print("You are crushed!");
+					if (fuzzy) msg_print("You are crushed by a boulder!");
+					else msg_print("You are crushed!");
 
 					/* Be careful not to knock out the player immediately. */
-					(void) set_stun(p_ptr->stun + ((dam / 2 >
-								50) ? 50 : dam / 2));
+					(void)set_stun(p_ptr->stun + ((dam / 2 > 50) ? 50 : dam / 2));
 				}
 				else
 				{
-					if (fuzzy)
-						msg_print("You are hit by a boulder.");
-					else
-						msg_print("You are hit.");
+					if (fuzzy) msg_print("You are hit by a boulder.");
+					else msg_print("You are hit.");
 				}
 
 				/* Take the damage. */
@@ -4921,14 +4919,21 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 			break;
 		}
 
-			/* Sling shot -- Stunning, wounding.  Heavy armour protects well.  */
+		/* Sling shot -- Stunning, wounding.  Heavy armour protects well.  */
 		case GF_SHOT:
 		{
-			/* Test for deflection - Only base armour counts here. */
-			if (p_ptr->ac > 10 + rand_int(r_ptr->level))
+			/* Try for Evasion */
+			if (check_ability(SP_EVASION) & (randint(75) <= p_ptr->evasion_chance))
 			{
-				if (fuzzy)
-					msg_print("A missile glances off your armour.");
+				/* Message */
+				msg_print("You Evade the missile!");
+				dam = 0;
+			}
+
+			/* Test for deflection - Only base armour counts here. */
+			else if ((!self) && (p_ptr->ac > 10 + rand_int(r_ptr->level)))
+			{
+				if (fuzzy) msg_print("A missile glances off your armour.");
 
 				msg_print("The missile glances off your armour.");
 
@@ -4937,18 +4942,14 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 			}
 
 			/* Reduce damage if missile did not get deflected. */
-			else
-				dam -=
-					(dam * ((p_ptr->ac + p_ptr->to_a <
-						 150) ? p_ptr->ac + p_ptr->to_a : 150) / 250);
+			else dam -= (dam * ((p_ptr->ac + p_ptr->to_a < 150) ?
+				p_ptr->ac + p_ptr->to_a : 150) / 250);
 
 			/* We've been hit - check for stunning, wounding. */
 			if (dam)
 			{
-				if (fuzzy)
-					msg_print("You are hit by a sling shot.");
-				else
-					msg_print("You are hit.");
+				if (fuzzy) msg_print("You are hit by a sling shot.");
+				else msg_print("You are hit.");
 
 				/* Affected by terrain. */
 				dam += terrain_adjustment;
@@ -4959,8 +4960,7 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 					msg_print("You are stunned.");
 
 					/* Be careful not to knock out the player immediately. */
-					(void) set_stun(p_ptr->stun + ((dam / 3 >
-								30) ? 30 : dam / 3));
+					(void)set_stun(p_ptr->stun + ((dam / 3 > 30) ? 30 : dam / 3));
 				}
 				/* Player can be wounded. */
 				if (rand_int(4) == 0)
@@ -4968,8 +4968,7 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 					msg_print("You have been wounded.");
 
 					/* Wound the player. */
-					(void) set_cut(p_ptr->cut + (dam / 3 >
-							30 ? 30 : dam / 3));
+					(void)set_cut(p_ptr->cut + (dam / 3 > 30 ? 30 : dam / 3));
 				}
 
 				/* Take the damage. */
@@ -4979,21 +4978,27 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 			break;
 		}
 
-			/* Edged physical missiles -- Frequent wounding.  Armour protects some. */
+		/* Edged physical missiles -- Frequent wounding.  Armour protects some. */
 		case GF_ARROW:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
+			/* Try for Evasion */
+			if (check_ability(SP_EVASION) & (randint(75) <= p_ptr->evasion_chance))
+			{
+				/* Message */
+				msg_print("You Evade the missile!");
+				dam = 0;
+			}
+
 			/* Test for a miss or armour deflection. */
-			if ((p_ptr->ac + p_ptr->to_a <
-					150 ? p_ptr->ac + p_ptr->to_a : 150) >
-				randint((10 + r_ptr->level) * 5))
+			else if ((!self) && ((p_ptr->ac + p_ptr->to_a < 150 ? p_ptr->ac + p_ptr->to_a :
+				150) > randint((10 + r_ptr->level) * 5)))
 			{
 				if ((p_ptr->ac > 9) && (rand_int(2) == 0))
 					msg_print("The missile glances off your armour.");
-				else
-					msg_print("The missile misses.");
+				else msg_print("The missile misses.");
 
 				/* No damage. */
 				dam = 0;
@@ -5002,8 +5007,8 @@ static bool project_p(int who, int d, int y, int x, int dam, int typ)
 			/* Test for a deflection. */
 			else if ((inventory[INVEN_ARM].k_idx) &&
 				(!p_ptr->shield_on_back) &&
-				(inventory[INVEN_ARM].ac >
-rand_int(MAX_SHIELD_BASE_AC * 4)))
+				(inventory[INVEN_ARM].ac  + (check_ability(SP_SHIELD_MAST) ? 3 : 0) >
+				 rand_int(MAX_SHIELD_BASE_AC * 4)))
 			{
 				msg_print("The missile ricochets off your shield.");
 
@@ -5012,16 +5017,13 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			}
 
 			/* Reduce damage if missile did not get deflected. */
-			else
-				dam -=
-					(dam * ((p_ptr->ac + p_ptr->to_a <
-						 150) ? p_ptr->ac + p_ptr->to_a : 150) / 250);
+			else dam -= (dam * ((p_ptr->ac + p_ptr->to_a < 150) ?
+				p_ptr->ac + p_ptr->to_a : 150) / 250);
 
 			if (dam)
 			{
 				/* Hit the player */
-				if (fuzzy)
-					msg_print("You are hit by something hard!");
+				if (fuzzy) msg_print("You are hit by something hard!");
 				take_hit(dam, killer);
 
 				/* Player can be wounded. */
@@ -5030,17 +5032,16 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 					msg_print("You have been wounded.");
 
 					/* Wound the player. */
-					(void) set_cut(p_ptr->cut + (dam / 2 >
-							50 ? 50 : dam / 2));
+					(void)set_cut(p_ptr->cut + (dam / 2 > 50 ? 50 : dam / 2));
 				}
 			}
 
 			break;
 		}
 
-			/* Miscellaneous physical missiles.  Can dodge.   Armour reduces damage. */
-			/* Also venomous missiles.  These get nasty with Morgul-magic. */
-			/* Ringwraiths and Sauron are very dangerous. */
+		/* Miscellaneous physical missiles.  Can dodge.   Armour reduces damage. */
+		/* Also venomous missiles.  These get nasty with Morgul-magic. */
+		/* Ringwraiths and Sauron are very dangerous. */
 		case GF_MISSILE:
 		case GF_PMISSILE:
 		{
@@ -5049,20 +5050,25 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
+			/* Try for Evasion */
+			if (check_ability(SP_EVASION) & (randint(75) <= p_ptr->evasion_chance))
+			{
+				/* Message */
+				msg_print("You Evade the missile!");
+				dam = 0;
+			}
+
 			/* Dodging takes alertness, agility, speed, and a light pack. */
-			if ((!p_ptr->blind) && (!p_ptr->confused) &&
-				(!p_ptr->paralyzed))
+			else if ((!p_ptr->blind) && (!p_ptr->confused) && (!p_ptr->paralyzed))
 			{
 				/* Value for dodging should normally be between 18 and 75. */
-				dodging =
-					2 * (adj_dex_ta[p_ptr->stat_ind[A_DEX]] - 124) +
+				dodging = 2 * (adj_dex_ta[p_ptr->stat_ind[A_DEX]] - 124) +
 					extract_energy[p_ptr->pspeed] +
 					5 * adj_str_wgt[p_ptr->stat_ind[A_STR]] * 100 /
-					(p_ptr->total_weight >
-					300 ? p_ptr->total_weight : 300);
+					(p_ptr->total_weight > 300 ? p_ptr->total_weight : 300);
 
 				/* Do we dodge the missile (not an easy thing to do)? */
-				if (dodging > rand_int(40 + 3 * r_ptr->level / 2))
+				if ((!self) && (dodging > rand_int(40 + 3 * r_ptr->level / 2)))
 				{
 					msg_print("You nimbly dodge aside.");
 					dam = 0;
@@ -5076,20 +5082,18 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 				if (typ == GF_PMISSILE)
 				{
 					/* Monster has Morgul-magic. */
-					if (r_ptr->flags2 & (RF2_MORGUL_MAGIC))
+					if ((!self) && (r_ptr->flags2 & (RF2_MORGUL_MAGIC)))
 					{
 						/* Hack - cannot rapid-fire morgul missiles. */
-						if ((r_ptr->flags2 & (RF2_ARCHER)) &&
-							(m_ptr->cdis > 1) &&
-							(randint(100) > r_ptr->freq_spell))
+							if ((r_ptr->flags2 & (RF2_ARCHER)) && (m_ptr->cdis > 1) &&
+							(randint(100) > r_ptr->freq_ranged))
 						{
 							k = 1;
 						}
 
 						/* Hack - The Ringwraiths and Sauron are very dangerous. */
-						else if ((prefix(m_name, "Sauron, the Sorcerer"))
-							|| ((r_ptr->d_char == 'W') &&
-								(r_ptr->flags1 & (RF1_UNIQUE))))
+						else if ((prefix(m_name, "Sauron, the Sorcerer")) ||
+							((r_ptr->d_char == 'W') && (r_ptr->flags1 & (RF1_UNIQUE))))
 						{
 							/* 40% chance of Black Breath. */
 							k = randint(5);
@@ -5105,28 +5109,23 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 					}
 
 					/* Standard poisonous missile. */
-					else
-						k = 1;
+					else k = 1;
 				}
 
 				/* Ordinary missile. */
-				else
-					k = 0;
+				else k = 0;
 
 				/* Hit the player */
-				if (fuzzy)
-					msg_print("You are hit by a missile.");
-				else
-					msg_print("You are hit.");
+				if (fuzzy) msg_print("You are hit by a missile.");
+				else msg_print("You are hit.");
 
-				/* Armour reduces damage, if missile does not carry 
+				/* Armour reduces damage, if missile does not carry
 				 * the Black Breath.
 				 */
 				if (k < 4)
 				{
-					dam -=
-						(dam * ((p_ptr->ac + p_ptr->to_a <
-							 150) ? p_ptr->ac + p_ptr->to_a : 150) / 250);
+					dam -= (dam * ((p_ptr->ac + p_ptr->to_a < 150) ?
+						p_ptr->ac + p_ptr->to_a : 150) / 250);
 				}
 
 				/* Ordinary missile. */
@@ -5143,17 +5142,7 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 					take_hit(dam, killer);
 
 					/* Player may be poisoned in addition. */
-					if (!(p_ptr->resist_pois || p_ptr->oppose_pois))
-					{
-						(void) set_poisoned(p_ptr->poisoned + 10 +
-							randint(dam));
-					}
-					else if (!p_ptr->resist_pois || !p_ptr->oppose_pois)
-					{
-						(void) set_poisoned(p_ptr->poisoned + 5 +
-							randint(dam / 3));
-					}
-
+					pois_hit(dam + 5);
 				}
 
 				/* Drain life . */
@@ -5163,29 +5152,18 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 					take_hit(dam, killer);
 
 					/* Then the poison, */
-					if (!(p_ptr->resist_pois || p_ptr->oppose_pois))
-					{
-						(void) set_poisoned(p_ptr->poisoned + 10 +
-							randint(dam));
-					}
-					else if (!p_ptr->resist_pois || !p_ptr->oppose_pois)
-					{
-						(void) set_poisoned(p_ptr->poisoned + 5 +
-							randint(dam / 3));
-					}
+					pois_hit(dam + 5);
 
 					/* Then the life draining. */
 					if (p_ptr->hold_life && (randint(100) > 75))
 					{
 						msg_print("You feel your life slipping away!");
-						lose_exp(200 +
-							(p_ptr->exp / 1000) * MON_DRAIN_LIFE);
+						lose_exp(200 + (p_ptr->exp/1000) * MON_DRAIN_LIFE);
 					}
 					else
 					{
 						msg_print("You feel your life draining away!");
-						lose_exp(200 +
-							(p_ptr->exp / 100) * MON_DRAIN_LIFE);
+						lose_exp(200 + (p_ptr->exp/100) * MON_DRAIN_LIFE);
 					}
 				}
 
@@ -5199,22 +5177,13 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 					take_hit(dam, killer);
 
 					/* Then the poison, */
-					if (!(p_ptr->resist_pois || p_ptr->oppose_pois))
-					{
-						(void) set_poisoned(p_ptr->poisoned + 10 +
-							randint(dam));
-					}
-					else if (!p_ptr->resist_pois || !p_ptr->oppose_pois)
-					{
-						(void) set_poisoned(p_ptr->poisoned + 5 +
-							randint(dam / 3));
-					}
+					pois_hit(dam + 5);
 
 					/* Then the stat loss. */
 					/* Reduce all unsustained stats by 1. */
 					for (k = 0; k < A_MAX; k++)
 					{
-						(void) do_dec_stat(k);
+						(void)do_dec_stat(k);
 					}
 					p_ptr->update |= (PU_BONUS);
 				}
@@ -5226,29 +5195,18 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 					take_hit(dam, killer);
 
 					/* Then the poison, */
-					if (!(p_ptr->resist_pois || p_ptr->oppose_pois))
-					{
-						(void) set_poisoned(p_ptr->poisoned + 10 +
-							randint(dam));
-					}
-					else if (!p_ptr->resist_pois || !p_ptr->oppose_pois)
-					{
-						(void) set_poisoned(p_ptr->poisoned + 5 +
-							randint(dam / 3));
-					}
+					pois_hit(dam + 5);
 
 					/* Then the life draining. */
 					if (p_ptr->hold_life && (randint(100) > 75))
 					{
 						msg_print("You feel your life slipping away!");
-						lose_exp(200 +
-							(p_ptr->exp / 1000) * MON_DRAIN_LIFE);
+						lose_exp(200 + (p_ptr->exp/1000) * MON_DRAIN_LIFE);
 					}
 					else
 					{
 						msg_print("You feel your life draining away!");
-						lose_exp(200 +
-							(p_ptr->exp / 100) * MON_DRAIN_LIFE);
+						lose_exp(200 + (p_ptr->exp/100) * MON_DRAIN_LIFE);
 					}
 
 					/* Then the Black Breath. */
@@ -5257,8 +5215,7 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 						/* Messages. */
 						msg_print("Your foe calls upon your soul!");
 						msg_print(NULL);
-						msg_print
-							("You feel the Black Breath slowly draining you of life...");
+						msg_print("You feel the Black Breath slowly draining you of life...");
 					}
 					p_ptr->black_breath = TRUE;
 				}
@@ -5267,115 +5224,104 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			break;
 		}
 
-			/* Whip or spitting attack -- pure damage */
+		/* Whip or spitting attack -- pure damage */
 		case GF_WHIP:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (r_ptr->flags3 & (RF3_ANIMAL))
+			if ((!self) && (r_ptr->flags3 & (RF3_ANIMAL)))
 			{
-				if (fuzzy)
-					msg_print("You have been spat upon.");
+				if (fuzzy) msg_print("You have been spat upon.");
 
 				/* Ordinary spit doesn't do any damage. */
 				dam = 0;
 			}
 			else
 			{
-				if (fuzzy)
-					msg_print("You are struck by a whip!");
+				if (fuzzy) msg_print("You are struck by a whip!");
 				take_hit(dam, killer);
 			}
 			break;
 		}
 
-			/* Standard damage -- hurts inventory */
+		/* Standard damage -- hurts inventory */
 		case GF_ACID:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by acid!");
+			if (fuzzy) msg_print("You are hit by acid!");
 			acid_dam(dam, killer);
 			break;
 		}
 
-			/* Standard damage -- hurts inventory, can stun. */
+		/* Standard damage -- hurts inventory, can stun. */
 		case GF_ELEC:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by lightning!");
+			if (fuzzy) msg_print("You are hit by lightning!");
 			elec_dam(dam, killer);
 			break;
 		}
 
-			/* Standard damage -- hurts inventory */
+		/* Standard damage -- hurts inventory */
 		case GF_FIRE:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by fire!");
+			if (fuzzy) msg_print("You are hit by fire!");
 			fire_dam(dam, killer);
 			break;
 		}
 
-			/* Standard damage -- hurts inventory */
-			/* Morgul-cold can be dangerous, if strong and not well-resisted. */
+		/* Standard damage -- hurts inventory */
+		/* Morgul-cold can be dangerous, if strong and not well-resisted. */
 		case GF_COLD:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by cold!");
+			if (fuzzy) msg_print("You are hit by cold!");
 			cold_dam(dam, killer);
 
 			/* Strong Morgul-cold can have extra side effects. */
 
-			/* 100% of the time if no resistance, 33% if only one resistance. */
-			if ((r_ptr->flags2 & (RF2_MORGUL_MAGIC)) &&
-				(!p_ptr->immune_cold) && (((!p_ptr->resist_cold) &&
-						(!p_ptr->oppose_cold)) || (((!p_ptr->resist_cold)
-							|| (!p_ptr->oppose_cold)) &&
-						(rand_int(3) == 0))))
+			/* 100% of the time if no resistance, 33% if some resistance. */
+			if ((!self) && (r_ptr->flags2 & (RF2_MORGUL_MAGIC)) &&
+			    ((!p_resist_pos(P_RES_COLD)) ||
+			     ((!p_immune(P_RES_COLD)) && (rand_int(3) == 0))))
 			{
 				k = randint(3);
 
 				if ((k == 1) && (dam >= 150))
 				{
 					msg_print("The cold seeps into your bones.");
-					(void) do_dec_stat(A_CON);
+					(void)do_dec_stat(A_CON);
 				}
 				if ((k == 2) && (dam >= 250) && (!p_ptr->hold_life))
 				{
 					msg_print("A deadly chill withers your lifeforce.");
-					lose_exp(200 + (p_ptr->exp / 100) * MON_DRAIN_LIFE);
+					lose_exp(200 + (p_ptr->exp/100) * MON_DRAIN_LIFE);
 				}
 				if ((k == 3) && (dam >= 400))
 				{
-					msg_print
-						("A deadly chill drives daggers into your soul!");
+					msg_print("A deadly chill drives daggers into your soul!");
 					if (!p_ptr->free_act)
 					{
-						(void) set_paralyzed(p_ptr->paralyzed +
-							rand_int(3) + 2);
+						(void)set_paralyzed(p_ptr->paralyzed + rand_int(3) + 2);
 					}
-					if (!p_ptr->resist_fear)
+					if (!p_ptr->no_fear)
 					{
-						(void) set_afraid(p_ptr->afraid + rand_int(21) +
-							10);
+						(void)set_afraid(p_ptr->afraid + rand_int(21) + 10);
 					}
 					if (!p_ptr->hold_life)
 					{
 						/* Very serious, but temporary, loss of exp. */
-						lose_exp(200 + (p_ptr->exp / 20) * MON_DRAIN_LIFE);
+						lose_exp(200 + (p_ptr->exp/20) * MON_DRAIN_LIFE);
 					}
 				}
 			}
@@ -5383,60 +5329,40 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			break;
 		}
 
-			/* Standard damage -- also poisons player */
-			/* Monsters with Morgul-magic have nasty poison. */
+		/* Standard damage -- also poisons player */
+		/* Monsters with Morgul-magic have nasty poison. */
 		case GF_POIS:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
 			/* Morgul-poison is also acidic. */
-			if (r_ptr->flags2 & (RF2_MORGUL_MAGIC))
+			if ((!self) && (r_ptr->flags2 & (RF2_MORGUL_MAGIC)))
 			{
-				if (fuzzy)
-					msg_print("You are hit by acidic venom.");
+				if (fuzzy) msg_print("You are hit by acidic venom.");
 				acid_dam(dam / 3, killer);
 			}
-			else if (fuzzy)
-				msg_print("You are hit by poison!");
+			else if (fuzzy) msg_print("You are hit by poison!");
 
-			if (p_ptr->resist_pois)
-				dam = (dam + 2) / 3;
-			if (p_ptr->oppose_pois)
-				dam = (dam + 2) / 3;
+			/* Poison Damage and Add Posion */
+			pois_dam(dam, killer);
 
-			take_hit(dam, killer);
-
-			/* Poison the player. */
-			if (!(p_ptr->resist_pois || p_ptr->oppose_pois))
-			{
-				(void) set_poisoned(p_ptr->poisoned + randint(dam));
-			}
-			else if (!p_ptr->resist_pois || !p_ptr->oppose_pois)
-			{
-				(void) set_poisoned(p_ptr->poisoned + randint(dam / 3));
-			}
-
-			/* Some nasty possible side-effects of Morgul-poison.  Poison 
-			 * resistance (but not acid resistance) reduces the damage 
+			/* Some nasty possible side-effects of Morgul-poison.  Poison
+			 * resistance (but not acid resistance) reduces the damage
 			 * counted when determining effects.
 			 */
-			if (r_ptr->flags2 & (RF2_MORGUL_MAGIC))
+			if ((!self) && (r_ptr->flags2 & (RF2_MORGUL_MAGIC)))
 			{
 				/* Paralyzation. */
-				if ((!p_ptr->free_act) &&
-					(rand_int(dam / 2 + 20) > p_ptr->skill_sav))
+				if ((!p_ptr->free_act) && (!check_save(dam / 2 + 20)))
 				{
-					msg_print
-						("The deadly vapor overwhelms you, and you faint away!");
-					(void) set_paralyzed(p_ptr->paralyzed + rand_int(3) +
-						2);
+					msg_print("The deadly vapor overwhelms you, and you faint away!");
+					(void)set_paralyzed(p_ptr->paralyzed + rand_int(3) + 2);
 				}
 
-				if ((!p_ptr->resist_blind) &&
-					(rand_int(dam / 2 + 20) > p_ptr->skill_sav))
+				if ((!p_ptr->no_blind) && (!check_save(dam / 2 + 20)))
 				{
-					(void) set_blind(p_ptr->blind + rand_int(17) + 16);
+					(void)set_blind(p_ptr->blind + rand_int(17) + 16);
 					msg_print("The deadly vapor blinds you!");
 				}
 			}
@@ -5444,171 +5370,158 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			break;
 		}
 
-			/* Plasma -- Combines fire and electricity. */
+		/* Plasma -- Combines fire and electricity. */
 		case GF_PLASMA:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by plasma!");
+			if (fuzzy) msg_print("You are hit by plasma!");
 			elec_dam((dam + 2) / 2, killer);
 			fire_dam((dam + 2) / 2, killer);
 			break;
 		}
 
-			/* Hellfire (Udun-fire) is fire and darkness, plus nastiness. */
+		/* Hellfire (Udun-fire) is fire and darkness, plus nastiness. */
 		case GF_HELLFIRE:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by hellfire!");
+			if (fuzzy) msg_print("You are hit by hellfire!");
 			fire_dam(2 * dam / 3, killer);
 
-			if (p_ptr->resist_dark)
+			/* Resist Darkness */
+			dam -= resist_damage(dam, P_RES_DARK, 1);
+
+			/* Blind the player */
+			if (!blind && !p_ptr->no_blind && !p_resist_pos(P_RES_DARK))
 			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
+				(void)set_blind(p_ptr->blind + randint(5) + 2);
 			}
-			else if (!blind && !p_ptr->resist_blind)
-			{
-				(void) set_blind(p_ptr->blind + randint(5) + 2);
-			}
-			take_hit((dam + 2) / 3, killer);
+			take_hit((dam+2) / 3, killer);
 
 			/* Test player's saving throw. */
-			if (randint(5 * r_ptr->level / 4) > p_ptr->skill_sav)
+			if ((!self) && (!check_save(5 * r_ptr->level / 4)))
 			{
 				msg_print("Visions of hell invade your mind!");
 
 				/* Possible fear, hallucination and confusion. */
-				if (!p_ptr->resist_fear)
+				if (!p_ptr->no_fear)
 				{
-					(void) set_afraid(p_ptr->afraid + randint(30) +
-						r_ptr->level * 2);
+					(void)set_afraid(p_ptr->afraid + randint(30) + r_ptr->level * 2);				}
+				if (!p_resist_pos(P_RES_CHAOS))
+				{
+					(void)set_image(p_ptr->image + rand_int(101) + 100);
 				}
-				if (!p_ptr->resist_chaos)
+				if (!p_resist_pos(P_RES_CONFU))
 				{
-					(void) set_image(p_ptr->image + rand_int(101) + 100);
-				}
-				if (!p_ptr->resist_confu)
-				{
-					(void) set_confused(p_ptr->confused + rand_int(31) +
-						30);
+					(void)set_confused(p_ptr->confused + rand_int(31) + 30);
 				}
 			}
 
 			break;
 		}
 
-			/* Ice -- cold plus stun plus cuts */
+		/* Ice -- cold plus stun plus cuts */
 		case GF_ICE:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by something sharp!");
+			if (fuzzy) msg_print("You are hit by something sharp!");
 			cold_dam(dam, killer);
-			if (!p_ptr->resist_shard)
+			if (!p_resist_pos(P_RES_SHARD))
 			{
-				(void) set_cut(p_ptr->cut + damroll(5, 8));
+				(void)set_cut(p_ptr->cut + damroll(5, 8));
 			}
-			if (!p_ptr->resist_sound)
+			if (!p_resist_pos(P_RES_SOUND))
 			{
-				(void) set_stun(p_ptr->stun + randint(15));
+				(void)set_stun(p_ptr->stun + randint(15));
 			}
 			break;
 		}
 
-			/* Lite -- blinding */
+		/* Lite -- blinding */
 		case GF_LITE:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (fuzzy)
-				msg_print("You are hit by something!");
-			if (p_ptr->resist_lite)
+			if (fuzzy) msg_print("You are hit by something!");
+
+			/* Resist Damage */
+			dam -= resist_damage(dam, P_RES_LITE, 1);
+
+			/* Apply Blindness */
+			if (!blind && !p_ptr->no_blind  && !p_resist_pos(P_RES_LITE))
 			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
-			}
-			else if (!blind && !p_ptr->resist_blind)
-			{
-				(void) set_blind(p_ptr->blind + randint(5) + dam >
-					40 ? 2 : 0);
+				(void)set_blind(p_ptr->blind + randint(5) + ((dam > 40) ? 2 : 0));
 			}
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Dark -- blinding */
+		/* Dark -- blinding */
 		case GF_DARK:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (fuzzy)
-				msg_print("You are hit by something!");
-			if (p_ptr->resist_dark)
+			if (fuzzy) msg_print("You are hit by something!");
+
+			/* Resist Damage */
+			dam -= resist_damage(dam, P_RES_DARK, 1);
+
+			/* Blind the player */
+			if (!blind && !p_ptr->no_blind && !p_resist_pos(P_RES_DARK))
 			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
-			}
-			else if (!blind && !p_ptr->resist_blind)
-			{
-				(void) set_blind(p_ptr->blind + randint(5) + 2);
+				(void)set_blind(p_ptr->blind + randint(5) + 2);
 			}
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Morgul-dark -- very dangerous if sufficiently powerful. */
+		/* Morgul-dark -- very dangerous if sufficiently powerful. */
 		case GF_MORGUL_DARK:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (fuzzy)
-				msg_print("You feel a deadly blackness surround you!");
+			if (fuzzy) msg_print("You feel a deadly blackness surround you!");
 
-			/* Adjust damage for darkness resistance, or blind the player. */
-			if (p_ptr->resist_dark)
+			/* Resist Damage */
+			dam -= resist_damage(dam, P_RES_DARK, 1);
+
+			/* Blind the player */
+			if (!blind && !p_ptr->no_blind && !p_resist_pos(P_RES_DARK))
 			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
-			}
-			else if (!blind && !p_ptr->resist_blind)
-			{
-				(void) set_blind(p_ptr->blind + randint(5) + 2);
+				(void)set_blind(p_ptr->blind + randint(5) + 2);
 			}
 			take_hit(dam, killer);
 
 			/* Determine power of attack - usually between 25 and 350. */
-			k = dam * r_ptr->level / 100;
+			if (!self) k = dam * r_ptr->level / 100;
+			else k = 0;
 
 			/* Hack - The Ringwraiths and Sauron are very dangerous. */
-			if ((prefix(m_name, "Sauron, the Sorcerer")) ||
-				((r_ptr->d_char == 'W') && (r_ptr->flags1 & (RF1_UNIQUE))))
+			if ((!self) && ((prefix(m_name, "Sauron, the Sorcerer")) ||
+				((r_ptr->d_char == 'W') && (r_ptr->flags1 & (RF1_UNIQUE)))))
 			{
-				if (k < 175)
-					k = 175;
+				if (k < 175) k = 175;
 			}
 
 			/* Various effects, depending on power. */
 			if (rand_int(k) > 20)
 			{
 				/* Extremely frightening. */
-				if (!p_ptr->resist_fear)
+				if (!p_ptr->no_fear)
 				{
 					/* Paralyze.  If has free action, max of 1 turn. */
 					if ((!p_ptr->free_act) || rand_int(3) == 0)
 					{
-						(void) set_paralyzed(p_ptr->paralyzed +
-							(p_ptr->free_act ? 1 : rand_int(3) + 2));
+						(void)set_paralyzed(p_ptr->paralyzed +
+						(p_ptr->free_act ? 1 : rand_int(3) + 2));
 
 						msg_print("You are paralyzed with fear!");
 					}
@@ -5622,18 +5535,7 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			if (rand_int(k) > 40)
 			{
 				/* Poisoning */
-				if (!(p_ptr->resist_pois || p_ptr->oppose_pois))
-				{
-					msg_print("You smell a hideous corpse-scent.");
-					(void) set_poisoned(p_ptr->poisoned + 10 +
-						randint(dam));
-				}
-				else if (!p_ptr->resist_pois || !p_ptr->oppose_pois)
-				{
-					msg_print("You smell a hideous corpse-scent.");
-					(void) set_poisoned(p_ptr->poisoned + 5 +
-						randint(dam / 3));
-				}
+				pois_hit(dam);
 
 				/* Use up some of the power. */
 				k = 2 * k / 3;
@@ -5647,14 +5549,13 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 					if (randint(100) > 75)
 					{
 						msg_print("You feel your life slipping away!");
-						lose_exp(200 +
-							(p_ptr->exp / 1000) * MON_DRAIN_LIFE);
+						lose_exp(200 + (p_ptr->exp/1000) * MON_DRAIN_LIFE);
 					}
 				}
 				else
 				{
 					msg_print("You feel your life draining away!");
-					lose_exp(200 + (p_ptr->exp / 100) * MON_DRAIN_LIFE);
+					lose_exp(200 + (p_ptr->exp/100) * MON_DRAIN_LIFE);
 				}
 				/* Use up some of the power. */
 				k = 2 * k / 3;
@@ -5663,11 +5564,10 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			if (rand_int(k) > 120)
 			{
 				/* Disenchantment. */
-				if (!p_ptr->resist_disen)
+				if (!p_resist_pos(P_RES_DISEN))
 				{
-					msg_print
-						("You feel a force attacking the magic around you.");
-					(void) apply_disenchant(0);
+					msg_print("You feel a force attacking the magic around you.");
+					(void)apply_disenchant(0);
 				}
 
 				/* Use up some of the power. */
@@ -5677,13 +5577,11 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			if (rand_int(k) > 120)
 			{
 				/* Loss of memory. */
-				if (rand_int(k) > p_ptr->skill_sav)
+				if (!check_save(k))
 				{
 					if (lose_all_info())
 					{
-						sound(SNDGRP_EVENT, SND_AMNESIA, 0); /* ALLOW_SOUND */
-						msg_print
-							("The blackness invades your mind - your memories fade away.");
+						msg_print("The blackness invades your mind - your memories fade away.");
 					}
 				}
 				/* Use up some of the power. */
@@ -5693,22 +5591,17 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			if (rand_int(k) > 160)
 			{
 				/* Dagger bearing the Black Breath (rare). */
-				msg_print
-					("Out of the uttermost shadow leaps a perilous blade!");
+				msg_print("Out of the uttermost shadow leaps a perilous blade!");
 
 				if (p_ptr->black_breath == FALSE)
 				{
 					/* Message. */
-					sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
-					msg_print
-						("You feel the Black Breath slowly draining you of life...");
+					msg_print("You feel the Black Breath slowly draining you of life...");
 					p_ptr->black_breath = TRUE;
 				}
 				else
 				{
-					sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
-					msg_print
-						("You feel the Black Breath sucking away your lifeforce!");
+					msg_print("You feel the Black Breath sucking away your lifeforce!");
 					p_ptr->exp -= p_ptr->lev * 20;
 					p_ptr->max_exp -= p_ptr->lev * 20;
 					check_experience();
@@ -5718,148 +5611,131 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			break;
 		}
 
-			/* Pure confusion */
+		/* Pure confusion */
 		case GF_CONFUSION:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (fuzzy)
-				msg_print("You are hit by something!");
-			if (p_ptr->resist_confu)
+			if (fuzzy) msg_print("You are hit by something!");
+
+			/* Resist damage */
+			dam -= resist_damage(dam, P_RES_CONFU, 1);
+
+			if (!p_resist_pos(P_RES_CONFU))
 			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
-			}
-			if (!p_ptr->resist_confu)
-			{
-				(void) set_confused(p_ptr->confused + randint(20) + 10);
+				(void)set_confused(p_ptr->confused + randint(20) + 10);
 			}
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Sound -- mostly stunning and confusing, can paralyze */
+		/* Sound -- mostly stunning and confusing, can paralyze */
 		case GF_SOUND:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (fuzzy)
-				msg_print("You are surrounded by sound.");
+			if (fuzzy) msg_print("You are surrounded by sound.");
 
-
-			/* Resistance reduces damage, negates all side effects. */
-			if (p_ptr->resist_sound)
-			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
-			}
+			/* Resist damage */
+			dam -= resist_damage(dam, P_RES_SOUND, 1);
 
 			/* Side effects of powerful sound attacks. */
-			else if (dam > rand_int(30 + dam / 2))
+			if ((dam > rand_int(30 + dam / 2)) && !p_resist_pos(P_RES_SOUND))
 			{
 				/* Confuse the player (a little). */
-				if (!p_ptr->resist_confu)
+				if (!p_resist_pos(P_RES_CONFU))
 				{
 					k = (randint((dam > 400) ? 21 : (1 + dam / 20)));
-					(void) set_confused(p_ptr->confused + k);
+					(void)set_confused(p_ptr->confused + k);
 				}
 
 				/* Stun the player. */
 				k = (randint((dam > 90) ? 35 : (dam / 3 + 5)));
-				(void) set_stun(p_ptr->stun + k);
+				(void)set_stun(p_ptr->stun + k);
 
 				/* Sometimes, paralyze the player briefly. */
-				if (rand_int(dam) > p_ptr->skill_sav)
+				if (!check_save(dam))
 				{
 					/* Warning */
-					msg_print
-						("The noise shatters your wits, and you struggle to recover.");
+					msg_print("The noise shatters your wits, and you struggle to recover.");
 
 					/* Hack - directly reduce player energy. */
-					p_ptr->energy -= (s16b) rand_int(dam / 2);
+					p_ptr->energy -= (s16b)rand_int(dam / 2);
 				}
 			}
 			take_hit(dam, killer);
 
 			/* Resistance to sound - much less inventory destruction . */
-			if (p_ptr->resist_sound)
-				k = dam / 3;
-			else
-				k = dam;
+			if (!p_resist_pos(P_RES_SOUND)) k = dam / 3;
+			else k = dam;
 
 			/* Blow up flasks and potions sometimes. */
-			if (k > 12)
-				inven_damage(set_cold_destroy,
-					((k / 13 > 30) ? 30 : k / 13));
+			if (k > 12) inven_damage(set_cold_destroy,
+				((k / 13 > 30) ? 30 : k / 13));
 
 			break;
 		}
 
-			/* Shards -- mostly cutting.  Shields may offer some protection. */
+		/* Shards -- mostly cutting.  Shields may offer some protection. */
 		case GF_SHARD:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
 			/* Test for partial shield protection. */
-			if ((inventory[INVEN_ARM].k_idx) && (!p_ptr->shield_on_back) &&
-				(inventory[INVEN_ARM].ac >
-					rand_int(MAX_SHIELD_BASE_AC * 2)))
+			if ((inventory[INVEN_ARM].k_idx) &&
+				(!p_ptr->shield_on_back) &&
+				(inventory[INVEN_ARM].ac + (check_ability(SP_SHIELD_MAST) ? 3 : 0) >
+				 rand_int(MAX_SHIELD_BASE_AC * 2)))
 			{
-				dam *= 6;
-				dam /= (randint(6) + 6);
+				dam *= 6; dam /= (randint(6) + 6);
 			}
 
-			if (fuzzy)
-				msg_print("You are hit by something sharp!");
-			if (p_ptr->resist_shard)
+			if (fuzzy) msg_print("You are hit by something sharp!");
+
+			/* Resist damage */
+			dam -= resist_damage(dam, P_RES_SHARD, 1);
+
+			/* Cut the player */
+			if (!p_resist_pos(P_RES_SHARD))
 			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
-			}
-			else
-			{
-				(void) set_cut(p_ptr->cut + dam);
+				(void)set_cut(p_ptr->cut + dam);
 
 			}
 
 			/* Resistance to shards - much less inventory destruction. */
-			if (p_ptr->resist_shard)
-				k = dam / 3;
-			else
-				k = dam;
+			if (p_resist_pos(P_RES_SHARD)) k = dam / 3;
+			else k = dam;
 
 			/* Blow up flasks and potions on rare occasions. */
-			if (k > 19)
-				inven_damage(set_cold_destroy,
-					((k / 20 > 20) ? 20 : k / 20));
+			if (k > 19) inven_damage(set_cold_destroy,
+				((k / 20 > 20) ? 20 : k / 20));
 
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Inertia -- slowness */
+		/* Inertia -- slowness */
 		case GF_INERTIA:
 		{
-			if (fuzzy)
-				msg_print("You are hit by something strange!");
-			(void) set_slow(p_ptr->slow + rand_int(5) + dam >=
-				100 ? 6 : 4);
+			if (fuzzy) msg_print("You are hit by something strange!");
+			(void)set_slow(p_ptr->slow + rand_int(5) + (dam >= 100 ? 6 : 4));
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Gravity -- stunning and slowness. */
+		/* Gravity -- stunning and slowness. */
 		case GF_GRAVITY:
 		{
-			(void) set_slow(p_ptr->slow + rand_int(3) + dam >=
-				100 ? 4 : 2);
-			if (!p_ptr->resist_sound)
+			(void)set_slow(p_ptr->slow + rand_int(3) + dam >= 100 ? 4 : 2);
+
+			/* May Stun */
+			if (!p_resist_pos(P_RES_SOUND))
 			{
 				int k = (randint((dam > 90) ? 35 : (dam / 5 + 5)));
-				(void) set_stun(p_ptr->stun + k);
+				(void)set_stun(p_ptr->stun + k);
 			}
 			take_hit(dam, killer);
 
@@ -5869,17 +5745,18 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			break;
 		}
 
-			/* Force -- mostly stun */
+		/* Force -- mostly stun */
 		case GF_FORCE:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by something!");
-			if (!p_ptr->resist_sound)
+			if (fuzzy) msg_print("You are hit by something!");
+
+			/* May Stun */
+			if (!p_resist_pos(P_RES_SOUND))
 			{
-				(void) set_stun(p_ptr->stun + randint(20));
+				(void)set_stun(p_ptr->stun + randint(20));
 			}
 			take_hit(dam, killer);
 
@@ -5889,36 +5766,34 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			break;
 		}
 
-			/* Water -- stun/confuse */
+		/* Water -- stun/confuse */
 		case GF_WATER:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by something!");
-			if ((!p_ptr->resist_sound) && (rand_int(2) == 0))
+			if (fuzzy) msg_print("You are hit by something!");
+			if ((!p_resist_pos(P_RES_SOUND)) && (rand_int(2) == 0))
 			{
-				(void) set_stun(p_ptr->stun + randint(5 + dam / 10));
+				(void)set_stun(p_ptr->stun + randint(5 + dam / 10));
 			}
-			if ((!p_ptr->resist_confu) && (rand_int(2) == 0))
+			if ((!p_resist_pos(P_RES_CONFU)) && (rand_int(2) == 0))
 			{
-				(void) set_confused(p_ptr->confused + rand_int(4) + 3);
+				(void)set_confused(p_ptr->confused + rand_int(4) + 3);
 			}
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Storm -- Electricity, also acid (acidic water) and cold. */
-			/* Inventory damage, stunning, confusing, . */
+		/* Storm -- Electricity, also acid (acidic water) and cold. */
+		/* Inventory damage, stunning, confusing, . */
 		case GF_STORM:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
 			/* Message */
-			if (fuzzy)
-				msg_print("You are enveloped in a storm!");
+			if (fuzzy) msg_print("You are enveloped in a storm!");
 
 			/* Pure (wind-driven water + flying objects) damage. */
 			take_hit(dam / 2, killer);
@@ -5931,16 +5806,14 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 				elec_dam(dam, killer);
 			}
 			/* Lightning doesn't strike - at least not directly. */
-			else
-				elec_dam(dam / 4, killer);
+			else elec_dam(dam / 4, killer);
 
 			/* Possibly cold and/or acid damage. */
 			if (rand_int(2) == 0)
 			{
 				if (rand_int(3) != 0)
 					msg_print("You are blasted by freezing winds.");
-				else
-					msg_print("You are bombarded with hail.");
+				else msg_print("You are bombarded with hail.");
 
 				cold_dam(dam / 4, killer);
 			}
@@ -5951,10 +5824,9 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			}
 
 			/* Sometimes, confuse the player. */
-			if ((rand_int(2) == 0) && (!p_ptr->resist_confu))
+			if ((rand_int(2) == 0) && (!p_resist_pos(P_RES_CONFU)))
 			{
-				(void) set_confused(p_ptr->confused + 5 +
-					randint(dam / 3));
+				(void)set_confused(p_ptr->confused + 5 + randint(dam / 3));
 			}
 
 			/* Mark grid for later processing. */
@@ -5963,16 +5835,14 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			break;
 		}
 
-			/* Nexus -- Effects processed later, in "project_t()" */
+		/* Nexus -- Effects processed later, in "project_t()" */
 		case GF_NEXUS:
 		{
-			if (fuzzy)
-				msg_print("You are hit by something strange!");
-			if (p_ptr->resist_nexus)
-			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
-			}
+			if (fuzzy) msg_print("You are hit by something strange!");
+
+			/* Resist damage */
+			dam -= resist_damage(dam, P_RES_NEXUS, 1);
+
 			take_hit(dam, killer);
 
 			/* Mark grid for later processing. */
@@ -5981,20 +5851,19 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			break;
 		}
 
-			/* Nether -- drain experience */
+		/* Nether -- drain experience */
 		case GF_NETHER:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (fuzzy)
-				msg_print("You are hit by something strange!");
-			if (p_ptr->resist_nethr)
-			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
-			}
-			else
+			if (fuzzy) msg_print("You are hit by something strange!");
+
+			/* Resist damage */
+			dam -= resist_damage(dam, P_RES_NETHR, 1);
+
+			/* Drain Exp */
+			if (!p_resist_pos(P_RES_NETHR))
 			{
 				if (p_ptr->hold_life && (rand_int(100) < 75))
 				{
@@ -6003,39 +5872,36 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 				else if (p_ptr->hold_life)
 				{
 					msg_print("You feel your life slipping away!");
-					lose_exp(200 + (p_ptr->exp / 1000) * MON_DRAIN_LIFE);
+					lose_exp(200 + (p_ptr->exp/1000) * MON_DRAIN_LIFE);
 				}
 				else
 				{
 					msg_print("You feel your life draining away!");
-					lose_exp(200 + (p_ptr->exp / 100) * MON_DRAIN_LIFE);
+					lose_exp(200 + (p_ptr->exp/100) * MON_DRAIN_LIFE);
 				}
 			}
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Chaos -- many effects.  */
+		/* Chaos -- many effects.  */
 		case GF_CHAOS:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (fuzzy)
-				msg_print("You are hit by something strange!");
-			if (p_ptr->resist_chaos)
+			if (fuzzy) msg_print("You are hit by something strange!");
+
+			/* Resist damage */
+			dam -= resist_damage(dam, P_RES_CHAOS, 2);
+
+			if (!p_resist_pos(P_RES_CHAOS))
 			{
-				dam *= 5;
-				dam /= 8 + rand_int(5);
+				if (!p_resist_pos(P_RES_CONFU))
+					(void)set_confused(p_ptr->confused + rand_int(20) + 10);
+				(void)set_image(p_ptr->image + randint(10));
 			}
-			if (!p_ptr->resist_chaos)
-			{
-				if (!p_ptr->resist_confu)
-					(void) set_confused(p_ptr->confused + rand_int(20) +
-						10);
-				(void) set_image(p_ptr->image + randint(10));
-			}
-			if (!p_ptr->resist_nethr && !p_ptr->resist_chaos)
+			if (!p_resist_pos(P_RES_CHAOS) && !p_resist_pos(P_RES_NETHR))
 			{
 				if (p_ptr->hold_life && (rand_int(100) < 75))
 				{
@@ -6044,111 +5910,79 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 				else if (p_ptr->hold_life)
 				{
 					msg_print("You feel your life slipping away!");
-					lose_exp(500 + (p_ptr->exp / 1000) * MON_DRAIN_LIFE);
+					lose_exp(500 + (p_ptr->exp/1000) * MON_DRAIN_LIFE);
 				}
 				else
 				{
 					msg_print("You feel your life draining away!");
-					lose_exp(2000 + (p_ptr->exp / 100) * MON_DRAIN_LIFE);
+					lose_exp(2000 + (p_ptr->exp/100) * MON_DRAIN_LIFE);
 				}
 			}
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Disenchantment -- see above */
+		/* Disenchantment -- see above */
 		case GF_DISENCHANT:
 		{
-			if (fuzzy)
-				msg_print("You are hit by something strange!");
-			if (p_ptr->resist_disen)
+			if (fuzzy) msg_print("You are hit by something strange!");
+
+			/* Resist damage */
+			dam -= resist_damage(dam, P_RES_DISEN, 1);
+
+			/* Disenchant Gear */
+			if (!p_resist_pos(P_RES_DISEN))
 			{
-				dam *= 5;
-				dam /= 9 + rand_int(3);
-			}
-			else
-			{
-				(void) apply_disenchant(dam);
+				(void)apply_disenchant(dam);
+				remove_player_mana(dam/5);
+				apply_dispel(dam/5);
 			}
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Time -- bolt fewer effects XXX */
+		/* Time -- bolt fewer effects XXX */
 		case GF_TIME:
 		{
-			if (fuzzy)
-				msg_print("You are hit by something strange!");
+			if (fuzzy) msg_print("You are hit by something strange!");
 
 			switch (randint(10))
 			{
-				case 1:
-				case 2:
-				case 3:
-				case 4:
-				case 5:
+				case 1: case 2: case 3: case 4: case 5:
 				{
-					sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
 					msg_print("You feel life has clocked back.");
 					lose_exp(100 + (p_ptr->exp / 100) * MON_DRAIN_LIFE);
 					break;
 				}
 
-				case 6:
-				case 7:
-				case 8:
-				case 9:
+				case 6: case 7: case 8: case 9:
 				{
 					switch (randint(A_MAX))
 					{
-						case 1:
-							k = A_STR;
-							act = "strong";
-							break;
-						case 2:
-							k = A_INT;
-							act = "bright";
-							break;
-						case 3:
-							k = A_WIS;
-							act = "wise";
-							break;
-						case 4:
-							k = A_DEX;
-							act = "agile";
-							break;
-						case 5:
-							k = A_CON;
-							act = "hale";
-							break;
-						case 6:
-							k = A_CHR;
-							act = "beautiful";
-							break;
+						case 1: k = A_STR; act = "strong"; break;
+						case 2: k = A_INT; act = "bright"; break;
+						case 3: k = A_WIS; act = "wise"; break;
+						case 4: k = A_DEX; act = "agile"; break;
+						case 5: k = A_CON; act = "hale"; break;
+						case 6: k = A_CHR; act = "beautiful"; break;
 					}
 
-					sound(SNDGRP_EVENT, SND_STAT_DRAIN, 0);	/* ALLOW_SOUND */
-					msg_format("You're not as %s as you used to be...",
-						act);
+					msg_format("You're not as %s as you used to be...", act);
 
 					p_ptr->stat_cur[k] = (p_ptr->stat_cur[k] * 3) / 4;
-					if (p_ptr->stat_cur[k] < 3)
-						p_ptr->stat_cur[k] = 3;
+					if (p_ptr->stat_cur[k] < 3) p_ptr->stat_cur[k] = 3;
 					p_ptr->update |= (PU_BONUS);
 					break;
 				}
 
 				case 10:
 				{
-					sound(SNDGRP_EVENT, SND_STAT_DRAIN, 0);	/* ALLOW_SOUND */
-					msg_print
-						("You're not as powerful as you used to be...");
+					msg_print("You're not as powerful as you used to be...");
 
 					for (k = 0; k < A_MAX; k++)
 					{
 						p_ptr->stat_cur[k] = (p_ptr->stat_cur[k] * 3) / 4;
-						if (p_ptr->stat_cur[k] < 3)
-							p_ptr->stat_cur[k] = 3;
+						if (p_ptr->stat_cur[k] < 3) p_ptr->stat_cur[k] = 3;
 					}
 					p_ptr->update |= (PU_BONUS);
 					break;
@@ -6159,46 +5993,42 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 			break;
 		}
 
-			/* Pure damage */
+		/* Pure damage */
 		case GF_MANA:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by something!");
+			if (fuzzy) msg_print("You are hit by something!");
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Holy Orb -- Most players only take partial damage */
+		/* Holy Orb -- Most players only take partial damage */
 		case GF_HOLY_ORB:
 		{
 			/* Slightly affected by terrain. */
 			dam += terrain_adjustment / 2;
 
-			if (fuzzy)
-				msg_print("You are hit by something!");
-			if ((p_ptr->pclass != CLASS_NECRO) &&
-				(p_ptr->pclass != CLASS_ASSASSIN)) dam /= 2;
+			if (fuzzy) msg_print("You are hit by something!");
+			if (!check_ability(SP_EVIL)) dam /= 2;
 			take_hit(dam, killer);
 			break;
 		}
 
-			/* Pure damage */
+		/* Pure damage */
 		case GF_METEOR:
 		{
 			/* Affected by terrain. */
 			dam += terrain_adjustment;
 
-			if (fuzzy)
-				msg_print("You are hit by something!");
+			if (fuzzy) msg_print("You are hit by something!");
 			take_hit(dam, killer);
 			break;
 		}
 
 
-			/* Default */
+		/* Default */
 		default:
 		{
 			/* No damage */
@@ -6219,21 +6049,21 @@ rand_int(MAX_SHIELD_BASE_AC * 4)))
 /*
  * Helper function for "project()" below.
  *
- * Handle movement of monsters and the player.  Handle the alteration of 
+ * Handle movement of monsters and the player.  Handle the alteration of
  * grids that affect damage.  -LM-
  *
- * This function only checks grids marked with the CAVE_TEMP flag, and 
- * always clears this flag.  To help creatures get out of each other's 
+ * This function only checks grids marked with the CAVE_TEMP flag, and
+ * always clears this flag.  To help creatures get out of each other's
  * way, this function processes from outside in.
  *
- * This accomplishes two things:  A creature now cannot be damaged/blinked 
- * more than once in a single projection, if all teleport functions also 
- * clear the CAVE_TEMP flag.  Terrain now affects damage taken, and 
+ * This accomplishes two things:  A creature now cannot be damaged/blinked
+ * more than once in a single projection, if all teleport functions also
+ * clear the CAVE_TEMP flag.  Terrain now affects damage taken, and
  * only then gets altered.
  *
- * XXX XXX -- Hack -- because the CAVE_TEMP flag may be erased by certain 
- * updates, we must be careful not to allow any of the teleport functions 
- * called by this function to ask for one.  This work well in practice, but 
+ * XXX XXX -- Hack -- because the CAVE_TEMP flag may be erased by certain
+ * updates, we must be careful not to allow any of the teleport functions
+ * called by this function to ask for one.  This work well in practice, but
  * is a definite hack.
  *
  * This function assumes that most messages have already been shown.
@@ -6261,8 +6091,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 	cptr note = NULL;
 
 	/* Only process marked grids. */
-	if (!cave_info[y][x] & (CAVE_TEMP))
-		return (FALSE);
+	if (!cave_info[y][x] & (CAVE_TEMP)) return (FALSE);
 
 	/* Clear the cave_temp flag. */
 	cave_info[y][x] &= ~(CAVE_TEMP);
@@ -6279,6 +6108,9 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 		m_ptr = &m_list[cave_m_idx[y][x]];
 		r_ptr = &r_info[m_ptr->r_idx];
 		l_ptr = &l_list[m_ptr->r_idx];
+
+		/* Get the monster name */
+		monster_desc(m_name, m_ptr, 0);
 	}
 
 	if (affect_player)
@@ -6295,20 +6127,13 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 		l_ptr = &l_list[m_ptr->r_idx];
 
 		/* Sight check. */
-		if (m_ptr->ml)
-			seen = TRUE;
+		if (m_ptr->ml) seen = TRUE;
 	}
-
-#if 1 /* BUG -- TNB */
-	/* Get the monster name *before* teleporting it */
-	if (m_ptr != NULL)
-		monster_desc(m_name, m_ptr, 0);
-#endif /* TNB */
 
 	/* Analyze the type */
 	switch (typ)
 	{
-			/* Sufficiently intense cold can solidify lava. */
+		/* Sufficiently intense cold can solidify lava. */
 		case GF_COLD:
 		case GF_ICE:
 		{
@@ -6321,17 +6146,15 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 					cave_info[y][x] &= ~(CAVE_MARK);
 
 					/* Destroy the lava */
-					if (randint(3) != 1)
-						cave_set_feat(y, x, FEAT_FLOOR);
-					else
-						cave_set_feat(y, x, FEAT_RUBBLE);
+					if (randint(3) != 1) cave_set_feat(y, x, FEAT_FLOOR);
+					else cave_set_feat(y, x, FEAT_RUBBLE);
 				}
 			}
 
 			break;
 		}
 
-			/* Fire and plasma can create lava, evaporate water, and burn trees. */
+		/* Fire and plasma can create lava, evaporate water, and burn trees. */
 		case GF_FIRE:
 		case GF_HELLFIRE:
 		case GF_PLASMA:
@@ -6364,11 +6187,10 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 					int xx = x + ddx_ddd[d];
 
 					/* Count the water grids. */
-					if (cave_feat[yy][xx] == FEAT_WATER)
-						k++;
+					if (cave_feat[yy][xx] == FEAT_WATER) k++;
 				}
 
-				/* Is the fire strong enough? Large ponds are difficult 
+				/* Is the fire strong enough? Large ponds are difficult
 				 * to evaporate, as Smaug found out the hard way.
 				 */
 				if (dam > randint(600 + k * 300) + 200)
@@ -6382,8 +6204,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 			}
 
 			/* Can burn trees if strong. */
-			if ((cave_feat[y][x] == FEAT_TREE) &&
-				(dam > randint(400) + 100))
+			if ((cave_feat[y][x] == FEAT_TREE) && (dam > randint(400) + 100))
 			{
 				/* Forget the tree */
 				cave_info[y][x] &= ~(CAVE_MARK);
@@ -6395,12 +6216,12 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Gravity -- totally random blink */
+		/* Gravity -- totally random blink */
 		case GF_GRAVITY:
 		{
 			if (affect_player)
 			{
-				if (((p_ptr->resist_nexus) || (p_ptr->ffall)) &&
+				if (((p_resist_pos(P_RES_NEXUS)) || (p_ptr->ffall)) &&
 					(rand_int(2) == 0))
 				{
 					msg_print("You barely hold your ground.");
@@ -6414,23 +6235,20 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 
 			if (affect_monster)
 			{
-				if (r_ptr->flags4 & (RF4_BRTH_GRAV))
-					do_dist = 0;
-				else
-					do_dist = 10;
-				if (seen)
-					obvious = TRUE;
+				if (r_ptr->flags4 & (RF4_BRTH_GRAV)) do_dist = 0;
+				else do_dist = 10;
+				if (seen) obvious = TRUE;
 			}
 
 			break;
 		}
 
-			/* Force -- thrust target away from caster */
+		/* Force -- thrust target away from caster */
 		case GF_FORCE:
 		{
 			/* Force breathers are immune. */
-			if ((affect_monster) && (r_ptr->flags4 & (RF4_BRTH_FORCE)))
-				break;
+			if ((affect_monster) &&
+				(r_ptr->flags4 & (RF4_BRTH_FORCE))) break;
 
 			if ((affect_monster) || (affect_player))
 			{
@@ -6449,7 +6267,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Water/storm can make pools.  Water nearby makes it easier. */
+		/* Water/storm can make pools.  Water nearby makes it easier. */
 		case GF_WATER:
 		case GF_STORM:
 		{
@@ -6459,8 +6277,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 				if ((!p_ptr->ffall) && (rand_int(3) != 0) &&
 					(rand_int(dam / 2) > p_ptr->lev))
 				{
-					msg_print
-						("The wind grabs you, and whirls you around!");
+					msg_print("The wind grabs you, and whirls you around!");
 					teleport_player(6, FALSE);
 				}
 			}
@@ -6468,15 +6285,13 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 			if ((typ == GF_STORM) && (affect_monster))
 			{
 				/* Gravity breathers are immune. */
-				if (r_ptr->flags4 & (RF4_BRTH_GRAV))
-					do_dist = 0;
+				if (r_ptr->flags4 & (RF4_BRTH_GRAV)) do_dist = 0;
 
 				/* Big monsters are immune, if the caster is a monster. */
 				else if ((who > 0) && (m_ptr->maxhp) < rand_int(dam * 3))
 				{
 					do_dist = 10;
-					if (seen)
-						obvious = TRUE;
+					if (seen) obvious = TRUE;
 				}
 			}
 
@@ -6493,8 +6308,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 					int xx = x + ddx_ddd[d];
 
 					/* Count the water grids. */
-					if (cave_feat[yy][xx] == FEAT_WATER)
-						k++;
+					if (cave_feat[yy][xx] == FEAT_WATER) k++;
 				}
 
 				/* If enough water available, make pool. */
@@ -6510,12 +6324,12 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Nexus - various effects if not resisted, mostly movement */
+		/* Nexus - various effects if not resisted, mostly movement */
 		case GF_NEXUS:
 		{
 			if (affect_player)
 			{
-				if (!p_ptr->resist_nexus)
+				if (!p_resist_pos(P_RES_NEXUS))
 				{
 					/* Get caster */
 					monster_type *n_ptr = &m_list[who];
@@ -6527,8 +6341,8 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 
 			if (affect_monster)
 			{
-				if (!((r_ptr->flags4 & (RF4_BRTH_NEXUS)) ||
-						prefix(name, "Nexus")))
+				if (! ((r_ptr->flags4 & (RF4_BRTH_NEXUS)) ||
+				    prefix(name, "Nexus")) )
 				{
 					do_dist = 2 + dam / 5;
 				}
@@ -6536,7 +6350,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* Teleport undead (Use "dam" as "power") */
+		/* Teleport undead (Use "dam" as "power") */
 		case GF_AWAY_UNDEAD:
 		{
 			if (affect_monster)
@@ -6544,17 +6358,15 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 				/* Only affect undead */
 				if (r_ptr->flags3 & (RF3_UNDEAD))
 				{
-					if (seen)
-						obvious = TRUE;
-					if (seen)
-						l_ptr->flags3 |= (RF3_UNDEAD);
+					if (seen) obvious = TRUE;
+					if (seen) l_ptr->flags3 |= (RF3_UNDEAD);
 					do_dist = dam;
 				}
 			}
 			break;
 		}
 
-			/* Teleport evil (Use "dam" as "power") */
+		/* Teleport evil (Use "dam" as "power") */
 		case GF_AWAY_EVIL:
 		{
 			if (affect_monster)
@@ -6562,17 +6374,15 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 				/* Only affect evil */
 				if (r_ptr->flags3 & (RF3_EVIL))
 				{
-					if (seen)
-						obvious = TRUE;
-					if (seen)
-						l_ptr->flags3 |= (RF3_EVIL);
+					if (seen) obvious = TRUE;
+					if (seen) l_ptr->flags3 |= (RF3_EVIL);
 					do_dist = dam;
 				}
 			}
 			break;
 		}
 
-			/* Teleport monsters and player (Use "dam" as "power") */
+		/* Teleport monsters and player (Use "dam" as "power") */
 		case GF_AWAY_ALL:
 		{
 			if (affect_player)
@@ -6583,8 +6393,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 			if (affect_monster)
 			{
 				/* Obvious */
-				if (seen)
-					obvious = TRUE;
+				if (seen) obvious = TRUE;
 
 				/* Prepare to teleport */
 				do_dist = dam;
@@ -6592,7 +6401,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 			break;
 		}
 
-			/* All other projection types have no effect. */
+		/* All other projection types have no effect. */
 		default:
 		{
 			return (FALSE);
@@ -6603,8 +6412,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 	if (do_dist)
 	{
 		/* Obvious */
-		if (seen)
-			obvious = TRUE;
+		if (seen) obvious = TRUE;
 
 		/* Message */
 		note = " disappears!";
@@ -6624,10 +6432,6 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 		/* Give detailed messages if visible */
 		if (note && seen)
 		{
-#if 0 /* BUG see above -- TNB */
-			/* Get the monster name */
-			monster_desc(m_name, m_ptr, 0);
-#endif /* TNB */
 			msg_format("%^s%s", m_name, note);
 		}
 
@@ -6651,7 +6455,7 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
 
 
 /*
- * Generic "beam"/"bolt"/"ball" projection routine.  
+ * Generic "beam"/"bolt"/"ball" projection routine.
  *   -BEN-, some changes by -LM-
  *
  * Input:
@@ -6671,65 +6475,65 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
  *
  * At present, there are five major types of projections:
  *
- * Point-effect projection:  (no PROJECT_BEAM flag, radius of zero, and either 
+ * Point-effect projection:  (no PROJECT_BEAM flag, radius of zero, and either
  *   jumps directly to target or has a single source and target grid)
- * A point-effect projection has no line of projection, and only affects one 
- *   grid.  It is used for most area-effect spells (like dispel evil) and 
+ * A point-effect projection has no line of projection, and only affects one
+ *   grid.  It is used for most area-effect spells (like dispel evil) and
  *   pinpoint strikes like the monster Holding prayer.
- * 
- * Bolt:  (no PROJECT_BEAM flag, radius of zero, has to travel from source to 
+ *
+ * Bolt:  (no PROJECT_BEAM flag, radius of zero, has to travel from source to
  *   target)
- * A bolt travels from source to target and affects only the final grid in its 
- *   projection path.  If given the PROJECT_STOP flag, it is stopped by any 
+ * A bolt travels from source to target and affects only the final grid in its
+ *   projection path.  If given the PROJECT_STOP flag, it is stopped by any
  *   monster or character in its path (at present, all bolts use this flag).
  *
  * Beam:  (PROJECT_BEAM)
- * A beam travels from source to target, affecting all grids passed through 
- *   with full damage.  It is never stopped by monsters in its path.  Beams 
+ * A beam travels from source to target, affecting all grids passed through
+ *   with full damage.  It is never stopped by monsters in its path.  Beams
  *   may never be combined with any other projection type.
  *
  * Ball:  (positive radius, unless the PROJECT_ARC flag is set)
- * A ball travels from source towards the target, and always explodes.  Unless 
- *   specified, it does not affect wall grids, but otherwise affects any grids 
+ * A ball travels from source towards the target, and always explodes.  Unless
+ *   specified, it does not affect wall grids, but otherwise affects any grids
  *   in LOS from the center of the explosion.
- * If used with a direction, a ball will explode on the first occupied grid in 
- *   its path.  If given a target, it will explode on that target.  If a 
- *   wall is in the way, it will explode against the wall.  If a ball reaches 
- *   MAX_RANGE without hitting anything or reaching its target, it will 
+ * If used with a direction, a ball will explode on the first occupied grid in
+ *   its path.  If given a target, it will explode on that target.  If a
+ *   wall is in the way, it will explode against the wall.  If a ball reaches
+ *   MAX_RANGE without hitting anything or reaching its target, it will
  *   explode at that point.
  *
  * Arc:  (positive radius, with the PROJECT_ARC flag set)
- * An arc is a portion of a source-centered ball that explodes outwards 
- *   towards the target grid.  Like a ball, it affects all non-wall grids in 
+ * An arc is a portion of a source-centered ball that explodes outwards
+ *   towards the target grid.  Like a ball, it affects all non-wall grids in
  *   LOS of the source in the explosion area.  The width of arc spells is con-
  *   trolled by degrees_of_arc.
- * An arc is created by rejecting all grids that form the endpoints of lines 
- *   whose angular difference (in degrees) from the centerline of the arc is 
+ * An arc is created by rejecting all grids that form the endpoints of lines
+ *   whose angular difference (in degrees) from the centerline of the arc is
  *   greater than one-half the input "degrees_of_arc".  See the table "get_
  *   angle_to_grid" in "util.c" for more information.
  * Note:  An arc with a value for degrees_of_arc of zero is actually a beam of
  *   defined length.
  *
- * Projections that effect all monsters in LOS are handled through the use 
- *   of "project_hack()", which applies a single-grid projection to individual 
- *   monsters.  Projections that light up rooms or effect all monsters on the 
+ * Projections that effect all monsters in LOS are handled through the use
+ *   of "project_hack()", which applies a single-grid projection to individual
+ *   monsters.  Projections that light up rooms or effect all monsters on the
  *   level are more efficiently handled through special functions.
  *
  *
  * Variations:
  *
- * PROJECT_STOP forces a path of projection to stop at the first occupied grid 
- *   it hits.  This is used with bolts, and also by ball spells travelling in 
+ * PROJECT_STOP forces a path of projection to stop at the first occupied grid
+ *   it hits.  This is used with bolts, and also by ball spells travelling in
  *   a specific direction rather than towards a target.
  *
- * PROJECT_THRU allows a path of projection towards a target to continue 
- *   past that target.  It also allows a spell to affect wall grids adjacent 
+ * PROJECT_THRU allows a path of projection towards a target to continue
+ *   past that target.  It also allows a spell to affect wall grids adjacent
  *   to a grid in LOS of the center of the explosion.
- * 
+ *
  * PROJECT_JUMP allows a projection to immediately set the source of the pro-
- *   jection to the target.  This is used for all area effect spells (like 
+ *   jection to the target.  This is used for all area effect spells (like
  *   dispel evil), and can also be used for bombardments.
- * 
+ *
  * PROJECT_HIDE erases all graphical effects, making the projection invisible.
  *
  * PROJECT_GRID allows projections to affect terrain features.
@@ -6740,51 +6544,51 @@ static bool project_t(int who, int y, int x, int dam, int typ, int flg)
  *
  * PROJECT_PLAY allows projections to affect the player.
  *
- * degrees_of_arc controls the width of arc spells.  With a value for 
+ * degrees_of_arc controls the width of arc spells.  With a value for
  *   degrees_of_arc of zero, arcs act like beams of defined length.
  *
  * diameter_of_source controls how quickly explosions lose strength with dis-
- *   tance from the target.  Most ball spells have a source diameter of 10, 
- *   which means that they do 1/2 damage at range 1, 1/3 damage at range 2, 
- *   and so on.   Caster-centered balls usually have a source diameter of 20, 
- *   which allows them to do full damage to all adjacent grids.   Arcs have 
- *   source diameters ranging up to 20, which allows the spell designer to 
+ *   tance from the target.  Most ball spells have a source diameter of 10,
+ *   which means that they do 1/2 damage at range 1, 1/3 damage at range 2,
+ *   and so on.   Caster-centered balls usually have a source diameter of 20,
+ *   which allows them to do full damage to all adjacent grids.   Arcs have
+ *   source diameters ranging up to 20, which allows the spell designer to
  *   fine-tune how quickly a breath loses strength outwards from the breather.
- *   It is expected, but not required, that wide arcs lose strength more 
+ *   It is expected, but not required, that wide arcs lose strength more
  *   quickly over distance.
  *
  *
  * Implementation notes:
  *
- * If the source grid is not the same as the target, we project along the path 
- *   between them.  Bolts stop if they hit anything, beams stop if they hit a 
- *   wall, and balls and arcs may exhibit either bahavior.  When they reach 
- *   the final grid in the path, balls and arcs explode.  We do not allow beams 
+ * If the source grid is not the same as the target, we project along the path
+ *   between them.  Bolts stop if they hit anything, beams stop if they hit a
+ *   wall, and balls and arcs may exhibit either bahavior.  When they reach
+ *   the final grid in the path, balls and arcs explode.  We do not allow beams
  *   to be combined with explosions.
- * Balls affect all floor grids in LOS (optionally, also wall grids adjacent 
- *   to a grid in LOS) within their radius.  Arcs do the same, but only within 
+ * Balls affect all floor grids in LOS (optionally, also wall grids adjacent
+ *   to a grid in LOS) within their radius.  Arcs do the same, but only within
  *   their cone of projection.
- * Because affected grids are only scanned once, and it is really helpful to 
- *   have explosions that travel outwards from the source, they are sorted by 
+ * Because affected grids are only scanned once, and it is really helpful to
+ *   have explosions that travel outwards from the source, they are sorted by
  *   distance.  For each distance, an adjusted damage is calculated.
- * In successive passes, the code then displays explosion graphics, erases 
- *   these graphics, marks terrain for possible later changes, affects 
- *   objects, monsters, the character, and finally changes features and 
+ * In successive passes, the code then displays explosion graphics, erases
+ *   these graphics, marks terrain for possible later changes, affects
+ *   objects, monsters, the character, and finally changes features and
  *   teleports monsters and characters in marked grids.
- * 
+ *
  *
  * Usage and graphics notes:
  *
- * If the option "fresh_before" is on, or the delay factor is anything other 
+ * If the option "fresh_before" is on, or the delay factor is anything other
  * than zero, bolt and explosion pictures will be momentarily shown on screen.
  *
- * Only 256 grids can be affected per projection, limiting the effective 
- * radius of standard ball attacks to nine units (diameter nineteen).  Arcs 
- * can have larger radii; an arc capable of going out to range 20 should not 
+ * Only 256 grids can be affected per projection, limiting the effective
+ * radius of standard ball attacks to nine units (diameter nineteen).  Arcs
+ * can have larger radii; an arc capable of going out to range 20 should not
  * be wider than 70 degrees.
  *
- * Balls must explode BEFORE hitting walls, or they would affect monsters on 
- * both sides of a wall. 
+ * Balls must explode BEFORE hitting walls, or they would affect monsters on
+ * both sides of a wall.
  *
  * Note that for consistency, we pretend that the bolt actually takes time
  * to move from point A to point B, even if the player cannot see part of the
@@ -6847,7 +6651,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 	byte gd[256];
 
 	/* Precalculated damage values for each distance. */
-	int dam_at_dist[MAX_RANGE + 1];
+	int dam_at_dist[MAX_RANGE+1];
 
 	/* Hack -- Flush any pending output */
 	handle_stuff();
@@ -6892,7 +6696,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 	x0 = x1;
 
 	/*
-	 * An arc spell with no width and a non-zero radius is actually a 
+	 * An arc spell with no width and a non-zero radius is actually a
 	 * beam of defined length.  Mark it as such.
 	 */
 	if ((flg & (PROJECT_ARC)) && (degrees_of_arc == 0) && (rad != 0))
@@ -6929,110 +6733,78 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 		if (flg & (PROJECT_BEAM))
 		{
 			/* Use length limit, if any is given. */
-			if ((rad > 0) && (rad < path_n))
-				path_n = rad;
+			if ((rad > 0) && (rad < path_n)) path_n = rad;
 		}
 
+
 		/* Project along the path (except for arcs) */
-		if (!(flg & (PROJECT_ARC)))
-			for (i = 0; i < path_n; ++i)
+		if (!(flg & (PROJECT_ARC))) for (i = 0; i < path_n; ++i)
+		{
+			int oy = y;
+			int ox = x;
+
+			int ny = GRID_Y(path_g[i]);
+			int nx = GRID_X(path_g[i]);
+
+
+			/* Hack -- Balls explode before reaching walls. */
+			if (!cave_passable_bold(ny, nx) && (rad > 0)) break;
+
+			/* Advance */
+			y = ny;
+			x = nx;
+
+			/* If a beam, collect all grids in the path. */
+			if (flg & (PROJECT_BEAM))
 			{
-				int oy = y;
-				int ox = x;
+				gy[grids] = y;
+				gx[grids] = x;
+				gd[grids] = 0;
+				grids++;
+			}
 
-				int ny = GRID_Y(path_g[i]);
-				int nx = GRID_X(path_g[i]);
+			/* Otherwise, collect only the final grid in the path. */
+			else if (i == path_n - 1)
+			{
+				gy[grids] = y;
+				gx[grids] = x;
+				gd[grids] = 0;
+				grids++;
+			}
 
+			/* Only do visuals if requested and within range limit. */
+			if (!blind && !(flg & (PROJECT_HIDE)))
+			{
 
-				/* Hack -- Balls explode before reaching walls. */
-				if (!cave_passable_bold(ny, nx) && (rad > 0))
-					break;
-
-				/* Advance */
-				y = ny;
-				x = nx;
-
-				/* If a beam, collect all grids in the path. */
-				if (flg & (PROJECT_BEAM))
+				/* Only do visuals if the player can "see" the bolt */
+				if (panel_contains(y, x) && player_has_los_bold(y, x))
 				{
-					gy[grids] = y;
-					gx[grids] = x;
-					gd[grids] = 0;
-					grids++;
-				}
+					u16b p;
 
-				/* Otherwise, collect only the final grid in the path. */
-				else if (i == path_n - 1)
-				{
-					gy[grids] = y;
-					gx[grids] = x;
-					gd[grids] = 0;
-					grids++;
-				}
+					byte a;
+					char c;
 
-				/* Only do visuals if requested and within range limit. */
-				if (!blind && !(flg & (PROJECT_HIDE)))
-				{
-#if 1 /* TNB */
-					/* Only do visuals if the player can "see" the bolt */
-					if (player_has_los_bold(y, x))
+					/* Obtain the bolt pict */
+					p = bolt_pict(oy, ox, y, x, typ);
+
+					/* Extract attr/char */
+					a = PICT_A(p);
+					c = PICT_C(p);
+
+					/* Visual effects */
+					print_rel(c, a, y, x);
+					move_cursor_relative(y, x);
+					if ((op_ptr->delay_factor) || (fresh_before)) Term_fresh();
+					Term_xtra(TERM_XTRA_DELAY, msec);
+					lite_spot(y, x);
+					if ((op_ptr->delay_factor) || (fresh_before)) Term_fresh();
+
+					/* Display "beam" grids */
+					if (flg & (PROJECT_BEAM))
 					{
-						int t;
 
-						/* No motion (*) */
-						if ((oy == y) && (ox == x))
-							t = 1;
-		
-						/* Vertical (|) */
-						else if (ox == x)
-							t = 1;
-		
-						/* Horizontal (-) */
-						else if (oy == y)
-							t = 2;
-		
-						/* Diagonal (/) */
-						else if ((oy - y) == (x - ox))
-							t = 3;
-		
-						/* Diagonal (\) */
-						else if ((ny - y) == (nx - x))
-							t = 4;
-		
-						else
-							t = 1;
-		
-						/* Visual effects */
-						(void) angtk_effect_spell(y, x, typ, t);
-						if (fresh_before)
-							Term_fresh();
-						Term_xtra(TERM_XTRA_DELAY, msec);
-						angtk_effect_clear(y, x);
-						if (fresh_before)
-							Term_fresh();
-	
-						/* Display "beam" grids */
-						if (flg & (PROJECT_BEAM))
-						{
-							/* Visual effects */
-							(void) angtk_effect_spell(y, x, typ, 0);
-						}
-
-						/* Hack -- Activate delay */
-						visual = TRUE;
-
-#else /* TNB */
-
-					/* Only do visuals if the player can "see" the bolt */
-					if (panel_contains(y, x) && player_has_los_bold(y, x))
-					{
-						u16b p;
-
-						byte a;
-						char c;
-
-						/* Obtain the bolt pict */
-						p = bolt_pict(oy, ox, y, x, typ);
+						/* Obtain the explosion pict */
+						p = bolt_pict(y, x, y, x, typ);
 
 						/* Extract attr/char */
 						a = PICT_A(p);
@@ -7040,42 +6812,20 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 
 						/* Visual effects */
 						print_rel(c, a, y, x);
-						move_cursor_relative(y, x);
-						if ((op_ptr->delay_factor) || (fresh_before))
-							Term_fresh();
-						Term_xtra(TERM_XTRA_DELAY, msec);
-						lite_spot(y, x);
-						if ((op_ptr->delay_factor) || (fresh_before))
-							Term_fresh();
-
-						/* Display "beam" grids */
-						if (flg & (PROJECT_BEAM))
-						{
-
-							/* Obtain the explosion pict */
-							p = bolt_pict(y, x, y, x, typ);
-
-							/* Extract attr/char */
-							a = PICT_A(p);
-							c = PICT_C(p);
-
-							/* Visual effects */
-							print_rel(c, a, y, x);
-						}
-
-						/* Hack -- Activate delay */
-						visual = TRUE;
-#endif /* TNB */
 					}
 
-					/* Hack -- delay anyway for consistency */
-					else if (visual)
-					{
-						/* Delay for consistency */
-						Term_xtra(TERM_XTRA_DELAY, msec);
-					}
+					/* Hack -- Activate delay */
+					visual = TRUE;
+				}
+
+				/* Hack -- delay anyway for consistency */
+				else if (visual)
+				{
+					/* Delay for consistency */
+					Term_xtra(TERM_XTRA_DELAY, msec);
 				}
 			}
+		}
 	}
 
 	/* Save the "blast epicenter" */
@@ -7088,7 +6838,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 		/* No special actions */
 	}
 
-	/* 
+	/*
 	 * All non-beam projections with a positive radius explode in some way.
 	 */
 	else if (rad > 0)
@@ -7101,30 +6851,27 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 		}
 
 		/* Pre-calculate some things for arcs. */
-		if (flg & (PROJECT_ARC))
+		if ((flg & (PROJECT_ARC)) && (path_n != 0))
 		{
 			/* Explosion centers on the caster. */
 			y0 = y1;
 			x0 = x1;
 
 			/* The radius of arcs cannot be more than 20 */
-			if (rad > 20)
-				rad = 20;
+			if (rad > 20) rad = 20;
 
 			/* Ensure legal table access */
-			if (path_n < 21)
-				i = path_n - 1;
-			else
-				i = 20;
+			if (path_n < 21) i = path_n - 1;
+			else i = 20;
 
 			/* Reorient the grid forming the end of the arc's centerline. */
 			n1y = GRID_Y(path_g[i]) - y0 + 20;
 			n1x = GRID_X(path_g[i]) - x0 + 20;
 		}
 
-		/* 
-		 * If the center of the explosion hasn't been 
-		 * saved already, save it now. 
+		/*
+		 * If the center of the explosion hasn't been
+		 * saved already, save it now.
 		 */
 		if (grids == 0)
 		{
@@ -7134,25 +6881,22 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 			grids++;
 		}
 
-		/* 
-		 * Scan every grid that might possibly 
-		 * be in the blast radius. 
+		/*
+		 * Scan every grid that might possibly
+		 * be in the blast radius.
 		 */
 		for (y = y0 - rad; y <= y0 + rad; y++)
 		{
 			for (x = x0 - rad; x <= x0 + rad; x++)
 			{
 				/* Center grid has already been stored. */
-				if ((y == y0) && (x == x0))
-					continue;
+				if ((y == y0) && (x == x0)) continue;
 
 				/* Precaution: Stay within area limit. */
-				if (grids >= 255)
-					break;
+				if (grids >= 255) break;
 
 				/* Ignore "illegal" locations */
-				if (!in_bounds(y, x))
-					continue;
+				if (!in_bounds(y, x)) continue;
 
 				/* Some explosions are allowed to affect one layer of walls */
 				/* All exposions can affect one layer of rubble or trees -BR- */
@@ -7175,19 +6919,16 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 						}
 
 						/* Require at least one adjacent grid in LOS. */
-						if (!k)
-							continue;
+						if (!k) continue;
 					}
 				}
 
 				/* Most explosions are immediately stopped by walls. */
-				else if (!cave_floor_bold(y, x))
-					continue;
+				else if (!cave_floor_bold(y, x)) continue;
 
 				/* Must be within maximum distance. */
 				dist = (distance(y0, x0, y, x));
-				if (dist > rad)
-					continue;
+				if (dist > rad) continue;
 
 
 				/* If not an arc, accept all grids in LOS. */
@@ -7212,16 +6953,18 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 					n2x = x - x1 + 20;
 
 					/*
-					 * Find the angular difference (/2) between 
+					 * Find the angular difference (/2) between
 					 * the lines to the end of the arc's center-
 					 * line and to the current grid.
 					 */
-					rotate = 90 - get_angle_to_grid[n1y][n1x];
-					tmp = ABS(get_angle_to_grid[n2y][n2x] + rotate) % 180;
+					rotate = 90 -
+						get_angle_to_grid[n1y][n1x];
+					tmp = ABS(get_angle_to_grid[n2y][n2x] +
+						rotate) % 180;
 					diff = ABS(90 - tmp);
 
 					/*
-					 * If difference is not greater then that 
+					 * If difference is not greater then that
 					 * allowed, and the grid is in LOS, accept it.
 					 */
 					if (diff < (degrees_of_arc + 6) / 4)
@@ -7243,8 +6986,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 	for (i = 0; i <= MAX_RANGE; i++)
 	{
 		/* No damage outside the radius. */
-		if (i > rad)
-			dam_temp = 0;
+		if (i > rad) dam_temp = 0;
 
 		/* Standard damage calc. for 10' source diameters, or at origin. */
 		else if ((!diameter_of_source) || (i == 0))
@@ -7252,14 +6994,13 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 			dam_temp = (dam + i) / (i + 1);
 		}
 
-		/* If a particular diameter for the source of the explosion's 
+		/* If a particular diameter for the source of the explosion's
 		 * energy is given, calculate an adjusted damage.
 		 */
 		else
 		{
 			dam_temp = (diameter_of_source * dam) / ((i + 1) * 10);
-			if (dam_temp > (u32b) dam)
-				dam_temp = dam;
+			if (dam_temp > (u32b)dam) dam_temp = dam;
 		}
 
 		/* Store it. */
@@ -7305,29 +7046,6 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 			y = gy[i];
 			x = gx[i];
 
-#if 1 /* TNB */
-			/* Only do visuals if the player can "see" the blast */
-			if (player_has_los_bold(y, x))
-			{
-				/* Visual effects -- Display */
-				(void) angtk_effect_spell(y, x, typ, 0);
-				drawn = TRUE;
-			}
-
-			/* New radius is about to be drawn */
-			if ((i == grids - 1) || ( (i < grids - 1) && (gd[i + 1] > gd[i]) ))
-			{
-				/* Flush each radius seperately */
-				if ((op_ptr->delay_factor) || (fresh_before))
-					Term_fresh();
-
-				/* Delay (efficiently) */
-				if (visual || drawn)
-				{
-					Term_xtra(TERM_XTRA_DELAY, msec);
-				}
-			}
-#else /* TNB */
 			/* Only do visuals if the player can "see" the blast */
 			if (panel_contains(y, x) && player_has_los_bold(y, x))
 			{
@@ -7353,11 +7071,10 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 			move_cursor_relative(y0, x0);
 
 			/* New radius is about to be drawn */
-			if ((i < grids - 1) && (gd[i + 1] > gd[i]))
+			if ((i == grids) || (gd[i + 1] > gd[i]))
 			{
 				/* Flush each radius seperately */
-				if ((op_ptr->delay_factor) || (fresh_before))
-					Term_fresh();
+				if ((op_ptr->delay_factor) || (fresh_before)) Term_fresh();
 
 				/* Delay (efficiently) */
 				if (visual || drawn)
@@ -7365,7 +7082,6 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 					Term_xtra(TERM_XTRA_DELAY, msec);
 				}
 			}
-#endif /* TNB */
 		}
 
 		/* Flush the erasing */
@@ -7379,25 +7095,17 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 				x = gx[i];
 
 				/* Hack -- Erase if needed */
-#if 1 /* TNB */
-				if (player_has_los_bold(y, x))
-				{
-					angtk_effect_clear(y, x);
-				}
-#else /* TNB */
 				if (panel_contains(y, x) && player_has_los_bold(y, x))
 				{
 					lite_spot(y, x);
 				}
-#endif /* TNB */
 			}
 
 			/* Hack -- center the cursor */
 			move_cursor_relative(y0, x0);
 
 			/* Flush the explosion */
-			if ((op_ptr->delay_factor) || (fresh_before))
-				Term_fresh();
+			if ((op_ptr->delay_factor) || (fresh_before)) Term_fresh();
 		}
 	}
 
@@ -7467,12 +7175,10 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 				monster_type *m_ptr = &m_list[cave_m_idx[y][x]];
 
 				/* Hack -- auto-recall */
-				if (m_ptr->ml)
-					monster_race_track(m_ptr->r_idx);
+				if (m_ptr->ml) monster_race_track(m_ptr->r_idx);
 
 				/* Hack - auto-track */
-				if (m_ptr->ml)
-					health_track(cave_m_idx[y][x]);
+				if (m_ptr->ml) health_track(cave_m_idx[y][x]);
 			}
 		}
 	}
@@ -7501,8 +7207,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 		x = gx[i];
 
 		/* Grid must be marked. */
-		if (!(cave_info[y][x] & (CAVE_TEMP)))
-			continue;
+		if (!(cave_info[y][x] & (CAVE_TEMP))) continue;
 
 		/* Affect marked grid */
 		if (project_t(who, y, x, dam_at_dist[gd[i]], typ, flg))
@@ -7510,8 +7215,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg,
 	}
 
 	/* Update stuff if needed */
-	if (p_ptr->update)
-		update_stuff();
+	if (p_ptr->update) update_stuff();
 
 	/* Return "something was noticed" */
 	return (notice);
