@@ -1,5 +1,4 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/08/04 10:17:13 $
- *
+/*
  * File: rooms.c
  * Purpose: make rooms. Used by generate.c when creating dungeons.
  */
@@ -18,28 +17,29 @@
 #include "rooms.h"
 
 
-#include "tnb.h" /* TNB */
-
-
 /*
  * Array of minimum room depths
  */
-static s16b roomdep[] = {
-	0, /* 0  = Nothing */
-	1, /* 1  = Simple (33x11) */
-	1, /* 2  = Overlapping (33x11) */
-	3, /* 3  = Crossed (33x11) */
-	3, /* 4  = Large (33x11) */
-	5, /* 5  = Monster nest (33x11) */
-	5, /* 6  = Monster pit (33x11) */
-	5, /* 7  = Lesser vault (33x22) */
-	10,	/* 8  = Greater vault (66x44) */
-	3, /* 9  = Fractal cave (42x24) */
-	5, /* 10 = Random vault (44x22) */
-	1, /* 11 = Circular rooms (22x22) */
-	3, /* 12 = Crypts (22x22) */
+static const s16b roomdep[] =
+{
+	 0, /* 0  = Nothing */
+	 1, /* 1  = Simple (33x11) */
+	 1, /* 2  = Overlapping (33x11) */
+	 3, /* 3  = Crossed (33x11) */
+	 3, /* 4  = Large (33x11) */
+	10, /* 5  = Monster nest (33x11) */
+	10, /* 6  = Monster pit (33x11) */
+	10, /* 7  = Lesser vault (33x22) */
+	20, /* 8  = Greater vault (66x44) */
+	 5, /* 9  = Fractal cave (52x28) */
+	10, /* 10 = Random vault (44x22) */
+	 3, /* 11 = Circular rooms (22x22) */
+	10, /* 12 = Crypts (22x22) */
+	 5, /* 13 = Large with feature (50x36) */
+	 3, /* 14 = Large version 2 (33x11) */
+	 3, /* 15 = Parallelagram room (37x15) */
 };
-
+	
 
 /*
  * This funtion makes a very small room centred at (x0, y0)
@@ -50,36 +50,11 @@ static s16b roomdep[] = {
  */
 static void build_small_room(int x0, int y0)
 {
-	int x, y;
-
-	for (y = y0 - 1; y <= y0 + 1; y++)
-	{
-		cave[y][x0 - 1].feat = FEAT_WALL_INNER;
-		cave[y][x0 + 1].feat = FEAT_WALL_INNER;
-	}
-
-	for (x = x0 - 1; x <= x0 + 1; x++)
-	{
-		cave[y0 - 1][x].feat = FEAT_WALL_INNER;
-		cave[y0 + 1][x].feat = FEAT_WALL_INNER;
-	}
+	/* Generate outer walls */
+	generate_draw(y0 - 1, x0 - 1, y0 + 1, x0 + 1, FEAT_WALL_INNER);
 
 	/* Place a secret door on one side */
-	switch (rand_int(4))
-	{
-		case 0:
-			place_secret_door(y0, x0 - 1);
-			break;
-		case 1:
-			place_secret_door(y0, x0 + 1);
-			break;
-		case 2:
-			place_secret_door(y0 - 1, x0);
-			break;
-		case 3:
-			place_secret_door(y0 + 1, x0);
-			break;
-	}
+	generate_door(y0 - 1, x0 - 1, y0 + 1, x0 + 1, TRUE);
 
 	/* Add inner open space */
 	cave[y0][x0].feat = FEAT_FLOOR;
@@ -113,8 +88,7 @@ static void check_room_boundary(int x1, int y1, int x2, int y2)
 		new_is_floor = get_is_floor(x, y1 - 1);
 
 		/* Increment counter if they are different */
-		if (new_is_floor != old_is_floor)
-			count++;
+		if (new_is_floor != old_is_floor) count++;
 
 		old_is_floor = new_is_floor;
 	}
@@ -125,8 +99,7 @@ static void check_room_boundary(int x1, int y1, int x2, int y2)
 		new_is_floor = get_is_floor(x2 + 1, y);
 
 		/* increment counter if they are different */
-		if (new_is_floor != old_is_floor)
-			count++;
+		if (new_is_floor != old_is_floor) count++;
 
 		old_is_floor = new_is_floor;
 	}
@@ -137,8 +110,7 @@ static void check_room_boundary(int x1, int y1, int x2, int y2)
 		new_is_floor = get_is_floor(x, y2 + 1);
 
 		/* increment counter if they are different */
-		if (new_is_floor != old_is_floor)
-			count++;
+		if (new_is_floor != old_is_floor) count++;
 
 		old_is_floor = new_is_floor;
 	}
@@ -149,15 +121,13 @@ static void check_room_boundary(int x1, int y1, int x2, int y2)
 		new_is_floor = get_is_floor(x1 - 1, y);
 
 		/* increment counter if they are different */
-		if (new_is_floor != old_is_floor)
-			count++;
+		if (new_is_floor != old_is_floor) count++;
 
 		old_is_floor = new_is_floor;
 	}
 
 	/* If all the same, or only one connection exit. */
-	if (count <= 2)
-		return;
+	if (count <= 2) return;
 
 
 	/* Tunnel around the room so to prevent problems with caves */
@@ -181,8 +151,7 @@ static void check_room_boundary(int x1, int y1, int x2, int y2)
  * xx, yy are the returned center of the allocated room in coordinates for
  * cave.feat and cave.info etc.
  */
-static bool room_alloc(int x, int y, bool crowded, int by0, int bx0,
-	int *xx, int *yy)
+static bool room_alloc(int x, int y, bool crowded, int by0, int bx0, int *xx, int *yy)
 {
 	int temp, bx1, bx2, by1, by2, by, bx;
 
@@ -208,18 +177,15 @@ static bool room_alloc(int x, int y, bool crowded, int by0, int bx0,
 
 
 	/* Never run off the screen */
-	if ((by1 < 0) || (by2 >= dun->row_rooms))
-		return (FALSE);
-	if ((bx1 < 0) || (bx2 >= dun->col_rooms))
-		return (FALSE);
+	if ((by1 < 0) || (by2 >= dun->row_rooms)) return (FALSE);
+	if ((bx1 < 0) || (bx2 >= dun->col_rooms)) return (FALSE);
 
 	/* Verify open space */
 	for (by = by1; by <= by2; by++)
 	{
 		for (bx = bx1; bx <= bx2; bx++)
 		{
-			if (dun->room_map[by][bx])
-				return (FALSE);
+			if (dun->room_map[by][bx]) return (FALSE);
 		}
 	}
 
@@ -249,19 +215,19 @@ static bool room_alloc(int x, int y, bool crowded, int by0, int bx0,
 	}
 
 	/* Count "crowded" rooms */
-	if (crowded)
-		dun->crowded++;
+	if (crowded) dun->crowded++;
 
 	/*
 	 * Hack- See if room will cut off a cavern.
 	 * If so, fix by tunneling outside the room in such a way as to connect the caves.
 	 */
 	check_room_boundary(*xx - x / 2 - 1, *yy - y / 2 - 1,
-		*xx + (x - 1) / 2 + 1, *yy + (y - 1) / 2 + 1);
+	                    *xx + (x - 1) / 2 + 1, *yy + (y - 1) / 2 + 1);
 
 	/* Success */
 	return (TRUE);
 }
+
 
 /*
  * Room building routines.
@@ -279,6 +245,9 @@ static bool room_alloc(int x, int y, bool crowded, int by0, int bx0,
  *  10 -- random vaults
  *  11 -- circular rooms
  *  12 -- crypts
+ *  13 -- Large with feature
+ *  14 -- Large version 2
+ *  15 -- Parallelagram room
  */
 
 
@@ -295,20 +264,19 @@ static void build_type1(int by0, int bx0)
 	cave_type *c_ptr;
 
 	/* Pick a room size */
-	y1 = randint(4);
-	x1 = randint(11);
-	y2 = randint(3);
-	x2 = randint(11);
+	y1 = randint1(4);
+	x1 = randint1(11);
+	y2 = randint1(3);
+	x2 = randint1(11);
 
 	xsize = x1 + x2 + 1;
 	ysize = y1 + y2 + 1;
 
 	/* Try to allocate space for room.  If fails, exit */
-	if (!room_alloc(xsize + 2, ysize + 2, FALSE, by0, bx0, &xval, &yval))
-		return;
+	if (!room_alloc(xsize + 2, ysize + 2, FALSE, by0, bx0, &xval, &yval)) return;
 
 	/* Choose lite or dark */
-	light = (dun_level <= randint(25));
+	light = (p_ptr->depth <= randint1(25));
 
 
 	/* Get corner values */
@@ -318,100 +286,86 @@ static void build_type1(int by0, int bx0)
 	x2 = xval + (xsize - 1) / 2;
 
 
-	/* Place a full floor under the room */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		for (x = x1 - 1; x <= x2 + 1; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-			c_ptr->info |= (CAVE_ROOM);
-			if (light)
-				c_ptr->info |= (CAVE_GLOW);
-		}
-	}
+	/* Generate new room */
+	generate_room(y1 - 1, x1 - 1, y2 + 1, x2 + 1, light);
 
-	/* Walls around the room */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		c_ptr = &cave[y][x1 - 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y][x2 + 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-	for (x = x1 - 1; x <= x2 + 1; x++)
-	{
-		c_ptr = &cave[y1 - 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y2 + 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
+	/* Generate outer walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
 
+	/* Generate inner floors */
+	generate_fill(y1, x1, y2, x2, FEAT_FLOOR);
 
 	/* Hack -- Occasional pillar room */
-	if (rand_int(20) == 0)
+	if (one_in_(20))
 	{
 		for (y = y1; y <= y2; y += 2)
 		{
 			for (x = x1; x <= x2; x += 2)
 			{
 				c_ptr = &cave[y][x];
-				c_ptr->feat = FEAT_WALL_INNER;
-				g_grid[y][x].xtra |= GRID_XTRA_PILLAR; /* TNB */
+				c_ptr->feat = FEAT_PILLAR;
 			}
 		}
 	}
 
 	/* Hack -- Occasional room with four pillars */
-	else if (rand_int(20) == 0)
+	else if (one_in_(40))
 	{
 		if ((y1 + 4 < y2) && (x1 + 4 < x2))
 		{
 			c_ptr = &cave[y1 + 1][x1 + 1];
-			c_ptr->feat = FEAT_WALL_INNER;
+			c_ptr->feat = FEAT_PILLAR;
 
 			c_ptr = &cave[y1 + 1][x2 - 1];
-			c_ptr->feat = FEAT_WALL_INNER;
+			c_ptr->feat = FEAT_PILLAR;
 
 			c_ptr = &cave[y2 - 1][x1 + 1];
-			c_ptr->feat = FEAT_WALL_INNER;
+			c_ptr->feat = FEAT_PILLAR;
 
 			c_ptr = &cave[y2 - 1][x2 - 1];
-			c_ptr->feat = FEAT_WALL_INNER;
-
-			g_grid[y1 + 1][x1 + 1].xtra |= GRID_XTRA_PILLAR; /* TNB */
-			g_grid[y1 + 1][x2 - 1].xtra |= GRID_XTRA_PILLAR; /* TNB */
-			g_grid[y2 - 1][x1 + 1].xtra |= GRID_XTRA_PILLAR; /* TNB */
-			g_grid[y2 - 1][x2 - 1].xtra |= GRID_XTRA_PILLAR; /* TNB */
+			c_ptr->feat = FEAT_PILLAR;
 		}
 	}
+	
+	/* Hack -- Occasional room with rounded corners */
+	else if (one_in_(40))
+	{
+		c_ptr = &cave[y1][x1];
+		c_ptr->feat = FEAT_WALL_INNER;
 
+		c_ptr = &cave[y1][x2];
+		c_ptr->feat = FEAT_WALL_INNER;
+
+		c_ptr = &cave[y2][x1];
+		c_ptr->feat = FEAT_WALL_INNER;
+
+		c_ptr = &cave[y2][x2];
+		c_ptr->feat = FEAT_WALL_INNER;
+	}
+	
 	/* Hack -- Occasional ragged-edge room */
-	else if (rand_int(50) == 0)
+	else if (one_in_(50))
 	{
 		for (y = y1 + 2; y <= y2 - 2; y += 2)
 		{
 			c_ptr = &cave[y][x1];
-			c_ptr->feat = FEAT_WALL_INNER;
+			c_ptr->feat = FEAT_PILLAR;
 			c_ptr = &cave[y][x2];
-			c_ptr->feat = FEAT_WALL_INNER;
-			g_grid[y][x1].xtra |= GRID_XTRA_PILLAR;	/* TNB */
-			g_grid[y][x2].xtra |= GRID_XTRA_PILLAR;	/* TNB */
+			c_ptr->feat = FEAT_PILLAR;
 		}
 		for (x = x1 + 2; x <= x2 - 2; x += 2)
 		{
 			c_ptr = &cave[y1][x];
-			c_ptr->feat = FEAT_WALL_INNER;
+			c_ptr->feat = FEAT_PILLAR;
 			c_ptr = &cave[y2][x];
-			c_ptr->feat = FEAT_WALL_INNER;
-			g_grid[y1][x].xtra |= GRID_XTRA_PILLAR;	/* TNB */
-			g_grid[y2][x].xtra |= GRID_XTRA_PILLAR;	/* TNB */
+			c_ptr->feat = FEAT_PILLAR;
 		}
 	}
+	
 	/* Hack -- Occasional divided room */
-	else if (rand_int(50) == 0)
+	else if (one_in_(50))
 	{
-		if (randint(100) < 50)
+		if (one_in_(2))
 		{
 			/* Horizontal wall */
 			for (x = x1; x <= x2; x++)
@@ -446,112 +400,55 @@ static void build_type1(int by0, int bx0)
  */
 static void build_type2(int by0, int bx0)
 {
-	int y, x, xval, yval;
-	int y1a, x1a, y2a, x2a;
-	int y1b, x1b, y2b, x2b;
-	bool light;
-	cave_type *c_ptr;
+	int			xval, yval;
+	int			y1, x1, y2, x2;
+	bool		light;
+	
+	int 		num, i;
+	
+#define MAX_ROOM_OVERLAY 	4
+
+	coord		uleft[MAX_ROOM_OVERLAY];
+	coord		lright[MAX_ROOM_OVERLAY];
 
 
 	/* Try to allocate space for room. If fails, exit */
-	if (!room_alloc(25, 11, FALSE, by0, bx0, &xval, &yval))
-		return;
+	if (!room_alloc(25, 11, FALSE, by0, bx0, &xval, &yval)) return;
 
 	/* Choose lite or dark */
-	light = (dun_level <= randint(25));
+	light = (p_ptr->depth <= randint1(25));
 
-	/* Determine extents of the first room */
-	y1a = yval - randint(4);
-	y2a = yval + randint(3);
-	x1a = xval - randint(11);
-	x2a = xval + randint(10);
+	/* Determine number of rooms to overlay */
+	num = rand_range(2, MAX_ROOM_OVERLAY);
 
-	/* Determine extents of the second room */
-	y1b = yval - randint(3);
-	y2b = yval + randint(4);
-	x1b = xval - randint(10);
-	x2b = xval + randint(11);
-
-
-	/* Place a full floor for room "a" */
-	for (y = y1a - 1; y <= y2a + 1; y++)
+	/* Make num rooms */
+	for (i = 0; i < num; i++)
 	{
-		for (x = x1a - 1; x <= x2a + 1; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-			c_ptr->info |= (CAVE_ROOM);
-			if (light)
-				c_ptr->info |= (CAVE_GLOW);
-		}
+		/* Determine extents of a room */
+		y1 = yval - randint0(5);
+		y2 = yval + randint0(4);
+		x1 = xval - randint0(12); 
+		x2 = xval + randint0(11);
+
+		/* Generate new room */
+		generate_room(y1 - 1, x1 - 1, y2 + 1, x2 + 1, light);
+
+		/* Generate outer walls */
+		generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+		
+		/* Save the bounds for later */
+		uleft[i].x = x1;
+		uleft[i].y = y1;
+		lright[i].x = x2;
+		lright[i].y = y2;
 	}
 
-	/* Place a full floor for room "b" */
-	for (y = y1b - 1; y <= y2b + 1; y++)
+	/* Make num rooms */
+	for (i = 0; i < num; i++)
 	{
-		for (x = x1b - 1; x <= x2b + 1; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-			c_ptr->info |= (CAVE_ROOM);
-			if (light)
-				c_ptr->info |= (CAVE_GLOW);
-		}
-	}
-
-
-	/* Place the walls around room "a" */
-	for (y = y1a - 1; y <= y2a + 1; y++)
-	{
-		c_ptr = &cave[y][x1a - 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y][x2a + 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-	for (x = x1a - 1; x <= x2a + 1; x++)
-	{
-		c_ptr = &cave[y1a - 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y2a + 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-
-	/* Place the walls around room "b" */
-	for (y = y1b - 1; y <= y2b + 1; y++)
-	{
-		c_ptr = &cave[y][x1b - 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y][x2b + 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-	for (x = x1b - 1; x <= x2b + 1; x++)
-	{
-		c_ptr = &cave[y1b - 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y2b + 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-
-
-
-	/* Replace the floor for room "a" */
-	for (y = y1a; y <= y2a; y++)
-	{
-		for (x = x1a; x <= x2a; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-		}
-	}
-
-	/* Replace the floor for room "b" */
-	for (y = y1b; y <= y2b; y++)
-	{
-		for (x = x1b; x <= x2b; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-		}
+		/* Generate inner floors */
+		generate_fill(uleft[i].y, uleft[i].x,
+		              lright[i].y, lright[i].x, FEAT_FLOOR);
 	}
 }
 
@@ -571,20 +468,19 @@ static void build_type2(int by0, int bx0)
  */
 static void build_type3(int by0, int bx0)
 {
-	int y, x, dy, dx, wy, wx;
-	int y1a, x1a, y2a, x2a;
-	int y1b, x1b, y2b, x2b;
-	int yval, xval;
-	bool light;
-	cave_type *c_ptr;
+	int			y, x, dy, dx, wy, wx;
+	int			y1a, x1a, y2a, x2a;
+	int			y1b, x1b, y2b, x2b;
+	int			yval, xval;
+	bool		light;
+	cave_type   *c_ptr;
 
 
 	/* Try to allocate space for room. */
-	if (!room_alloc(25, 11, FALSE, by0, bx0, &xval, &yval))
-		return;
+	if (!room_alloc(25, 11, FALSE, by0, bx0, &xval, &yval)) return;
 
 	/* Choose lite or dark */
-	light = (dun_level <= randint(25));
+	light = (p_ptr->depth <= randint1(25));
 
 	/* For now, always 3x3 */
 	wx = wy = 1;
@@ -609,164 +505,74 @@ static void build_type3(int by0, int bx0)
 	x2b = xval + dx;
 
 
-	/* Place a full floor for room "a" */
-	for (y = y1a - 1; y <= y2a + 1; y++)
-	{
-		for (x = x1a - 1; x <= x2a + 1; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-			c_ptr->info |= (CAVE_ROOM);
-			if (light)
-				c_ptr->info |= (CAVE_GLOW);
-		}
-	}
+	/* Generate new room (a) */
+	generate_room(y1a - 1, x1a - 1, y2a + 1, x2a + 1, light);
 
-	/* Place a full floor for room "b" */
-	for (y = y1b - 1; y <= y2b + 1; y++)
-	{
-		for (x = x1b - 1; x <= x2b + 1; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-			c_ptr->info |= (CAVE_ROOM);
-			if (light)
-				c_ptr->info |= (CAVE_GLOW);
-		}
-	}
+	/* Generate new room (b) */
+	generate_room(y1b - 1, x1b - 1, y2b + 1, x2b + 1, light);
 
+	/* Generate outer walls (a) */
+	generate_draw(y1a - 1, x1a - 1, y2a + 1, x2a + 1, FEAT_WALL_OUTER);
 
-	/* Place the walls around room "a" */
-	for (y = y1a - 1; y <= y2a + 1; y++)
-	{
-		c_ptr = &cave[y][x1a - 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y][x2a + 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-	for (x = x1a - 1; x <= x2a + 1; x++)
-	{
-		c_ptr = &cave[y1a - 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y2a + 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
+	/* Generate outer walls (b) */
+	generate_draw(y1b - 1, x1b - 1, y2b + 1, x2b + 1, FEAT_WALL_OUTER);
 
-	/* Place the walls around room "b" */
-	for (y = y1b - 1; y <= y2b + 1; y++)
-	{
-		c_ptr = &cave[y][x1b - 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y][x2b + 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-	for (x = x1b - 1; x <= x2b + 1; x++)
-	{
-		c_ptr = &cave[y1b - 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y2b + 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
+	/* Generate inner floors (a) */
+	generate_fill(y1a, x1a, y2a, x2a, FEAT_FLOOR);
 
-
-	/* Replace the floor for room "a" */
-	for (y = y1a; y <= y2a; y++)
-	{
-		for (x = x1a; x <= x2a; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-		}
-	}
-
-	/* Replace the floor for room "b" */
-	for (y = y1b; y <= y2b; y++)
-	{
-		for (x = x1b; x <= x2b; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-		}
-	}
-
+	/* Generate inner floors (b) */
+	generate_fill(y1b, x1b, y2b, x2b, FEAT_FLOOR);
 
 
 	/* Special features (3/4) */
-	switch (rand_int(4))
+	switch (randint1(4))
 	{
-			/* Large solid middle pillar */
+		/* Nothing */
 		case 1:
 		{
-			for (y = y1b; y <= y2b; y++)
-			{
-				for (x = x1a; x <= x2a; x++)
-				{
-					c_ptr = &cave[y][x];
-					c_ptr->feat = FEAT_WALL_INNER;
-				}
-			}
+			break;
+		}
+		
+		/* Large solid middle pillar */
+		case 2:
+		{
+			/* Generate a small inner solid pillar */
+			generate_fill(y1b, x1a, y2b, x2a, FEAT_WALL_INNER);
+			
 			break;
 		}
 
-			/* Inner treasure vault */
-		case 2:
+		/* Inner treasure vault */
+		case 3:
 		{
-			/* Build the vault */
-			for (y = y1b; y <= y2b; y++)
-			{
-				c_ptr = &cave[y][x1a];
-				c_ptr->feat = FEAT_WALL_INNER;
-				c_ptr = &cave[y][x2a];
-				c_ptr->feat = FEAT_WALL_INNER;
-			}
-			for (x = x1a; x <= x2a; x++)
-			{
-				c_ptr = &cave[y1b][x];
-				c_ptr->feat = FEAT_WALL_INNER;
-				c_ptr = &cave[y2b][x];
-				c_ptr->feat = FEAT_WALL_INNER;
-			}
+			/* Generate a small inner vault */
+			generate_draw(y1b, x1a, y2b, x2a, FEAT_WALL_INNER);
 
-			/* Place a secret door on the inner room */
-			switch (rand_int(4))
-			{
-				case 0:
-					place_secret_door(y1b, xval);
-					break;
-				case 1:
-					place_secret_door(y2b, xval);
-					break;
-				case 2:
-					place_secret_door(yval, x1a);
-					break;
-				case 3:
-					place_secret_door(yval, x2a);
-					break;
-			}
+			/* Open the inner vault with a secret door */
+			generate_door(y1b, x1a, y2b, x2a, TRUE);
 
 			/* Place a treasure in the vault */
 			place_object(yval, xval, FALSE, FALSE);
 
 			/* Let's guard the treasure well */
-			vault_monsters(yval, xval, rand_int(2) + 3);
+			vault_monsters(yval, xval, rand_range(3, 4));
 
 			/* Traps naturally */
-			vault_traps(yval, xval, 4, 4, rand_int(3) + 2);
+			vault_traps(yval, xval, 4, 4, rand_range(2, 4));
 
 			break;
 		}
 
-			/* Something else */
-		case 3:
+		/* Something else */
+		case 4:
 		{
 			/* Occasionally pinch the center shut */
-			if (rand_int(3) == 0)
+			if (one_in_(3))
 			{
 				/* Pinch the east/west sides */
 				for (y = y1b; y <= y2b; y++)
 				{
-					if (y == yval)
-						continue;
+					if (y == yval) continue;
 					c_ptr = &cave[y][x1a - 1];
 					c_ptr->feat = FEAT_WALL_INNER;
 					c_ptr = &cave[y][x2a + 1];
@@ -776,8 +582,7 @@ static void build_type3(int by0, int bx0)
 				/* Pinch the north/south sides */
 				for (x = x1a; x <= x2a; x++)
 				{
-					if (x == xval)
-						continue;
+					if (x == xval) continue;
 					c_ptr = &cave[y1b - 1][x];
 					c_ptr->feat = FEAT_WALL_INNER;
 					c_ptr = &cave[y2b + 1][x];
@@ -785,7 +590,7 @@ static void build_type3(int by0, int bx0)
 				}
 
 				/* Sometimes shut using secret doors */
-				if (rand_int(3) == 0)
+				if (one_in_(3))
 				{
 					place_secret_door(yval, x1a - 1);
 					place_secret_door(yval, x2a + 1);
@@ -795,26 +600,16 @@ static void build_type3(int by0, int bx0)
 			}
 
 			/* Occasionally put a "plus" in the center */
-			else if (rand_int(3) == 0)
+			else if (one_in_(3))
 			{
-				c_ptr = &cave[yval][xval];
-				c_ptr->feat = FEAT_WALL_INNER;
-				c_ptr = &cave[y1b][xval];
-				c_ptr->feat = FEAT_WALL_INNER;
-				c_ptr = &cave[y2b][xval];
-				c_ptr->feat = FEAT_WALL_INNER;
-				c_ptr = &cave[yval][x1a];
-				c_ptr->feat = FEAT_WALL_INNER;
-				c_ptr = &cave[yval][x2a];
-				c_ptr->feat = FEAT_WALL_INNER;
+				generate_plus(y1b, x1a, y2b, x2a, FEAT_WALL_INNER);
 			}
 
 			/* Occasionally put a pillar in the center */
-			else if (rand_int(3) == 0)
+			else if (one_in_(3))
 			{
 				c_ptr = &cave[yval][xval];
-				c_ptr->feat = FEAT_WALL_INNER;
-				g_grid[yval][xval].xtra |= GRID_XTRA_PILLAR; /* TNB */
+				c_ptr->feat = FEAT_PILLAR;
 			}
 
 			break;
@@ -835,18 +630,17 @@ static void build_type3(int by0, int bx0)
  */
 static void build_type4(int by0, int bx0)
 {
-	int y, x, y1, x1;
-	int y2, x2, tmp, yval, xval;
-	bool light;
-	cave_type *c_ptr;
+	int         y, x, y1, x1;
+	int         y2, x2, tmp, yval, xval;
+	bool        light;
+	cave_type   *c_ptr;
 
 
 	/* Try to allocate space for room. */
-	if (!room_alloc(25, 11, FALSE, by0, bx0, &xval, &yval))
-		return;
+	if (!room_alloc(25, 11, FALSE, by0, bx0, &xval, &yval)) return;
 
 	/* Choose lite or dark */
-	light = (dun_level <= randint(25));
+	light = (p_ptr->depth <= randint1(25));
 
 	/* Large room */
 	y1 = yval - 4;
@@ -854,34 +648,14 @@ static void build_type4(int by0, int bx0)
 	x1 = xval - 11;
 	x2 = xval + 11;
 
-	/* Place a full floor under the room */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		for (x = x1 - 1; x <= x2 + 1; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-			c_ptr->info |= (CAVE_ROOM);
-			if (light)
-				c_ptr->info |= (CAVE_GLOW);
-		}
-	}
+	/* Generate new room */
+	generate_room(y1 - 1, x1 - 1, y2 + 1, x2 + 1, light);
 
-	/* Outer Walls */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		c_ptr = &cave[y][x1 - 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y][x2 + 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-	for (x = x1 - 1; x <= x2 + 1; x++)
-	{
-		c_ptr = &cave[y1 - 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y2 + 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
+	/* Generate outer walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+
+	/* Generate inner floors */
+	generate_fill(y1, x1, y2, x2, FEAT_FLOOR);
 
 
 	/* The inner room */
@@ -890,45 +664,18 @@ static void build_type4(int by0, int bx0)
 	x1 = x1 + 2;
 	x2 = x2 - 2;
 
-	/* The inner walls */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		c_ptr = &cave[y][x1 - 1];
-		c_ptr->feat = FEAT_WALL_INNER;
-		c_ptr = &cave[y][x2 + 1];
-		c_ptr->feat = FEAT_WALL_INNER;
-	}
-	for (x = x1 - 1; x <= x2 + 1; x++)
-	{
-		c_ptr = &cave[y1 - 1][x];
-		c_ptr->feat = FEAT_WALL_INNER;
-		c_ptr = &cave[y2 + 1][x];
-		c_ptr->feat = FEAT_WALL_INNER;
-	}
+	/* Generate inner walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_INNER);
 
 
 	/* Inner room variations */
-	switch (randint(5))
+	switch (randint1(5))
 	{
-			/* Just an inner room with a monster */
+		/* Just an inner room with a monster */
 		case 1:
 		{
-			/* Place a secret door */
-			switch (randint(4))
-			{
-				case 1:
-					place_secret_door(y1 - 1, xval);
-					break;
-				case 2:
-					place_secret_door(y2 + 1, xval);
-					break;
-				case 3:
-					place_secret_door(yval, x1 - 1);
-					break;
-				case 4:
-					place_secret_door(yval, x2 + 1);
-					break;
-			}
+			/* Open the inner room with a secret door */
+			generate_door(y1 - 1, x1 - 1, y2 + 1, x2 + 1, TRUE);
 
 			/* Place a monster in the room */
 			vault_monsters(yval, xval, 1);
@@ -936,60 +683,23 @@ static void build_type4(int by0, int bx0)
 			break;
 		}
 
-			/* Treasure Vault (with a door) */
+		/* Treasure Vault (with a door) */
 		case 2:
 		{
-			/* Place a secret door */
-			switch (randint(4))
-			{
-				case 1:
-					place_secret_door(y1 - 1, xval);
-					break;
-				case 2:
-					place_secret_door(y2 + 1, xval);
-					break;
-				case 3:
-					place_secret_door(yval, x1 - 1);
-					break;
-				case 4:
-					place_secret_door(yval, x2 + 1);
-					break;
-			}
+			/* Open the inner room with a secret door */
+			generate_door(y1 - 1, x1 - 1, y2 + 1, x2 + 1, TRUE);
 
 			/* Place another inner room */
-			for (y = yval - 1; y <= yval + 1; y++)
-			{
-				for (x = xval - 1; x <= xval + 1; x++)
-				{
-					if ((x == xval) && (y == yval))
-						continue;
-					c_ptr = &cave[y][x];
-					c_ptr->feat = FEAT_WALL_INNER;
-				}
-			}
+			generate_draw(yval - 1, xval - 1, yval + 1, xval + 1, FEAT_WALL_INNER);
 
-			/* Place a locked door on the inner room */
-			switch (randint(4))
-			{
-				case 1:
-					place_locked_door(yval - 1, xval);
-					break;
-				case 2:
-					place_locked_door(yval + 1, xval);
-					break;
-				case 3:
-					place_locked_door(yval, xval - 1);
-					break;
-				case 4:
-					place_locked_door(yval, xval + 1);
-					break;
-			}
+			/* Open the inner room with a door */
+			generate_door(yval - 1, xval - 1, yval + 1, xval + 1, FALSE);
 
 			/* Monsters to guard the "treasure" */
-			vault_monsters(yval, xval, randint(3) + 2);
+			vault_monsters(yval, xval, rand_range(2, 4));
 
 			/* Object (80%) */
-			if (rand_int(100) < 80)
+			if (randint0(100) < 80)
 			{
 				place_object(yval, xval, FALSE, FALSE);
 			}
@@ -1001,115 +711,61 @@ static void build_type4(int by0, int bx0)
 			}
 
 			/* Traps to protect the treasure */
-			vault_traps(yval, xval, 4, 10, 2 + randint(3));
+			vault_traps(yval, xval, 4, 10, rand_range(3, 6));
 
 			break;
 		}
 
-			/* Inner pillar(s). */
+		/* Inner pillar(s). */
 		case 3:
 		{
-			/* Place a secret door */
-			switch (randint(4))
-			{
-				case 1:
-					place_secret_door(y1 - 1, xval);
-					break;
-				case 2:
-					place_secret_door(y2 + 1, xval);
-					break;
-				case 3:
-					place_secret_door(yval, x1 - 1);
-					break;
-				case 4:
-					place_secret_door(yval, x2 + 1);
-					break;
-			}
+			/* Open the inner room with a secret door */
+			generate_door(y1 - 1, x1 - 1, y2 + 1, x2 + 1, TRUE);
 
-			/* Large Inner Pillar */
-			for (y = yval - 1; y <= yval + 1; y++)
-			{
-				for (x = xval - 1; x <= xval + 1; x++)
-				{
-					c_ptr = &cave[y][x];
-					c_ptr->feat = FEAT_WALL_INNER;
-				}
-			}
+			/* Inner pillar */
+			generate_fill(yval - 1, xval - 1, yval + 1, xval + 1, FEAT_WALL_INNER);
 
 			/* Occasionally, two more Large Inner Pillars */
-			if (rand_int(2) == 0)
+			if (one_in_(2))
 			{
-				tmp = randint(2);
-				for (y = yval - 1; y <= yval + 1; y++)
-				{
-					for (x = xval - 5 - tmp; x <= xval - 3 - tmp; x++)
-					{
-						c_ptr = &cave[y][x];
-						c_ptr->feat = FEAT_WALL_INNER;
-					}
-					for (x = xval + 3 + tmp; x <= xval + 5 + tmp; x++)
-					{
-						c_ptr = &cave[y][x];
-						c_ptr->feat = FEAT_WALL_INNER;
-					}
-				}
+				tmp = randint1(2);
+				
+				/* Inner pillar */
+				generate_fill(yval - 1, xval - 6 - tmp,
+					 yval + 1, xval - 4 - tmp, FEAT_WALL_INNER);
+
+				/* Inner pillar */
+				generate_fill(yval - 1, xval + 4 + tmp,
+					 yval + 1, xval + 6 + tmp, FEAT_WALL_INNER);
 			}
 
 			/* Occasionally, some Inner rooms */
-			if (rand_int(3) == 0)
+			if (one_in_(3))
 			{
-				/* Long horizontal walls */
-				for (x = xval - 5; x <= xval + 5; x++)
-				{
-					c_ptr = &cave[yval - 1][x];
-					c_ptr->feat = FEAT_WALL_INNER;
-					c_ptr = &cave[yval + 1][x];
-					c_ptr->feat = FEAT_WALL_INNER;
-				}
-
-				/* Close off the left/right edges */
-				c_ptr = &cave[yval][xval - 5];
-				c_ptr->feat = FEAT_WALL_INNER;
-				c_ptr = &cave[yval][xval + 5];
-				c_ptr->feat = FEAT_WALL_INNER;
-
+				/* Inner rectangle */
+				generate_draw(yval - 1, xval - 5, yval + 1, xval + 5, FEAT_WALL_INNER);
+				
 				/* Secret doors (random top/bottom) */
-				place_secret_door(yval - 3 + (randint(2) * 2), xval - 3);
-				place_secret_door(yval - 3 + (randint(2) * 2), xval + 3);
+				place_secret_door(yval - 3 + (randint1(2) * 2), xval - 3);
+				place_secret_door(yval - 3 + (randint1(2) * 2), xval + 3);
 
 				/* Monsters */
-				vault_monsters(yval, xval - 2, randint(2));
-				vault_monsters(yval, xval + 2, randint(2));
+				vault_monsters(yval, xval - 2, randint1(2));
+				vault_monsters(yval, xval + 2, randint1(2));
 
 				/* Objects */
-				if (rand_int(3) == 0)
-					place_object(yval, xval - 2, FALSE, FALSE);
-				if (rand_int(3) == 0)
-					place_object(yval, xval + 2, FALSE, FALSE);
+				if (one_in_(3)) place_object(yval, xval - 2, FALSE, FALSE);
+				if (one_in_(3)) place_object(yval, xval + 2, FALSE, FALSE);
 			}
 
 			break;
 		}
 
-			/* Maze inside. */
+		/* Maze inside. */
 		case 4:
 		{
-			/* Place a secret door */
-			switch (randint(4))
-			{
-				case 1:
-					place_secret_door(y1 - 1, xval);
-					break;
-				case 2:
-					place_secret_door(y2 + 1, xval);
-					break;
-				case 3:
-					place_secret_door(yval, x1 - 1);
-					break;
-				case 4:
-					place_secret_door(yval, x2 + 1);
-					break;
-			}
+			/* Open the inner room with a secret door */
+			generate_door(y1 - 1, x1 - 1, y2 + 1, x2 + 1, TRUE);
 
 			/* Maze (really a checkerboard) */
 			for (y = y1; y <= y2; y++)
@@ -1120,18 +776,17 @@ static void build_type4(int by0, int bx0)
 					{
 						c_ptr = &cave[y][x];
 						c_ptr->feat = FEAT_WALL_INNER;
-						g_grid[y][x].xtra |= GRID_XTRA_PILLAR; /* TNB */
 					}
 				}
 			}
 
 			/* Monsters just love mazes. */
-			vault_monsters(yval, xval - 5, randint(3));
-			vault_monsters(yval, xval + 5, randint(3));
+			vault_monsters(yval, xval - 5, randint1(3));
+			vault_monsters(yval, xval + 5, randint1(3));
 
 			/* Traps make them entertaining. */
-			vault_traps(yval, xval - 3, 2, 8, randint(3));
-			vault_traps(yval, xval + 3, 2, 8, randint(3));
+			vault_traps(yval, xval - 3, 2, 8, randint1(3));
+			vault_traps(yval, xval + 3, 2, 8, randint1(3));
 
 			/* Mazes should have some treasure too. */
 			vault_objects(yval, xval, 3);
@@ -1139,25 +794,16 @@ static void build_type4(int by0, int bx0)
 			break;
 		}
 
-			/* Four small rooms. */
+		/* Four small rooms. */
 		case 5:
 		{
 			/* Inner "cross" */
-			for (y = y1; y <= y2; y++)
-			{
-				c_ptr = &cave[y][xval];
-				c_ptr->feat = FEAT_WALL_INNER;
-			}
-			for (x = x1; x <= x2; x++)
-			{
-				c_ptr = &cave[yval][x];
-				c_ptr->feat = FEAT_WALL_INNER;
-			}
+			generate_plus(y1, x1, y2, x2, FEAT_WALL_INNER);
 
 			/* Doors into the rooms */
-			if (rand_int(100) < 50)
+			if (randint0(100) < 50)
 			{
-				int i = randint(10);
+				int i = randint1(10);
 				place_secret_door(y1 - 1, xval - i);
 				place_secret_door(y1 - 1, xval + i);
 				place_secret_door(y2 + 1, xval - i);
@@ -1165,7 +811,7 @@ static void build_type4(int by0, int bx0)
 			}
 			else
 			{
-				int i = randint(3);
+				int i = randint1(3);
 				place_secret_door(yval + i, x1 - 1);
 				place_secret_door(yval - i, x1 - 1);
 				place_secret_door(yval + i, x2 + 1);
@@ -1173,13 +819,13 @@ static void build_type4(int by0, int bx0)
 			}
 
 			/* Treasure, centered at the center of the cross */
-			vault_objects(yval, xval, 2 + randint(2));
+			vault_objects(yval, xval, rand_range(3, 4));
 
 			/* Gotta have some monsters. */
-			vault_monsters(yval + 1, xval - 4, randint(4));
-			vault_monsters(yval + 1, xval + 4, randint(4));
-			vault_monsters(yval - 1, xval - 4, randint(4));
-			vault_monsters(yval - 1, xval + 4, randint(4));
+			vault_monsters(yval + 1, xval - 4, randint1(4));
+			vault_monsters(yval + 1, xval + 4, randint1(4));
+			vault_monsters(yval - 1, xval - 4, randint1(4));
+			vault_monsters(yval - 1, xval + 4, randint1(4));
 
 			break;
 		}
@@ -1237,16 +883,13 @@ static bool vault_aux_jelly(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Also decline evil jellies (like death molds and shoggoths) */
-	if (r_ptr->flags3 & (RF3_EVIL))
-		return (FALSE);
+	if (r_ptr->flags3 & (RF3_EVIL)) return (FALSE);
 
 	/* Require icky thing, jelly, mold, or mushroom */
-	if (!strchr("ijm,", r_ptr->d_char))
-		return (FALSE);
+	if (!strchr("ijm,", r_ptr->d_char)) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1261,16 +904,13 @@ static bool vault_aux_animal(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Decline unique monsters */
-	if (r_ptr->flags1 & (RF1_UNIQUE))
-		return (FALSE);
+	if (r_ptr->flags1 & (RF1_UNIQUE)) return (FALSE);
 
 	/* Require "animal" flag */
-	if (!(r_ptr->flags3 & (RF3_ANIMAL)))
-		return (FALSE);
+	if (!(r_ptr->flags3 & (RF3_ANIMAL))) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1285,12 +925,10 @@ static bool vault_aux_undead(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require Undead */
-	if (!(r_ptr->flags3 & (RF3_UNDEAD)))
-		return (FALSE);
+	if (!(r_ptr->flags3 & (RF3_UNDEAD))) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1305,8 +943,7 @@ static bool vault_aux_chapel(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require "priest" or Angel */
 	if ((r_ptr->d_char != 'A') && !strstr((r_name + r_ptr->name), "riest"))
@@ -1327,12 +964,10 @@ static bool vault_aux_kennel(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require a Zephyr Hound or a dog */
-	if (!strchr("CZ", r_ptr->d_char))
-		return (FALSE);
+	if (!strchr("CZ", r_ptr->d_char)) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1347,12 +982,10 @@ static bool vault_aux_mimic(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require mimic */
-	if (!strchr("!|$?=", r_ptr->d_char))
-		return (FALSE);
+	if (!strchr("!|$?=", r_ptr->d_char)) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1376,12 +1009,10 @@ static bool vault_aux_symbol(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Decline incorrect symbol */
-	if (r_ptr->d_char != vault_aux_char)
-		return (FALSE);
+	if (r_ptr->d_char != vault_aux_char) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1396,16 +1027,13 @@ static bool vault_aux_orc(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require orc */
-	if (!(r_ptr->flags3 & RF3_ORC))
-		return (FALSE);
+	if (!(r_ptr->flags3 & RF3_ORC)) return (FALSE);
 
 	/* Decline undead */
-	if (r_ptr->flags3 & RF3_UNDEAD)
-		return (FALSE);
+	if (r_ptr->flags3 & RF3_UNDEAD) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1420,16 +1048,13 @@ static bool vault_aux_troll(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require troll */
-	if (!(r_ptr->flags3 & RF3_TROLL))
-		return (FALSE);
+	if (!(r_ptr->flags3 & RF3_TROLL)) return (FALSE);
 
 	/* Decline undead */
-	if (r_ptr->flags3 & RF3_UNDEAD)
-		return (FALSE);
+	if (r_ptr->flags3 & RF3_UNDEAD) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1444,16 +1069,13 @@ static bool vault_aux_giant(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require giant */
-	if (!(r_ptr->flags3 & RF3_GIANT))
-		return (FALSE);
+	if (!(r_ptr->flags3 & RF3_GIANT)) return (FALSE);
 
 	/* Decline undead */
-	if (r_ptr->flags3 & RF3_UNDEAD)
-		return (FALSE);
+	if (r_ptr->flags3 & RF3_UNDEAD) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1468,20 +1090,16 @@ static bool vault_aux_dragon(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require dragon */
-	if (!(r_ptr->flags3 & RF3_DRAGON))
-		return (FALSE);
+	if (!(r_ptr->flags3 & RF3_DRAGON)) return (FALSE);
 
 	/* Hack -- Require correct "breath attack" */
-	if (r_ptr->flags4 != vault_aux_dragon_mask4)
-		return (FALSE);
+	if (r_ptr->flags4 != vault_aux_dragon_mask4) return (FALSE);
 
 	/* Decline undead */
-	if (r_ptr->flags3 & RF3_UNDEAD)
-		return (FALSE);
+	if (r_ptr->flags3 & RF3_UNDEAD) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1496,12 +1114,10 @@ static bool vault_aux_demon(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require demon */
-	if (!(r_ptr->flags3 & RF3_DEMON))
-		return (FALSE);
+	if (!(r_ptr->flags3 & RF3_DEMON)) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1516,12 +1132,10 @@ static bool vault_aux_cthulhu(int r_idx)
 	monster_race *r_ptr = &r_info[r_idx];
 
 	/* Validate the monster */
-	if (!vault_monster_okay(r_idx))
-		return (FALSE);
+	if (!vault_monster_okay(r_idx)) return (FALSE);
 
 	/* Require eldritch horror */
-	if (!(r_ptr->flags2 & RF2_ELDRITCH_HORROR))
-		return (FALSE);
+	if (!(r_ptr->flags4 & RF4_ELDRITCH_HORROR)) return (FALSE);
 
 	/* Okay */
 	return (TRUE);
@@ -1537,7 +1151,7 @@ static void vault_prep_clone(void)
 	get_mon_num_prep(vault_aux_simple, NULL);
 
 	/* Pick a race to clone */
-	vault_aux_race = get_mon_num(dun_level + 10);
+	vault_aux_race = get_mon_num(p_ptr->depth + 10);
 
 	/* Remove the monster restriction */
 	get_mon_num_prep(NULL, NULL);
@@ -1555,7 +1169,7 @@ static void vault_prep_symbol(void)
 	get_mon_num_prep(vault_aux_simple, NULL);
 
 	/* Pick a race to clone */
-	r_idx = get_mon_num(dun_level + 10);
+	r_idx = get_mon_num(p_ptr->depth + 10);
 
 	/* Remove the monster restriction */
 	get_mon_num_prep(NULL, NULL);
@@ -1571,9 +1185,9 @@ static void vault_prep_symbol(void)
 static void vault_prep_dragon(void)
 {
 	/* Pick dragon type */
-	switch (rand_int(6))
+	switch (randint0(6))
 	{
-			/* Black */
+		/* Black */
 		case 0:
 		{
 			/* Restrict dragon breath type */
@@ -1583,7 +1197,7 @@ static void vault_prep_dragon(void)
 			break;
 		}
 
-			/* Blue */
+		/* Blue */
 		case 1:
 		{
 			/* Restrict dragon breath type */
@@ -1593,7 +1207,7 @@ static void vault_prep_dragon(void)
 			break;
 		}
 
-			/* Red */
+		/* Red */
 		case 2:
 		{
 			/* Restrict dragon breath type */
@@ -1603,7 +1217,7 @@ static void vault_prep_dragon(void)
 			break;
 		}
 
-			/* White */
+		/* White */
 		case 3:
 		{
 			/* Restrict dragon breath type */
@@ -1613,7 +1227,7 @@ static void vault_prep_dragon(void)
 			break;
 		}
 
-			/* Green */
+		/* Green */
 		case 4:
 		{
 			/* Restrict dragon breath type */
@@ -1623,13 +1237,13 @@ static void vault_prep_dragon(void)
 			break;
 		}
 
-			/* Multi-hued */
+		/* Multi-hued */
 		default:
 		{
 			/* Restrict dragon breath type */
-			vault_aux_dragon_mask4 =
-				(RF4_BR_ACID | RF4_BR_ELEC | RF4_BR_FIRE | RF4_BR_COLD |
-				RF4_BR_POIS);
+			vault_aux_dragon_mask4 = (RF4_BR_ACID | RF4_BR_ELEC |
+			                          RF4_BR_FIRE | RF4_BR_COLD |
+			                          RF4_BR_POIS);
 
 			/* Done */
 			break;
@@ -1644,73 +1258,67 @@ typedef struct vault_aux_type vault_aux_type;
 struct vault_aux_type
 {
 	cptr name;
-	 bool(*hook_func) (int r_idx);
-	void (*prep_func) (void);
+	bool (*hook_func)(int r_idx);
+	void (*prep_func)(void);
 	int level;
 	int chance;
 };
 
 
-static vault_aux_type *pick_vault_type(vault_aux_type * l_ptr)
+static const vault_aux_type *pick_vault_type(const vault_aux_type *l_ptr)
 {
 	int tmp, total;
 
-	vault_aux_type *n_ptr;
+	const vault_aux_type *n_ptr;
 
 	/* Calculate the total possibilities */
 	for (n_ptr = l_ptr, total = 0; TRUE; n_ptr++)
 	{
 		/* Note end */
-		if (!n_ptr->name)
-			break;
+		if (!n_ptr->name) break;
 
 		/* Ignore excessive depth */
-		if (n_ptr->level > dun_level)
-			continue;
+		if (n_ptr->level > p_ptr->depth) continue;
 
 		/* Count this possibility */
-		total +=
-			n_ptr->chance * MAX_DEPTH / (dun_level - n_ptr->level + 5);
+		total += n_ptr->chance * MAX_DEPTH / (p_ptr->depth - n_ptr->level + 5);
 	}
 
 	/* Pick a random type */
-	tmp = rand_int(total);
+	tmp = randint0(total);
 
 	/* Find this type */
 	for (n_ptr = l_ptr, total = 0; TRUE; n_ptr++)
 	{
 		/* Note end */
-		if (!n_ptr->name)
-			break;
+		if (!n_ptr->name) break;
 
 		/* Ignore excessive depth */
-		if (n_ptr->level > dun_level)
-			continue;
+		if (n_ptr->level > p_ptr->depth) continue;
 
 		/* Count this possibility */
-		total +=
-			n_ptr->chance * MAX_DEPTH / (dun_level - n_ptr->level + 5);
+		total += n_ptr->chance * MAX_DEPTH / (p_ptr->depth - n_ptr->level + 5);
 
 		/* Found the type */
-		if (tmp < total)
-			break;
+		if (tmp < total) break;
 	}
 
 	return (n_ptr->name ? n_ptr : NULL);
 }
 
 
-static vault_aux_type nest_types[] = {
-	{"clone", vault_aux_clone, vault_prep_clone, 5, 3},
-	{"jelly", vault_aux_jelly, NULL, 5, 6},
-	{"symbol clone", vault_aux_symbol, vault_prep_symbol, 25, 3},
-	{"mimic", vault_aux_mimic, NULL, 25, 6},
-	{"lovecraftian", vault_aux_cthulhu, NULL, 40, 2},
-	{"kennel", vault_aux_kennel, NULL, 50, 2},
-	{"animal", vault_aux_animal, NULL, 50, 4},
-	{"chapel", vault_aux_chapel, NULL, 65, 2},
-	{"undead", vault_aux_undead, NULL, 65, 4},
-	{NULL, NULL, NULL, 0, 0},
+static const vault_aux_type nest_types[] =
+{
+	{"clone",	vault_aux_clone,	vault_prep_clone,	7,	2},
+	{"jelly",	vault_aux_jelly,	NULL,			7,	6},
+	{"symbol clone",vault_aux_symbol,	vault_prep_symbol,	40,	2},
+	{"mimic",	vault_aux_mimic,	NULL,			45,	6},
+	{"lovecraftian",vault_aux_cthulhu,	NULL,			80,	2},
+	{"kennel",	vault_aux_kennel,	NULL,			50,	2},
+	{"animal",	vault_aux_animal,	NULL,			50,	4},
+	{"chapel",	vault_aux_chapel,	NULL,			90,	8},
+	{"undead",	vault_aux_undead,	NULL,			90,	4},
+	{NULL,		NULL,			NULL,			0,	0},
 };
 
 
@@ -1741,21 +1349,16 @@ static void build_type5(int by0, int bx0)
 
 	int align = 0;
 
-	cave_type *c_ptr;
-
-	vault_aux_type *n_ptr = pick_vault_type(nest_types);
+	const vault_aux_type *n_ptr = pick_vault_type(nest_types);
 
 	/* Try to allocate space for room. */
-	if (!room_alloc(25, 11, TRUE, by0, bx0, &xval, &yval))
-		return;
+	if (!room_alloc(25, 11, TRUE, by0, bx0, &xval, &yval)) return;
 
 	/* No type available */
-	if (!n_ptr)
-		return;
+	if (!n_ptr) return;
 
 	/* Process a preparation function if necessary */
-	if (n_ptr->prep_func)
-		(*(n_ptr->prep_func)) ();
+	if (n_ptr->prep_func) (*(n_ptr->prep_func))();
 
 	/* Large room */
 	y1 = yval - 4;
@@ -1763,32 +1366,14 @@ static void build_type5(int by0, int bx0)
 	x1 = xval - 11;
 	x2 = xval + 11;
 
-	/* Place the floor area */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		for (x = x1 - 1; x <= x2 + 1; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-			c_ptr->info |= (CAVE_ROOM);
-		}
-	}
+	/* Generate new room */
+	generate_room(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FALSE);
 
-	/* Place the outer walls */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		c_ptr = &cave[y][x1 - 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y][x2 + 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-	for (x = x1 - 1; x <= x2 + 1; x++)
-	{
-		c_ptr = &cave[y1 - 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y2 + 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
+	/* Generate outer walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+
+	/* Generate inner floors */
+	generate_fill(y1, x1, y2, x2, FEAT_FLOOR);
 
 
 	/* Advance to the center room */
@@ -1797,40 +1382,12 @@ static void build_type5(int by0, int bx0)
 	x1 = x1 + 2;
 	x2 = x2 - 2;
 
-	/* The inner walls */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		c_ptr = &cave[y][x1 - 1];
-		c_ptr->feat = FEAT_WALL_INNER;
-		c_ptr = &cave[y][x2 + 1];
-		c_ptr->feat = FEAT_WALL_INNER;
-	}
-
-	for (x = x1 - 1; x <= x2 + 1; x++)
-	{
-		c_ptr = &cave[y1 - 1][x];
-		c_ptr->feat = FEAT_WALL_INNER;
-		c_ptr = &cave[y2 + 1][x];
-		c_ptr->feat = FEAT_WALL_INNER;
-	}
+	/* Generate inner walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_INNER);
 
 
-	/* Place a secret door */
-	switch (randint(4))
-	{
-		case 1:
-			place_secret_door(y1 - 1, xval);
-			break;
-		case 2:
-			place_secret_door(y2 + 1, xval);
-			break;
-		case 3:
-			place_secret_door(yval, x1 - 1);
-			break;
-		case 4:
-			place_secret_door(yval, x2 + 1);
-			break;
-	}
+	/* Open the inner room with a secret door */
+	generate_door(y1 - 1, x1 - 1, y2 + 1, x2 + 1, TRUE);
 
 	/* Prepare allocation table */
 	get_mon_num_prep(n_ptr->hook_func, NULL);
@@ -1843,11 +1400,11 @@ static void build_type5(int by0, int bx0)
 		while (attempts--)
 		{
 			/* Get a (hard) monster type */
-			r_idx = get_mon_num(dun_level + 10);
+			r_idx = get_mon_num(p_ptr->depth + 10);
 
 			/* Decline incorrect alignment */
 			if (((align < 0) && (r_info[r_idx].flags3 & RF3_GOOD)) ||
-				((align > 0) && (r_info[r_idx].flags3 & RF3_EVIL)))
+				 ((align > 0) && (r_info[r_idx].flags3 & RF3_EVIL)))
 			{
 				continue;
 			}
@@ -1857,14 +1414,11 @@ static void build_type5(int by0, int bx0)
 		}
 
 		/* Notice failure */
-		if (!r_idx || !attempts)
-			return;
+		if (!r_idx || !attempts) return;
 
 		/* Note the alignment */
-		if (r_info[r_idx].flags3 & RF3_GOOD)
-			align++;
-		else if (r_info[r_idx].flags3 & RF3_EVIL)
-			align--;
+		if (r_info[r_idx].flags3 & RF3_GOOD) align++;
+		else if (r_info[r_idx].flags3 & RF3_EVIL) align--;
 
 		what[i] = r_idx;
 	}
@@ -1880,7 +1434,7 @@ static void build_type5(int by0, int bx0)
 	rating += 10;
 
 	/* (Sometimes) Cause a "special feeling" (for "Monster Nests") */
-	if ((dun_level <= 40) && (randint(dun_level * dun_level + 50) < 300))
+	if ((p_ptr->depth <= 40) && (randint1(p_ptr->depth * p_ptr->depth + 50) < 300))
 	{
 		good_item_flag = TRUE;
 	}
@@ -1890,26 +1444,26 @@ static void build_type5(int by0, int bx0)
 	{
 		for (x = xval - 9; x <= xval + 9; x++)
 		{
-			int r_idx = what[rand_int(64)];
+			int r_idx = what[randint0(64)];
 
 			/* Place that "random" monster (no groups) */
-			(void) place_monster_aux(y, x, r_idx, FALSE, FALSE, FALSE,
-				FALSE);
+			(void)place_monster_aux(y, x, r_idx, FALSE, FALSE, FALSE, FALSE);
 		}
 	}
 }
 
 
-static vault_aux_type pit_types[] = {
-	{"orc", vault_aux_orc, NULL, 5, 4},
-	{"troll", vault_aux_troll, NULL, 20, 4},
-	{"giant", vault_aux_giant, NULL, 40, 4},
-	{"lovecraftian", vault_aux_cthulhu, NULL, 40, 4},
-	{"clone", vault_aux_symbol, vault_prep_symbol, 55, 3},
-	{"chapel", vault_aux_chapel, NULL, 55, 1},
-	{"dragon", vault_aux_dragon, vault_prep_dragon, 70, 4},
-	{"demon", vault_aux_demon, NULL, 80, 4},
-	{NULL, NULL, NULL, 0, 0},
+static const vault_aux_type pit_types[] =
+{
+	{"orc",		vault_aux_orc,		NULL,			7,	1},
+	{"troll",	vault_aux_troll,	NULL,			35,	4},
+	{"giant",	vault_aux_giant,	NULL,			70,	4},
+	{"lovecraftian",vault_aux_cthulhu,	NULL,			90,	8},
+	{"clone",	vault_aux_symbol,	vault_prep_symbol,	85,	3},
+	{"chapel",	vault_aux_chapel,	NULL,			85,	4},
+	{"dragon",	vault_aux_dragon,	vault_prep_dragon,	80,	4},
+	{"demon",	vault_aux_demon,	NULL,   		90,	4},
+	{NULL,		NULL,			NULL,			0,	0},
 };
 
 
@@ -1958,21 +1512,16 @@ static void build_type6(int by0, int bx0)
 
 	int align = 0;
 
-	cave_type *c_ptr;
-
-	vault_aux_type *n_ptr = pick_vault_type(pit_types);
+	const vault_aux_type *n_ptr = pick_vault_type(pit_types);
 
 	/* Try to allocate space for room. */
-	if (!room_alloc(25, 11, TRUE, by0, bx0, &xval, &yval))
-		return;
+	if (!room_alloc(25, 11, TRUE, by0, bx0, &xval, &yval)) return;
 
 	/* No type available */
-	if (!n_ptr)
-		return;
+	if (!n_ptr) return;
 
 	/* Process a preparation function if necessary */
-	if (n_ptr->prep_func)
-		(*(n_ptr->prep_func)) ();
+	if (n_ptr->prep_func) (*(n_ptr->prep_func))();
 
 	/* Large room */
 	y1 = yval - 4;
@@ -1980,32 +1529,14 @@ static void build_type6(int by0, int bx0)
 	x1 = xval - 11;
 	x2 = xval + 11;
 
-	/* Place the floor area */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		for (x = x1 - 1; x <= x2 + 1; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->feat = FEAT_FLOOR;
-			c_ptr->info |= (CAVE_ROOM);
-		}
-	}
+	/* Generate new room */
+	generate_room(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FALSE);
 
-	/* Place the outer walls */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		c_ptr = &cave[y][x1 - 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y][x2 + 1];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
-	for (x = x1 - 1; x <= x2 + 1; x++)
-	{
-		c_ptr = &cave[y1 - 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-		c_ptr = &cave[y2 + 1][x];
-		c_ptr->feat = FEAT_WALL_OUTER;
-	}
+	/* Generate outer walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+
+	/* Generate inner floors */
+	generate_fill(y1, x1, y2, x2, FEAT_FLOOR);
 
 	/* Advance to the center room */
 	y1 = y1 + 2;
@@ -2013,38 +1544,11 @@ static void build_type6(int by0, int bx0)
 	x1 = x1 + 2;
 	x2 = x2 - 2;
 
-	/* The inner walls */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		c_ptr = &cave[y][x1 - 1];
-		c_ptr->feat = FEAT_WALL_INNER;
-		c_ptr = &cave[y][x2 + 1];
-		c_ptr->feat = FEAT_WALL_INNER;
-	}
-	for (x = x1 - 1; x <= x2 + 1; x++)
-	{
-		c_ptr = &cave[y1 - 1][x];
-		c_ptr->feat = FEAT_WALL_INNER;
-		c_ptr = &cave[y2 + 1][x];
-		c_ptr->feat = FEAT_WALL_INNER;
-	}
+	/* Generate inner walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_INNER);
 
-	/* Place a secret door */
-	switch (randint(4))
-	{
-		case 1:
-			place_secret_door(y1 - 1, xval);
-			break;
-		case 2:
-			place_secret_door(y2 + 1, xval);
-			break;
-		case 3:
-			place_secret_door(yval, x1 - 1);
-			break;
-		case 4:
-			place_secret_door(yval, x2 + 1);
-			break;
-	}
+	/* Open the inner room with a secret door */
+	generate_door(y1 - 1, x1 - 1, y2 + 1, x2 + 1, TRUE);
 
 	/* Prepare allocation table */
 	get_mon_num_prep(n_ptr->hook_func, NULL);
@@ -2057,11 +1561,11 @@ static void build_type6(int by0, int bx0)
 		while (attempts--)
 		{
 			/* Get a (hard) monster type */
-			r_idx = get_mon_num(dun_level + 10);
+			r_idx = get_mon_num(p_ptr->depth + 10);
 
 			/* Decline incorrect alignment */
 			if (((align < 0) && (r_info[r_idx].flags3 & RF3_GOOD)) ||
-				((align > 0) && (r_info[r_idx].flags3 & RF3_EVIL)))
+			    ((align > 0) && (r_info[r_idx].flags3 & RF3_EVIL)))
 			{
 				continue;
 			}
@@ -2071,14 +1575,11 @@ static void build_type6(int by0, int bx0)
 		}
 
 		/* Notice failure */
-		if (!r_idx || !attempts)
-			return;
+		if (!r_idx || !attempts) return;
 
 		/* Note the alignment */
-		if (r_info[r_idx].flags3 & RF3_GOOD)
-			align++;
-		else if (r_info[r_idx].flags3 & RF3_EVIL)
-			align--;
+		if (r_info[r_idx].flags3 & RF3_GOOD) align++;
+		else if (r_info[r_idx].flags3 & RF3_EVIL) align--;
 
 		what[i] = r_idx;
 	}
@@ -2129,7 +1630,7 @@ static void build_type6(int by0, int bx0)
 	rating += 10;
 
 	/* (Sometimes) Cause a "special feeling" (for "Monster Pits") */
-	if ((dun_level <= 40) && (randint(dun_level * dun_level + 50) < 300))
+	if ((p_ptr->depth <= 40) && (randint1(p_ptr->depth * p_ptr->depth + 50) < 300))
 	{
 		good_item_flag = TRUE;
 	}
@@ -2137,77 +1638,78 @@ static void build_type6(int by0, int bx0)
 	/* Top and bottom rows */
 	for (x = xval - 9; x <= xval + 9; x++)
 	{
-		place_monster_aux(yval - 2, x, what[0], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(yval + 2, x, what[0], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(yval - 2, x, what[0],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(yval + 2, x, what[0],
+			 FALSE, FALSE, FALSE, FALSE);
 	}
 
 	/* Middle columns */
 	for (y = yval - 1; y <= yval + 1; y++)
 	{
-		place_monster_aux(y, xval - 9, what[0], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(y, xval + 9, what[0], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(y, xval - 9, what[0],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(y, xval + 9, what[0],
+			 FALSE, FALSE, FALSE, FALSE);
 
-		place_monster_aux(y, xval - 8, what[1], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(y, xval + 8, what[1], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(y, xval - 8, what[1],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(y, xval + 8, what[1],
+			 FALSE, FALSE, FALSE, FALSE);
 
-		place_monster_aux(y, xval - 7, what[1], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(y, xval + 7, what[1], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(y, xval - 7, what[1],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(y, xval + 7, what[1],
+			 FALSE, FALSE, FALSE, FALSE);
 
-		place_monster_aux(y, xval - 6, what[2], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(y, xval + 6, what[2], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(y, xval - 6, what[2],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(y, xval + 6, what[2],
+			 FALSE, FALSE, FALSE, FALSE);
 
-		place_monster_aux(y, xval - 5, what[2], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(y, xval + 5, what[2], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(y, xval - 5, what[2],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(y, xval + 5, what[2],
+			 FALSE, FALSE, FALSE, FALSE);
 
-		place_monster_aux(y, xval - 4, what[3], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(y, xval + 4, what[3], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(y, xval - 4, what[3],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(y, xval + 4, what[3],
+			 FALSE, FALSE, FALSE, FALSE);
 
-		place_monster_aux(y, xval - 3, what[3], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(y, xval + 3, what[3], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(y, xval - 3, what[3],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(y, xval + 3, what[3],
+			 FALSE, FALSE, FALSE, FALSE);
 
-		place_monster_aux(y, xval - 2, what[4], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(y, xval + 2, what[4], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(y, xval - 2, what[4],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(y, xval + 2, what[4],
+			 FALSE, FALSE, FALSE, FALSE);
 	}
 
 	/* Above/Below the center monster */
 	for (x = xval - 1; x <= xval + 1; x++)
 	{
-		place_monster_aux(yval + 1, x, what[5], FALSE, FALSE, FALSE,
-			FALSE);
-		place_monster_aux(yval - 1, x, what[5], FALSE, FALSE, FALSE,
-			FALSE);
+		(void)place_monster_aux(yval + 1, x, what[5],
+			 FALSE, FALSE, FALSE, FALSE);
+		(void)place_monster_aux(yval - 1, x, what[5],
+			 FALSE, FALSE, FALSE, FALSE);
 	}
 
 	/* Next to the center monster */
-	place_monster_aux(yval, xval + 1, what[6], FALSE, FALSE, FALSE, FALSE);
-	place_monster_aux(yval, xval - 1, what[6], FALSE, FALSE, FALSE, FALSE);
+	(void)place_monster_aux(yval, xval + 1, what[6],
+		 FALSE, FALSE, FALSE, FALSE);
+	(void)place_monster_aux(yval, xval - 1, what[6],
+		 FALSE, FALSE, FALSE, FALSE);
 
 	/* Center monster */
-	place_monster_aux(yval, xval, what[7], FALSE, FALSE, FALSE, FALSE);
+	(void)place_monster_aux(yval, xval, what[7], FALSE, FALSE, FALSE, FALSE);
 }
 
 
 /* coordinate translation code */
-static void coord_trans(int *x, int *y, int xoffset, int yoffset,
-	int transno)
+static void coord_trans(int *x, int *y, int xoffset, int yoffset, int transno)
 {
 	int i;
 	int temp;
@@ -2245,7 +1747,7 @@ static void coord_trans(int *x, int *y, int xoffset, int yoffset,
  * Hack -- fill in "vault" rooms
  */
 static void build_vault(int yval, int xval, int ymax, int xmax, cptr data,
-	int xoffset, int yoffset, int transno)
+		int xoffset, int yoffset, int transno)
 {
 	int dx, dy, x, y, i, j;
 
@@ -2281,8 +1783,7 @@ static void build_vault(int yval, int xval, int ymax, int xmax, cptr data,
 			}
 
 			/* Hack -- skip "non-grids" */
-			if (*t == ' ')
-				continue;
+			if (*t == ' ') continue;
 
 			/* Access the grid */
 			c_ptr = &cave[y][x];
@@ -2295,25 +1796,33 @@ static void build_vault(int yval, int xval, int ymax, int xmax, cptr data,
 
 			/* Analyze the grid */
 			switch (*t)
-			{
-					/* Granite wall (outer) */
+			{				
 				case '%':
+				{
+					/* Granite wall (outer) */
 					c_ptr->feat = FEAT_WALL_OUTER;
 					break;
-
-					/* Granite wall (inner) */
+				}
+				
 				case '#':
+				{
+					/* Granite wall (inner) */
 					c_ptr->feat = FEAT_WALL_INNER;
 					break;
+				}
 
-					/* Permanent wall (inner) */
+				
 				case 'X':
+				{
+					/* Permanent wall (inner) */
 					c_ptr->feat = FEAT_PERM_INNER;
 					break;
-
-					/* Treasure/trap */
+				}
+				
 				case '*':
-					if (rand_int(100) < 75)
+				{
+					/* Treasure/trap */
+					if (randint0(100) < 75)
 					{
 						place_object(y, x, FALSE, FALSE);
 					}
@@ -2322,16 +1831,21 @@ static void build_vault(int yval, int xval, int ymax, int xmax, cptr data,
 						place_trap(y, x);
 					}
 					break;
-
-					/* Secret doors */
+				}
+				
 				case '+':
+				{
+					/* Secret doors */
 					place_secret_door(y, x);
 					break;
+				}
 
-					/* Trap */
 				case '^':
+				{
+					/* Trap */
 					place_trap(y, x);
 					break;
+				}
 			}
 		}
 	}
@@ -2364,35 +1878,34 @@ static void build_vault(int yval, int xval, int ymax, int xmax, cptr data,
 			}
 
 			/* Hack -- skip "non-grids" */
-			if (*t == ' ')
-				continue;
+			if (*t == ' ') continue;
 
 			/* Analyze the symbol */
 			switch (*t)
 			{
-					/* Monster */
+				/* Monster */
 				case '&':
 				{
 					monster_level = base_level + 5;
-					place_monster(y, x, TRUE, TRUE);
+					(void)place_monster(y, x, TRUE, TRUE);
 					monster_level = base_level;
 					break;
 				}
 
-					/* Meaner monster */
+				/* Meaner monster */
 				case '@':
 				{
 					monster_level = base_level + 11;
-					place_monster(y, x, TRUE, TRUE);
+					(void)place_monster(y, x, TRUE, TRUE);
 					monster_level = base_level;
 					break;
 				}
 
-					/* Meaner monster, plus treasure */
+				/* Meaner monster, plus treasure */
 				case '9':
 				{
 					monster_level = base_level + 9;
-					place_monster(y, x, TRUE, TRUE);
+					(void)place_monster(y, x, TRUE, TRUE);
 					monster_level = base_level;
 					object_level = base_level + 7;
 					place_object(y, x, TRUE, FALSE);
@@ -2400,11 +1913,11 @@ static void build_vault(int yval, int xval, int ymax, int xmax, cptr data,
 					break;
 				}
 
-					/* Nasty monster and treasure */
+				/* Nasty monster and treasure */
 				case '8':
 				{
 					monster_level = base_level + 40;
-					place_monster(y, x, TRUE, TRUE);
+					(void)place_monster(y, x, TRUE, TRUE);
 					monster_level = base_level;
 					object_level = base_level + 20;
 					place_object(y, x, TRUE, TRUE);
@@ -2412,16 +1925,16 @@ static void build_vault(int yval, int xval, int ymax, int xmax, cptr data,
 					break;
 				}
 
-					/* Monster and/or object */
+				/* Monster and/or object */
 				case ',':
 				{
-					if (rand_int(100) < 50)
+					if (randint0(100) < 50)
 					{
 						monster_level = base_level + 3;
-						place_monster(y, x, TRUE, TRUE);
+						(void)place_monster(y, x, TRUE, TRUE);
 						monster_level = base_level;
 					}
-					if (rand_int(100) < 50)
+					if (randint0(100) < 50)
 					{
 						object_level = base_level + 7;
 						place_object(y, x, FALSE, FALSE);
@@ -2464,7 +1977,7 @@ static void build_vault(int yval, int xval, int ymax, int xmax, cptr data,
 					place_object(y, x, TRUE, FALSE);
 					object_level = base_level;
 				}
-					break;
+				break;
 			}
 		}
 	}
@@ -2489,19 +2002,25 @@ static void build_type7(int by0, int bx0)
 		dummy++;
 
 		/* Access a random vault record */
-		v_ptr = &v_info[rand_int(max_v_idx)];
+		v_ptr = &v_info[randint0(max_v_idx)];
 
 		/* Accept the first lesser vault */
-		if (v_ptr->typ == 7)
-			break;
+		if (v_ptr->typ == 7) break;
 	}
 
 	/* No lesser vault found */
-	if (!v_ptr)
-		return;
+	if (!v_ptr) return;
 
-	/* pick type of transformation (0-7) */
-	transno = rand_int(8);
+	if (!one_in_(3))
+	{
+		/* pick type of transformation (0-7) */
+		transno = randint0(8);
+	}
+	else
+	{
+		/* No change */
+		transno = 3;
+	}
 
 	/* calculate offsets */
 	x = v_ptr->wid;
@@ -2528,15 +2047,13 @@ static void build_type7(int by0, int bx0)
 	}
 
 	/* Try to allocate space for room. */
-	if (!room_alloc(abs(x), abs(y), FALSE, by0, bx0, &xval, &yval))
-		return;
+	if (!room_alloc(ABS(x), ABS(y), FALSE, by0, bx0, &xval, &yval)) return;
 
 	if (dummy >= SAFE_MAX_ATTEMPTS)
 	{
 		if (cheat_room)
-		{
 			msg_print("Warning! Could not place lesser vault!");
-		}
+
 		return;
 	}
 
@@ -2546,22 +2063,21 @@ static void build_type7(int by0, int bx0)
 #endif
 
 	/* Message */
-	if (cheat_room)
-		msg_format("%s", v_name + v_ptr->name);
+	if (cheat_room) msg_format("%s", v_name + v_ptr->name);
 
 	/* Boost the rating */
 	rating += v_ptr->rat;
 
 	/* (Sometimes) Cause a special feeling */
-	if ((dun_level <= 50) ||
-		(randint((dun_level - 40) * (dun_level - 40) + 50) < 400))
+	if ((p_ptr->depth <= 50) ||
+		(randint1((p_ptr->depth - 40) * (p_ptr->depth - 40) + 50) < 400))
 	{
 		good_item_flag = TRUE;
 	}
 
 	/* Hack -- Build the vault */
-	build_vault(yval, xval, v_ptr->hgt, v_ptr->wid, v_text + v_ptr->text,
-		xoffset, yoffset, transno);
+	build_vault(yval, xval, v_ptr->hgt, v_ptr->wid,
+	            v_text + v_ptr->text, xoffset, yoffset, transno);
 }
 
 
@@ -2583,19 +2099,25 @@ static void build_type8(int by0, int bx0)
 		dummy++;
 
 		/* Access a random vault record */
-		v_ptr = &v_info[rand_int(max_v_idx)];
+		v_ptr = &v_info[randint0(max_v_idx)];
 
 		/* Accept the first greater vault */
-		if (v_ptr->typ == 8)
-			break;
+		if (v_ptr->typ == 8) break;
 	}
 
 	/* No greater vault found */
-	if (!v_ptr)
-		return;
+	if (!v_ptr) return;
 
-	/* pick type of transformation (0-7) */
-	transno = rand_int(8);
+	if (!one_in_(3))
+	{
+		/* pick type of transformation (0-7) */
+		transno = randint0(8);
+	}
+	else
+	{
+		/* No Change */
+		transno = 3;
+	}
 
 	/* calculate offsets */
 	x = v_ptr->wid;
@@ -2605,7 +2127,7 @@ static void build_type8(int by0, int bx0)
 
 	if (x < 0)
 	{
-		xoffset = -x - 1;
+		xoffset = - x - 1;
 	}
 	else
 	{
@@ -2614,7 +2136,7 @@ static void build_type8(int by0, int bx0)
 
 	if (y < 0)
 	{
-		yoffset = -y - 1;
+		yoffset = - y - 1;
 	}
 	else
 	{
@@ -2622,1035 +2144,90 @@ static void build_type8(int by0, int bx0)
 	}
 
 	/* Try to allocate space for room.  If fails, exit */
-	if (!room_alloc(abs(x), abs(y), FALSE, by0, bx0, &xval, &yval))
-		return;
+	if (!room_alloc(ABS(x), ABS(y), FALSE, by0, bx0, &xval, &yval)) return;
 
 	if (dummy >= SAFE_MAX_ATTEMPTS)
 	{
 		if (cheat_room)
-		{
 			msg_print("Warning! Could not place greater vault!");
-		}
+
 		return;
 	}
 
 
 #ifdef FORCE_V_IDX
-	v_ptr = &v_info[76 + randint(3)];
+	v_ptr = &v_info[rand_range(76, 79)];
 #endif
 
 	/* Message */
-	if (cheat_room)
-		msg_format("%s", v_name + v_ptr->name);
+	if (cheat_room) msg_format("%s", v_name + v_ptr->name);
 
 	/* Boost the rating */
 	rating += v_ptr->rat;
 
 	/* (Sometimes) Cause a special feeling */
-	if ((dun_level <= 50) ||
-		(randint((dun_level - 40) * (dun_level - 40) + 50) < 400))
+	if ((p_ptr->depth <= 50) ||
+	    (randint1((p_ptr->depth - 40) * (p_ptr->depth - 40) + 50) < 400))
 	{
 		good_item_flag = TRUE;
 	}
 
 	/* Hack -- Build the vault */
-	build_vault(yval, xval, v_ptr->hgt, v_ptr->wid, v_text + v_ptr->text,
-		xoffset, yoffset, transno);
-}
-
-
-/*
- * Structure to hold all "fill" data
- */
-
-typedef struct fill_data_type fill_data_type;
-
-struct fill_data_type
-{
-	/* area size */
-	int xmin;
-	int ymin;
-	int xmax;
-	int ymax;
-
-	/* cutoffs */
-	int c1;
-	int c2;
-	int c3;
-
-	/* features to fill with */
-	int feat1;
-	int feat2;
-	int feat3;
-
-	/* number of filled squares */
-	int amount;
-};
-
-static fill_data_type fill_data;
-
-
-/* Store routine for the fractal cave generator */
-/* this routine probably should be an inline function or a macro. */
-static void store_height(int x, int y, int val)
-{
-	/* if on boundary set val > cutoff so walls are not as square */
-	if (((x == fill_data.xmin) || (y == fill_data.ymin) ||
-			(x == fill_data.xmax) || (y == fill_data.ymax)) &&
-		(val <= fill_data.c1)) val = fill_data.c1 + 1;
-
-	/* store the value in height-map format */
-	cave[y][x].feat = val;
-
-	return;
-}
-
-
-/*
-* Explanation of the plasma fractal algorithm:
-*
-* A grid of points is created with the properties of a 'height-map'
-* This is done by making the corners of the grid have a random value.
-* The grid is then subdivided into one with twice the resolution.
-* The new points midway between two 'known' points can be calculated
-* by taking the average value of the 'known' ones and randomly adding
-* or subtracting an amount proportional to the distance between those
-* points.  The final 'middle' points of the grid are then calculated
-* by averaging all four of the originally 'known' corner points.  An
-* random amount is added or subtracted from this to get a value of the
-* height at that point.  The scaling factor here is adjusted to the
-* slightly larger distance diagonally as compared to orthogonally.
-*
-* This is then repeated recursively to fill an entire 'height-map'
-* A rectangular map is done the same way, except there are different
-* scaling factors along the x and y directions.
-*
-* A hack to change the amount of correlation between points is done using
-* the grd variable.  If the current step size is greater than grd then
-* the point will be random, otherwise it will be calculated by the
-* above algorithm.  This makes a maximum distance at which two points on
-* the height map can affect each other.
-*
-* How fractal caves are made:
-*
-* When the map is complete, a cut-off value is used to create a cave.
-* Heights below this value are "floor", and heights above are "wall".
-* This also can be used to create lakes, by adding more height levels
-* representing shallow and deep water/ lava etc.
-*
-* The grd variable affects the width of passages.
-* The roug variable affects the roughness of those passages
-*
-* The tricky part is making sure the created cave is connected.  This
-* is done by 'filling' from the inside and only keeping the 'filled'
-* floor.  Walls bounding the 'filled' floor are also kept.  Everything
-* else is converted to the normal granite FEAT_WALL_EXTRA.
- */
-
-
-/*
- *  Note that this uses the cave.feat array in a very hackish way
- *  the values are first set to zero, and then each array location
- *  is used as a "heightmap"
- *  The heightmap then needs to be converted back into the "feat" format.
- *
- *  grd=level at which fractal turns on.  smaller gives more mazelike caves
- *  roug=roughness level.  16=normal.  higher values make things more convoluted
- *    small values are good for smooth walls.
- *  size=length of the side of the square cave system.
- */
-static void generate_hmap(int y0, int x0, int xsiz, int ysiz, int grd,
-	int roug, int cutoff)
-{
-	int xhsize, yhsize, xsize, ysize, maxsize;
-
-	/*
-	 * fixed point variables- these are stored as 256 x normal value
-	 * this gives 8 binary places of fractional part + 8 places of normal part
-	 */
-
-	u16b xstep, xhstep, ystep, yhstep;
-	u16b xstep2, xhstep2, ystep2, yhstep2;
-	u16b i, j, ii, jj, diagsize, xxsize, yysize;
-
-	/* Cache for speed */
-	u16b xm, xp, ym, yp;
-
-	/* redefine size so can change the value if out of range */
-	xsize = xsiz;
-	ysize = ysiz;
-
-	/* Paranoia about size of the system of caves */
-	if (xsize > 254)
-		xsize = 254;
-	if (xsize < 4)
-		xsize = 4;
-	if (ysize > 254)
-		ysize = 254;
-	if (ysize < 4)
-		ysize = 4;
-
-	/* get offsets to middle of array */
-	xhsize = xsize / 2;
-	yhsize = ysize / 2;
-
-	/* fix rounding problem */
-	xsize = xhsize * 2;
-	ysize = yhsize * 2;
-
-	/* get limits of region */
-	fill_data.xmin = x0 - xhsize;
-	fill_data.ymin = y0 - yhsize;
-	fill_data.xmax = x0 + xhsize;
-	fill_data.ymax = y0 + yhsize;
-
-	/* Store cutoff in global for quick access */
-	fill_data.c1 = cutoff;
-
-	/*
-	 * * Scale factor for middle points:
-	 * * About sqrt(2) * 256 - correct for a square lattice
-	 * * approximately correct for everything else.
-	 */
-	diagsize = 362;
-
-	/* maximum of xsize and ysize */
-	maxsize = (xsize > ysize) ? xsize : ysize;
-
-	/* Clear the section */
-	for (i = 0; i <= xsize; i++)
-	{
-		for (j = 0; j <= ysize; j++)
-		{
-			/* 255 is a flag for "not done yet" */
-			cave[(int) (fill_data.ymin + j)][(int) (fill_data.xmin +
-					i)].feat = 255;
-			/* Clear icky flag because may be redoing the cave */
-			cave[(int) (fill_data.ymin + j)][(int) (fill_data.xmin +
-					i)].info &= ~(CAVE_ICKY);
-		}
-	}
-
-	/* Boundaries are walls */
-	cave[fill_data.ymin][fill_data.xmin].feat = maxsize;
-	cave[fill_data.ymax][fill_data.xmin].feat = maxsize;
-	cave[fill_data.ymin][fill_data.xmax].feat = maxsize;
-	cave[fill_data.ymax][fill_data.xmax].feat = maxsize;
-
-	/* Set the middle square to be an open area. */
-	cave[y0][x0].feat = 0;
-
-	/* Initialize the step sizes */
-	xstep = xhstep = xsize * 256;
-	ystep = yhstep = ysize * 256;
-	xxsize = xsize * 256;
-	yysize = ysize * 256;
-
-	/*
-	 * Fill in the rectangle with fractal height data -
-	 * like the 'plasma fractal' in fractint.
-	 */
-	while ((xhstep > 256) || (yhstep > 256))
-	{
-		/* Halve the step sizes */
-		xstep = xhstep;
-		xhstep /= 2;
-		ystep = yhstep;
-		yhstep /= 2;
-
-		/* cache well used values */
-		xstep2 = xstep / 256;
-		ystep2 = ystep / 256;
-
-		xhstep2 = xhstep / 256;
-		yhstep2 = yhstep / 256;
-
-		/* middle top to bottom. */
-		for (i = xhstep; i <= xxsize - xhstep; i += xstep)
-		{
-			for (j = 0; j <= yysize; j += ystep)
-			{
-				/* cache often used values */
-				ii = i / 256 + fill_data.xmin;
-				jj = j / 256 + fill_data.ymin;
-
-				/* Test square */
-				if (cave[jj][ii].feat == 255)
-				{
-					if (xhstep2 > grd)
-					{
-						/* If greater than 'grid' level then is random */
-						store_height(ii, jj, randint(maxsize));
-					}
-					else
-					{
-						/* Average of left and right points +random bit */
-						store_height(ii, jj,
-							(cave[jj][fill_data.xmin + (i -
-					   xhstep) / 256].feat + cave[jj][fill_data.xmin + (i +
-										xhstep) / 256].feat) / 2 +
-							(randint(xstep2) - xhstep2) * roug / 16);
-					}
-				}
-			}
-		}
-
-
-		/* middle left to right. */
-		for (j = yhstep; j <= yysize - yhstep; j += ystep)
-		{
-			for (i = 0; i <= xxsize; i += xstep)
-			{
-				/* cache often used values */
-				ii = i / 256 + fill_data.xmin;
-				jj = j / 256 + fill_data.ymin;
-
-				/* Test square */
-				if (cave[jj][ii].feat == 255)
-				{
-					if (xhstep2 > grd)
-					{
-						/* If greater than 'grid' level then is random */
-						store_height(ii, jj, randint(maxsize));
-					}
-					else
-					{
-						/* Average of up and down points +random bit */
-						store_height(ii, jj,
-							(cave[fill_data.ymin + (j -
-					   yhstep) / 256][ii].feat + cave[fill_data.ymin + (j +
-										yhstep) / 256][ii].feat) / 2 +
-							(randint(ystep2) - yhstep2) * roug / 16);
-					}
-				}
-			}
-		}
-
-		/* center. */
-		for (i = xhstep; i <= xxsize - xhstep; i += xstep)
-		{
-			for (j = yhstep; j <= yysize - yhstep; j += ystep)
-			{
-				/* cache often used values */
-				ii = i / 256 + fill_data.xmin;
-				jj = j / 256 + fill_data.ymin;
-
-				/* Test square */
-				if (cave[jj][ii].feat == 255)
-				{
-					if (xhstep2 > grd)
-					{
-						/* If greater than 'grid' level then is random */
-						store_height(ii, jj, randint(maxsize));
-					}
-					else
-					{
-						/* Cache reused values. */
-						xm = fill_data.xmin + (i - xhstep) / 256;
-						xp = fill_data.xmin + (i + xhstep) / 256;
-						ym = fill_data.ymin + (j - yhstep) / 256;
-						yp = fill_data.ymin + (j + yhstep) / 256;
-
-						/* 
-						 * Average over all four corners + scale by diagsize to
-						 * reduce the effect of the square grid on the shape of the fractal
-						 */
-						store_height(ii, jj,
-							(cave[ym][xm].feat + cave[yp][xm].feat +
-								cave[ym][xp].feat +
-								cave[yp][xp].feat) / 4 + (randint(xstep2) -
-								xhstep2) * (diagsize / 16) / 256 * roug);
-					}
-				}
-			}
-		}
-	}
-}
-
-
-static bool hack_isnt_wall(int y, int x, int c1, int c2, int c3, int feat1,
-	int feat2, int feat3)
-{
-	/*
-	 * function used to convert from height-map back to the
-	 *  normal angband cave format
-	 */
-	if (cave[y][x].info & CAVE_ICKY)
-	{
-		/* already done */
-		return FALSE;
-	}
-	else
-	{
-		/* Show that have looked at this square */
-		cave[y][x].info |= (CAVE_ICKY);
-
-		/* Use cutoffs c1-c3 to allocate regions of floor /water/ lava etc. */
-		if (cave[y][x].feat <= c1)
-		{
-			/* 25% of the time use the other tile : it looks better this way */
-			if (randint(100) < 75)
-			{
-				cave[y][x].feat = feat1;
-				return TRUE;
-			}
-			else
-			{
-				cave[y][x].feat = feat2;
-				return TRUE;
-			}
-		}
-		else if (cave[y][x].feat <= c2)
-		{
-			/* 25% of the time use the other tile : it looks better this way */
-			if (randint(100) < 75)
-			{
-				cave[y][x].feat = feat2;
-				return TRUE;
-			}
-			else
-			{
-				cave[y][x].feat = feat1;
-				return TRUE;
-			}
-		}
-		else if (cave[y][x].feat <= c3)
-		{
-			cave[y][x].feat = feat3;
-			return TRUE;
-		}
-		/* if greater than cutoff then is a wall */
-		else
-		{
-			cave[y][x].feat = FEAT_WALL_OUTER;
-			return FALSE;
-		}
-	}
-}
-
-
-
-
-/*
- * Fill the fractal height-map using the features specified in in fill_data.
- *
- * This routine is similar to the method used to update the monster flow
- * information.  It uses the temp grids as a circular queue.
- */
-static void cave_fill(byte y, byte x)
-{
-
-	int i, j, d;
-	int ty, tx;
-
-	int flow_tail = 1;
-	int flow_head = 0;
-
-
-	/*** Start Grid ***/
-
-	/* Enqueue that entry */
-	temp_y[0] = y;
-	temp_x[0] = x;
-
-
-	/* Now process the queue */
-	while (flow_head != flow_tail)
-	{
-		/* Extract the next entry */
-		ty = temp_y[flow_head];
-		tx = temp_x[flow_head];
-
-		/* Forget that entry */
-		if (++flow_head == TEMP_MAX)
-			flow_head = 0;
-
-		/* Add the "children" */
-		for (d = 0; d < 8; d++)
-		{
-			int old_head = flow_tail;
-
-			/* Child location */
-			j = ty + ddy_ddd[d];
-			i = tx + ddx_ddd[d];
-
-			/* Paranoia Don't leave the cave */
-			if (!in_bounds(j, i))
-				return;
-
-			/* If within bounds */
-			if ((i > fill_data.xmin) && (i < fill_data.xmax) &&
-				(j > fill_data.ymin) && (j < fill_data.ymax))
-			{
-				/* If not a wall or floor done before */
-				if (hack_isnt_wall(j, i, fill_data.c1, fill_data.c2,
-						fill_data.c3, fill_data.feat1, fill_data.feat2,
-						fill_data.feat3))
-				{
-
-					/* Enqueue that entry */
-					temp_y[flow_tail] = j;
-					temp_x[flow_tail] = i;
-
-					/* Advance the queue */
-					if (++flow_tail == TEMP_MAX)
-						flow_tail = 0;
-
-					/* Hack -- Overflow by forgetting new entry */
-					if (flow_tail == flow_head)
-					{
-						flow_tail = old_head;
-					}
-					else
-					{
-						/* keep tally of size of cave system */
-						(fill_data.amount)++;
-					}
-				}
-			}
-			else
-			{
-				/* affect boundary */
-				cave[j][i].info |= CAVE_ICKY;
-			}
-		}
-	}
-}
-
-
-static bool generate_fracave(int y0, int x0, int xsize, int ysize,
-	int cutoff, bool light, bool room)
-{
-	int x, y, i, xhsize, yhsize;
-
-
-	/* offsets to middle from corner */
-	xhsize = xsize / 2;
-	yhsize = ysize / 2;
-
-
-	/*
-	 * select region connected to center of cave system
-	 * this gets rid of alot of isolated one-sqaures that
-	 * can make teleport traps instadeaths...
-	 */
-
-	/* cutoffs */
-	fill_data.c1 = cutoff;
-	fill_data.c2 = 0;
-	fill_data.c3 = 0;
-
-	/* features to fill with */
-	fill_data.feat1 = FEAT_FLOOR;
-	fill_data.feat2 = FEAT_FLOOR;
-	fill_data.feat3 = FEAT_FLOOR;
-
-	/* number of filled squares */
-	fill_data.amount = 0;
-
-	cave_fill((byte) y0, (byte) x0);
-
-	/* if tally too small, try again */
-	if (fill_data.amount < 10)
-	{
-		/* too small - clear area and try again later */
-		for (x = 0; x <= xsize; ++x)
-		{
-			for (y = 0; y <= ysize; ++y)
-			{
-				cave[y0 + y - yhsize][x0 + x - xhsize].feat =
-					FEAT_WALL_EXTRA;
-				cave[y0 + y - yhsize][x0 + x - xhsize].info &=
-					~(CAVE_ICKY | CAVE_ROOM);
-			}
-		}
-		return FALSE;
-	}
-
-	/*
-	 * Do boundarys-check to see if they are next to a filled region
-	 * If not then they are set to normal granite
-	 * If so then they are marked as room walls.
-	 */
-	for (i = 0; i <= xsize; ++i)
-	{
-		/* top boundary */
-		if ((cave[0 + y0 - yhsize][i + x0 - xhsize].info & CAVE_ICKY) &&
-			(room))
-		{
-			/* Next to a 'filled' region? - set to be room walls */
-			cave[y0 + 0 - yhsize][x0 + i - xhsize].feat = FEAT_WALL_OUTER;
-			if (light)
-				cave[y0 + 0 - yhsize][x0 + i - xhsize].info |= (CAVE_GLOW);
-			cave[y0 + 0 - yhsize][x0 + i - xhsize].info |= (CAVE_ROOM);
-			cave[y0 + 0 - yhsize][x0 + i - xhsize].feat = FEAT_WALL_OUTER;
-		}
-		else
-		{
-			/* set to be normal granite */
-			cave[y0 + 0 - yhsize][x0 + i - xhsize].feat = FEAT_WALL_EXTRA;
-		}
-
-		/* bottom boundary */
-		if ((cave[ysize + y0 - yhsize][i + x0 - xhsize].info & CAVE_ICKY)
-			&& (room))
-		{
-			/* Next to a 'filled' region? - set to be room walls */
-			cave[y0 + ysize - yhsize][x0 + i - xhsize].feat =
-				FEAT_WALL_OUTER;
-			if (light)
-				cave[y0 + ysize - yhsize][x0 + i - xhsize].info |=
-					(CAVE_GLOW);
-			cave[y0 + ysize - yhsize][x0 + i - xhsize].info |= (CAVE_ROOM);
-			cave[y0 + ysize - yhsize][x0 + i - xhsize].feat =
-				FEAT_WALL_OUTER;
-		}
-		else
-		{
-			/* set to be normal granite */
-			cave[y0 + ysize - yhsize][x0 + i - xhsize].feat =
-				FEAT_WALL_EXTRA;
-		}
-
-		/* clear the icky flag-don't need it any more */
-		cave[y0 + 0 - yhsize][x0 + i - xhsize].info &= ~(CAVE_ICKY);
-		cave[y0 + ysize - yhsize][x0 + i - xhsize].info &= ~(CAVE_ICKY);
-	}
-
-	/* Do the left and right boundaries minus the corners (done above) */
-	for (i = 1; i < ysize; ++i)
-	{
-		/* left boundary */
-		if ((cave[i + y0 - yhsize][0 + x0 - xhsize].info & CAVE_ICKY) &&
-			room)
-		{
-			/* room boundary */
-			cave[y0 + i - yhsize][x0 + 0 - xhsize].feat = FEAT_WALL_OUTER;
-			if (light)
-				cave[y0 + i - yhsize][x0 + 0 - xhsize].info |= (CAVE_GLOW);
-			cave[y0 + i - yhsize][x0 + 0 - xhsize].info |= (CAVE_ROOM);
-			cave[y0 + i - yhsize][x0 + 0 - xhsize].feat = FEAT_WALL_OUTER;
-		}
-		else
-		{
-			/* outside room */
-			cave[y0 + i - yhsize][x0 + 0 - xhsize].feat = FEAT_WALL_EXTRA;
-		}
-		/* right boundary */
-		if ((cave[i + y0 - yhsize][xsize + x0 - xhsize].info & CAVE_ICKY)
-			&& room)
-		{
-			/* room boundary */
-			cave[y0 + i - yhsize][x0 + xsize - xhsize].feat =
-				FEAT_WALL_OUTER;
-			if (light)
-				cave[y0 + i - yhsize][x0 + xsize - xhsize].info |=
-					(CAVE_GLOW);
-			cave[y0 + i - yhsize][x0 + xsize - xhsize].info |= (CAVE_ROOM);
-			cave[y0 + i - yhsize][x0 + xsize - xhsize].feat =
-				FEAT_WALL_OUTER;
-		}
-		else
-		{
-			/* outside room */
-			cave[y0 + i - yhsize][x0 + xsize - xhsize].feat =
-				FEAT_WALL_EXTRA;
-		}
-
-		/* clear icky flag -done with it */
-		cave[y0 + i - yhsize][x0 + 0 - xhsize].info &= ~(CAVE_ICKY);
-		cave[y0 + i - yhsize][x0 + xsize - xhsize].info &= ~(CAVE_ICKY);
-	}
-
-
-	/* Do the rest: convert back to the normal format */
-	for (x = 1; x < xsize; ++x)
-	{
-		for (y = 1; y < ysize; ++y)
-		{
-			if ((cave[y0 + y - yhsize][x0 + x - xhsize].feat == FEAT_FLOOR)
-				&& (cave[y0 + y - yhsize][x0 + x -
-						xhsize].info & CAVE_ICKY))
-			{
-				/* Clear the icky flag in the filled region */
-				cave[y0 + y - yhsize][x0 + x - xhsize].info &= ~CAVE_ICKY;
-
-				/* Set appropriate flags */
-				if (light)
-					cave[y0 + y - yhsize][x0 + x - xhsize].info |=
-						(CAVE_GLOW);
-				if (room)
-					cave[y0 + y - yhsize][x0 + x - xhsize].info |=
-						(CAVE_ROOM);
-			}
-			else if ((cave[y0 + y - yhsize][x0 + x - xhsize].feat ==
-					FEAT_WALL_OUTER) &&
-				(cave[y0 + y - yhsize][x0 + x - xhsize].info & CAVE_ICKY))
-			{
-				/* Walls */
-				cave[y0 + y - yhsize][x0 + x - xhsize].info &=
-					~(CAVE_ICKY);
-				if (light)
-					cave[y0 + y - yhsize][x0 + x - xhsize].info |=
-						(CAVE_GLOW);
-				if (room)
-				{
-					cave[y0 + y - yhsize][x0 + x - xhsize].info |=
-						(CAVE_ROOM);
-				}
-				else
-				{
-
-					cave[y0 + y - yhsize][x0 + x - xhsize].feat =
-						FEAT_WALL_EXTRA;
-					cave[y0 + y - yhsize][x0 + x - xhsize].info &=
-						~(CAVE_ROOM);
-				}
-			}
-			else
-			{
-				/* Clear the unconnected regions */
-				cave[y0 + y - yhsize][x0 + x - xhsize].feat =
-					FEAT_WALL_EXTRA;
-				cave[y0 + y - yhsize][x0 + x - xhsize].info &=
-					~(CAVE_ICKY | CAVE_ROOM);
-			}
-		}
-	}
-
-	/*
-	 * XXX XXX XXX There is a slight problem when tunnels pierce the caves:
-	 * Extra doors appear inside the system.  (Its not very noticeable though.)
-	 * This can be removed by "filling" from the outside in.  This allows a separation
-	 * from FEAT_WALL_OUTER with FEAT_WALL_INNER.  (Internal walls are  F.W.OUTER instead.)
-	 * The extra effort for what seems to be only a minor thing (even non-existant if you
-	 * think of the caves not as normal rooms, but as holes in the dungeon), doesn't seem
-	 * worth it.
-	 */
-
-	return TRUE;
+	build_vault(yval, xval, v_ptr->hgt, v_ptr->wid,
+	            v_text + v_ptr->text, xoffset, yoffset, transno);
 }
 
 
 
 /*
- * Driver routine to create fractal cave system
+ * Type 9 -- Fractal cave system
  */
 static void build_type9(int by0, int bx0)
 {
-	int grd, roug, cutoff, xsize, ysize, y0, x0;
+	int grd, roug, cutoff, xsize, ysize, xhsize, yhsize, y0, x0;
 
-	bool done, light, room;
+	bool done, light;
 
-	/* get size: note 'Evenness' */
-	xsize = randint(22) * 2 + 6;
-	ysize = randint(15) * 2 + 6;
+	/* get size: note 'Evenness'*/
+	xsize = randint1(22) * 2 + 6;
+	ysize = randint1(10) * 2 + 6;
+	
+	/* round to make sizes even */
+	xhsize = (xsize - 1) / 2;
+	yhsize = (ysize - 1) / 2;
+	xsize = xhsize * 2;
+	ysize = yhsize * 2;
 
 	/* Try to allocate space for room.  If fails, exit */
-	if (!room_alloc(xsize + 1, ysize + 1, FALSE, by0, bx0, &x0, &y0))
-		return;
+	if (!room_alloc(xsize + 1, ysize + 1, FALSE, by0, bx0, &x0, &y0)) return;
 
 	light = done = FALSE;
-	room = TRUE;
 
-	if (dun_level <= randint(25))
-		light = TRUE;
+	if (p_ptr->depth <= randint1(25)) light = TRUE;
 
 	while (!done)
 	{
 		/* Note: size must be even or there are rounding problems
-		 * * This causes the tunnels not to connect properly to the room */
+		* This causes the tunnels not to connect properly to the room */
 
 		/* testing values for these parameters feel free to adjust */
-		grd = 1 << (rand_int(4));
+		grd = 1 << (randint0(4));
 
 		/* want average of about 16 */
-		roug = randint(8) * randint(4);
+		roug = randint1(8) * randint1(4);
 
 		/* about size/2 */
-		cutoff =
-			randint(xsize / 4) + randint(ysize / 4) + randint(xsize / 4) +
-			randint(ysize / 4);
+		cutoff = randint1(xsize / 4) + randint1(ysize / 4) +
+		         randint1(xsize / 4) + randint1(ysize / 4);
 
 		/* make it */
 		generate_hmap(y0, x0, xsize, ysize, grd, roug, cutoff);
 
 		/* Convert to normal format + clean up */
-		done = generate_fracave(y0, x0, xsize, ysize, cutoff, light, room);
+		done = generate_fracave(y0, x0, xsize, ysize, cutoff, light);
 	}
 }
 
-#ifdef ALLOW_CAVERNS_AND_LAKES
-/*
- * Builds a cave system in the center of the dungeon.
- */
-void build_cavern(void)
-{
-	int grd, roug, cutoff, xsize, ysize, x0, y0;
-	bool done, light;
-
-	light = done = FALSE;
-	if (dun_level <= randint(50))
-		light = TRUE;
-
-	/* Make a cave the size of the dungeon */
-	xsize = cur_wid - 1;
-	ysize = cur_hgt - 1;
-	x0 = xsize / 2;
-	y0 = ysize / 2;
-
-	/* Paranoia: make size even */
-	xsize = x0 * 2;
-	ysize = y0 * 2;
-
-	while (!done)
-	{
-		/* testing values for these parameters: feel free to adjust */
-		grd = randint(4) + 4;
-
-		/* want average of about 16 */
-		roug = randint(8) * randint(4);
-
-		/* about size/2 */
-		cutoff = xsize / 2;
-
-		/* make it */
-		generate_hmap(y0 + 1, x0 + 1, xsize, ysize, grd, roug, cutoff);
-
-		/* Convert to normal format+ clean up */
-		done =
-			generate_fracave(y0 + 1, x0 + 1, xsize, ysize, cutoff, light,
-			FALSE);
-	}
-}
-
-static bool generate_lake(int y0, int x0, int xsize, int ysize, int c1,
-	int c2, int c3, int type)
-{
-	int x, y, i, xhsize, yhsize;
-	int feat1, feat2, feat3;
-
-	/* offsets to middle from corner */
-	xhsize = xsize / 2;
-	yhsize = ysize / 2;
-
-	/* Get features based on type */
-	switch (type)
-	{
-		case 1:
-		{
-			/* Lava */
-			feat1 = FEAT_DEEP_LAVA;
-			feat2 = FEAT_SHAL_LAVA;
-			feat3 = FEAT_FLOOR;
-		};
-			break;
-		case 2:
-		{
-			/* Water */
-			feat1 = FEAT_DEEP_WATER;
-			feat2 = FEAT_SHAL_WATER;
-			feat3 = FEAT_FLOOR;
-		};
-			break;
-		case 3:
-		{
-			/* Collapsed cave */
-			feat1 = FEAT_FLOOR;
-			feat2 = FEAT_FLOOR;
-			feat3 = FEAT_RUBBLE;
-		};
-			break;
-		case 4:
-		{
-			/* Earth vault */
-			feat1 = FEAT_RUBBLE;
-			feat2 = FEAT_FLOOR;
-			feat3 = FEAT_RUBBLE;
-		};
-			break;
-		case 5:
-		{
-			/* Air vault */
-			feat1 = FEAT_FLOOR;
-			feat2 = FEAT_TREES;
-			feat3 = FEAT_FLOOR;
-		};
-			break;
-		case 6:
-		{
-			/* Water vault */
-			feat1 = FEAT_SHAL_WATER;
-			feat2 = FEAT_DEEP_WATER;
-			feat3 = FEAT_SHAL_WATER;
-		};
-			break;
-		case 7:
-		{
-			/* Fire Vault */
-			feat1 = FEAT_SHAL_LAVA;
-			feat2 = FEAT_DEEP_LAVA;
-			feat3 = FEAT_SHAL_LAVA;
-		};
-			break;
-
-			/* Paranoia */
-		default:
-			return FALSE;
-	}
-
-	/*
-	 * select region connected to center of cave system
-	 * this gets rid of alot of isolated one-sqaures that
-	 * can make teleport traps instadeaths...
-	 */
-
-	/* cutoffs */
-	fill_data.c1 = c1;
-	fill_data.c2 = c2;
-	fill_data.c3 = c3;
-
-	/* features to fill with */
-	fill_data.feat1 = feat1;
-	fill_data.feat2 = feat2;
-	fill_data.feat3 = feat3;
-
-	/* number of filled squares */
-	fill_data.amount = 0;
-
-	/* select region connected to center of cave system
-	 * * this gets rid of alot of isolated one-sqaures that
-	 * * can make teleport traps instadeaths... */
-	cave_fill((byte) y0, (byte) x0);
-
-	/* if tally too small, try again */
-	if (fill_data.amount < 10)
-	{
-		/* too small -clear area and try again later */
-		for (x = 0; x <= xsize; ++x)
-		{
-			for (y = 0; y <= ysize; ++y)
-			{
-				cave[y0 + y - yhsize][x0 + x - xhsize].feat =
-					FEAT_WALL_EXTRA;
-				cave[y0 + y - yhsize][x0 + x - xhsize].info &=
-					~(CAVE_ICKY);
-			}
-		}
-		return FALSE;
-	}
-
-	/* Do boundarys- set to normal granite */
-	for (i = 0; i <= xsize; ++i)
-	{
-		cave[y0 + 0 - yhsize][x0 + i - xhsize].feat = FEAT_WALL_EXTRA;
-		cave[y0 + ysize - yhsize][x0 + i - xhsize].feat = FEAT_WALL_EXTRA;
-
-		/* clear the icky flag-don't need it any more */
-		cave[y0 + 0 - yhsize][x0 + i - xhsize].info &= ~(CAVE_ICKY);
-		cave[y0 + ysize - yhsize][x0 + i - xhsize].info &= ~(CAVE_ICKY);
-	}
-
-	/* Do the left and right boundaries minus the corners (done above) */
-
-	for (i = 1; i < ysize; ++i)
-	{
-		cave[y0 + i - yhsize][x0 + 0 - xhsize].feat = FEAT_WALL_EXTRA;
-		cave[y0 + i - yhsize][x0 + xsize - xhsize].feat = FEAT_WALL_EXTRA;
-
-		/* clear icky flag -done with it */
-		cave[y0 + i - yhsize][x0 + 0 - xhsize].info &= ~(CAVE_ICKY);
-		cave[y0 + i - yhsize][x0 + xsize - xhsize].info &= ~(CAVE_ICKY);
-	}
-
-
-	/* Do the rest: convert back to the normal format */
-	for (x = 1; x < xsize; ++x)
-	{
-		for (y = 1; y < ysize; ++y)
-		{
-			/* Fill unconnected regions with granite */
-			if ((!(cave[y0 + y - yhsize][x0 + x -
-							xhsize].info & CAVE_ICKY)) ||
-				(cave[y0 + y - yhsize][x0 + x - xhsize].feat ==
-					FEAT_WALL_OUTER))
-				cave[y0 + y - yhsize][x0 + x - xhsize].feat =
-					FEAT_WALL_EXTRA;
-
-			/* turn off icky flag (no longer needed.) */
-			cave[y0 + y - yhsize][x0 + x - xhsize].info &=
-				~(CAVE_ICKY | CAVE_ROOM);
-
-			/* Light lava and trees */
-			if ((cave[y0 + y - yhsize][x0 + x - xhsize].feat ==
-					FEAT_DEEP_LAVA) ||
-				(cave[y0 + y - yhsize][x0 + x - xhsize].feat ==
-					FEAT_SHAL_LAVA) ||
-				(cave[y0 + y - yhsize][x0 + x - xhsize].feat ==
-					FEAT_TREES))
-			{
-				cave[y0 + y - yhsize][x0 + x - xhsize].info |= CAVE_GLOW;
-			}
-		}
-	}
-
-	return TRUE;
-}
-
-
-/*
- * makes a lake/collapsed cave system in the center of the dungeon
- */
-void build_lake(int type)
-{
-	int grd, roug, xsize, ysize, x0, y0;
-	bool done = FALSE;
-	int c1, c2, c3;
-
-	/* paranoia - exit if lake type out of range. */
-	if ((type < 1) || (type > 7))
-	{
-		msg_format("Invalid lake type (%d)", type);
-		return;
-	}
-
-	/* Make the size of the dungeon */
-	xsize = cur_wid - 1;
-	ysize = cur_hgt - 1;
-	x0 = xsize / 2;
-	y0 = ysize / 2;
-
-	/* Paranoia: make size even */
-	xsize = x0 * 2;
-	ysize = y0 * 2;
-
-	while (!done)
-	{
-		/* testing values for these parameters: feel free to adjust */
-		grd = randint(3) + 4;
-
-		/* want average of about 16 */
-		roug = randint(8) * randint(4);
-
-		/* Make up size of various componants */
-		/* Floor */
-		c3 = 3 * xsize / 4;
-
-		/* Deep water/lava */
-		c1 = rand_int(c3 / 2) + rand_int(c3 / 2) - 5;
-
-		/* Shallow boundary */
-		c2 = (c1 + c3) / 2;
-
-		/* make it */
-		generate_hmap(y0 + 1, x0 + 1, xsize, ysize, grd, roug, c3);
-
-		/* Convert to normal format+ clean up */
-		done =
-			generate_lake(y0 + 1, x0 + 1, xsize, ysize, c1, c2, c3, type);
-	}
-}
-#endif /* ALLOW_CAVERNS_AND_LAKES */
 
 
 /*
@@ -3662,8 +2239,7 @@ void build_lake(int type)
 static void add_door(int x, int y)
 {
 	/* Need to have a wall in the center square */
-	if (cave[y][x].feat != FEAT_WALL_OUTER)
-		return;
+	if (cave[y][x].feat != FEAT_WALL_OUTER) return;
 
 	/* look at:
 	 *  x#x
@@ -3676,7 +2252,7 @@ static void add_door(int x, int y)
 
 	if ((cave[y - 1][x].feat == FEAT_FLOOR) &&
 		(cave[y + 1][x].feat == FEAT_FLOOR) &&
-		(cave[y][x - 1].feat == FEAT_WALL_OUTER) &&
+	    (cave[y][x - 1].feat == FEAT_WALL_OUTER) &&
 		(cave[y][x + 1].feat == FEAT_WALL_OUTER))
 	{
 		/* secret door */
@@ -3697,9 +2273,9 @@ static void add_door(int x, int y)
 	 *  .=floor, #=wall
 	 */
 	if ((cave[y - 1][x].feat == FEAT_WALL_OUTER) &&
-		(cave[y + 1][x].feat == FEAT_WALL_OUTER) &&
-		(cave[y][x - 1].feat == FEAT_FLOOR) &&
-		(cave[y][x + 1].feat == FEAT_FLOOR))
+	    (cave[y + 1][x].feat == FEAT_WALL_OUTER) &&
+	    (cave[y][x - 1].feat == FEAT_FLOOR) &&
+	    (cave[y][x + 1].feat == FEAT_FLOOR))
 	{
 		/* secret door */
 		place_secret_door(y, x);
@@ -3719,38 +2295,38 @@ static void fill_treasure(int x1, int x2, int y1, int y2, int difficulty)
 	int x, y, cx, cy, size;
 	s32b value;
 
-	/* center of room: */
+	/* center of room:*/
 	cx = (x1 + x2) / 2;
 	cy = (y1 + y2) / 2;
 
 	/* Rough measure of size of vault= sum of lengths of sides */
-	size = abs(x2 - x1) + abs(y2 - y1);
+	size = ABS(x2 - x1) + ABS(y2 - y1);
 
 	for (x = x1; x <= x2; x++)
 	{
 		for (y = y1; y <= y2; y++)
 		{
-			/* Thing added based on distance to center of vault
-			 * Difficulty is 1-easy to 10-hard */
-			value =
-				((((s32b) (distance(cx, cy, x,
-							y))) * 100) / size) + randint(10) - difficulty;
+			/*
+			 * Thing added based on distance to center of vault
+			 * Difficulty is 1-easy to 10-hard
+			 */
+			value = ((((s32b)(distance(cx, cy, x, y))) * 100) / size) +
+			        randint1(10) - difficulty;
 
 			/* hack- empty square part of the time */
-			if ((randint(100) - difficulty * 3) > 50)
-				value = 20;
+			if ((randint1(100) - difficulty * 3) > 50) value = 20;
 
 			/* if floor, shallow water and lava */
 			if ((cave[y][x].feat == FEAT_FLOOR) ||
-				(cave[y][x].feat == FEAT_SHAL_WATER) ||
-				(cave[y][x].feat == FEAT_SHAL_LAVA))
+			    (cave[y][x].feat == FEAT_SHAL_WATER) ||
+			    (cave[y][x].feat == FEAT_SHAL_LAVA))
 			{
 				/* The smaller 'value' is, the better the stuff */
 				if (value < 0)
 				{
 					/* Meanest monster + treasure */
 					monster_level = base_level + 40;
-					place_monster(y, x, TRUE, TRUE);
+					(void)place_monster(y, x, TRUE, TRUE);
 					monster_level = base_level;
 					object_level = base_level + 20;
 					place_object(y, x, TRUE, FALSE);
@@ -3758,9 +2334,9 @@ static void fill_treasure(int x1, int x2, int y1, int y2, int difficulty)
 				}
 				else if (value < 5)
 				{
-					/* Mean monster +treasure */
+					/* Mean monster + treasure */
 					monster_level = base_level + 20;
-					place_monster(y, x, TRUE, TRUE);
+					(void)place_monster(y, x, TRUE, TRUE);
 					monster_level = base_level;
 					object_level = base_level + 10;
 					place_object(y, x, TRUE, FALSE);
@@ -3770,22 +2346,24 @@ static void fill_treasure(int x1, int x2, int y1, int y2, int difficulty)
 				{
 					/* Monster */
 					monster_level = base_level + 9;
-					place_monster(y, x, TRUE, TRUE);
+					(void)place_monster(y, x, TRUE, TRUE);
 					monster_level = base_level;
 				}
 				else if (value < 17)
 				{
 					/* Intentional Blank space */
 
-					/*(Want some of the vault to be empty
-					 * * so have room for group monsters
-					 * * +this is used in the hack above to lower
-					 * * the density of stuff in the vault) */
+					/*
+					 * (Want some of the vault to be empty
+					 * so have room for group monsters.
+					 * This is used in the hack above to lower
+					 * the density of stuff in the vault.)
+					 */
 				}
 				else if (value < 23)
 				{
 					/* Object or trap */
-					if (rand_int(100) < 25)
+					if (randint0(100) < 25)
 					{
 						place_object(y, x, FALSE, FALSE);
 					}
@@ -3798,20 +2376,20 @@ static void fill_treasure(int x1, int x2, int y1, int y2, int difficulty)
 				{
 					/* Monster and trap */
 					monster_level = base_level + 5;
-					place_monster(y, x, TRUE, TRUE);
+					(void)place_monster(y, x, TRUE, TRUE);
 					monster_level = base_level;
 					place_trap(y, x);
 				}
 				else if (value < 40)
 				{
 					/* Monster or object */
-					if (rand_int(100) < 50)
+					if (randint0(100) < 50)
 					{
 						monster_level = base_level + 3;
-						place_monster(y, x, TRUE, TRUE);
+						(void)place_monster(y, x, TRUE, TRUE);
 						monster_level = base_level;
 					}
-					if (rand_int(100) < 50)
+					if (randint0(100) < 50)
 					{
 						object_level = base_level + 7;
 						place_object(y, x, FALSE, FALSE);
@@ -3828,20 +2406,19 @@ static void fill_treasure(int x1, int x2, int y1, int y2, int difficulty)
 					/* Various Stuff */
 
 					/* 20% monster, 40% trap, 20% object, 20% blank space */
-					if (rand_int(100) < 20)
+					if (randint0(100) < 20)
 					{
-						place_monster(y, x, TRUE, TRUE);
+						(void)place_monster(y, x, TRUE, TRUE);
 					}
-					else if (rand_int(100) < 50)
+					else if (randint0(100) < 50)
 					{
 						place_trap(y, x);
 					}
-					else if (rand_int(100) < 50)
+					else if (randint0(100) < 50)
 					{
 						place_object(y, x, FALSE, FALSE);
 					}
 				}
-
 			}
 		}
 	}
@@ -3849,19 +2426,19 @@ static void fill_treasure(int x1, int x2, int y1, int y2, int difficulty)
 
 
 /*
- * This function creates a random vault that looks like a collection of bubbles.
- * It works by getting a set of coordinates that represent the center of each
- * bubble.  The entire room is made by seeing which bubble center is closest. If
- * two centers are equidistant then the square is a wall, otherwise it is a floor.
- * The only exception is for squares really near a center, these are always floor.
+ * This function creates a random vault that looks like a
+ * collection of bubbles.  It works by getting a set of
+ * coordinates that represent the center of each bubble.
+ * The entire room is made by seeing which bubble center
+ * is closest. If two centers are equidistant then the grid
+ * is a wall, otherwise it is a floor.  The only exception is
+ * for squares really near a center, these are always floor.
  * (It looks better than without this check.)
- *
- * Note: If two centers are on the same point then this algorithm will create a
- *       blank bubble filled with walls. - This is prevented from happening.
  */
 static void build_bubble_vault(int x0, int y0, int xsize, int ysize)
 {
-#define BUBBLENUM 10 /* number of bubbles */
+	/* number of bubbles */
+	#define BUBBLENUM 10
 
 	/* array of center points of bubbles */
 	coord center[BUBBLENUM];
@@ -3873,46 +2450,32 @@ static void build_bubble_vault(int x0, int y0, int xsize, int ysize)
 	int xhsize = xsize / 2;
 	int yhsize = ysize / 2;
 
+	cave_type *c_ptr;
 
-	if (cheat_room)
-		msg_print("Bubble Vault");
+
+	if (cheat_room) msg_print("Bubble Vault");
 
 	/* Allocate center of bubbles */
 	for (i = 0; i < BUBBLENUM; i++)
 	{
-		/* get center and (Uniqueness check removed) */
+		/* Uniqueness check removed */
 
-		center[i].x = randint(xsize - 3) + 1;
-		center[i].y = randint(ysize - 3) + 1;
+		center[i].x = (u16b) rand_range(1, xsize - 2);
+		center[i].y = (u16b) rand_range(1, ysize - 2);
 	}
 
+	/* Set vault flags */
+	generate_vault(y0 - yhsize , x0 - xhsize,
+		 y0 - yhsize + ysize - 1, x0 - xhsize + xsize - 1);
 
-	/* Top and bottom boundaries */
-	for (i = 0; i <= xsize; i++)
-	{
-		int x = x0 - xhsize + i;
-
-		cave[y0 - yhsize + 0][x].feat = FEAT_WALL_OUTER;
-		cave[y0 - yhsize + 0][x].info |= (CAVE_ROOM | CAVE_ICKY);
-		cave[y0 - yhsize + ysize][x].feat = FEAT_WALL_OUTER;
-		cave[y0 - yhsize + ysize][x].info |= (CAVE_ROOM | CAVE_ICKY);
-	}
-
-	/* Left and right boundaries */
-	for (i = 1; i < ysize; i++)
-	{
-		int y = y0 - yhsize + i;
-
-		cave[y][x0 - xhsize + 0].feat = FEAT_WALL_OUTER;
-		cave[y][x0 - xhsize + 0].info |= (CAVE_ROOM | CAVE_ICKY);
-		cave[y][x0 - xhsize + xsize].feat = FEAT_WALL_OUTER;
-		cave[y][x0 - xhsize + xsize].info |= (CAVE_ROOM | CAVE_ICKY);
-	}
+	/* Draw outer walls */
+	generate_draw(y0 - yhsize , x0 - xhsize,
+		 y0 - yhsize + ysize - 1, x0 - xhsize + xsize - 1, FEAT_WALL_OUTER);
 
 	/* Fill in middle with bubbles */
-	for (x = 1; x < xsize; x++)
+	for (x = 1; x < xsize - 1; x++)
 	{
-		for (y = 1; y < ysize; y++)
+		for (y = 1; y < ysize - 1; y++)
 		{
 			/* Get distances to two closest centers */
 
@@ -3942,38 +2505,36 @@ static void build_bubble_vault(int x0, int y0, int xsize, int ysize)
 				else if (temp < min2)
 				{
 					/* second smallest */
-					min2 = temp;
+				 	min2 = temp;
 				}
 			}
+			
+			c_ptr = &cave[y0 - yhsize + y][x0 - xhsize + x];
+			
 			if (((min2 - min1) <= 2) && (!(min1 < 3)))
 			{
 				/* Boundary at midpoint+ not at inner region of bubble */
-				cave[y0 - yhsize + y][x0 - xhsize + x].feat =
-					FEAT_WALL_OUTER;
+				c_ptr->feat = FEAT_WALL_OUTER;
 			}
 			else
 			{
 				/* middle of a bubble */
-				cave[y0 - yhsize + y][x0 - xhsize + x].feat = FEAT_FLOOR;
+				c_ptr->feat = FEAT_FLOOR;
 			}
-
-			/* clean up rest of flags */
-			cave[y0 - yhsize + y][x0 - xhsize + x].info |=
-				(CAVE_ROOM | CAVE_ICKY);
 		}
 	}
 
 	/* Try to add some random doors */
 	for (i = 0; i < 500; i++)
 	{
-		x = randint(xsize - 3) - xhsize + x0 + 1;
-		y = randint(ysize - 3) - yhsize + y0 + 1;
+		x = rand_range(x0 - xhsize + 1, x0 - xhsize + xsize - 2);
+		y = rand_range(y0 - yhsize + 1, y0 - yhsize + ysize - 2);
 		add_door(x, y);
 	}
 
 	/* Fill with monsters and treasure, low difficulty */
 	fill_treasure(x0 - xhsize + 1, x0 - xhsize + xsize - 2,
-		y0 - yhsize + 1, y0 - yhsize + ysize - 2, randint(5));
+		 y0 - yhsize + 1, y0 - yhsize + ysize - 2, randint1(5));
 }
 
 
@@ -3985,11 +2546,12 @@ static void build_bubble_vault(int x0, int y0, int xsize, int ysize)
  */
 static void build_room(int x1, int x2, int y1, int y2)
 {
-	int x, y, i, xsize, ysize, temp;
-
+	int x, y, xsize, ysize, temp;
+	
+	cave_type *c_ptr;
+	
 	/* Check if rectangle has no width */
-	if ((x1 == x2) || (y1 == y2))
-		return;
+	if ((x1 == x2) || (y1 == y2)) return;
 
 	/* initialize */
 	if (x1 > x2)
@@ -4012,48 +2574,32 @@ static void build_room(int x1, int x2, int y1, int y2)
 	xsize = x2 - x1;
 	ysize = y2 - y1;
 
-
-	/* Top and bottom boundaries */
-	for (i = 0; i <= xsize; i++)
-	{
-		cave[y1][x1 + i].feat = FEAT_WALL_OUTER;
-		cave[y1][x1 + i].info |= (CAVE_ROOM | CAVE_ICKY);
-		cave[y2][x1 + i].feat = FEAT_WALL_OUTER;
-		cave[y2][x1 + i].info |= (CAVE_ROOM | CAVE_ICKY);
-	}
-
-	/* Left and right boundaries */
-	for (i = 1; i < ysize; i++)
-	{
-		cave[y1 + i][x1].feat = FEAT_WALL_OUTER;
-		cave[y1 + i][x1].info |= (CAVE_ROOM | CAVE_ICKY);
-		cave[y1 + i][x2].feat = FEAT_WALL_OUTER;
-		cave[y1 + i][x2].info |= (CAVE_ROOM | CAVE_ICKY);
-	}
+	/* Set vault flags */
+	generate_vault(y1, x1, y2, x2);
+	
+	/* Draw outer wall */
+	generate_draw(y1, x1, y2, x2, FEAT_WALL_OUTER);
 
 	/* Middle */
 	for (x = 1; x < xsize; x++)
 	{
 		for (y = 1; y < ysize; y++)
 		{
-			if (cave[y1 + y][x1 + x].feat == FEAT_WALL_EXTRA)
+			c_ptr = &cave[y1 + y][x1 + x];
+			
+			if (c_ptr->feat == FEAT_WALL_EXTRA)
 			{
-				/* clear the untouched region */
-				cave[y1 + y][x1 + x].feat = FEAT_FLOOR;
-				cave[y1 + y][x1 + x].info |= (CAVE_ROOM | CAVE_ICKY);
-			}
-			else
-			{
-				/* make it a room- but don't touch */
-				cave[y1 + y][x1 + x].info |= (CAVE_ROOM | CAVE_ICKY);
+				/* Clear the untouched region */
+				c_ptr->feat = FEAT_FLOOR;				
 			}
 		}
 	}
 }
 
 
-/* Create a random vault that looks like a collection of overlapping rooms */
-
+/*
+ * Create a random vault that looks like a collection of overlapping rooms
+ */
 static void build_room_vault(int x0, int y0, int xsize, int ysize)
 {
 	int i, x1, x2, y1, y2, xhsize, yhsize;
@@ -4062,52 +2608,51 @@ static void build_room_vault(int x0, int y0, int xsize, int ysize)
 	xhsize = xsize / 2;
 	yhsize = ysize / 2;
 
-	if (cheat_room)
-		msg_print("Room Vault");
+	if (cheat_room) msg_print("Room Vault");
 
 	/* fill area so don't get problems with arena levels */
-	for (x1 = 0; x1 < xsize; x1++)
-	{
-		int x = x0 - xhsize + x1;
-
-		for (y1 = 0; y1 < ysize; y1++)
-		{
-			int y = y0 - yhsize + y1;
-
-			cave[y][x].feat = FEAT_WALL_EXTRA;
-			cave[y][x].info &= (~CAVE_ICKY);
-		}
-	}
+	generate_fill(y0 - yhsize, x0 - xhsize,
+		 y0 - yhsize + ysize - 1, x0 - xhsize + xsize - 1, FEAT_WALL_EXTRA);
+	
+	/* Clear the CAVE_ICKY flag in the region */
+	clear_vault(y0 - yhsize, x0 - xhsize,
+		 y0 - yhsize + ysize - 1, x0 - xhsize + xsize - 1);
 
 	/* add ten random rooms */
 	for (i = 0; i < 10; i++)
 	{
-		x1 = randint(xhsize) * 2 + x0 - xhsize;
-		x2 = randint(xhsize) * 2 + x0 - xhsize;
-		y1 = randint(yhsize) * 2 + y0 - yhsize;
-		y2 = randint(yhsize) * 2 + y0 - yhsize;
+		x1 = randint1(xhsize) * 2 + x0 - xhsize;
+		x2 = randint1(xhsize) * 2 + x0 - xhsize;
+		y1 = randint1(yhsize) * 2 + y0 - yhsize;
+		y2 = randint1(yhsize) * 2 + y0 - yhsize;
 		build_room(x1, x2, y1, y2);
 	}
 
 	/* Add some random doors */
 	for (i = 0; i < 500; i++)
 	{
-		x1 = randint(xsize - 2) - xhsize + x0 + 1;
-		y1 = randint(ysize - 2) - yhsize + y0 + 1;
+		x1 = rand_range(x0 - xhsize + 1, x0 - xhsize + xsize - 2);
+		y1 = rand_range(y0 - yhsize + 1, y0 - yhsize + ysize - 2);
 		add_door(x1, y1);
 	}
 
 	/* Fill with monsters and treasure, high difficulty */
 	fill_treasure(x0 - xhsize + 1, x0 - xhsize + xsize - 1,
-		y0 - yhsize + 1, y0 - yhsize + ysize - 1, randint(5) + 5);
+		 y0 - yhsize + 1, y0 - yhsize + ysize - 1, rand_range(5, 10));
 }
 
 
-/* Create a random vault out of a fractal cave */
+/*
+ * Create a random vault out of a fractal cave
+ */
 static void build_cave_vault(int x0, int y0, int xsiz, int ysiz)
 {
-	int grd, roug, cutoff, xhsize, yhsize, xsize, ysize, x, y;
-	bool done, light, room;
+	int grd, roug, cutoff, xhsize, yhsize, xsize, ysize;
+
+	bool done;
+
+	int x, y;
+	cave_type *c_ptr;
 
 	/* round to make sizes even */
 	xhsize = (xsiz - 1) / 2;
@@ -4115,45 +2660,50 @@ static void build_cave_vault(int x0, int y0, int xsiz, int ysiz)
 	xsize = xhsize * 2;
 	ysize = yhsize * 2;
 
-	if (cheat_room)
-		msg_print("Cave Vault");
+	if (cheat_room) msg_print("Cave Vault");
 
-	light = done = FALSE;
-	room = TRUE;
+	done = FALSE;
 
 	while (!done)
 	{
 		/* testing values for these parameters feel free to adjust */
-		grd = 1 << rand_int(4);
+		grd = 1 << randint0(4);
 
 		/* want average of about 16 */
-		roug = randint(8) * randint(4);
+		roug = randint1(8) * randint1(4);
 
 		/* about size/2 */
-		cutoff =
-			randint(xsize / 4) + randint(ysize / 4) + randint(xsize / 4) +
-			randint(ysize / 4);
+		cutoff = randint1(xsize / 4) + randint1(ysize / 4) +
+		         randint1(xsize / 4) + randint1(ysize / 4);
 
 		/* make it */
 		generate_hmap(y0, x0, xsize, ysize, grd, roug, cutoff);
 
 		/* Convert to normal format+ clean up */
-		done = generate_fracave(y0, x0, xsize, ysize, cutoff, light, room);
+		done = generate_fracave(y0, x0, xsize, ysize, cutoff, FALSE);
 	}
 
-	/* Set icky flag because is a vault */
-	for (x = 0; x <= xsize; x++)
+	/* Set vault flags */
+	for (y = y0 - yhsize; y < y0 - yhsize + ysize; y++)
 	{
-		for (y = 0; y <= ysize; y++)
+		for (x = x0 - xhsize; x < x0 - xhsize + xsize; x++)
 		{
-			cave[y0 - yhsize + y][x0 - xhsize + x].info |= CAVE_ICKY;
+			c_ptr = &cave[y][x];
+			
+			/* Is it a floor? */
+			if (c_ptr->feat == FEAT_FLOOR)
+			{
+				/* Set the icky flag */
+				c_ptr->info |= CAVE_ICKY;
+			} 
 		}
 	}
 
 	/* Fill with monsters and treasure, low difficulty */
 	fill_treasure(x0 - xhsize + 1, x0 - xhsize + xsize - 1,
-		y0 - yhsize + 1, y0 - yhsize + ysize - 1, randint(5));
+		 y0 - yhsize + 1, y0 - yhsize + ysize - 1, randint1(5));
 }
+
 
 /*
  * maze vault -- rectangular labyrinthine rooms
@@ -4170,11 +2720,11 @@ static void build_cave_vault(int x0, int y0, int xsiz, int ysiz)
  *
  * The spanning tree is created by performing a suitably randomized
  * depth-first traversal of the graph. The only adjustable parameter
- * is the rand_int(3) below; it governs the relative density of
+ * is the randint0(3) below; it governs the relative density of
  * twists and turns in the labyrinth: smaller number, more twists.
  */
-static void r_visit(int y1, int x1, int y2, int x2, int node, int dir,
-	int *visited)
+static void r_visit(int y1, int x1, int y2, int x2,
+                    int node, int dir, int *visited)
 {
 	int i, j, m, n, temp, x, y, adj[4];
 
@@ -4184,34 +2734,46 @@ static void r_visit(int y1, int x1, int y2, int x2, int node, int dir,
 
 	/* mark node visited and set it to a floor */
 	visited[node] = 1;
+
 	x = 2 * (node % m) + x1;
 	y = 2 * (node / m) + y1;
 	cave_set_feat(y, x, FEAT_FLOOR);
 
 	/* setup order of adjacent node visits */
-	if (rand_int(3) == 0)
+	if (one_in_(3))
 	{
 		/* pick a random ordering */
 		for (i = 0; i < 4; i++)
+		{
 			adj[i] = i;
+		}
+		
 		for (i = 0; i < 4; i++)
 		{
-			j = rand_int(4);
+			j = randint0(4);
+			
+			/* Swap */
 			temp = adj[i];
 			adj[i] = adj[j];
 			adj[j] = temp;
 		}
+		
 		dir = adj[0];
 	}
 	else
 	{
 		/* pick a random ordering with dir first */
 		adj[0] = dir;
-		for (i = 1; i < 4; i++)
-			adj[i] = i;
+		
 		for (i = 1; i < 4; i++)
 		{
-			j = 1 + rand_int(3);
+			adj[i] = i;
+		}
+		for (i = 1; i < 4; i++)
+		{
+			j = randint1(3);
+			
+			/* Swap */
 			temp = adj[i];
 			adj[i] = adj[j];
 			adj[j] = temp;
@@ -4223,6 +2785,7 @@ static void r_visit(int y1, int x1, int y2, int x2, int node, int dir,
 		switch (adj[i])
 		{
 			case 0:
+			{
 				/* (0,+) - check for bottom boundary */
 				if ((node / m < n - 1) && (visited[node + m] == 0))
 				{
@@ -4230,7 +2793,10 @@ static void r_visit(int y1, int x1, int y2, int x2, int node, int dir,
 					r_visit(y1, x1, y2, x2, node + m, dir, visited);
 				}
 				break;
+			}
+			
 			case 1:
+			{
 				/* (0,-) - check for top boundary */
 				if ((node / m > 0) && (visited[node - m] == 0))
 				{
@@ -4238,7 +2804,10 @@ static void r_visit(int y1, int x1, int y2, int x2, int node, int dir,
 					r_visit(y1, x1, y2, x2, node - m, dir, visited);
 				}
 				break;
+			}
+			
 			case 2:
+			{
 				/* (+,0) - check for right boundary */
 				if ((node % m < m - 1) && (visited[node + 1] == 0))
 				{
@@ -4246,34 +2815,31 @@ static void r_visit(int y1, int x1, int y2, int x2, int node, int dir,
 					r_visit(y1, x1, y2, x2, node + 1, dir, visited);
 				}
 				break;
+			}
+			
 			case 3:
+			{
 				/* (-,0) - check for left boundary */
 				if ((node % m > 0) && (visited[node - 1] == 0))
 				{
 					cave_set_feat(y, x - 1, FEAT_FLOOR);
 					r_visit(y1, x1, y2, x2, node - 1, dir, visited);
 				}
-		} /* end switch */
+			}
+		}
 	}
 }
 
 
 static void build_maze_vault(int x0, int y0, int xsize, int ysize)
 {
-	int y, x, dy, dx;
+	int dy, dx;
 	int y1, x1, y2, x2;
-	int i, m, n, num_vertices, *visited;
-	bool light;
-	cave_type *c_ptr;
+	int m, n, num_vertices, *visited;
 
+	if (cheat_room) msg_print("Maze Vault");
 
-	if (cheat_room)
-		msg_print("Maze Vault");
-
-	/* Choose lite or dark */
-	light = (dun_level <= randint(25));
-
-	/* Pick a random room size- randomized by calling routine */
+	/* Pick a random room size - randomized by calling routine */
 	dy = ysize / 2 - 1;
 	dx = xsize / 2 - 1;
 
@@ -4282,22 +2848,14 @@ static void build_maze_vault(int x0, int y0, int xsize, int ysize)
 	y2 = y0 + dy;
 	x2 = x0 + dx;
 
-	/* generate the room */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		for (x = x1 - 1; x <= x2 + 1; x++)
-		{
-			c_ptr = &cave[y][x];
-			c_ptr->info |= (CAVE_ROOM | CAVE_ICKY);
-			if ((x == x1 - 1) || (x == x2 + 1) || (y == y1 - 1) ||
-				(y == y2 + 1))
-				c_ptr->feat = FEAT_WALL_OUTER;
-			else
-				c_ptr->feat = FEAT_WALL_INNER;
-			if (light)
-				c_ptr->info |= (CAVE_GLOW);
-		}
-	}
+	/* generate the room */	
+	generate_vault(y1 - 1, x1 - 1, y2 + 1, x2 + 1);
+	
+	/* Draw outer walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+	
+	/* Fill room with inner walls */
+	generate_fill(y1, x1, y2, x2, FEAT_WALL_INNER);
 
 	/* dimensions of vertex array */
 	m = dx + 1;
@@ -4305,22 +2863,21 @@ static void build_maze_vault(int x0, int y0, int xsize, int ysize)
 	num_vertices = m * n;
 
 	/* initialize array of visited vertices */
-	/* use ralloc here ? */
-	visited = (int *) malloc(num_vertices * sizeof(int));
-	for (i = 0; i < num_vertices; i++)
-		visited[i] = 0;
+	C_MAKE(visited, num_vertices, int);
 
 	/* traverse the graph to create a spaning tree, pick a random root */
-	r_visit(y1, x1, y2, x2, rand_int(num_vertices), 0, visited);
+	r_visit(y1, x1, y2, x2, randint0(num_vertices), 0, visited);
 
 	/* Fill with monsters and treasure, low difficulty */
-	fill_treasure(x1, x2, y1, y2, randint(5));
+	fill_treasure(x1, x2, y1, y2, randint1(5));
 
-	free(visited);
+	/* rnfree(visited, num_vertices * sizeof(int)); */
+	C_FREE(visited, num_vertices, int);
 }
 
 
-/* Build a "mini" checkerboard vault
+/*
+ * Build a "mini" checkerboard vault
  *
  * This is done by making a permanent wall maze and setting
  * the diagonal sqaures of the checker board to be granite.
@@ -4329,36 +2886,29 @@ static void build_maze_vault(int x0, int y0, int xsize, int ysize)
  */
 static void build_mini_c_vault(int x0, int y0, int xsize, int ysize)
 {
-	int dy, dx;
-	int y1, x1, y2, x2, y, x, total;
-	int i, m, n, num_vertices;
+ 	int dy, dx;
+ 	int y1, x1, y2, x2, y, x, total;
+	int m, n, num_vertices;
 	int *visited;
+	
+	cave_type *c_ptr;
 
-	if (cheat_room)
-		msg_print("Mini Checker Board Vault");
+ 	if (cheat_room) msg_print("Mini Checker Board Vault");
 
-	/* Pick a random room size */
+ 	/* Pick a random room size */
 	dy = ysize / 2 - 1;
 	dx = xsize / 2 - 1;
 
 	y1 = y0 - dy;
-	x1 = x0 - dx;
-	y2 = y0 + dy;
-	x2 = x0 + dx;
+ 	x1 = x0 - dx;
+ 	y2 = y0 + dy;
+ 	x2 = x0 + dx;
 
-
-	/* generate the room */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		for (x = x1 - 1; x <= x2 + 1; x++)
-		{
-			cave[y][x].info |= (CAVE_ROOM | CAVE_ICKY);
-
-			/* Permanent walls */
-			cave[y][x].feat = FEAT_PERM_INNER;
-		}
-	}
-
+	/* generate the room */	
+	generate_vault(y1 - 1, x1 - 1, y2 + 1, x2 + 1);
+	
+	/* Fill room with perm walls. */
+	generate_fill(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_PERM_INNER);
 
 	/* dimensions of vertex array */
 	m = dx + 1;
@@ -4366,40 +2916,40 @@ static void build_mini_c_vault(int x0, int y0, int xsize, int ysize)
 	num_vertices = m * n;
 
 	/* initialize array of visited vertices */
-	/* use ralloc here ? */
-	visited = (int *) malloc(num_vertices * sizeof(int));
-	for (i = 0; i < num_vertices; i++)
-		visited[i] = 0;
+	C_MAKE(visited, num_vertices, int);
 
 	/* traverse the graph to create a spannng tree, pick a random root */
-	r_visit(y1, x1, y2, x2, rand_int(num_vertices), 0, visited);
+	r_visit(y1, x1, y2, x2, randint0(num_vertices), 0, visited);
 
 	/* Make it look like a checker board vault */
 	for (x = x1; x <= x2; x++)
 	{
 		for (y = y1; y <= y2; y++)
 		{
+			c_ptr = &cave[y][x];
+			
 			total = x - x1 + y - y1;
+			
 			/* If total is odd- and is a floor then make a wall */
-			if ((total % 2 == 1) && (cave[y][x].feat == FEAT_FLOOR))
+			if ((total % 2 == 1) && (c_ptr->feat == FEAT_FLOOR))
 			{
-				cave[y][x].feat = FEAT_WALL_INNER;
+				c_ptr->feat = FEAT_WALL_INNER;
 			}
 		}
 	}
 
 	/* Make a couple of entrances */
-	if (randint(2) == 1)
+	if (one_in_(2))
 	{
 		/* left and right */
-		y = randint(dy) + dy / 2;
+		y = randint1(dy) + dy / 2;
 		cave[y1 + y][x1 - 1].feat = FEAT_WALL_OUTER;
 		cave[y1 + y][x2 + 1].feat = FEAT_WALL_OUTER;
 	}
 	else
 	{
 		/* top and bottom */
-		x = randint(dx) + dx / 2;
+		x = randint1(dx) + dx / 2;
 		cave[y1 - 1][x1 + x].feat = FEAT_WALL_OUTER;
 		cave[y2 + 1][x1 + x].feat = FEAT_WALL_OUTER;
 	}
@@ -4408,16 +2958,17 @@ static void build_mini_c_vault(int x0, int y0, int xsize, int ysize)
 	fill_treasure(x1, x2, y1, y2, 10);
 
 	/* rnfree(visited, num_vertices * sizeof(int)); */
-	free(visited);
+	C_FREE(visited, num_vertices, int);
 }
 
 
-/* Build a town/ castle by using a recursive algorithm.
- * Basically divide each region in a probalistic way to create
- * smaller regions.  When the regions get too small stop.
+/*
+ * Build a town/ castle by using a recursive algorithm.
+ * Basically divide each region to create smaller regions.
+ * When they get too small, stop.
  *
  * The power variable is a measure of how well defended a region is.
- * This alters the possible choices.
+ * This alters the possible choices when a region is split.
  */
 static void build_recursive_room(int x1, int y1, int x2, int y2, int power)
 {
@@ -4441,19 +2992,19 @@ static void build_recursive_room(int x1, int y1, int x2, int y2, int power)
 		if (power < 10)
 		{
 			/* Make rooms + subdivide */
-			if ((randint(10) > 2) && (xsize < 8) && (ysize < 8))
+			if ((randint1(10) > 2) && (xsize < 8) && (ysize < 8))
 			{
 				choice = 4;
 			}
 			else
 			{
-				choice = randint(2) + 1;
+				choice = randint1(2) + 1;
 			}
 		}
 		else
 		{
 			/* Mostly subdivide */
-			choice = randint(3) + 1;
+			choice = randint1(3) + 1;
 		}
 	}
 
@@ -4464,42 +3015,29 @@ static void build_recursive_room(int x1, int y1, int x2, int y2, int power)
 		case 1:
 		{
 			/* Outer walls */
-
-			/* top and bottom */
-			for (x = x1; x <= x2; x++)
-			{
-				cave[y1][x].feat = FEAT_WALL_OUTER;
-				cave[y2][x].feat = FEAT_WALL_OUTER;
-			}
-
-			/* left and right */
-			for (y = y1 + 1; y < y2; y++)
-			{
-				cave[y][x1].feat = FEAT_WALL_OUTER;
-				cave[y][x2].feat = FEAT_WALL_OUTER;
-			}
+			generate_draw(y1, x1, y2, x2, FEAT_WALL_OUTER);
 
 			/* Make a couple of entrances */
-			if (randint(2) == 1)
+			if (one_in_(2))
 			{
 				/* left and right */
-				y = randint(ysize) + y1;
+				y = randint1(ysize) + y1;
 				cave[y][x1].feat = FEAT_FLOOR;
 				cave[y][x2].feat = FEAT_FLOOR;
 			}
 			else
 			{
 				/* top and bottom */
-				x = randint(xsize) + x1;
+				x = randint1(xsize) + x1;
 				cave[y1][x].feat = FEAT_FLOOR;
 				cave[y2][x].feat = FEAT_FLOOR;
 			}
 
 			/* Select size of keep */
-			t1 = randint(ysize / 3) + y1;
-			t2 = y2 - randint(ysize / 3);
-			t3 = randint(xsize / 3) + x1;
-			t4 = x2 - randint(xsize / 3);
+			t1 = randint1(ysize / 3) + y1;
+			t2 = y2 - randint1(ysize / 3);
+			t3 = randint1(xsize / 3) + x1;
+			t4 = x2 - randint1(xsize / 3);
 
 			/* Do outside areas */
 
@@ -4522,44 +3060,27 @@ static void build_recursive_room(int x1, int y1, int x2, int y2, int power)
 
 			/* Fall through */
 		}
+		
 		case 4:
 		{
 			/* Try to build a room */
 			if ((xsize < 3) || (ysize < 3))
 			{
-				for (y = y1; y < y2; y++)
-				{
-					for (x = x1; x < x2; x++)
-					{
-						cave[y][x].feat = FEAT_WALL_INNER;
-					}
-				}
+				generate_fill(y1, x1, y2 - 1, x2 - 1, FEAT_WALL_INNER);
 
 				/* Too small */
 				return;
 			}
 
 			/* Make outside walls */
-			/* top and bottom */
-			for (x = x1 + 1; x <= x2 - 1; x++)
-			{
-				cave[y1 + 1][x].feat = FEAT_WALL_INNER;
-				cave[y2 - 1][x].feat = FEAT_WALL_INNER;
-			}
-
-			/* left and right */
-			for (y = y1 + 1; y <= y2 - 1; y++)
-			{
-				cave[y][x1 + 1].feat = FEAT_WALL_INNER;
-				cave[y][x2 - 1].feat = FEAT_WALL_INNER;
-			}
+			generate_draw(y1 + 1, x1 + 1, y2 - 1, x2 - 1, FEAT_WALL_INNER);
 
 			/* Make a door */
-			y = randint(ysize - 3) + y1 + 1;
+			y = rand_range(y1 + 1, y1 + ysize - 2);
 
-			if (randint(2) == 1)
+			if (one_in_(2))
 			{
-				/* left  */
+				/* left */
 				cave[y][x1 + 1].feat = FEAT_FLOOR;
 			}
 			else
@@ -4569,49 +3090,39 @@ static void build_recursive_room(int x1, int y1, int x2, int y2, int power)
 			}
 
 			/* Build the room */
-			build_recursive_room(x1 + 2, y1 + 2, x2 - 2, y2 - 2,
-				power + 3);
+			build_recursive_room(x1 + 2, y1 + 2, x2 - 2, y2 - 2, power + 3);
 			break;
 		}
+		
 		case 2:
 		{
 			/* Try and divide vertically */
-
 			if (xsize < 3)
 			{
+				generate_fill(y1, x1, y2 - 1, x2 - 1, FEAT_WALL_INNER);
+				
 				/* Too small */
-				for (y = y1; y < y2; y++)
-				{
-					for (x = x1; x < x2; x++)
-					{
-						cave[y][x].feat = FEAT_WALL_INNER;
-					}
-				}
 				return;
 			}
 
-			t1 = randint(xsize - 2) + x1 + 1;
+			t1 = rand_range(x1 + 2, x1 + xsize - 1);
 			build_recursive_room(x1, y1, t1, y2, power - 2);
 			build_recursive_room(t1 + 1, y1, x2, y2, power - 2);
 			break;
 		}
+		
 		case 3:
 		{
 			/* Try and divide horizontally */
 			if (ysize < 3)
 			{
+				generate_fill(y1, x1, y2 - 1, x2 - 1, FEAT_WALL_INNER);
+				
 				/* Too small */
-				for (y = y1; y < y2; y++)
-				{
-					for (x = x1; x < x2; x++)
-					{
-						cave[y][x].feat = FEAT_WALL_INNER;
-					}
-				}
 				return;
 			}
 
-			t1 = randint(ysize - 2) + y1 + 1;
+			t1 = rand_range(y1 + 2, y1 + ysize - 1);
 			build_recursive_room(x1, y1, x2, t1, power - 2);
 			build_recursive_room(x1, t1 + 1, x2, y2, power - 2);
 			break;
@@ -4622,45 +3133,39 @@ static void build_recursive_room(int x1, int y1, int x2, int y2, int power)
 
 /* Build a castle */
 
-/* Driver routine: clear the region and call the recursive
-* room routine.
-*
-*This makes a vault that looks like a castle/ city in the dungeon.
-*/
+/*
+ * Driver routine: clear the region and call the recursive
+ * room routine.
+ *
+ * This makes a vault that looks like a castle/ city in the dungeon.
+ */
 static void build_castle_vault(int x0, int y0, int xsize, int ysize)
 {
 	int dy, dx;
 	int y1, x1, y2, x2;
-	int y, x;
 
 	/* Pick a random room size */
 	dy = ysize / 2 - 1;
 	dx = xsize / 2 - 1;
 
 	y1 = y0 - dy;
-	x1 = x0 - dx;
-	y2 = y0 + dy;
-	x2 = x0 + dx;
+ 	x1 = x0 - dx;
+ 	y2 = y0 + dy;
+ 	x2 = x0 + dx;
 
-	if (cheat_room)
-		msg_print("Castle Vault");
+	if (cheat_room) msg_print("Castle Vault");
 
 	/* generate the room */
-	for (y = y1 - 1; y <= y2 + 1; y++)
-	{
-		for (x = x1 - 1; x <= x2 + 1; x++)
-		{
-			cave[y][x].info |= (CAVE_ROOM | CAVE_ICKY);
-			/* Make everything a floor */
-			cave[y][x].feat = FEAT_FLOOR;
-		}
-	}
+	generate_vault(y1 - 1, x1 - 1, y2 + 1, x2 + 1);
+	
+	/* Make the whole room floor */
+	generate_fill(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_FLOOR);
 
 	/* Make the castle */
-	build_recursive_room(x1, y1, x2, y2, randint(5));
+	build_recursive_room(x1, y1, x2, y2, randint1(5));
 
 	/* Fill with monsters and treasure, low difficulty */
-	fill_treasure(x1, x2, y1, y2, randint(3));
+	fill_treasure(x1, x2, y1, y2, randint1(3));
 }
 
 
@@ -4669,50 +3174,49 @@ static void build_castle_vault(int x0, int y0, int xsize, int ysize)
  * Note: no range checking is done so must be inside dungeon
  * This routine also stomps on doors
  */
-static void add_outer_wall(int x, int y, int light, int x1, int y1, int x2,
-	int y2)
+static void add_outer_wall(int x, int y, int light,
+                           int x1, int y1, int x2, int y2)
 {
 	int i, j;
+	cave_type *c_ptr;
 
-	if (!in_bounds(y, x))
-		return;
+	if (!in_bounds(y, x)) return;
+
+	c_ptr = &cave[y][x];
 
 	/* hack- check to see if square has been visited before
-	 * * if so, then exit (use room flag to do this) */
-	if (cave[y][x].info & CAVE_ROOM)
-		return;
+	* if so, then exit (use room flag to do this) */
+	if (c_ptr->info & CAVE_ROOM) return;
 
 	/* set room flag */
-	cave[y][x].info |= CAVE_ROOM;
+	c_ptr->info |= CAVE_ROOM;
 
-	if (cave[y][x].feat == FEAT_FLOOR)
+	if (c_ptr->feat == FEAT_FLOOR)
 	{
 		for (i = -1; i <= 1; i++)
 		{
 			for (j = -1; j <= 1; j++)
 			{
-				if ((x + i >= x1) && (x + i <= x2) && (y + j >= y1) &&
-					(y + j <= y2))
+				if ((x + i >= x1) && (x + i <= x2) &&
+					 (y + j >= y1) && (y + j <= y2))
 				{
-					add_outer_wall(x + i, y + j, light, x1, y1, x2, y2);
-					if (light)
-						cave[y][x].info |= CAVE_GLOW;
+					add_outer_wall(x + i, y + j, light, x1, y1, x2, y2);	
 				}
 			}
 		}
+
+		if (light) c_ptr->info |= CAVE_GLOW;
 	}
-	else if (cave[y][x].feat == FEAT_WALL_EXTRA)
+	else if (c_ptr->feat == FEAT_WALL_EXTRA)
 	{
 		/* Set bounding walls */
-		cave[y][x].feat = FEAT_WALL_OUTER;
-		if (light == TRUE)
-			cave[y][x].info |= CAVE_GLOW;
+		c_ptr->feat = FEAT_WALL_OUTER;
+		if (light) c_ptr->info |= CAVE_GLOW;
 	}
-	else if (cave[y][x].feat == FEAT_PERM_OUTER)
+	else if (c_ptr->feat == FEAT_PERM_OUTER)
 	{
 		/* Set bounding walls */
-		if (light == TRUE)
-			cave[y][x].info |= CAVE_GLOW;
+		if (light) c_ptr->info |= CAVE_GLOW;
 	}
 }
 
@@ -4721,12 +3225,12 @@ static void add_outer_wall(int x, int y, int light, int x1, int y1, int x2,
  * Hacked distance formula - gives the 'wrong' answer.
  * Used to build crypts
  */
-static int dist2(int x1, int y1, int x2, int y2, int h1, int h2, int h3,
-	int h4)
+static int dist2(int x1, int y1, int x2, int y2,
+                 int h1, int h2, int h3, int h4)
 {
 	int dx, dy;
-	dx = abs(x2 - x1);
-	dy = abs(y2 - y1);
+	dx = ABS(x2 - x1);
+	dy = ABS(y2 - y1);
 
 	/* Basically this works by taking the normal pythagorean formula
 	 * and using an expansion to express this in a way without the
@@ -4736,12 +3240,10 @@ static int dist2(int x1, int y1, int x2, int y2, int h1, int h2, int h3,
 	 */
 
 	/* h1-h4 are constants that describe the metric */
-	if (dx >= 2 * dy)
-		return (dx + (dy * h1) / h2);
-	if (dy >= 2 * dx)
-		return (dy + (dx * h1) / h2);
-	return (((dx + dy) * 128) / 181 + (dx * dx / (dy * h3) +
-			dy * dy / (dx * h3)) * h4);
+	if (dx >= 2 * dy) return (dx + (dy * h1) / h2);
+	if (dy >= 2 * dx) return (dy + (dx * h1) / h2);
+	return (((dx + dy) * 128) / 181 +
+	        (dx * dx / (dy * h3) + dy * dy / (dx * h3)) * h4);
 	/* 128/181 is approx. 1/sqrt(2) */
 }
 
@@ -4757,13 +3259,12 @@ static void build_target_vault(int x0, int y0, int xsize, int ysize)
 
 	/* Make a random metric */
 	int h1, h2, h3, h4;
-	h1 = randint(32) - 16;
-	h2 = randint(16);
-	h3 = randint(32);
-	h4 = randint(32) - 16;
+	h1 = randint1(32) - 16;
+	h2 = randint1(16);
+	h3 = randint1(32);
+	h4 = randint1(32) - 16;
 
-	if (cheat_room)
-		msg_print("Target Vault");
+	if (cheat_room) msg_print("Target Vault");
 
 	/* work out outer radius */
 	if (xsize > ysize)
@@ -4774,11 +3275,14 @@ static void build_target_vault(int x0, int y0, int xsize, int ysize)
 	{
 		rad = xsize / 2;
 	}
+	
+	/* Outer walls */
+	generate_draw(y0 - rad, x0 - rad, y0 + rad, x0 + rad, FEAT_WALL_EXTRA);
 
 	/* Make floor */
-	for (x = x0 - rad; x <= x0 + rad; x++)
+	for (x = x0 - rad + 1; x <= x0 + rad - 1; x++)
 	{
-		for (y = y0 - rad; y <= y0 + rad; y++)
+		for (y = y0 - rad + 1; y <= y0 + rad - 1; y++)
 		{
 			/* clear room flag */
 			cave[y][x].info &= ~(CAVE_ROOM);
@@ -4796,19 +3300,12 @@ static void build_target_vault(int x0, int y0, int xsize, int ysize)
 				/* make granite outside so arena works */
 				cave[y][x].feat = FEAT_WALL_EXTRA;
 			}
-
-			/* proper boundary for arena */
-			if (((y + rad) == y0) || ((y - rad) == y0) || ((x + rad) == x0)
-				|| ((x - rad) == x0))
-			{
-				cave[y][x].feat = FEAT_WALL_EXTRA;
-			}
 		}
 	}
 
 	/* Find visible outer walls and set to be FEAT_OUTER */
-	add_outer_wall(x0, y0, FALSE, x0 - rad - 1, y0 - rad - 1, x0 + rad + 1,
-		y0 + rad + 1);
+	add_outer_wall(x0, y0, FALSE, x0 - rad - 1, y0 - rad - 1,
+	               x0 + rad + 1, y0 + rad + 1);
 
 	/* Add inner wall */
 	for (x = x0 - rad / 2; x <= x0 + rad / 2; x++)
@@ -4823,29 +3320,13 @@ static void build_target_vault(int x0, int y0, int xsize, int ysize)
 		}
 	}
 
-	/* Add perpendicular walls */
-	for (x = x0 - rad; x <= x0 + rad; x++)
-	{
-		cave[y0][x].feat = FEAT_WALL_INNER;
-	}
-
-	for (y = y0 - rad; y <= y0 + rad; y++)
-	{
-		cave[y][x0].feat = FEAT_WALL_INNER;
-	}
+	/* Make perpendicular walls */
+	generate_plus(y0 - rad, x0 - rad, y0 + rad, x0 + rad, FEAT_WALL_INNER);
 
 	/* Make inner vault */
-	for (y = y0 - 1; y <= y0 + 1; y++)
-	{
-		cave[y][x0 - 1].feat = FEAT_WALL_INNER;
-		cave[y][x0 + 1].feat = FEAT_WALL_INNER;
-	}
-	for (x = x0 - 1; x <= x0 + 1; x++)
-	{
-		cave[y0 - 1][x].feat = FEAT_WALL_INNER;
-		cave[y0 + 1][x].feat = FEAT_WALL_INNER;
-	}
-
+	generate_draw(y0 - 1, x0 - 1, y0 + 1, x0 + 1, FEAT_WALL_INNER);
+		
+	/* Make inner room */
 	cave[y0][x0].feat = FEAT_FLOOR;
 
 
@@ -4864,29 +3345,27 @@ static void build_target_vault(int x0, int y0, int xsize, int ysize)
 	add_door(x0, y0 - y);
 
 	/* Fill with stuff - medium difficulty */
-	fill_treasure(x0 - rad, x0 + rad, y0 - rad, y0 + rad, randint(3) + 3);
+	fill_treasure(x0 - rad, x0 + rad, y0 - rad, y0 + rad, rand_range(3, 6));
 }
 
 
-#ifdef ALLOW_CAVERNS_AND_LAKES
 /*
  * This routine uses a modified version of the lake code to make a
  * distribution of some terrain type over the vault.  This type
  * depends on the dungeon depth.
  *
- * Miniture rooms are then scattered across the vault.
+ * Miniature rooms are then scattered across the vault.
  */
 static void build_elemental_vault(int x0, int y0, int xsiz, int ysiz)
 {
 	int grd, roug;
 	int c1, c2, c3;
 	bool done = FALSE;
-	int xsize, ysize, xhsize, yhsize, x, y, i;
+	int xsize, ysize, xhsize, yhsize, i;
 	int type;
 
 
-	if (cheat_room)
-		msg_print("Elemental Vault");
+	if (cheat_room) msg_print("Elemental Vault");
 
 	/* round to make sizes even */
 	xhsize = xsiz / 2;
@@ -4894,41 +3373,41 @@ static void build_elemental_vault(int x0, int y0, int xsiz, int ysiz)
 	xsize = xhsize * 2;
 	ysize = yhsize * 2;
 
-	if (dun_level < 25)
+	if (p_ptr->depth < 25)
 	{
 		/* Earth vault  (Rubble) */
-		type = 4;
+		type = LAKE_EEARTH;
 	}
-	else if (dun_level < 50)
+	else if (p_ptr->depth < 50)
 	{
 		/* Air vault (Trees) */
-		type = 5;
+		type = LAKE_EAIR;
 	}
-	else if (dun_level < 75)
+	else if (p_ptr->depth < 75)
 	{
 		/* Water vault (shallow water) */
-		type = 6;
+		type = LAKE_EWATER;
 	}
 	else
 	{
 		/* Fire vault (shallow lava) */
-		type = 7;
+		type = LAKE_EFIRE;
 	}
 
 	while (!done)
 	{
 		/* testing values for these parameters: feel free to adjust */
-		grd = 1 << (rand_int(3));
+		grd = 1 << (randint0(3));
 
 		/* want average of about 16 */
-		roug = randint(8) * randint(4);
+		roug = randint1(8) * randint1(4);
 
 		/* Make up size of various componants */
 		/* Floor */
 		c3 = 2 * xsize / 3;
 
 		/* Deep water/lava */
-		c1 = rand_int(c3 / 2) + rand_int(c3 / 2) - 5;
+		c1 = randint0(c3 / 2) + randint0(c3 / 2) - 5;
 
 		/* Shallow boundary */
 		c2 = (c1 + c3) / 2;
@@ -4936,106 +3415,149 @@ static void build_elemental_vault(int x0, int y0, int xsiz, int ysiz)
 		/* make it */
 		generate_hmap(y0, x0, xsize, ysize, grd, roug, c3);
 
-		/* Convert to normal format+ clean up */
+		/* Convert to normal format + clean up */
 		done = generate_lake(y0, x0, xsize, ysize, c1, c2, c3, type);
 	}
 
 	/* Set icky flag because is a vault */
-	for (x = 0; x <= xsize; x++)
-	{
-		for (y = 0; y <= ysize; y++)
-		{
-			cave[y0 - yhsize + y][x0 - xhsize + x].info |= CAVE_ICKY;
-		}
-	}
+	generate_vault(y0 - yhsize , x0 - xhsize,
+		 y0 - yhsize + ysize, x0 - xhsize + xsize);
 
 	/* make a few rooms in the vault */
 	for (i = 1; i <= (xsize * ysize) / 50; i++)
 	{
-		build_small_room(x0 + rand_int(xsize - 4) - xsize / 2 + 2,
-			y0 + rand_int(ysize - 4) - ysize / 2 + 2);
+		build_small_room(x0 + randint0(xsize - 4) - xsize / 2 + 2,
+		                 y0 + randint0(ysize - 4) - ysize / 2 + 2);
 	}
 
 	/* Fill with monsters and treasure, low difficulty */
 	fill_treasure(x0 - xhsize + 1, x0 - xhsize + xsize - 1,
-		y0 - yhsize + 1, y0 - yhsize + ysize - 1, randint(5));
+	              y0 - yhsize + 1, y0 - yhsize + ysize - 1, randint1(5));
 }
-#endif /* ALLOW_CAVERNS_AND_LAKES */
 
 
 /*
- * Random vaults
+ * This makes a vault that has many micro-rooms.
+ */
+static void build_micro_room_vault(int x0, int y0, int xsize, int ysize)
+{
+	int dy, dx;
+	int y1, x1, y2, x2;
+
+	int i, j;
+
+	/* Pick a random room size */
+	dy = ysize / 2 - 1;
+	dx = xsize / 2 - 1;
+
+	y1 = y0 - dy;
+ 	x1 = x0 - dx;
+ 	y2 = y0 + dy;
+ 	x2 = x0 + dx;
+
+	if (cheat_room) msg_print("Micro-Room Vault");
+
+	/* generate the room */
+	generate_vault(y1 - 1, x1 - 1, y2 + 1, x2 + 1);
+	
+	/* Make the whole room floor */
+	generate_fill(y1, x1, y2, x2, FEAT_FLOOR);
+	
+	/* Make outer walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+	
+	/* Make a grid of "features" */
+	for (j = y1 + 2; j < y2 - 1; j += 4)
+	{
+		for (i = x1 + 2; i < x2 - 1; i +=4)
+		{
+			if (one_in_(2))
+			{
+				/* A tiny room */
+				build_small_room(i, j);
+			}
+			else if (one_in_(2))
+			{
+				/* 1/4 chance for a pillar */
+				generate_fill(j - 1, i - 1, j + 1, i + 1, FEAT_WALL_INNER); 
+			}
+			else if (one_in_(2))
+			{
+				/* 1/8 chance for a plus */
+				generate_plus(j - 1, i - 1, j + 1, i + 1, FEAT_WALL_INNER);
+			}
+		}
+	}
+	
+	/* Make a set of walls to break up the flow */
+	for (j = y1; j < y2 - 1; j += 4)
+	{
+		for (i = x1; i < x2 - 1; i +=4)
+		{
+			if (one_in_(2))
+			{
+				cave[j][i].feat = FEAT_WALL_INNER;
+			}
+		}
+	}
+	
+	/* Fill with monsters and treasure, low difficulty */
+	fill_treasure(x1, x2, y1, y2, randint1(5));
+}
+
+
+/*
+ * Type 10 -- Random vault
  */
 static void build_type10(int by0, int bx0)
 {
 	int y0, x0, xsize, ysize, vtype;
 
-	/* Get size */
-	/* big enough to look good, small enough to be fairly common. */
-	xsize = randint(22) + 22;
-	ysize = randint(11) + 11;
+	/* 
+	 * Get size
+	 * Big enough to look good, small enough to be fairly common.
+	 */
+	xsize = rand_range(22, 44);
+	ysize = rand_range(11, 22);
 
 	/* Allocate in room_map.  If will not fit, exit */
-	if (!room_alloc(xsize + 1, ysize + 1, FALSE, by0, bx0, &x0, &y0))
-		return;
+	if (!room_alloc(xsize + 1, ysize + 1, FALSE, by0, bx0, &x0, &y0)) return;
 
 	/* Boost the rating- higher than lesser vaults and lower than greater vaults */
 	rating += 10;
 
 	/* (Sometimes) Cause a special feeling */
-	if ((dun_level <= 50) ||
-		(randint((dun_level - 40) * (dun_level - 40) + 1) < 400))
+	if ((p_ptr->depth <= 50) ||
+	    (randint1((p_ptr->depth - 40) * (p_ptr->depth - 40) + 1) < 400))
 	{
 		good_item_flag = TRUE;
 	}
 
 	/* Select type of vault */
-#ifdef ALLOW_CAVERNS_AND_LAKES
-	vtype = randint(8);
-#else /* ALLOW_CAVERNS_AND_LAKES */
-	vtype = randint(7);
-#endif /* ALLOW_CAVERNS_AND_LAKES */
+	vtype = randint1(9);
 
 	switch (vtype)
 	{
-			/* Build an appropriate room */
-		case 1:
-			build_bubble_vault(x0, y0, xsize, ysize);
-			break;
-		case 2:
-			build_room_vault(x0, y0, xsize, ysize);
-			break;
-		case 3:
-			build_cave_vault(x0, y0, xsize, ysize);
-			break;
-		case 4:
-			build_maze_vault(x0, y0, xsize, ysize);
-			break;
-		case 5:
-			build_mini_c_vault(x0, y0, xsize, ysize);
-			break;
-		case 6:
-			build_castle_vault(x0, y0, xsize, ysize);
-			break;
-		case 7:
-			build_target_vault(x0, y0, xsize, ysize);
-			break;
-#ifdef ALLOW_CAVERNS_AND_LAKES
-		case 8:
-			build_elemental_vault(x0, y0, xsize, ysize);
-			break;
-#endif /* ALLOW_CAVERNS_AND_LAKES */
-			/* I know how to add a few more... give me some time. */
+		/* Build an appropriate room */
+		case 1: build_bubble_vault(x0, y0, xsize, ysize); break;
+		case 2: build_room_vault(x0, y0, xsize, ysize); break;
+		case 3: build_cave_vault(x0, y0, xsize, ysize); break;
+		case 4: build_maze_vault(x0, y0, xsize, ysize); break;
+		case 5: build_mini_c_vault(x0, y0, xsize, ysize); break;
+		case 6: build_castle_vault(x0, y0, xsize, ysize); break;
+		case 7: build_target_vault(x0, y0, xsize, ysize); break;
+		case 8: build_elemental_vault(x0, y0, xsize, ysize); break;
+		case 9: build_micro_room_vault(x0, y0, xsize, ysize); break;
+		/* I know how to add a few more... give me some time. */
 
-			/* Paranoia */
-		default:
-			return;
+		/* Paranoia */
+		default: return;
 	}
 }
 
 
 /*
- * Build an vertical oval room.
+ * Type 11 -- Vertical oval room.
  * For every grid in the possible square, check the distance.
  * If it's less than the radius, make it a room square.
  *
@@ -5047,14 +3569,12 @@ static void build_type11(int by0, int bx0)
 	int light = FALSE;
 
 	/* Occasional light */
-	if (randint(dun_level) <= 15)
-		light = TRUE;
+	if (randint1(p_ptr->depth) <= 15) light = TRUE;
 
-	rad = rand_int(9);
+	rad = randint0(9);
 
 	/* Allocate in room_map.  If will not fit, exit */
-	if (!room_alloc(rad * 2 + 1, rad * 2 + 1, FALSE, by0, bx0, &x0, &y0))
-		return;
+	if (!room_alloc(rad * 2 + 1, rad * 2 + 1, FALSE, by0, bx0, &x0, &y0)) return;
 
 	/* Make circular floor */
 	for (x = x0 - rad; x <= x0 + rad; x++)
@@ -5080,7 +3600,7 @@ static void build_type11(int by0, int bx0)
 
 
 /*
- * Build crypt room.
+ * Type 12 -- Crypt room.
  * For every grid in the possible square, check the (fake) distance.
  * If it's less than the radius, make it a room square.
  *
@@ -5094,32 +3614,33 @@ static void build_type12(int by0, int bx0)
 
 	/* Make a random metric */
 	int h1, h2, h3, h4;
-	h1 = randint(32) - 16;
-	h2 = randint(16);
-	h3 = randint(32);
-	h4 = randint(32) - 16;
+	h1 = randint1(32) - 16;
+	h2 = randint1(16);
+	h3 = randint1(32);
+	h4 = randint1(32) - 16;
 
 	/* Occasional light */
-	if (randint(dun_level) <= 5)
-		light = TRUE;
+	if (randint1(p_ptr->depth) <= 5) light = TRUE;
 
-	rad = randint(9);
+	rad = randint1(9);
 
 	/* Allocate in room_map.  If will not fit, exit */
-	if (!room_alloc(rad * 2 + 3, rad * 2 + 3, FALSE, by0, bx0, &x0, &y0))
-		return;
+	if (!room_alloc(rad * 2 + 3, rad * 2 + 3, FALSE, by0, bx0, &x0, &y0)) return;
+
+	/* Add outer wall */
+	generate_draw(y0 - rad, x0 - rad, y0 + rad, x0 + rad, FEAT_WALL_EXTRA);
 
 	/* Make floor */
-	for (x = x0 - rad; x <= x0 + rad; x++)
+	for (x = x0 - rad + 1; x <= x0 + rad - 1; x++)
 	{
-		for (y = y0 - rad; y <= y0 + rad; y++)
+		for (y = y0 - rad + 1; y <= y0 + rad - 1; y++)
 		{
 			/* clear room flag */
 			cave[y][x].info &= ~(CAVE_ROOM);
 
 			if (dist2(y0, x0, y, x, h1, h2, h3, h4) <= rad - 1)
 			{
-				/* inside- so is floor */
+				/* inside - so is floor */
 				cave[y][x].feat = FEAT_FLOOR;
 			}
 			else if (distance(y0, x0, y, x) < 3)
@@ -5131,19 +3652,12 @@ static void build_type12(int by0, int bx0)
 				/* make granite outside so arena works */
 				cave[y][x].feat = FEAT_WALL_EXTRA;
 			}
-
-			/* proper boundary for arena */
-			if (((y + rad) == y0) || ((y - rad) == y0) || ((x + rad) == x0)
-				|| ((x - rad) == x0))
-			{
-				cave[y][x].feat = FEAT_WALL_EXTRA;
-			}
 		}
 	}
 
 	/* Find visible outer walls and set to be FEAT_OUTER */
-	add_outer_wall(x0, y0, light, x0 - rad - 1, y0 - rad - 1, x0 + rad + 1,
-		y0 + rad + 1);
+	add_outer_wall(x0, y0, light, x0 - rad - 1, y0 - rad - 1,
+	               x0 + rad + 1, y0 + rad + 1);
 
 	/* Check to see if there is room for an inner vault */
 	for (x = x0 - 2; x <= x0 + 2; x++)
@@ -5158,7 +3672,7 @@ static void build_type12(int by0, int bx0)
 		}
 	}
 
-	if (emptyflag && (randint(2) == 1))
+	if (emptyflag && one_in_(2))
 	{
 		/* Build the vault */
 		build_small_room(x0, y0);
@@ -5167,11 +3681,266 @@ static void build_type12(int by0, int bx0)
 		place_object(y0, x0, FALSE, FALSE);
 
 		/* Let's guard the treasure well */
-		vault_monsters(y0, x0, rand_int(2) + 3);
+		vault_monsters(y0, x0, rand_range(2, 4));
 
 		/* Traps naturally */
-		vault_traps(y0, x0, 4, 4, rand_int(3) + 2);
+		vault_traps(y0, x0, 4, 4, rand_range(2, 4));
 	}
+}
+
+
+/*
+ * Type 13 -- Rectangular room with central fractal feature
+ */
+static void build_type13(int by0, int bx0)
+{
+	int grd, roug, xsize, ysize, xhsize, yhsize, y0, x0;
+
+	int c1, c2, c3;
+	int type = LAKE_CAVERN;
+	
+	bool done;
+
+	/* get size: note 'Evenness'*/
+	xsize = randint1(22) * 2 + 6;
+	ysize = randint1(15) * 2 + 6;
+	
+	/* round to make sizes even */
+	xhsize = (xsize - 1) / 2;
+	yhsize = (ysize - 1) / 2;
+	xsize = xhsize * 2;
+	ysize = yhsize * 2;
+
+	/* Try to allocate space for room.  If fails, exit */
+	if (!room_alloc(xsize + 1, ysize + 1, FALSE, by0, bx0, &x0, &y0)) return;
+
+	done = FALSE;
+	
+	/* Pick the type */	
+	switch (randint0(5))
+	{
+		case 0:
+		{
+			/* Water */
+			type = LAKE_WATER;
+			break;
+		}
+		
+		case 1:
+		{
+			/* Lava */
+			type = LAKE_LAVA;
+			break;
+		}
+		
+		case 2:
+		{
+			/* Rock */
+			type = LAKE_ROCK;
+			break;
+		}
+		
+		case 3:
+		{
+			/* Rubble - oooh treasure */
+			type = LAKE_RUBBLE;
+			break;
+		}
+		
+		case 4:
+		{
+			/* Sand */
+			type = LAKE_SAND;
+			break;
+		}
+	}
+
+	while (!done)
+	{
+		/* testing values for these parameters: feel free to adjust */
+		grd = 1 << (randint0(4));
+
+		/* want average of about 16 */
+		roug = randint1(8) * randint1(4);
+
+		/* Make up size of various componants */
+		/* Floor */
+		c3 = xsize;
+
+		/* Deep water/lava */
+		c1 = randint0(c3 / 2);
+
+		/* Shallow boundary */
+		c2 = (c1 + c3) / 2;
+
+		/* make it */
+		generate_hmap(y0, x0, xsize, ysize, grd, roug, c3);
+
+		/* Convert to normal format + clean up */
+		done = generate_lake(y0, x0, xsize, ysize, c1, c2, c3, type);
+	}
+		 
+	/* Make inner passage */
+	generate_draw(y0 - yhsize + 1, x0 - xhsize + 1,
+		 y0 - yhsize + ysize - 2, x0 - xhsize + xsize - 2, FEAT_FLOOR);
+}
+
+
+/*
+ * Type 14 -- Large room with inner walls
+ *
+ * Possible sub-types:
+ *	1 - Many horizontal walls
+ *	2 - S-shaped passage
+ *	3 - Single horizontal wall
+ *	4 - Inner Plus
+ *	5 - Anti-Plus breaking the room into 4 segments
+ */
+static void build_type14(int by0, int bx0)
+{
+	int         y, x, y1, x1;
+	int         y2, x2, yval, xval;
+	bool        light;
+
+	/* Try to allocate space for room. */
+	if (!room_alloc(25, 11, FALSE, by0, bx0, &xval, &yval)) return;
+
+	/* Choose lite or dark */
+	light = (p_ptr->depth <= randint1(25));
+
+	/* Large room */
+	y1 = yval - 4;
+	y2 = yval + 4;
+	x1 = xval - 11;
+	x2 = xval + 11;
+
+	/* Generate new room */
+	generate_room(y1 - 1, x1 - 1, y2 + 1, x2 + 1, light);
+
+	/* Generate outer walls */
+	generate_draw(y1 - 1, x1 - 1, y2 + 1, x2 + 1, FEAT_WALL_OUTER);
+
+	/* Generate inner floors */
+	generate_fill(y1, x1, y2, x2, FEAT_FLOOR);
+
+	/* Add some walls */
+	
+	/* Select what type of room */
+	switch (randint0(5))
+	{
+		case 0:
+		{
+			/* Horizontal walls */
+			for (x = x1 + 1; x < x2; x++)
+			{
+				cave[yval - 3][x].feat = FEAT_WALL_INNER;
+				cave[yval - 1][x].feat = FEAT_WALL_INNER;
+				cave[yval + 1][x].feat = FEAT_WALL_INNER;
+				cave[yval + 3][x].feat = FEAT_WALL_INNER;
+			}
+			break;
+		}
+		
+		case 1:
+		{
+			/* S shape */
+			
+			/* Select handedness */
+			int sgn = (randint0(2) * 2 - 1) * 3;
+			
+			/* Top wall */
+			for (y = y1; y <= yval; y++)
+			{
+				cave[y][xval + sgn].feat = FEAT_WALL_INNER;
+			} 
+			
+			/* Bottom Wall */
+			for (y = y2; y >= yval; y--)
+			{
+				cave[y][xval - sgn].feat = FEAT_WALL_INNER;
+			}
+
+			break;
+		}
+		
+		case 2:
+		{
+			/* Horizontal internal wall */
+			for (x = xval - 4; x <= xval + 4; x++)
+			{
+				cave[yval][x].feat = FEAT_WALL_INNER;
+			}
+			
+			break;
+		}
+		
+		case 3:
+		{
+			/* Plus */
+			generate_plus(y1 + 2, x1 + 2, y2 - 2, x2 - 2, FEAT_WALL_INNER);
+			
+			break;
+		}
+		
+		case 4:
+		{
+			/* Anti-plus */
+			generate_plus(y1, x1, y2, x2, FEAT_WALL_INNER);
+			generate_plus(y1 + 3, x1 + 5, y2 - 3, x2 - 5, FEAT_FLOOR);
+			
+			break;
+		}
+	}	
+}
+
+
+/*
+ * Type 15 -- Parallelagram Shaped Rooms
+ */
+static void build_type15(int by0, int bx0)
+{
+	u16b		h, w;
+	int         y, x, y1, x1, yval, xval;
+	bool        light, type;
+	
+	/* Get size + shape */
+	h = (u16b) rand_range(6, 15);
+	w = (u16b) rand_range(11, 22);
+	
+	
+	/* Try to allocate space for room. */
+	if (!room_alloc(w + h, h, FALSE, by0, bx0, &xval, &yval)) return;
+	
+	/* Choose lite or dark */
+	light = (p_ptr->depth <= randint1(25));
+
+	/* Get top left corner */
+	x1 = xval - (w + h) / 2;
+	y1 = yval - h / 2;
+	
+	/* Get handedness */
+	type = (one_in_(2) ? TRUE : FALSE);
+	
+	/* Fill in floor */
+	for (y = 1; y < h; y++)
+	{
+		for (x = x1; x < x1 + w; x++)
+		{
+			if (type)
+			{
+				/* Sloping down and right */
+				cave[y + y1][x + y].feat = FEAT_FLOOR;
+			}
+			else
+			{
+				/* Sloping up and right */
+				cave[y + y1][x + h - y].feat = FEAT_FLOOR;
+			}
+		}
+	}
+
+	/* Find visible outer walls and set to be FEAT_OUTER */
+	add_outer_wall(xval, yval, light, x1, y1, x1 + h + w, y1 + h);
 }
 
 
@@ -5184,58 +3953,35 @@ static void build_type12(int by0, int bx0)
 bool room_build(int by0, int bx0, int typ)
 {
 	/* Restrict level */
-	if ((dun_level < roomdep[typ]) && !ironman_rooms)
-		return (FALSE);
+	if ((p_ptr->depth < roomdep[typ]) && !ironman_rooms) return (FALSE);
 
 	/* Restrict "crowded" rooms */
-	if ((dun->crowded >= 2) && ((typ == 5) || (typ == 6)))
-		return (FALSE);
+	if ((dun->crowded >= 2) && ((typ == 5) || (typ == 6))) return (FALSE);
 
 	/* Build a room */
 	switch (typ)
-	{
-			/* Build an appropriate room */
-		case 12:
-			build_type12(by0, bx0);
-			break;
-		case 11:
-			build_type11(by0, bx0);
-			break;
-		case 10:
-			build_type10(by0, bx0);
-			break;
-		case 9:
-			build_type9(by0, bx0);
-			break;
-		case 8:
-			build_type8(by0, bx0);
-			break;
-		case 7:
-			build_type7(by0, bx0);
-			break;
-		case 6:
-			build_type6(by0, bx0);
-			break;
-		case 5:
-			build_type5(by0, bx0);
-			break;
-		case 4:
-			build_type4(by0, bx0);
-			break;
-		case 3:
-			build_type3(by0, bx0);
-			break;
-		case 2:
-			build_type2(by0, bx0);
-			break;
-		case 1:
-			build_type1(by0, bx0);
-			break;
+	{ 
+		/* Build an appropriate room */
+		case 15: build_type15(by0, bx0); break;
+		case 14: build_type14(by0, bx0); break;
+		case 13: build_type13(by0, bx0); break;
+		case 12: build_type12(by0, bx0); break;
+		case 11: build_type11(by0, bx0); break;
+		case 10: build_type10(by0, bx0); break;
+		case 9: build_type9(by0, bx0); break;
+		case 8: build_type8(by0, bx0); break;
+		case 7: build_type7(by0, bx0); break;
+		case 6: build_type6(by0, bx0); break;
+		case 5: build_type5(by0, bx0); break;
+		case 4: build_type4(by0, bx0); break;
+		case 3: build_type3(by0, bx0); break;
+		case 2: build_type2(by0, bx0); break;
+		case 1: build_type1(by0, bx0); break;
 
-			/* Paranoia */
-		default:
-			return (FALSE);
+		/* Paranoia */
+		default: return (FALSE);
 	}
 
 	return (TRUE);
 }
+

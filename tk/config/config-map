@@ -460,6 +460,8 @@ proc ConfigMap::Init {} {
 		switch -glob -- [angband f_info info $f_idx name] {
 			"invisible wall" -
 			"invisible trap" -
+			"tiled floor" -
+			"wooden floor" -
 			"open floor" {
 				symbol assign feature $f_idx sym.floor0
 			}
@@ -490,6 +492,9 @@ proc ConfigMap::Init {} {
 			"dark pit" {
 				symbol assign feature $f_idx sym.chasm
 			}
+			"sand" -
+			"*mud" -
+			"pebbles" -
 			"*dirt" {
 				symbol assign feature $f_idx sym.dirt
 			}
@@ -507,24 +512,35 @@ proc ConfigMap::Init {} {
 				symbol assign feature $f_idx sym.lava.shallow
 			}
 			"*deep water" -
+			"*deep acid" -
 			"water" {
 				symbol assign feature $f_idx sym.water.deep
 			}
-			"*shallow water" {
+			"*shallow water" -
+			"*shallow acid" -
+			"*swamp" -
+			"well" -
+			"fountain" {
 				symbol assign feature $f_idx sym.water.shallow
 			}
 			"*fog" {
 				symbol assign feature $f_idx sym.fog
 			}
-			"mountain*" {
+			"mountain*" -
+			"*rock face" {
 				symbol assign feature $f_idx sym.mountain
 			}
+			"solidified lava" -
+			"boulder" -
+			"rock" -
 			"*rubble" {
 				symbol assign feature $f_idx sym.rubble
 			}
 			"magma vein" {
 				symbol assign feature $f_idx sym.magma
 			}
+			"snow" -
+			"salt" -
 			"quartz vein" {
 				symbol assign feature $f_idx sym.quartz
 			}
@@ -532,12 +548,18 @@ proc ConfigMap::Init {} {
 				symbol assign feature $f_idx sym.permanent
 			}
 			"secret door" -
+			"pillar" -
+			"obelisk" -
+			"stone fence" -
 			"granite wall"  {
 				symbol assign feature $f_idx sym.wall0
 			}
-			"tree*" {
+			"*tree*" -
+			"*bush" -
+			"jungle" {
 				symbol assign feature $f_idx sym.tree
 			}
+			"compact rune" -
 			"explosive rune" -
 			"glyph of warding" {
 				symbol assign feature $f_idx sym.trap
@@ -551,6 +573,11 @@ proc ConfigMap::Init {} {
 					6 - 7 - 8 - 9 -
 					+ {
 						symbol assign feature $f_idx sym.door
+					}
+					default {
+						if {$f_idx > 0} {
+							symbol assign feature $f_idx sym.floor0
+						}
 					}
 				}
 			}

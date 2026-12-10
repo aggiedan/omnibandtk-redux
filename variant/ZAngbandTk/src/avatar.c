@@ -67,7 +67,7 @@ static void get_random_virtue(int which)
 	/* Randomly choose a type */
 	while (!type || exist_virtue(type))
 	{
-		switch (randint(29))
+		switch (randint1(29))
 		{
 		case 1: case 2: case 3:
 			type = V_SACRIFICE;
@@ -223,8 +223,8 @@ void get_virtues(void)
 	case RACE_IMP:
 		p_ptr->vir_types[i++] = V_FAITH;
 		break;
-	case RACE_ZOMBIE: case RACE_SKELETON:
-	case RACE_VAMPIRE: case RACE_SPECTRE:
+	case RACE_ZOMBIE: case RACE_SKELETON: case RACE_VAMPIRE:
+	case RACE_SPECTRE: case RACE_GHOUL:
 		p_ptr->vir_types[i++] = V_UNLIFE;
 		break;
 	case RACE_BEASTMAN:
@@ -235,7 +235,7 @@ void get_virtues(void)
 	/* Get a virtue for realm1 */
 	if (p_ptr->realm1)
 	{
-		switch(p_ptr->realm1)
+		switch (p_ptr->realm1)
 		{
 		case 1:
 			if (exist_virtue(V_VITALITY))
@@ -271,7 +271,7 @@ void get_virtues(void)
 	/* Get a virtue for realm2 */
 	if (p_ptr->realm2)
 	{
-		switch(p_ptr->realm2)
+		switch (p_ptr->realm2)
 		{
 		case 1:
 			if (exist_virtue(V_VITALITY))
@@ -351,7 +351,7 @@ void chg_virtue(int virtue, int amount)
 }
 
 
-void dump_virtues(FILE * OutFile)
+void dump_virtues(FILE *OutFile)
 {
 	int v_nr;
 
@@ -359,58 +359,45 @@ void dump_virtues(FILE * OutFile)
 
 	for (v_nr = 0; v_nr < MAX_PLAYER_VIRTUES; v_nr++)
 	{
-		char v_name[20];
+		char virt_name[20];
 
 		int tester = p_ptr->virtues[v_nr];
 
-		strcpy(v_name, virtue[(p_ptr->vir_types[v_nr]) - 1]);
+		strcpy(virt_name, virtue[(p_ptr->vir_types[v_nr]) - 1]);
 
 		if ((p_ptr->vir_types[v_nr] == 0) ||
 			(p_ptr->vir_types[v_nr] > MAX_VIRTUE))
-			fprintf(OutFile, "Oops. No info about %s.", v_name);
+			fprintf(OutFile, "Oops. No info about %s.", virt_name);
 		else if (tester < -100)
-			fprintf(OutFile, "You are the polar opposite of %s.",
-			v_name);
+			fprintf(OutFile, "You are the polar opposite of %s.", virt_name);
 		else if (tester < -80)
-			fprintf(OutFile, "You are an arch-enemy of %s.",
-			v_name);
+			fprintf(OutFile, "You are an arch-enemy of %s.", virt_name);
 		else if (tester < -60)
-			fprintf(OutFile, "You are a bitter enemy of %s.",
-			v_name);
+			fprintf(OutFile, "You are a bitter enemy of %s.", virt_name);
 		else if (tester < -40)
-			fprintf(OutFile, "You are an enemy of %s.",
-			v_name);
+			fprintf(OutFile, "You are an enemy of %s.", virt_name);
 		else if (tester < -20)
-			fprintf(OutFile, "You have sinned against %s.",
-			v_name);
+			fprintf(OutFile, "You have sinned against %s.", virt_name);
 		else if (tester < 0)
-			fprintf(OutFile, "You have strayed from the path of %s.",
-			v_name);
+			fprintf(OutFile, "You have strayed from the path of %s.", virt_name);
 		else if (tester == 0)
-			fprintf(OutFile,"You are neutral to %s.",
-			v_name);
+			fprintf(OutFile, "You are neutral to %s.", virt_name);
 		else if (tester < 20)
-			fprintf(OutFile,"You are somewhat virtuous in %s.",
-			v_name);
+			fprintf(OutFile, "You are somewhat virtuous in %s.", virt_name);
 		else if (tester < 40)
-			fprintf(OutFile,"You are virtuous in %s.",
-			v_name);
+			fprintf(OutFile, "You are virtuous in %s.", virt_name);
 		else if (tester < 60)
-			fprintf(OutFile,"You are very virtuous in %s.",
-			v_name);
+			fprintf(OutFile, "You are very virtuous in %s.", virt_name);
 		else if (tester < 80)
-			fprintf(OutFile,"You are a champion of %s.",
-			v_name);
+			fprintf(OutFile, "You are a champion of %s.", virt_name);
 		else if (tester < 100)
-			fprintf(OutFile,"You are a great champion of %s.",
-			v_name);
+			fprintf(OutFile, "You are a great champion of %s.", virt_name);
 		else
-			fprintf(OutFile,"You are the living embodiment of %s.",
-			v_name);
+			fprintf(OutFile, "You are the living embodiment of %s.", virt_name);
 
 		fprintf(OutFile, "\n");
 	}
 
-	if (wizard)
+	if (p_ptr->wizard)
 		fprintf(OutFile, "Your overall alignment is %ld.\n", p_ptr->align);
 }

@@ -2926,3 +2926,27 @@ updated lib/edit and lib/help files, and APWBorg 2.9.3 compatibility).
 .variant AngbandTk
 2.9.3r1
 .stop
+
+.date 2026
+.type feature
+.variant ZAngbandTk
+Upgraded ZAngbandTk from Zangband 2.4.0 to Zangband 2.6.2 (fields engine,
+fractal scrolling wilderness generator, Ghoul race, updated lib/edit and
+lib/help files, and src/common 2.6.2 compatibility).
+.stop
+
+.date 2026
+.type fix
+.variant ZAngbandTk
+Added scrolling wilderness coordinate adapter (tnb_area) and move_wild() grid
+sync, fixed world-coordinate calls in angtk_examine(), wired flavor_init()
+and gf_color[] handling, mapped the new Ghoul race character icon and 2.6.2
+wilderness terrain map symbols, and registered legacy 2.4.0 UI compatibility
+settings and constants.
+.stop
+
+.date 2026
+.type release
+.variant ZAngbandTk
+2.6.2r1
+.stop

@@ -138,40 +138,40 @@
 #define MAX_P_IDX MAX_RACES
 #define MAX_QUESTS max_quests
 #define DUNGEON_WID MAX_WID
-#define DUNGEON_HGT MAX_HGT
-#define cave_feat(y,x) cave[y][x].feat
-#define cave_info(y,x) cave[y][x].info
-#define cave_m_idx(y,x) cave[y][x].m_idx
-#define cave_o_idx(y,x) cave[y][x].o_idx
-#define in_bounds_test in_bounds2
-#define in_bounds_fully_test in_bounds
-#define p_ptr_depth dun_level
-#define p_ptr_max_depth p_ptr->max_dlv
-#define p_ptr_max_lev p_ptr->max_plv
+#define DUNGEON_HGT 144
+#define cave_feat(y,x) (tnb_area((y),(x))->feat)
+#define cave_info(y,x) (tnb_area((y),(x))->info)
+#define cave_m_idx(y,x) (tnb_area((y),(x))->m_idx)
+#define cave_o_idx(y,x) (tnb_area((y),(x))->o_idx)
+#define in_bounds_test(y,x) in_bounds2((y) + min_hgt, (x) + min_wid)
+#define in_bounds_fully_test(y,x) in_bounds((y) + min_hgt, (x) + min_wid)
+#define p_ptr_depth p_ptr->depth
+#define p_ptr_max_depth p_ptr->max_depth
+#define p_ptr_max_lev p_ptr->max_lev
 #define op_ptr_base_name player_base
 #define op_ptr_delay_factor delay_factor
 #define op_ptr_hitpoint_warn hitpoint_warn
 #define op_ptr_full_name player_name
-#define p_ptr_py py
-#define p_ptr_px px
-#define p_ptr_running running
-#define p_ptr_resting resting
-#define p_ptr_command_arg command_arg
-#define p_ptr_command_cmd command_cmd
-#define p_ptr_command_rep command_rep
-#define p_ptr_command_wrk command_wrk
-#define p_ptr_target_who target_who
-#define p_ptr_target_col target_col
-#define p_ptr_target_row target_row
-#define p_ptr_is_dead death
-#define p_ptr_died_from died_from
-#define p_ptr_wizard wizard
-#define p_ptr_total_winner total_winner
-#define p_ptr_history history
-#define p_ptr_player_hp player_hp
-#define p_ptr_noscore noscore
-#define p_ptr_energy_use energy_use
-#define p_ptr_equip_cnt equip_cnt
+#define p_ptr_py (p_ptr->py - min_hgt)
+#define p_ptr_px (p_ptr->px - min_wid)
+#define p_ptr_running p_ptr->running
+#define p_ptr_resting p_ptr->resting
+#define p_ptr_command_arg p_ptr->command_arg
+#define p_ptr_command_cmd p_ptr->command_cmd
+#define p_ptr_command_rep p_ptr->command_rep
+#define p_ptr_command_wrk p_ptr->command_wrk
+#define p_ptr_target_who p_ptr->target_who
+#define p_ptr_target_col p_ptr->target_col
+#define p_ptr_target_row p_ptr->target_row
+#define p_ptr_is_dead p_ptr->is_dead
+#define p_ptr_died_from p_ptr->died_from
+#define p_ptr_wizard p_ptr->wizard
+#define p_ptr_total_winner p_ptr->total_winner
+#define p_ptr_history p_ptr->history
+#define p_ptr_player_hp p_ptr->player_hp
+#define p_ptr_noscore p_ptr->noscore
+#define p_ptr_energy_use p_ptr->energy_use
+#define p_ptr_equip_cnt p_ptr->equip_cnt
 #define p_ptr_point_based point_based
 #define p_ptr_auto_roller autoroller
 #define p_ptr_maximize maximize_mode
@@ -181,8 +181,14 @@
 #define set_user_inscription(o,q) o->inscription = q
 #define get_user_inscription(o) o->inscription
 #define player_is_here(y,x) \
-	(((y) == py) && ((x) == px))
+	((((y) + min_hgt) == p_ptr->py) && (((x) + min_wid) == p_ptr->px))
+#define tnb_player_can_see_bold(y,x) \
+	player_can_see_bold((y) + min_hgt, (x) + min_wid)
+#define STORE_HOME BUILD_STORE_HOME
 #endif /* ZANGBANDTK */
+#ifndef tnb_player_can_see_bold
+#define tnb_player_can_see_bold(y,x) player_can_see_bold((y), (x))
+#endif
 
 /*
  * Angband, KAngband and OAngband have monster_lore, while
@@ -536,7 +542,7 @@ extern cptr inkey_options;
 /* r_info.c */
 extern long angtk_roff(int r_idx, char *buffer);
 
-#if defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(KANGBANDTK)
 
 typedef struct _buildingdata {
 	bool inside;
@@ -546,7 +552,7 @@ typedef struct _buildingdata {
 
 extern _buildingdata g_buildingdata;
 
-#endif /* KANGBANDTK, ZANGBANDTK */
+#endif /* KANGBANDTK */
 
 /* store.c */
 typedef struct _storedata {

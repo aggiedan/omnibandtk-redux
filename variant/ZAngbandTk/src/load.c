@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/08/11 10:23:30 $ */
 /* File: load.c */
 
 /* Purpose: support for loading savefiles -BEN- */
@@ -6,18 +5,12 @@
 #include "angband.h"
 
 
-#include <tcl.h> /* TNB */
-#include "tnb.h" /* TNB */
-static errr rd_tnb(void); /* TNB */
-extern Tcl_Interp *g_interp; /* TNB */
-
-
 /*
- * This file loads savefiles from Angband 2.7.X and 2.8.X
+ * This file loads savefiles from Angband 2.8.X
  *
- * Ancient savefiles (pre-2.7.0) are loaded by another file.
+ * Ancient savefiles (pre-2.8.0) are loaded by another file.
  *
- * Note that Angband 2.7.0 through 2.7.3 are now officially obsolete,
+ * Note that Angband 2.7.0 through 2.7.8 are now officially obsolete,
  * and savefiles from those versions may not be successfully converted.
  *
  * We attempt to prevent corrupt savefiles from inducing memory errors.
@@ -55,22 +48,22 @@ extern Tcl_Interp *g_interp; /* TNB */
 /*
  * Local "savefile" pointer
  */
-static FILE *fff;
+static FILE	*fff;
 
 /*
  * Hack -- old "encryption" byte
  */
-static byte xor_byte;
+static byte	xor_byte;
 
 /*
  * Hack -- simple "checksum" on the actual values
  */
-static u32b v_check = 0L;
+static u32b	v_check = 0L;
 
 /*
  * Hack -- simple "checksum" on the encoded bytes
  */
-static u32b x_check = 0L;
+static u32b	x_check = 0L;
 
 
 
@@ -81,22 +74,16 @@ static u32b x_check = 0L;
 static bool older_than(byte x, byte y, byte z)
 {
 	/* Much older, or much more recent */
-	if (sf_major < x)
-		return (TRUE);
-	if (sf_major > x)
-		return (FALSE);
+	if (sf_major < x) return (TRUE);
+	if (sf_major > x) return (FALSE);
 
 	/* Distinctly older, or distinctly more recent */
-	if (sf_minor < y)
-		return (TRUE);
-	if (sf_minor > y)
-		return (FALSE);
+	if (sf_minor < y) return (TRUE);
+	if (sf_minor > y) return (FALSE);
 
 	/* Barely older, or barely more recent */
-	if (sf_patch < z)
-		return (TRUE);
-	if (sf_patch > z)
-		return (FALSE);
+	if (sf_patch < z) return (TRUE);
+	if (sf_patch > z) return (FALSE);
 
 	/* Identical versions */
 	return (FALSE);
@@ -109,22 +96,16 @@ static bool older_than(byte x, byte y, byte z)
 static bool z_older_than(byte x, byte y, byte z)
 {
 	/* Much older, or much more recent */
-	if (z_major < x)
-		return (TRUE);
-	if (z_major > x)
-		return (FALSE);
+	if (z_major < x) return (TRUE);
+	if (z_major > x) return (FALSE);
 
 	/* Distinctly older, or distinctly more recent */
-	if (z_minor < y)
-		return (TRUE);
-	if (z_minor > y)
-		return (FALSE);
+	if (z_minor < y) return (TRUE);
+	if (z_minor > y) return (FALSE);
 
 	/* Barely older, or barely more recent */
-	if (z_patch < z)
-		return (TRUE);
-	if (z_patch > z)
-		return (FALSE);
+	if (z_patch < z) return (TRUE);
+	if (z_patch > z) return (FALSE);
 
 	/* Identical versions */
 	return (FALSE);
@@ -138,32 +119,23 @@ static bool z_older_than(byte x, byte y, byte z)
  */
 static void note(cptr msg)
 {
-#if 1 /* TNB */
-
-	angtk_eval("angband_load", "note", msg, NULL);
-
-#else /* TNB */
-
 	static int y = 2;
 
 	/* Draw the message */
 	prt(msg, y, 0);
 
 	/* Advance one line (wrap if needed) */
-	if (++y >= 24)
-		y = 2;
+	if (++y >= 24) y = 2;
 
 	/* Flush it */
 	Term_fresh();
-
-#endif /* TNB */
 }
 
 
 /*
  * Hack -- determine if an item is "wearable" (or a missile)
  */
-static bool wearable_p(object_type * o_ptr)
+static bool wearable_p(const object_type *o_ptr)
 {
 	/* Valid "tval" codes */
 	switch (o_ptr->tval)
@@ -201,7 +173,7 @@ static bool wearable_p(object_type * o_ptr)
 /*
  * Hack -- determine if an item is a "weapon" (or a missile)
  */
-static bool is_weapon(object_type * o_ptr)
+static bool is_weapon(const object_type *o_ptr)
 {
 	/* Valid "tval" codes */
 	switch (o_ptr->tval)
@@ -223,59 +195,6 @@ static bool is_weapon(object_type * o_ptr)
 	return (FALSE);
 }
 
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-
-static byte *data_head;	/* Temporary buffer */
-static byte *data_next;	/* Pointer into temporary buffer */
-static u32b data_size; /* Size of buffer */
-
-/*
- * Read some more data from the file.
- */
-static void fill_buffer(void)
-{
-	/* Actually read data from the file */
-	data_size = fread(data_head, 1, SAVEFILE_BUFFER_MAX, fff);
-
-	/* Reset */
-	data_next = data_head;
-}
-
-/*
- * Get a byte from the file buffer. Read more if it is empty.
- */
-static byte get_byte(void)
-{
-	/* Fill/reset the buffer when empty */
-	if (data_next >= data_head + data_size)
-		fill_buffer();
-
-	/* Handle read past EOF */
-	if (!data_size)
-		return (0);
-
-	/* Get the next byte to our buffer */
-	return *data_next++;
-}
-
-static byte sf_get(void)
-{
-	byte c, v;
-
-	/* Get a character, decode the value */
-	c = get_byte();
-	v = c ^ xor_byte;
-	xor_byte = c;
-
-	/* Maintain the checksum info */
-	v_check += v;
-	x_check += xor_byte;
-
-	/* Return the value */
-	return (v);
-}
-
-#else /* ALLOW_SAVEFILE_BUFFER -- TNB */
 
 /*
  * The following functions are used to load the basic building blocks
@@ -299,35 +218,33 @@ static byte sf_get(void)
 	return (v);
 }
 
-#endif /* ALLOW_SAVEFILE_BUFFER -- TNB */
-
-static void rd_byte(byte * ip)
+static void rd_byte(byte *ip)
 {
 	*ip = sf_get();
 }
 
-static void rd_u16b(u16b * ip)
+static void rd_u16b(u16b *ip)
 {
 	(*ip) = sf_get();
-	(*ip) |= ((u16b) (sf_get()) << 8);
+	(*ip) |= ((u16b)(sf_get()) << 8);
 }
 
-static void rd_s16b(s16b * ip)
+static void rd_s16b(s16b *ip)
 {
-	rd_u16b((u16b *) ip);
+	rd_u16b((u16b*)ip);
 }
 
-static void rd_u32b(u32b * ip)
+static void rd_u32b(u32b *ip)
 {
 	(*ip) = sf_get();
-	(*ip) |= ((u32b) (sf_get()) << 8);
-	(*ip) |= ((u32b) (sf_get()) << 16);
-	(*ip) |= ((u32b) (sf_get()) << 24);
+	(*ip) |= ((u32b)(sf_get()) << 8);
+	(*ip) |= ((u32b)(sf_get()) << 16);
+	(*ip) |= ((u32b)(sf_get()) << 24);
 }
 
-static void rd_s32b(s32b * ip)
+static void rd_s32b(s32b *ip)
 {
-	rd_u32b((u32b *) ip);
+	rd_u32b((u32b*)ip);
 }
 
 
@@ -347,16 +264,14 @@ static void rd_string(char *str, int max)
 		rd_byte(&tmp8u);
 
 		/* Collect string while legal */
-		if (i < max)
-			str[i] = tmp8u;
+		if (i < max) str[i] = tmp8u;
 
 		/* End of string */
-		if (!tmp8u)
-			break;
+		if (!tmp8u) break;
 	}
 
 	/* Terminate */
-	str[max - 1] = '\0';
+	str[max-1] = '\0';
 }
 
 
@@ -368,215 +283,8 @@ static void strip_bytes(int n)
 	byte tmp8u;
 
 	/* Strip the bytes */
-	while (n--)
-		rd_byte(&tmp8u);
+	while (n--) rd_byte(&tmp8u);
 }
-
-
-/*
- * Owner Conversion -- pre-2.7.8 to 2.7.8
- * Shop is column, Owner is Row, see "tables.c"
- */
-static byte convert_owner[24] = {
-	1, 3, 1, 0, 2, 3, 2, 0,
-	0, 1, 3, 1, 0, 1, 1, 0,
-	3, 2, 0, 2, 1, 2, 3, 0
-};
-
-
-/*
- * Old pre-2.7.4 inventory slot values
- */
-#define OLD_INVEN_WIELD     22
-#define OLD_INVEN_HEAD      23
-#define OLD_INVEN_NECK      24
-#define OLD_INVEN_BODY      25
-#define OLD_INVEN_ARM       26
-#define OLD_INVEN_HANDS     27
-#define OLD_INVEN_RIGHT     28
-#define OLD_INVEN_LEFT      29
-#define OLD_INVEN_FEET      30
-#define OLD_INVEN_OUTER     31
-#define OLD_INVEN_LITE      32
-#define OLD_INVEN_AUX       33
-
-/*
- * Analyze pre-2.7.4 inventory slots
- */
-static s16b convert_slot(int old)
-{
-	/* Move slots */
-	switch (old)
-	{
-		case OLD_INVEN_WIELD:
-			return (INVEN_WIELD);
-		case OLD_INVEN_HEAD:
-			return (INVEN_HEAD);
-		case OLD_INVEN_NECK:
-			return (INVEN_NECK);
-		case OLD_INVEN_BODY:
-			return (INVEN_BODY);
-		case OLD_INVEN_ARM:
-			return (INVEN_ARM);
-		case OLD_INVEN_HANDS:
-			return (INVEN_HANDS);
-		case OLD_INVEN_RIGHT:
-			return (INVEN_RIGHT);
-		case OLD_INVEN_LEFT:
-			return (INVEN_LEFT);
-		case OLD_INVEN_FEET:
-			return (INVEN_FEET);
-		case OLD_INVEN_OUTER:
-			return (INVEN_OUTER);
-		case OLD_INVEN_LITE:
-			return (INVEN_LITE);
-
-			/* Hack -- "hold" old aux items */
-		case OLD_INVEN_AUX:
-			return (INVEN_WIELD - 1);
-	}
-
-	/* Default */
-	return (old);
-}
-
-
-
-
-
-/*
- * Hack -- convert pre-2.7.8 ego-item indexes
- */
-static byte convert_ego_item[128] = {
-	0, /* 0 */
-	EGO_RESISTANCE,	/* 1 = EGO_RESIST (XXX) */
-	EGO_RESIST_ACID, /* 2 = EGO_RESIST_A (XXX) */
-	EGO_RESIST_FIRE, /* 3 = EGO_RESIST_F (XXX) */
-	EGO_RESIST_COLD, /* 4 = EGO_RESIST_C (XXX) */
-	EGO_RESIST_ELEC, /* 5 = EGO_RESIST_E (XXX) */
-	EGO_HA,	/* 6 = EGO_HA */
-	EGO_DF,	/* 7 = EGO_DF */
-	EGO_SLAY_ANIMAL, /* 8 = EGO_SLAY_ANIMAL */
-	EGO_SLAY_DRAGON, /* 9 = EGO_SLAY_DRAGON */
-	EGO_SLAY_EVIL, /* 10 = EGO_SLAY_EVIL (XXX) */
-	EGO_SLAY_UNDEAD, /* 11 = EGO_SLAY_UNDEAD (XXX) */
-	EGO_BRAND_FIRE,	/* 12 = EGO_FT */
-	EGO_BRAND_COLD,	/* 13 = EGO_FB */
-	EGO_FREE_ACTION, /* 14 = EGO_FREE_ACTION (XXX) */
-	EGO_SLAYING, /* 15 = EGO_SLAYING */
-	0, /* 16 */
-	0, /* 17 */
-	EGO_SLOW_DESCENT, /* 18 = EGO_SLOW_DESCENT */
-	EGO_SPEED, /* 19 = EGO_SPEED */
-	EGO_STEALTH, /* 20 = EGO_STEALTH (XXX) */
-	0, /* 21 */
-	0, /* 22 */
-	0, /* 23 */
-	EGO_INTELLIGENCE, /* 24 = EGO_INTELLIGENCE */
-	EGO_WISDOM,	/* 25 = EGO_WISDOM */
-	EGO_INFRAVISION, /* 26 = EGO_INFRAVISION */
-	EGO_MIGHT, /* 27 = EGO_MIGHT */
-	EGO_LORDLINESS,	/* 28 = EGO_LORDLINESS */
-	EGO_MAGI, /* 29 = EGO_MAGI (XXX) */
-	EGO_BEAUTY,	/* 30 = EGO_BEAUTY */
-	EGO_SEEING,	/* 31 = EGO_SEEING (XXX) */
-	EGO_REGENERATION, /* 32 = EGO_REGENERATION */
-	0, /* 33 */
-	0, /* 34 */
-	0, /* 35 */
-	0, /* 36 */
-	0, /* 37 */
-	EGO_PERMANENCE,	/* 38 = EGO_ROBE_MAGI */
-	EGO_PROTECTION,	/* 39 = EGO_PROTECTION */
-	0, /* 40 */
-	0, /* 41 */
-	0, /* 42 */
-	EGO_BRAND_FIRE,	/* 43 = EGO_FIRE (XXX) */
-	EGO_HURT_EVIL, /* 44 = EGO_AMMO_EVIL */
-	EGO_HURT_DRAGON, /* 45 = EGO_AMMO_DRAGON */
-	0, /* 46 */
-	0, /* 47 */
-	0, /* 48 */
-	0, /* 49 */
-	EGO_FLAME, /* 50 = EGO_AMMO_FIRE */
-	0, /* 51 *//* oops */
-	EGO_FROST, /* 52 = EGO_AMMO_SLAYING */
-	0, /* 53 */
-	0, /* 54 */
-	EGO_HURT_ANIMAL, /* 55 = EGO_AMMO_ANIMAL */
-	0, /* 56 */
-	0, /* 57 */
-	0, /* 58 */
-	0, /* 59 */
-	EGO_EXTRA_MIGHT, /* 60 = EGO_EXTRA_MIGHT */
-	EGO_EXTRA_SHOTS, /* 61 = EGO_EXTRA_SHOTS */
-	0, /* 62 */
-	0, /* 63 */
-	EGO_VELOCITY, /* 64 = EGO_VELOCITY */
-	EGO_ACCURACY, /* 65 = EGO_ACCURACY */
-	0, /* 66 */
-	EGO_SLAY_ORC, /* 67 = EGO_SLAY_ORC */
-	EGO_POWER, /* 68 = EGO_POWER */
-	0, /* 69 */
-	0, /* 70 */
-	EGO_WEST, /* 71 = EGO_WEST */
-	EGO_BLESS_BLADE, /* 72 = EGO_BLESS_BLADE */
-	EGO_SLAY_DEMON,	/* 73 = EGO_SLAY_DEMON */
-	EGO_SLAY_TROLL,	/* 74 = EGO_SLAY_TROLL */
-	0, /* 75 */
-	0, /* 76 */
-	EGO_WOUNDING, /* 77 = EGO_AMMO_WOUNDING */
-	0, /* 78 */
-	0, /* 79 */
-	0, /* 80 */
-	EGO_LITE, /* 81 = EGO_LITE */
-	EGO_AGILITY, /* 82 = EGO_AGILITY */
-	0, /* 83 */
-	0, /* 84 */
-	EGO_SLAY_GIANT,	/* 85 = EGO_SLAY_GIANT */
-	EGO_TELEPATHY, /* 86 = EGO_TELEPATHY */
-	EGO_ELVENKIND, /* 87 = EGO_ELVENKIND (XXX) */
-	0, /* 88 */
-	0, /* 89 */
-	EGO_ATTACKS, /* 90 = EGO_ATTACKS */
-	EGO_AMAN, /* 91 = EGO_AMAN */
-	0, /* 92 */
-	0, /* 93 */
-	0, /* 94 */
-	0, /* 95 */
-	0, /* 96 */
-	0, /* 97 */
-	0, /* 98 */
-	0, /* 99 */
-	0, /* 100 */
-	0, /* 101 */
-	0, /* 102 */
-	0, /* 103 */
-	EGO_WEAKNESS, /* 104 = EGO_WEAKNESS */
-	EGO_STUPIDITY, /* 105 = EGO_STUPIDITY */
-	EGO_NAIVETY, /* 106 = EGO_DULLNESS */
-	EGO_SICKLINESS,	/* 107 = EGO_SICKLINESS */
-	EGO_CLUMSINESS,	/* 108 = EGO_CLUMSINESS */
-	EGO_UGLINESS, /* 109 = EGO_UGLINESS */
-	EGO_TELEPORTATION, /* 110 = EGO_TELEPORTATION */
-	0, /* 111 */
-	EGO_IRRITATION,	/* 112 = EGO_IRRITATION */
-	EGO_VULNERABILITY, /* 113 = EGO_VULNERABILITY */
-	EGO_ENVELOPING,	/* 114 = EGO_ENVELOPING */
-	0, /* 115 */
-	EGO_SLOWNESS, /* 116 = EGO_SLOWNESS */
-	EGO_NOISE, /* 117 = EGO_NOISE */
-	EGO_ANNOYANCE, /* 118 = EGO_GREAT_MASS */
-	0, /* 119 */
-	EGO_BACKBITING,	/* 120 = EGO_BACKBITING */
-	0, /* 121 */
-	0, /* 122 */
-	0, /* 123 */
-	EGO_MORGUL,	/* 124 = EGO_MORGUL */
-	0, /* 125 */
-	EGO_SHATTERED, /* 126 = EGO_SHATTERED */
-	EGO_BLASTED	/* 127 = EGO_BLASTED (XXX) */
-};
 
 
 /*
@@ -595,28 +303,45 @@ static byte convert_ego_item[128] = {
  * again, including Calris, even if it is being worn at the time.  As
  * a complete hack, items which are inscribed with "uncursed" will be
  * "uncursed" when imported from pre-2.7.9 savefiles.
+ *
+ * Zangband 2.5.3 changed the ego and artifact interface from the object
+ * data type.  The new system makes each treatable like the random
+ * artifacts.  This increases memory usage, but simplifies large amounts
+ * of code.  It also makes some effects possible that would otherwise
+ * require slow python hooks.
  */
-static void rd_item(object_type * o_ptr)
+static void rd_item(object_type *o_ptr)
 {
 	byte old_dd;
 	byte old_ds;
 
-	s32b old_cost;
-
-	u32b f1, f2, f3;
+	byte tmpbyte;
 
 	object_kind *k_ptr;
 
 	char buf[128];
+	
+	/* Old flags from pre [Z] 2.5.3 */
+	byte name1, name2, xtra1, xtra2;
 
 
 	/* Kind */
 	rd_s16b(&o_ptr->k_idx);
 
-	/* Location */
-	rd_byte(&o_ptr->iy);
-	rd_byte(&o_ptr->ix);
-
+	if (sf_version < 6)
+	{
+		/* Location */
+		rd_byte(&tmpbyte);
+		o_ptr->iy = tmpbyte;
+		rd_byte(&tmpbyte);
+		o_ptr->ix = tmpbyte;
+	}
+	else
+	{
+		/* Location */
+		rd_s16b(&o_ptr->iy);
+		rd_s16b(&o_ptr->ix);
+	}
 	/* Type/Subtype */
 	rd_byte(&o_ptr->tval);
 	rd_byte(&o_ptr->sval);
@@ -624,85 +349,65 @@ static void rd_item(object_type * o_ptr)
 	/* Special pval */
 	rd_s16b(&o_ptr->pval);
 
-	/* Old method */
-	if (older_than(2, 7, 8))
+	/* New method - old method removed. */
+	rd_byte(&o_ptr->discount);
+	rd_byte(&o_ptr->number);
+	rd_s16b(&o_ptr->weight);
+
+	if (sf_version < 19)
 	{
-		rd_byte(&o_ptr->name1);
-		rd_byte(&o_ptr->name2);
-		rd_byte(&o_ptr->ident);
-		rd_byte(&o_ptr->number);
-		rd_s16b(&o_ptr->weight);
-		rd_s16b(&o_ptr->timeout);
-
-		rd_s16b(&o_ptr->to_h);
-		rd_s16b(&o_ptr->to_d);
-		rd_s16b(&o_ptr->to_a);
-
-		rd_s16b(&o_ptr->ac);
-
-		rd_byte(&old_dd);
-		rd_byte(&old_ds);
-
-		strip_bytes(2);
-
-		rd_s32b(&old_cost);
-
-		strip_bytes(4);
+		/* Old ego and artifact number */
+		rd_byte(&name1);
+		rd_byte(&name2);
 	}
+	
+	rd_s16b(&o_ptr->timeout);
 
-	/* New method */
-	else
-	{
-		rd_byte(&o_ptr->discount);
-		rd_byte(&o_ptr->number);
-		rd_s16b(&o_ptr->weight);
+	rd_s16b(&o_ptr->to_h);
+	rd_s16b(&o_ptr->to_d);
+	rd_s16b(&o_ptr->to_a);
 
-		rd_byte(&o_ptr->name1);
-		rd_byte(&o_ptr->name2);
-		rd_s16b(&o_ptr->timeout);
+	rd_s16b(&o_ptr->ac);
 
-		rd_s16b(&o_ptr->to_h);
-		rd_s16b(&o_ptr->to_d);
-		rd_s16b(&o_ptr->to_a);
+	rd_byte(&old_dd);
+	rd_byte(&old_ds);
 
-		rd_s16b(&o_ptr->ac);
+	rd_byte(&o_ptr->ident);
 
-		rd_byte(&old_dd);
-		rd_byte(&old_ds);
+	rd_byte(&o_ptr->marked);
 
-		rd_byte(&o_ptr->ident);
-
-		rd_byte(&o_ptr->marked);
-	}
-
-#if 0
 	/* Old flags */
-	strip_bytes(12);
-#else
-	/* Old flags */
-	rd_u32b(&o_ptr->art_flags1);
-	rd_u32b(&o_ptr->art_flags2);
-	rd_u32b(&o_ptr->art_flags3);
-#endif
+	rd_u32b(&o_ptr->flags1);
+	rd_u32b(&o_ptr->flags2);
+	rd_u32b(&o_ptr->flags3);
 
-	/* Old version */
-	if (older_than(2, 8, 0))
+	/* Lites changed in [Z] 2.6.0 */
+	if ((sf_version < 25) && (o_ptr->tval == TV_LITE))
 	{
-		/* Old something */
-		strip_bytes(2);
+		/* Torches and lanterns use timeout now */
+		if ((o_ptr->sval == SV_LITE_TORCH) ||
+			(o_ptr->sval == SV_LITE_LANTERN))
+		{
+			o_ptr->timeout = o_ptr->pval;
+			o_ptr->pval = 0;
+		}
+		else
+		{
+			/* Other lites are everburning. */
+			o_ptr->flags3 |= TR3_LITE;		
+		}
 	}
 
-	/* New version */
-	else
+	/* Monster holding object */
+	rd_s16b(&o_ptr->held_m_idx);
+
+	if (sf_version < 19)
 	{
-		/* Monster holding object */
-		rd_s16b(&o_ptr->held_m_idx);
+		/* Special powers */
+		rd_byte(&xtra1);
+		rd_byte(&xtra2);
 	}
-
-	/* Special powers */
-	rd_byte(&o_ptr->xtra1);
-	rd_byte(&o_ptr->xtra2);
-
+	
 	/* Feeling - from 2.3.1, "savefile version 1" */
 	if (sf_version >= 1)
 	{
@@ -717,7 +422,7 @@ static void rd_item(object_type * o_ptr)
 	{
 		byte i;
 
-		for (i = 0; i <= FEEL_MAX; i++)
+		for (i = 0; i <= 9; i++)
 		{
 			if (game_inscriptions[i] == NULL)
 			{
@@ -734,12 +439,10 @@ static void rd_item(object_type * o_ptr)
 	}
 
 	/* Save the inscription */
-	if (buf[0])
-		o_ptr->inscription = quark_add(buf);
+	if (buf[0]) o_ptr->inscription = quark_add(buf);
 
 	rd_string(buf, 128);
-	if (buf[0])
-		o_ptr->art_name = quark_add(buf);
+	if (buf[0]) o_ptr->xtra_name = quark_add(buf);
 
 	/* The Python object */
 	if (!z_older_than(2, 2, 4))
@@ -747,29 +450,11 @@ static void rd_item(object_type * o_ptr)
 		s32b tmp32s;
 
 		rd_s32b(&tmp32s);
-#ifdef USE_SCRIPT
-		if (tmp32s)
-		{
-			char *python_object = (char *) malloc(tmp32s + 1);
-			rd_string(python_object, tmp32s + 1);
-			o_ptr->python = object_load_callback(python_object);
-			free(python_object);
-		}
-#else /* USE_SCRIPT */
 		strip_bytes(tmp32s);
-#endif /* USE_SCRIPT */
 	}
-
-	/* Mega-Hack -- handle "dungeon objects" later */
-	if ((o_ptr->k_idx >= 445) && (o_ptr->k_idx <= 479))
-		return;
 
 	/* Obtain the "kind" template */
 	k_ptr = &k_info[o_ptr->k_idx];
-
-	/* Obtain tval/sval from k_info */
-	o_ptr->tval = k_ptr->tval;
-	o_ptr->sval = k_ptr->sval;
 
 	/* For rod-stacking */
 	if (z_older_than(2, 2, 5) && (o_ptr->tval == TV_ROD))
@@ -779,37 +464,33 @@ static void rd_item(object_type * o_ptr)
 	}
 
 	/* Hack -- notice "broken" items */
-	if (k_ptr->cost <= 0)
-		o_ptr->ident |= (IDENT_BROKEN);
+	if (k_ptr->cost <= 0) o_ptr->ident |= (IDENT_BROKEN);
 
-
-	/* Hack -- the "gold" values changed in 2.7.8 */
-	if (older_than(2, 7, 8) && (o_ptr->tval == TV_GOLD))
+	/* Mega-Hack... Corpses became fields */
+	if ((o_ptr->tval == 10) && (sf_version < 15))
 	{
-		/* Extract the value */
-		o_ptr->pval = (s16b) old_cost;
-
-		/* Done */
+		/* Hack - get rid of it. */
+		o_ptr->k_idx = 0;
 		return;
 	}
-
-#if 1 /* BUG -- TNB */
-	/*
-	 * Fix a bug in the remember_recall option.
-	 */
-	if ((o_ptr->tval == TV_ROD) && (o_ptr->pval != k_ptr->pval * o_ptr->number))
+	
+	/* The new flags as of [Z] 2.5.3 */
+	if (sf_version > 18)
 	{
-		plog_fmt("The pval of%s %d Rod%s of %s\n"
-			"was incorrectly set to %d.\n\n"
-			"The pval has been changed to %d.",
-			(o_ptr->number > 1) ? " a stack of" : "",
-			o_ptr->number,
-			(o_ptr->number > 1) ? "s" : "",
-			k_name + k_ptr->name,
-			o_ptr->pval, k_ptr->pval * o_ptr->number);
-		o_ptr->pval = k_ptr->pval * o_ptr->number;
+		/* The new flags */
+		rd_s32b(&o_ptr->cost);
+		
+		rd_byte(&o_ptr->activate);
+		
+		rd_u32b(&o_ptr->kn_flags1);
+		rd_u32b(&o_ptr->kn_flags2);
+		rd_u32b(&o_ptr->kn_flags3);
 	}
-#endif /* BUG -- TNB */
+	else
+	{
+		/* Set the cost to something reasonable */
+		o_ptr->cost = k_ptr->cost;
+	}
 
 	/* Repair non "wearable" items */
 	if (!wearable_p(o_ptr))
@@ -820,7 +501,11 @@ static void rd_item(object_type * o_ptr)
 		o_ptr->to_a = k_ptr->to_a;
 
 		/* Acquire correct fields */
-		o_ptr->ac = k_ptr->ac;
+		if (o_ptr->tval != TV_WAND)
+		{
+			/* Hack - Wands count "used" charges */
+			o_ptr->ac = k_ptr->ac;
+		}
 		o_ptr->dd = k_ptr->dd;
 		o_ptr->ds = k_ptr->ds;
 
@@ -828,260 +513,160 @@ static void rd_item(object_type * o_ptr)
 		o_ptr->weight = k_ptr->weight;
 
 		/* Paranoia */
-		o_ptr->name1 = o_ptr->name2 = 0;
+		o_ptr->activate = 0;
+
+		/* Reset flags */
+		o_ptr->flags1 = k_ptr->flags1;
+		o_ptr->flags2 = k_ptr->flags2;
+		o_ptr->flags3 = k_ptr->flags3;
 
 		/* All done */
 		return;
 	}
 
-
-	/* Extract the flags */
-	object_flags(o_ptr, &f1, &f2, &f3);
-
-	/* The ego item indexes changed in 2.7.9 */
-	if (older_than(2, 7, 9) && o_ptr->name2)
-	{
-		/* Convert the ego-item names */
-		o_ptr->name2 = convert_ego_item[o_ptr->name2];
-
-		/* Hack -- fix some "Ammo" */
-		if ((o_ptr->tval == TV_BOLT) || (o_ptr->tval == TV_ARROW) ||
-			(o_ptr->tval == TV_SHOT))
-		{
-			/* Special ego-item indexes */
-			if (o_ptr->name2 == EGO_BRAND_FIRE)
-			{
-				o_ptr->name2 = EGO_FLAME;
-			}
-			else if (o_ptr->name2 == EGO_SLAYING)
-			{
-				o_ptr->name2 = EGO_FROST;
-			}
-			else if (o_ptr->name2 == EGO_SLAY_ANIMAL)
-			{
-				o_ptr->name2 = EGO_HURT_ANIMAL;
-			}
-			else if (o_ptr->name2 == EGO_SLAY_EVIL)
-			{
-				o_ptr->name2 = EGO_HURT_EVIL;
-			}
-			else if (o_ptr->name2 == EGO_SLAY_DRAGON)
-			{
-				o_ptr->name2 = EGO_HURT_DRAGON;
-			}
-		}
-
-		/* Hack -- fix some "Bows" */
-		if (o_ptr->tval == TV_BOW)
-		{
-			/* Special ego-item indexes */
-			if (o_ptr->name2 == EGO_MIGHT)
-			{
-				o_ptr->name2 = EGO_VELOCITY;
-			}
-		}
-
-		/* Hack -- fix some "Robes" */
-		if (o_ptr->tval == TV_SOFT_ARMOR)
-		{
-			/* Special ego-item indexes */
-			if (o_ptr->name2 == EGO_MAGI)
-			{
-				o_ptr->name2 = EGO_PERMANENCE;
-			}
-		}
-
-		/* Hack -- fix some "Boots" */
-		if (o_ptr->tval == TV_BOOTS)
-		{
-			/* Special ego-item indexes */
-			if (o_ptr->name2 == EGO_STEALTH)
-			{
-				o_ptr->name2 = EGO_QUIET;
-			}
-			else if (o_ptr->name2 == EGO_FREE_ACTION)
-			{
-				o_ptr->name2 = EGO_MOTION;
-			}
-		}
-
-		/* Hack -- fix some "Shields" */
-		if (o_ptr->tval == TV_SHIELD)
-		{
-			/* Special ego-item indexes */
-			if (o_ptr->name2 == EGO_RESIST_ACID)
-			{
-				o_ptr->name2 = EGO_ENDURE_ACID;
-			}
-			else if (o_ptr->name2 == EGO_RESIST_ELEC)
-			{
-				o_ptr->name2 = EGO_ENDURE_ELEC;
-			}
-			else if (o_ptr->name2 == EGO_RESIST_FIRE)
-			{
-				o_ptr->name2 = EGO_ENDURE_FIRE;
-			}
-			else if (o_ptr->name2 == EGO_RESIST_COLD)
-			{
-				o_ptr->name2 = EGO_ENDURE_COLD;
-			}
-			else if (o_ptr->name2 == EGO_RESISTANCE)
-			{
-				o_ptr->name2 = EGO_ENDURANCE;
-			}
-			else if (o_ptr->name2 == EGO_ELVENKIND)
-			{
-				o_ptr->name2 = EGO_ENDURANCE;
-			}
-		}
-	}
-
-	/*
-	 *  Hack - reduce number of attacks from old objects
-	 *  This changed with the addition of oangband combat.
-	 */
-	if (z_older_than(2, 3, 4))
-	{
-		if ((f1 & (TR1_BLOWS)) && (o_ptr->pval > 2))
-		{
-			o_ptr->pval = 2;
-		}
-	}
-
-	/* Hack -- the "searching" bonuses changed in 2.7.6 */
-	if (older_than(2, 7, 6))
-	{
-		/* Reduce the "pval" bonus on "search" */
-		if (f1 & (TR1_SEARCH))
-		{
-			/* Paranoia -- do not lose any search bonuses */
-			o_ptr->pval = (o_ptr->pval + 4) / 5;
-		}
-	}
-
-
-	/* Paranoia */
-	if (o_ptr->name1)
-	{
-		artifact_type *a_ptr;
-
-		/* Obtain the artifact info */
-		a_ptr = &a_info[o_ptr->name1];
-
-		/* Verify that artifact */
-		if (!a_ptr->name)
-			o_ptr->name1 = 0;
-	}
-
-	/* Paranoia */
-	if (o_ptr->name2)
-	{
-		ego_item_type *e_ptr;
-
-		/* Obtain the ego-item info */
-		e_ptr = &e_info[o_ptr->name2];
-
-		/* Verify that ego-item */
-		if (!e_ptr->name)
-			o_ptr->name2 = 0;
-	}
-
-
-	/* Acquire standard fields */
-	o_ptr->ac = k_ptr->ac;
-	o_ptr->dd = k_ptr->dd;
-	o_ptr->ds = k_ptr->ds;
-
-	/* Acquire standard weight */
-	o_ptr->weight = k_ptr->weight;
-
 	/* Hack -- extract the "broken" flag */
-	if (!o_ptr->pval < 0)
-		o_ptr->ident |= (IDENT_BROKEN);
-
-
-	/* Artifacts */
-	if (o_ptr->name1)
+	if (o_ptr->pval < 0) o_ptr->ident |= (IDENT_BROKEN);
+	
+	if (sf_version < 19)
 	{
-		artifact_type *a_ptr;
-
-		/* Obtain the artifact info */
-		a_ptr = &a_info[o_ptr->name1];
-
-		/* Acquire new artifact "pval" */
-		o_ptr->pval = a_ptr->pval;
-
-		/* Acquire new artifact fields */
-		o_ptr->ac = a_ptr->ac;
-		o_ptr->dd = a_ptr->dd;
-		o_ptr->ds = a_ptr->ds;
-
-		/* Acquire new artifact weight */
-		o_ptr->weight = a_ptr->weight;
-
-		/* Hack -- extract the "broken" flag */
-		if (!a_ptr->cost)
-			o_ptr->ident |= (IDENT_BROKEN);
-
-		/* Hack -- assume "curse" */
-		if (older_than(2, 7, 9))
+		/* Convert old ego items to current format */
+		if (name2)
 		{
-			/* Hack -- assume cursed */
-			if (a_ptr->flags3 & (TR3_CURSED))
-				o_ptr->ident |= (IDENT_CURSED);
+			/* Obtain the ego-item info */
+			ego_item_type *e_ptr = &e_info[name2];
+
+			/* Use that ego-item */
+			if (e_ptr->name)
+			{
+				/* Save the flags */
+				add_ego_flags(o_ptr, name2);
+				
+				/* Keep the damage dice */
+				o_ptr->dd = old_dd;
+				o_ptr->ds = old_ds;
+
+				/* Hack -- extract the "broken" flag */
+				if (!e_ptr->cost) o_ptr->ident |= (IDENT_BROKEN);
+				
+				if (name2 == EGO_TRUMP)
+				{
+					/* Mega-Hack -- set activation */
+					o_ptr->activate = ACT_TELEPORT_1;
+				}
+				
+				/* Change the price */
+				if (!e_ptr->cost)
+				{
+					o_ptr->cost = 0L;
+				}
+				else
+				{
+					o_ptr->cost += e_ptr->cost;
+				}
+				
+				/* Note: the xtra1 value is ignored here. */
+			}
+		}
+				
+		/* Convert old artifacts to current format */
+		else if (name1)
+		{
+			artifact_type *a_ptr;
+
+			/* Obtain the artifact info */
+			a_ptr = &a_info[name1];
+			
+			/* Acquire new artifact "pval" */
+			o_ptr->pval = a_ptr->pval;
+
+			/* Acquire new artifact fields */
+			o_ptr->ac = a_ptr->ac;
+			o_ptr->dd = a_ptr->dd;
+			o_ptr->ds = a_ptr->ds;
+
+			/* Acquire new artifact weight */
+			o_ptr->weight = a_ptr->weight;
+
+			/* Hack -- extract the "broken" flag */
+			if (!a_ptr->cost) o_ptr->ident |= (IDENT_BROKEN);
+			
+			/* Save the artifact flags */
+			o_ptr->flags1 |= a_ptr->flags1;
+			o_ptr->flags2 |= a_ptr->flags2;
+			o_ptr->flags3 |= a_ptr->flags3;
+			
+			/* Mega-Hack -- set activation */
+			o_ptr->activate = name1 + 128;
+			
+			/* Save the inscription */
+			o_ptr->xtra_name = quark_add(a_name + a_ptr->name);
+
+			/* Set the cost */		
+			if (!a_ptr->cost)
+			{
+				/* Hack -- "worthless" artifacts */
+				o_ptr->cost = 0L;
+			}
+			else
+			{
+				/* Hack - use the artifact price */
+				o_ptr->cost = a_ptr->cost;
+			}
+		}
+		/* Convert Random artifacts */
+		else if (o_ptr->xtra_name)
+		{
+			o_ptr->activate = xtra2;
+			
+			/* Make the object an artifact */
+			o_ptr->flags3 |= TR3_INSTA_ART;
+
+			/* Set the cost */
+			o_ptr->cost = k_info[o_ptr->k_idx].cost +
+				 flag_cost(o_ptr, o_ptr->pval);
+		}
+		/* Convert normal items */
+		else
+		{
+			/* Set cost for normal items */
+			o_ptr->cost = k_info[o_ptr->k_idx].cost;
+		}
+		
+		/* Identification status */
+		if (o_ptr->ident & (IDENT_MENTAL))
+		{
+			o_ptr->kn_flags1 = o_ptr->flags1;
+			o_ptr->kn_flags2 = o_ptr->flags2;
+			o_ptr->kn_flags3 = o_ptr->flags3;
 		}
 	}
 
-	/* Ego items */
-	if (o_ptr->name2)
-	{
-		ego_item_type *e_ptr;
-
-		/* Obtain the ego-item info */
-		e_ptr = &e_info[o_ptr->name2];
-
-
-		o_ptr->dd = old_dd;
-		o_ptr->ds = old_ds;
-
-		/* Hack -- extract the "broken" flag */
-		if (!e_ptr->cost)
-			o_ptr->ident |= (IDENT_BROKEN);
-
-		/* Hack -- assume "curse" */
-		if (older_than(2, 7, 9))
-		{
-			/* Hack -- assume cursed */
-			if (e_ptr->flags3 & (TR3_CURSED))
-				o_ptr->ident |= (IDENT_CURSED);
-		}
-	}
-
-	if (o_ptr->art_name) /* A random artifact */
+	if (o_ptr->xtra_name) /* Artifacts and ego items */
 	{
 		o_ptr->dd = old_dd;
 		o_ptr->ds = old_ds;
 	}
-
-	/* Hack -- assume "cursed" items */
-	if (older_than(2, 7, 9))
+	else
 	{
-		/* Hack -- assume cursed */
-		if (k_ptr->flags3 & (TR3_CURSED))
-			o_ptr->ident |= (IDENT_CURSED);
+		/* Acquire standard fields */
+		o_ptr->ac = k_ptr->ac;
+		o_ptr->dd = k_ptr->dd;
+		o_ptr->ds = k_ptr->ds;
 
-		/* Hack -- apply "uncursed" incription */
-		if (streq(buf, "uncursed"))
-			o_ptr->ident &= ~(IDENT_CURSED);
+		/* Acquire standard weight */
+		o_ptr->weight = k_ptr->weight;
+		
+		
+		/* Obtain tval/sval from k_info */
+		o_ptr->tval = k_ptr->tval;
+		o_ptr->sval = k_ptr->sval;
 	}
 
 	/* Change shattered weapons from 0d0 to 1d1 */
 	if (is_weapon(o_ptr))
 	{
-		if (o_ptr->dd == 0)
-			o_ptr->dd = 1;
-		if (o_ptr->ds == 0)
-			o_ptr->ds = 1;
+		if (o_ptr->dd == 0) o_ptr->dd = 1;
+		if (o_ptr->ds == 0) o_ptr->ds = 1;
 	}
 }
 
@@ -1091,7 +676,7 @@ static void rd_item(object_type * o_ptr)
 /*
  * Read a monster
  */
-static void rd_monster(monster_type * m_ptr)
+static void rd_monster(monster_type *m_ptr)
 {
 	byte tmp8u;
 
@@ -1099,8 +684,21 @@ static void rd_monster(monster_type * m_ptr)
 	rd_s16b(&m_ptr->r_idx);
 
 	/* Read the other information */
-	rd_byte(&m_ptr->fy);
-	rd_byte(&m_ptr->fx);
+	if (sf_version < 6)
+	{
+		/* Location */
+		rd_byte(&tmp8u);
+		m_ptr->fy = tmp8u;
+		rd_byte(&tmp8u);
+		m_ptr->fx = tmp8u;
+	}
+	else
+	{
+		/* Location */
+		rd_s16b(&m_ptr->fy);
+		rd_s16b(&m_ptr->fx);
+	}
+
 	rd_s16b(&m_ptr->hp);
 	rd_s16b(&m_ptr->maxhp);
 	rd_s16b(&m_ptr->csleep);
@@ -1124,165 +722,40 @@ static void rd_monster(monster_type * m_ptr)
 }
 
 
-#if 1 /* TNB */
 
-/*
- * Convert 2.1.0/2.1.1 r_info[] indexes into 2.2.0 r_info[] indexes.
- */
-static int convert_r_info_210_to_220[584] = {
-	0, 1, 2, 7, 8, 9, 10, 11, 12, 13,
-	14, 15, 16, 17, 18, 19, 20, 22, 23, 24,
-	25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
-	35, 36, 37, 39, 40, 41, 42, 110, 44, 109,
-	93, 47, 48, 49, 50, 51, 52, 53, 55, 57,
-	58, 59, 60, 62, 63, 64, 65, 67, 69, 71,
-	72, 73, 74, 75, 76, 77, 78, 79, 80, 82,
-	142, 84, 85, 86, 89, 90, 92, 93, 94, 99,
-	100, 101, 102, 103, 104, 105, 106, 107, 108, 109,
-	110, 111, 112, 113, 114, 116, 117, 118, 119, 124,
-	125, 126, 127, 128, 129, 130, 131, 132, 133, 134,
-	135, 137, 138, 140, 141, 142, 143, 144, 146, 147,
-	148, 149, 150, 151, 152, 153, 154, 155, 156, 157,
-	162, 163, 164, 165, 166, 167, 548, 169, 171, 173,
-	174, 175, 178, 180, 182, 185, 186, 190, 192, 193,
-	194, 195, 196, 197, 198, 199, 200, 201, 202, 203,
-	204, 209, 210, 211, 212, 213, 214, 215, 222, 223,
-	224, 225, 226, 227, 228, 229, 230, 231, 232, 233,
-	234, 235, 236, 237, 238, 239, 240, 241, 244, 245,
-	246, 250, 252, 253, 254, 255, 256, 257, 258, 259,
-	262, 267, 269, 271, 272, 273, 274, 275, 276, 277,
-	278, 279, 280, 281, 282, 283, 285, 286, 287, 288,
-	291, 294, 296, 297, 301, 303, 304, 305, 306, 307,
-	308, 309, 310, 312, 313, 314, 315, 316, 321, 322,
-	323, 324, 325, 330, 331, 334, 336, 337, 338, 339,
-	340, 341, 342, 343, 344, 348, 349, 350, 351, 354,
-	355, 358, 359, 362, 366, 367, 368, 369, 371, 372,
-	373, 375, 376, 377, 320, 381, 382, 383, 385, 387,
-	389, 390, 391, 392, 393, 394, 397, 398, 400, 401,
-	403, 404, 405, 408, 409, 412, 415, 416, 417, 418,
-	419, 420, 421, 423, 424, 427, 428, 429, 430, 431,
-	432, 433, 434, 435, 436, 439, 441, 442, 448, 449,
-	450, 451, 595, 453, 454, 455, 456, 457, 458, 459,
-	460, 461, 462, 464, 471, 472, 473, 474, 477, 478,
-	479, 480, 481, 485, 486, 487, 488, 496, 497, 498,
-	499, 500, 501, 502, 503, 504, 505, 506, 507, 508,
-	509, 510, 511, 512, 513, 514, 515, 516, 517, 518,
-	520, 521, 524, 525, 526, 527, 529, 530, 538, 539,
-	540, 541, 542, 543, 545, 546, 549, 550, 553, 554,
-	556, 557, 558, 559, 560, 561, 562, 563, 564, 565,
-	566, 569, 570, 571, 573, 574, 579, 581, 582, 584,
-	585, 586, 587, 588, 589, 590, 591, 592, 593, 597,
-	598, 599, 600, 601, 602, 603, 604, 605, 606, 607,
-	608, 609, 612, 615, 616, 617, 618, 619, 622, 623,
-	624, 631, 632, 633, 634, 635, 636, 637, 638, 639,
-	640, 641, 642, 643, 644, 645, 646, 648, 649, 651,
-	657, 658, 659, 685, 660, 661, 662, 663, 664, 665,
-	666, 673, 675, 676, 677, 679, 687, 688, 689, 690,
-	691, 692, 693, 696, 697, 698, 699, 701, 702, 703,
-	705, 711, 712, 715, 718, 720, 721, 722, 723, 724,
-	725, 726, 727, 728, 730, 732, 733, 737, 738, 739,
-	741, 743, 744, 748, 749, 750, 751, 752, 754, 755,
-	756, 757, 759, 760, 763, 764, 765, 766, 768, 769,
-	771, 773, 774, 777, 778, 779, 783, 784, 785, 786,
-	789, 790, 791, 792, 793, 794, 796, 798, 799, 800,
-	801, 802, 804, 805, 807, 809, 811, 813, 815, 816,
-	819, 820, 821, 822, 824, 825, 828, 829, 830, 831,
-	832, 836, 844, 845, 847, 848, 850, 851, 852, 856,
-	857, 858, 860, 862
-};
-
-/*
- * Read the monster lore
- */
-static void rd_lore(int r_idx)
+static void rd_field(field_type *f_ptr)
 {
-	byte tmp8u;
+	s32b tmp32s;
+	int i;
+	
+	s16b t_idx;
 
-	monster_race *r_ptr = &r_info[r_idx];
+	/* Type */
+	rd_s16b(&t_idx);
+	
+	/* Prepare the field */
+	field_prep(f_ptr, t_idx);
 
-	/* Pre-2.7.7 */
-	if (older_than(2, 7, 7))
+	/* Location */
+	rd_s16b(&f_ptr->fy);
+	rd_s16b(&f_ptr->fx);
+
+	/* Info flags */
+	rd_u16b(&f_ptr->info);
+
+	/* Counter */
+	rd_s16b(&f_ptr->counter);
+
+	/* Data */
+	for (i = 0; i < 8; i++)
 	{
-		/* Strip old flags */
-		strip_bytes(38);
-		return;
+		rd_byte(&f_ptr->data[i]);
 	}
 
-	/* 2.1.0-2.1.1 */
-	if (z_major == 2 && z_minor == 1 && z_patch < 2)
-	{
-		/* This is the old player ghost, I think */
-		if (r_idx == 584)
-		{
-			strip_bytes(48);
-			return;
-		}
-		r_idx = convert_r_info_210_to_220[r_idx];
-		r_ptr = &r_info[r_idx];
-	}
-
-	/* Pre-2.2.0 (old r_info.txt) */
-	else if (z_older_than(2, 2, 0))
-	{
-		/* Throw away old info */
-		strip_bytes(48);
-		return;
-	}
-
-	/* Count sights/deaths/kills */
-	rd_s16b(&r_ptr->r_sights);
-	rd_s16b(&r_ptr->r_deaths);
-	rd_s16b(&r_ptr->r_pkills);
-	rd_s16b(&r_ptr->r_tkills);
-
-	/* Count wakes and ignores */
-	rd_byte(&r_ptr->r_wake);
-	rd_byte(&r_ptr->r_ignore);
-
-	/* Extra stuff */
-	rd_byte(&r_ptr->r_xtra1);
-	rd_byte(&r_ptr->r_xtra2);
-
-	/* Count drops */
-	rd_byte(&r_ptr->r_drop_gold);
-	rd_byte(&r_ptr->r_drop_item);
-
-	/* Count spells */
-	rd_byte(&r_ptr->r_cast_inate);
-	rd_byte(&r_ptr->r_cast_spell);
-
-	/* Count blows of each type */
-	rd_byte(&r_ptr->r_blows[0]);
-	rd_byte(&r_ptr->r_blows[1]);
-	rd_byte(&r_ptr->r_blows[2]);
-	rd_byte(&r_ptr->r_blows[3]);
-
-	/* Memorize flags */
-	rd_u32b(&r_ptr->r_flags1);
-	rd_u32b(&r_ptr->r_flags2);
-	rd_u32b(&r_ptr->r_flags3);
-	rd_u32b(&r_ptr->r_flags4);
-	rd_u32b(&r_ptr->r_flags5);
-	rd_u32b(&r_ptr->r_flags6);
-
-	/* Read the "Racial" monster limit per level */
-	rd_byte(&r_ptr->max_num);
-
-	/* Later (?) */
-	rd_byte(&tmp8u);
-	rd_byte(&tmp8u);
-	rd_byte(&tmp8u);
-
-	/* Repair the lore flags */
-	r_ptr->r_flags1 &= r_ptr->flags1;
-	r_ptr->r_flags2 &= r_ptr->flags2;
-	r_ptr->r_flags3 &= r_ptr->flags3;
-	r_ptr->r_flags4 &= r_ptr->flags4;
-	r_ptr->r_flags5 &= r_ptr->flags5;
-	r_ptr->r_flags6 &= r_ptr->flags6;
+	rd_s32b(&tmp32s);
+	strip_bytes(tmp32s);
 }
 
-#else /* TNB */
 
 /*
  * Read the monster lore
@@ -1293,16 +766,8 @@ static void rd_lore(int r_idx)
 
 	monster_race *r_ptr = &r_info[r_idx];
 
-
-	/* Pre-2.7.7 */
-	if (older_than(2, 7, 7))
-	{
-		/* Strip old flags */
-		strip_bytes(38);
-	}
-
 	/* Pre-2.2.0 (old r_info.txt) */
-	else if (z_older_than(2, 2, 0))
+	if (z_older_than(2, 2, 0))
 	{
 		/* Throw away old info */
 		strip_bytes(48);
@@ -1366,28 +831,52 @@ static void rd_lore(int r_idx)
 	r_ptr->r_flags6 &= r_ptr->flags6;
 }
 
-#endif /* TNB */
 
 
 
 /*
  * Read a store
  */
-static errr rd_store(int town_number, int store_number)
+static void rd_store(int town_number, int store_number)
 {
 	store_type *st_ptr = &town[town_number].store[store_number];
 
 	int j;
 
-	byte own, num;
+	s16b good_buy, bad_buy, insult_cur;
+	s32b store_open;
+	
+	byte num, owner, type = 0;
 
 	/* Read the basic info */
-	rd_s32b(&st_ptr->store_open);
-	rd_s16b(&st_ptr->insult_cur);
-	rd_byte(&own);
+	rd_s32b(&store_open);
+	rd_s16b(&insult_cur);
+	rd_byte(&owner);
 	rd_byte(&num);
-	rd_s16b(&st_ptr->good_buy);
-	rd_s16b(&st_ptr->bad_buy);
+	rd_s16b(&good_buy);
+	rd_s16b(&bad_buy);
+	
+	if (sf_version > 20)
+	{
+		rd_u16b(&st_ptr->x);
+		rd_u16b(&st_ptr->y);
+		
+		/* Hack - only listen to 'type' in recent savefiles */
+		rd_byte(&type);
+	}
+	
+	
+	/* Hack - Initialise the store (even if not really a store) */
+	store_init(town_number, store_number, type);
+
+	
+	/* Restore the saved parameters */
+	st_ptr->store_open = store_open;
+	st_ptr->insult_cur = insult_cur;
+	st_ptr->owner = owner;
+	st_ptr->good_buy = good_buy;
+	st_ptr->bad_buy = bad_buy;
+	
 
 	if (!z_older_than(2, 1, 3))
 	{
@@ -1400,8 +889,19 @@ static errr rd_store(int town_number, int store_number)
 		st_ptr->last_visit = turn;
 	}
 
-	/* Extract the owner (see above) */
-	st_ptr->owner = (older_than(2, 7, 8) ? convert_owner[own] : own);
+	
+
+	/*
+	 * Hack - allocate store if it has stock
+	 * Note that this will change the order that
+	 * stores are removed from the cache.
+	 * The resulting list can be sorted... but it
+	 * doesn't really matter.
+	 */
+	if (num)
+	{
+		(void)allocate_store(st_ptr);
+	}
 
 	/* Read the items */
 	for (j = 0; j < num; j++)
@@ -1418,21 +918,15 @@ static errr rd_store(int town_number, int store_number)
 		/* Read the item */
 		rd_item(q_ptr);
 
-		/* Fix Easy-Patch 1.2 bug */
-		if (q_ptr->k_idx)
+		/* Acquire valid items */
+		if (st_ptr->stock_num < st_ptr->max_stock)
+		{
+			int k = st_ptr->stock_num++;
 
-			/* Acquire valid items */
-			if (st_ptr->stock_num < STORE_INVEN_MAX)
-			{
-				int k = st_ptr->stock_num++;
-
-				/* Acquire the item */
-				object_copy(&st_ptr->stock[k], q_ptr);
-			}
+			/* Acquire the item */
+			object_copy(&st_ptr->stock[k], q_ptr);
+		}
 	}
-
-	/* Success */
-	return (0);
 }
 
 
@@ -1447,8 +941,7 @@ static void rd_randomizer(void)
 	u16b tmp16u;
 
 	/* Old version */
-	if (older_than(2, 8, 0))
-		return;
+	if (older_than(2, 8, 0)) return;
 
 	/* Tmp */
 	rd_u16b(&tmp16u);
@@ -1466,139 +959,6 @@ static void rd_randomizer(void)
 	Rand_quick = FALSE;
 }
 
-
-#if 1 /* TNB */
-
-/*
- * History:
- * 2.2.5:
- *		use_command 5,10 added
- *		Rand_unbiased 6,7 added
- *		remember_recall was 5,10 now 5,15
- * 2.2.7:
- *		center_player 5,11 added
- *		avoid_center 5,12 added
- *		easy_open was 5,11 now 5,7
- *		easy_disarm was 5,12 now 5,8
- *		easy_floor was 5,13 now 5,9
- *		easy_sense was 5,14 now 5,30
- *		remember_recall was 5,15 now 5,31
- * 2.2.8:
- *		Rand_unbiased removed
- *		munchkin_mindcraft removed
- *		munchkin_rings 6,17 added
- *		ironman_nightmare 6,18 added
- */
-static void convert_options(u32b flag[8], u32b mask[8])
-{
-	int i;
-
-	u32b flag_tmp[8] = { 0L };
-	u32b mask_tmp[8] = { 0L };
-
-	byte opt_set[128];
-	byte opt_bit[128];
-
-	/* Check each option */
-	for (i = 0; option_info[i].o_desc; i++)
-	{
-		int new_os = option_info[i].o_set;
-		int new_ob = option_info[i].o_bit;
-		int old_os = new_os, old_ob = new_ob;
-
-		if (z_older_than(2, 2, 5))
-		{
-			/* use_command 5,10 is new */
-			if ((new_os == 5) && (new_ob == 10))
-				old_os = old_ob = -1;
-	
-			/* Rand_unbiased 6,7 is new */
-			if ((new_os == 6) && (new_ob == 7))
-				old_os = old_ob = -1;
-	
-			/* remember_recall was 5,10 is 5,31 */
-			if ((new_os == 5) && (new_ob == 31))
-				old_os = 5, old_ob = 10;
-		}
-
-		if ((new_os != old_os) || (new_ob != old_ob)) goto next;
-
-		if (z_older_than(2, 2, 7))
-		{
-			/* center_player 5,11 is new */
-			if ((new_os == 5) && (new_ob == 11))
-				old_os = old_ob = -1;
-
-			/* avoid_center 5,12 is new */
-			if ((new_os == 5) && (new_ob == 12))
-				old_os = old_ob = -1;
-
-			/* easy_open was 5,11 is 5,7 */
-			if ((new_os == 5) && (new_ob == 7))
-				old_os = 5, old_ob = 11;
-
-			/* easy_disarm was 5,12 is 5,8 */
-			if ((new_os == 5) && (new_ob == 8))
-				old_os = 5, old_ob = 12;
-
-			/* easy_floor was 5,13 is 5,9 */
-			if ((new_os == 5) && (new_ob == 9))
-				old_os = 5, old_ob = 13;
-
-			/* easy_sense was 5,14 is 5,30 */
-			if ((new_os == 5) && (new_ob == 30))
-				old_os = 5, old_ob = 14;
-
-			/* remember_recall was 5,15 is 5,31 */
-			if ((new_os == 5) && (new_ob == 31))
-				old_os = 5, old_ob = 15;
-		}
-
-		if (z_older_than(2, 2, 8))
-		{
-			/* munchkin_rings 6,17 is new */
-			if ((new_os == 6) && (new_ob == 17))
-				old_os = old_ob = -1;
-
-			/* ironman_nightmare 6,18 is new */
-			if ((new_os == 6) && (new_ob == 18))
-				old_os = old_ob = -1;
-		}
-
-next:
-		opt_set[i] = old_os;
-		opt_bit[i] = old_ob;
-	}
-
-	/* Analyze the options */
-	for (i = 0; option_info[i].o_desc; i++)
-	{
-		int old_os = opt_set[i];
-		int old_ob = opt_bit[i];
-
-		int new_os = option_info[i].o_set;
-		int new_ob = option_info[i].o_bit;
-
-		/* Skip new options */
-		if (old_os == -1)
-			continue;
-
-		if (flag[old_os] & (1L << old_ob))
-			flag_tmp[new_os] |= (1L << new_ob);
-
-		if (mask[old_os] & (1L << old_ob))
-			mask_tmp[new_os] |= (1L << new_ob);
-	}
-
-	for (i = 0; i < 8; i++)
-	{
-		dbwin("flag[%d] was %#lX is %#lX\n", i, flag[i], flag_tmp[i]);
-		flag[i] = flag_tmp[i];
-		mask[i] = mask_tmp[i];
-	}
-}
-
-#endif /* TNB */
 
 
 /*
@@ -1621,8 +981,7 @@ static void rd_options(void)
 
 	u16b c;
 
-	u32b flag[8];
-	u32b mask[8];
+	u32b flag[8], mask[8];
 
 
 	/*** Oops ***/
@@ -1646,8 +1005,7 @@ static void rd_options(void)
 
 	rd_u16b(&c);
 
-	if (c & 0x0002)
-		wizard = TRUE;
+	if (c & 0x0002) p_ptr->wizard = TRUE;
 
 	cheat_peek = (c & 0x0100) ? TRUE : FALSE;
 	cheat_hear = (c & 0x0200) ? TRUE : FALSE;
@@ -1657,8 +1015,7 @@ static void rd_options(void)
 	cheat_live = (c & 0x2000) ? TRUE : FALSE;
 
 	/* Pre-2.8.0 savefiles are done */
-	if (older_than(2, 8, 0))
-		return;
+	if (older_than(2, 8, 0)) return;
 
 	if (z_older_than(2, 1, 0))
 	{
@@ -1676,16 +1033,10 @@ static void rd_options(void)
 	/*** Normal Options ***/
 
 	/* Read the option flags */
-	for (n = 0; n < 8; n++)
-		rd_u32b(&flag[n]);
+	for (n = 0; n < 8; n++) rd_u32b(&flag[n]);
 
 	/* Read the option masks */
-	for (n = 0; n < 8; n++)
-		rd_u32b(&mask[n]);
-
-#if 1 /* TNB */
-	convert_options(flag, mask);
-#endif /* TNB */
+	for (n = 0; n < 8; n++) rd_u32b(&mask[n]);
 
 	/* Analyze the options */
 	for (n = 0; n < 8; n++)
@@ -1693,40 +1044,36 @@ static void rd_options(void)
 		/* Analyze the options */
 		for (i = 0; i < 32; i++)
 		{
-			/* Process valid flags */
-			if (mask[n] & (1L << i))
+			if ((mask[n] & (1L << i)) && (option_mask[n] & (1L << i)))
 			{
-				/* Process valid flags */
-				if (option_mask[n] & (1L << i))
+				/* Set */
+				if (flag[n] & (1L << i))
 				{
 					/* Set */
-					if (flag[n] & (1L << i))
-					{
-						/* Set */
-						option_flag[n] |= (1L << i);
-					}
+					option_info[n * 32 + i].o_val = TRUE;
+				}
 
+				/* Clear */
+				else
+				{
 					/* Clear */
-					else
-					{
-						/* Clear */
-						option_flag[n] &= ~(1L << i);
-					}
+					option_info[n * 32 + i].o_val = FALSE;
 				}
 			}
 		}
 	}
 
+	/* Set the options */
+	init_options(OPT_FLAG_BIRTH | OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
+
 
 	/*** Window Options ***/
 
 	/* Read the window flags */
-	for (n = 0; n < 8; n++)
-		rd_u32b(&flag[n]);
+	for (n = 0; n < 8; n++) rd_u32b(&flag[n]);
 
 	/* Read the window masks */
-	for (n = 0; n < 8; n++)
-		rd_u32b(&mask[n]);
+	for (n = 0; n < 8; n++) rd_u32b(&mask[n]);
 
 	/* Analyze the options */
 	for (n = 0; n < 8; n++)
@@ -1775,22 +1122,14 @@ static void rd_ghost(void)
 	/* Strip name */
 	rd_string(buf, 64);
 
-	/* Older ghosts */
-	if (older_than(2, 7, 7))
-	{
-		/* Strip old data */
-		strip_bytes(52);
-	}
-
-	/* Newer ghosts */
-	else
-	{
-		/* Strip old data */
-		strip_bytes(60);
-	}
+	/* ghosts */
+	
+	/* Strip old data */
+	strip_bytes(60);
 }
 
 
+static bool player_detected = FALSE;
 
 
 /*
@@ -1802,14 +1141,15 @@ static void rd_extra(void)
 
 	byte tmp8u;
 	s16b tmp16s;
+	s16b dummy;
 
 	rd_string(player_name, 32);
 
-	rd_string(died_from, 80);
+	rd_string(p_ptr->died_from, 80);
 
 	for (i = 0; i < 4; i++)
 	{
-		rd_string(history[i], 60);
+		rd_string(p_ptr->history[i], 60);
 	}
 
 	/* Class/Race/Gender/Spells */
@@ -1830,10 +1170,8 @@ static void rd_extra(void)
 	rd_s16b(&p_ptr->wt);
 
 	/* Read the stat info */
-	for (i = 0; i < 6; i++)
-		rd_s16b(&p_ptr->stat_max[i]);
-	for (i = 0; i < 6; i++)
-		rd_s16b(&p_ptr->stat_cur[i]);
+	for (i = 0; i < 6; i++) rd_s16b(&p_ptr->stat_max[i]);
+	for (i = 0; i < 6; i++) rd_s16b(&p_ptr->stat_cur[i]);
 
 	strip_bytes(24); /* oops */
 
@@ -1851,24 +1189,13 @@ static void rd_extra(void)
 		rd_s16b(&p_ptr->town_num);
 
 		/* Read arena and rewards information */
-		rd_s16b(&p_ptr->arena_number);
-		rd_s16b(&p_ptr->inside_arena);
+		strip_bytes(4); /* oops */
 		rd_s16b(&p_ptr->inside_quest);
-		rd_byte(&p_ptr->exit_bldg);
-		rd_byte(&p_ptr->leftbldg);
-
-		rd_s16b(&p_ptr->oldpx);
-		rd_s16b(&p_ptr->oldpy);
+		strip_bytes(6); /* oops */
 
 		rd_s16b(&tmp16s);
 
-		if (tmp16s > MAX_BACT)
-		{
-			note(format("Too many (%d) building rewards!", tmp16s));
-		}
-
-		for (i = 0; i < tmp16s; i++)
-			rd_s16b(&p_ptr->rewards[i]);
+		for (i = 0; i < tmp16s; i++) rd_s16b(&dummy);
 	}
 	/* 2.1.2 beta version */
 	else if (z_major == 2 && z_minor == 1 && z_patch == 2)
@@ -1876,44 +1203,24 @@ static void rd_extra(void)
 		/* Town index */
 		rd_s16b(&tmp16s);
 		p_ptr->town_num = 1;
-		p_ptr->oldpx = 0;
-		p_ptr->oldpy = 0;
 
-		/* read arena information and rewards -KMW- */
-		rd_s16b(&p_ptr->arena_number);
-
-		rd_s16b(&p_ptr->inside_arena);
+		strip_bytes(4); /* oops */
 		rd_s16b(&p_ptr->inside_quest);
-		rd_byte(&p_ptr->exit_bldg);
-		rd_byte(&p_ptr->leftbldg);
+		strip_bytes(2); /* oops */
 
 		/* Throw away old quest informations */
-		for (i = 0; i < 100; i++)
-			rd_s16b(&tmp16s);
-		for (i = 0; i < 10; i++)
-			rd_s16b(&tmp16s);
-		for (i = 0; i < 10; i++)
-			rd_s16b(&tmp16s);
-		for (i = 0; i < 5; i++)
-			rd_s16b(&tmp16s);
-		for (i = 0; i < 5; i++)
-			rd_s16b(&tmp16s);
+		for (i = 0; i < 100; i++) rd_s16b(&tmp16s);
+		for (i = 0; i < 10; i++) rd_s16b(&tmp16s);
+		for (i = 0; i < 10; i++) rd_s16b(&tmp16s);
+		for (i = 0; i < 5; i++) rd_s16b(&tmp16s);
+		for (i = 0; i < 5; i++) rd_s16b(&tmp16s);
 	}
 	else /* 2.1.0 or older */
 	{
 		p_ptr->town_num = 1;
-		p_ptr->oldpx = 0;
-		p_ptr->oldpy = 0;
 
-		/* Initialize arena information -KMW- */
-		p_ptr->arena_number = 0;
-		p_ptr->inside_arena = 0;
+		/* Initialize quest information -KMW- */
 		p_ptr->inside_quest = 0;
-		p_ptr->leftbldg = TRUE;
-		p_ptr->exit_bldg = TRUE;
-
-		for (i = 0; i < MAX_BACT; ++i)
-			p_ptr->rewards[i] = 0;
 	}
 
 	rd_s16b(&p_ptr->mhp);
@@ -1924,33 +1231,27 @@ static void rd_extra(void)
 	rd_s16b(&p_ptr->csp);
 	rd_u16b(&p_ptr->csp_frac);
 
-	rd_s16b(&p_ptr->max_plv);
-	rd_s16b(&p_ptr->max_dlv);
+	rd_s16b(&p_ptr->max_lev);
+	rd_s16b(&p_ptr->max_depth);
 
 	/* Repair maximum player level XXX XXX XXX */
-	if (p_ptr->max_plv < p_ptr->lev)
-		p_ptr->max_plv = p_ptr->lev;
+	if (p_ptr->max_lev < p_ptr->lev) p_ptr->max_lev = p_ptr->lev;
 
 	/* Repair maximum dungeon level */
-	if (p_ptr->max_dlv < 0)
-		p_ptr->max_dlv = 1;
+	if (p_ptr->max_depth < 0) p_ptr->max_depth = 1;
 
 	/* More info */
 	strip_bytes(8);
 	rd_s16b(&p_ptr->sc);
 	strip_bytes(2);
 
-	/* Ignore old redundant info */
-	if (older_than(2, 7, 7))
-		strip_bytes(24);
-
 	/* Read the flags */
-	strip_bytes(2);	/* Old "rest" */
+	strip_bytes(2); /* Old "rest" */
 	rd_s16b(&p_ptr->blind);
 	rd_s16b(&p_ptr->paralyzed);
 	rd_s16b(&p_ptr->confused);
 	rd_s16b(&p_ptr->food);
-	strip_bytes(4);	/* Old "food_digested" / "protection" */
+	strip_bytes(4); /* Old "food_digested" / "protection" */
 	rd_s16b(&p_ptr->energy);
 	rd_s16b(&p_ptr->fast);
 	rd_s16b(&p_ptr->slow);
@@ -2034,23 +1335,18 @@ static void rd_extra(void)
 
 	/* Calc the regeneration modifier for mutations */
 	mutant_regenerate_mod = calc_mutant_regenerate_mod();
-
-	/* Old redundant flags */
-	if (older_than(2, 7, 7))
-		strip_bytes(34);
-
+	
 	rd_byte(&p_ptr->confusing);
 	rd_byte(&tmp8u); /* oops */
 	rd_byte(&tmp8u); /* oops */
 	rd_byte(&tmp8u); /* oops */
-	rd_byte(&p_ptr->searching);
-	rd_byte(&maximize_mode);
-	rd_byte(&preserve_mode);
+	rd_byte((byte*) &p_ptr->searching);
+	rd_byte((byte*) &maximize_mode);
+	rd_byte((byte*) &preserve_mode);
 	rd_byte(&tmp8u);
 
 	/* Future use */
-	for (i = 0; i < 48; i++)
-		rd_byte(&tmp8u);
+	for (i = 0; i < 48; i++) rd_byte(&tmp8u);
 
 	/* Skip the flags */
 	strip_bytes(12);
@@ -2058,18 +1354,22 @@ static void rd_extra(void)
 
 	/* Hack -- the two "special seeds" */
 	rd_u32b(&seed_flavor);
-	rd_u32b(&seed_town);
-
+	
+	if (sf_version < 24)
+	{
+		/* No more seed_town */
+		strip_bytes(4);
+	}
 
 	/* Special stuff */
-	rd_u16b(&panic_save);
-	rd_u16b(&total_winner);
-	rd_u16b(&noscore);
+	rd_u16b(&p_ptr->panic_save);
+	rd_u16b(&p_ptr->total_winner);
+	rd_u16b(&p_ptr->noscore);
 
 
 	/* Read "death" */
 	rd_byte(&tmp8u);
-	death = tmp8u;
+	p_ptr->is_dead = tmp8u;
 
 	/* Read "feeling" */
 	rd_byte(&tmp8u);
@@ -2080,6 +1380,16 @@ static void rd_extra(void)
 
 	/* Current turn */
 	rd_s32b(&turn);
+	
+	if (sf_version > 17)
+	{
+		/* Get trap detection status */
+		rd_byte((byte *)&player_detected);
+		
+		/* Get location of detection */
+		rd_s16b(&p_ptr->detecty);
+		rd_s16b(&p_ptr->detectx);
+	}
 }
 
 
@@ -2107,8 +1417,8 @@ static errr rd_inventory(void)
 	p_ptr->total_weight = 0;
 
 	/* No items */
-	inven_cnt = 0;
-	equip_cnt = 0;
+	p_ptr->inven_cnt = 0;
+	p_ptr->equip_cnt = 0;
 
 	/* Read until done */
 	while (1)
@@ -2119,8 +1429,7 @@ static errr rd_inventory(void)
 		rd_u16b(&n);
 
 		/* Nope, we reached the end */
-		if (n == 0xFFFF)
-			break;
+		if (n == 0xFFFF) break;
 
 		/* Get local object */
 		q_ptr = &forge;
@@ -2132,12 +1441,7 @@ static errr rd_inventory(void)
 		rd_item(q_ptr);
 
 		/* Hack -- verify item */
-		if (!q_ptr->k_idx)
-			return (53);
-
-		/* Hack -- convert old slot numbers */
-		if (older_than(2, 7, 4))
-			n = convert_slot(n);
+		if (!q_ptr->k_idx) return (53);
 
 		/* Wield equipment */
 		if (n >= INVEN_WIELD)
@@ -2149,11 +1453,11 @@ static errr rd_inventory(void)
 			p_ptr->total_weight += (q_ptr->number * q_ptr->weight);
 
 			/* One more item */
-			equip_cnt++;
+			p_ptr->equip_cnt++;
 		}
 
 		/* Warning -- backpack is full */
-		else if (inven_cnt == INVEN_PACK)
+		else if (p_ptr->inven_cnt == INVEN_PACK)
 		{
 			/* Oops */
 			note("Too many items in the inventory!");
@@ -2175,7 +1479,7 @@ static errr rd_inventory(void)
 			p_ptr->total_weight += (q_ptr->number * q_ptr->weight);
 
 			/* One more item */
-			inven_cnt++;
+			p_ptr->inven_cnt++;
 		}
 	}
 
@@ -2192,6 +1496,7 @@ static void rd_messages(void)
 {
 	int i;
 	char buf[128];
+	byte tmp8u;
 
 	s16b num;
 
@@ -2204,717 +1509,420 @@ static void rd_messages(void)
 		/* Read the message */
 		rd_string(buf, 128);
 
+		/* Read the color */
+		if (sf_version > 10)
+			rd_byte(&tmp8u);
+		else
+			tmp8u = TERM_WHITE;
+
 		/* Save the message */
-		message_add(buf);
+		message_add(buf, tmp8u);
 	}
 }
 
 
+static void fix_tile(cave_type *c_ptr)
+{
+	/* Get rid of pre-fields terrain */
+	if (sf_version < 17)
+	{
+		/* Invisible wall */
+		if (c_ptr->feat == 0x5B)
+		{
+			/* Get rid of it */
+			c_ptr->feat = FEAT_FLOOR;
+		}
+				
+		/* Glyph of warding */
+		if (c_ptr->feat == 0x03)
+		{
+			/* Get rid of it */
+			c_ptr->feat = FEAT_FLOOR;
+		}
+				
+		/* Explosive Rune */
+		if (c_ptr->feat == 0x40)
+		{
+			/* Get rid of it */
+			c_ptr->feat = FEAT_FLOOR;
+		}
+				
+		/* Traps */
+		if ((c_ptr->feat == 0x02) ||
+			(c_ptr->feat >= 0x10 && c_ptr->feat <=0x1F) ||
+			(c_ptr->feat == 0x5A))
+		{
+			/* Get rid of it */
+			c_ptr->feat = FEAT_FLOOR;
+		}
+				
+		/* Doors */
+		if ((c_ptr->feat > 0x20) && (c_ptr->feat < 0x28))
+		{
+			/* Locked door -> closed door*/
+			c_ptr->feat = FEAT_CLOSED;
+		}
+				
+		if ((c_ptr->feat >= 0x28) && (c_ptr->feat <= 0x2F))
+		{
+			/* Stuck door -> closed door*/
+			c_ptr->feat = FEAT_CLOSED;
+		}
+	}
+}
+
 
 /*
- * Old "cave grid" flags -- saved in savefile
+ * Load dungeon or wilderness map
  */
-#define OLD_GRID_W_01   0x0001 /* Wall type (bit 1) */
-#define OLD_GRID_W_02   0x0002 /* Wall type (bit 2) */
-#define OLD_GRID_PERM   0x0004 /* Wall type is permanent */
-#define OLD_GRID_QQQQ   0x0008 /* Unused */
-#define OLD_GRID_MARK   0x0010 /* Grid is memorized */
-#define OLD_GRID_GLOW   0x0020 /* Grid is illuminated */
-#define OLD_GRID_ROOM   0x0040 /* Grid is part of a room */
-#define OLD_GRID_ICKY   0x0080 /* Grid is anti-teleport */
-
-/*
- * Masks for the new grid types
- */
-#define OLD_GRID_WALL_MASK      0x0003 /* Wall type */
-
-/*
- * Legal results of OLD_GRID_WALL_MASK
- */
-#define OLD_GRID_WALL_NONE              0x0000 /* No wall */
-#define OLD_GRID_WALL_MAGMA             0x0001 /* Magma vein */
-#define OLD_GRID_WALL_QUARTZ    0x0002 /* Quartz vein */
-#define OLD_GRID_WALL_GRANITE   0x0003 /* Granite wall */
-
-
-/*
- * Read pre-2.8.0 dungeon info
- *
- * XXX XXX XXX Try to be more flexible about "too many monsters"
- *
- * Convert the old terrain objects into the new terrain features.
- */
-static errr rd_dungeon_aux(void)
+static void load_map(int ymax, int ymin, int xmax, int xmin)
 {
 	int i, y, x;
 	byte count;
-	byte ychar, xchar;
 	byte tmp8u;
-	u16b start;
-	u16b limit;
-	int ymax, xmax;
-	int total_count;
-
+	s16b tmp16s;
 	cave_type *c_ptr;
 
-	object_type *o_ptr;
+	/*** Run length decoding ***/
 
-
-	/* Only read as necessary */
-	ymax = cur_hgt;
-	xmax = cur_wid;
-
-	/* Read in the actual "cave" data */
-	total_count = 0;
-	xchar = ychar = 0;
-
-	/* Read until done */
-	while (total_count < ymax * xmax)
+	/* Load the dungeon data */
+	for (x = xmin, y = ymin; y < ymax; )
 	{
-		/* Extract some RLE info */
+		/* Grab RLE info */
 		rd_byte(&count);
 		rd_byte(&tmp8u);
 
 		/* Apply the RLE info */
 		for (i = count; i > 0; i--)
 		{
-			/* Prevent over-run */
-			if ((ychar >= ymax) || (xchar >= xmax))
-			{
-				note("Illegal location!");
-				return (81);
-			}
-
 			/* Access the cave */
-			c_ptr = &cave[ychar][xchar];
+			c_ptr = area(y,x);
 
-			/* Hack -- Clear all the flags */
-			c_ptr->info = 0x00;
+			/* Extract "info" (without the CAVE_ROOM flag set)*/
+			c_ptr->info = (tmp8u & ~(CAVE_MNLT | CAVE_VIEW));
 
-			/* Hack -- Clear feature */
-			c_ptr->feat = FEAT_NONE;
-
-			/* Special */
-			c_ptr->feat = 0;
-
-			/* Old method */
-			if (older_than(2, 7, 5))
+			/* Advance/Wrap */
+			if (++x >= xmax)
 			{
-				/* Extract the old "info" flags */
-				if ((tmp8u >> 4) & 0x1)
-					c_ptr->info |= (CAVE_ROOM);
-				if ((tmp8u >> 5) & 0x1)
-					c_ptr->info |= (CAVE_MARK);
-				if ((tmp8u >> 6) & 0x1)
-					c_ptr->info |= (CAVE_GLOW);
+				/* Wrap */
+				x = xmin;
 
-				/* Hack -- process old style "light" */
-				if (c_ptr->info & (CAVE_GLOW))
+				/* Advance/Wrap */
+				if (++y >= ymax) break;
+			}
+		}
+	}
+
+
+	/*** Run length decoding ***/
+
+	/* Load the dungeon data */
+	for (x = xmin, y = ymin; y < ymax; )
+	{
+		/* Grab RLE info */
+		rd_byte(&count);
+		rd_byte(&tmp8u);
+
+		/* Apply the RLE info */
+		for (i = count; i > 0; i--)
+		{
+			/* Access the cave */
+			c_ptr = area(y,x);
+
+			/* Extract "feat" */
+			c_ptr->feat = tmp8u;
+			
+			/* Quick hack to fix various removed features */
+			fix_tile(c_ptr);
+
+			/* Advance/Wrap */
+			if (++x >= xmax)
+			{
+				/* Wrap */
+				x = xmin;
+
+				/* Advance/Wrap */
+				if (++y >= ymax) break;
+			}
+		}
+	}
+
+
+	if (!z_older_than(2, 1, 3))
+	{
+		/*** Run length decoding ***/
+
+		/* Load the dungeon data */
+		for (x = xmin, y = ymin; y < ymax; )
+		{
+			/* Grab RLE info */
+			rd_byte(&count);
+			rd_byte(&tmp8u);
+
+			/* Apply the RLE info */
+			for (i = count; i > 0; i--)
+			{
+				/* Ignore this (The mimic field has been removed) */
+			
+				/* Advance/Wrap */
+				if (++x >= xmax)
 				{
-					c_ptr->info |= (CAVE_MARK);
+					/* Wrap */
+					x = xmin;
+
+					/* Advance/Wrap */
+					if (++y >= ymax) break;
 				}
+			}
+		}
 
-				/* Mega-Hack -- light all walls */
-				else if ((tmp8u & 0x0F) >= 12)
+		/*** Run length decoding ***/
+
+		/* This isn't stored in later versions. */
+		if (sf_version < 15)
+		{
+			/* Load the dungeon data */
+			for (x = xmin, y = ymin; y < ymax; )
+			{
+				/* Grab RLE info */
+				rd_byte(&count);
+				rd_s16b(&tmp16s);
+
+				/* Apply the RLE info */
+				for (i = count; i > 0; i--)
 				{
-					c_ptr->info |= (CAVE_GLOW);
-				}
+					/* Access the cave */
+					c_ptr = area(y,x);
 
-				/* Process the "floor type" */
-				switch (tmp8u & 0x0F)
-				{
-						/* Lite Room Floor */
-					case 2:
-					{
-						c_ptr->info |= (CAVE_GLOW);
-					}
+					/* Extract field */
+					c_ptr->fld_idx = 0;
 
-						/* Dark Room Floor */
-					case 1:
+					/* Advance/Wrap */
+					if (++x >= xmax)
 					{
-						c_ptr->info |= (CAVE_ROOM);
-						break;
-					}
+						/* Wrap */
+						x = xmin;
 
-						/* Lite Vault Floor */
-					case 4:
-					{
-						c_ptr->info |= (CAVE_GLOW);
-					}
-
-						/* Dark Vault Floor */
-					case 3:
-					{
-						c_ptr->info |= (CAVE_ROOM);
-						c_ptr->info |= (CAVE_ICKY);
-						break;
-					}
-
-						/* Corridor Floor */
-					case 5:
-					{
-						break;
-					}
-
-						/* Perma-wall (assume "solid") XXX XXX XXX */
-					case 15:
-					{
-						c_ptr->feat = FEAT_PERM_SOLID;
-						break;
-					}
-
-						/* Granite wall (assume "basic") XXX XXX XXX */
-					case 12:
-					{
-						c_ptr->feat = FEAT_WALL_EXTRA;
-						break;
-					}
-
-						/* Quartz vein */
-					case 13:
-					{
-						c_ptr->feat = FEAT_QUARTZ;
-						break;
-					}
-
-						/* Magma vein */
-					case 14:
-					{
-						c_ptr->feat = FEAT_MAGMA;
-						break;
+						/* Advance/Wrap */
+						if (++y >= ymax) break;
 					}
 				}
 			}
+		}
+	}
+}
 
-			/* Newer method */
+
+/*
+ * Strip old dungeon or wilderness map from the savefile
+ */
+static void strip_map(int ymax, int ymin, int xmax, int xmin)
+{
+	int i, y, x;
+	byte count;
+	byte tmp8u;
+	s16b tmp16s;
+
+	/*** Run length decoding ***/
+
+	/* Load the dungeon data */
+	for (x = xmin, y = ymin; y < ymax; )
+	{
+		/* Grab RLE info */
+		rd_byte(&count);
+		rd_byte(&tmp8u);
+
+		/* Apply the RLE info */
+		for (i = count; i > 0; i--)
+		{
+			/* Advance/Wrap */
+			if (++x >= xmax)
+			{
+				/* Wrap */
+				x = xmin;
+
+				/* Advance/Wrap */
+				if (++y >= ymax) break;
+			}
+		}
+	}
+
+
+	/*** Run length decoding ***/
+
+	/* Load the dungeon data */
+	for (x = xmin, y = ymin; y < ymax; )
+	{
+		/* Grab RLE info */
+		rd_byte(&count);
+		rd_byte(&tmp8u);
+
+		/* Apply the RLE info */
+		for (i = count; i > 0; i--)
+		{
+			/* Advance/Wrap */
+			if (++x >= xmax)
+			{
+				/* Wrap */
+				x = xmin;
+
+				/* Advance/Wrap */
+				if (++y >= ymax) break;
+			}
+		}
+	}
+
+
+	/*** Run length decoding ***/
+
+	/* Load the dungeon data */
+	for (x = xmin, y = ymin; y < ymax; )
+	{
+		/* Grab RLE info */
+		rd_byte(&count);
+		rd_byte(&tmp8u);
+
+		/* Apply the RLE info */
+		for (i = count; i > 0; i--)
+		{
+
+			/* Advance/Wrap */
+			if (++x >= xmax)
+			{
+				/* Wrap */
+				x = xmin;
+
+				/* Advance/Wrap */
+				if (++y >= ymax) break;
+			}
+		}
+	}
+	
+	/*** Run length decoding ***/
+
+	/* This isn't stored in later versions. */
+	if (sf_version < 15)
+	{
+		/* Load the dungeon data */
+		for (x = xmin, y = ymin; y < ymax; )
+		{
+			/* Grab RLE info */
+			rd_byte(&count);
+			rd_s16b(&tmp16s);
+
+			/* Apply the RLE info */
+			for (i = count; i > 0; i--)
+			{
+				/* Advance/Wrap */
+				if (++x >= xmax)
+				{
+					/* Wrap */
+					x = xmin;
+
+					/* Advance/Wrap */
+					if (++y >= ymax) break;
+				}
+			}
+		}
+	}
+}
+
+
+/*
+ * Size of the wilderness to load
+ */
+static	s32b wild_x_size;
+static	s32b wild_y_size;
+
+/*
+ * Load wilderness data
+ */
+static void load_wild_data(void)
+{
+	int i, j;
+	u16b tmp_u16b;
+	byte tmp_byte;
+
+	/* Load bounds */
+	rd_u16b(&wild_grid.y_max);
+	rd_u16b(&wild_grid.x_max);
+	rd_u16b(&wild_grid.y_min);
+	rd_u16b(&wild_grid.x_min);
+	rd_byte(&wild_grid.y);
+	rd_byte(&wild_grid.x);
+
+	/* Load cache status */
+	rd_byte(&wild_grid.cache_count);
+
+	/* Load wilderness seed */
+	rd_u32b(&wild_grid.wild_seed);
+
+	/* Load wilderness map */
+	for (i = 0; i < wild_x_size; i++)
+	{
+		for (j = 0; j < wild_y_size; j++)
+		{
+			if (sf_version < 8)
+			{
+				/* Terrain */
+				rd_u16b(&wild[j][i].done.wild);
+
+				/* Town / Dungeon / Specials */
+				rd_u16b(&tmp_u16b);
+				wild[j][i].done.town = (byte)tmp_u16b;
+
+				/* Info flag */
+				rd_byte(&wild[j][i].done.info);
+
+				/* Monster Gen type */
+				rd_byte(&tmp_byte);
+				wild[j][i].done.mon_gen = tmp_byte;
+			}
 			else
 			{
-				/* The old "vault" flag */
-				if (tmp8u & (OLD_GRID_ICKY))
-					c_ptr->info |= (CAVE_ICKY);
+				/* Changed size of data types. */
 
-				/* The old "room" flag */
-				if (tmp8u & (OLD_GRID_ROOM))
-					c_ptr->info |= (CAVE_ROOM);
+				/* Terrain */
+				rd_u16b(&wild[j][i].done.wild);
 
-				/* The old "glow" flag */
-				if (tmp8u & (OLD_GRID_GLOW))
-					c_ptr->info |= (CAVE_GLOW);
+				/* Town / Dungeon / Specials */
+				rd_byte(&wild[j][i].done.town);
 
-				/* The old "mark" flag */
-				if (tmp8u & (OLD_GRID_MARK))
-					c_ptr->info |= (CAVE_MARK);
+				/* Info flag */
+				rd_byte(&wild[j][i].done.info);
 
-				/* The old "wall" flags -- granite wall */
-				if ((tmp8u & (OLD_GRID_WALL_MASK)) ==
-					OLD_GRID_WALL_GRANITE)
-				{
-					/* Permanent wall (assume "solid") XXX XXX XXX */
-					if (tmp8u & (OLD_GRID_PERM))
-						c_ptr->feat = FEAT_PERM_SOLID;
+				/* Monster Gen type */
+				rd_byte(&wild[j][i].done.mon_gen);
 
-					/* Normal wall (assume "basic") XXX XXX XXX */
-					else
-						c_ptr->feat = FEAT_WALL_EXTRA;
-				}
-
-				/* The old "wall" flags -- quartz vein */
-				else if ((tmp8u & (OLD_GRID_WALL_MASK)) ==
-					OLD_GRID_WALL_QUARTZ)
-				{
-					/* Assume no treasure */
-					c_ptr->feat = FEAT_QUARTZ;
-				}
-
-				/* The old "wall" flags -- magma vein */
-				else if ((tmp8u & (OLD_GRID_WALL_MASK)) ==
-					OLD_GRID_WALL_MAGMA)
-				{
-					/* Assume no treasure */
-					c_ptr->feat = FEAT_MAGMA;
-				}
-			}
-
-			/* Advance the cave pointers */
-			xchar++;
-
-			/* Wrap to the next line */
-			if (xchar >= xmax)
-			{
-				xchar = 0;
-				ychar++;
+				/* Monster Probability */
+				rd_byte(&wild[j][i].done.mon_prob);
 			}
 		}
-
-		/* Advance the count */
-		total_count += count;
 	}
 
-
-	/* Read the item count */
-	rd_u16b(&limit);
-
-	/* Hack -- verify */
-	if (limit >= 512)
+	/* Allocate blocks around player */
+	for (i = 0; i < WILD_GRID_SIZE; i++)
 	{
-		note(format("Too many (%d) object entries!", limit));
-		return (151);
+		for (j = 0; j < WILD_GRID_SIZE; j++)
+		{
+			/* Allocate block and link to the grid */
+			wild_grid.block_ptr[j][i] =
+				wild_cache[i + WILD_GRID_SIZE * j];
+		}
 	}
-
-	/* Read the dungeon items */
-	for (i = 1; i < limit; i++)
+	
+	/* If not in dungeon - reset the bounds */
+	if (!p_ptr->depth)
 	{
-		int o_idx;
-
-		object_type forge;
-		object_type *q_ptr;
-
-
-		/* Get local object */
-		q_ptr = &forge;
-
-		/* Wipe the object */
-		object_wipe(q_ptr);
-
-		/* Read the item */
-		rd_item(q_ptr);
-
-		/* Skip dead objects */
-		if (!q_ptr->k_idx)
-			continue;
-
-
-		/* Access the item location */
-		c_ptr = &cave[q_ptr->iy][q_ptr->ix];
-
-
-		/* Hack -- convert old "dungeon" objects */
-		if ((q_ptr->k_idx >= 445) && (q_ptr->k_idx <= 479))
-		{
-			int k = 0;
-
-			bool invis = FALSE;
-
-			/* Hack -- catch "invisible traps" */
-			if (q_ptr->tval == 101)
-				invis = TRUE;
-
-			/* Analyze the "dungeon objects" */
-			switch (q_ptr->k_idx)
-			{
-					/* Rubble */
-				case 445:
-				{
-					k = FEAT_RUBBLE;
-					break;
-				}
-
-					/* Open Door */
-				case 446:
-				{
-					/* Broken door */
-					if (q_ptr->pval)
-					{
-						k = FEAT_BROKEN;
-					}
-
-					/* Open door */
-					else
-					{
-						k = FEAT_OPEN;
-					}
-
-					break;
-				}
-
-					/* Closed Door */
-				case 447:
-				{
-					/* Jammed door */
-					if (q_ptr->pval < 0)
-					{
-						k = (0 - q_ptr->pval) / 2;
-						if (k > 7)
-							k = 7;
-						k = FEAT_DOOR_HEAD + 0x08 + k;
-					}
-
-					/* Locked door */
-					else
-					{
-						k = q_ptr->pval / 2;
-						if (k > 7)
-							k = 7;
-						k = FEAT_DOOR_HEAD + k;
-					}
-
-					break;
-				}
-
-					/* Secret Door */
-				case 448:
-				{
-					k = FEAT_SECRET;
-					break;
-				}
-
-					/* Up Stairs */
-				case 449:
-				{
-					k = FEAT_LESS;
-					break;
-				}
-
-					/* Down Stairs */
-				case 450:
-				{
-					k = FEAT_MORE;
-					break;
-				}
-
-					/* Store '1' */
-				case 451:
-				{
-					k = FEAT_SHOP_HEAD + 0;
-					break;
-				}
-
-					/* Store '2' */
-				case 452:
-				{
-					k = FEAT_SHOP_HEAD + 1;
-					break;
-				}
-
-					/* Store '3' */
-				case 453:
-				{
-					k = FEAT_SHOP_HEAD + 2;
-					break;
-				}
-
-					/* Store '4' */
-				case 454:
-				{
-					k = FEAT_SHOP_HEAD + 3;
-					break;
-				}
-
-					/* Store '5' */
-				case 455:
-				{
-					k = FEAT_SHOP_HEAD + 4;
-					break;
-				}
-
-					/* Store '6' */
-				case 456:
-				{
-					k = FEAT_SHOP_HEAD + 5;
-					break;
-				}
-
-					/* Store '7' */
-				case 457:
-				{
-					k = FEAT_SHOP_HEAD + 6;
-					break;
-				}
-
-					/* Store '8' */
-				case 458:
-				{
-					k = FEAT_SHOP_HEAD + 7;
-					break;
-				}
-
-					/* Glyph of Warding */
-				case 459:
-				{
-					k = FEAT_GLYPH;
-					break;
-				}
-
-					/* Trap -- Pit */
-				case 460:
-				{
-					k = FEAT_TRAP_PIT;
-					break;
-				}
-
-					/* Trap -- Spiked Pit */
-				case 461:
-				{
-					k = FEAT_TRAP_SPIKED_PIT;
-					break;
-				}
-
-					/* Trap -- Trap Door */
-				case 462:
-				{
-					k = FEAT_TRAP_TRAPDOOR;
-					break;
-				}
-
-					/* Trap -- Gas -- Sleep */
-				case 463:
-				{
-					k = FEAT_TRAP_SLEEP;
-					break;
-				}
-
-					/* Trap -- Loose rock */
-				case 464:
-				{
-					k = FEAT_TRAP_PIT;
-					break;
-				}
-
-					/* Trap -- Dart -- lose str */
-				case 465:
-				{
-					k = FEAT_TRAP_LOSE_STR;
-					break;
-				}
-
-					/* Trap -- Teleport */
-				case 466:
-				{
-					k = FEAT_TRAP_TELEPORT;
-					break;
-				}
-
-					/* Trap -- Falling rock */
-				case 467:
-				{
-					k = FEAT_TRAP_POISON_PIT;
-					break;
-				}
-
-					/* Trap -- Dart -- lose dex */
-				case 468:
-				{
-					k = FEAT_TRAP_LOSE_DEX;
-					break;
-				}
-
-					/* Trap -- Summoning */
-				case 469:
-				{
-					k = FEAT_TRAP_TY_CURSE;
-					break;
-				}
-
-					/* Trap -- Fire */
-				case 470:
-				{
-					k = FEAT_TRAP_FIRE;
-					break;
-				}
-
-					/* Trap -- Acid */
-				case 471:
-				{
-					k = FEAT_TRAP_ACID;
-					break;
-				}
-
-					/* Trap -- Gas -- poison */
-				case 472:
-				{
-					k = FEAT_TRAP_POISON;
-					break;
-				}
-
-					/* Trap -- Gas -- blind */
-				case 473:
-				{
-					k = FEAT_TRAP_BLIND;
-					break;
-				}
-
-					/* Trap -- Gas -- confuse */
-				case 474:
-				{
-					k = FEAT_TRAP_CONFUSE;
-					break;
-				}
-
-					/* Trap -- Dart -- slow */
-				case 475:
-				{
-					k = FEAT_TRAP_SLOW;
-					break;
-				}
-
-					/* Trap -- Dart -- lose con */
-				case 476:
-				{
-					k = FEAT_TRAP_LOSE_CON;
-					break;
-				}
-
-					/* Trap -- Arrow */
-				case 477:
-				{
-					k = FEAT_TRAP_SLOW;
-					break;
-				}
-			}
-
-			/* Hack -- handle "invisible traps" */
-			if (invis)
-				k = FEAT_INVIS;
-
-			/* Set new bits */
-			c_ptr->feat = k;
-
-			/* Skip it */
-			continue;
-		}
-
-
-		/* Hack -- treasure in walls */
-		if (q_ptr->tval == TV_GOLD)
-		{
-			/* Quartz + treasure */
-			if ((c_ptr->feat == FEAT_QUARTZ) ||
-				(c_ptr->feat == FEAT_MAGMA))
-			{
-				/* Add known treasure */
-				c_ptr->feat += 0x04;
-
-				/* Done */
-				continue;
-			}
-		}
-
-
-		/* Paranoia */
-		if (c_ptr->o_idx)
-		{
-			note("Multiple objects per grid!");
-			return (153);
-		}
-
-
-		/* Get a new record */
-		o_idx = o_pop();
-
-		/* Oops */
-		if (!o_idx)
-		{
-			note(format("Too many (%d) objects!", o_max));
-			return (152);
-		}
-
-		/* Acquire place */
-		o_ptr = &o_list[o_idx];
-
-		/* Copy the item */
-		object_copy(o_ptr, q_ptr);
-
-		/* Place the object */
-		c_ptr->o_idx = o_idx;
+		min_hgt = wild_grid.y_min;
+		max_hgt = wild_grid.y_max;
+		min_wid = wild_grid.x_min;
+		max_wid = wild_grid.x_max;
 	}
-
-
-	/* Extract index of first monster */
-	start = (older_than(2, 7, 7) ? 2 : 1);
-
-	/* Read the monster count */
-	rd_u16b(&limit);
-
-	/* Hack -- verify */
-	if (limit >= 1024)
-	{
-		note(format("Too many (%d) monster entries!", limit));
-		return (161);
-	}
-
-	/* Read the monsters */
-	for (i = start; i < limit; i++)
-	{
-		int m_idx;
-
-		monster_type forge;
-		monster_type *q_ptr;
-
-		monster_type *m_ptr;
-		monster_race *r_ptr;
-
-
-		/* Get local monster */
-		q_ptr = &forge;
-
-		/* Clear the monster */
-		(void) WIPE(q_ptr, monster_type);
-
-		/* Read the monster */
-		rd_monster(q_ptr);
-
-
-		/* Access grid */
-		c_ptr = &cave[q_ptr->fy][q_ptr->fx];
-
-		/* Access race */
-		r_ptr = &r_info[q_ptr->r_idx];
-
-
-		/* Hack -- ignore "broken" monsters */
-		if (q_ptr->r_idx <= 0)
-			continue;
-
-		/* Hack -- ignore "broken" monsters */
-		if (q_ptr->r_idx >= max_r_idx)
-			continue;
-
-
-		/* Get a new record */
-		m_idx = m_pop();
-
-		/* Oops */
-		if (!m_idx)
-		{
-			note(format("Too many (%d) monsters!", m_max));
-			return (162);
-		}
-
-		/* Acquire place */
-		m_ptr = &m_list[m_idx];
-
-		/* Copy the monster */
-		COPY(m_ptr, q_ptr, monster_type);
-
-		/* Mark the location */
-		c_ptr->m_idx = m_idx;
-
-		/* Count XXX XXX XXX */
-		r_ptr->cur_num++;
-	}
-
-
-	/* Hack -- clean up the dungeon */
-	for (y = 0; y < cur_hgt; y++)
-	{
-		for (x = 0; x < cur_wid; x++)
-		{
-			cave_type *c_ptr = &cave[y][x];
-
-			/* Hack -- convert nothing-ness into floors */
-			if (!c_ptr->feat)
-				c_ptr->feat = FEAT_FLOOR;
-		}
-	}
-
-
-	/* The dungeon is ready */
-	character_dungeon = TRUE;
-
-
-	/* Success */
-	return (0);
 }
+
+/* The version when the format of the wilderness last changed */
+#define VERSION_CHANGE_WILD		24
 
 
 /*
@@ -2925,22 +1933,31 @@ static errr rd_dungeon_aux(void)
  */
 static errr rd_dungeon(void)
 {
-	int i, y, x;
-	int ymax, xmax;
-	byte count;
-	byte tmp8u;
-	s16b tmp16s;
+	int i;
+	s16b py, px;
+	int wid, hgt;
 	u16b limit;
 	cave_type *c_ptr;
+	u16b dun_level_backup, px_back, py_back;
 
+	s16b cur_wid, cur_hgt;
+	
+	/* Hack - Reset the object theme */
+	dun_theme.treasure = 20;
+	dun_theme.combat = 20;
+	dun_theme.magic = 20;
+	dun_theme.tools = 20;
+
+	/* Get size */
+	Term_get_size(&wid, &hgt);
 
 	/*** Basic info ***/
 
 	/* Header info */
-	rd_s16b(&dun_level);
+	rd_s16b(&p_ptr->depth);
 
 	/* Set the base level for old versions */
-	base_level = dun_level;
+	base_level = p_ptr->depth;
 
 	/* Read the base level */
 	if (!z_older_than(2, 2, 2))
@@ -2956,147 +1973,149 @@ static errr rd_dungeon(void)
 	rd_s16b(&max_panel_rows);
 	rd_s16b(&max_panel_cols);
 
-	/* Old method */
-	if (older_than(2, 8, 0))
+	/* The player may not be in the dungeon */ 
+	character_dungeon = FALSE;
+	
+	/* Assume we are in the dungeon */
+	max_hgt = cur_hgt;
+	min_hgt = 0;
+	max_wid = cur_wid;
+	min_wid = 0;
+	
+	if (sf_version < 12)
 	{
-		return (rd_dungeon_aux());
+		max_panel_cols = max_panel_cols * (wid - COL_MAP - 1) / 2;
+		max_panel_rows = max_panel_rows * (hgt - ROW_MAP - 1) / 2;
+		
+		/* Reset the panel */
+		panel_row_min = max_panel_rows;
+		panel_col_min = max_panel_cols;
 	}
 
-
-	/* Maximal size */
-	ymax = cur_hgt;
-	xmax = cur_wid;
-
-
-	/*** Run length decoding ***/
-
-	/* Load the dungeon data */
-	for (x = y = 0; y < ymax;)
+	if (sf_version < 7)
 	{
-		/* Grab RLE info */
-		rd_byte(&count);
-		rd_byte(&tmp8u);
+		/* Make the wilderness */
+		dun_level_backup = p_ptr->depth;
+		p_ptr->depth = 0;
 
-		/* Apply the RLE info */
-		for (i = count; i > 0; i--)
+		/* Save player location */
+		px_back = px;
+		py_back = py;
+
+		create_wilderness();
+		
+		p_ptr->depth = dun_level_backup;
+
+		/* if in the dungeon - restore the player location */
+		if (p_ptr->depth)
 		{
-			/* Access the cave */
-			c_ptr = &cave[y][x];
+			px = px_back;
+			py = py_back;
+		}
 
-			/* Extract "info" */
-			c_ptr->info = tmp8u;
+		/* Remove fields and monsters */
+		wipe_f_list();
+		wipe_m_list();
 
-			/* Advance/Wrap */
-			if (++x >= xmax)
-			{
-				/* Wrap */
-				x = 0;
+		/* Hack - do not load data into wilderness */
+		change_level(1);
 
-				/* Advance/Wrap */
-				if (++y >= ymax)
-					break;
-			}
+		/* Load dungeon map */
+		load_map(cur_hgt, 0, cur_wid, 0);
+	}
+	else if (sf_version < VERSION_CHANGE_WILD)
+	{
+		/* Load wilderness data */
+		load_wild_data();
+
+		if (p_ptr->depth)
+		{
+			dun_level_backup = p_ptr->depth;
+			
+			change_level(p_ptr->depth);
+			
+			/* Save player location */
+			px_back = px;
+			py_back = py;
+
+			create_wilderness();
+			
+			p_ptr->depth = dun_level_backup;
+			
+			change_level(p_ptr->depth);
+			
+			/* Load dungeon map */
+			load_map(cur_hgt, 0, cur_wid, 0);
+
+			/* Strip the wilderness map */
+			strip_map(wild_grid.y_max, wild_grid.y_min,
+			         wild_grid.x_max, wild_grid.x_min);
+			
+			px = px_back;
+			py = py_back;
+			
+			/* Restore the bounds */
+			max_hgt = cur_hgt;
+			min_hgt = 0;
+			max_wid = cur_wid;
+			min_wid = 0;
+		}
+		else
+		{
+			/* Strip the wilderness map */
+			strip_map(wild_grid.y_max, wild_grid.y_min,
+			         wild_grid.x_max, wild_grid.x_min);
+
+			/* Make a new wilderness */
+			create_wilderness();
+		}
+	}
+	else
+	{
+		/* Load wilderness data */
+		load_wild_data();
+
+		if (p_ptr->depth)
+		{
+			change_level(p_ptr->depth);
+
+			/* Load dungeon map */
+			load_map(cur_hgt, 0, cur_wid, 0);
+
+			/* Set pointers to wilderness - but do not make towns */
+			change_level(0);
+
+			/* Load wilderness map */
+			load_map(wild_grid.y_max, wild_grid.y_min,
+			         wild_grid.x_max, wild_grid.x_min);
+
+			change_level(p_ptr->depth);
+			
+			/* Restore the bounds */
+			max_hgt = cur_hgt;
+			min_hgt = 0;
+			max_wid = cur_wid;
+			min_wid = 0;
+		}
+		else
+		{
+			/* Hack - move to level without creating it */
+			p_ptr->depth = 1;
+			change_level(0);
+
+			/* Load the wilderness */
+			load_map(wild_grid.y_max, wild_grid.y_min,
+			         wild_grid.x_max, wild_grid.x_min);
+
+			/* Reset level */
+			p_ptr->depth = 0;
 		}
 	}
 
 
-	/*** Run length decoding ***/
-
-	/* Load the dungeon data */
-	for (x = y = 0; y < ymax;)
-	{
-		/* Grab RLE info */
-		rd_byte(&count);
-		rd_byte(&tmp8u);
-
-		/* Apply the RLE info */
-		for (i = count; i > 0; i--)
-		{
-			/* Access the cave */
-			c_ptr = &cave[y][x];
-
-			/* Extract "feat" */
-			c_ptr->feat = tmp8u;
-
-			/* Advance/Wrap */
-			if (++x >= xmax)
-			{
-				/* Wrap */
-				x = 0;
-
-				/* Advance/Wrap */
-				if (++y >= ymax)
-					break;
-			}
-		}
-	}
-
-	(void) player_place(py, px); /* TNB */
-
-	if (!z_older_than(2, 1, 3))
-	{
-		/*** Run length decoding ***/
-
-		/* Load the dungeon data */
-		for (x = y = 0; y < ymax;)
-		{
-			/* Grab RLE info */
-			rd_byte(&count);
-			rd_byte(&tmp8u);
-
-			/* Apply the RLE info */
-			for (i = count; i > 0; i--)
-			{
-				/* Access the cave */
-				c_ptr = &cave[y][x];
-
-				/* Extract "feat" */
-				c_ptr->mimic = tmp8u;
-
-				/* Advance/Wrap */
-				if (++x >= xmax)
-				{
-					/* Wrap */
-					x = 0;
-
-					/* Advance/Wrap */
-					if (++y >= ymax)
-						break;
-				}
-			}
-		}
-
-		/*** Run length decoding ***/
-
-		/* Load the dungeon data */
-		for (x = y = 0; y < ymax;)
-		{
-			/* Grab RLE info */
-			rd_byte(&count);
-			rd_s16b(&tmp16s);
-
-			/* Apply the RLE info */
-			for (i = count; i > 0; i--)
-			{
-				/* Access the cave */
-				c_ptr = &cave[y][x];
-
-				/* Extract "feat" */
-				c_ptr->special = tmp16s;
-
-				/* Advance/Wrap */
-				if (++x >= xmax)
-				{
-					/* Wrap */
-					x = 0;
-
-					/* Advance/Wrap */
-					if (++y >= ymax)
-						break;
-				}
-			}
-		}
-	}
+	/* Hack - restore player position */
+	p_ptr->px = px;
+	p_ptr->py = py;
 
 	/*** Objects ***/
 
@@ -3104,7 +2123,7 @@ static errr rd_dungeon(void)
 	rd_u16b(&limit);
 
 	/* Verify maximum */
-	if (limit >= max_o_idx)
+	if (limit > max_o_idx)
 	{
 		note(format("Too many (%d) object entries!", limit));
 		return (151);
@@ -3121,14 +2140,6 @@ static errr rd_dungeon(void)
 		/* Get a new record */
 		o_idx = o_pop();
 
-		/* Oops */
-		if (i != o_idx)
-		{
-			note(format("Object allocation error (%d <> %d)", i, o_idx));
-			return (152);
-		}
-
-
 		/* Acquire place */
 		o_ptr = &o_list[o_idx];
 
@@ -3142,22 +2153,39 @@ static errr rd_dungeon(void)
 		if (o_ptr->held_m_idx)
 		{
 			monster_type *m_ptr;
-
+			
 			/* Monster */
 			m_ptr = &m_list[o_ptr->held_m_idx];
 
-			/* Build a stack */
-			o_ptr->next_o_idx = m_ptr->hold_o_idx;
+			/* Paranoia */
+			if (m_ptr->r_idx)
+			{
+				/* Build a stack */
+				o_ptr->next_o_idx = m_ptr->hold_o_idx;
 
-			/* Place the object */
-			m_ptr->hold_o_idx = o_idx;
+				/* Place the object */
+				m_ptr->hold_o_idx = o_idx;
+			}
+			else
+			{
+				/* The monster does not exist any more! */
+				o_ptr->held_m_idx = 0;
+			}
 		}
 
 		/* Dungeon */
-		else
+		else if (!((sf_version < VERSION_CHANGE_WILD) && (p_ptr->depth == 0)))
 		{
+			/* Oops */
+			if (i != o_idx)
+			{
+				note(format("Object allocation error (%d <> %d)", i, o_idx));
+				return (152);
+			}
+
+			
 			/* Access the item location */
-			c_ptr = &cave[o_ptr->iy][o_ptr->ix];
+			c_ptr = area(o_ptr->iy,o_ptr->ix);
 
 			/* Build a stack */
 			o_ptr->next_o_idx = c_ptr->o_idx;
@@ -3174,7 +2202,7 @@ static errr rd_dungeon(void)
 	rd_u16b(&limit);
 
 	/* Hack -- verify */
-	if (limit >= max_m_idx)
+	if (limit > max_m_idx)
 	{
 		note(format("Too many (%d) monster entries!", limit));
 		return (161);
@@ -3193,27 +2221,27 @@ static errr rd_dungeon(void)
 		/* Get a new record */
 		m_idx = m_pop();
 
-		/* Oops */
-		if (i != m_idx)
-		{
-			note(format("Monster allocation error (%d <> %d)", i, m_idx));
-			return (162);
-		}
-
-
 		/* Acquire monster */
 		m_ptr = &m_list[m_idx];
 
 		/* Read the monster */
 		rd_monster(m_ptr);
 
+		if (!((sf_version < VERSION_CHANGE_WILD) && (p_ptr->depth == 0)))
+		{
+			/* Oops */
+			if (i != m_idx)
+			{
+				note(format("Monster allocation error (%d <> %d)", i, m_idx));
+				return (162);
+			}
+			
+			/* Access grid */
+			c_ptr = area(m_ptr->fy,m_ptr->fx);
 
-		/* Access grid */
-		c_ptr = &cave[m_ptr->fy][m_ptr->fx];
-
-		/* Mark the location */
-		c_ptr->m_idx = m_idx;
-
+			/* Mark the location */
+			c_ptr->m_idx = m_idx;
+		}
 
 		/* Access race */
 		r_ptr = &r_info[m_ptr->r_idx];
@@ -3221,6 +2249,51 @@ static errr rd_dungeon(void)
 		/* Count XXX XXX XXX */
 		r_ptr->cur_num++;
 	}
+
+	if (sf_version > 11)
+	{
+
+		/*** Fields ***/
+
+		/* Read the field count */
+		rd_u16b(&limit);
+
+		/* Verify maximum */
+		if (limit > max_fld_idx)
+		{
+			note(format("Too many (%d) field entries!", limit));
+			return (151);
+		}
+
+		/* Read the fields */
+		for (i = 1; i < limit; i++)
+		{
+			int fld_idx;
+
+			field_type temp_field;
+			field_type *f_ptr = &temp_field;
+
+			/* Read the field */
+			rd_field(f_ptr);
+
+			if (!((sf_version < VERSION_CHANGE_WILD) && (p_ptr->depth == 0)))
+			{
+				/* Access the fields location */
+				c_ptr = area(f_ptr->fy, f_ptr->fx);
+
+				/* Build a stack */
+				fld_idx = field_add(f_ptr, &c_ptr->fld_idx);
+
+				/* Oops */
+				if (i != fld_idx)
+				{
+					note(format("Field allocation error (%d <> %d)", i, fld_idx));
+					return (152);
+				}
+			}
+		}
+	}
+
 
 	/*** Success ***/
 
@@ -3235,6 +2308,39 @@ static errr rd_dungeon(void)
 		character_dungeon = TRUE;
 	}
 
+	/* Hack - make new level only after objects + monsters are loaded */
+	if (sf_version < VERSION_CHANGE_WILD)
+	{
+		if (p_ptr->depth)
+		{
+			/* Restore the bounds */
+			max_hgt = cur_hgt;
+			min_hgt = 0;
+			max_wid = cur_wid;
+			min_wid = 0;
+			
+			/* Delete the fields */
+			
+		}
+		else
+		{
+			character_dungeon = FALSE;
+			wipe_o_list();
+			wipe_m_list();
+		}
+		
+		/* enter the level */
+		change_level(p_ptr->depth);
+	}
+	
+	/* 
+	 * Set the trap detected flag.
+	 *
+	 * This is done here because it needs to be below all calls
+	 * to "change_level()"
+	 */
+	 p_ptr->detected = player_detected;
+	
 	/* Success */
 	return (0);
 }
@@ -3247,10 +2353,6 @@ static errr rd_dungeon(void)
 static errr rd_savefile_new_aux(void)
 {
 	int i, j;
-	int town_count;
-
-	s32b wild_x_size;
-	s32b wild_y_size;
 
 	byte tmp8u;
 	u16b tmp16u;
@@ -3263,16 +2365,12 @@ static errr rd_savefile_new_aux(void)
 
 
 	/* Mention the savefile version */
-#if 1 /* TNB */
-	if (z_older_than(FAKE_VER_MAJOR, FAKE_VER_MINOR, FAKE_VER_PATCH))
-#endif /* TNB */
-
-	note(format("Loading a %d.%d.%d savefile...", z_major, z_minor,
-			z_patch));
+	note(format("Loading a %d.%d.%d savefile...",
+		z_major, z_minor, z_patch));
 
 
 	/* Hack -- Warn about "obsolete" versions */
-	if (older_than(2, 7, 4))
+	if (older_than(2, 8, 0))
 	{
 		note("Warning -- converting obsolete save file.");
 	}
@@ -3291,8 +2389,8 @@ static errr rd_savefile_new_aux(void)
 
 #if SAVEFILE_VERSION
 	/* Read the version number of the savefile */
-	if (!z_older_than(2, 2, 8) && !(z_major == 2 && z_minor == 3 &&
-			z_patch == 0))
+	if (!z_older_than(2, 2, 8) &&
+	    !(z_major == 2 && z_minor == 3 && z_patch == 0))
 		rd_u32b(&sf_version);
 #endif /* SAVEFILE_VERSION */
 
@@ -3318,14 +2416,12 @@ static errr rd_savefile_new_aux(void)
 
 	/* Read RNG state */
 	rd_randomizer();
-	if (arg_fiddle)
-		note("Loaded Randomizer Info");
+	if (arg_fiddle) note("Loaded Randomizer Info");
 
 
 	/* Then the options */
 	rd_options();
-	if (arg_fiddle)
-		note("Loaded Option Flags");
+	if (arg_fiddle) note("Loaded Option Flags");
 
 	/* Switch streams on for old savefiles */
 	if (z_older_than(2, 2, 7))
@@ -3340,13 +2436,12 @@ static errr rd_savefile_new_aux(void)
 	if (munchkin_death)
 	{
 		/* Mark savefile */
-		noscore |= 0x0001;
+		p_ptr->noscore |= 0x0001;
 	}
 
 	/* Then the "messages" */
 	rd_messages();
-	if (arg_fiddle)
-		note("Loaded Messages");
+	if (arg_fiddle) note("Loaded Messages");
 
 
 	/* Monster Memory */
@@ -3362,83 +2457,11 @@ static errr rd_savefile_new_aux(void)
 	/* Read the available records */
 	for (i = 0; i < tmp16u; i++)
 	{
-		monster_race *r_ptr;
-
 		/* Read the lore */
 		rd_lore(i);
-
-		/* Access that monster */
-		r_ptr = &r_info[i];
-
-		/* XXX XXX Hack -- repair old savefiles */
-		if (older_than(2, 7, 6))
-		{
-			/* Assume no kills */
-			r_ptr->r_pkills = 0;
-
-			/* Hack -- no previous lives */
-			if (sf_lives == 0)
-			{
-				/* All kills by this life */
-				r_ptr->r_pkills = r_ptr->r_tkills;
-			}
-
-			/* Hack -- handle uniques */
-			if (r_ptr->flags1 & (RF1_UNIQUE))
-			{
-				/* Assume no kills */
-				r_ptr->r_pkills = 0;
-
-				/* Handle dead uniques */
-				if (r_ptr->max_num == 0)
-					r_ptr->r_pkills = 1;
-			}
-		}
 	}
 
-#if 1 /* TNB */
-
-	/*
-	 * I mapped 2.1.0/2.1.1 monsters to 2.2.0 in rd_lore(), but still need
-	 * to set the kill counts for any new 2.2.0 monsters.
-	 */
-	if (z_major == 2 && z_minor == 1 && z_patch < 2)
-	{
-		bool *map;
-		monster_race *r_ptr;
-
-		C_MAKE(map, max_r_idx, bool);
-
-		for (i = 0; i < 584; i++)
-		{
-			int k = convert_r_info_210_to_220[i];
-			if (k)
-				map[k] = TRUE;
-		}
-
-		for (i = 0; i < max_r_idx; i++)
-		{
-			/* Access that monster */
-			r_ptr = &r_info[i];
-
-			/* Already set in rd_lore() */
-			if (map[i])
-				continue;
-
-			/* Hack -- Reset the death counter */
-			r_ptr->max_num = 100;
-			if (r_ptr->flags1 & RF1_UNIQUE)
-				r_ptr->max_num = 1;
-			if (r_ptr->flags3 & RF3_UNIQUE_7)
-				r_ptr->max_num = 7;
-		}
-
-		C_KILL(map, max_r_idx, bool);
-	}
-	else
-#endif /* TNB */
-
-		/* Pre 2.2.0 version (old r_info.txt) */
+	/* Pre 2.2.0 version (old r_info.txt) */
 	if (z_older_than(2, 2, 0))
 	{
 		monster_race *r_ptr;
@@ -3450,15 +2473,12 @@ static errr rd_savefile_new_aux(void)
 
 			/* Hack -- Reset the death counter */
 			r_ptr->max_num = 100;
-			if (r_ptr->flags1 & RF1_UNIQUE)
-				r_ptr->max_num = 1;
-			if (r_ptr->flags3 & RF3_UNIQUE_7)
-				r_ptr->max_num = 7;
+			if (r_ptr->flags1 & RF1_UNIQUE) r_ptr->max_num = 1;
+			if (r_ptr->flags3 & RF3_UNIQUE_7) r_ptr->max_num = 7;
 		}
 	}
 
-	if (arg_fiddle)
-		note("Loaded Monster Memory");
+	if (arg_fiddle) note("Loaded Monster Memory");
 
 
 	/* Object Memory */
@@ -3474,43 +2494,14 @@ static errr rd_savefile_new_aux(void)
 	/* Read the object memory */
 	for (i = 0; i < tmp16u; i++)
 	{
-		byte tmp8u;
 		object_kind *k_ptr = &k_info[i];
 
 		rd_byte(&tmp8u);
 
-		k_ptr->aware = (tmp8u & 0x01) ? TRUE : FALSE;
-		k_ptr->tried = (tmp8u & 0x02) ? TRUE : FALSE;
+		k_ptr->aware = (tmp8u & 0x01) ? TRUE: FALSE;
+		k_ptr->tried = (tmp8u & 0x02) ? TRUE: FALSE;
 	}
-	if (arg_fiddle)
-		note("Loaded Object Memory");
-
-#if 0
-	/*
-	 * Initialize arena and rewards information
-	 */
-	p_ptr->arena_number = 0;
-	p_ptr->inside_arena = 0;
-	p_ptr->inside_quest = 0;
-	p_ptr->leftbldg = FALSE;
-	p_ptr->exit_bldg = TRUE;
-
-	/* Start in town 1 */
-	p_ptr->town_num = 1;
-
-	p_ptr->wilderness_x = 4;
-	p_ptr->wilderness_y = 4;
-
-#endif
-
-	/* Init the wilderness seeds */
-	for (i = 0; i < max_wild_x; i++)
-	{
-		for (j = 0; j < max_wild_y; j++)
-		{
-			wilderness[j][i].seed = rand_int(0x10000000);
-		}
-	}
+	if (arg_fiddle) note("Loaded Object Memory");
 
 	/* 2.1.3 or newer version */
 	if (!z_older_than(2, 1, 3))
@@ -3598,7 +2589,7 @@ static errr rd_savefile_new_aux(void)
 
 					/* Mark uniques */
 					if (r_info[quest[i].r_idx].flags1 & RF1_UNIQUE)
-						r_info[quest[i].r_idx].flags1 |= RF1_QUESTOR;
+							r_info[quest[i].r_idx].flags1 |= RF1_QUESTOR;
 				}
 			}
 			/* Ignore the empty quests from old versions */
@@ -3624,25 +2615,11 @@ static errr rd_savefile_new_aux(void)
 		if (!z_older_than(2, 2, 1) && z_older_than(2, 2, 3))
 		{
 			/* "Hard quests" flag */
-			rd_byte(&ironman_hard_quests);
-
-			/****** HACK ******/
-			if (ironman_hard_quests)
-			{
-				/* Set the option by hand */
-				option_flag[6] |= (1L << 6);
-			}
+			rd_byte((byte*) &ironman_hard_quests);
 
 			/* Inverted "Wilderness" flag */
-			rd_byte(&lite_town);
-			lite_town = !lite_town;
-
-			/****** HACK ******/
-			if (lite_town)
-			{
-				/* Set the option by hand */
-				option_flag[6] |= (1L << 1);
-			}
+			rd_byte((byte*) &vanilla_town);
+			vanilla_town = !vanilla_town;
 		}
 
 		/* Position in the wilderness */
@@ -3654,19 +2631,33 @@ static errr rd_savefile_new_aux(void)
 		rd_s32b(&wild_y_size);
 
 		/* Incompatible save files */
-		if ((wild_x_size > max_wild_x) || (wild_y_size > max_wild_y))
+		if ((wild_x_size > max_wild_size) || (wild_y_size > max_wild_size))
 		{
-			note(format("Wilderness is too big (%u/%u)!", wild_x_size,
-					wild_y_size));
+			note(format("Wilderness is too big (%u/%u)!", wild_x_size, wild_y_size));
 			return (23);
 		}
 
-		/* Load the wilderness seeds */
-		for (i = 0; i < wild_x_size; i++)
+		/* Hack - if size is zero - set to max_wild_size */
+		if ((wild_x_size == 0) && (wild_y_size == 0))
 		{
-			for (j = 0; j < wild_y_size; j++)
+			wild_x_size = max_wild_size;
+			wild_y_size = max_wild_size;
+		}
+
+		/* Hack - set size of wilderness to x size only */
+		max_wild = wild_x_size;
+
+		/* Ignore the seeds from old versions */
+		if (sf_version < 9)
+		{
+			/* Load the wilderness seeds */
+			for (i = 0; i < wild_x_size; i++)
 			{
-				rd_u32b(&wilderness[j][i].seed);
+				for (j = 0; j < wild_y_size; j++)
+				{
+					/* Ignore seeds */
+					rd_u32b(&tmp32u);
+				}
 			}
 		}
 	}
@@ -3723,8 +2714,8 @@ static errr rd_savefile_new_aux(void)
 	 */
 	if (z_older_than(2, 2, 0))
 	{
-/*		char inp[80]; -- TNB */
-		int i, v;
+		char inp[80];
+		int v;
 
 		/* Wipe the quests */
 		for (i = 0; i < max_quests; i++)
@@ -3737,25 +2728,6 @@ static errr rd_savefile_new_aux(void)
 			quest[i].level = 0;
 			quest[i].r_idx = 0;
 		}
-
-#if 1 /* TNB */
-
-		angtk_eval("angband_askfor_quest", format("%d",
-				MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 1), NULL);
-
-		if (Tcl_GetIntFromObj(g_interp, Tcl_GetObjResult(g_interp),
-				&v) != TCL_OK)
-		{
-			v = 0;
-		}
-		if ((v < 0) || (v > MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 1))
-		{
-			v = 0;
-		}
-
-		Tcl_ResetResult(g_interp);
-
-#else /* TNB */
 
 		/* Clean up */
 		clear_from(10);
@@ -3774,8 +2746,7 @@ static errr rd_savefile_new_aux(void)
 		/* Ask the number of additional quests */
 		while (TRUE)
 		{
-			put_str(format("Number of additional quest? (<%u) ",
-					MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 2), 20, 2);
+			put_str(format("Number of additional quest? (<%u) ", MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 2), 20, 2);
 
 			/* Get a the number of additional quest */
 			while (TRUE)
@@ -3787,13 +2758,11 @@ static errr rd_savefile_new_aux(void)
 				strcpy(inp, "20");
 
 				/* Get a response (or escape) */
-				if (!askfor_aux(inp, 2))
-					inp[0] = '\0';
+				if (!askfor_aux(inp, 2)) inp[0] = '\0';
 				v = atoi(inp);
 
 				/* Break on valid input */
-				if ((v <= MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 1) &&
-					(v >= 0)) break;
+				if ((v <= MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 1) && (v >= 0)) break;
 			}
 			break;
 		}
@@ -3801,12 +2770,9 @@ static errr rd_savefile_new_aux(void)
 		/* Clear */
 		clear_from(15);
 
-#endif /* TNB */
-
 		/* Init the random quests */
-		init_flags = INIT_ASSIGN;
 		p_ptr->inside_quest = MIN_RANDOM_QUEST;
-		process_dungeon_file("q_info.txt", 0, 0, 0, 0);
+		(void)process_dungeon_file("q_info.txt", INIT_ASSIGN);
 		p_ptr->inside_quest = 0;
 
 		/* Prepare allocation table */
@@ -3818,25 +2784,22 @@ static errr rd_savefile_new_aux(void)
 			quest_type *q_ptr = &quest[i];
 			monster_race *r_ptr = NULL;
 
-#if 1 /* BUG -- TNB */
-			if (q_ptr->level < p_ptr->max_dlv)
-				continue;
-#endif /* TNB */
-
 			q_ptr->status = QUEST_STATUS_TAKEN;
 
 			for (j = 0; j < MAX_TRIES; j++)
 			{
 				/* Random monster 5 - 10 levels out of depth */
-				q_ptr->r_idx = get_mon_num(q_ptr->level + 4 + randint(6));
+				q_ptr->r_idx = get_mon_num(q_ptr->level + rand_range(4, 10));
 
 				r_ptr = &r_info[q_ptr->r_idx];
 
 				/* Accept only monsters that are out of depth */
-				if (r_ptr->level > q_ptr->level)
-					break;
+				if (r_ptr->level > q_ptr->level) break;
 			}
 
+			/* We must have a race by now */
+			assert(r_ptr);
+			
 			/* Get the number of monsters */
 			if (r_ptr->flags1 & RF1_UNIQUE)
 			{
@@ -3847,61 +2810,20 @@ static errr rd_savefile_new_aux(void)
 			}
 			else
 			{
-				q_ptr->max_num = 5 + (s16b) rand_int(q_ptr->level / 3 + 5);
+				q_ptr->max_num = (s16b)rand_range(5, q_ptr->level/3 + 10);
 			}
 		}
 
 		/* Init the two main quests (Oberon + Serpent) */
-		init_flags = INIT_ASSIGN;
 		p_ptr->inside_quest = QUEST_OBERON;
-		process_dungeon_file("q_info.txt", 0, 0, 0, 0);
+		(void)process_dungeon_file("q_info.txt", INIT_ASSIGN);
 		quest[QUEST_OBERON].status = QUEST_STATUS_TAKEN;
 
 		p_ptr->inside_quest = QUEST_SERPENT;
-		process_dungeon_file("q_info.txt", 0, 0, 0, 0);
+		(void)process_dungeon_file("q_info.txt", INIT_ASSIGN);
 		quest[QUEST_SERPENT].status = QUEST_STATUS_TAKEN;
 		p_ptr->inside_quest = 0;
 	}
-
-#if 1 /* TNB */
-
-	/*
-	 * Select 'hard random quests mode'
-	 * when importing old savefiles.
-	 */
-	if (z_older_than(2, 2, 1))
-	{
-		int hard_quests = 0;
-
-		angtk_eval("angband_askfor_hard_quests", NULL);
-
-		if (Tcl_GetBooleanFromObj(g_interp, Tcl_GetObjResult(g_interp),
-				&hard_quests) != TCL_OK)
-		{
-		}
-		ironman_hard_quests = hard_quests;
-
-		Tcl_ResetResult(g_interp);
-	}
-
-	if (arg_fiddle)
-		note("Loaded Quests");
-
-	/* A version without the wilderness */
-	if (z_older_than(2, 1, 2))
-	{
-		int wilderness = 0;
-
-		angtk_eval("angband_askfor_wilderness", NULL);
-
-		if (Tcl_GetBooleanFromObj(g_interp, Tcl_GetObjResult(g_interp),
-				&wilderness) != TCL_OK)
-		{
-		}
-		lite_town = wilderness;
-	}
-
-#else /* TNB */
 
 	/*
 	 * Select 'hard random quests mode'
@@ -3925,32 +2847,27 @@ static errr rd_savefile_new_aux(void)
 			"If you leave the level while some quest monsters are still alive,");
 		Term_putstr(5, 17, -1, TERM_WHITE,
 			"then all killed quest monsters are revived on your next visit");
-		Term_putstr(5, 18, -1, TERM_WHITE, "to this level.");
+		Term_putstr(5, 18, -1, TERM_WHITE,
+			"to this level.");
 
 		/* Ask about "hard quests" mode */
 		while (1)
 		{
 			put_str("Use 'Hard quests'? (y/n/*) ", 20, 2);
 			c = inkey();
-			if (c == 'Q')
-				quit(NULL);
-			if (c == 'S')
-				return (FALSE);
+			if (c == 'Q') quit(NULL);
+			if (c == 'S') return (FALSE);
 			if (c == '*')
 			{
 				c = 'y';
-				if (randint(2) == 1)
+				if (one_in_(2))
 					c = 'n';
 				break;
 			}
-			if (c == ESCAPE)
-				break;
-			if ((c == 'y') || (c == 'n'))
-				break;
-			if (c == '?')
-				do_cmd_help();
-			else
-				bell();
+			if (c == ESCAPE) break;
+			if ((c == 'y') || (c == 'n')) break;
+			if (c == '?') do_cmd_help();
+			else bell();
 		}
 
 		/* Set "hard quests" mode */
@@ -3960,8 +2877,7 @@ static errr rd_savefile_new_aux(void)
 		clear_from(15);
 	}
 
-	if (arg_fiddle)
-		note("Loaded Quests");
+	if (arg_fiddle) note("Loaded Quests");
 
 	/* A version without the wilderness */
 	if (z_older_than(2, 1, 2))
@@ -3988,35 +2904,28 @@ static errr rd_savefile_new_aux(void)
 		{
 			put_str("Use 'wilderness'? (y/n/*) ", 20, 2);
 			c = inkey();
-			if (c == 'Q')
-				quit(NULL);
-			if (c == 'S')
-				return (FALSE);
+			if (c == 'Q') quit(NULL);
+			if (c == 'S') return (FALSE);
 			if (c == '*')
 			{
 				c = 'y';
-				if (randint(2) == 1)
+				if (one_in_(2))
 					c = 'n';
 				break;
 			}
-			if (c == ESCAPE)
-				break;
-			if ((c == 'y') || (c == 'n'))
-				break;
-			if (c == '?')
-				do_cmd_help();
-			else
-				bell();
+			if (c == ESCAPE) break;
+			if ((c == 'y') || (c == 'n')) break;
+			if (c == '?') do_cmd_help();
+			else bell();
 		}
 
 		/* Set "wilderness" mode */
-		lite_town = (c == 'y');
+		vanilla_town = (c == 'y');
 
 		/* Clear */
 		clear_from(14);
 	}
 
-#endif /* TNB */
 
 	/* Load the Artifacts */
 	rd_u16b(&tmp16u);
@@ -4037,39 +2946,12 @@ static errr rd_savefile_new_aux(void)
 		rd_byte(&tmp8u);
 		rd_byte(&tmp8u);
 	}
-	if (arg_fiddle)
-		note("Loaded Artifacts");
+	if (arg_fiddle) note("Loaded Artifacts");
 
 
 	/* Read the extra stuff */
 	rd_extra();
-	if (arg_fiddle)
-		note("Loaded extra information");
-
-#if 1 /* TNB */
-
-	if (z_older_than(2, 2, 0))
-	{
-		/* Generate quests */
-		for (i = MIN_RANDOM_QUEST; i < MAX_RANDOM_QUEST + 1; i++)
-		{
-			quest_type *q_ptr = &quest[i];
-
-			if (q_ptr->level >= p_ptr->max_dlv)
-				continue;
-
-			/* Wipe this random quest */
-			quest[i].status = QUEST_STATUS_UNTAKEN;
-
-			quest[i].cur_num = 0;
-			quest[i].max_num = 0;
-//          quest[i].type = 0;
-			quest[i].level = 0;
-			quest[i].r_idx = 0;
-		}
-	}
-
-#endif /* TNB */
+	if (arg_fiddle) note("Loaded extra information");
 
 	/* Read the player_hp array */
 	rd_u16b(&tmp16u);
@@ -4084,7 +2966,7 @@ static errr rd_savefile_new_aux(void)
 	/* Read the player_hp array */
 	for (i = 0; i < tmp16u; i++)
 	{
-		rd_s16b(&player_hp[i]);
+		rd_s16b(&p_ptr->player_hp[i]);
 	}
 
 
@@ -4100,16 +2982,16 @@ static errr rd_savefile_new_aux(void)
 
 
 	/* Read spell info */
-	rd_u32b(&spell_learned1);
-	rd_u32b(&spell_learned2);
-	rd_u32b(&spell_worked1);
-	rd_u32b(&spell_worked2);
-	rd_u32b(&spell_forgotten1);
-	rd_u32b(&spell_forgotten2);
+	rd_u32b(&p_ptr->spell_learned1);
+	rd_u32b(&p_ptr->spell_learned2);
+	rd_u32b(&p_ptr->spell_worked1);
+	rd_u32b(&p_ptr->spell_worked2);
+	rd_u32b(&p_ptr->spell_forgotten1);
+	rd_u32b(&p_ptr->spell_forgotten2);
 
 	for (i = 0; i < 64; i++)
 	{
-		rd_byte(&spell_order[i]);
+		rd_byte(&p_ptr->spell_order[i]);
 	}
 
 
@@ -4132,37 +3014,115 @@ static errr rd_savefile_new_aux(void)
 		town_count = 2;
 	}
 
-	/* Read the stores */
-	rd_u16b(&tmp16u);
-	for (i = 1; i < town_count; i++)
+	/* Paranoia */
+	if (town_count > max_towns)
 	{
-		/* HACK - ignore the empty towns */
-		if (z_older_than(2, 2, 3) && (i >= 6))
-		{
-			for (j = 0; j < tmp16u; j++)
-			{
-				/* Read the info into the empty town 5 (R'Lyeh) */
-				if (rd_store(5, j))
-					return (22);
-			}
-		}
-		else
-		{
-			for (j = 0; j < tmp16u; j++)
-			{
-				if (rd_store(i, j))
-					return (22);
-			}
-		}
+		note("Error - increase number of towns in misc.txt");
+			return (33);
 	}
 
-#if 0
-	if (z_older_than(2, 1, 0))
+	/* Empty the store stock cache */
+	store_cache_num = 0;
+
+	if (sf_version < 8)
 	{
-		msg_print("Reallocating flavours...");
-		flavor_init();
+		/* Read the stores */
+		rd_u16b(&tmp16u);
+		
+		for (i = 1; i < town_count; i++)
+		{
+			town[i].numstores = tmp16u;
+		
+			/* Allocate the stores */
+			C_MAKE(town[i].store, town[i].numstores, store_type);
+			
+			/* HACK - ignore the empty towns */
+			if (z_older_than(2, 2, 3) && (i >= 6))
+			{
+				for (j = 0; j < tmp16u; j++)
+				{
+					/* Read the info into the empty town 5 (R'Lyeh) */
+					rd_store(5, j);
+				}
+			}
+			else
+			{
+				for (j = 0; j < tmp16u; j++)
+				{
+					rd_store(i, j);
+				}
+			}
+		}
 	}
-#endif
+	else
+	{
+		/* Get the town data */
+		for (i = 1; i < town_count; i++)
+		{
+			/* RNG seed */
+			rd_u32b(&town[i].seed);
+
+			/* Number of stores */
+			rd_byte(&town[i].numstores);
+
+			/* Type */
+			rd_u16b(&town[i].type);
+			
+			if (sf_version > 21)
+			{
+				rd_byte(&town[i].pop);
+			}
+
+			/* Gates */
+			if (sf_version > 22)
+			{
+				rd_byte(&town[i].gates_x[0]);
+				rd_byte(&town[i].gates_x[1]);
+				rd_byte(&town[i].gates_x[2]);
+				rd_byte(&town[i].gates_x[3]);
+				
+				rd_byte(&town[i].gates_y[0]);
+				rd_byte(&town[i].gates_y[1]);
+				rd_byte(&town[i].gates_y[2]);
+				rd_byte(&town[i].gates_y[3]);
+			}
+
+			/* Locatation */
+			rd_byte(&town[i].x);
+			rd_byte(&town[i].y);
+
+			/* Name */
+			if (sf_version < 26)
+			{
+				char temp_buffer[32];
+				
+				rd_string(temp_buffer, 32);
+				
+				/* Get a new name */
+				if (vanilla_town)
+				{
+					strcpy(town[i].name, "Town");
+				}
+				else
+				{
+					select_town_name(town[i].name, town[i].pop);
+				}
+			}
+			else
+			{
+				rd_string(town[i].name, T_NAME_LEN);
+			}
+			
+			/* Allocate the stores */
+			C_MAKE(town[i].store, town[i].numstores, store_type);
+
+			/* Get the stores of all towns */
+			for (j = 0; j < town[i].numstores; j++)
+			{
+				rd_store(i, j);
+			}
+		}
+	}
 
 	/* Read the pet command settings */
 	if (sf_version > 2)
@@ -4189,7 +3149,7 @@ static errr rd_savefile_new_aux(void)
 	}
 
 	/* I'm not dead yet... */
-	if (!death)
+	if (!p_ptr->is_dead)
 	{
 		/* Dead players have no dungeon */
 		note("Restoring Dungeon...");
@@ -4210,9 +3170,9 @@ static errr rd_savefile_new_aux(void)
 #ifdef USE_SCRIPT
 			if (tmp32s)
 			{
-				char *callbacks = (char *) malloc(tmp32s + 1);
+				char *callbacks = (char*) malloc(tmp32s + 1);
 				rd_string(callbacks, tmp32s + 1);
-				callbacks_load_callback(callbacks);
+				load_game_callback(callbacks);
 				free(callbacks);
 			}
 #else /* USE_SCRIPT */
@@ -4254,37 +3214,6 @@ static errr rd_savefile_new_aux(void)
 
 #endif
 
-
-#if 1 /* TNB */
-
-#ifndef VERIFY_CHECKSUMS
-
-	/* Read (and discard) checksum info */
-	rd_u32b(&tmp32u);
-	rd_u32b(&tmp32u);
-
-#endif /* VERIFY_CHECKSUMS */
-
-	/* Read savefile extension */
-	if (rd_tnb())
-	{
-		note("Error reading savefile extension");
-		return (35);
-	}
-
-	/*
-	 * XXX Hack -- If no savefile extension was present, then set
-	 * Tk-specific options to their defaults.
-	 */
-	if (!g_grid_xtra_init)
-	{
-		easy_floor = FALSE;
-		easy_sense = FALSE;
-		remember_recall = FALSE;
-	}
-
-#endif /* TNB */
-
 	/* Success */
 	return (0);
 }
@@ -4301,33 +3230,13 @@ errr rd_savefile_new(void)
 	fff = my_fopen(savefile, "rb");
 
 	/* Paranoia */
-	if (!fff)
-		return (-1);
-
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-
-	/* Temporary file buffer */
-	C_MAKE(data_head, SAVEFILE_BUFFER_MAX, byte);
-
-	/* Reset */
-	data_next = data_head;
-	data_size = 0;
-
-#endif /* ALLOW_SAVEFILE_BUFFER -- TNB */
+	if (!fff) return (-1);
 
 	/* Call the sub-function */
 	err = rd_savefile_new_aux();
 
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-
-	/* Kill the buffer */
-	C_KILL(data_head, SAVEFILE_BUFFER_MAX, byte);
-
-#endif /* ALLOW_SAVEFILE_BUFFER -- TNB */
-
 	/* Check for errors */
-	if (ferror(fff))
-		err = -1;
+	if (ferror(fff)) err = -1;
 
 	/* Close the file */
 	my_fclose(fff);
@@ -4335,242 +3244,3 @@ errr rd_savefile_new(void)
 	/* Result */
 	return (err);
 }
-
-
-#if 1 /* TNB */
-
-/*
- * Savefile extension. All my stuff appears at the end of an
- * Angband savefile. We look for a 'TNB ' indicator.
- *
- * Extension History:
- * v1.0.0 : First version
- * v1.0.1 : Added squelch
- */
-
-/*
- * Version of savefile extension.
- */
-static byte sf_major_tnb, sf_minor_tnb, sf_patch_tnb;
-
-/*
- * This function determines if the version of the savefile extension
- * currently being read is older than version "x.y.z".
- */
-static bool older_than_tnb(byte x, byte y, byte z)
-{
-	/* Much older, or much more recent */
-	if (sf_major_tnb < x)
-		return (TRUE);
-	if (sf_major_tnb > x)
-		return (FALSE);
-
-	/* Distinctly older, or distinctly more recent */
-	if (sf_minor_tnb < y)
-		return (TRUE);
-	if (sf_minor_tnb > y)
-		return (FALSE);
-
-	/* Barely older, or barely more recent */
-	if (sf_patch_tnb < z)
-		return (TRUE);
-	if (sf_patch_tnb > z)
-		return (FALSE);
-
-	/* Identical versions */
-	return (FALSE);
-}
-
-static errr rd_grid_xtra(void)
-{
-	int i;
-	byte count;
-	byte ychar, xchar;
-	byte tmp8u;
-	int ymax, xmax;
-	int total_count;
-
-	dbwin("rd_grid_xtra\n");
-
-	/* Only read as necessary */
-	ymax = cur_hgt;
-	xmax = cur_wid;
-
-	/* Read in the actual "cave" data */
-	total_count = 0;
-	xchar = ychar = 0;
-
-	/* Read until done */
-	while (total_count < ymax * xmax)
-	{
-
-		/* Extract some RLE info */
-		rd_byte(&count);
-		rd_byte(&tmp8u);
-
-		/* Apply the RLE info */
-		for (i = count; i > 0; i--)
-		{
-
-			/* Prevent over-run */
-			if ((ychar >= ymax) || (xchar >= xmax))
-			{
-				return (81);
-			}
-
-			/* Save the flags */
-			g_grid[ychar][xchar].xtra = (int) tmp8u;
-
-			/* Advance the cave pointers */
-			xchar++;
-
-			/* Wrap to the next line */
-			if (xchar >= xmax)
-			{
-				xchar = 0;
-				ychar++;
-			}
-		}
-
-		/* Advance the count */
-		total_count += count;
-	}
-
-	/* Note that we have the flags */
-	g_grid_xtra_init = TRUE;
-
-	/* Success */
-	return (0);
-}
-
-#ifdef TNB_SQUELCH
-static errr rd_squelch(void)
-{
-	int i;
-	u16b tmp16u;
-
-	rd_u16b(&tmp16u);
-
-	/* Incompatible save files */
-	if (tmp16u > MAX_K_IDX)
-	{
-		note(format("Too many (%u) squelch entries!", tmp16u));
-		return (1);
-	}
-
-	for (i = 0; i < tmp16u; i++)
-	{
-		object_kind *k_ptr = &k_info[i];
-		byte tmp8u;
-		rd_byte(&tmp8u);
-
-		/* Paranoia */
-		if (tmp8u > SQUELCH_ALL) tmp8u = SQUELCH_NONE;
-
-		k_ptr->squelch = tmp8u;
-	}
-
-	/* Success */
-	return (0);
-}
-#endif /* TNB_SQUELCH */
-
-/*
- * Try to load my extra stuff from the end of a savefile.
- * Look for the 'TNB ' indicator. Careful about changing
- * the xor_byte and checksum information.
- */
-static errr rd_tnb(void)
-{
-	byte fake[4];
-	u32b tmp32u;
-	char buf[80];
-
-	dbwin("rd_tnb\n");
-
-	/* First check that the file version is 2.8.1 or greater. */
-	if (older_than(2, 8, 1))
-		return (0);
-
-	/*
-	 * Check for the 'TNB ' indicator. If it's not there, then
-	 * exit without an error.
-	 */
-	xor_byte = 0;
-	rd_byte(&fake[0]);
-	xor_byte = 0;
-	rd_byte(&fake[1]);
-	xor_byte = 0;
-	rd_byte(&fake[2]);
-	xor_byte = 0;
-	rd_byte(&fake[3]);
-
-	/* My extra stuff isn't present */
-	if (fake[0] != 'T' || fake[1] != 'N' || fake[2] != 'B' ||
-		fake[3] != ' ')
-		return (0);
-
-	/* Get the version info */
-	xor_byte = 0;
-	rd_byte(&sf_major_tnb);
-	xor_byte = 0;
-	rd_byte(&sf_minor_tnb);
-	xor_byte = 0;
-	rd_byte(&sf_patch_tnb);
-	xor_byte = 0;
-	rd_byte(&xor_byte);
-
-	/* Build a message */
-	sprintf(buf, "Loading %d.%d.%d extension...", sf_major_tnb,
-		sf_minor_tnb, sf_patch_tnb);
-
-	/* Display the message */
-	note(buf);
-
-	/* Ignore extension from newer version of the game */
-	if ((sf_major_tnb > VERSION_MAJOR_TNB) ||
-		(sf_minor_tnb > VERSION_MINOR_TNB) ||
-		((sf_minor_tnb == VERSION_MINOR_TNB) &&
-			(sf_patch_tnb > VERSION_PATCH_TNB)))
-	{
-
-		note("Warning -- Ignoring newer extension.");
-		return (0);
-	}
-
-	/* Clear the checksums */
-	v_check = 0L;
-	x_check = 0L;
-
-	if (!death)
-	{
-
-		/* Read the grid[].xtra array */
-		if (rd_grid_xtra())
-		{
-			note("Error reading grid[].xtra array!");
-			return (36);
-		}
-	}
-
-#ifdef TNB_SQUELCH
-	if (!older_than_tnb(1, 0, 1))
-	{
-		/* Read k_ptr->squelch */
-		if (rd_squelch())
-		{
-			note("Error reading squelch array!");
-			return (37);
-		}
-	}
-#endif /* TNB_SQUELCH */
-
-	/* XXX XXX Verify checksum */
-	rd_u32b(&tmp32u);
-	rd_u32b(&tmp32u);
-
-	/* Success */
-	return (0);
-}
-
-#endif /* TNB */

@@ -288,7 +288,9 @@ long angtk_roff(int r_idx, char *buffer)
 	if (r_ptr->flags1 & (RF1_FEMALE)) flags1 |= (RF1_FEMALE);
 
 	/* Assume some "creation" flags */
+#ifdef RF1_FRIEND
 	if (r_ptr->flags1 & (RF1_FRIEND)) flags1 |= (RF1_FRIEND);
+#endif
 	if (r_ptr->flags1 & (RF1_FRIENDS)) flags1 |= (RF1_FRIENDS);
 	if (r_ptr->flags1 & (RF1_ESCORT)) flags1 |= (RF1_ESCORT);
 	if (r_ptr->flags1 & (RF1_ESCORTS)) flags1 |= (RF1_ESCORTS);
@@ -658,7 +660,7 @@ long angtk_roff(int r_idx, char *buffer)
 
 		/* Describe the "quality" */
 #if defined(ZANGBANDTK)
-        if (flags2 & (RF2_ELDRITCH_HORROR)) roff2(" sanity-blasting");
+        if (flags4 & (RF4_ELDRITCH_HORROR)) roff2(" sanity-blasting");
 #endif /* ZANGBANDTK */
 		if (flags3 & (RF3_ANIMAL)) roff2(" natural");
 		if (flags3 & (RF3_EVIL)) roff2(" evil");
@@ -799,7 +801,11 @@ long angtk_roff(int r_idx, char *buffer)
 	}
 
 	/* Describe friends */
+#ifdef RF1_FRIEND
 	else if ((flags1 & (RF1_FRIEND)) || (flags1 & (RF1_FRIENDS)))
+#else
+	else if (flags1 & (RF1_FRIENDS))
+#endif
 	{
 		roff2fmt(
 			"%^s usually appears in groups.  ",

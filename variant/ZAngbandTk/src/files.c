@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/07/19 13:49:31 $ */
 /* File: files.c */
 
 /* Purpose: code dealing with files (and death) */
@@ -12,8 +11,6 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
 
 
@@ -98,7 +95,7 @@ void safe_setuid_grab(void)
 
 #  endif /* SAFE_SETUID_POSIX */
 
-# endif	/* SAFE_SETUID */
+# endif /* SAFE_SETUID */
 
 #endif /* SET_UID */
 
@@ -137,8 +134,7 @@ s16b tokenize(char *buf, s16b num, char **tokens, int mode)
 		for (t = s; *t; t++)
 		{
 			/* Found a delimiter */
-			if ((*t == ':') || (*t == '/'))
-				break;
+			if ((*t == ':') || (*t == '/')) break;
 
 			/* Handle single quotes */
 			if ((mode & TOKENIZE_CHECKQUOTE) && (*t == '\''))
@@ -147,29 +143,24 @@ s16b tokenize(char *buf, s16b num, char **tokens, int mode)
 				t++;
 
 				/* Handle backslash */
-				if (*t == '\\')
-					t++;
+				if (*t == '\\') t++;
 
 				/* Require a character */
-				if (!*t)
-					break;
+				if (!*t) break;
 
 				/* Advance */
 				t++;
 
 				/* Hack -- Require a close quote */
-				if (*t != '\'')
-					*t = '\'';
+				if (*t != '\'') *t = '\'';
 			}
 
 			/* Handle back-slash */
-			if (*t == '\\')
-				t++;
+			if (*t == '\\') t++;
 		}
 
 		/* Nothing left */
-		if (!*t)
-			break;
+		if (!*t) break;
 
 		/* Nuke and advance */
 		*t++ = '\0';
@@ -194,85 +185,87 @@ typedef struct named_num named_num;
 
 struct named_num
 {
-	cptr name; /* The name of this thing */
-	int num; /* A number associated with it */
+	cptr name;	/* The name of this thing */
+	int num;	/* A number associated with it */
 };
 
 
 /* Index of spell type names */
-static named_num gf_desc[] = {
-	{"GF_ELEC", GF_ELEC},
-	{"GF_POIS", GF_POIS},
-	{"GF_ACID", GF_ACID},
-	{"GF_COLD", GF_COLD},
-	{"GF_FIRE", GF_FIRE},
-	{"GF_MISSILE", GF_MISSILE},
-	{"GF_ARROW", GF_ARROW},
-	{"GF_PLASMA", GF_PLASMA},
-	{"GF_WATER", GF_WATER},
-	{"GF_LITE", GF_LITE},
-	{"GF_DARK", GF_DARK},
-	{"GF_LITE_WEAK", GF_LITE_WEAK},
-	{"GF_DARK_WEAK", GF_DARK_WEAK},
-	{"GF_SHARDS", GF_SHARDS},
-	{"GF_SOUND", GF_SOUND},
-	{"GF_CONFUSION", GF_CONFUSION},
-	{"GF_FORCE", GF_FORCE},
-	{"GF_INERTIA", GF_INERTIA},
-	{"GF_MANA", GF_MANA},
-	{"GF_METEOR", GF_METEOR},
-	{"GF_ICE", GF_ICE},
-	{"GF_CHAOS", GF_CHAOS},
-	{"GF_NETHER", GF_NETHER},
-	{"GF_DISENCHANT", GF_DISENCHANT},
-	{"GF_NEXUS", GF_NEXUS},
-	{"GF_TIME", GF_TIME},
-	{"GF_GRAVITY", GF_GRAVITY},
-	{"GF_KILL_WALL", GF_KILL_WALL},
-	{"GF_KILL_DOOR", GF_KILL_DOOR},
-	{"GF_KILL_TRAP", GF_KILL_TRAP},
-	{"GF_MAKE_WALL", GF_MAKE_WALL},
-	{"GF_MAKE_DOOR", GF_MAKE_DOOR},
-	{"GF_MAKE_TRAP", GF_MAKE_TRAP},
-	{"GF_OLD_CLONE", GF_OLD_CLONE},
-	{"GF_OLD_POLY", GF_OLD_POLY},
-	{"GF_OLD_HEAL", GF_OLD_HEAL},
-	{"GF_OLD_SPEED", GF_OLD_SPEED},
-	{"GF_OLD_SLOW", GF_OLD_SLOW},
-	{"GF_OLD_CONF", GF_OLD_CONF},
-	{"GF_OLD_SLEEP", GF_OLD_SLEEP},
-	{"GF_OLD_DRAIN", GF_OLD_DRAIN},
-	{"GF_AWAY_UNDEAD", GF_AWAY_UNDEAD},
-	{"GF_AWAY_EVIL", GF_AWAY_EVIL},
-	{"GF_AWAY_ALL", GF_AWAY_ALL},
-	{"GF_TURN_UNDEAD", GF_TURN_UNDEAD},
-	{"GF_TURN_EVIL", GF_TURN_EVIL},
-	{"GF_TURN_ALL", GF_TURN_ALL},
-	{"GF_DISP_UNDEAD", GF_DISP_UNDEAD},
-	{"GF_DISP_EVIL", GF_DISP_EVIL},
-	{"GF_DISP_ALL", GF_DISP_ALL},
-	{"GF_DISP_DEMON", GF_DISP_DEMON},
-	{"GF_DISP_LIVING", GF_DISP_LIVING},
-	{"GF_ROCKET", GF_ROCKET},
-	{"GF_NUKE", GF_NUKE},
-	{"GF_MAKE_GLYPH", GF_MAKE_GLYPH},
-	{"GF_STASIS", GF_STASIS},
-	{"GF_STONE_WALL", GF_STONE_WALL},
-	{"GF_DEATH_RAY", GF_DEATH_RAY},
-	{"GF_STUN", GF_STUN},
-	{"GF_HOLY_FIRE", GF_HOLY_FIRE},
-	{"GF_HELL_FIRE", GF_HELL_FIRE},
-	{"GF_DISINTEGRATE", GF_DISINTEGRATE},
-	{"GF_CHARM", GF_CHARM},
-	{"GF_CONTROL_UNDEAD", GF_CONTROL_UNDEAD},
-	{"GF_CONTROL_ANIMAL", GF_CONTROL_ANIMAL},
-	{"GF_PSI", GF_PSI},
-	{"GF_PSI_DRAIN", GF_PSI_DRAIN},
-	{"GF_TELEKINESIS", GF_TELEKINESIS},
-	{"GF_JAM_DOOR", GF_JAM_DOOR},
-	{"GF_DOMINATION", GF_DOMINATION},
-	{"GF_DISP_GOOD", GF_DISP_GOOD},
-	{NULL, 0}
+static const named_num gf_desc[] =
+{
+	{"GF_ELEC", 				GF_ELEC				},
+	{"GF_POIS", 				GF_POIS				},
+	{"GF_ACID", 				GF_ACID				},
+	{"GF_COLD", 				GF_COLD				},
+	{"GF_FIRE",		 			GF_FIRE				},
+	{"GF_MISSILE",				GF_MISSILE			},
+	{"GF_ARROW",				GF_ARROW			},
+	{"GF_PLASMA",				GF_PLASMA			},
+	{"GF_WATER",				GF_WATER			},
+	{"GF_LITE",					GF_LITE				},
+	{"GF_DARK",					GF_DARK				},
+	{"GF_LITE_WEAK",			GF_LITE_WEAK		},
+	{"GF_DARK_WEAK",			GF_DARK_WEAK		},
+	{"GF_SHARDS",				GF_SHARDS			},
+	{"GF_SOUND",				GF_SOUND			},
+	{"GF_CONFUSION",			GF_CONFUSION		},
+	{"GF_FORCE",				GF_FORCE			},
+	{"GF_INERTIA",				GF_INERTIA			},
+	{"GF_MANA",					GF_MANA				},
+	{"GF_METEOR",				GF_METEOR			},
+	{"GF_ICE",					GF_ICE				},
+	{"GF_CHAOS",				GF_CHAOS			},
+	{"GF_NETHER",				GF_NETHER			},
+	{"GF_DISENCHANT",			GF_DISENCHANT		},
+	{"GF_NEXUS",				GF_NEXUS			},
+	{"GF_TIME",					GF_TIME				},
+	{"GF_GRAVITY",				GF_GRAVITY			},
+	{"GF_KILL_WALL",			GF_KILL_WALL		},
+	{"GF_KILL_DOOR",			GF_KILL_DOOR		},
+	{"GF_KILL_TRAP",			GF_KILL_TRAP		},
+	{"GF_MAKE_WALL",			GF_MAKE_WALL		},
+	{"GF_MAKE_DOOR",			GF_MAKE_DOOR		},
+	{"GF_MAKE_TRAP",			GF_MAKE_TRAP		},
+	{"GF_OLD_CLONE",			GF_OLD_CLONE		},
+	{"GF_OLD_POLY",				GF_OLD_POLY			},
+	{"GF_OLD_HEAL",				GF_OLD_HEAL			},
+	{"GF_OLD_SPEED",			GF_OLD_SPEED		},
+	{"GF_OLD_SLOW",				GF_OLD_SLOW			},
+	{"GF_OLD_CONF",				GF_OLD_CONF			},
+	{"GF_OLD_SLEEP",			GF_OLD_SLEEP		},
+	{"GF_OLD_DRAIN",			GF_OLD_DRAIN		},
+	{"GF_NEW_DRAIN",			GF_NEW_DRAIN		},
+	{"GF_AWAY_UNDEAD",			GF_AWAY_UNDEAD		},
+	{"GF_AWAY_EVIL",			GF_AWAY_EVIL		},
+	{"GF_AWAY_ALL",				GF_AWAY_ALL			},
+	{"GF_TURN_UNDEAD",			GF_TURN_UNDEAD		},
+	{"GF_TURN_EVIL",			GF_TURN_EVIL		},
+	{"GF_TURN_ALL",				GF_TURN_ALL			},
+	{"GF_DISP_UNDEAD",			GF_DISP_UNDEAD		},
+	{"GF_DISP_EVIL",			GF_DISP_EVIL		},
+	{"GF_DISP_ALL",				GF_DISP_ALL			},
+	{"GF_DISP_DEMON",			GF_DISP_DEMON		},
+	{"GF_DISP_LIVING",			GF_DISP_LIVING		},
+	{"GF_ROCKET",				GF_ROCKET			},
+	{"GF_NUKE",					GF_NUKE				},
+	{"GF_MAKE_GLYPH",			GF_MAKE_GLYPH		},
+	{"GF_STASIS",				GF_STASIS			},
+	{"GF_STONE_WALL",			GF_STONE_WALL		},
+	{"GF_DEATH_RAY",			GF_DEATH_RAY		},
+	{"GF_STUN",					GF_STUN				},
+	{"GF_HOLY_FIRE",			GF_HOLY_FIRE		},
+	{"GF_HELL_FIRE",			GF_HELL_FIRE		},
+	{"GF_DISINTEGRATE",			GF_DISINTEGRATE		},
+	{"GF_CHARM",				GF_CHARM			},
+	{"GF_CONTROL_UNDEAD",		GF_CONTROL_UNDEAD	},
+	{"GF_CONTROL_ANIMAL",		GF_CONTROL_ANIMAL	},
+	{"GF_PSI",					GF_PSI				},
+	{"GF_PSI_DRAIN",			GF_PSI_DRAIN		},
+	{"GF_TELEKINESIS",			GF_TELEKINESIS		},
+	{"GF_JAM_DOOR",				GF_JAM_DOOR			},
+	{"GF_DOMINATION",			GF_DOMINATION		},
+	{"GF_DISP_GOOD",			GF_DISP_GOOD		},
+	{NULL, 						0					}
 };
 
 
@@ -309,6 +302,9 @@ static named_num gf_desc[] = {
  * Specify the attr/char values for "features" by feature index
  *   F:<num>:<a>:<c>
  *
+ * Specify the attr/char values for "fields" by field index
+ *   T:<num>:<a>:<c>
+ *
  * Specify the attr/char values for unaware "objects" by kind tval
  *   U:<tv>:<a>:<c>
  *
@@ -339,7 +335,7 @@ static named_num gf_desc[] = {
  * Specify the set of colors to use when drawing a zapped spell
  *   Z:<type>:<str>
  */
-errr process_pref_file_aux(char *buf)
+errr process_pref_file_command(char *buf)
 {
 	int i, j, n1, n2;
 
@@ -347,20 +343,16 @@ errr process_pref_file_aux(char *buf)
 
 
 	/* Skip "empty" lines */
-	if (!buf[0])
-		return (0);
+	if (!buf[0]) return (0);
 
 	/* Skip "blank" lines */
-	if (isspace(buf[0]))
-		return (0);
+	if (isspace(buf[0])) return (0);
 
 	/* Skip comments */
-	if (buf[0] == '#')
-		return (0);
+	if (buf[0] == '#') return (0);
 
 	/* Require "?:*" format */
-	if (buf[1] != ':')
-		return (1);
+	if (buf[1] != ':') return (1);
 
 
 	/* Process "%:<fname>" */
@@ -374,19 +366,16 @@ errr process_pref_file_aux(char *buf)
 	/* Process "R:<num>:<a>/<c>" -- attr/char for monster races */
 	if (buf[0] == 'R')
 	{
-		if (tokenize(buf + 2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
+		if (tokenize(buf+2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
 		{
 			monster_race *r_ptr;
-			i = (huge) strtol(zz[0], NULL, 0);
+			i = (huge)strtol(zz[0], NULL, 0);
 			n1 = strtol(zz[1], NULL, 0);
 			n2 = strtol(zz[2], NULL, 0);
-			if (i >= max_r_idx)
-				return (1);
+			if ((i < 0) || (i >= max_r_idx)) return (1);
 			r_ptr = &r_info[i];
-			if (n1)
-				r_ptr->x_attr = n1;
-			if (n2)
-				r_ptr->x_char = n2;
+			if (n1) r_ptr->x_attr = n1;
+			if (n2) r_ptr->x_char = n2;
 			return (0);
 		}
 	}
@@ -394,19 +383,33 @@ errr process_pref_file_aux(char *buf)
 	/* Process "K:<num>:<a>/<c>"  -- attr/char for object kinds */
 	else if (buf[0] == 'K')
 	{
-		if (tokenize(buf + 2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
+		if (tokenize(buf+2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
 		{
 			object_kind *k_ptr;
-			i = (huge) strtol(zz[0], NULL, 0);
+			i = (huge)strtol(zz[0], NULL, 0);
 			n1 = strtol(zz[1], NULL, 0);
 			n2 = strtol(zz[2], NULL, 0);
-			if (i >= max_k_idx)
-				return (1);
+			if ((i < 0) || (i >= max_k_idx)) return (1);
 			k_ptr = &k_info[i];
-			if (n1)
-				k_ptr->x_attr = n1;
-			if (n2)
-				k_ptr->x_char = n2;
+			if (n1) k_ptr->x_attr = n1;
+			if (n2) k_ptr->x_char = n2;
+			return (0);
+		}
+	}
+
+	/* Process "T:<num>:<a>/<c>" -- attr/char for fields */
+	else if (buf[0] == 'T')
+	{
+		if (tokenize(buf+2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
+		{
+			field_thaum *t_ptr;
+			i = (huge)strtol(zz[0], NULL, 0);
+			n1 = strtol(zz[1], NULL, 0);
+			n2 = strtol(zz[2], NULL, 0);
+			if ((i < 0) || (i >= max_t_idx)) return (1);
+			t_ptr = &t_info[i];
+			if (n1) t_ptr->f_attr = n1;
+			if (n2) t_ptr->f_char = n2;
 			return (0);
 		}
 	}
@@ -414,19 +417,33 @@ errr process_pref_file_aux(char *buf)
 	/* Process "F:<num>:<a>/<c>" -- attr/char for terrain features */
 	else if (buf[0] == 'F')
 	{
-		if (tokenize(buf + 2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
+		if (tokenize(buf+2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
 		{
 			feature_type *f_ptr;
-			i = (huge) strtol(zz[0], NULL, 0);
+			i = (huge)strtol(zz[0], NULL, 0);
 			n1 = strtol(zz[1], NULL, 0);
 			n2 = strtol(zz[2], NULL, 0);
-			if (i >= max_f_idx)
-				return (1);
+			if ((i < 0) || (i >= max_f_idx)) return (1);
 			f_ptr = &f_info[i];
-			if (n1)
-				f_ptr->x_attr = n1;
-			if (n2)
-				f_ptr->x_char = n2;
+			if (n1) f_ptr->x_attr = n1;
+			if (n2) f_ptr->x_char = n2;
+			return (0);
+		}
+	}
+	
+	/* Process "W:<num>:<a>/<c>" -- xtra attr/char for terrain features */
+	else if (buf[0] == 'W')
+	{
+		if (tokenize(buf+2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
+		{
+			feature_type *f_ptr;
+			i = (huge)strtol(zz[0], NULL, 0);
+			n1 = strtol(zz[1], NULL, 0);
+			n2 = strtol(zz[2], NULL, 0);
+			if ((i < 0) || (i >= max_f_idx)) return (1);
+			f_ptr = &f_info[i];
+			if (n1) f_ptr->w_attr = n1;
+			if (n2) f_ptr->w_char = n2;
 			return (0);
 		}
 	}
@@ -434,11 +451,12 @@ errr process_pref_file_aux(char *buf)
 	/* Process "S:<num>:<a>/<c>" -- attr/char for special things */
 	else if (buf[0] == 'S')
 	{
-		if (tokenize(buf + 2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
+		if (tokenize(buf+2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
 		{
-			j = (byte) strtol(zz[0], NULL, 0);
+			j = (byte)strtol(zz[0], NULL, 0);
 			n1 = strtol(zz[1], NULL, 0);
 			n2 = strtol(zz[2], NULL, 0);
+			if ((j < 0) || (j >= 256)) return (1);
 			misc_to_attr[j] = n1;
 			misc_to_char[j] = n2;
 			return (0);
@@ -448,9 +466,9 @@ errr process_pref_file_aux(char *buf)
 	/* Process "U:<tv>:<a>/<c>" -- attr/char for unaware items */
 	else if (buf[0] == 'U')
 	{
-		if (tokenize(buf + 2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
+		if (tokenize(buf+2, 3, zz, TOKENIZE_CHECKQUOTE) == 3)
 		{
-			j = (huge) strtol(zz[0], NULL, 0);
+			j = (huge)strtol(zz[0], NULL, 0);
 			n1 = strtol(zz[1], NULL, 0);
 			n2 = strtol(zz[2], NULL, 0);
 			for (i = 1; i < max_k_idx; i++)
@@ -458,10 +476,8 @@ errr process_pref_file_aux(char *buf)
 				object_kind *k_ptr = &k_info[i];
 				if (k_ptr->tval == j)
 				{
-					if (n1)
-						k_ptr->d_attr = n1;
-					if (n2)
-						k_ptr->d_char = n2;
+					if (n1) k_ptr->d_attr = n1;
+					if (n2) k_ptr->d_char = n2;
 				}
 			}
 			return (0);
@@ -471,12 +487,12 @@ errr process_pref_file_aux(char *buf)
 	/* Process "E:<tv>:<a>" -- attribute for inventory objects */
 	else if (buf[0] == 'E')
 	{
-		if (tokenize(buf + 2, 2, zz, TOKENIZE_CHECKQUOTE) == 2)
+		if (tokenize(buf+2, 2, zz, TOKENIZE_CHECKQUOTE) == 2)
 		{
-			j = (byte) strtol(zz[0], NULL, 0) % 128;
+			j = (byte)strtol(zz[0], NULL, 0) % 128;
 			n1 = strtol(zz[1], NULL, 0);
-			if (n1)
-				tval_to_attr[j] = n1;
+			if ((j < 0) || (j >= 128)) return (1);
+			if (n1) tval_to_attr[j] = n1;
 			return (0);
 		}
 	}
@@ -485,7 +501,7 @@ errr process_pref_file_aux(char *buf)
 	/* Process "A:<str>" -- save an "action" for later */
 	else if (buf[0] == 'A')
 	{
-		text_to_ascii(macro__buf, buf + 2);
+		text_to_ascii(macro__buf, buf+2);
 		return (0);
 	}
 
@@ -493,7 +509,7 @@ errr process_pref_file_aux(char *buf)
 	else if (buf[0] == 'P')
 	{
 		char tmp[1024];
-		text_to_ascii(tmp, buf + 2);
+		text_to_ascii(tmp, buf+2);
 		macro_add(tmp, macro__buf);
 		return (0);
 	}
@@ -506,23 +522,18 @@ errr process_pref_file_aux(char *buf)
 
 		char tmp[1024];
 
-		if (tokenize(buf + 2, 2, zz, TOKENIZE_CHECKQUOTE) != 2)
-			return (1);
+		if (tokenize(buf+2, 2, zz, TOKENIZE_CHECKQUOTE) != 2) return (1);
 
 		mode = strtol(zz[0], NULL, 0);
-		if ((mode < 0) || (mode >= KEYMAP_MODES))
-			return (1);
+		if ((mode < 0) || (mode >= KEYMAP_MODES)) return (1);
 
 		text_to_ascii(tmp, zz[1]);
-		if (!tmp[0] || tmp[1])
-			return (1);
-		i = (byte) (tmp[0]);
+		if (!tmp[0] || tmp[1]) return (1);
+		i = (byte)(tmp[0]);
 
 		string_free(keymap_act[mode][i]);
 
 		keymap_act[mode][i] = string_make(macro__buf);
-
-		Bind_Keymap(i);	/* TNB */
 
 		return (0);
 	}
@@ -531,13 +542,14 @@ errr process_pref_file_aux(char *buf)
 	/* Process "V:<num>:<kv>:<rv>:<gv>:<bv>" -- visual info */
 	else if (buf[0] == 'V')
 	{
-		if (tokenize(buf + 2, 5, zz, TOKENIZE_CHECKQUOTE) == 5)
+		if (tokenize(buf+2, 5, zz, TOKENIZE_CHECKQUOTE) == 5)
 		{
-			i = (byte) strtol(zz[0], NULL, 0);
-			angband_color_table[i][0] = (byte) strtol(zz[1], NULL, 0);
-			angband_color_table[i][1] = (byte) strtol(zz[2], NULL, 0);
-			angband_color_table[i][2] = (byte) strtol(zz[3], NULL, 0);
-			angband_color_table[i][3] = (byte) strtol(zz[4], NULL, 0);
+			i = (byte)strtol(zz[0], NULL, 0);
+			if ((i < 0) || (i >= 256)) return (1);
+			angband_color_table[i][0] = (byte)strtol(zz[1], NULL, 0);
+			angband_color_table[i][1] = (byte)strtol(zz[2], NULL, 0);
+			angband_color_table[i][2] = (byte)strtol(zz[3], NULL, 0);
+			angband_color_table[i][3] = (byte)strtol(zz[4], NULL, 0);
 			return (0);
 		}
 	}
@@ -546,22 +558,28 @@ errr process_pref_file_aux(char *buf)
 	/* Process "X:<str>" -- turn option off */
 	else if (buf[0] == 'X')
 	{
-		for (i = 0; option_info[i].o_desc; i++)
+		for (i = 0; i < OPT_MAX; i++)
 		{
-			int os = option_info[i].o_set;
-			int ob = option_info[i].o_bit;
-
-			if (option_info[i].o_var && option_info[i].o_text &&
-				streq(option_info[i].o_text, buf + 2))
+			if (option_info[i].o_desc &&
+				 option_info[i].o_text &&
+				 streq(option_info[i].o_text, buf + 2))
 			{
 				/* Clear */
-				option_flag[os] &= ~(1L << ob);
-				(*option_info[i].o_var) = FALSE;
-				Bind_Option(option_info[i].o_text, 0); /* TNB */
+				option_info[i].o_val = FALSE;
+
+				/* Save the change */
+				if (character_generated)
+				{
+					init_options(OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
+				}
+				else
+				{
+					init_options(OPT_FLAG_BIRTH | OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
+				}
+
 				return (0);
 			}
 		}
-
 		/* XXX XXX XXX - ignore unknown options */
 		return (0);
 	}
@@ -569,18 +587,25 @@ errr process_pref_file_aux(char *buf)
 	/* Process "Y:<str>" -- turn option on */
 	else if (buf[0] == 'Y')
 	{
-		for (i = 0; option_info[i].o_desc; i++)
+		for (i = 0; i < OPT_MAX; i++)
 		{
-			int os = option_info[i].o_set;
-			int ob = option_info[i].o_bit;
-
-			if (option_info[i].o_var && option_info[i].o_text &&
-				streq(option_info[i].o_text, buf + 2))
+			if (option_info[i].o_desc &&
+				 option_info[i].o_text &&
+				 streq(option_info[i].o_text, buf + 2))
 			{
 				/* Set */
-				option_flag[os] |= (1L << ob);
-				(*option_info[i].o_var) = TRUE;
-				Bind_Option(option_info[i].o_text, 1); /* TNB */
+				option_info[i].o_val = TRUE;
+
+				/* Save the change */
+				if (character_generated)
+				{
+					init_options(OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
+				}
+				else
+				{
+					init_options(OPT_FLAG_BIRTH | OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
+				}
+
 				return (0);
 			}
 		}
@@ -596,8 +621,7 @@ errr process_pref_file_aux(char *buf)
 		char *t = strchr(buf + 2, ':');
 
 		/* Oops */
-		if (!t)
-			return (1);
+		if (!t) return (1);
 
 		/* Nuke the colon */
 		*(t++) = '\0';
@@ -607,8 +631,14 @@ errr process_pref_file_aux(char *buf)
 			/* Match this type */
 			if (streq(gf_desc[i].name, buf + 2))
 			{
+				/* Wipe old strings */
+				if (gf_color[gf_desc[i].num])
+				{
+					string_free(gf_color[gf_desc[i].num]);
+				}
+
 				/* Remember this color set */
-				gf_color[gf_desc[i].num] = quark_add(t);
+				gf_color[gf_desc[i].num] = string_make(t);
 
 				/* Success */
 				return (0);
@@ -648,8 +678,7 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 	s = (*sp);
 
 	/* Skip spaces */
-	while (isspace(*s))
-		s++;
+	while (isspace(*s)) s++;
 
 	/* Save start */
 	b = s;
@@ -682,8 +711,7 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 			while (*s && (f != b2))
 			{
 				t = process_pref_file_expr(&s, &f);
-				if (*t && !streq(t, "0"))
-					v = "1";
+				if (*t && !streq(t, "0")) v = "1";
 			}
 		}
 
@@ -694,8 +722,7 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 			while (*s && (f != b2))
 			{
 				t = process_pref_file_expr(&s, &f);
-				if (*t && streq(t, "0"))
-					v = "0";
+				if (*t && streq(t, "0")) v = "0";
 			}
 		}
 
@@ -706,8 +733,7 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 			while (*s && (f != b2))
 			{
 				t = process_pref_file_expr(&s, &f);
-				if (*t && !streq(t, "0"))
-					v = "0";
+				if (*t && !streq(t, "0")) v = "0";
 			}
 		}
 
@@ -723,8 +749,7 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 			{
 				p = t;
 				t = process_pref_file_expr(&s, &f);
-				if (*t && !streq(p, t))
-					v = "0";
+				if (*t && !streq(p, t)) v = "0";
 			}
 		}
 
@@ -740,8 +765,7 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 			{
 				p = t;
 				t = process_pref_file_expr(&s, &f);
-				if (*t && (strcmp(p, t) >= 0))
-					v = "0";
+				if (*t && (strcmp(p, t) >= 0)) v = "0";
 			}
 		}
 
@@ -757,8 +781,7 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 			{
 				p = t;
 				t = process_pref_file_expr(&s, &f);
-				if (*t && (strcmp(p, t) <= 0))
-					v = "0";
+				if (*t && (strcmp(p, t) <= 0)) v = "0";
 			}
 		}
 
@@ -772,42 +795,38 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 		}
 
 		/* Verify ending */
-		if (f != b2)
-			v = "?x?x?";
+		if (f != b2) v = "?x?x?";
 
 		/* Extract final and Terminate */
-		if ((f = *s) != '\0')
-			*s++ = '\0';
+		if ((f = *s) != '\0') *s++ = '\0';
 	}
 
 	/* Other */
 	else
 	{
 		/* Accept all printables except spaces and brackets */
-		while (isprint(*s) && !strchr(" []", *s))
-			++s;
+		while (isprint(*s) && !strchr(" []", *s)) ++s;
 
 		/* Extract final and Terminate */
-		if ((f = *s) != '\0')
-			*s++ = '\0';
+		if ((f = *s) != '\0') *s++ = '\0';
 
 		/* Variable */
 		if (*b == '$')
 		{
 			/* System */
-			if (streq(b + 1, "SYS"))
+			if (streq(b+1, "SYS"))
 			{
 				v = ANGBAND_SYS;
 			}
 
 			/* Graphics */
-			else if (streq(b + 1, "GRAF"))
+			else if (streq(b+1, "GRAF"))
 			{
 				v = ANGBAND_GRAF;
 			}
 
 			/* Monochrome mode */
-			else if (streq(b + 1, "MONOCHROME"))
+			else if (streq(b+1, "MONOCHROME"))
 			{
 				if (arg_monochrome)
 					v = "ON";
@@ -816,21 +835,27 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 			}
 
 			/* Race */
-			else if (streq(b + 1, "RACE"))
+			else if (streq(b+1, "RACE"))
 			{
 				v = rp_ptr->title;
 			}
 
 			/* Class */
-			else if (streq(b + 1, "CLASS"))
+			else if (streq(b+1, "CLASS"))
 			{
 				v = cp_ptr->title;
 			}
 
 			/* Player */
-			else if (streq(b + 1, "PLAYER"))
+			else if (streq(b+1, "PLAYER"))
 			{
 				v = player_base;
+			}
+			
+			/* Town */
+			else if (streq(b+1, "TOWN"))
+			{
+				v = vanilla_town ? "VANILLA" : "WILDERNESS";
 			}
 		}
 
@@ -853,55 +878,49 @@ static cptr process_pref_file_expr(char **sp, char *fp)
 
 
 /*
- * Process the "user pref file" with the given name
- *
- * See the function above for a list of legal "commands".
- *
- * We also accept the special "?" and "%" directives, which
- * allow conditional evaluation and filename inclusion.
+ * Open the "user pref file" and parse it.
  */
-errr process_pref_file(cptr name)
+static errr process_pref_file_aux(cptr name)
 {
 	FILE *fp;
 
 	char buf[1024];
 
-	int num = -1;
+	char old[1024];
+
+	int line = -1;
 
 	errr err = 0;
 
 	bool bypass = FALSE;
 
 
-	/* Build the filename */
-	path_build(buf, 1024, ANGBAND_DIR_USER, name);
-
 	/* Open the file */
-	fp = my_fopen(buf, "r");
+	fp = my_fopen(name, "r");
 
 	/* No such file */
-	if (!fp)
-		return (-1);
+	if (!fp) return (-1);
 
 
 	/* Process the file */
 	while (0 == my_fgets(fp, buf, 1024))
 	{
 		/* Count lines */
-		num++;
+		line++;
 
 
 		/* Skip "empty" lines */
-		if (!buf[0])
-			continue;
+		if (!buf[0]) continue;
 
 		/* Skip "blank" lines */
-		if (isspace(buf[0]))
-			continue;
+		if (isspace(buf[0])) continue;
 
 		/* Skip comments */
-		if (buf[0] == '#')
-			continue;
+		if (buf[0] == '#') continue;
+
+
+		/* Save a copy */
+		strcpy(old, buf);
 
 
 		/* Process "?:<expr>" */
@@ -925,15 +944,14 @@ errr process_pref_file(cptr name)
 		}
 
 		/* Apply conditionals */
-		if (bypass)
-			continue;
+		if (bypass) continue;
 
 
 		/* Process "%:<file>" */
 		if (buf[0] == '%')
 		{
 			/* Process that file if allowed */
-			(void) process_pref_file(buf + 2);
+			(void)process_pref_file(buf + 2);
 
 			/* Continue */
 			continue;
@@ -941,26 +959,21 @@ errr process_pref_file(cptr name)
 
 
 		/* Process the line */
-		err = process_pref_file_aux(buf);
+		err = process_pref_file_command(buf);
 
 		/* Oops */
-		if (err)
-			break;
+		if (err) break;
 	}
 
 
 	/* Error */
 	if (err)
 	{
-#if 1 /* TNB */
-		angtk_eval("tk_messageBox", "-message",
-			format("Error %d in line %d of file '%s'.\nParsing '%s'", err,
-				num, name, buf), NULL);
-#else /* TNB */
-		/* Useful error message */
-		msg_format("Error %d in line %d of file '%s'.", err, num, name);
-		msg_format("Parsing '%s'", buf);
-#endif /* TNB */
+		/* Print error message */
+		/* ToDo: Add better error messages */
+		msg_format("Error %d in line %d of file '%s'.", err, line, name);
+		msg_format("Parsing '%s'", old);
+		msg_print(NULL);
 	}
 
 	/* Close the file */
@@ -972,6 +985,40 @@ errr process_pref_file(cptr name)
 
 
 
+/*
+ * Process the "user pref file" with the given name
+ *
+ * See the functions above for a list of legal "commands".
+ *
+ * We also accept the special "?" and "%" directives, which
+ * allow conditional evaluation and filename inclusion.
+ */
+errr process_pref_file(cptr name)
+{
+	char buf[1024];
+
+	errr err = 0;
+
+
+	/* Build the filename */
+	path_build(buf, 1024, ANGBAND_DIR_PREF, name);
+
+	/* Process the pref file */
+	err = process_pref_file_aux(buf);
+
+	/* Stop at parser errors, but not at non-existing file */
+	if (err < 1)
+	{
+		/* Build the filename */
+		path_build(buf, 1024, ANGBAND_DIR_USER, name);
+
+		/* Process the pref file */
+		err = process_pref_file_aux(buf);
+	}
+
+	/* Result */
+	return (err);
+}
 
 
 
@@ -981,7 +1028,8 @@ errr process_pref_file(cptr name)
 /*
  * Operating hours for ANGBAND (defaults to non-work hours)
  */
-static char days[7][29] = {
+static char days[7][29] =
+{
 	"SUN:XXXXXXXXXXXXXXXXXXXXXXXX",
 	"MON:XXXXXXXX.........XXXXXXX",
 	"TUE:XXXXXXXX.........XXXXXXX",
@@ -1007,20 +1055,18 @@ errr check_time(void)
 
 #ifdef CHECK_TIME
 
-	time_t c;
-	struct tm *tp;
+	time_t      c;
+	struct tm   *tp;
 
 	/* No restrictions */
-	if (!check_time_flag)
-		return (0);
+	if (!check_time_flag) return (0);
 
 	/* Check for time violation */
-	c = time((time_t *) 0);
+	c = time((time_t *)0);
 	tp = localtime(&c);
 
 	/* Violation */
-	if (days[tp->tm_wday][tp->tm_hour + 4] != 'X')
-		return (1);
+	if (days[tp->tm_wday][tp->tm_hour + 4] != 'X') return (1);
 
 #endif
 
@@ -1038,9 +1084,9 @@ errr check_time_init(void)
 
 #ifdef CHECK_TIME
 
-	FILE *fp;
+	FILE        *fp;
 
-	char buf[1024];
+	char	buf[1024];
 
 
 	/* Build the filename */
@@ -1050,8 +1096,7 @@ errr check_time_init(void)
 	fp = my_fopen(buf, "r");
 
 	/* No file, no restrictions */
-	if (!fp)
-		return (0);
+	if (!fp) return (0);
 
 	/* Assume restrictions */
 	check_time_flag = TRUE;
@@ -1060,27 +1105,19 @@ errr check_time_init(void)
 	while (0 == my_fgets(fp, buf, 80))
 	{
 		/* Skip comments and blank lines */
-		if (!buf[0] || (buf[0] == '#'))
-			continue;
+		if (!buf[0] || (buf[0] == '#')) continue;
 
 		/* Chop the buffer */
 		buf[29] = '\0';
 
 		/* Extract the info */
-		if (prefix(buf, "SUN:"))
-			strcpy(days[0], buf);
-		if (prefix(buf, "MON:"))
-			strcpy(days[1], buf);
-		if (prefix(buf, "TUE:"))
-			strcpy(days[2], buf);
-		if (prefix(buf, "WED:"))
-			strcpy(days[3], buf);
-		if (prefix(buf, "THU:"))
-			strcpy(days[4], buf);
-		if (prefix(buf, "FRI:"))
-			strcpy(days[5], buf);
-		if (prefix(buf, "SAT:"))
-			strcpy(days[6], buf);
+		if (prefix(buf, "SUN:")) strcpy(days[0], buf);
+		if (prefix(buf, "MON:")) strcpy(days[1], buf);
+		if (prefix(buf, "TUE:")) strcpy(days[2], buf);
+		if (prefix(buf, "WED:")) strcpy(days[3], buf);
+		if (prefix(buf, "THU:")) strcpy(days[4], buf);
+		if (prefix(buf, "FRI:")) strcpy(days[5], buf);
+		if (prefix(buf, "SAT:")) strcpy(days[6], buf);
 	}
 
 	/* Close it */
@@ -1104,22 +1141,22 @@ typedef struct statstime statstime;
 
 struct statstime
 {
-	int cp_time[4];
-	int dk_xfer[4];
-	unsigned int v_pgpgin;
-	unsigned int v_pgpgout;
-	unsigned int v_pswpin;
-	unsigned int v_pswpout;
-	unsigned int v_intr;
-	int if_ipackets;
-	int if_ierrors;
-	int if_opackets;
-	int if_oerrors;
-	int if_collisions;
-	unsigned int v_swtch;
-	long avenrun[3];
-	struct timeval boottime;
-	struct timeval curtime;
+	int                 cp_time[4];
+	int                 dk_xfer[4];
+	unsigned int        v_pgpgin;
+	unsigned int        v_pgpgout;
+	unsigned int        v_pswpin;
+	unsigned int        v_pswpout;
+	unsigned int        v_intr;
+	int                 if_ipackets;
+	int                 if_ierrors;
+	int                 if_opackets;
+	int                 if_oerrors;
+	int                 if_collisions;
+	unsigned int        v_swtch;
+	long                avenrun[3];
+	struct timeval      boottime;
+	struct timeval      curtime;
 };
 
 /*
@@ -1138,21 +1175,19 @@ errr check_load(void)
 
 #ifdef CHECK_LOAD
 
-	struct statstime st;
+	struct statstime    st;
 
 	/* Success if not checking */
-	if (!check_load_value)
-		return (0);
+	if (!check_load_value) return (0);
 
 	/* Check the load */
 	if (0 == rstat("localhost", &st))
 	{
-		long val1 = (long) (st.avenrun[2]);
-		long val2 = (long) (check_load_value) * FSCALE;
+		long val1 = (long)(st.avenrun[2]);
+		long val2 = (long)(check_load_value) * FSCALE;
 
 		/* Check for violation */
-		if (val1 >= val2)
-			return (1);
+		if (val1 >= val2) return (1);
 	}
 
 #endif
@@ -1170,12 +1205,12 @@ errr check_load_init(void)
 
 #ifdef CHECK_LOAD
 
-	FILE *fp;
+	FILE        *fp;
 
-	char buf[1024];
+	char	buf[1024];
 
-	char temphost[MAXHOSTNAMELEN + 1];
-	char thishost[MAXHOSTNAMELEN + 1];
+	char	temphost[MAXHOSTNAMELEN+1];
+	char	thishost[MAXHOSTNAMELEN+1];
 
 
 	/* Build the filename */
@@ -1185,14 +1220,13 @@ errr check_load_init(void)
 	fp = my_fopen(buf, "r");
 
 	/* No file, no restrictions */
-	if (!fp)
-		return (0);
+	if (!fp) return (0);
 
 	/* Default load */
 	check_load_value = 100;
 
 	/* Get the host name */
-	(void) gethostname(thishost, (sizeof thishost) - 1);
+	(void)gethostname(thishost, (sizeof thishost) - 1);
 
 	/* Parse it */
 	while (0 == my_fgets(fp, buf, 1024))
@@ -1200,16 +1234,14 @@ errr check_load_init(void)
 		int value;
 
 		/* Skip comments and blank lines */
-		if (!buf[0] || (buf[0] == '#'))
-			continue;
+		if (!buf[0] || (buf[0] == '#')) continue;
 
 		/* Parse, or ignore */
-		if (sscanf(buf, "%s%d", temphost, &value) != 2)
-			continue;
+		if (sscanf(buf, "%s%d", temphost, &value) != 2) continue;
 
 		/* Skip other hosts */
-		if (!streq(temphost, thishost) && !streq(temphost, "localhost"))
-			continue;
+		if (!streq(temphost, thishost) &&
+		    !streq(temphost, "localhost")) continue;
 
 		/* Use that value */
 		check_load_value = value;
@@ -1228,121 +1260,16 @@ errr check_load_init(void)
 }
 
 
-#if 1 /* TNB */
-
-void print_equippy(void)
-{
-}
-
-/*
- * Hack -- pass color info around this file
- */
-static byte likert_color = TERM_WHITE;
-
-
-/*
- * Returns a "rating" of x depending on y
- */
-cptr likert(int x, int y)
-{
-	static char dummy[20] = "";
-
-	/* Paranoia */
-	if (y <= 0)
-		y = 1;
-
-	/* Negative value */
-	if (x < 0)
-	{
-		likert_color = TERM_L_DARK;
-		return ("Very Bad");
-	}
-
-	/* Analyze the value */
-	switch ((x / y))
-	{
-		case 0:
-		case 1:
-		{
-			likert_color = TERM_RED;
-			return ("Bad");
-		}
-		case 2:
-		{
-			likert_color = TERM_L_RED;
-			return ("Poor");
-		}
-		case 3:
-		case 4:
-		{
-			likert_color = TERM_ORANGE;
-			return ("Fair");
-		}
-		case 5:
-		{
-			likert_color = TERM_YELLOW;
-			return ("Good");
-		}
-		case 6:
-		{
-			likert_color = TERM_YELLOW;
-			return ("Very Good");
-		}
-		case 7:
-		case 8:
-		{
-			likert_color = TERM_L_GREEN;
-			return ("Excellent");
-		}
-		case 9:
-		case 10:
-		case 11:
-		case 12:
-		case 13:
-		{
-			likert_color = TERM_GREEN;
-			return ("Superb");
-		}
-		case 14:
-		case 15:
-		case 16:
-		case 17:
-		{
-			likert_color = TERM_BLUE;
-			return ("Chaos Rank");
-		}
-		default:
-		{
-			likert_color = TERM_VIOLET;
-			sprintf(dummy, "Amber [%d]", (int) ((((x / y) - 17) * 5) / 2));
-			return dummy;
-		}
-	}
-}
-
-/*
- * Hack -- change name
- */
-void do_cmd_character(void)
-{
-	angtk_eval("angband_display", "player", "show", NULL);
-	(void) inkey();
-	angtk_eval("angband_display", "player", "hide", NULL);
-}
-
-#else /* not 1 -- TNB */
-
 /*
  * Print number with header at given row, column
  */
-static void prt_num(cptr header, s32b num, int row, int col, byte color,
-	int wid)
+static void prt_num(cptr header, s32b num, int row, int col, byte color, int wid)
 {
 	int len = strlen(header);
 	char out_val[32];
 	put_str(header, row, col);
 	put_str("   ", row, col + len);
-	(void) sprintf(out_val, "%*ld", wid, (long) num);
+	(void)sprintf(out_val, "%*ld", wid, (long)num);
 	c_put_str(color, out_val, row, col + len + 3);
 }
 
@@ -1362,19 +1289,20 @@ static byte likert_color = TERM_WHITE;
 /*
  * Returns a "rating" of x depending on y
  */
-static cptr likert(int x, int y)
+static void likert(int x, int y, char *desc)
 {
-	static char dummy[20] = "";
+	/* Make the string empty */
+	desc[0] = 0;
 
 	/* Paranoia */
-	if (y <= 0)
-		y = 1;
+	if (y <= 0) y = 1;
 
 	/* Negative value */
 	if (x < 0)
 	{
 		likert_color = TERM_L_DARK;
-		return ("Very Bad");
+		strcpy(desc, "Very Bad");
+		return;
 	}
 
 	/* Analyze the value */
@@ -1384,34 +1312,40 @@ static cptr likert(int x, int y)
 		case 1:
 		{
 			likert_color = TERM_RED;
-			return ("Bad");
+			strcpy(desc, "Bad");
+			return;
 		}
 		case 2:
 		{
 			likert_color = TERM_L_RED;
-			return ("Poor");
+			strcpy(desc, "Poor");
+			return;
 		}
 		case 3:
 		case 4:
 		{
 			likert_color = TERM_ORANGE;
-			return ("Fair");
+			strcpy(desc, "Fair");
+			return;
 		}
 		case 5:
 		{
 			likert_color = TERM_YELLOW;
-			return ("Good");
+			strcpy(desc, "Good");
+			return;
 		}
 		case 6:
 		{
 			likert_color = TERM_YELLOW;
-			return ("Very Good");
+			strcpy(desc, "Very Good");
+			return;
 		}
 		case 7:
 		case 8:
 		{
 			likert_color = TERM_L_GREEN;
-			return ("Excellent");
+			strcpy(desc, "Excellent");
+			return;
 		}
 		case 9:
 		case 10:
@@ -1420,7 +1354,8 @@ static cptr likert(int x, int y)
 		case 13:
 		{
 			likert_color = TERM_GREEN;
-			return ("Superb");
+			strcpy(desc, "Superb");
+			return;
 		}
 		case 14:
 		case 15:
@@ -1428,19 +1363,21 @@ static cptr likert(int x, int y)
 		case 17:
 		{
 			likert_color = TERM_BLUE;
-			return ("Chaos Rank");
+			strcpy(desc, "Chaos Rank");
+			return;
 		}
 		default:
 		{
 			likert_color = TERM_VIOLET;
-			sprintf(dummy, "Amber [%d]", (int) ((((x / y) - 17) * 5) / 2));
-			return dummy;
+			sprintf(desc, "Amber [%d]", (int)((((x / y) - 17) * 5) / 2));
+			return;
 		}
 	}
 }
 
 /* Monk average attack damage - only used here, so not in tables.c */
-int monk_avg_damage[PY_MAX_LEVEL + 1] = {
+static int monk_avg_damage[PY_MAX_LEVEL+1] =
+{
 	0,
 	250, 275, 299, 299, 306, 309, 321, 325, 328, 332,
 	347, 353, 375, 450, 463, 507, 523, 537, 551, 575,
@@ -1449,6 +1386,7 @@ int monk_avg_damage[PY_MAX_LEVEL + 1] = {
 	1669, 1809, 1836, 1875, 2155, 2190, 2227, 2587, 2769, 2811
 };
 
+
 /*
  * Prints ratings on certain abilities
  *
@@ -1456,28 +1394,23 @@ int monk_avg_damage[PY_MAX_LEVEL + 1] = {
  */
 static void display_player_abilities(void)
 {
-	int tmp, damdice, damsides, dambonus, blows;
-	int xthn, xthb, xfos, xsrh;
-	int xdis, xdev, xsav, xstl;
-	cptr desc;
-	int muta_att = 0;
-	long avgdam;
-	u32b f1, f2, f3;
-	int energy_fire = 100;
-	int shots, shot_frac;
+	int         tmp, damdice, damsides, dambonus, blows;
+	int			xthn, xthb, xfos, xsrh;
+	int			xdis, xdev, xsav, xstl;
+	char		desc[20];
+	int         muta_att = 0;
+	long		avgdam;
+	u32b            f1, f2, f3;
+	int		energy_fire;
+	int		shots, shot_frac;
 
-	object_type *o_ptr;
+	object_type		*o_ptr;
 
-	if (p_ptr->muta2 & MUT2_HORNS)
-		muta_att++;
-	if (p_ptr->muta2 & MUT2_SCOR_TAIL)
-		muta_att++;
-	if (p_ptr->muta2 & MUT2_BEAK)
-		muta_att++;
-	if (p_ptr->muta2 & MUT2_TRUNK)
-		muta_att++;
-	if (p_ptr->muta2 & MUT2_TENTACLES)
-		muta_att++;
+	if (p_ptr->muta2 & MUT2_HORNS)     muta_att++;
+	if (p_ptr->muta2 & MUT2_SCOR_TAIL) muta_att++;
+	if (p_ptr->muta2 & MUT2_BEAK)      muta_att++;
+	if (p_ptr->muta2 & MUT2_TRUNK)     muta_att++;
+	if (p_ptr->muta2 & MUT2_TENTACLES) muta_att++;
 
 	/* Fighting Skill (with current weapon) */
 	o_ptr = &inventory[INVEN_WIELD];
@@ -1489,70 +1422,31 @@ static void display_player_abilities(void)
 	tmp = p_ptr->to_h + o_ptr->to_h;
 	xthb = p_ptr->skill_thb + (tmp * BTH_PLUS_ADJ);
 
-	/* If the player is wielding one? */
+	/* Is the player is wielding a shooter? */
 	if (o_ptr->k_idx)
 	{
-		/* Analyze the launcher */
-		switch (o_ptr->sval)
-		{
-				/* Sling and ammo */
-			case SV_SLING:
-			{
-				energy_fire = 50;
-				break;
-			}
-
-				/* Short Bow and Arrow */
-			case SV_SHORT_BOW:
-			{
-				energy_fire = 100;
-				break;
-			}
-
-				/* Long Bow and Arrow */
-			case SV_LONG_BOW:
-			{
-				energy_fire = 100;
-				break;
-			}
-
-				/* Light Crossbow and Bolt */
-			case SV_LIGHT_XBOW:
-			{
-				energy_fire = 120;
-				break;
-			}
-
-				/* Heavy Crossbow and Bolt */
-			case SV_HEAVY_XBOW:
-			{
-				if (p_ptr->stat_use[A_DEX] >= 16)
-				{
-					energy_fire = 150;
-				}
-				else
-				{
-					/* players with low dex will take longer to load */
-					energy_fire = 200;
-				}
-			}
-				break;
-		}
+		energy_fire = p_ptr->bow_energy;
 	}
-	/* Calculate shots per round */
-	shots = p_ptr->num_fire * 100;
+	else
+	{
+		energy_fire = 100;
+	}
+	
+	/* Calculate shots per round  - note "strange" formula. */
+
+	/* The real number of shots per round is (1 + n)/2 */
+	shots = (1 + p_ptr->num_fire) * 50;
 	shot_frac = (shots * 100 / energy_fire) % 100;
 	shots = shots / energy_fire;
 
 	/* Average damage per round */
 	o_ptr = &inventory[INVEN_WIELD];
 	dambonus = p_ptr->dis_to_d;
-	if (object_known_p(o_ptr))
-		dambonus += o_ptr->to_d;
+	if (object_known_p(o_ptr)) dambonus += o_ptr->to_d;
 	damdice = o_ptr->dd;
-	damsides = o_ptr->ds; /* dam += (o_ptr->dd * (o_ptr->ds + 1)) >> 1; */
+	damsides = o_ptr->ds;
 	blows = p_ptr->num_blow;
-	/* dam *= p_ptr->num_blow; */
+	
 
 	/* Basic abilities */
 
@@ -1565,77 +1459,72 @@ static void display_player_abilities(void)
 
 
 	put_str("Fighting    :", 16, COL_SKILLS1);
-	desc = likert(xthn, 10);
+	likert(xthn, 10, desc);
 	c_put_str(likert_color, desc, 16, COL_SKILLS1 + WID_SKILLS);
 
 	put_str("Bows/Throw  :", 17, COL_SKILLS1);
-	desc = likert(xthb, 10);
+	likert(xthb, 10, desc);
 	c_put_str(likert_color, desc, 17, COL_SKILLS1 + WID_SKILLS);
 
 	put_str("Saving Throw:", 18, COL_SKILLS1);
-	desc = likert(xsav, 6);
+	likert(xsav, 6, desc);
 	c_put_str(likert_color, desc, 18, COL_SKILLS1 + WID_SKILLS);
 
 	put_str("Stealth     :", 19, COL_SKILLS1);
-	desc = likert(xstl, 1);
+	likert(xstl, 1, desc);
 	c_put_str(likert_color, desc, 19, COL_SKILLS1 + WID_SKILLS);
 
 
 	put_str("Perception  :", 16, COL_SKILLS2);
-	desc = likert(xfos, 6);
+	likert(xfos, 6, desc);
 	c_put_str(likert_color, desc, 16, COL_SKILLS2 + WID_SKILLS);
 
 	put_str("Searching   :", 17, COL_SKILLS2);
-	desc = likert(xsrh, 6);
+	likert(xsrh, 6, desc);
 	c_put_str(likert_color, desc, 17, COL_SKILLS2 + WID_SKILLS);
 
 	put_str("Disarming   :", 18, COL_SKILLS2);
-	desc = likert(xdis, 8);
+	likert(xdis, 8, desc);
 	c_put_str(likert_color, desc, 18, COL_SKILLS2 + WID_SKILLS);
 
 	put_str("Magic Device:", 19, COL_SKILLS2);
-	desc = likert(xdev, 6);
+	likert(xdev, 6, desc);
 	c_put_str(likert_color, desc, 19, COL_SKILLS2 + WID_SKILLS);
 
 
 	put_str("Blows/Round :", 16, COL_SKILLS3);
+
 	if (!muta_att)
-		put_str(format("%d", p_ptr->num_blow), 16,
-			COL_SKILLS3 + WID_SKILLS);
+		put_str(format("%d", p_ptr->num_blow), 16, COL_SKILLS3 + WID_SKILLS);
 	else
-		put_str(format("%d+%d", p_ptr->num_blow, muta_att), 16,
-			COL_SKILLS3 + WID_SKILLS);
+		put_str(format("%d+%d", p_ptr->num_blow, muta_att), 16, COL_SKILLS3 + WID_SKILLS);
 
 	put_str("Shots/Round :", 17, COL_SKILLS3);
+
 	/* Calculate shots (rounded) */
-	put_str(format("%d.%d", shots, shot_frac), 17,
-		COL_SKILLS3 + WID_SKILLS);
+	put_str(format("%d.%d", shots, shot_frac), 17, COL_SKILLS3 + WID_SKILLS);
 
 	put_str("Avg.Dam./Rnd:", 18, COL_SKILLS3);
 
+	/* Deadliness conversion table */
+	avgdam = deadliness_calc(dambonus);
 
-	if (dambonus > 0)
-		avgdam = (100 + deadliness_conversion[dambonus]);
-	else if (dambonus > -31)
-		avgdam = (100 - deadliness_conversion[ABS(dambonus)]);
-	else
-		avgdam = 0;
 	/* Effect of damage dice x2 */
 	avgdam *= damdice * (damsides + 1);
 
 	/* number of blows */
 	avgdam *= blows;
 
-	/*rescale */
+	/* Rescale */
 	avgdam /= 200;
 
-	/* see if have a weapon with extra power */
+	/* See if have a weapon with extra power */
 	if (o_ptr->k_idx)
 	{
 		/* Is there a vorpal effect we know about? */
 		object_flags(o_ptr, &f1, &f2, &f3);
 		if ((o_ptr->ident & IDENT_MENTAL) &&
-			(o_ptr->name1 == ART_VORPAL_BLADE))
+			 (o_ptr->activate - 128 == ART_VORPAL_BLADE))
 		{
 			/* vorpal blade */
 			avgdam *= 786;
@@ -1650,35 +1539,32 @@ static void display_player_abilities(void)
 	}
 
 	/* normal players get two 1d1 punches */
-	if (!o_ptr->k_idx && (p_ptr->pclass != CLASS_MONK))
-		avgdam = 2;
+	if (!o_ptr->k_idx && (p_ptr->pclass != CLASS_MONK)) avgdam = 2;
 
 	if (avgdam == 0)
 	{
 		if ((p_ptr->pclass == CLASS_MONK) && (!o_ptr->k_idx))
-			desc = format("%d", monk_avg_damage[p_ptr->lev] * blows / 100);
+			sprintf(desc, "%d", monk_avg_damage[p_ptr->lev] * blows / 100);
 		else
-			desc = "nil!";
+			strcpy(desc, "nil!");
 	}
 	else
 	{
-		desc = format("%d", avgdam);
+		sprintf(desc, "%d", (int)avgdam);
 	}
 
 	put_str(desc, 18, COL_SKILLS3 + WID_SKILLS);
 
 	put_str("Infra-Vision:", 19, COL_SKILLS3);
-	put_str(format("%d'", p_ptr->see_infra * 10), 19,
-		COL_SKILLS3 + WID_SKILLS);
+	put_str(format("%d'", p_ptr->see_infra * 10), 19, COL_SKILLS3 + WID_SKILLS);
 }
 
 
-#endif /* not 1 -- TNB */
 
 /*
  * Obtain the "flags" for the player as if he was an item
  */
-/* static -- TNB */ void player_flags(u32b * f1, u32b * f2, u32b * f3)
+/* static -- TNB */ void player_flags(u32b *f1, u32b *f2, u32b *f3)
 {
 	/* Clear */
 	(*f1) = (*f2) = (*f3) = 0L;
@@ -1686,206 +1572,217 @@ static void display_player_abilities(void)
 	/* Classes */
 	switch (p_ptr->pclass)
 	{
-		case CLASS_WARRIOR:
-			if (p_ptr->lev > 29)
-				(*f2) |= (TR2_RES_FEAR);
-			break;
-		case CLASS_PALADIN:
-			if (p_ptr->lev > 39)
-				(*f2) |= (TR2_RES_FEAR);
-			break;
-		case CLASS_CHAOS_WARRIOR:
-			if (p_ptr->lev > 29)
-				(*f2) |= (TR2_RES_CHAOS);
-			if (p_ptr->lev > 39)
-				(*f2) |= (TR2_RES_FEAR);
-			break;
-		case CLASS_MONK:
-			if ((p_ptr->lev > 9) && !monk_heavy_armor())
-				(*f1) |= TR1_SPEED;
-			if ((p_ptr->lev > 24) && !monk_heavy_armor())
-				(*f2) |= (TR2_FREE_ACT);
-			break;
-		case CLASS_MINDCRAFTER:
+	case CLASS_WARRIOR:
+		if (p_ptr->lev > 29)
+			(*f2) |= (TR2_RES_FEAR);
+		break;
+	case CLASS_PALADIN:
+		if (p_ptr->lev > 39)
+			(*f2) |= (TR2_RES_FEAR);
+		break;
+	case CLASS_CHAOS_WARRIOR:
+		if (p_ptr->lev > 29)
+			(*f2) |= (TR2_RES_CHAOS);
+		if (p_ptr->lev > 39)
+			(*f2) |= (TR2_RES_FEAR);
+		break;
+	case CLASS_MONK:
+		/* Monks get extra abilities if unencumbered */
+		if (!p_ptr->monk_armour_stat)
+		{
 			if (p_ptr->lev > 9)
-				(*f2) |= (TR2_RES_FEAR);
-			if (p_ptr->lev > 19)
-				(*f2) |= (TR2_SUST_WIS);
-			if (p_ptr->lev > 29)
-				(*f2) |= (TR2_RES_CONF);
-			if (p_ptr->lev > 39)
-				(*f3) |= (TR3_TELEPATHY);
-			break;
-		default:
-			; /* Do nothing */
+				(*f1) |= TR1_SPEED;
+			if (p_ptr->lev > 24)
+				(*f2) |= (TR2_FREE_ACT);
+		}
+		break;
+	case CLASS_MINDCRAFTER:
+		if (p_ptr->lev > 9)
+			(*f2) |= (TR2_RES_FEAR);
+		if (p_ptr->lev > 19)
+			(*f2) |= (TR2_SUST_WIS);
+		if (p_ptr->lev > 29)
+			(*f2) |= (TR2_RES_CONF);
+		if (p_ptr->lev > 39)
+			(*f3) |= (TR3_TELEPATHY);
+		break;
+	default:
+		; /* Do nothing */
 	}
 
 	/* Races */
 	switch (p_ptr->prace)
 	{
-		case RACE_ELF:
-			(*f2) |= (TR2_RES_LITE);
-			break;
-		case RACE_HOBBIT:
-			(*f2) |= (TR2_SUST_DEX);
-			break;
-		case RACE_GNOME:
-			(*f2) |= (TR2_FREE_ACT);
-			break;
-		case RACE_DWARF:
-			(*f2) |= (TR2_RES_BLIND);
-			break;
-		case RACE_HALF_ORC:
-			(*f2) |= (TR2_RES_DARK);
-			break;
-		case RACE_HALF_TROLL:
-			(*f2) |= (TR2_SUST_STR);
-			if (p_ptr->lev > 14)
+	case RACE_ELF:
+		(*f2) |= (TR2_RES_LITE);
+		break;
+	case RACE_HOBBIT:
+		(*f2) |= (TR2_SUST_DEX);
+		break;
+	case RACE_GNOME:
+		(*f2) |= (TR2_FREE_ACT);
+		break;
+	case RACE_DWARF:
+		(*f2) |= (TR2_RES_BLIND);
+		break;
+	case RACE_HALF_ORC:
+		(*f2) |= (TR2_RES_DARK);
+		break;
+	case RACE_HALF_TROLL:
+		(*f2) |= (TR2_SUST_STR);
+		if (p_ptr->lev > 14)
+		{
+			(*f3) |= (TR3_REGEN);
+			if (p_ptr->pclass == CLASS_WARRIOR)
 			{
-				(*f3) |= (TR3_REGEN);
-				if (p_ptr->pclass == CLASS_WARRIOR)
-				{
-					(*f3) |= (TR3_SLOW_DIGEST);
-					/*
-					 * Let's not make Regeneration a disadvantage
-					 * for the poor warriors who can never learn
-					 * a spell that satisfies hunger (actually
-					 * neither can rogues, but half-trolls are not
-					 * supposed to play rogues)
-					 */
-				}
+				(*f3) |= (TR3_SLOW_DIGEST);
+				/*
+				 * Let's not make Regeneration a disadvantage
+				 * for the poor warriors who can never learn
+				 * a spell that satisfies hunger (actually
+				 * neither can rogues, but half-trolls are not
+				 * supposed to play rogues)
+				 */
 			}
-			break;
-		case RACE_AMBERITE:
-			(*f2) |= (TR2_SUST_CON);
-			(*f3) |= (TR3_REGEN); /* Amberites heal fast */
-			break;
-		case RACE_HIGH_ELF:
-			(*f2) |= (TR2_RES_LITE);
+		}
+		break;
+	case RACE_AMBERITE:
+		(*f2) |= (TR2_SUST_CON);
+		(*f3) |= (TR3_REGEN); /* Amberites heal fast */
+		break;
+	case RACE_HIGH_ELF:
+		(*f2) |= (TR2_RES_LITE);
+		(*f3) |= (TR3_SEE_INVIS);
+		break;
+	case RACE_BARBARIAN:
+		(*f2) |= (TR2_RES_FEAR);
+		break;
+	case RACE_HALF_OGRE:
+		(*f2) |= (TR2_SUST_STR);
+		(*f2) |= (TR2_RES_DARK);
+		break;
+	case RACE_HALF_GIANT:
+		(*f2) |= (TR2_RES_SHARDS);
+		(*f2) |= (TR2_SUST_STR);
+		break;
+	case RACE_HALF_TITAN:
+		(*f2) |= (TR2_RES_CHAOS);
+		break;
+	case RACE_CYCLOPS:
+		(*f2) |= (TR2_RES_SOUND);
+		break;
+	case RACE_YEEK:
+		(*f2) |= (TR2_RES_ACID);
+		if (p_ptr->lev > 19)
+			(*f2) |= (TR2_IM_ACID);
+		break;
+	case RACE_KLACKON:
+		(*f2) |= (TR2_RES_CONF);
+		(*f2) |= (TR2_RES_ACID);
+		if (p_ptr->lev > 9)
+			(*f1) |= TR1_SPEED;
+		break;
+	case RACE_KOBOLD:
+		(*f2) |= (TR2_RES_POIS);
+		break;
+	case RACE_NIBELUNG:
+		(*f2) |= (TR2_RES_DISEN);
+		(*f2) |= (TR2_RES_DARK);
+		break;
+	case RACE_DARK_ELF:
+		(*f2) |= (TR2_RES_DARK);
+		if (p_ptr->lev > 19)
 			(*f3) |= (TR3_SEE_INVIS);
-			break;
-		case RACE_BARBARIAN:
-			(*f2) |= (TR2_RES_FEAR);
-			break;
-		case RACE_HALF_OGRE:
-			(*f2) |= (TR2_SUST_STR);
-			(*f2) |= (TR2_RES_DARK);
-			break;
-		case RACE_HALF_GIANT:
-			(*f2) |= (TR2_RES_SHARDS);
-			(*f2) |= (TR2_SUST_STR);
-			break;
-		case RACE_HALF_TITAN:
-			(*f2) |= (TR2_RES_CHAOS);
-			break;
-		case RACE_CYCLOPS:
-			(*f2) |= (TR2_RES_SOUND);
-			break;
-		case RACE_YEEK:
-			(*f2) |= (TR2_RES_ACID);
-			if (p_ptr->lev > 19)
-				(*f2) |= (TR2_IM_ACID);
-			break;
-		case RACE_KLACKON:
-			(*f2) |= (TR2_RES_CONF);
-			(*f2) |= (TR2_RES_ACID);
-			if (p_ptr->lev > 9)
-				(*f1) |= TR1_SPEED;
-			break;
-		case RACE_KOBOLD:
-			(*f2) |= (TR2_RES_POIS);
-			break;
-		case RACE_NIBELUNG:
-			(*f2) |= (TR2_RES_DISEN);
-			(*f2) |= (TR2_RES_DARK);
-			break;
-		case RACE_DARK_ELF:
-			(*f2) |= (TR2_RES_DARK);
-			if (p_ptr->lev > 19)
-				(*f3) |= (TR3_SEE_INVIS);
-			break;
-		case RACE_DRACONIAN:
-			(*f3) |= TR3_FEATHER;
-			if (p_ptr->lev > 4)
-				(*f2) |= (TR2_RES_FIRE);
-			if (p_ptr->lev > 9)
-				(*f2) |= (TR2_RES_COLD);
-			if (p_ptr->lev > 14)
-				(*f2) |= (TR2_RES_ACID);
-			if (p_ptr->lev > 19)
-				(*f2) |= (TR2_RES_ELEC);
-			if (p_ptr->lev > 34)
-				(*f2) |= (TR2_RES_POIS);
-			break;
-		case RACE_MIND_FLAYER:
-			(*f2) |= (TR2_SUST_INT);
-			(*f2) |= (TR2_SUST_WIS);
-			if (p_ptr->lev > 14)
-				(*f3) |= (TR3_SEE_INVIS);
-			if (p_ptr->lev > 29)
-				(*f3) |= (TR3_TELEPATHY);
-			break;
-		case RACE_IMP:
+		break;
+	case RACE_DRACONIAN:
+		(*f3) |= TR3_FEATHER;
+		if (p_ptr->lev > 4)
 			(*f2) |= (TR2_RES_FIRE);
-			if (p_ptr->lev > 9)
-				(*f3) |= (TR3_SEE_INVIS);
-			break;
-		case RACE_GOLEM:
-			(*f3) |= (TR3_SEE_INVIS);
-			(*f2) |= (TR2_FREE_ACT);
-			(*f2) |= (TR2_RES_POIS);
-			(*f3) |= (TR3_SLOW_DIGEST);
-			if (p_ptr->lev > 34)
-				(*f2) |= (TR2_HOLD_LIFE);
-			break;
-		case RACE_SKELETON:
-			(*f3) |= (TR3_SEE_INVIS);
-			(*f2) |= (TR2_RES_SHARDS);
-			(*f2) |= (TR2_HOLD_LIFE);
-			(*f2) |= (TR2_RES_POIS);
-			if (p_ptr->lev > 9)
-				(*f2) |= (TR2_RES_COLD);
-			break;
-		case RACE_ZOMBIE:
-			(*f3) |= (TR3_SEE_INVIS);
-			(*f2) |= (TR2_HOLD_LIFE);
-			(*f2) |= (TR2_RES_NETHER);
-			(*f2) |= (TR2_RES_POIS);
-			(*f3) |= (TR3_SLOW_DIGEST);
-			if (p_ptr->lev > 4)
-				(*f2) |= (TR2_RES_COLD);
-			break;
-		case RACE_VAMPIRE:
-			(*f2) |= (TR2_HOLD_LIFE);
-			(*f2) |= (TR2_RES_DARK);
-			(*f2) |= (TR2_RES_NETHER);
-			(*f3) |= (TR3_LITE);
-			(*f2) |= (TR2_RES_POIS);
+		if (p_ptr->lev > 9)
 			(*f2) |= (TR2_RES_COLD);
-			break;
-		case RACE_SPECTRE:
-			(*f2) |= (TR2_RES_COLD);
-			(*f3) |= (TR3_SEE_INVIS);
-			(*f2) |= (TR2_HOLD_LIFE);
-			(*f2) |= (TR2_RES_NETHER);
+		if (p_ptr->lev > 14)
+			(*f2) |= (TR2_RES_ACID);
+		if (p_ptr->lev > 19)
+			(*f2) |= (TR2_RES_ELEC);
+		if (p_ptr->lev > 34)
 			(*f2) |= (TR2_RES_POIS);
-			(*f3) |= (TR3_SLOW_DIGEST);
-			/* XXX pass_wall */
-			if (p_ptr->lev > 34)
-				(*f3) |= TR3_TELEPATHY;
-			break;
-		case RACE_SPRITE:
-			(*f2) |= (TR2_RES_LITE);
-			(*f3) |= (TR3_FEATHER);
-			if (p_ptr->lev > 9)
-				(*f1) |= (TR1_SPEED);
-			break;
-		case RACE_BEASTMAN:
-			(*f2) |= (TR2_RES_SOUND);
-			(*f2) |= (TR2_RES_CONF);
-			break;
-		default:
-			; /* Do nothing */
+		break;
+	case RACE_MIND_FLAYER:
+		(*f2) |= (TR2_SUST_INT);
+		(*f2) |= (TR2_SUST_WIS);
+		if (p_ptr->lev > 14)
+			(*f3) |= (TR3_SEE_INVIS);
+		if (p_ptr->lev > 29)
+			(*f3) |= (TR3_TELEPATHY);
+		break;
+	case RACE_IMP:
+		(*f2) |= (TR2_RES_FIRE);
+		if (p_ptr->lev > 9)
+			(*f3) |= (TR3_SEE_INVIS);
+		break;
+	case RACE_GOLEM:
+		(*f3) |= (TR3_SEE_INVIS);
+		(*f2) |= (TR2_FREE_ACT);
+		(*f2) |= (TR2_RES_POIS);
+		(*f3) |= (TR3_SLOW_DIGEST);
+		if (p_ptr->lev > 34)
+			(*f2) |= (TR2_HOLD_LIFE);
+		break;
+	case RACE_SKELETON:
+		(*f3) |= (TR3_SEE_INVIS);
+		(*f2) |= (TR2_RES_SHARDS);
+		(*f2) |= (TR2_HOLD_LIFE);
+		(*f2) |= (TR2_RES_POIS);
+		if (p_ptr->lev > 9)
+			(*f2) |= (TR2_RES_COLD);
+		break;
+	case RACE_ZOMBIE:
+		(*f3) |= (TR3_SEE_INVIS);
+		(*f2) |= (TR2_HOLD_LIFE);
+		(*f2) |= (TR2_RES_NETHER);
+		(*f2) |= (TR2_RES_POIS);
+		(*f3) |= (TR3_SLOW_DIGEST);
+		if (p_ptr->lev > 4)
+			(*f2) |= (TR2_RES_COLD);
+		break;
+	case RACE_VAMPIRE:
+		(*f2) |= (TR2_HOLD_LIFE);
+		(*f2) |= (TR2_RES_DARK);
+		(*f2) |= (TR2_RES_NETHER);
+		(*f3) |= (TR3_LITE);
+		(*f2) |= (TR2_RES_POIS);
+		(*f2) |= (TR2_RES_COLD);
+		break;
+	case RACE_SPECTRE:
+		(*f2) |= (TR2_RES_COLD);
+		(*f3) |= (TR3_SEE_INVIS);
+		(*f2) |= (TR2_HOLD_LIFE);
+		(*f2) |= (TR2_RES_NETHER);
+		(*f2) |= (TR2_RES_POIS);
+		(*f3) |= (TR3_SLOW_DIGEST);
+		/* XXX pass_wall */
+		if (p_ptr->lev > 34)
+			(*f3) |= TR3_TELEPATHY;
+		break;
+	case RACE_SPRITE:
+		(*f2) |= (TR2_RES_LITE);
+		(*f3) |= (TR3_FEATHER);
+		if (p_ptr->lev > 9)
+			(*f1) |= (TR1_SPEED);
+		break;
+	case RACE_BEASTMAN:
+		(*f2) |= (TR2_RES_SOUND);
+		(*f2) |= (TR2_RES_CONF);
+		break;
+	case RACE_GHOUL:
+		(*f2) |= (TR2_HOLD_LIFE);
+		if (p_ptr->lev > 9) (*f2) |= (TR2_RES_DARK);
+		if (p_ptr->lev > 19) (*f2) |= (TR2_RES_NETHER);
+		(*f2) |= (TR2_RES_POIS);
+		(*f2) |= (TR2_RES_COLD);
+		break;
+	default:
+		; /* Do nothing */
 	}
 
 	/* Mutations */
@@ -1903,7 +1800,7 @@ static void display_player_abilities(void)
 			(*f1) |= TR1_SPEED;
 		}
 
-		if (p_ptr->muta3 & MUT3_ELEC_TOUC)
+		if (p_ptr->muta3  & MUT3_ELEC_TOUC)
 		{
 			(*f3) |= TR3_SH_ELEC;
 		}
@@ -1938,27 +1835,17 @@ static void display_player_abilities(void)
 		{
 			(*f2) |= TR2_FREE_ACT;
 		}
+	}
 
-#ifdef MUT3_SUS_STATS
-		if (p_ptr->muta3 & MUT3_SUS_STATS)
-		{
-			(*f2) |= TR2_SUST_CON;
-			if (p_ptr->lev > 9)
-				(*f2) |= TR2_SUST_STR;
-			if (p_ptr->lev > 19)
-				(*f2) |= TR2_SUST_DEX;
-			if (p_ptr->lev > 29)
-				(*f2) |= TR2_SUST_WIS;
-			if (p_ptr->lev > 39)
-				(*f2) |= TR2_SUST_INT;
-			if (p_ptr->lev > 49)
-				(*f2) |= TR2_SUST_CHR;
-		}
-#endif /* MUT3_SUS_STATS */
+	/* Remove flags that were not in Moria */
+	if (ironman_moria)
+	{
+		(*f1) &= TR1_MORIA_MASK;
+		(*f2) &= TR2_MORIA_MASK;
+		(*f3) &= TR3_MORIA_MASK;
 	}
 }
 
-#if 0 /* TNB */
 
 /*
  * Equippy chars
@@ -1979,26 +1866,14 @@ static void display_player_equippy(int y, int x)
 		/* Object */
 		o_ptr = &inventory[i];
 
-#if 0
-		/* Skip empty objects */
-		if (!o_ptr->k_idx)
-			continue;
-
-
-		/* Get attr/char for display */
-		a = tval_to_attr[o_ptr->tval & 0x7F];
-		c = tval_to_char[o_ptr->tval & 0x7F];
-#else
 		a = object_attr(o_ptr);
 		c = object_char(o_ptr);
-#endif
 
 		/* No color */
-		if (!use_color)
-			a = TERM_WHITE;
+		if (!use_color || ironman_moria) a = TERM_WHITE;
 
 		/* Clear the part of the screen */
-		if (!equippy_chars || !o_ptr->k_idx)
+		if (!o_ptr->k_idx)
 		{
 			c = ' ';
 			a = TERM_DARK;
@@ -2019,11 +1894,11 @@ void print_equippy(void)
 /*
  * Helper function, see below
  */
-static void display_player_flag_aux(int row, int col, char *header, int n,
-	u32b flag1, u32b flag2)
+static void display_player_flag_aux(int row, int col,
+			char *header, int n, u32b flag1, u32b flag2)
 {
-	int i;
-	u32b f[3];
+	int     i;
+	u32b    f[3];
 
 
 	/* Header */
@@ -2048,10 +1923,8 @@ static void display_player_flag_aux(int row, int col, char *header, int n,
 		c_put_str(TERM_SLATE, ".", row, col);
 
 		/* Check flags */
-		if (f[n - 1] & flag1)
-			c_put_str(TERM_WHITE, "+", row, col);
-		if (f[n - 1] & flag2)
-			c_put_str(TERM_WHITE, "*", row, col);
+		if (f[n - 1] & flag1) c_put_str(TERM_WHITE, "+", row, col);
+		if (f[n - 1] & flag2) c_put_str(TERM_WHITE, "*", row, col);
 
 		/* Advance */
 		col++;
@@ -2064,10 +1937,8 @@ static void display_player_flag_aux(int row, int col, char *header, int n,
 	c_put_str(TERM_SLATE, ".", row, col);
 
 	/* Check flags */
-	if (f[n - 1] & flag1)
-		c_put_str(TERM_WHITE, "+", row, col);
-	if (f[n - 1] & flag2)
-		c_put_str(TERM_WHITE, "*", row, col);
+	if (f[n-1] & flag1) c_put_str(TERM_WHITE, "+", row, col);
+	if (f[n-1] & flag2) c_put_str(TERM_WHITE, "*", row, col);
 }
 
 
@@ -2089,14 +1960,10 @@ static void display_player_flag_info(void)
 
 	c_put_str(TERM_WHITE, "abcdefghijkl@", row++, col + 8);
 
-	display_player_flag_aux(row++, col, "Acid  :", 2, TR2_RES_ACID,
-		TR2_IM_ACID);
-	display_player_flag_aux(row++, col, "Elec  :", 2, TR2_RES_ELEC,
-		TR2_IM_ELEC);
-	display_player_flag_aux(row++, col, "Fire  :", 2, TR2_RES_FIRE,
-		TR2_IM_FIRE);
-	display_player_flag_aux(row++, col, "Cold  :", 2, TR2_RES_COLD,
-		TR2_IM_COLD);
+	display_player_flag_aux(row++, col, "Acid  :", 2, TR2_RES_ACID, TR2_IM_ACID);
+	display_player_flag_aux(row++, col, "Elec  :", 2, TR2_RES_ELEC, TR2_IM_ELEC);
+	display_player_flag_aux(row++, col, "Fire  :", 2, TR2_RES_FIRE, TR2_IM_FIRE);
+	display_player_flag_aux(row++, col, "Cold  :", 2, TR2_RES_COLD, TR2_IM_COLD);
 	display_player_flag_aux(row++, col, "Poison:", 2, TR2_RES_POIS, 0);
 	display_player_flag_aux(row++, col, "Fear  :", 2, TR2_RES_FEAR, 0);
 	display_player_flag_aux(row++, col, "Light :", 2, TR2_RES_LITE, 0);
@@ -2126,7 +1993,7 @@ static void display_player_flag_info(void)
 	display_player_flag_aux(row++, col, "AuraElec:", 3, TR3_SH_ELEC, 0);
 	display_player_flag_aux(row++, col, "NoTelprt:", 3, TR3_NO_TELE, 0);
 	display_player_flag_aux(row++, col, "No Magic:", 3, TR3_NO_MAGIC, 0);
-	display_player_flag_aux(row++, col, "Wraithfm:", 3, TR3_WRAITH, 0);
+	display_player_flag_aux(row++, col, "Cursed  :", 3, TR3_HEAVY_CURSE | TR3_PERMA_CURSE , 0);
 	display_player_flag_aux(row++, col, "DrainExp:", 3, TR3_DRAIN_EXP, 0);
 	display_player_flag_aux(row++, col, "Teleport:", 3, TR3_TELEPORT, 0);
 
@@ -2144,8 +2011,7 @@ static void display_player_flag_info(void)
 	display_player_flag_aux(row++, col, "SeeInvis.:", 3, TR3_SEE_INVIS, 0);
 	display_player_flag_aux(row++, col, "Hold Life:", 2, TR2_HOLD_LIFE, 0);
 	display_player_flag_aux(row++, col, "Telepathy:", 3, TR3_TELEPATHY, 0);
-	display_player_flag_aux(row++, col, "SlwDigstn:", 3, TR3_SLOW_DIGEST,
-		0);
+	display_player_flag_aux(row++, col, "SlwDigstn:", 3, TR3_SLOW_DIGEST, 0);
 	display_player_flag_aux(row++, col, "Regen.   :", 3, TR3_REGEN, 0);
 	display_player_flag_aux(row++, col, "Levitate :", 3, TR3_FEATHER, 0);
 	display_player_flag_aux(row++, col, "PermLite :", 3, TR3_LITE, 0);
@@ -2159,7 +2025,7 @@ static void display_player_flag_info(void)
  */
 static void display_player_misc_info(void)
 {
-	char buf[80];
+	char	buf[80];
 
 	/* Display basics */
 	put_str("Name      :", 2, 1);
@@ -2177,15 +2043,15 @@ static void display_player_misc_info(void)
 	put_str("Hits(Max) :", 7, 1);
 	put_str("Mana(Max) :", 8, 1);
 
-	(void) sprintf(buf, "%d", (int) p_ptr->lev);
+	(void)sprintf(buf, "%d", (int)p_ptr->lev);
 	c_put_str(TERM_L_BLUE, buf, 6, 13);
-	(void) sprintf(buf, "%d(%d)", (int) p_ptr->chp, (int) p_ptr->mhp);
+	(void)sprintf(buf, "%d(%d)", (int)p_ptr->chp, (int)p_ptr->mhp);
 	c_put_str(TERM_L_BLUE, buf, 7, 13);
-	(void) sprintf(buf, "%d(%d)", (int) p_ptr->csp, (int) p_ptr->msp);
+	(void)sprintf(buf, "%d(%d)", (int)p_ptr->csp, (int)p_ptr->msp);
 	c_put_str(TERM_L_BLUE, buf, 8, 13);
 }
 
-#endif /* 0 */
+#endif
 
 /*
  * Special display, part 2b
@@ -2221,14 +2087,14 @@ static void display_player_stat_info(void)
 	row = 3;
 
 	/* Print out the labels for the columns */
-	c_put_str(TERM_WHITE, "Stat", row - 1, stat_col);
-	c_put_str(TERM_BLUE, "Intrnl", row - 1, stat_col + 5);
-	c_put_str(TERM_L_BLUE, "Rce Cls Mod", row - 1, stat_col + 12);
-	c_put_str(TERM_L_GREEN, "Actual", row - 1, stat_col + 24);
-	c_put_str(TERM_YELLOW, "Currnt", row - 1, stat_col + 31);
+	c_put_str(TERM_WHITE, "Stat", row-1, stat_col);
+	c_put_str(TERM_BLUE, "Intrnl", row-1, stat_col+5);
+	c_put_str(TERM_L_BLUE, "Rce Cls Mod", row-1, stat_col+12);
+	c_put_str(TERM_L_GREEN, "Actual", row-1, stat_col+24);
+	c_put_str(TERM_YELLOW, "Currnt", row-1, stat_col+31);
 
 	/* Display the stats */
-	for (i = 0; i < 6; i++)
+	for (i = 0; i < A_MAX; i++)
 	{
 		/* Calculate equipment adjustment */
 		e_adj = 0;
@@ -2239,12 +2105,10 @@ static void display_player_stat_info(void)
 		if ((p_ptr->stat_max[i] <= 18) && (p_ptr->stat_top[i] <= 18))
 			e_adj = p_ptr->stat_top[i] - p_ptr->stat_max[i];
 		if ((p_ptr->stat_max[i] <= 18) && (p_ptr->stat_top[i] > 18))
-			e_adj =
-				(p_ptr->stat_top[i] - 18) / 10 - p_ptr->stat_max[i] + 18;
+			e_adj = (p_ptr->stat_top[i] - 18) / 10 - p_ptr->stat_max[i] + 18;
 
 		if ((p_ptr->stat_max[i] > 18) && (p_ptr->stat_top[i] <= 18))
-			e_adj =
-				p_ptr->stat_top[i] - (p_ptr->stat_max[i] - 18) / 10 - 19;
+			e_adj = p_ptr->stat_top[i] - (p_ptr->stat_max[i] - 18) / 10 - 19;
 
 		/* Deduct class and race bonuses if in maximize */
 		if (maximize_mode)
@@ -2262,11 +2126,11 @@ static void display_player_stat_info(void)
 		c_put_str(TERM_BLUE, buf, row + i, stat_col + 5);
 
 		/* Race, class, and equipment modifiers */
-		(void) sprintf(buf, "%3d", (int) rp_ptr->r_adj[i]);
+		(void)sprintf(buf, "%3d", (int)rp_ptr->r_adj[i]);
 		c_put_str(TERM_L_BLUE, buf, row + i, stat_col + 12);
-		(void) sprintf(buf, "%3d", (int) cp_ptr->c_adj[i]);
+		(void)sprintf(buf, "%3d", (int)cp_ptr->c_adj[i]);
 		c_put_str(TERM_L_BLUE, buf, row + i, stat_col + 16);
-		(void) sprintf(buf, "%3d", (int) e_adj);
+		(void)sprintf(buf, "%3d", (int)e_adj);
 		c_put_str(TERM_L_BLUE, buf, row + i, stat_col + 20);
 
 		/* Actual maximal modified value */
@@ -2301,7 +2165,7 @@ static void display_player_stat_info(void)
 		object_flags_known(o_ptr, &f1, &f2, &f3);
 
 		/* Initialize color based of sign of pval. */
-		for (stat = 0; stat < 6; stat++)
+		for (stat = 0; stat < A_MAX; stat++)
 		{
 			/* Default */
 			a = TERM_SLATE;
@@ -2320,8 +2184,13 @@ static void display_player_stat_info(void)
 					a = TERM_L_GREEN;
 
 					/* Label boost */
-					if (o_ptr->pval < 10)
-						c = '0' + o_ptr->pval;
+					if (o_ptr->pval < 10) c = '0' + o_ptr->pval;
+				}
+				
+				if (f2 & 1 << stat)
+				{
+					/* Dark green for sustained stats. */
+					a = TERM_GREEN;
 				}
 
 				/* Bad */
@@ -2331,13 +2200,12 @@ static void display_player_stat_info(void)
 					a = TERM_RED;
 
 					/* Label boost */
-					if (o_ptr->pval < 10)
-						c = '0' - o_ptr->pval;
+					if (o_ptr->pval < 10) c = '0' - o_ptr->pval;
 				}
 			}
 
 			/* Sustain */
-			if (f2 & 1 << stat)
+			else if (f2 & 1 << stat)
 			{
 				/* Dark green "s" */
 				a = TERM_GREEN;
@@ -2345,8 +2213,7 @@ static void display_player_stat_info(void)
 			}
 
 			/* Handle monochrome */
-			if (!use_color)
-				a = TERM_WHITE;
+			if (!use_color || ironman_moria) a = TERM_WHITE;
 
 			/* Dump proper character */
 			Term_putch(col, row + stat, a, c);
@@ -2360,7 +2227,7 @@ static void display_player_stat_info(void)
 	player_flags(&f1, &f2, &f3);
 
 	/* Check stats */
-	for (stat = 0; stat < 6; stat++)
+	for (stat = 0; stat < A_MAX; stat++)
 	{
 		/* Default */
 		a = TERM_SLATE;
@@ -2373,52 +2240,35 @@ static void display_player_stat_info(void)
 
 			if (stat == A_STR)
 			{
-				if (p_ptr->muta3 & MUT3_HYPER_STR)
-					dummy += 4;
-				if (p_ptr->muta3 & MUT3_PUNY)
-					dummy -= 4;
+				if (p_ptr->muta3 & MUT3_HYPER_STR) dummy += 4;
+				if (p_ptr->muta3 & MUT3_PUNY) dummy -= 4;
 			}
 			else if (stat == A_WIS || stat == A_INT)
 			{
-				if (p_ptr->muta3 & MUT3_HYPER_INT)
-					dummy += 4;
-				if (p_ptr->muta3 & MUT3_MORONIC)
-					dummy -= 4;
+				if (p_ptr->muta3 & MUT3_HYPER_INT) dummy += 4;
+				if (p_ptr->muta3 & MUT3_MORONIC) dummy -= 4;
 			}
 			else if (stat == A_DEX)
 			{
-				if (p_ptr->muta3 & MUT3_IRON_SKIN)
-					dummy -= 1;
-				if (p_ptr->muta3 & MUT3_LIMBER)
-					dummy += 3;
-				if (p_ptr->muta3 & MUT3_ARTHRITIS)
-					dummy -= 3;
+				if (p_ptr->muta3 & MUT3_IRON_SKIN) dummy -= 1;
+				if (p_ptr->muta3 & MUT3_LIMBER) dummy += 3;
+				if (p_ptr->muta3 & MUT3_ARTHRITIS) dummy -= 3;
 			}
 			else if (stat == A_CON)
 			{
-				if (p_ptr->muta3 & MUT3_RESILIENT)
-					dummy += 4;
-				if (p_ptr->muta3 & MUT3_XTRA_FAT)
-					dummy += 2;
-				if (p_ptr->muta3 & MUT3_ALBINO)
-					dummy -= 4;
-				if (p_ptr->muta3 & MUT3_FLESH_ROT)
-					dummy -= 2;
+				if (p_ptr->muta3 & MUT3_RESILIENT) dummy += 4;
+				if (p_ptr->muta3 & MUT3_XTRA_FAT) dummy += 2;
+				if (p_ptr->muta3 & MUT3_ALBINO) dummy -= 4;
+				if (p_ptr->muta3 & MUT3_FLESH_ROT) dummy -= 2;
 			}
 			else if (stat == A_CHR)
 			{
-				if (p_ptr->muta3 & MUT3_SILLY_VOI)
-					dummy -= 4;
-				if (p_ptr->muta3 & MUT3_BLANK_FAC)
-					dummy -= 1;
-				if (p_ptr->muta3 & MUT3_FLESH_ROT)
-					dummy -= 1;
-				if (p_ptr->muta3 & MUT3_SCALES)
-					dummy -= 1;
-				if (p_ptr->muta3 & MUT3_WART_SKIN)
-					dummy -= 2;
-				if (p_ptr->muta3 & MUT3_ILL_NORM)
-					dummy = 0;
+				if (p_ptr->muta3 & MUT3_SILLY_VOI) dummy -= 4;
+				if (p_ptr->muta3 & MUT3_BLANK_FAC) dummy -= 1;
+				if (p_ptr->muta3 & MUT3_FLESH_ROT) dummy -= 1;
+				if (p_ptr->muta3 & MUT3_SCALES) dummy -= 1;
+				if (p_ptr->muta3 & MUT3_WART_SKIN) dummy -= 2;
+				if (p_ptr->muta3 & MUT3_ILL_NORM) dummy = 0;
 			}
 
 			/* Boost */
@@ -2434,8 +2284,7 @@ static void display_player_stat_info(void)
 					a = TERM_L_GREEN;
 
 					/* Label boost */
-					if (dummy < 10)
-						c = '0' + dummy;
+					if (dummy < 10) c = '0' + dummy;
 				}
 
 				/* Bad */
@@ -2445,15 +2294,14 @@ static void display_player_stat_info(void)
 					a = TERM_RED;
 
 					/* Label boost */
-					if (dummy < 10)
-						c = '0' - dummy;
+					if (dummy < 10) c = '0' - dummy;
 				}
 			}
 		}
 
 
 		/* Sustain */
-		if (f2 & 1 << stat)
+		if (f2 & 1<<stat)
 		{
 			/* Dark green "s" */
 			a = TERM_GREEN;
@@ -2462,313 +2310,17 @@ static void display_player_stat_info(void)
 
 
 		/* No color */
-		if (!use_color)
-			a = TERM_WHITE;
+		if (!use_color || ironman_moria) a = TERM_WHITE;
 
 		/* Dump */
 		Term_putch(col, row + stat, a, c);
 	}
 }
 
-#if 0
-
-/*
- * Object flag names
- */
-static cptr object_flag_names[96] = {
-	"Add Str",
-	"Add Int",
-	"Add Wis",
-	"Add Dex",
-	"Add Con",
-	"Add Chr",
-	NULL,
-	NULL,
-	"Add Stea.",
-	"Add Sear.",
-	"Add Infra",
-	"Add Tun..",
-	"Add Speed",
-	"Add Blows",
-	"Chaotic",
-	"Vampiric",
-	"Slay Anim.",
-	"Slay Evil",
-	"Slay Und.",
-	"Slay Demon",
-	"Slay Orc",
-	"Slay Troll",
-	"Slay Giant",
-	"Slay Drag.",
-	"Kill Drag.",
-	"Sharpness",
-	"Impact",
-	"Pois Brand",
-	"Acid Brand",
-	"Elec Brand",
-	"Fire Brand",
-	"Cold Brand",
-
-	"Sust Str",
-	"Sust Int",
-	"Sust Wis",
-	"Sust Dex",
-	"Sust Con",
-	"Sust Chr",
-	NULL,
-	NULL,
-	"Imm Acid",
-	"Imm Elec",
-	"Imm Fire",
-	"Imm Cold",
-	"Throwing",
-	"Reflect",
-	"Free Act",
-	"Hold Life",
-	"Res Acid",
-	"Res Elec",
-	"Res Fire",
-	"Res Cold",
-	"Res Pois",
-	"Res Fear",
-	"Res Lite",
-	"Res Dark",
-	"Res Blind",
-	"Res Conf",
-	"Res Sound",
-	"Res Shard",
-	"Res Neth",
-	"Res Nexus",
-	"Res Chaos",
-	"Res Disen",
-	"Aura Fire",
-	"Aura Elec",
-	NULL,
-	NULL,
-	"NoTeleport",
-	"AntiMagic",
-	"WraithForm",
-	"EvilCurse",
-	"Easy Know",
-	"Hide Type",
-	"Show Mods",
-	"Insta Art",
-	"Levitate",
-	"Lite",
-	"See Invis",
-	"Telepathy",
-	"Digestion",
-	"Regen",
-	"Xtra Might",
-	"Xtra Shots",
-	"Ign Acid",
-	"Ign Elec",
-	"Ign Fire",
-	"Ign Cold",
-	"Activate",
-	"Drain Exp",
-	"Teleport",
-	"Aggravate",
-	"Blessed",
-	"Cursed",
-	"Hvy Curse",
-	"Prm Curse"
-};
-
-
-/*
- * Summarize resistances
- */
-static void display_player_ben(void)
-{
-	int i, x, y;
-
-	object_type *o_ptr;
-
-	u32b f1, f2, f3;
-
-	u16b b[6];
-
-
-	/* Reset */
-	for (i = 0; i < 6; i++)
-		b[i] = 0;
-
-
-	/* Scan equipment */
-	for (i = INVEN_WIELD; i < INVEN_TOTAL; i++)
-	{
-		/* Object */
-		o_ptr = &inventory[i];
-
-		/* Known object flags */
-		object_flags_known(o_ptr, &f1, &f2, &f3);
-
-		/* Incorporate */
-		b[0] |= (f1 & 0xFFFF);
-		b[1] |= (f1 >> 16);
-		b[2] |= (f2 & 0xFFFF);
-		b[3] |= (f2 >> 16);
-		b[4] |= (f3 & 0xFFFF);
-		b[5] |= (f3 >> 16);
-	}
-
-
-	/* Player flags */
-	player_flags(&f1, &f2, &f3);
-
-	/* Incorporate */
-	b[0] |= (f1 & 0xFFFF);
-	b[1] |= (f1 >> 16);
-	b[2] |= (f2 & 0xFFFF);
-	b[3] |= (f2 >> 16);
-	b[4] |= (f3 & 0xFFFF);
-	b[5] |= (f3 >> 16);
-
-
-	/* Scan cols */
-	for (x = 0; x < 6; x++)
-	{
-		/* Scan rows */
-		for (y = 0; y < 16; y++)
-		{
-			byte a = TERM_SLATE;
-			char c = '.';
-
-			cptr name = object_flag_names[16 * x + y];
-
-			/* No name */
-			if (!name)
-				continue;
-
-			/* Dump name */
-			Term_putstr(x * 13, y + 4, -1, TERM_WHITE, name);
-
-			/* Dump colon */
-			Term_putch(x * 13 + 10, y + 4, TERM_WHITE, ':');
-
-			/* Check flag */
-			if (b[x] & (1 << y))
-			{
-				a = TERM_WHITE;
-				c = '+';
-			}
-
-			/* Monochrome */
-			if (!use_color)
-				a = TERM_WHITE;
-
-			/* Dump flag */
-			Term_putch(x * 13 + 11, y + 4, a, c);
-		}
-	}
-}
-
-
-/*
- * Summarize resistances
- */
-static void display_player_ben_one(int mode)
-{
-	int i, n, x, y;
-
-	object_type *o_ptr;
-
-	u32b f1, f2, f3;
-
-	u16b b[13][6];
-
-
-	/* Scan equipment */
-	for (i = INVEN_WIELD; i < INVEN_TOTAL; i++)
-	{
-		/* Index */
-		n = (i - INVEN_WIELD);
-
-		/* Object */
-		o_ptr = &inventory[i];
-
-		/* Known object flags */
-		object_flags_known(o_ptr, &f1, &f2, &f3);
-
-		/* Incorporate */
-		b[n][0] = (u16b) (f1 & 0xFFFF);
-		b[n][1] = (u16b) (f1 >> 16);
-		b[n][2] = (u16b) (f2 & 0xFFFF);
-		b[n][3] = (u16b) (f2 >> 16);
-		b[n][4] = (u16b) (f3 & 0xFFFF);
-		b[n][5] = (u16b) (f3 >> 16);
-	}
-
-
-	/* Index */
-	n = 12;
-
-	/* Player flags */
-	player_flags(&f1, &f2, &f3);
-
-	/* Incorporate */
-	b[n][0] = (u16b) (f1 & 0xFFFF);
-	b[n][1] = (u16b) (f1 >> 16);
-	b[n][2] = (u16b) (f2 & 0xFFFF);
-	b[n][3] = (u16b) (f2 >> 16);
-	b[n][4] = (u16b) (f3 & 0xFFFF);
-	b[n][5] = (u16b) (f3 >> 16);
-
-
-	/* Scan cols */
-	for (x = 0; x < 3; x++)
-	{
-		/* Equippy */
-		display_player_equippy(2, x * 26 + 11);
-
-		/* Label */
-		Term_putstr(x * 26 + 11, 3, -1, TERM_WHITE, "abcdefghijkl@");
-
-		/* Scan rows */
-		for (y = 0; y < 16; y++)
-		{
-			cptr name = object_flag_names[48 * mode + 16 * x + y];
-
-			/* No name */
-			if (!name)
-				continue;
-
-			/* Dump name */
-			Term_putstr(x * 26, y + 4, -1, TERM_WHITE, name);
-
-			/* Dump colon */
-			Term_putch(x * 26 + 10, y + 4, TERM_WHITE, ':');
-
-			/* Check flags */
-			for (n = 0; n < 13; n++)
-			{
-				byte a = TERM_SLATE;
-				char c = '.';
-
-				/* Check flag */
-				if (b[n][3 * mode + x] & (1 << y))
-				{
-					a = TERM_WHITE;
-					c = '+';
-				}
-
-				/* Monochrome */
-				if (!use_color)
-					a = TERM_WHITE;
-
-				/* Dump flag */
-				Term_putch(x * 26 + 11 + n, y + 4, a, c);
-			}
-		}
-	}
-}
-#endif /* 0 */
-
 #define COL_NAME			0
 #define WID_NAME			11
 
-#define COL_AGE			32
+#define COL_AGE				32
 #define COL_STATS			55
 
 
@@ -2803,30 +2355,27 @@ static void display_player_top(void)
 
 	if (p_ptr->realm1)
 	{
-		c_put_str(TERM_L_BLUE, realm_names[p_ptr->realm1], 6,
-			COL_NAME + WID_NAME);
+		c_put_str(TERM_L_BLUE, realm_names[p_ptr->realm1], 6, COL_NAME + WID_NAME);
 	}
 
 	if (p_ptr->pclass == CLASS_CHAOS_WARRIOR)
 	{
-		c_put_str(TERM_L_BLUE, chaos_patrons[p_ptr->chaos_patron], 7,
-			COL_NAME + WID_NAME);
+		c_put_str(TERM_L_BLUE, chaos_patrons[p_ptr->chaos_patron], 7, COL_NAME + WID_NAME);
 	}
 
 	else if (p_ptr->realm2)
 	{
-		c_put_str(TERM_L_BLUE, realm_names[p_ptr->realm2], 7,
-			COL_NAME + WID_NAME);
+		c_put_str(TERM_L_BLUE, realm_names[p_ptr->realm2], 7, COL_NAME + WID_NAME);
 	}
 
 	/* Age, Height, Weight, Social */
-	prt_num("Age         ", (int) p_ptr->age, 2, COL_AGE, TERM_L_BLUE, 3);
-	prt_num("Height      ", (int) p_ptr->ht, 3, COL_AGE, TERM_L_BLUE, 3);
-	prt_num("Weight      ", (int) p_ptr->wt, 4, COL_AGE, TERM_L_BLUE, 3);
-	prt_num("Social Class", (int) p_ptr->sc, 5, COL_AGE, TERM_L_BLUE, 3);
+	prt_num("Age         ", (int)p_ptr->age, 2, COL_AGE, TERM_L_BLUE, 3);
+	prt_num("Height      ", (int)p_ptr->ht , 3, COL_AGE, TERM_L_BLUE, 3);
+	prt_num("Weight      ", (int)p_ptr->wt , 4, COL_AGE, TERM_L_BLUE, 3);
+	prt_num("Social Class", (int)p_ptr->sc , 5, COL_AGE, TERM_L_BLUE, 3);
 
 	/* Display the stats */
-	for (i = 0; i < 6; i++)
+	for (i = 0; i < A_MAX; i++)
 	{
 		/* Special treatment of "injured" stats */
 		if (p_ptr->stat_cur[i] < p_ptr->stat_max[i])
@@ -2889,39 +2438,23 @@ static void display_player_middle(void)
 	object_type *o_ptr = &inventory[INVEN_WIELD];
 
 	/* Hack -- add in weapon info if known */
-	if (object_known_p(o_ptr))
-		show_tohit += o_ptr->to_h;
-	if (object_known_p(o_ptr))
-		show_todam += o_ptr->to_d;
+	if (object_known_p(o_ptr)) show_tohit += o_ptr->to_h;
+	if (object_known_p(o_ptr)) show_todam += o_ptr->to_d;
 
 	/* convert to oangband "deadliness" */
-	if (show_todam > 0)
-	{
-		percentdam = (100 + deadliness_conversion[show_todam]);
-	}
-	else if (show_todam > -31)
-	{
-		percentdam = (100 - deadliness_conversion[ABS(show_todam)]);
-	}
-	else
-	{
-		percentdam = 0;
-	}
-
+	percentdam = deadliness_calc(show_todam);
 
 	/*** Bonuses ***/
 
 	prt_num("+ Skill     ", show_tohit, 9, COL_BONUS, TERM_L_BLUE, 3);
 	prt_num("% Deadliness", percentdam, 10, COL_BONUS, TERM_L_BLUE, 3);
-	prt_num("+ To AC     ", p_ptr->dis_to_a, 11, COL_BONUS, TERM_L_BLUE,
-		3);
+	prt_num("+ To AC     ", p_ptr->dis_to_a, 11, COL_BONUS, TERM_L_BLUE, 3);
 	prt_num("  Base AC   ", p_ptr->dis_ac, 12, COL_BONUS, TERM_L_BLUE, 3);
 
 
 	/*** Level, experience, gold ***/
 
-	prt_num("Level      ", (int) p_ptr->lev, 9, COL_VALUE, TERM_L_GREEN,
-		9);
+	prt_num("Level      ", (int)p_ptr->lev, 9, COL_VALUE, TERM_L_GREEN, 9);
 
 	if (p_ptr->exp >= p_ptr->max_exp)
 	{
@@ -2938,14 +2471,24 @@ static void display_player_middle(void)
 	if (p_ptr->lev >= PY_MAX_LEVEL)
 	{
 		put_str("Exp to Adv.", 12, COL_VALUE);
-		c_put_str(TERM_L_GREEN, "       *****", 12, COL_VALUE + 11);
+		c_put_str(TERM_L_GREEN, "       *****", 12, COL_VALUE+11);
+	}
+	else if (toggle_xp)
+	{
+		/* Print the amount of xp until next level */
+		prt_num("Exp to Adv.",
+				(long)(player_exp[p_ptr->lev - 1] * p_ptr->expfact / 100L
+					 - (long)p_ptr->exp),
+					12, COL_VALUE, TERM_L_GREEN, 9);
 	}
 	else
 	{
+		/* Print the total xp required for next level */
 		prt_num("Exp to Adv.",
-			(s32b) (player_exp[p_ptr->lev - 1] * p_ptr->expfact / 100L),
-			12, COL_VALUE, TERM_L_GREEN, 9);
+					(long)(player_exp[p_ptr->lev - 1] * p_ptr->expfact / 100L),
+					12, COL_VALUE, TERM_L_GREEN, 9);
 	}
+	
 
 	prt_num("Gold       ", p_ptr->au, 13, COL_VALUE, TERM_L_GREEN, 9);
 
@@ -3024,7 +2567,7 @@ static void display_player_history(void)
 	/* Dump the history */
 	for (i = 0; i < 4; i++)
 	{
-		put_str(history[i], i + 16, 10);
+		put_str(p_ptr->history[i], i + 16, 10);
 	}
 }
 
@@ -3042,9 +2585,11 @@ static void display_player_summary(void)
 }
 
 
-typedef void (*display_func) (void);
+typedef void (*display_func)(void);
 
-static display_func displays[DISPLAY_PLAYER_MAX] = {
+
+static display_func displays[DISPLAY_PLAYER_MAX] =
+{
 	/* Standard display with skills */
 	display_player_standard,
 
@@ -3069,7 +2614,7 @@ void display_player(int mode)
 	clear_from(0);
 
 	/* Display it */
-	(*(displays[mode])) ();
+	(*(displays[mode]))();
 }
 
 
@@ -3078,6 +2623,11 @@ void display_player(int mode)
  */
 void do_cmd_character(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "player", "show", NULL);
+	(void) inkey();
+	angtk_eval("angband_display", "player", "hide", NULL);
+#else /* TNB */
 	char c;
 
 	int mode = DISPLAY_PLAYER_STANDARD;
@@ -3101,8 +2651,7 @@ void do_cmd_character(void)
 		c = inkey();
 
 		/* Exit */
-		if (c == ESCAPE)
-			break;
+		if (c == ESCAPE) break;
 
 		/* Change name */
 		if (c == 'c')
@@ -3118,7 +2667,7 @@ void do_cmd_character(void)
 			{
 				if (tmp[0] && (tmp[0] != ' '))
 				{
-					file_character(tmp, TRUE);
+					(void)file_character(tmp, TRUE);
 				}
 			}
 		}
@@ -3152,6 +2701,7 @@ void do_cmd_character(void)
 	p_ptr->redraw |= (PR_WIPE | PR_BASIC | PR_EXTRA | PR_MAP | PR_EQUIPPY);
 
 	handle_stuff();
+#endif /* TNB */
 }
 
 
@@ -3161,17 +2711,18 @@ void do_cmd_character(void)
  * XXX XXX XXX Allow the "full" flag to dump additional info,
  * and trigger its usage from various places in the code.
  */
+#if 0 /* TNB -- provided by src/common/file_character.c */
 errr file_character(cptr name, bool full)
 {
-	int i, j, x, y;
-	byte a;
-	char c;
-	cptr paren = ")";
-	int fd = -1;
-	FILE *fff = NULL;
-	store_type *st_ptr;
-	char o_name[80];
-	char buf[1024];
+	int	  	i, j, k, x, y;
+	byte		a;
+	char		c;
+	cptr		paren = ")";
+	int			fd = -1;
+	FILE		*fff = NULL;
+	store_type  *st_ptr;
+	char		o_name[80];
+	char		buf[1024];
 
 	int msg_max = message_num();
 
@@ -3194,19 +2745,17 @@ errr file_character(cptr name, bool full)
 		char out_val[160];
 
 		/* Close the file */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 
 		/* Build query */
-		(void) sprintf(out_val, "Replace existing file %s? ", buf);
+		(void)sprintf(out_val, "Replace existing file %s? ", buf);
 
 		/* Ask */
-		if (get_check(out_val))
-			fd = -1;
+		if (get_check(out_val)) fd = -1;
 	}
 
 	/* Open the non-existing file */
-	if (fd < 0)
-		fff = my_fopen(buf, "w");
+	if (fd < 0) fff = my_fopen(buf, "w");
 
 	/* Grab priv's */
 	safe_setuid_grab();
@@ -3224,14 +2773,8 @@ errr file_character(cptr name, bool full)
 	}
 
 
-#ifndef FAKE_VERSION
-	/* Begin dump */
-	fprintf(fff, "  [Zangband %d.%d.%d Character Dump]\n\n", VERSION_MAJOR,
-		VERSION_MINOR, VERSION_PATCH);
-#else
-	fprintf(fff, "  [Zangband %d.%d.%d Character Dump]\n\n",
-		FAKE_VER_MAJOR, FAKE_VER_MINOR, FAKE_VER_PATCH);
-#endif
+	fprintf(fff, "  [%s %s Character Dump]\n\n",
+	        VERSION_NAME, VERSION_STRING);
 
 	/* Display player */
 	display_player(DISPLAY_PLAYER_STANDARD);
@@ -3243,7 +2786,7 @@ errr file_character(cptr name, bool full)
 		for (x = 0; x < 79; x++)
 		{
 			/* Get the attr/char */
-			(void) (Term_what(x, y, &a, &c));
+			(void)(Term_what(x, y, &a, &c));
 
 			/* Dump it */
 			buf[x] = c;
@@ -3253,8 +2796,7 @@ errr file_character(cptr name, bool full)
 		buf[x] = '\0';
 
 		/* Kill trailing spaces */
-		while ((x > 0) && (buf[x - 1] == ' '))
-			buf[--x] = '\0';
+		while ((x > 0) && (buf[x-1] == ' ')) buf[--x] = '\0';
 
 		/* End the row */
 		fprintf(fff, "%s\n", buf);
@@ -3270,7 +2812,7 @@ errr file_character(cptr name, bool full)
 		for (x = 0; x < 79; x++)
 		{
 			/* Get the attr/char */
-			(void) (Term_what(x, y, &a, &c));
+			(void)(Term_what(x, y, &a, &c));
 
 			/* Dump it */
 			buf[x] = c;
@@ -3280,8 +2822,7 @@ errr file_character(cptr name, bool full)
 		buf[x] = '\0';
 
 		/* Kill trailing spaces */
-		while ((x > 0) && (buf[x - 1] == ' '))
-			buf[--x] = '\0';
+		while ((x > 0) && (buf[x-1] == ' ')) buf[--x] = '\0';
 
 		/* End the row */
 		fprintf(fff, "%s\n", buf);
@@ -3307,17 +2848,13 @@ errr file_character(cptr name, bool full)
 
 	if (ironman_small_levels)
 		fprintf(fff, "\n Small Levels:       ALWAYS");
-	else if (always_small_levels)
-		fprintf(fff, "\n Small Levels:       ON");
 	else if (small_levels)
-		fprintf(fff, "\n Small Levels:       ENABLED");
+		fprintf(fff, "\n Small Levels:       ON");
 	else
 		fprintf(fff, "\n Small Levels:       OFF");
 
 	if (vanilla_town)
 		fprintf(fff, "\n Vanilla Town:       ON");
-	else if (lite_town)
-		fprintf(fff, "\n Lite Town:          ON");
 
 	if (ironman_shops)
 		fprintf(fff, "\n No Shops:           ON");
@@ -3344,10 +2881,10 @@ errr file_character(cptr name, bool full)
 	else
 		fprintf(fff, "\n Nightmare Mode:     OFF");
 
-	fprintf(fff, "\n Recall Depth:       Level %d (%d')\n", p_ptr->max_dlv,
-		50 * p_ptr->max_dlv);
+	fprintf(fff, "\n Recall Depth:       Level %d (%d')\n", p_ptr->max_depth,
+		50 * p_ptr->max_depth);
 
-	if (noscore)
+	if (p_ptr->noscore)
 		fprintf(fff, "\n You have done something illegal.");
 
 	if (stupid_monsters)
@@ -3367,7 +2904,7 @@ errr file_character(cptr name, bool full)
 		{
 			for (x = 0; x < 21; x++)
 			{
-				(void) (Term_what(x, y, &a, &c));
+				(void)(Term_what(x, y, &a, &c));
 				buf[x] = c;
 			}
 
@@ -3383,7 +2920,7 @@ errr file_character(cptr name, bool full)
 		{
 			for (x = 0; x < 23; x++)
 			{
-				(void) (Term_what(x + 25, y, &a, &c));
+				(void)(Term_what(x + 25, y, &a, &c));
 				buf[x] = c;
 			}
 
@@ -3399,7 +2936,7 @@ errr file_character(cptr name, bool full)
 		{
 			for (x = 0; x < 24; x++)
 			{
-				(void) (Term_what(x + 52, y, &a, &c));
+				(void)(Term_what(x + 52, y, &a, &c));
 				buf[x] = c;
 			}
 
@@ -3410,8 +2947,7 @@ errr file_character(cptr name, bool full)
 
 	/* Monsters slain */
 	{
-		int k;
-		s32b Total = 0;
+		u32b Total = 0;
 
 		for (k = 1; k < max_r_idx; k++)
 		{
@@ -3419,19 +2955,11 @@ errr file_character(cptr name, bool full)
 
 			if (r_ptr->flags1 & RF1_UNIQUE)
 			{
-				bool dead = (r_ptr->max_num == 0);
-				if (dead)
-				{
-					Total++;
-				}
+				if (r_ptr->max_num == 0) Total++;
 			}
 			else
 			{
-				s16b This = r_ptr->r_pkills;
-				if (This > 0)
-				{
-					Total += This;
-				}
+				Total += r_ptr->r_pkills;
 			}
 		}
 
@@ -3443,8 +2971,10 @@ errr file_character(cptr name, bool full)
 			fprintf(fff, "\n You have defeated %lu enemies.\n", Total);
 	}
 
+#if 0
 	fprintf(fff, "\n\n  [Virtues]\n\n");
 	dump_virtues(fff);
+#endif /* 0 */
 
 	if (p_ptr->muta1 || p_ptr->muta2 || p_ptr->muta3)
 	{
@@ -3458,13 +2988,14 @@ errr file_character(cptr name, bool full)
 
 
 	/* Dump the equipment */
-	if (equip_cnt)
+	if (p_ptr->equip_cnt)
 	{
 		fprintf(fff, "  [Character Equipment]\n\n");
 		for (i = INVEN_WIELD; i < INVEN_TOTAL; i++)
 		{
 			object_desc(o_name, &inventory[i], TRUE, 3);
-			fprintf(fff, "%c%s %s\n", index_to_label(i), paren, o_name);
+			fprintf(fff, "%c%s %s\n",
+			        index_to_label(i), paren, o_name);
 		}
 		fprintf(fff, "\n\n");
 	}
@@ -3474,8 +3005,7 @@ errr file_character(cptr name, bool full)
 	for (i = 0; i < INVEN_PACK; i++)
 	{
 		/* Don't dump the empty slots */
-		if (!inventory[i].k_idx)
-			break;
+		if (!inventory[i].k_idx) break;
 
 		/* Dump the inventory slots */
 		object_desc(o_name, &inventory[i], TRUE, 3);
@@ -3484,30 +3014,35 @@ errr file_character(cptr name, bool full)
 
 	/* Add an empty line */
 	fprintf(fff, "\n\n");
-
+	
 	/* Print all homes in the different towns */
-	for (j = 1; j < max_towns; j++)
+	for (i = 1; i < max_towns; i++)
 	{
-		st_ptr = &town[j].store[STORE_HOME];
-
-		/* Home -- if anything there */
-		if (st_ptr->stock_num)
+		for (j = 0; j < town[i].numstores; j++)
 		{
-			/* Header with name of the town */
-			fprintf(fff, "  [Home Inventory - %s]\n\n", town[j].name);
-
-			/* Dump all available items */
-			for (i = 0; i < st_ptr->stock_num; i++)
+			st_ptr = &town[i].store[j];
+			
+			if (st_ptr->type == BUILD_STORE_HOME)
 			{
-				object_desc(o_name, &st_ptr->stock[i], TRUE, 3);
-				fprintf(fff, "%c%s %s\n", I2A(i), paren, o_name);
-			}
+				/* Home -- if anything there */
+				if (st_ptr->stock_num)
+				{
+					/* Header with name of the town */
+					fprintf(fff, "  [Home Inventory - %s]\n\n", town[i].name);
 
-			/* Add an empty line */
-			fprintf(fff, "\n\n");
+					/* Dump all available items */
+					for (k = 0; k < st_ptr->stock_num; k++)
+					{
+						object_desc(o_name, &st_ptr->stock[k], TRUE, 3);
+						fprintf(fff, "%c%s %s\n", I2A(k), paren, o_name);
+					}
+	
+					/* Add an empty line */
+					fprintf(fff, "\n\n");
+				}
+			}
 		}
 	}
-
 
 	fprintf(fff, "  [Message Log (last %d messages)]\n\n", msg_max);
 
@@ -3529,91 +3064,8 @@ errr file_character(cptr name, bool full)
 	/* Success */
 	return (0);
 }
+#endif /* TNB */
 
-
-typedef struct file_tag
-{
-	char name[32];
-	int line_number;
-}
-file_tag;
-
-
-typedef struct file_tags
-{
-	file_tag tags[64];
-	int index;
-}
-file_tags;
-
-
-static void add_tag(file_tags * the_tags, cptr name, int line)
-{
-	if (the_tags->index < 64)
-	{
-		file_tag *tag = &(the_tags->tags[the_tags->index]);
-
-		/* Set the name and end it with '\0' */
-		strncpy(tag->name, name, 31);
-		tag->name[31] = '\0';
-
-		/* Set the line-number */
-		tag->line_number = line;
-
-		/* Increase the number of tags */
-		the_tags->index++;
-	}
-}
-
-
-static int get_line(file_tags * the_tags, cptr name)
-{
-	int i;
-
-	/* Search for the tag */
-	for (i = 0; i < the_tags->index; i++)
-	{
-		if (streq(the_tags->tags[i].name, name))
-		{
-			return the_tags->tags[i].line_number;
-		}
-	}
-
-	/* Not found */
-	return 0;
-}
-
-#endif /* 0 -- TNB */
-
-#if 1 /* TNB */
-
-bool show_file(cptr name, cptr what, int line, int mode)
-{
-	int k;
-
-	angtk_eval("angband_display", "help", "show", name, NULL);
-	k = inkey();
-	angtk_eval("angband_display", "help", "hide", NULL);
-
-	/* Escape */
-	if (k == ESCAPE)
-		return (FALSE);
-
-	/* Normal return */
-	return (TRUE);
-}
-
-/*
- * Peruse the On-Line-Help, starting at the given file.
- */
-void do_cmd_help(void)
-{
-	angtk_eval("angband_display", "help", "show", NULL);
-	(void) inkey();
-	angtk_eval("angband_display", "help", "hide", NULL);
-}
-
-#else /* not 1 -- TNB */
 
 /*
  * Recursive file perusal.
@@ -3629,7 +3081,22 @@ void do_cmd_help(void)
  */
 bool show_file(cptr name, cptr what, int line, int mode)
 {
+#if 1 /* TNB */
+	int k;
+
+	angtk_eval("angband_display", "help", "show", name, NULL);
+	k = inkey();
+	angtk_eval("angband_display", "help", "hide", NULL);
+
+	/* Escape */
+	if (k == ESCAPE)
+		return (FALSE);
+
+	/* Normal return */
+	return (TRUE);
+#else /* TNB */
 	int i, n, k;
+	int wid, hgt;
 
 	/* Number of "real" lines passed by */
 	int next = 0;
@@ -3682,8 +3149,9 @@ bool show_file(cptr name, cptr what, int line, int mode)
 	/* Sub-menu information */
 	char hook[62][32];
 
-	/* Tags for in-file references */
-	file_tags tags;
+
+	/* Get size */
+	Term_get_size(&wid, &hgt);
 
 	/* Wipe finder */
 	strcpy(finder, "");
@@ -3699,9 +3167,6 @@ bool show_file(cptr name, cptr what, int line, int mode)
 	{
 		hook[i][0] = '\0';
 	}
-
-	/* No tags yet */
-	tags.index = 0;
 
 	/* Copy the filename */
 	strcpy(filename, name);
@@ -3777,8 +3242,7 @@ bool show_file(cptr name, cptr what, int line, int mode)
 	while (TRUE)
 	{
 		/* Read a line or stop */
-		if (my_fgets(fff, buf, 1024))
-			break;
+		if (my_fgets(fff, buf, 1024)) break;
 
 		/* XXX Parse "menu" items */
 		if (prefix(buf, "***** "))
@@ -3804,8 +3268,18 @@ bool show_file(cptr name, cptr what, int line, int mode)
 			/* Notice "tag" requests */
 			else if (buf[6] == '<')
 			{
-				buf[strlen(buf) - 1] = '\0';
-				add_tag(&tags, buf + 7, next);
+				if (tag)
+				{
+					/* Remove the closing '>' of the tag */
+					buf[strlen(buf) - 1] = '\0';
+
+					/* Compare with the requested tag */
+					if (streq(buf + 7, tag))
+					{
+						/* Remember the tagged line */
+						line = next;
+					}
+				}
 			}
 
 			/* Skip this */
@@ -3819,10 +3293,6 @@ bool show_file(cptr name, cptr what, int line, int mode)
 	/* Save the number of "real" lines */
 	size = next;
 
-	/* Go to the tagged line */
-	if (tag)
-		line = get_line(&tags, tag);
-
 	/* Display the file */
 	while (TRUE)
 	{
@@ -3830,8 +3300,7 @@ bool show_file(cptr name, cptr what, int line, int mode)
 		Term_clear();
 
 		/* Restart when necessary */
-		if (line >= size)
-			line = 0;
+		if (line >= size) line = 0;
 
 
 		/* Re-open the file if needed */
@@ -3844,8 +3313,7 @@ bool show_file(cptr name, cptr what, int line, int mode)
 			fff = my_fopen(path, "r");
 
 			/* Oops */
-			if (!fff)
-				return (FALSE);
+			if (!fff) return (FALSE);
 
 			/* File has been restarted */
 			next = 0;
@@ -3855,31 +3323,26 @@ bool show_file(cptr name, cptr what, int line, int mode)
 		while (next < line)
 		{
 			/* Get a line */
-			if (my_fgets(fff, buf, 1024))
-				break;
+			if (my_fgets(fff, buf, 1024)) break;
 
 			/* Skip tags/links */
-			if (prefix(buf, "***** "))
-				continue;
+			if (prefix(buf, "***** ")) continue;
 
 			/* Count the lines */
 			next++;
 		}
 
-		/* Dump the next 20 lines of the file */
-		for (i = 0; i < 20;)
+		/* Dump the next hgt - 4 lines of the file */
+		for (i = 0; i < hgt - 4; )
 		{
 			/* Hack -- track the "first" line */
-			if (!i)
-				line = next;
+			if (!i) line = next;
 
 			/* Get a line of the file or stop */
-			if (my_fgets(fff, buf, 1024))
-				break;
+			if (my_fgets(fff, buf, 1024)) break;
 
 			/* Hack -- skip "special" lines */
-			if (prefix(buf, "***** "))
-				continue;
+			if (prefix(buf, "***** ")) continue;
 
 			/* Count the "real" lines */
 			next++;
@@ -3889,18 +3352,17 @@ bool show_file(cptr name, cptr what, int line, int mode)
 
 			for (lc_buf_ptr = lc_buf; *lc_buf_ptr != 0; lc_buf_ptr++)
 			{
-				lc_buf[lc_buf_ptr - lc_buf] = tolower(*lc_buf_ptr);
+				lc_buf[lc_buf_ptr-lc_buf] = tolower(*lc_buf_ptr);
 			}
 
 			/* Hack -- keep searching */
-			if (find && !i && !strstr(lc_buf, find))
-				continue;
+			if (find && !i && !strstr(lc_buf, find)) continue;
 
 			/* Hack -- stop searching */
 			find = NULL;
 
 			/* Dump the line */
-			Term_putstr(0, i + 2, -1, TERM_WHITE, buf);
+			Term_putstr(0, i+2, -1, TERM_WHITE, buf);
 
 			/* Hilite "shower" */
 			if (shower[0])
@@ -3913,8 +3375,7 @@ bool show_file(cptr name, cptr what, int line, int mode)
 					int len = strlen(shower);
 
 					/* Display the match */
-					Term_putstr(str - lc_buf, i + 2, len, TERM_YELLOW,
-						&buf[str - lc_buf]);
+					Term_putstr(str-lc_buf, i+2, len, TERM_YELLOW, &buf[str-lc_buf]);
 
 					/* Advance */
 					str += len;
@@ -3936,37 +3397,50 @@ bool show_file(cptr name, cptr what, int line, int mode)
 
 
 		/* Show a general "title" */
-		prt(format("[ZAngband %d.%d.%d, %s, Line %d/%d]", FAKE_VER_MAJOR,
-				FAKE_VER_MINOR, FAKE_VER_PATCH, caption, line, size), 0,
-			0);
+		prt(format("[%s %s, %s, Line %d/%d]",
+		           VERSION_NAME, VERSION_STRING,
+		           caption, line, size), 0, 0);
 
-		/* Prompt -- menu screen */
+		/* Prompt -- with menu */
 		if (menu)
 		{
-			/* Wait for it */
-			prt("[Press a Number, or ESC to exit.]", 23, 0);
-		}
+			/* Prompt -- small files */
+			if (size <= hgt - 4)
+			{
+				/* Wait for it */
+				prt("[Press a Number, or ESC to exit.]", hgt - 1, 0);
+			}
 
-		/* Prompt -- small files */
-		else if (size <= 20)
-		{
-			/* Wait for it */
-			prt("[Press ESC to exit.]", 23, 0);
+			/* Prompt -- large files */
+			else
+			{
+				/* Wait for it */
+				prt("[Press a Number, Return, Space, -, =, /, or ESC to exit.]",
+				    hgt - 1, 0);
+			}
 		}
-
-		/* Prompt -- large files */
 		else
 		{
-			/* Wait for it */
-			prt("[Press Return, Space, -, =, /, or ESC to exit.]", 23, 0);
+			/* Prompt -- small files */
+			if (size <= hgt - 4)
+			{
+				/* Wait for it */
+				prt("[Press ESC to exit.]", hgt - 1, 0);
+			}
+
+			/* Prompt -- large files */
+			else
+			{
+				/* Wait for it */
+				prt("[Press Return, Space, -, =, /, or ESC to exit.]", hgt - 1, 0);
+			}
 		}
 
 		/* Get a keypress */
 		k = inkey();
 
 		/* Hack -- return to last screen */
-		if (k == '<')
-			break;
+		if (k == '<') break;
 
 		/* Show the help for the help */
 		if (k == '?')
@@ -3980,15 +3454,15 @@ bool show_file(cptr name, cptr what, int line, int mode)
 		if (k == '=')
 		{
 			/* Get "shower" */
-			prt("Show: ", 23, 0);
-			(void) askfor_aux(shower, 80);
+			prt("Show: ", hgt - 1, 0);
+			(void)askfor_aux(shower, 80);
 		}
 
 		/* Hack -- try finding */
 		if (k == '/')
 		{
 			/* Get "finder" */
-			prt("Find: ", 23, 0);
+			prt("Find: ", hgt - 1, 0);
 
 			if (askfor_aux(finder, 80))
 			{
@@ -4008,11 +3482,11 @@ bool show_file(cptr name, cptr what, int line, int mode)
 			}
 		}
 
-		/* Hack -- go to a specific line */
+		/* Go to a specific line */
 		if (k == '#')
 		{
 			char tmp[81];
-			prt("Goto Line: ", 23, 0);
+			prt("Goto Line: ", hgt - 1, 0);
 			strcpy(tmp, "0");
 
 			if (askfor_aux(tmp, 80))
@@ -4021,29 +3495,33 @@ bool show_file(cptr name, cptr what, int line, int mode)
 			}
 		}
 
-		/* Hack -- go to a specific file */
+		/* Go to a specific file */
 		if (k == '%')
 		{
 			char tmp[81];
-			prt("Goto File: ", 23, 0);
+			prt("Goto File: ", hgt - 1, 0);
 			strcpy(tmp, "help.hlp");
 
 			if (askfor_aux(tmp, 80))
 			{
-				if (!show_file(tmp, NULL, 0, mode))
-					k = ESCAPE;
+				if (!show_file(tmp, NULL, 0, mode)) k = ESCAPE;
 			}
 		}
 
-		/* Hack -- Allow backing up */
+		/* Go back half a page */
 		if (k == '-')
 		{
-			line = line - 10;
-			if (line < 0)
-				line = 0;
+			line = line - (hgt - 4) / 2;
+			if (line < 0) line = 0;
 		}
 
-		/* Hack -- Advance a single line */
+		/* Advance half a page */
+		if (k == '+')
+		{
+			line = line + (hgt - 4) / 2;
+		}
+
+		/* Advance a single line */
 		if ((k == '\n') || (k == '\r'))
 		{
 			line = line + 1;
@@ -4052,7 +3530,7 @@ bool show_file(cptr name, cptr what, int line, int mode)
 		/* Advance one page */
 		if (k == ' ')
 		{
-			line = line + 20;
+			line = line + hgt - 4;
 		}
 
 		/* Recurse on numbers */
@@ -4060,10 +3538,8 @@ bool show_file(cptr name, cptr what, int line, int mode)
 		{
 			int key = -1;
 
-			if (isdigit(k))
-				key = D2I(k);
-			else if (isalpha(k))
-				key = k - 'A' + 10;
+			if (isdigit(k)) key = D2I(k);
+			else if (isalpha(k)) key = k - 'A' + 10;
 
 			if ((key > -1) && hook[key][0])
 			{
@@ -4073,36 +3549,39 @@ bool show_file(cptr name, cptr what, int line, int mode)
 			}
 		}
 
-		/* Hack, dump to file */
+		/* Dump to file */
 		if (k == '|')
 		{
 			FILE *ffp;
-			char buff[1024];
+			char outfile[1024];
 			char xtmp[82];
 
-			strcpy(xtmp, "");
+			/* Start with an empty filename */
+			xtmp[0] = '\0';
 
-			if (get_string("File name: ", xtmp, 80))
-			{
-				if (xtmp[0] && (xtmp[0] != ' '))
-				{
-				}
-			}
-			else
-			{
-				continue;
-			}
+			/* Get a filename */
+			if (!get_string("File name: ", xtmp, 80)) continue;
+
+			/* Check for a "valid" name */
+			if (!(xtmp[0] && (xtmp[0] != ' '))) continue;
 
 			/* Build the filename */
-			path_build(buff, 1024, ANGBAND_DIR_USER, xtmp);
+			path_build(outfile, 1024, ANGBAND_DIR_USER, xtmp);
 
-			/* Close it */
+			/* Close the input file */
 			my_fclose(fff);
 
-			/* Hack -- Re-Open the file */
+			/* Hack -- Re-Open the input file */
 			fff = my_fopen(path, "r");
 
-			ffp = my_fopen(buff, "w");
+			/* Drop priv's */
+			safe_setuid_drop();
+
+			/* Open the output file */
+			ffp = my_fopen(outfile, "w");
+
+			/* Grab priv's */
+			safe_setuid_grab();
 
 			/* Oops */
 			if (!(fff && ffp))
@@ -4112,35 +3591,31 @@ bool show_file(cptr name, cptr what, int line, int mode)
 				break;
 			}
 
-			sprintf(xtmp, "%s: %s", player_name, what);
-			my_fputs(ffp, xtmp, 80);
-			my_fputs(ffp, "\n", 80);
+			/* Write the file line by line */
+			while (!my_fgets(fff, xtmp, 80))
+				my_fputs(ffp, xtmp, 80);
 
-			while (!my_fgets(fff, buff, 80))
-				my_fputs(ffp, buff, 80);
-
-			/* Close it */
+			/* Close the files */
 			my_fclose(fff);
 			my_fclose(ffp);
 
-			/* Hack -- Re-Open the file */
+			/* Hack -- Re-Open the input file */
 			fff = my_fopen(path, "r");
 		}
 
 		/* Exit on escape */
-		if (k == ESCAPE)
-			break;
+		if (k == ESCAPE) break;
 	}
 
 	/* Close the file */
 	my_fclose(fff);
 
 	/* Escape */
-	if (k == ESCAPE)
-		return (FALSE);
+	if (k == ESCAPE) return (FALSE);
 
 	/* Normal return */
 	return (TRUE);
+#endif /* TNB */
 }
 
 
@@ -4149,17 +3624,22 @@ bool show_file(cptr name, cptr what, int line, int mode)
  */
 void do_cmd_help(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "help", "show", NULL);
+	(void) inkey();
+	angtk_eval("angband_display", "help", "hide", NULL);
+#else /* TNB */
 	/* Save screen */
 	screen_save();
 
 	/* Peruse the main help file */
-	(void) show_file("help.hlp", NULL, 0, 0);
+	(void)show_file("help.hlp", NULL, 0, 0);
 
 	/* Load screen */
 	screen_load();
+#endif /* TNB */
 }
 
-#endif /* not 1 -- TNB */
 
 /*
  * Process the player name.
@@ -4198,8 +3678,7 @@ void process_player_name(bool sf)
 		char c = player_name[i];
 
 		/* Convert "dot" to "underscore" */
-		if (c == '.')
-			c = '_';
+		if (c == '.') c = '_';
 
 		/* Accept all the letters */
 		player_base[k++] = c;
@@ -4213,64 +3692,52 @@ void process_player_name(bool sf)
 		char c = player_name[i];
 
 		/* Accept some letters */
-		if (isalpha(c) || isdigit(c))
-			player_base[k++] = c;
+		if (isalpha(c) || isdigit(c)) player_base[k++] = c;
 
 		/* Convert space, dot, and underscore to underscore */
-		else if (strchr(". _", c))
-			player_base[k++] = '_';
+		else if (strchr(". _", c)) player_base[k++] = '_';
 	}
 
 #endif
 
 
-#if 0 /* TNB */
 #if defined(WINDOWS) || defined(MSDOS)
 
 	/* Hack -- max length */
-	if (k > 8)
-		k = 8;
+	if (k > 8) k = 8;
 
 #endif
-#endif /* 0 -- TNB */
 
 	/* Terminate */
 	player_base[k] = '\0';
 
 	/* Require a "base" name */
-	if (!player_base[0])
-		strcpy(player_base, "PLAYER");
+	if (!player_base[0]) strcpy(player_base, "PLAYER");
 
 
-#if 0 /* TNB */
 #ifdef SAVEFILE_MUTABLE
 
 	/* Accept */
 	sf = TRUE;
 
 #endif
-#endif /* 0 -- TNB */
 
 	/* Change the savefile name */
 	if (sf)
 	{
 		char temp[128];
 
-#if 1 /* TNB */
-#undef SAVEFILE_USE_UID
-#endif /* TNB */
-
 #ifdef SAVEFILE_USE_UID
 		/* Rename the savefile, using the player_uid and player_base */
-		(void) sprintf(temp, "%d.%s", player_uid, player_base);
+		(void)sprintf(temp, "%d.%s", player_uid, player_base);
 #else
 		/* Rename the savefile, using the player_base */
-		(void) sprintf(temp, "%s", player_base);
+		(void)sprintf(temp, "%s", player_base);
 #endif
 
 #ifdef VM
 		/* Hack -- support "flat directory" usage on VM/ESA */
-		(void) sprintf(temp, "%s.sv", player_base);
+		(void)sprintf(temp, "%s.sv", player_base);
 #endif /* VM */
 
 		/* Build the filename */
@@ -4278,8 +3745,6 @@ void process_player_name(bool sf)
 	}
 }
 
-
-#if 0 /* TNB */
 
 /*
  * Gets a name for the character, reacting to name changes.
@@ -4309,8 +3774,7 @@ void change_player_name(void)
 		strcpy(tmp, player_name);
 
 		/* Get an input, ignore "Escape" */
-		if (askfor_aux(tmp, 15))
-			strcpy(player_name, tmp);
+		if (askfor_aux(tmp, 15)) strcpy(player_name, tmp);
 
 		/* Process the player name */
 		process_player_name(FALSE);
@@ -4329,10 +3793,10 @@ void change_player_name(void)
 	clear_from(22);
 }
 
-
-/*
- * Gets a name for the character, reacting to name changes.
+/* Gets a name for the character, reacting to name changes.
+ * Taken from V 2.9.0.
  */
+
 void get_character_name(void)
 {
 	char tmp[16];
@@ -4351,7 +3815,6 @@ void get_character_name(void)
 	}
 }
 
-#endif /* 0 -- TNB */
 
 /*
  * Hack -- commit suicide
@@ -4364,44 +3827,40 @@ void do_cmd_suicide(void)
 	flush();
 
 	/* Verify Retirement */
-	if (total_winner)
+	if (p_ptr->total_winner)
 	{
 		/* Verify */
-		if (!get_check("Do you want to retire? "))
-			return;
+		if (!get_check("Do you want to retire? ")) return;
 	}
 
 	/* Verify Suicide */
 	else
 	{
 		/* Verify */
-		if (!get_check("Do you really want to commit suicide? "))
-			return;
+		if (!get_check("Do you really want to commit suicide? ")) return;
 
-		if (!noscore)
+		if (!p_ptr->noscore)
 		{
 			/* Special Verification for suicide */
 			prt("Please verify SUICIDE by typing the '@' sign: ", 0, 0);
-			prompt_print("Please verify SUICIDE by typing the '@' sign: ");	/* TNB */
 			flush();
 			i = inkey();
 			prt("", 0, 0);
-			if (i != '@')
-				return;
+			if (i != '@') return;
 		}
 	}
 
 	/* Stop playing */
-	alive = FALSE;
+	p_ptr->playing = FALSE;
 
 	/* Kill the player */
-	death = TRUE;
+	p_ptr->is_dead = TRUE;
 
 	/* Leaving */
 	p_ptr->leaving = TRUE;
 
 	/* Cause of death */
-	(void) strcpy(died_from, "Quitting");
+	(void)strcpy(p_ptr->died_from, "Quitting");
 }
 
 
@@ -4418,7 +3877,7 @@ void do_cmd_save_game(int is_autosave)
 	else
 	{
 		/* Disturb the player */
-		disturb(1, 0);
+		disturb(TRUE);
 	}
 
 	/* Clear messages */
@@ -4429,13 +3888,12 @@ void do_cmd_save_game(int is_autosave)
 
 	/* Message */
 	prt("Saving game...", 0, 0);
-	prompt_print("Saving game... ");	/* TNB */
 
 	/* Refresh */
 	Term_fresh();
 
 	/* The player is not dead */
-	(void) strcpy(died_from, "(saved)");
+	(void)strcpy(p_ptr->died_from, "(saved)");
 
 	/* Forbid suspend */
 	signals_ignore_tstp();
@@ -4444,14 +3902,12 @@ void do_cmd_save_game(int is_autosave)
 	if (save_player())
 	{
 		prt("Saving game... done.", 0, 0);
-		prompt_append("done"); /* TNB */
 	}
 
 	/* Save failed (oops) */
 	else
 	{
 		prt("Saving game... failed!", 0, 0);
-		prompt_append("failed!"); /* TNB */
 	}
 
 	/* Allow suspend again */
@@ -4460,41 +3916,15 @@ void do_cmd_save_game(int is_autosave)
 	/* Refresh */
 	Term_fresh();
 
-#if 0 /* BUG -- TNB */
 	/* Clear messages. */
 	msg_print(NULL);
-#endif /* TNB */
+
+	/* Hack -- erase the message line. */
+	prt("", 0, 0);
 
 	/* Note that the player is not dead */
-	(void) strcpy(died_from, "(alive and well)");
+	(void)strcpy(p_ptr->died_from, "(alive and well)");
 }
-
-
-#ifdef TNB_BACKUP
-void do_cmd_backup_game(void)
-{
-	/* Handle stuff */
-	handle_stuff();
-
-	/* The player is not dead */
-	strcpy(died_from, "(saved)");
-
-	/* Forbid suspend */
-	signals_ignore_tstp();
-
-	/* Save the player */
-	if (!save_player_backup())
-	{
-		prompt_print("Saving game... failed!");
-	}
-
-	/* Allow suspend again */
-	signals_handle_tstp();
-
-	/* Note that the player is not dead */
-	strcpy(died_from, "(alive and well)");
-}
-#endif /* TNB_BACKUP */
 
 
 /*
@@ -4502,91 +3932,12 @@ void do_cmd_backup_game(void)
  */
 void do_cmd_save_and_exit(void)
 {
-	alive = FALSE;
+	p_ptr->playing = FALSE;
 
 	/* Leaving */
 	p_ptr->leaving = TRUE;
 }
 
-
-/*
- * How much valuable stuff do we carry. Returns total cost of all found
- * items currently in equipment (ie. those that haven't been storebought
- * or started with)
- */
-
-static long equip_value(void)
-{
-	object_type *o_ptr;
-	long total = 0L;
-	int i;
-
-	for (i = 1; i < INVEN_TOTAL; i++)
-	{
-		o_ptr = &inventory[i];
-
-		if (o_ptr->ident & IDENT_STOREB)
-			continue;
-		if (!(o_ptr->ident & IDENT_KNOWN))
-			continue;
-		total += object_value(o_ptr);
-	}
-
-	return (total);
-
-}
-
-/*
- * Hack -- Calculates the total number of points earned         -JWT-
- * Now with up to 80% penalty for having mutations & other extra things  -GSN-
- * Fixed this up to be "fairer" -CK-
- */
-long total_points(void)
-{
-	long temp;
-	long mult = 0;
-
-	if (preserve_mode)
-		mult -= 10;	/* Penalize preserve, maximize modes */
-	if (maximize_mode)
-		mult -= 15;
-	if (stupid_monsters)
-		mult -= 20;	/* AI is not that big a deal (yet) */
-	if (vanilla_town)
-		mult += 5; /* Vanilla town is harder */
-	if (ironman_hard_quests)
-		mult += 10;	/* so are hard quests */
-
-	/* Not too much of a reward since some people like playing with this. */
-	if (ironman_small_levels)
-		mult += 5;
-
-	if (ironman_downward)
-		mult += 10;
-	if (ironman_empty_levels)
-		mult += 10;
-	if (ironman_nightmare)
-		mult += 20;
-	if (ironman_rooms)
-		mult += 10;
-
-	if (mult < 5)
-		mult = 5; /* At least 5% of the original score */
-
-	temp = p_ptr->max_exp + (100 * p_ptr->max_dlv);
-
-	temp = (temp * mult / race_info[p_ptr->prace].r_exp);
-
-	temp += (long) (equip_value() / 10);
-
-	if (ironman_downward)
-		temp *= 2;
-
-	return (temp);
-}
-
-
-#if 0 /* TNB */
 
 /*
  * Centers a string within a 31 character string		-JWT-
@@ -4602,10 +3953,9 @@ static void center_string(char *buf, cptr str)
 	j = 15 - i / 2;
 
 	/* Mega-Hack */
-	(void) sprintf(buf, "%*s%s%*s", j, "", str, 31 - i - j, "");
+	(void)sprintf(buf, "%*s%s%*s", j, "", str, 31 - i - j, "");
 }
 
-#endif /* TNB */
 
 #if 0
 /*
@@ -4618,21 +3968,21 @@ static void center_string(char *buf, cptr str)
  */
 static void make_bones(void)
 {
-	FILE *fp;
+	FILE                *fp;
 
-	char str[1024];
+	char                str[1024];
 
 
 	/* Ignore wizards and borgs */
-	if (!(noscore & 0x00FF))
+	if (!(p_ptr->noscore & 0x00FF))
 	{
 		/* Ignore people who die in town */
-		if (dun_level)
+		if (p_ptr->depth)
 		{
 			char tmp[128];
 
 			/* XXX XXX XXX "Bones" name */
-			sprintf(tmp, "bone.%03d", dun_level);
+			sprintf(tmp, "bone.%03d", p_ptr->depth);
 
 			/* Build the filename */
 			path_build(str, 1024, ANGBAND_DIR_BONE, tmp);
@@ -4641,12 +3991,10 @@ static void make_bones(void)
 			fp = my_fopen(str, "r");
 
 			/* Close it right away */
-			if (fp)
-				my_fclose(fp);
+			if (fp) my_fclose(fp);
 
 			/* Do not over-write a previous ghost */
-			if (fp)
-				return;
+			if (fp) return;
 
 			/* File type is "TEXT" */
 			FILE_TYPE(FILE_TYPE_TEXT);
@@ -4655,8 +4003,7 @@ static void make_bones(void)
 			fp = my_fopen(str, "w");
 
 			/* Not allowed to write it?  Weird. */
-			if (!fp)
-				return;
+			if (!fp) return;
 
 			/* Save the info */
 			fprintf(fp, "%s\n", player_name);
@@ -4671,12 +4018,11 @@ static void make_bones(void)
 }
 #endif
 
-#if 0 /* TNB */
 
 /*
  * Redefinable "print_tombstone" action
  */
-bool(*tombstone_aux) (void) = NULL;
+bool (*tombstone_aux)(void) = NULL;
 
 
 /*
@@ -4690,22 +4036,22 @@ static void print_tomb(void)
 	if (tombstone_aux)
 	{
 		/* Use tombstone hook */
-		done = (*tombstone_aux) ();
+		done = (*tombstone_aux)();
 	}
 
 	/* Print the text-tombstone */
 	if (!done)
 	{
-		cptr p;
+		cptr	p;
 
-		char tmp[160];
+		char	tmp[160];
 
-		char buf[1024];
-		char dummy[80];
+		char	buf[1024];
+		char    dummy[80];
 
-		FILE *fp;
+		FILE        *fp;
 
-		time_t ct = time((time_t) 0);
+		time_t	ct = time((time_t)0);
 
 
 		/* Clear screen */
@@ -4735,7 +4081,7 @@ static void print_tomb(void)
 
 
 		/* King or Queen */
-		if (total_winner || (p_ptr->lev > PY_MAX_LEVEL))
+		if (p_ptr->total_winner || (p_ptr->lev > PY_MAX_LEVEL))
 		{
 			p = "Magnificent";
 		}
@@ -4743,7 +4089,7 @@ static void print_tomb(void)
 		/* Normal */
 		else
 		{
-			p = player_title[p_ptr->pclass][(p_ptr->lev - 1) / 5];
+			p =  player_title[p_ptr->pclass][(p_ptr->lev - 1) / 5];
 		}
 
 		center_string(buf, player_name);
@@ -4759,41 +4105,39 @@ static void print_tomb(void)
 		center_string(buf, cp_ptr->title);
 		put_str(buf, 10, 11);
 
-		(void) sprintf(tmp, "Level: %d", (int) p_ptr->lev);
+		(void)sprintf(tmp, "Level: %d", (int)p_ptr->lev);
 		center_string(buf, tmp);
 		put_str(buf, 11, 11);
 
-		(void) sprintf(tmp, "Exp: %ld", (long) p_ptr->exp);
+		(void)sprintf(tmp, "Exp: %ld", (long)p_ptr->exp);
 		center_string(buf, tmp);
 		put_str(buf, 12, 11);
 
-		(void) sprintf(tmp, "AU: %ld", (long) p_ptr->au);
+		(void)sprintf(tmp, "AU: %ld", (long)p_ptr->au);
 		center_string(buf, tmp);
 		put_str(buf, 13, 11);
 
-		(void) sprintf(tmp, "Killed on Level %d", dun_level);
+		(void)sprintf(tmp, "Killed on Level %d", p_ptr->depth);
 		center_string(buf, tmp);
 		put_str(buf, 14, 11);
 
 
-		if (strlen(died_from) > 24)
+		if (strlen(p_ptr->died_from) > 24)
 		{
-			strncpy(dummy, died_from, 24);
+			strncpy(dummy, p_ptr->died_from, 24);
 			dummy[24] = '\0';
-			(void) sprintf(tmp, "by %s.", dummy);
+			(void)sprintf(tmp, "by %s.", dummy);
 		}
 		else
-			(void) sprintf(tmp, "by %s.", died_from);
+			(void)sprintf(tmp, "by %s.", p_ptr->died_from);
 
 		center_string(buf, tmp);
 		put_str(buf, 15, 11);
 
 
-		(void) sprintf(tmp, "%-.24s", ctime(&ct));
+		(void)sprintf(tmp, "%-.24s", ctime(&ct));
 		center_string(buf, tmp);
 		put_str(buf, 17, 11);
-
-		msg_format("Goodbye, %s!", player_name);
 	}
 }
 
@@ -4803,9 +4147,9 @@ static void print_tomb(void)
  */
 static void show_info(void)
 {
-	int i, j, k, l;
-	object_type *o_ptr;
-	store_type *st_ptr;
+	int             i, j, k, l;
+	object_type		*o_ptr;
+	store_type		*st_ptr;
 
 	/* Hack -- Know everything in the inven/equip */
 	for (i = 0; i < INVEN_TOTAL; i++)
@@ -4813,32 +4157,46 @@ static void show_info(void)
 		o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Aware and Known */
 		object_aware(o_ptr);
 		object_known(o_ptr);
 		o_ptr->ident |= IDENT_MENTAL;
+
+		/* Save all the known flags */
+		o_ptr->kn_flags1 = o_ptr->flags1;
+		o_ptr->kn_flags2 = o_ptr->flags2;
+		o_ptr->kn_flags3 = o_ptr->flags3;
 	}
 
 	for (i = 1; i < max_towns; i++)
 	{
-		st_ptr = &town[i].store[STORE_HOME];
-
-		/* Hack -- Know everything in the home */
-		for (j = 0; j < st_ptr->stock_num; j++)
+		for (j = 0; j < town[i].numstores; j++)
 		{
-			o_ptr = &st_ptr->stock[j];
+			st_ptr = &town[i].store[j];
+			
+			if (st_ptr->type == BUILD_STORE_HOME)
+			{
+				/* Hack -- Know everything in the home */
+				for (k = 0; k < st_ptr->stock_num; k++)
+				{
+					o_ptr = &st_ptr->stock[k];
 
-			/* Skip non-objects */
-			if (!o_ptr->k_idx)
-				continue;
+					/* Skip non-objects */
+					if (!o_ptr->k_idx) continue;
 
-			/* Aware and Known */
-			object_aware(o_ptr);
-			object_known(o_ptr);
-			o_ptr->ident |= IDENT_MENTAL;
+					/* Aware and Known */
+					object_aware(o_ptr);
+					object_known(o_ptr);
+					o_ptr->ident |= IDENT_MENTAL;
+
+					/* Save all the known flags */
+					o_ptr->kn_flags1 = o_ptr->flags1;
+					o_ptr->kn_flags2 = o_ptr->flags2;
+					o_ptr->kn_flags3 = o_ptr->flags3;
+				}
+			}
 		}
 	}
 
@@ -4848,128 +4206,258 @@ static void show_info(void)
 	/* Handle stuff */
 	handle_stuff();
 
-	/* Flush all input keys */
-	flush();
-
-	/* Flush messages */
-	msg_print(NULL);
-
-
-	/* Describe options */
-	prt("You may now dump a character record to one or more files.", 21,
-		0);
-	prt("Then, hit RETURN to see the character, or ESC to abort.", 22, 0);
-
-	/* Dump character records as requested */
-	while (TRUE)
-	{
-		char out_val[160];
-
-		/* Prompt */
-		put_str("Filename: ", 23, 0);
-
-		/* Default */
-		strcpy(out_val, "");
-
-		/* Ask for filename (or abort) */
-		if (!askfor_aux(out_val, 60))
-			return;
-
-		/* Return means "show on screen" */
-		if (!out_val[0])
-			break;
-
-		/* Save screen */
-		screen_save();
-
-		/* Dump a character file */
-		(void) file_character(out_val, TRUE);
-
-		/* Load screen */
-		screen_load();
-	}
-
-
 	/* Display player */
 	display_player(DISPLAY_PLAYER_STANDARD);
 
 	/* Prompt for inventory */
 	prt("Hit any key to see more information (ESC to abort): ", 23, 0);
 
+	/* Flush keys */
+	flush();
+
 	/* Allow abort at this point */
-	if (inkey() == ESCAPE)
-		return;
+	if (inkey() == ESCAPE) return;
 
 
 	/* Show equipment and inventory */
-
-	/* Equipment -- if any */
-	if (equip_cnt)
+	if (p_ptr->equip_cnt)
 	{
 		Term_clear();
+
+		/* Equipment -- if any */
 		item_tester_full = TRUE;
 		show_equip();
+
 		prt("You are using: -more-", 0, 0);
-		if (inkey() == ESCAPE)
-			return;
+
+		/* Flush keys */
+		flush();
+
+		if (inkey() == ESCAPE) return;
 	}
 
-	/* Inventory -- if any */
-	if (inven_cnt)
+
+	if (p_ptr->inven_cnt)
 	{
 		Term_clear();
+
+		/* Inventory -- if any */
 		item_tester_full = TRUE;
 		show_inven();
+
 		prt("You are carrying: -more-", 0, 0);
-		if (inkey() == ESCAPE)
-			return;
+
+		/* Flush keys */
+		flush();
+
+		if (inkey() == ESCAPE) return;
 	}
-
-	/* Homes in the different towns */
-	for (l = 1; l < max_towns; l++)
+	
+	for (i = 1; i < max_towns; i++)
 	{
-		st_ptr = &town[l].store[STORE_HOME];
-
-		/* Home -- if anything there */
-		if (st_ptr->stock_num)
+		for (l = 0; l < town[i].numstores; l++)
 		{
-			/* Display contents of the home */
-			for (k = 0, i = 0; i < st_ptr->stock_num; k++)
+			st_ptr = &town[i].store[l];
+			
+			if (st_ptr->type == BUILD_STORE_HOME)
 			{
-				/* Clear screen */
-				Term_clear();
-
-				/* Show 12 items */
-				for (j = 0; (j < 12) && (i < st_ptr->stock_num); j++, i++)
+				/* Home -- if anything there */
+				if (st_ptr->stock_num)
 				{
-					char o_name[80];
-					char tmp_val[80];
+					/* Display contents of the home */
+					for (k = 0, i = 0; i < st_ptr->stock_num; k++)
+					{
+						/* Clear screen */
+						Term_clear();
 
-					/* Acquire item */
-					o_ptr = &st_ptr->stock[i];
+						/* Show 12 items */
+						for (j = 0; (j < 12) && (i < st_ptr->stock_num);
+							 j++, i++)
+						{
+							char o_name[80];
+							char tmp_val[80];
 
-					/* Print header, clear line */
-					sprintf(tmp_val, "%c) ", I2A(j));
-					prt(tmp_val, j + 2, 4);
+							/* Acquire item */
+							o_ptr = &st_ptr->stock[i];
 
-					/* Display object description */
-					object_desc(o_name, o_ptr, TRUE, 3);
-					c_put_str(tval_to_attr[o_ptr->tval], o_name, j + 2, 7);
+							/* Print header, clear line */
+							sprintf(tmp_val, "%c) ", I2A(j));
+							prt(tmp_val, j+2, 4);
+
+							/* Display object description */
+							object_desc(o_name, o_ptr, TRUE, 3);
+							c_put_str(tval_to_attr[o_ptr->tval], o_name, j+2,
+								 7);
+						}
+
+						/* Caption */
+						prt(format("Your home contains (page %d): -more-", k+1), 0, 0);
+
+						/* Flush keys */
+						flush();
+		
+						/* Wait for it */
+						if (inkey() == ESCAPE) return;
+					}
 				}
-
-				/* Caption */
-				prt(format("Your home contains (page %d): -more-", k + 1),
-					0, 0);
-
-				/* Wait for it */
-				if (inkey() == ESCAPE)
-					return;
 			}
 		}
 	}
 }
 
+
+static void close_game_handle_death(void)
+{
+	char ch;
+
+	/* Handle retirement */
+	if (p_ptr->total_winner)
+	{
+		/* Save winning message to notes file. */
+		if (take_notes)
+		{
+			add_note_type(NOTE_WINNER);
+		}
+
+		kingly();
+	}
+
+	/* Save memories */
+	if (!munchkin_death || get_check("Save death? "))
+	{
+		if (!save_player()) msg_print("death save failed!");
+	}
+
+#if 0
+	/* Dump bones file */
+	make_bones();
+#endif
+
+	/* Inform notes file that you are dead */
+	if (take_notes)
+	{
+		char long_day[30];
+		char buf[80];
+		time_t ct = time((time_t*)NULL);
+
+		/* Get the date */
+		(void)strftime(long_day, 30, "%Y-%m-%d at %H:%M:%S", localtime(&ct));
+
+		/* Create string */
+		sprintf(buf, "\n%s was killed by %s on %s\n", player_name,
+			p_ptr->died_from, long_day);
+
+		/* Output to the notes file */
+		output_note(buf);
+	}
+
+	/* Enter player in high score list */
+	enter_score();
+
+#if 1 /* TNB */
+	/* Show graphical Tomb window */
+	angtk_eval("angband_display", "tomb", "show", NULL);
+
+	/* Show graphical Highscore window */
+	angtk_eval("angband_display", "highscore", "show", NULL);
+
+	return;
+#else /* TNB */
+	/* You are dead */
+	print_tomb();
+
+	/* Describe options */
+	prt("(D) Dump char record  (C) Show char info  (T) Show top scores  (ESC) Exit", 22, 0);
+
+	/* Flush messages */
+	msg_print(NULL);
+
+	/* Flush all input keys */
+	flush();
+
+	/* Save screen here out of loop to avoid saving more than once */
+	Term_save();
+
+	/* Player selection */
+	while (TRUE)
+	{
+		/* Load screen */
+		Term_load();
+
+		/* Flush all input keys */
+		flush();
+
+		ch = inkey();
+
+		switch (ch)
+		{
+			case ESCAPE:
+			{
+				/* Flush the keys */
+				flush();
+
+				if (get_check("Do you really want to exit? "))
+				{
+					/* Save dead player */
+					if (!save_player())
+					{
+						msg_print("Death save failed!");
+						msg_print(NULL);
+					}
+
+#if 0
+					/* Dump bones file */
+					make_bones();
+#endif
+					/* Go home, we're done */
+					return;
+				}
+				else
+				{
+					break;
+				}
+			}
+
+			case 'd':
+			case 'D':
+			{
+				/* Dump char file */
+				char tmp[160] = "";
+
+				/* Prompt */
+				put_str("Filename: ", 23, 0);
+
+				/* Ask for filename (or abort) */
+				if (!askfor_aux(tmp, 60)) continue;
+
+				/* Ignore Return */
+				if (!tmp[0]) continue;
+
+				/* Dump a character file */
+				(void)file_character(tmp, FALSE);
+
+				break;
+			}
+
+			case 'c':
+			case 'C':
+			{
+				/* Show char info */
+				show_info();
+				break;
+			}
+
+			case 't':
+			case 'T':
+			{
+				/* Show top twenty */
+				top_twenty();
+				break;
+			}
+		}
+	}
 #endif /* TNB */
+}
 
 
 /*
@@ -4981,7 +4469,6 @@ void close_game(void)
 {
 	char buf[1024];
 
-
 	/* Handle stuff */
 	handle_stuff();
 
@@ -4990,7 +4477,6 @@ void close_game(void)
 
 	/* Flush the input */
 	flush();
-
 
 	/* No suspending now */
 	signals_ignore_tstp();
@@ -5006,69 +4492,13 @@ void close_game(void)
 	/* Open the high score file, for reading/writing */
 	highscore_fd = fd_open(buf, O_RDWR);
 
-
-#if 1 /* TNB */
-
-	/* Handle death */
-	if (death)
+	if (p_ptr->is_dead)
 	{
-		bool death_save = TRUE;
-
-		if (munchkin_death && !get_check("Save death? "))
-			death_save = FALSE;
-
-		/* Handle retirement */
-		if (total_winner)
-		{
-			/* Save winning message to notes file. */
-			if (take_notes)
-			{
-				add_note_type(NOTE_WINNER);
-			}
-
-			kingly();
-		}
-
-		/* Tomb */
-		angtk_eval("angband_display", "tomb", "show", NULL);
-
-		/* Save memories */
-		if (death_save && !save_player())
-		{
-			/* error message */
-			angtk_eval("tk_messageBox", "-icon", "error", "-message",
-				"Death save failed!", NULL);
-		}
-
-#if 0
-		/* Dump bones file */
-		make_bones();
-#endif
-
-		/* Inform notes file that you are dead */
-		if (take_notes)
-		{
-			char long_day[30];
-			char buf[80];
-			time_t ct = time((time_t *) NULL);
-
-			/* Get the date */
-			strftime(long_day, 30, "%Y-%m-%d at %H:%M:%S", localtime(&ct));
-
-			/* Create string */
-			sprintf(buf, "\n%s was killed by %s on %s\n", player_name,
-				died_from, long_day);
-
-			/* Output to the notes file */
-			output_note(buf);
-		}
-
-		/* Handle score, show Top scores */
-		top_twenty();
-		angtk_eval("angband_display", "highscore", "show", NULL);
+		/* Handle death */
+		close_game_handle_death();
 	}
 
-	/* Quit without saving */
+	/* Quit without saving -- TNB */
 	else if (exit_skip_save)
 	{
 		/* Nothing */
@@ -5077,74 +4507,6 @@ void close_game(void)
 	/* Still alive */
 	else
 	{
-		/* If note-taking enabled, write session end to notes file */
-		if (take_notes)
-		{
-			add_note_type(NOTE_SAVE_GAME);
-		}
-
-		/* Save the game */
-		do_cmd_save_game(FALSE);
-	}
-
-#else /* TNB */
-
-	/* Handle death */
-	if (death)
-	{
-		/* Handle retirement */
-		if (total_winner)
-		{
-			/* Save winning message to notes file. */
-			if (take_notes)
-			{
-				add_note_type(NOTE_WINNER);
-			}
-
-			kingly();
-		}
-
-		/* Save memories */
-		if (!munchkin_death || get_check("Save death? "))
-			if (!save_player())
-				msg_print("death save failed!");
-
-#if 0
-		/* Dump bones file */
-		make_bones();
-#endif
-
-		/* Inform notes file that you are dead */
-		if (take_notes)
-		{
-			char long_day[30];
-			char buf[80];
-			time_t ct = time((time_t *) NULL);
-
-			/* Get the date */
-			strftime(long_day, 30, "%Y-%m-%d at %H:%M:%S", localtime(&ct));
-
-			/* Create string */
-			sprintf(buf, "\n%s was killed by %s on %s\n", player_name,
-				died_from, long_day);
-
-			/* Output to the notes file */
-			output_note(buf);
-		}
-
-		/* You are dead */
-		print_tomb();
-
-		/* Show more info */
-		show_info();
-
-		/* Handle score, show Top scores */
-		(void) top_twenty();
-	}
-
-	/* Still alive */
-	else
-	{
 		/* Save the game */
 		do_cmd_save_game(FALSE);
 
@@ -5154,28 +4516,27 @@ void close_game(void)
 			add_note_type(NOTE_SAVE_GAME);
 		}
 
+#if 0 /* TNB */
 		/* Prompt for scores XXX XXX XXX */
 		prt("Press Return (or Escape).", 0, 40);
 
 		/* Predict score (or ESCAPE) */
-		if (inkey() != ESCAPE)
-			predict_score();
+		if (inkey() != ESCAPE) predict_score();
+#endif /* TNB */
 	}
 
-#endif /* TNB */
 
 	/* Shut the high score file */
-	(void) fd_close(highscore_fd);
+	(void)fd_close(highscore_fd);
 
 	/* Forget the high score fd */
 	highscore_fd = -1;
-
 
 	/* Allow suspending now */
 	signals_handle_tstp();
 
 	/* Last call -- TNB */
-	angtk_eval("angband_close_game", NULL);	/* TNB */
+	angtk_eval("angband_close_game", NULL); /* TNB */
 }
 
 
@@ -5191,8 +4552,7 @@ void close_game(void)
 void exit_game_panic(void)
 {
 	/* If nothing important has happened, just quit */
-	if (!character_generated || character_saved)
-		quit("panic");
+	if (!character_generated || character_saved) quit("panic");
 
 	/* Mega-Hack -- see "msg_print()" */
 	msg_flag = FALSE;
@@ -5201,24 +4561,22 @@ void exit_game_panic(void)
 	prt("", 0, 0);
 
 	/* Hack -- turn off some things */
-	disturb(1, 0);
+	disturb(TRUE);
 
 	/* Mega-Hack -- Delay death */
-	if (p_ptr->chp < 0)
-		death = FALSE;
+	if (p_ptr->chp < 0) p_ptr->is_dead = FALSE;
 
 	/* Hardcode panic save */
-	panic_save = 1;
+	p_ptr->panic_save = 1;
 
 	/* Forbid suspend */
 	signals_ignore_tstp();
 
 	/* Indicate panic save */
-	(void) strcpy(died_from, "(panic save)");
+	(void)strcpy(p_ptr->died_from, "(panic save)");
 
 	/* Panic save, or get worried */
-	if (!save_player())
-		quit("panic save failed!");
+	if (!save_player()) quit("panic save failed!");
 
 	/* Successful panic save */
 	quit("panic save succeeded!");
@@ -5231,12 +4589,9 @@ void exit_game_panic(void)
  */
 errr get_rnd_line(cptr file_name, int entry, char *output)
 {
-	FILE *fp;
-	char buf[1024];
-	int line, counter, test, numentries;
-	int line_num = 0;
-	bool found = FALSE;
-
+	FILE    *fp;
+	char    buf[1024];
+	int     line, counter, test, numentries;
 
 	/* Build the filename */
 	path_build(buf, 1024, ANGBAND_DIR_FILE, file_name);
@@ -5245,8 +4600,7 @@ errr get_rnd_line(cptr file_name, int entry, char *output)
 	fp = my_fopen(buf, "r");
 
 	/* Failed */
-	if (!fp)
-		return (-1);
+	if (!fp) return (-1);
 
 	/* Find the entry of the monster */
 	while (TRUE)
@@ -5254,34 +4608,23 @@ errr get_rnd_line(cptr file_name, int entry, char *output)
 		/* Get a line from the file */
 		if (my_fgets(fp, buf, 1024) == 0)
 		{
-			/* Count the lines */
-			line_num++;
-
 			/* Look for lines starting with 'N:' */
 			if ((buf[0] == 'N') && (buf[1] == ':'))
 			{
 				/* Allow default lines */
-				if (buf[2] == '*')
-				{
-					/* Default lines */
-					found = TRUE;
-					break;
-				}
+				if (buf[2] == '*') break;
+
 				/* Get the monster number */
 				else if (sscanf(&(buf[2]), "%d", &test) != EOF)
 				{
 					/* Is it the right monster? */
-					if (test == entry)
-					{
-						found = TRUE;
-						break;
-					}
+					if (test == entry) break;
 				}
 				else
 				{
 					/* Error while converting the monster number */
-					msg_format("Error in line %d of %s!", line_num,
-						file_name);
+					msg_print("Error - end of file.");
+
 					my_fclose(fp);
 					return (-1);
 				}
@@ -5302,9 +4645,6 @@ errr get_rnd_line(cptr file_name, int entry, char *output)
 		/* Get the line */
 		if (my_fgets(fp, buf, 1024) == 0)
 		{
-			/* Count the lines */
-			line_num++;
-
 			/* Look for the number of entries */
 			if (isdigit(buf[0]))
 			{
@@ -5315,11 +4655,8 @@ errr get_rnd_line(cptr file_name, int entry, char *output)
 		}
 		else
 		{
-			/* Count the lines */
-			line_num++;
-
 			/* Reached end of file without finding the number */
-			msg_format("Error in line %d of %s!", line_num, file_name);
+			msg_print("Error - end of file.");
 
 			my_fclose(fp);
 			return (-1);
@@ -5329,25 +4666,16 @@ errr get_rnd_line(cptr file_name, int entry, char *output)
 	if (numentries > 0)
 	{
 		/* Grab an appropriate line number */
-		line = rand_int(numentries);
+		line = randint1(numentries);
 
 		/* Get the random line */
-		for (counter = 0; counter <= line; counter++)
+		for (counter = 0; counter < line; counter++)
 		{
-			/* Count the lines */
-			line_num++;
-
 			/* Try to read the line */
-			if (my_fgets(fp, buf, 1024) == 0)
-			{
-				/* Found the line */
-				if (counter == line)
-					break;
-			}
-			else
+			if (my_fgets(fp, buf, 1024) != 0)
 			{
 				/* Error - End of file */
-				msg_format("Error in line %d of %s!", line_num, file_name);
+				msg_format("Error - end of file.");
 
 				my_fclose(fp);
 				return (-1);
@@ -5359,6 +4687,9 @@ errr get_rnd_line(cptr file_name, int entry, char *output)
 	}
 	else
 	{
+		/* Close the file */
+		my_fclose(fp);
+
 		return (-1);
 	}
 
@@ -5384,7 +4715,7 @@ errr get_rnd_line(cptr file_name, int entry, char *output)
 static void handle_signal_suspend(int sig)
 {
 	/* Disable handler */
-	(void) signal(sig, SIG_IGN);
+	(void)signal(sig, SIG_IGN);
 
 #ifdef SIGSTOP
 
@@ -5395,7 +4726,7 @@ static void handle_signal_suspend(int sig)
 	Term_xtra(TERM_XTRA_ALIVE, 0);
 
 	/* Suspend ourself */
-	(void) kill(0, SIGSTOP);
+	(void)kill(0, SIGSTOP);
 
 	/* Resume the "Term" */
 	Term_xtra(TERM_XTRA_ALIVE, 1);
@@ -5409,7 +4740,7 @@ static void handle_signal_suspend(int sig)
 #endif
 
 	/* Restore handler */
-	(void) signal(sig, handle_signal_suspend);
+	(void)signal(sig, handle_signal_suspend);
 }
 
 
@@ -5430,12 +4761,11 @@ static void handle_signal_suspend(int sig)
 static void handle_signal_simple(int sig)
 {
 	/* Disable handler */
-	(void) signal(sig, SIG_IGN);
+	(void)signal(sig, SIG_IGN);
 
 
 	/* Nothing to save, just quit */
-	if (!character_generated || character_saved)
-		quit(NULL);
+	if (!character_generated || character_saved) quit(NULL);
 
 
 	/* Count the signals */
@@ -5443,10 +4773,10 @@ static void handle_signal_simple(int sig)
 
 
 	/* Terminate dead characters */
-	if (death)
+	if (p_ptr->is_dead)
 	{
 		/* Mark the savefile */
-		(void) strcpy(died_from, "Abortion");
+		(void)strcpy(p_ptr->died_from, "Abortion");
 
 		/* Close stuff */
 		close_game();
@@ -5459,13 +4789,13 @@ static void handle_signal_simple(int sig)
 	else if (signal_count >= 5)
 	{
 		/* Cause of "death" */
-		(void) strcpy(died_from, "Interrupting");
+		(void)strcpy(p_ptr->died_from, "Interrupting");
 
 		/* Stop playing */
-		alive = FALSE;
+		p_ptr->playing = FALSE;
 
 		/* Suicide */
-		death = TRUE;
+		p_ptr->is_dead = TRUE;
 
 		/* Leaving */
 		p_ptr->leaving = TRUE;
@@ -5501,7 +4831,7 @@ static void handle_signal_simple(int sig)
 	}
 
 	/* Restore handler */
-	(void) signal(sig, handle_signal_simple);
+	(void)signal(sig, handle_signal_simple);
 }
 
 
@@ -5511,12 +4841,11 @@ static void handle_signal_simple(int sig)
 static void handle_signal_abort(int sig)
 {
 	/* Disable handler */
-	(void) signal(sig, SIG_IGN);
+	(void)signal(sig, SIG_IGN);
 
 
 	/* Nothing to save, just quit */
-	if (!character_generated || character_saved)
-		quit(NULL);
+	if (!character_generated || character_saved) quit(NULL);
 
 
 	/* Clear the bottom line */
@@ -5524,7 +4853,7 @@ static void handle_signal_abort(int sig)
 
 	/* Give a warning */
 	Term_putstr(0, 23, -1, TERM_RED,
-		"A gruesome software bug LEAPS out at you!");
+	            "A gruesome software bug LEAPS out at you!");
 
 	/* Message */
 	Term_putstr(45, 23, -1, TERM_RED, "Panic save...");
@@ -5533,10 +4862,10 @@ static void handle_signal_abort(int sig)
 	Term_fresh();
 
 	/* Panic Save */
-	panic_save = 1;
+	p_ptr->panic_save = 1;
 
 	/* Panic save */
-	(void) strcpy(died_from, "(panic save)");
+	(void)strcpy(p_ptr->died_from, "(panic save)");
 
 	/* Forbid suspend */
 	signals_ignore_tstp();
@@ -5570,7 +4899,7 @@ void signals_ignore_tstp(void)
 {
 
 #ifdef SIGTSTP
-	(void) signal(SIGTSTP, SIG_IGN);
+	(void)signal(SIGTSTP, SIG_IGN);
 #endif
 
 }
@@ -5582,7 +4911,7 @@ void signals_handle_tstp(void)
 {
 
 #ifdef SIGTSTP
-	(void) signal(SIGTSTP, handle_signal_suspend);
+	(void)signal(SIGTSTP, handle_signal_suspend);
 #endif
 
 }
@@ -5595,84 +4924,84 @@ void signals_init(void)
 {
 
 #ifdef SIGHUP
-	(void) signal(SIGHUP, SIG_IGN);
+	(void)signal(SIGHUP, SIG_IGN);
 #endif
 
 
 #ifdef SIGTSTP
-	(void) signal(SIGTSTP, handle_signal_suspend);
+	(void)signal(SIGTSTP, handle_signal_suspend);
 #endif
 
 
 #ifdef SIGINT
-	(void) signal(SIGINT, handle_signal_simple);
+	(void)signal(SIGINT, handle_signal_simple);
 #endif
 
 #ifdef SIGQUIT
-	(void) signal(SIGQUIT, handle_signal_simple);
+	(void)signal(SIGQUIT, handle_signal_simple);
 #endif
 
 
 #ifdef SIGFPE
-	(void) signal(SIGFPE, handle_signal_abort);
+	(void)signal(SIGFPE, handle_signal_abort);
 #endif
 
 #ifdef SIGILL
-	(void) signal(SIGILL, handle_signal_abort);
+	(void)signal(SIGILL, handle_signal_abort);
 #endif
 
 #ifdef SIGTRAP
-	(void) signal(SIGTRAP, handle_signal_abort);
+	(void)signal(SIGTRAP, handle_signal_abort);
 #endif
 
 #ifdef SIGIOT
-	(void) signal(SIGIOT, handle_signal_abort);
+	(void)signal(SIGIOT, handle_signal_abort);
 #endif
 
 #ifdef SIGKILL
-	(void) signal(SIGKILL, handle_signal_abort);
+	(void)signal(SIGKILL, handle_signal_abort);
 #endif
 
 #ifdef SIGBUS
-	(void) signal(SIGBUS, handle_signal_abort);
+	(void)signal(SIGBUS, handle_signal_abort);
 #endif
 
 #ifdef SIGSEGV
-	(void) signal(SIGSEGV, handle_signal_abort);
+	(void)signal(SIGSEGV, handle_signal_abort);
 #endif
 
 #ifdef SIGTERM
-	(void) signal(SIGTERM, handle_signal_abort);
+	(void)signal(SIGTERM, handle_signal_abort);
 #endif
 
 #ifdef SIGPIPE
-	(void) signal(SIGPIPE, handle_signal_abort);
+	(void)signal(SIGPIPE, handle_signal_abort);
 #endif
 
 #ifdef SIGEMT
-	(void) signal(SIGEMT, handle_signal_abort);
+	(void)signal(SIGEMT, handle_signal_abort);
 #endif
 
 #ifdef SIGDANGER
-	(void) signal(SIGDANGER, handle_signal_abort);
+	(void)signal(SIGDANGER, handle_signal_abort);
 #endif
 
 #ifdef SIGSYS
-	(void) signal(SIGSYS, handle_signal_abort);
+	(void)signal(SIGSYS, handle_signal_abort);
 #endif
 
 #ifdef SIGXCPU
-	(void) signal(SIGXCPU, handle_signal_abort);
+	(void)signal(SIGXCPU, handle_signal_abort);
 #endif
 
 #ifdef SIGPWR
-	(void) signal(SIGPWR, handle_signal_abort);
+	(void)signal(SIGPWR, handle_signal_abort);
 #endif
 
 }
 
 
-#else /* HANDLE_SIGNALS */
+#else	/* HANDLE_SIGNALS */
 
 
 /*
@@ -5696,4 +5025,4 @@ void signals_init(void)
 {
 }
 
-#endif /* HANDLE_SIGNALS */
+#endif	/* HANDLE_SIGNALS */

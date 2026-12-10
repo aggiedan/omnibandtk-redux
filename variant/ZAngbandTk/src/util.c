@@ -1,13 +1,12 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/07/19 13:51:18 $ */
 /* File: util.c */
 
 /* Purpose: Angband utilities -BEN- */
 
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+
+
 
 
 #ifndef HAS_MEMSET
@@ -21,43 +20,11 @@
 char *memset(char *s, int c, huge n)
 {
 	char *t;
-	for (t = s; len--;)
-		*t++ = c;
+	for (t = s; n--; ) *t++ = c;
 	return (s);
 }
 
 #endif
-
-
-#if 0
-#ifndef HAS_STRICMP
-
-/*
- * For those systems that don't have "stricmp()"
- *
- * Compare the two strings "a" and "b" ala "strcmp()" ignoring case.
- */
-int stricmp(cptr a, cptr b)
-{
-	cptr s1, s2;
-	char z1, z2;
-
-	/* Scan the strings */
-	for (s1 = a, s2 = b; TRUE; s1++, s2++)
-	{
-		z1 = FORCEUPPER(*s1);
-		z2 = FORCEUPPER(*s2);
-		if (z1 < z2)
-			return (-1);
-		if (z1 > z2)
-			return (1);
-		if (!z1)
-			return (0);
-	}
-}
-
-#endif /* HAS_STRICMP */
-#endif /* 0 */
 
 #ifdef SET_UID
 
@@ -70,14 +37,14 @@ int stricmp(cptr a, cptr b)
  */
 int usleep(huge usecs)
 {
-	struct timeval Timer;
+	struct timeval      Timer;
 
-	int nfds = 0;
+	int                 nfds = 0;
 
 #ifdef FD_SET
-	fd_set *no_fds = NULL;
+	fd_set		*no_fds = NULL;
 #else
-	int *no_fds = NULL;
+	int			*no_fds = NULL;
 #endif
 
 
@@ -86,8 +53,7 @@ int usleep(huge usecs)
 
 
 	/* Paranoia -- No excessive sleeping */
-	if (usecs > 4000000L)
-		core("Illegal usleep() call");
+	if (usecs > 4000000L) core("Illegal usleep() call");
 
 
 	/* Wait for it */
@@ -98,8 +64,7 @@ int usleep(huge usecs)
 	if (select(nfds, no_fds, no_fds, no_fds, &Timer) < 0)
 	{
 		/* Hack -- ignore interrupts */
-		if (errno != EINTR)
-			return -1;
+		if (errno != EINTR) return -1;
 	}
 
 	/* Success */
@@ -127,13 +92,12 @@ void user_name(char *buf, int id)
 	/* Look up the user name */
 	if ((pw = getpwuid(id)))
 	{
-		(void) strcpy(buf, pw->pw_name);
+		(void)strcpy(buf, pw->pw_name);
 		buf[16] = '\0';
 
 #ifdef CAPITALIZE_USER_NAME
 		/* Hack -- capitalize the user name */
-		if (islower(buf[0]))
-			buf[0] = toupper(buf[0]);
+		if (islower(buf[0])) buf[0] = toupper(buf[0]);
 #endif /* CAPITALIZE_USER_NAME */
 
 		return;
@@ -201,17 +165,16 @@ void user_name(char *buf, int id)
  */
 errr path_parse(char *buf, int max, cptr file)
 {
-	cptr u, s;
-	struct passwd *pw;
-	char user[128];
+	cptr		u, s;
+	struct passwd	*pw;
+	char		user[128];
 
 
 	/* Assume no result */
 	buf[0] = '\0';
 
 	/* No file? */
-	if (!file)
-		return (-1);
+	if (!file) return (-1);
 
 	/* File needs no parsing */
 	if (file[0] != '~')
@@ -221,45 +184,38 @@ errr path_parse(char *buf, int max, cptr file)
 	}
 
 	/* Point at the user */
-	u = file + 1;
+	u = file+1;
 
 	/* Look for non-user portion of the file */
 	s = strstr(u, PATH_SEP);
 
 	/* Hack -- no long user names */
-	if (s && (s >= u + sizeof(user)))
-		return (1);
+	if (s && (s >= u + sizeof(user))) return (1);
 
 	/* Extract a user name */
 	if (s)
 	{
 		int i;
-		for (i = 0; u < s; ++i)
-			user[i] = *u++;
+		for (i = 0; u < s; ++i) user[i] = *u++;
 		user[i] = '\0';
 		u = user;
 	}
 
 	/* Look up the "current" user */
-	if (u[0] == '\0')
-		u = getlogin();
+	if (u[0] == '\0') u = getlogin();
 
 	/* Look up a user (or "current" user) */
-	if (u)
-		pw = getpwnam(u);
-	else
-		pw = getpwuid(getuid());
+	if (u) pw = getpwnam(u);
+	else pw = getpwuid(getuid());
 
 	/* Nothing found? */
-	if (!pw)
-		return (1);
+	if (!pw) return (1);
 
 	/* Make use of the info */
-	(void) strcpy(buf, pw->pw_dir);
+	(void)strncpy(buf, pw->pw_dir, max);
 
 	/* Append the rest of the filename, if any */
-	if (s)
-		(void) strcat(buf, s);
+	if (s) (void)strncat(buf, s, max);
 
 	/* Success */
 	return (0);
@@ -278,7 +234,7 @@ errr path_parse(char *buf, int max, cptr file)
 errr path_parse(char *buf, int max, cptr file)
 {
 	/* Accept the filename */
-	(void) strnfmt(buf, max, "%s", file);
+	(void)strnfmt(buf, max, "%s", file);
 
 	/* Success */
 	return (0);
@@ -288,12 +244,14 @@ errr path_parse(char *buf, int max, cptr file)
 #endif /* SET_UID */
 
 
+#ifndef HAVE_MKSTEMP
+
 /*
  * Hack -- acquire a "temporary" file name if possible
  *
  * This filename is always in "system-specific" form.
  */
-errr path_temp(char *buf, int max)
+static errr path_temp(char *buf, int max)
 {
 	cptr s;
 
@@ -301,15 +259,16 @@ errr path_temp(char *buf, int max)
 	s = tmpnam(NULL);
 
 	/* Oops */
-	if (!s)
-		return (-1);
+	if (!s) return (-1);
 
 	/* Format to length */
-	(void) strnfmt(buf, max, "%s", s);
+	(void)strnfmt(buf, max, "%s", s);
 
 	/* Success */
 	return (0);
 }
+
+#endif /* HAVE_MKSTEMP */
 
 
 /*
@@ -325,38 +284,35 @@ errr path_temp(char *buf, int max)
  * Note that this function yields a path which must be "parsed"
  * using the "parse" function above.
  */
-errr path_build(char *buf, int max, cptr path, cptr file)
+void path_build(char *buf, int max, cptr path, cptr file)
 {
 	/* Special file */
 	if (file[0] == '~')
 	{
 		/* Use the file itself */
-		(void) strnfmt(buf, max, "%s", file);
+		(void)strnfmt(buf, max, "%s", file);
 	}
 
 	/* Absolute file, on "normal" systems */
 	else if (prefix(file, PATH_SEP) && !streq(PATH_SEP, ""))
 	{
 		/* Use the file itself */
-		(void) strnfmt(buf, max, "%s", file);
+		(void)strnfmt(buf, max, "%s", file);
 	}
 
 	/* No path given */
 	else if (!path[0])
 	{
 		/* Use the file itself */
-		(void) strnfmt(buf, max, "%s", file);
+		(void)strnfmt(buf, max, "%s", file);
 	}
 
 	/* Path and File */
 	else
 	{
 		/* Build the new path */
-		(void) strnfmt(buf, max, "%s%s%s", path, PATH_SEP, file);
+		(void)strnfmt(buf, max, "%s%s%s", path, PATH_SEP, file);
 	}
-
-	/* Success */
-	return (0);
 }
 
 
@@ -368,8 +324,7 @@ FILE *my_fopen(cptr file, cptr mode)
 	char buf[1024];
 
 	/* Hack -- Try to parse the path */
-	if (path_parse(buf, 1024, file))
-		return (NULL);
+	if (path_parse(buf, 1024, file)) return (NULL);
 
 	/* Attempt to fopen the file anyway */
 	return (fopen(buf, mode));
@@ -379,22 +334,50 @@ FILE *my_fopen(cptr file, cptr mode)
 /*
  * Hack -- replacement for "fclose()"
  */
-errr my_fclose(FILE * fff)
+void my_fclose(FILE *fff)
 {
 	/* Require a file */
-	if (!fff)
-		return (-1);
+	if (!fff) return;
 
 	/* Close, check for error */
-	if (fclose(fff) == EOF)
-		return (1);
-
-	/* Success */
-	return (0);
+	(void)fclose(fff);
 }
 
 
 #endif /* ACORN */
+
+
+#ifdef HAVE_MKSTEMP
+
+FILE *my_fopen_temp(char *buf, int max)
+{
+	int fd;
+
+	/* Prepare the buffer for mkstemp */
+	strncpy(buf, "/tmp/anXXXXXX", max);
+
+	/* Secure creation of a temporary file */
+	fd = mkstemp(buf);
+
+	/* Check the file-descriptor */
+	if (fd < 0) return (NULL);
+
+	/* Return a file stream */
+	return (fdopen(fd, "w"));
+}
+
+#else /* HAVE_MKSTEMP */
+
+FILE *my_fopen_temp(char *buf, int max)
+{
+	/* Generate a temporary filename */
+	if (path_temp(buf, max)) return (NULL);
+
+	/* Open the file */
+	return (my_fopen(buf, "w"));
+}
+
+#endif /* HAVE_MKSTEMP */
 
 
 /*
@@ -404,7 +387,7 @@ errr my_fclose(FILE * fff)
  *
  * Process tabs, strip internal non-printables
  */
-errr my_fgets(FILE * fff, char *buf, huge n)
+errr my_fgets(FILE *fff, char *buf, huge n)
 {
 	huge i = 0;
 
@@ -432,15 +415,13 @@ errr my_fgets(FILE * fff, char *buf, huge n)
 			else if (*s == '\t')
 			{
 				/* Hack -- require room */
-				if (i + 8 >= n)
-					break;
+				if (i + 8 >= n) break;
 
 				/* Append a space */
 				buf[i++] = ' ';
 
 				/* Append some more spaces */
-				while (!(i % 8))
-					buf[i++] = ' ';
+				while (!(i % 8)) buf[i++] = ' ';
 			}
 
 			/* Handle printables */
@@ -450,8 +431,7 @@ errr my_fgets(FILE * fff, char *buf, huge n)
 				buf[i++] = *s;
 
 				/* Check length */
-				if (i >= n)
-					break;
+				if (i >= n) break;
 			}
 		}
 	}
@@ -471,13 +451,13 @@ errr my_fgets(FILE * fff, char *buf, huge n)
  *
  * XXX XXX XXX Process internal weirdness?
  */
-errr my_fputs(FILE * fff, cptr buf, huge n)
+errr my_fputs(FILE *fff, cptr buf, huge n)
 {
 	/* XXX XXX */
 	n = n ? n : 0;
 
 	/* Dump, ignore errors */
-	(void) fprintf(fff, "%s\n", buf);
+	(void)fprintf(fff, "%s\n", buf);
 
 	/* Success */
 	return (0);
@@ -537,11 +517,10 @@ errr fd_kill(cptr file)
 	char buf[1024];
 
 	/* Hack -- Try to parse the path */
-	if (path_parse(buf, 1024, file))
-		return (-1);
+	if (path_parse(buf, 1024, file)) return (-1);
 
 	/* Remove */
-	(void) remove(buf);
+	(void)remove(buf);
 
 	/* XXX XXX XXX */
 	return (0);
@@ -557,15 +536,13 @@ errr fd_move(cptr file, cptr what)
 	char aux[1024];
 
 	/* Hack -- Try to parse the path */
-	if (path_parse(buf, 1024, file))
-		return (-1);
+	if (path_parse(buf, 1024, file)) return (-1);
 
 	/* Hack -- Try to parse the path */
-	if (path_parse(aux, 1024, what))
-		return (-1);
+	if (path_parse(aux, 1024, what)) return (-1);
 
 	/* Rename */
-	(void) rename(buf, aux);
+	(void)rename(buf, aux);
 
 	/* XXX XXX XXX */
 	return (0);
@@ -581,12 +558,10 @@ errr fd_copy(cptr file, cptr what)
 	char aux[1024];
 
 	/* Hack -- Try to parse the path */
-	if (path_parse(buf, 1024, file))
-		return (-1);
+	if (path_parse(buf, 1024, file)) return (-1);
 
 	/* Hack -- Try to parse the path */
-	if (path_parse(aux, 1024, what))
-		return (-1);
+	if (path_parse(aux, 1024, what)) return (-1);
 
 	/* Copy XXX XXX XXX */
 	/* (void)rename(buf, aux); */
@@ -614,8 +589,7 @@ int fd_make(cptr file, int mode)
 	char buf[1024];
 
 	/* Hack -- Try to parse the path */
-	if (path_parse(buf, 1024, file))
-		return (-1);
+	if (path_parse(buf, 1024, file)) return (-1);
 
 #ifdef BEN_HACK
 
@@ -623,7 +597,7 @@ int fd_make(cptr file, int mode)
 	/* if (fd_close(fd_open(file, O_RDONLY | O_BINARY))) return (1); */
 
 	/* Mega-Hack -- Create the file */
-	(void) my_fclose(my_fopen(file, "wb"));
+	(void)my_fclose(my_fopen(file, "wb"));
 
 	/* Re-open the file for writing */
 	return (open(buf, O_WRONLY | O_BINARY, mode));
@@ -648,8 +622,7 @@ int fd_open(cptr file, int flags)
 	char buf[1024];
 
 	/* Hack -- Try to parse the path */
-	if (path_parse(buf, 1024, file))
-		return (-1);
+	if (path_parse(buf, 1024, file)) return (-1);
 
 	/* Attempt to open the file */
 	return (open(buf, flags | O_BINARY, 0));
@@ -667,8 +640,7 @@ errr fd_lock(int fd, int what)
 	what = what ? what : 0;
 
 	/* Verify the fd */
-	if (fd < 0)
-		return (-1);
+	if (fd < 0) return (-1);
 
 #ifdef SET_UID
 
@@ -687,8 +659,7 @@ errr fd_lock(int fd, int what)
 	else
 	{
 		/* Lock the score file */
-		if (lockf(fd, F_LOCK, 0) != 0)
-			return (1);
+		if (lockf(fd, F_LOCK, 0) != 0) return (1);
 	}
 
 #  endif
@@ -701,15 +672,14 @@ errr fd_lock(int fd, int what)
 	if (what == F_UNLCK)
 	{
 		/* Unlock it, Ignore errors */
-		(void) flock(fd, LOCK_UN);
+		(void)flock(fd, LOCK_UN);
 	}
 
 	/* Lock */
 	else
 	{
 		/* Lock the score file */
-		if (flock(fd, LOCK_EX) != 0)
-			return (1);
+		if (flock(fd, LOCK_EX) != 0) return (1);
 	}
 
 #  endif
@@ -731,19 +701,13 @@ errr fd_seek(int fd, huge n)
 	huge p;
 
 	/* Verify fd */
-	if (fd < 0)
-		return (-1);
+	if (fd < 0) return (-1);
 
 	/* Seek to the given position */
 	p = lseek(fd, n, SEEK_SET);
 
 	/* Failure */
-	if (p < 0)
-		return (1);
-
-	/* Failure */
-	if (p != n)
-		return (1);
+	if (p != n) return (1);
 
 	/* Success */
 	return (0);
@@ -759,8 +723,7 @@ errr fd_chop(int fd, huge n)
 	n = n ? n : 0;
 
 	/* Verify the fd */
-	if (fd < 0)
-		return (-1);
+	if (fd < 0) return (-1);
 
 #if defined(SUNOS) || defined(ULTRIX) || defined(NeXT)
 	/* Truncate */
@@ -778,8 +741,7 @@ errr fd_chop(int fd, huge n)
 errr fd_read(int fd, char *buf, huge n)
 {
 	/* Verify the fd */
-	if (fd < 0)
-		return (-1);
+	if (fd < 0) return (-1);
 
 #ifndef SET_UID
 
@@ -787,8 +749,7 @@ errr fd_read(int fd, char *buf, huge n)
 	while (n >= 16384)
 	{
 		/* Read a piece */
-		if (read(fd, buf, 16384) != 16384)
-			return (1);
+		if (read(fd, buf, 16384) != 16384) return (1);
 
 		/* Shorten the task */
 		buf += 16384;
@@ -800,8 +761,7 @@ errr fd_read(int fd, char *buf, huge n)
 #endif
 
 	/* Read the final piece */
-	if (read(fd, buf, n) != (int) n)
-		return (1);
+	if (read(fd, buf, n) != (int)n) return (1);
 
 	/* Success */
 	return (0);
@@ -814,8 +774,7 @@ errr fd_read(int fd, char *buf, huge n)
 errr fd_write(int fd, cptr buf, huge n)
 {
 	/* Verify the fd */
-	if (fd < 0)
-		return (-1);
+	if (fd < 0) return (-1);
 
 #ifndef SET_UID
 
@@ -823,8 +782,7 @@ errr fd_write(int fd, cptr buf, huge n)
 	while (n >= 16384)
 	{
 		/* Write a piece */
-		if (write(fd, buf, 16384) != 16384)
-			return (1);
+		if (write(fd, buf, 16384) != 16384) return (1);
 
 		/* Shorten the task */
 		buf += 16384;
@@ -836,8 +794,7 @@ errr fd_write(int fd, cptr buf, huge n)
 #endif
 
 	/* Write the final piece */
-	if (write(fd, buf, n) != (int) n)
-		return (1);
+	if (write(fd, buf, n) != (int)n) return (1);
 
 	/* Success */
 	return (0);
@@ -850,11 +807,10 @@ errr fd_write(int fd, cptr buf, huge n)
 errr fd_close(int fd)
 {
 	/* Verify the fd */
-	if (fd < 0)
-		return (-1);
+	if (fd < 0) return (-1);
 
 	/* Close */
-	(void) close(fd);
+	(void)close(fd);
 
 	/* XXX XXX XXX */
 	return (0);
@@ -927,7 +883,7 @@ void move_cursor(int row, int col)
  */
 static char octify(uint i)
 {
-	return (hexsym[i % 8]);
+	return (hexsym[i%8]);
 }
 
 /*
@@ -935,7 +891,7 @@ static char octify(uint i)
  */
 static char hexify(uint i)
 {
-	return (hexsym[i % 16]);
+	return (hexsym[i%16]);
 }
 
 
@@ -944,8 +900,7 @@ static char hexify(uint i)
  */
 static int deoct(char c)
 {
-	if (isdigit(c))
-		return (D2I(c));
+	if (isdigit(c)) return (D2I(c));
 	return (0);
 }
 
@@ -954,16 +909,12 @@ static int deoct(char c)
  */
 static int dehex(char c)
 {
-	if (isdigit(c))
-		return (D2I(c));
-	if (islower(c))
-		return (A2I(c) + 10);
-	if (isupper(c))
-		return (A2I(tolower(c)) + 10);
+	if (isdigit(c)) return (D2I(c));
+	if (islower(c)) return (A2I(c) + 10);
+	if (isupper(c)) return (A2I(tolower(c)) + 10);
 	return (0);
 }
 
-#define INKEY_SKIP_MORE /* TNB */
 
 /*
  * Hack -- convert a printable string into real ascii
@@ -1021,14 +972,6 @@ void text_to_ascii(char *buf, cptr str)
 			{
 				*s++ = '\b';
 			}
-
-#ifdef INKEY_SKIP_MORE
-			/* Hack -- inkey_skip_more */
-			else if (*str == 'm')
-			{
-				*s++ = 29;
-			}
-#endif /* INKEY_SKIP_MORE */
 
 			/* Newline */
 			else if (*str == 'n')
@@ -1109,7 +1052,7 @@ void ascii_to_text(char *buf, cptr str)
 	/* Analyze the "ascii" string */
 	while (*str)
 	{
-		byte i = (byte) (*str++);
+		byte i = (byte)(*str++);
 
 		if (i == ESCAPE)
 		{
@@ -1131,14 +1074,6 @@ void ascii_to_text(char *buf, cptr str)
 			*s++ = '\\';
 			*s++ = 't';
 		}
-#ifdef INKEY_SKIP_MORE
-		/* Hack -- inkey_skip_more */
-		else if (i == 29)
-		{
-			*s++ = '\\';
-			*s++ = 'm';
-		}
-#endif /* INKEY_SKIP_MORE */
 		else if (i == '\n')
 		{
 			*s++ = '\\';
@@ -1214,7 +1149,7 @@ sint macro_find_exact(cptr pat)
 	int i;
 
 	/* Nothing possible */
-	if (!macro__use[(byte) (pat[0])])
+	if (!macro__use[(byte)(pat[0])])
 	{
 		return (-1);
 	}
@@ -1223,8 +1158,7 @@ sint macro_find_exact(cptr pat)
 	for (i = 0; i < macro__num; ++i)
 	{
 		/* Skip macros which do not match the pattern */
-		if (!streq(macro__pat[i], pat))
-			continue;
+		if (!streq(macro__pat[i], pat)) continue;
 
 		/* Found one */
 		return (i);
@@ -1243,7 +1177,7 @@ static sint macro_find_check(cptr pat)
 	int i;
 
 	/* Nothing possible */
-	if (!macro__use[(byte) (pat[0])])
+	if (!macro__use[(byte)(pat[0])])
 	{
 		return (-1);
 	}
@@ -1252,8 +1186,7 @@ static sint macro_find_check(cptr pat)
 	for (i = 0; i < macro__num; ++i)
 	{
 		/* Skip macros which do not contain the pattern */
-		if (!prefix(macro__pat[i], pat))
-			continue;
+		if (!prefix(macro__pat[i], pat)) continue;
 
 		/* Found one */
 		return (i);
@@ -1272,7 +1205,7 @@ static sint macro_find_maybe(cptr pat)
 	int i;
 
 	/* Nothing possible */
-	if (!macro__use[(byte) (pat[0])])
+	if (!macro__use[(byte)(pat[0])])
 	{
 		return (-1);
 	}
@@ -1281,12 +1214,10 @@ static sint macro_find_maybe(cptr pat)
 	for (i = 0; i < macro__num; ++i)
 	{
 		/* Skip macros which do not contain the pattern */
-		if (!prefix(macro__pat[i], pat))
-			continue;
+		if (!prefix(macro__pat[i], pat)) continue;
 
 		/* Skip macros which exactly match the pattern XXX XXX */
-		if (streq(macro__pat[i], pat))
-			continue;
+		if (streq(macro__pat[i], pat)) continue;
 
 		/* Found one */
 		return (i);
@@ -1305,7 +1236,7 @@ static sint macro_find_ready(cptr pat)
 	int i, t, n = -1, s = -1;
 
 	/* Nothing possible */
-	if (!macro__use[(byte) (pat[0])])
+	if (!macro__use[(byte)(pat[0])])
 	{
 		return (-1);
 	}
@@ -1314,15 +1245,13 @@ static sint macro_find_ready(cptr pat)
 	for (i = 0; i < macro__num; ++i)
 	{
 		/* Skip macros which are not contained by the pattern */
-		if (!prefix(pat, macro__pat[i]))
-			continue;
+		if (!prefix(pat, macro__pat[i])) continue;
 
 		/* Obtain the length of this macro */
 		t = strlen(macro__pat[i]);
 
 		/* Only track the "longest" pattern */
-		if ((n >= 0) && (s > t))
-			continue;
+		if ((n >= 0) && (s > t)) continue;
 
 		/* Track the entry */
 		n = i;
@@ -1348,14 +1277,12 @@ static sint macro_find_ready(cptr pat)
  * with some kind of "powerful keymap" ability, but this might make it hard
  * to change the "roguelike" option from inside the game.  XXX XXX XXX
  */
-errr macro_add(cptr pat, cptr act)
+void macro_add(cptr pat, cptr act)
 {
 	int n;
 
-
 	/* Paranoia -- require data */
-	if (!pat || !act)
-		return (-1);
+	if (!pat || !act) return;
 
 
 	/* Look for any existing macro */
@@ -1382,57 +1309,11 @@ errr macro_add(cptr pat, cptr act)
 	macro__act[n] = string_make(act);
 
 	/* Efficiency */
-	macro__use[(byte) (pat[0])] = TRUE;
-
-	/* Success */
-	return (0);
+	macro__use[(byte)(pat[0])] = TRUE;
 }
 
-#if 1 /* TNB */
-void macro_delete(int n)
-{
-	byte p0 = 0;
-
-	/* Require a valid index */
-	if (n < 0 || n >= macro__num)
-		return;
-
-	/* Clear the macro__use flag.  It is updated below. */
-	if (macro__pat[n])
-	{
-		p0 = (byte)(macro__pat[n][0]);
-		macro__use[p0] = FALSE;
-	}
-
-	/* Free the pattern and action */
-	string_free(macro__pat[n]);
-	string_free(macro__act[n]);
-
-	if (n < macro__num - 1)
-	{
-		macro__pat[n] = macro__pat[macro__num - 1];
-		macro__act[n] = macro__act[macro__num - 1];
-	}
-	else
-	{
-		macro__pat[n] = macro__act[n] = NULL;
-	}
-
-	/* One less macro */
-	macro__num--;
-
-	/* Update macro__use */
-	for (n = 0; n < macro__num; n++)
-	{
-		if (macro__pat[n] && (byte)(macro__pat[n][0]) == p0)
-		{
-			macro__use[p0] = TRUE;
-			break;
-		}
-	}
-
-}
-#endif /* TNB */
+/* This is never used. */
+#if 0
 
 /*
  * Initialize the "macro" package
@@ -1449,13 +1330,12 @@ errr macro_init(void)
 	return (0);
 }
 
+#endif /* 0 */
 
-#if 0 /* TNB */
 /*
  * Local "need flush" variable
  */
 static bool flush_later = FALSE;
-#endif /* TNB */
 
 
 /*
@@ -1483,11 +1363,7 @@ static bool parse_under = FALSE;
 void flush(void)
 {
 	/* Do it later */
-#if 1 /* TNB */
-	inkey_xtra = TRUE;
-#else /* TNB */
 	flush_later = TRUE;
-#endif /* TNB */
 }
 
 
@@ -1500,36 +1376,28 @@ void bell(void)
 	Term_fresh();
 
 	/* Make a bell noise (if allowed) */
-	if (ring_bell)
-		Term_xtra(TERM_XTRA_NOISE, 0);
+	if (ring_bell) Term_xtra(TERM_XTRA_NOISE, 0);
 
 	/* Flush the input (later!) */
 	flush();
 }
 
-#ifndef ALLOW_SOUND	/* TNB */
 
 /*
  * Hack -- Make a (relevant?) sound
  */
+#ifndef ALLOW_SOUND
 void sound(int val)
 {
 	/* No sound */
-	if (!use_sound)
-		return;
+	if (!use_sound) return;
 
 	/* Make a sound (if allowed) */
 	Term_xtra(TERM_XTRA_SOUND, val);
 }
+#endif
 
-#endif /* ALLOW_SOUND -- TNB */
 
-#ifdef INKEY_SKIP_MORE
-/*
- * \m in a keymap or macro action means "skip all subsequent -more- prompts"
- */
-static bool inkey_skip_more = FALSE;
-#endif /* INKEY_SKIP_MORE */
 
 /*
  * Helper function called only from "inkey()"
@@ -1560,24 +1428,20 @@ static char inkey_aux(void)
 
 
 	/* Wait for a keypress */
-	(void) (Term_inkey(&ch, TRUE, TRUE));
+	(void)(Term_inkey(&ch, TRUE, TRUE));
 
 
 	/* End "macro action" */
-	if (ch == 30)
-		parse_macro = FALSE;
+	if (ch == 30) parse_macro = FALSE;
 
 	/* Inside "macro action" */
-	if (ch == 30)
-		return (ch);
+	if (ch == 30) return (ch);
 
 	/* Inside "macro action" */
-	if (parse_macro)
-		return (ch);
+	if (parse_macro) return (ch);
 
 	/* Inside "macro trigger" */
-	if (parse_under)
-		return (ch);
+	if (parse_under) return (ch);
 
 
 	/* Save the first key, advance */
@@ -1589,8 +1453,7 @@ static char inkey_aux(void)
 	k = macro_find_check(buf);
 
 	/* No macro pending */
-	if (k < 0)
-		return (ch);
+	if (k < 0) return (ch);
 
 
 	/* Wait for a macro, or a timeout */
@@ -1600,8 +1463,7 @@ static char inkey_aux(void)
 		k = macro_find_maybe(buf);
 
 		/* No macro pending */
-		if (k < 0)
-			break;
+		if (k < 0) break;
 
 		/* Check for (and remove) a pending key */
 		if (0 == Term_inkey(&ch, FALSE, TRUE))
@@ -1621,8 +1483,7 @@ static char inkey_aux(void)
 			w += 10;
 
 			/* Excessive delay */
-			if (w >= 100)
-				break;
+			if (w >= 100) break;
 
 			/* Delay */
 			Term_xtra(TERM_XTRA_DELAY, w);
@@ -1640,12 +1501,11 @@ static char inkey_aux(void)
 		while (p > 0)
 		{
 			/* Push the key, notice over-flow */
-			if (Term_key_push(buf[--p]))
-				return (0);
+			if (Term_key_push(buf[--p])) return (0);
 		}
 
 		/* Wait for (and remove) a pending key */
-		(void) Term_inkey(&ch, TRUE, TRUE);
+		(void)Term_inkey(&ch, TRUE, TRUE);
 
 		/* Return the key */
 		return (ch);
@@ -1662,8 +1522,7 @@ static char inkey_aux(void)
 	while (p > n)
 	{
 		/* Push the key, notice over-flow */
-		if (Term_key_push(buf[--p]))
-			return (0);
+		if (Term_key_push(buf[--p])) return (0);
 	}
 
 
@@ -1671,8 +1530,7 @@ static char inkey_aux(void)
 	parse_macro = TRUE;
 
 	/* Push the "end of macro action" key */
-	if (Term_key_push(30))
-		return (0);
+	if (Term_key_push(30)) return (0);
 
 
 	/* Access the macro action */
@@ -1685,8 +1543,7 @@ static char inkey_aux(void)
 	while (n > 0)
 	{
 		/* Push the key, notice over-flow */
-		if (Term_key_push(act[--n]))
-			return (0);
+		if (Term_key_push(act[--n])) return (0);
 	}
 
 
@@ -1714,7 +1571,7 @@ static cptr inkey_next = NULL;
  * This special function hook allows the "Borg" (see elsewhere) to take
  * control of the "inkey()" function, and substitute in fake keypresses.
  */
-char (*inkey_hack) (int flush_first) = NULL;
+char (*inkey_hack)(int flush_first) = NULL;
 
 #endif /* ALLOW_BORG */
 
@@ -1794,46 +1651,6 @@ char inkey(void)
 	char result;
 #endif /* USE_SCRIPT */
 
-#ifdef INKEY_SKIP_MORE
-
-	if (inkey_skip_more && !inkey_xtra)
-	{
-		if (inkey_flags == INKEY_MORE)
-		{
-			/* Cancel the various "global parameters" */
-			inkey_base = inkey_xtra = inkey_flag = inkey_scan = FALSE;
-
-			return ESCAPE;
-		}
-		inkey_skip_more = FALSE;
-	}
-
-	/* Hack -- Use the "inkey_next" pointer */
-	while (inkey_next && *inkey_next && !inkey_xtra)
-	{
-		/* Get next character, and advance */
-		ch = *inkey_next++;
-
-		if (ch == 29)
-		{
-			if (inkey_flags == INKEY_MORE)
-			{
-				inkey_skip_more = TRUE;
-				ch = ESCAPE;
-			}
-			else
-			{
-				continue;
-			}
-		}
-
-		/* Cancel the various "global parameters" */
-		inkey_base = inkey_xtra = inkey_flag = inkey_scan = FALSE;
-
-		/* Accept result */
-		return (ch);
-	}
-#else /* INKEY_SKIP_MORE */
 	/* Hack -- Use the "inkey_next" pointer */
 	if (inkey_next && *inkey_next && !inkey_xtra)
 	{
@@ -1846,16 +1663,18 @@ char inkey(void)
 		/* Accept result */
 		return (ch);
 	}
-#endif /* INKEY_SKIP_MORE */
 
 	/* Forget pointer */
 	inkey_next = NULL;
+
+	if (inkey_flags)
+		Bind_Generic(EVENT_INKEY, inkey_flags); /* TNB */
 
 
 #ifdef ALLOW_BORG
 
 	/* Mega-Hack -- Use the special hook */
-	if (inkey_hack && ((ch = (*inkey_hack) (inkey_xtra)) != 0))
+	if (inkey_hack && ((ch = (*inkey_hack)(inkey_xtra)) != 0))
 	{
 		/* Cancel the various "global parameters" */
 		inkey_base = inkey_xtra = inkey_flag = inkey_scan = FALSE;
@@ -1868,9 +1687,7 @@ char inkey(void)
 
 #ifdef USE_SCRIPT
 
-	if ((result =
-			inkey_borg_callback(inkey_base, inkey_xtra, inkey_flag,
-		  inkey_scan)))
+	if ((result = inkey_borg_callback(inkey_base, inkey_xtra, inkey_flag, inkey_scan)))
 	{
 		/* Cancel the various "global parameters" */
 		inkey_base = inkey_xtra = inkey_flag = inkey_scan = FALSE;
@@ -1890,26 +1707,19 @@ char inkey(void)
 		/* End "macro trigger" */
 		parse_under = FALSE;
 
-#ifdef INKEY_SKIP_MORE
-		inkey_skip_more = FALSE;
-#endif /* INKEY_SKIP_MORE */
-
 		/* Forget old keypresses */
 		Term_flush();
 	}
 
-	/* Do this after flushing (or else?) -- TNB */
-	if (inkey_flags)
-		Bind_Generic(EVENT_INKEY, inkey_flags);
 
 	/* Access cursor state */
-	(void) Term_get_cursor(&v);
+	(void)Term_get_cursor(&v);
 
 	/* Show the cursor if waiting, except sometimes in "command" mode */
 	if (!inkey_scan && (!inkey_flag || hilite_player || character_icky))
 	{
 		/* Show the cursor */
-		(void) Term_set_cursor(1);
+		(void)Term_set_cursor(1);
 	}
 
 
@@ -1987,8 +1797,7 @@ char inkey(void)
 					w += 10;
 
 					/* Excessive delay */
-					if (w >= 100)
-						break;
+					if (w >= 100) break;
 
 					/* Delay */
 					Term_xtra(TERM_XTRA_DELAY, w);
@@ -2007,33 +1816,16 @@ char inkey(void)
 		/* Handle "control-right-bracket" */
 		if (ch == 29)
 		{
-#ifdef INKEY_SKIP_MORE
-			if (inkey_flags == INKEY_MORE)
-			{
-				inkey_skip_more = TRUE;
-				ch = ESCAPE;
-			}
-			else
-			{
-				/* Strip this key */
-				ch = 0;
-
-				/* Continue */
-				continue;
-			}
-#else /* INKEY_SKIP_MORE */
 			/* Strip this key */
 			ch = 0;
 
 			/* Continue */
 			continue;
-#endif /* INKEY_SKIP_MORE */
 		}
 
 
 		/* Treat back-quote as escape */
-		if (ch == '`')
-			ch = ESCAPE;
+		if (ch == '`') ch = ESCAPE;
 
 
 		/* End "macro trigger" */
@@ -2078,7 +1870,7 @@ char inkey(void)
 
 
 	/* Restore the cursor */
-	Term_set_cursor(v);
+	(void)Term_set_cursor(v);
 
 
 	/* Cancel the various "global parameters" */
@@ -2086,8 +1878,7 @@ char inkey(void)
 
 #ifdef USE_SCRIPT
 
-	if ((result = inkey_callback(ch)))
-		return result;
+	if ((result = inkey_callback(ch))) return result;
 
 #endif /* USE_SCRIPT */
 
@@ -2112,7 +1903,63 @@ char inkey(void)
  * index, which should greatly reduce the need for inscription space.
  *
  * Note that "quark zero" is NULL and should not be "dereferenced".
+ *
+ * From time to time, with random artifacts, and with a borg playing,
+ * the game will run out of quarks.  This has been fixed with the
+ * addition of the compact_quarks() routine.  This routine will remove
+ * the least recently used quark from the list.  If QUARK_MAX is bigger
+ * than the total number of objects possible in the game - then this
+ * will never be a problem.  (At least one quark will be unused.)
+ * As it stands, QUARK_MAX is smaller than that to save memory.  So
+ * occasionally, an object will get the "wrong" inscription.  This
+ * is better than disabling inscriptions alltogether though.  (That
+ * was the previous behaviour.)
+ *
+ * The quark_add_perm() function was added to make certain that some
+ * quarks wouldn't be affected by the compaction process.  These game
+ * inscriptions / strings should never be deallocated.  No matter how
+ * rarely they are used.
  */
+
+
+/*
+ * Out of space - Compact the quarks
+ */
+static s16b compact_quarks(void)
+{
+	s16b i, empty = 1;
+	
+	u16b min_use = quark__use[quark__num - 1];
+	
+	/* Find least recently used quark */
+	for (i = 1; i < quark__num; i++)
+	{
+		if (quark__use[i] < min_use)
+		{
+			/* Less used than current quark? */
+			empty = i;
+			min_use = quark__use[i];
+		}
+	}
+		
+	/* Reset all the times to something "smaller" */
+	for (i = 1; i < quark__num; i++)
+	{
+		/* Hack XXX XXX - just use old value divided by QUARK_COMPACT */
+		quark__use[i] = quark__use[i] / QUARK_COMPACT;
+	}
+
+	/* 
+	 * Reset the time
+	 *
+	 * Note that QUARK_MAX * QUARK_COMPACT must be less than the
+	 * size of a s16b.
+	 */
+	quark__tim = quark__num + 1;
+
+	return (empty);
+}
+
 
 /*
  * Add a new "quark" to the set of quarks.
@@ -2125,19 +1972,31 @@ s16b quark_add(cptr str)
 	for (i = 1; i < quark__num; i++)
 	{
 		/* Check for equality */
-		if (streq(quark__str[i], str))
-			return (i);
+		if (streq(quark__str[i], str)) return (i);
 	}
 
 	/* Paranoia -- Require room */
 	if (quark__num == QUARK_MAX)
-		return (0);
-
-	/* New maximal quark */
-	quark__num = i + 1;
-
+	{
+		i = compact_quarks();
+		
+		/* Paranoia - no room? */
+		if (!i) return (0);
+		
+		/* Delete the old quark */
+		string_free(quark__str[i]);
+	}
+	else
+	{
+		/* New maximal quark */
+		quark__num = i + 1;
+	}
+	
 	/* Add a new quark */
 	quark__str[i] = string_make(str);
+
+	/* Save the time */
+	quark__use[i] = ++quark__tim;
 
 	/* Return the index */
 	return (i);
@@ -2151,12 +2010,20 @@ cptr quark_str(s16b i)
 {
 	cptr q;
 
-	/* Verify */
-	if ((i < 0) || (i >= quark__num))
-		i = 0;
+	/* Paranoia */
+	if ((i < 0) || (i >= quark__num)) return (NULL);
 
 	/* Access the quark */
 	q = quark__str[i];
+	
+	/* Save the access time */
+	quark__use[i] = ++quark__tim;
+	
+	/* Compact from time to time */
+	if (quark__tim > QUARK_COMPACT * QUARK_MAX)
+	{
+		(void)compact_quarks();
+	}
 
 	/* Return the quark */
 	return (q);
@@ -2187,6 +2054,55 @@ cptr quark_str(s16b i)
  */
 
 
+/*
+ * The next "free" index to use
+ */
+/* static -- TNB */ u16b message__next;
+
+/*
+ * The index of the oldest message (none yet)
+ */
+static u16b message__last;
+
+/*
+ * The next "free" offset
+ */
+static u16b message__head;
+
+/*
+ * The offset to the oldest used char (none yet)
+ */
+static u16b message__tail;
+
+/*
+ * The array of offsets, by index [MESSAGE_MAX]
+ */
+static u16b *message__ptr;
+
+/*
+ * The array of chars, by offset [MESSAGE_BUF]
+ */
+static char *message__buf;
+
+/*
+ * The array[MESSAGE_MAX] of bytes for the colors of messages
+ */
+static byte *message__color;
+
+
+/*
+ * Initialize the "message" package
+ */
+void message_init(void)
+{
+	C_MAKE(message__ptr, MESSAGE_MAX, u16b);
+	C_MAKE(message__buf, MESSAGE_BUF, char);
+	C_MAKE(message__color, MESSAGE_MAX, byte);
+
+	/* Hack -- No messages yet */
+	message__tail = MESSAGE_BUF;
+}
+
 
 /*
  * How many messages are "available"?
@@ -2200,8 +2116,7 @@ s16b message_num(void)
 	next = message__next;
 
 	/* Handle "wrap" */
-	if (next < last)
-		next += MESSAGE_MAX;
+	if (next < last) next += MESSAGE_MAX;
 
 	/* Extract the space */
 	n = (next - last);
@@ -2222,8 +2137,7 @@ cptr message_str(int age)
 	cptr s;
 
 	/* Forgotten messages have no text */
-	if ((age < 0) || (age >= message_num()))
-		return ("");
+	if ((age < 0) || (age >= message_num())) return ("");
 
 	/* Acquire the "logical" index */
 	x = (message__next + MESSAGE_MAX - (age + 1)) % MESSAGE_MAX;
@@ -2239,11 +2153,28 @@ cptr message_str(int age)
 }
 
 
+/*
+ * Recall the "color" of a saved message
+ */
+byte message_color(int age)
+{
+	s16b x;
+
+	/* Forgotten messages have no special color */
+	if ((age < 0) || (age >= message_num())) return (TERM_WHITE);
+
+	/* Get the "logical" index */
+	x = (message__next + MESSAGE_MAX - (age + 1)) % MESSAGE_MAX;
+
+	/* Return the message color */
+	return (message__color[x]);
+}
+
 
 /*
  * Add a new message, with great efficiency
  */
-void message_add(cptr str)
+void message_add(cptr str, byte attr)
 {
 	int i, k, x, m, n;
 
@@ -2252,15 +2183,13 @@ void message_add(cptr str)
 	/*** Step 1 -- Analyze the message ***/
 
 	/* Hack -- Ignore "non-messages" */
-	if (!str)
-		return;
+	if (!str) return;
 
 	/* Message length */
 	n = strlen(str);
 
 	/* Important Hack -- Ignore "long" messages */
-	if (n >= MESSAGE_BUF / 4)
-		return;
+	if (n >= MESSAGE_BUF / 4) return;
 
 
 	/*** Step 2 -- Attempt to optimize ***/
@@ -2271,8 +2200,7 @@ void message_add(cptr str)
 	k = m / 4;
 
 	/* Limit number of messages to check */
-	if (k > MESSAGE_MAX / 32)
-		k = MESSAGE_MAX / 32;
+	if (k > MESSAGE_MAX / 32) k = MESSAGE_MAX / 32;
 
 	/* Check previous message */
 	for (i = message__next; m; m--)
@@ -2285,15 +2213,13 @@ void message_add(cptr str)
 		cptr old;
 
 		/* Back up and wrap if needed */
-		if (i-- == 0)
-			i = MESSAGE_MAX - 1;
+		if (i-- == 0) i = MESSAGE_MAX - 1;
 
 		/* Access the old string */
 		old = &message__buf[message__ptr[i]];
 
 		/* Skip small messages */
-		if (!old)
-			continue;
+		if (!old) continue;
 
 		strcpy(buf, old);
 
@@ -2303,8 +2229,7 @@ void message_add(cptr str)
 		if (*t)
 		{
 			/* Message is too small */
-			if (strlen(buf) < 6)
-				break;
+			if (strlen(buf) < 6) break;
 
 			/* Drop the space */
 			*(t - 1) = '\0';
@@ -2342,46 +2267,40 @@ void message_add(cptr str)
 		cptr old;
 
 		/* Back up and wrap if needed */
-		if (i-- == 0)
-			i = MESSAGE_MAX - 1;
+		if (i-- == 0) i = MESSAGE_MAX - 1;
 
 		/* Stop before oldest message */
-		if (i == message__last)
-			break;
+		if (i == message__last) break;
 
 		/* Extract "distance" from "head" */
 		q = (message__head + MESSAGE_BUF - message__ptr[i]) % MESSAGE_BUF;
 
 		/* Do not optimize over large distance */
-		if (q > MESSAGE_BUF / 2)
-			continue;
+		if (q > MESSAGE_BUF / 2) continue;
 
 		/* Access the old string */
 		old = &message__buf[message__ptr[i]];
 
 		/* Compare */
-		if (!streq(old, str))
-			continue;
+		if (!streq(old, str)) continue;
 
 		/* Get the next message index, advance */
 		x = message__next++;
 
 		/* Handle wrap */
-		if (message__next == MESSAGE_MAX)
-			message__next = 0;
+		if (message__next == MESSAGE_MAX) message__next = 0;
 
 		/* Kill last message if needed */
-		if (message__next == message__last)
-			message__last++;
+		if (message__next == message__last) message__last++;
 
 		/* Handle wrap */
-		if (message__last == MESSAGE_MAX)
-			message__last = 0;
+		if (message__last == MESSAGE_MAX) message__last = 0;
 
 		/* Assign the starting address */
 		message__ptr[x] = message__ptr[i];
 
-		sound_message(x); /* ALLOW_SOUND */
+		/* Store the color */
+		message__color[x] = attr;
 
 		/* Success */
 		return;
@@ -2397,12 +2316,10 @@ void message_add(cptr str)
 		for (i = message__last; TRUE; i++)
 		{
 			/* Wrap if needed */
-			if (i == MESSAGE_MAX)
-				i = 0;
+			if (i == MESSAGE_MAX) i = 0;
 
 			/* Stop before the new message */
-			if (i == message__next)
-				break;
+			if (i == message__next) break;
 
 			/* Kill "dead" messages */
 			if (message__ptr[i] >= message__head)
@@ -2413,8 +2330,7 @@ void message_add(cptr str)
 		}
 
 		/* Wrap "tail" if needed */
-		if (message__tail >= message__head)
-			message__tail = 0;
+		if (message__tail >= message__head) message__tail = 0;
 
 		/* Start over */
 		message__head = 0;
@@ -2430,19 +2346,16 @@ void message_add(cptr str)
 		message__tail = message__head + n + 1;
 
 		/* Advance tail while possible past first "nul" */
-		while (message__buf[message__tail - 1])
-			message__tail++;
+		while (message__buf[message__tail-1]) message__tail++;
 
 		/* Kill all "dead" messages */
 		for (i = message__last; TRUE; i++)
 		{
 			/* Wrap if needed */
-			if (i == MESSAGE_MAX)
-				i = 0;
+			if (i == MESSAGE_MAX) i = 0;
 
 			/* Stop before the new message */
-			if (i == message__next)
-				break;
+			if (i == message__next) break;
 
 			/* Kill "dead" messages */
 			if ((message__ptr[i] >= message__head) &&
@@ -2461,16 +2374,13 @@ void message_add(cptr str)
 	x = message__next++;
 
 	/* Handle wrap */
-	if (message__next == MESSAGE_MAX)
-		message__next = 0;
+	if (message__next == MESSAGE_MAX) message__next = 0;
 
 	/* Kill last message if needed */
-	if (message__next == message__last)
-		message__last++;
+	if (message__next == message__last) message__last++;
 
 	/* Handle wrap */
-	if (message__last == MESSAGE_MAX)
-		message__last = 0;
+	if (message__last == MESSAGE_MAX) message__last = 0;
 
 
 
@@ -2478,8 +2388,6 @@ void message_add(cptr str)
 
 	/* Assign the starting address */
 	message__ptr[x] = message__head;
-
-	sound_message(x); /* ALLOW_SOUND */
 
 	/* Append the new part of the message */
 	for (i = 0; i < n; i++)
@@ -2493,6 +2401,9 @@ void message_add(cptr str)
 
 	/* Advance the "head" pointer */
 	message__head += n + 1;
+
+	/* Store the color */
+	message__color[x] = attr;
 }
 
 
@@ -2505,40 +2416,42 @@ static void msg_flush(int x)
 	byte a = TERM_L_BLUE;
 
 	/* Hack -- fake monochrome */
-	if (!use_color)
-		a = TERM_WHITE;
+	if (!use_color || ironman_moria) a = TERM_WHITE;
 
-	/* Pause for response */
-	Term_putstr(x, 0, -1, a, "-more-");
-#if 1 /* TNB */
-	g_prompt_attr = a;
-	prompt_append(" -more-");
-	g_prompt_attr = TERM_WHITE;
-#endif
-
-	/* Get an acceptable keypress */
-	while (1)
+	if (!p_ptr->skip_more)
 	{
-#if 1 /* TNB */
-		int cmd;
-		inkey_flags = (INKEY_MORE);
-		cmd = inkey();
-		inkey_flags = 0;
-#else /* TNB */
-		int cmd = inkey();
-#endif /* TNB */
-		if (quick_messages)
-			break;
-		if ((cmd == ESCAPE) || (cmd == ' '))
-			break;
-		if ((cmd == '\n') || (cmd == '\r'))
-			break;
-		bell();
+		/* Pause for response */
+		Term_putstr(x, 0, -1, a, "-more-");
+		g_prompt_attr = a; /* TNB */
+		prompt_append(" -more-"); /* TNB */
+		g_prompt_attr = TERM_WHITE; /* TNB */
+		sound_flush(); /* TNB */
+
+		/* Get an acceptable keypress */
+		while (1)
+		{
+			int cmd;
+			inkey_flags = (INKEY_MORE); /* TNB */
+			cmd = inkey();
+			inkey_flags = 0; /* TNB */
+
+                        if (cmd == ESCAPE)
+			{
+				/* Skip all the prompt until player's turn */
+				p_ptr->skip_more = TRUE;	
+				break;
+			}
+
+			if (quick_messages) break;
+			if (cmd == ' ') break;
+			if ((cmd == '\n') || (cmd == '\r')) break;
+			bell();
+		}
 	}
 
 	/* Clear the line */
 	Term_erase(0, 0, 255);
-	prompt_erase();
+	prompt_erase(); /* TNB */
 }
 
 
@@ -2567,7 +2480,7 @@ static void msg_flush(int x)
  * XXX XXX XXX Note that "msg_print(NULL)" will clear the top line
  * even if no messages are pending.  This is probably a hack.
  */
-void msg_print(cptr msg)
+void msg_print_color(byte attr, cptr msg)
 {
 	static int p = 0;
 
@@ -2578,9 +2491,11 @@ void msg_print(cptr msg)
 	char buf[1024];
 
 
+	/* Hack -- fake monochrome */
+	if (!use_color || ironman_moria) attr = TERM_WHITE;
+
 	/* Hack -- Reset */
-	if (!msg_flag)
-		p = 0;
+	if (!msg_flag) p = 0;
 
 	/* Message Length */
 	n = (msg ? strlen(msg) : 0);
@@ -2598,23 +2513,18 @@ void msg_print(cptr msg)
 		p = 0;
 	}
 
-	if (!msg)
-		prompt_erase();	/* TNB */
 
 	/* No message */
-	if (!msg)
-		return;
+	if (!msg) return;
 
 	/* Paranoia */
-	if (n > 1000)
-		return;
+	if (n > 1000) return;
 
 
 	/* Memorize the message */
-	if (character_generated)
-		message_add(msg);
+	if (character_generated) message_add(msg, attr);
+	sound_flush(); /* TNB */
 
-	sound_flush(); /* ALLOW_SOUND */
 
 	/* Copy it */
 	strcpy(buf, msg);
@@ -2636,8 +2546,7 @@ void msg_print(cptr msg)
 		for (check = 40; check < 72; check++)
 		{
 			/* Found a valid split point */
-			if (t[check] == ' ')
-				split = check;
+			if (t[check] == ' ') split = check;
 		}
 
 		/* Save the split character */
@@ -2647,14 +2556,16 @@ void msg_print(cptr msg)
 		t[split] = '\0';
 
 		/* Display part of the message */
-		Term_putstr(0, 0, split, TERM_WHITE, t);
-		prompt_print(t);
+		Term_putstr(0, 0, split, attr, t);
+		g_prompt_attr = attr; /* TNB */
+		prompt_print(t); /* TNB */
+		g_prompt_attr = TERM_WHITE; /* TNB */
 
 		/* Flush it */
 		msg_flush(split + 1);
 
 		/* Memorize the piece */
-		/* if (character_generated) message_add(t); */
+		/* if (character_generated) message_add(t, attr); */
 
 		/* Restore the split character */
 		t[split] = oops;
@@ -2663,14 +2574,13 @@ void msg_print(cptr msg)
 		t[--split] = ' ';
 
 		/* Prepare to recurse on the rest of "buf" */
-		t += split;
-		n -= split;
+		t += split; n -= split;
 	}
 
 
 	/* Display the tail of the message */
-	Term_putstr(p, 0, n, TERM_WHITE, t);
-#if 1 /* TNB */
+	Term_putstr(p, 0, n, attr, t);
+	g_prompt_attr = attr; /* TNB */
 	if (p)
 	{
 		prompt_append(" ");
@@ -2680,17 +2590,14 @@ void msg_print(cptr msg)
 	{
 		prompt_print(t);
 	}
-
-	/* This won't hurt performance as long as updating the Messages Window
-	 * is done at idle time. */
-	Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_MESSAGE + 1);
-#endif
+	g_prompt_attr = TERM_WHITE; /* TNB */
 
 	/* Memorize the tail */
-	/* if (character_generated) message_add(t); */
+	/* if (character_generated) message_add(t, attr); */
 
 	/* Window stuff */
 	p_ptr->window |= (PW_MESSAGE);
+	Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_MESSAGE + 1); /* TNB */
 
 	/* Remember the message */
 	msg_flag = TRUE;
@@ -2699,7 +2606,13 @@ void msg_print(cptr msg)
 	p += n + 1;
 
 	/* Optional refresh */
-/*	if (fresh_message) Term_fresh(); -- TNB */
+	if (fresh_message) Term_fresh();
+}
+
+
+void msg_print(cptr msg)
+{
+	msg_print_color(TERM_WHITE, msg);
 }
 
 
@@ -2720,8 +2633,7 @@ void screen_save(void)
 	msg_print(NULL);
 
 	/* Save the screen (if legal) */
-	if (screen_depth++ == 0)
-		Term_save();
+	if (screen_depth++ == 0) Term_save();
 
 	/* Increase "icky" depth */
 	character_icky++;
@@ -2739,8 +2651,7 @@ void screen_load(void)
 	msg_print(NULL);
 
 	/* Load the screen (if legal) */
-	if (--screen_depth == 0)
-		Term_load();
+	if (--screen_depth == 0) Term_load();
 
 	/* Decrease "icky" depth */
 	character_icky--;
@@ -2760,7 +2671,7 @@ void msg_format(cptr fmt, ...)
 	va_start(vp, fmt);
 
 	/* Format the args, save the length */
-	(void) vstrnfmt(buf, 1024, fmt, vp);
+	(void)vstrnfmt(buf, 1024, fmt, vp);
 
 	/* End the Varargs Stuff */
 	va_end(vp);
@@ -2769,7 +2680,30 @@ void msg_format(cptr fmt, ...)
 	msg_print(buf);
 }
 
-#if 0 /* TNB */
+
+
+/*
+ * Display a formatted message, using "vstrnfmt()" and "msg_print()".
+ */
+void msg_format_color(byte attr, cptr fmt, ...)
+{
+	va_list vp;
+
+	char buf[1024];
+
+	/* Begin the Varargs Stuff */
+	va_start(vp, fmt);
+
+	/* Format the args, save the length */
+	(void)vstrnfmt(buf, 1024, fmt, vp);
+
+	/* End the Varargs Stuff */
+	va_end(vp);
+
+	/* Display */
+	msg_print_color(attr, buf);
+}
+
 
 /*
  * Display a string on the screen using an attribute.
@@ -2780,8 +2714,7 @@ void msg_format(cptr fmt, ...)
 void c_put_str(byte attr, cptr str, int row, int col)
 {
 	/* Hack -- fake monochrome */
-	if (!use_color)
-		attr = TERM_WHITE;
+	if (!use_color || ironman_moria) attr = TERM_WHITE;
 
 	/* Position cursor, Dump the attr/text */
 	Term_putstr(col, row, -1, attr, str);
@@ -2805,8 +2738,7 @@ void put_str(cptr str, int row, int col)
 void c_prt(byte attr, cptr str, int row, int col)
 {
 	/* Hack -- fake monochrome */
-	if (!use_color)
-		attr = TERM_WHITE;
+	if (!use_color || ironman_moria) attr = TERM_WHITE;
 
 	/* Clear line, position cursor */
 	Term_erase(col, row, 255);
@@ -2820,6 +2752,13 @@ void c_prt(byte attr, cptr str, int row, int col)
  */
 void prt(cptr str, int row, int col)
 {
+	/* Mirror top-line prompts to OmnibandTk prompt bar -- TNB */
+	if (character_generated && (row == 0) && (col == 0))
+	{
+		if (str && str[0]) prompt_print(str);
+		else prompt_erase();
+	}
+
 	/* Spawn */
 	c_prt(TERM_WHITE, str, row, col);
 }
@@ -2851,15 +2790,14 @@ void c_roff(byte a, cptr str)
 
 
 	/* Hack -- fake monochrome */
-	if (!use_color)
-		a = TERM_WHITE;
+	if (!use_color || ironman_moria) a = TERM_WHITE;
 
 
 	/* Obtain the size */
-	(void) Term_get_size(&w, &h);
+	(void)Term_get_size(&w, &h);
 
 	/* Obtain the cursor */
-	(void) Term_locate(&x, &y);
+	(void)Term_locate(&x, &y);
 
 	/* Process the string */
 	for (s = str; *s; s++)
@@ -2895,11 +2833,10 @@ void c_roff(byte a, cptr str)
 				for (i = w - 2; i >= 0; i--)
 				{
 					/* Grab existing attr/char */
-					Term_what(i, y, &av[i], &cv[i]);
+					(void)Term_what(i, y, &av[i], &cv[i]);
 
 					/* Break on space */
-					if (cv[i] == ' ')
-						break;
+					if (cv[i] == ' ') break;
 
 					/* Track current word */
 					n = i;
@@ -2907,8 +2844,7 @@ void c_roff(byte a, cptr str)
 			}
 
 			/* Special case */
-			if (n == 0)
-				n = w;
+			if (n == 0) n = w;
 
 			/* Clear line */
 			Term_erase(n, y, 255);
@@ -2927,8 +2863,7 @@ void c_roff(byte a, cptr str)
 				Term_addch(av[i], cv[i]);
 
 				/* Advance (no wrap) */
-				if (++x > w)
-					x = w;
+				if (++x > w) x = w;
 			}
 		}
 
@@ -2936,8 +2871,7 @@ void c_roff(byte a, cptr str)
 		Term_addch(a, ch);
 
 		/* Advance */
-		if (++x > w)
-			x = w;
+		if (++x > w) x = w;
 	}
 }
 
@@ -2968,7 +2902,7 @@ void clear_from(int row)
 	}
 }
 
-#endif /* 0 -- TNB */
+
 
 
 /*
@@ -2992,22 +2926,18 @@ bool askfor_aux(char *buf, int len)
 
 	bool done = FALSE;
 
-
 	/* Locate the cursor */
-	Term_locate(&x, &y);
+	(void)Term_locate(&x, &y);
 
 
 	/* Paranoia -- check len */
-	if (len < 1)
-		len = 1;
+	if (len < 1) len = 1;
 
 	/* Paranoia -- check column */
-	if ((x < 0) || (x >= 80))
-		x = 0;
+	if ((x < 0) || (x >= 80)) x = 0;
 
 	/* Restrict the length */
-	if (x + len > 80)
-		len = 80 - x;
+	if (x + len > 80) len = 80 - x;
 
 
 	/* Paranoia -- Clip the default entry */
@@ -3016,13 +2946,21 @@ bool askfor_aux(char *buf, int len)
 
 	/* Display the default answer */
 	Term_erase(x, y, len);
-	Term_putstr(x, y, -1, TERM_YELLOW, buf);
-#if 1 /* TNB */
+	
+	/* Fake monochrome */
+	if (!use_color || ironman_moria)
+	{
+		Term_putstr(x, y, -1, TERM_WHITE, buf);
+	}
+	else
+	{
+		Term_putstr(x, y, -1, TERM_YELLOW, buf);
+	}
+
+	/* TNB */
 	g_prompt_attr = TERM_YELLOW;
 	prompt_update(buf);
 	g_prompt_attr = TERM_WHITE;
-#endif
-
 
 	/* Process input */
 	while (!done)
@@ -3036,33 +2974,32 @@ bool askfor_aux(char *buf, int len)
 		/* Analyze the key */
 		switch (i)
 		{
-			case ESCAPE:
-				k = 0;
-				done = TRUE;
-				break;
+		case ESCAPE:
+			k = 0;
+			done = TRUE;
+			break;
 
-			case '\n':
-			case '\r':
-				k = strlen(buf);
-				done = TRUE;
-				break;
+		case '\n':
+		case '\r':
+			k = strlen(buf);
+			done = TRUE;
+			break;
 
-			case 0x7F:
-			case '\010':
-				if (k > 0)
-					k--;
-				break;
+		case 0x7F:
+		case '\010':
+			if (k > 0) k--;
+			break;
 
-			default:
-				if ((k < len) && (isprint(i)))
-				{
-					buf[k++] = i;
-				}
-				else
-				{
-					bell();
-				}
-				break;
+		default:
+			if ((k < len) && (isprint(i)))
+			{
+				buf[k++] = i;
+			}
+			else
+			{
+				bell();
+			}
+			break;
 		}
 
 		/* Terminate */
@@ -3075,8 +3012,7 @@ bool askfor_aux(char *buf, int len)
 	}
 
 	/* Aborted */
-	if (i == ESCAPE)
-		return (FALSE);
+	if (i == ESCAPE) return (FALSE);
 
 	/* Success */
 	return (TRUE);
@@ -3109,7 +3045,7 @@ bool get_string(cptr prompt, char *buf, int len)
 
 	/* Clear prompt */
 	prt("", 0, 0);
-	prompt_erase();	/* TNB */
+	prompt_erase(); /* TNB */
 
 	/* Result */
 	return (res);
@@ -3123,55 +3059,44 @@ bool get_string(cptr prompt, char *buf, int len)
  *
  * Note that "[y/n]" is appended to the prompt.
  */
-#if 1 /* TNB */
 bool get_check_aux(cptr prompt, bool enter_is_yes)
 {
 	int i;
 
-	char buf[160]; /* Allow the full prompt (for stores) */
+	char buf[160];
+
+	/* Do not skip */
+	p_ptr->skip_more = FALSE;
 
 	/* Paranoia XXX XXX XXX */
 	msg_print(NULL);
 
 	/* Hack -- Build a "useful" prompt */
-	strnfmt(buf, 160, "%s[y/n] ", prompt);
+	(void)strnfmt(buf, 160, "%s[y/n] ", prompt);
 
 	/* Prompt for it */
-	prompt_print(buf);
+	prt(buf, 0, 0);
 
-	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, TRUE);
+	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, TRUE); /* TNB */
 
 	/* Get an acceptable answer */
 	while (TRUE)
 	{
 		i = inkey();
-		if ((i == '\n') || (i == '\r'))
-		{
-			if (enter_is_yes)
-			{
-				i = 'y';
-				break;
-			}
-		}
-		if (quick_messages)
-			break;
-		if (i == ESCAPE)
-			break;
-		if (strchr("YyNn", i))
-			break;
+		if (enter_is_yes && ((i == '\r') || (i == '\n'))) { i = 'y'; break; }
+		if (quick_messages) break;
+		if (i == ESCAPE) break;
+		if (strchr("YyNn", i)) break;
 		bell();
 	}
 
-	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, FALSE);
-
-	inkey_options = NULL;
+	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, FALSE); /* TNB */
 
 	/* Erase the prompt */
-	prompt_erase();
+	prt("", 0, 0);
 
 	/* Normal negation */
-	if ((i != 'Y') && (i != 'y'))
-		return (FALSE);
+	if ((i != 'Y') && (i != 'y')) return (FALSE);
 
 	/* Success */
 	return (TRUE);
@@ -3181,46 +3106,6 @@ bool get_check(cptr prompt)
 {
 	return get_check_aux(prompt, FALSE);
 }
-#else /* TNB */
-bool get_check(cptr prompt)
-{
-	int i;
-
-	char buf[80];
-
-	/* Paranoia XXX XXX XXX */
-	msg_print(NULL);
-
-	/* Hack -- Build a "useful" prompt */
-	(void) strnfmt(buf, 78, "%.70s[y/n] ", prompt);
-
-	/* Prompt for it */
-	prt(buf, 0, 0);
-
-	/* Get an acceptable answer */
-	while (TRUE)
-	{
-		i = inkey();
-		if (quick_messages)
-			break;
-		if (i == ESCAPE)
-			break;
-		if (strchr("YyNn", i))
-			break;
-		bell();
-	}
-
-	/* Erase the prompt */
-	prt("", 0, 0);
-
-	/* Normal negation */
-	if ((i != 'Y') && (i != 'y'))
-		return (FALSE);
-
-	/* Success */
-	return (TRUE);
-}
-#endif /* TNB */
 
 
 /*
@@ -3232,37 +3117,20 @@ bool get_check(cptr prompt)
  */
 bool get_com(cptr prompt, char *command)
 {
-#if 1 /* TNB */
-
-	/* If -more- happens, we lose inkey_flags! */
-	int old_flags = inkey_flags;
-
 	/* Paranoia XXX XXX XXX */
 	msg_print(NULL);
-
-	inkey_flags = old_flags;
-
-#else /* TNB */
-
-	/* Paranoia XXX XXX XXX */
-	msg_print(NULL);
-
-#endif /* TNB */
 
 	/* Display a prompt */
 	prt(prompt, 0, 0);
-	prompt_print(prompt); /* TNB */
 
 	/* Get a key */
 	*command = inkey();
 
 	/* Clear the prompt */
 	prt("", 0, 0);
-	prompt_erase();	/* TNB */
 
 	/* Handle "cancel" */
-	if (*command == ESCAPE)
-		return (FALSE);
+	if (*command == ESCAPE) return (FALSE);
 
 	/* Success */
 	return (TRUE);
@@ -3282,44 +3150,35 @@ s16b get_quantity(cptr prompt, int max)
 
 	char buf[80];
 
-	bool ok; /* TNB */
-
 
 	/* Use "command_arg" */
-	if (command_arg)
+	if (p_ptr->command_arg)
 	{
 		/* Extract a number */
-		amt = command_arg;
+		amt = p_ptr->command_arg;
 
 		/* Clear "command_arg" */
-		command_arg = 0;
+		p_ptr->command_arg = 0;
 
 		/* Enforce the maximum */
-		if (amt > max)
-			amt = max;
+		if (amt > max) amt = max;
 
 		/* Use it */
 		return (amt);
 	}
 
-#ifdef ALLOW_REPEAT /* TNB */
-
-	/* Handle repeated commands */
+	/* Get the item index */
 	if ((max != 1) && repeat_pull(&amt))
 	{
 		/* Enforce the maximum */
-		if (amt > max)
-			amt = max;
+		if (amt > max) amt = max;
 
 		/* Enforce the minimum */
-		if (amt < 0)
-			amt = 0;
+		if (amt < 0) amt = 0;
 
 		/* Use it */
 		return (amt);
 	}
-
-#endif /* ALLOW_REPEAT -- TNB */
 
 	/* Build a prompt if needed */
 	if (!prompt)
@@ -3338,43 +3197,28 @@ s16b get_quantity(cptr prompt, int max)
 	/* Build the default */
 	sprintf(buf, "%d", amt);
 
-#if 1 /* TNB */
-	Bind_Ask(KEYWORD_ASK_QUANTITY + 1, 0, max, TRUE);
-
 	/* Ask for a quantity */
-	ok = get_string(prompt, buf, 6);
-
-	Bind_Ask(KEYWORD_ASK_QUANTITY + 1, 0, 0, FALSE);
-
-	if (!ok)
-		return (0);
-#else /* TNB */
-	/* Ask for a quantity */
-	if (!get_string(prompt, buf, 6))
-		return (0);
-#endif /* TNB */
+	{
+		bool ok;
+		Bind_Ask(KEYWORD_ASK_QUANTITY + 1, 0, max, TRUE); /* TNB */
+		ok = get_string(prompt, buf, 6);
+		Bind_Ask(KEYWORD_ASK_QUANTITY + 1, 0, 0, FALSE); /* TNB */
+		if (!ok) return (0);
+	}
 
 	/* Extract a number */
 	amt = atoi(buf);
 
 	/* A letter means "all" */
-	if (isalpha(buf[0]))
-		amt = max;
+	if (isalpha(buf[0])) amt = max;
 
 	/* Enforce the maximum */
-	if (amt > max)
-		amt = max;
+	if (amt > max) amt = max;
 
 	/* Enforce the minimum */
-	if (amt < 0)
-		amt = 0;
+	if (amt < 0) amt = 0;
 
-#ifdef ALLOW_REPEAT	/* TNB */
-
-	if (amt)
-		repeat_push(amt);
-
-#endif /* ALLOW_REPEAT -- TNB */
+	if (amt) repeat_push(amt);
 
 	/* Return the result */
 	return (amt);
@@ -3445,31 +3289,29 @@ void request_command(int shopping)
 
 
 	/* No command yet */
-	command_cmd = 0;
+	p_ptr->command_cmd = 0;
 
 	/* No "argument" yet */
-	command_arg = 0;
+	p_ptr->command_arg = 0;
 
 	/* No "direction" yet */
-	command_dir = 0;
+	p_ptr->command_dir = 0;
 
 
 	/* Get command */
 	while (1)
 	{
-		bool skip_keymap = FALSE; /* TNB */
-
 		/* Hack -- auto-commands */
-		if (command_new)
+		if (p_ptr->command_new)
 		{
 			/* Flush messages */
 			msg_print(NULL);
 
 			/* Use auto-command */
-			cmd = (char) command_new;
+			cmd = (char)p_ptr->command_new;
 
 			/* Forget it */
-			command_new = 0;
+			p_ptr->command_new = 0;
 		}
 
 		/* Get a keypress in "command" mode */
@@ -3477,6 +3319,9 @@ void request_command(int shopping)
 		{
 			/* Hack -- no flush needed */
 			msg_flag = FALSE;
+
+			/* Reset the skip_more flag */
+			p_ptr->skip_more = FALSE;
 
 			/* Activate "command mode" */
 			inkey_flag = TRUE;
@@ -3494,14 +3339,13 @@ void request_command(int shopping)
 		/* Command Count */
 		if (cmd == '0')
 		{
-			int old_arg = command_arg;
+			int old_arg = p_ptr->command_arg;
 
 			/* Reset */
-			command_arg = 0;
+			p_ptr->command_arg = 0;
 
 			/* Begin the input */
 			prt("Count: ", 0, 0);
-			prompt_open("Count: "); /* TNB */
 
 			/* Get a command count */
 			while (1)
@@ -3513,64 +3357,61 @@ void request_command(int shopping)
 				if ((cmd == 0x7F) || (cmd == KTRL('H')))
 				{
 					/* Delete a digit */
-					command_arg = command_arg / 10;
+					p_ptr->command_arg = p_ptr->command_arg / 10;
 
 					/* Show current count */
-					prt(format("Count: %d", command_arg), 0, 0);
-					prompt_update(format("%d", command_arg)); /* TNB */
+					prt(format("Count: %d", p_ptr->command_arg), 0, 0);
 				}
 
 				/* Actual numeric data */
 				else if (cmd >= '0' && cmd <= '9')
 				{
 					/* Stop count at 9999 */
-					if (command_arg >= 1000)
+					if (p_ptr->command_arg >= 10000)
 					{
 						/* Warn */
 						bell();
 
 						/* Limit */
-						command_arg = 9999;
+						p_ptr->command_arg = 9999;
 					}
 
 					/* Increase count */
 					else
 					{
 						/* Incorporate that digit */
-						command_arg = command_arg * 10 + D2I(cmd);
+						p_ptr->command_arg = p_ptr->command_arg * 10 + D2I(cmd);
 					}
 
 					/* Show current count */
-					prt(format("Count: %d", command_arg), 0, 0);
-					prompt_update(format("%d", command_arg)); /* TNB */
+					prt(format("Count: %d", p_ptr->command_arg), 0, 0);
 				}
 
 				/* Exit on "unusable" input */
 				else
 				{
-					prompt_erase();	/* TNB */
 					break;
 				}
 			}
 
 			/* Hack -- Handle "zero" */
-			if (command_arg == 0)
+			if (p_ptr->command_arg == 0)
 			{
 				/* Default to 99 */
-				command_arg = 99;
+				p_ptr->command_arg = 99;
 
 				/* Show current count */
-				prt(format("Count: %d", command_arg), 0, 0);
+				prt(format("Count: %d", p_ptr->command_arg), 0, 0);
 			}
 
 			/* Hack -- Handle "old_arg" */
 			if (old_arg != 0)
 			{
 				/* Restore old_arg */
-				command_arg = old_arg;
+				p_ptr->command_arg = old_arg;
 
 				/* Show current count */
-				prt(format("Count: %d", command_arg), 0, 0);
+				prt(format("Count: %d", p_ptr->command_arg), 0, 0);
 			}
 
 			/* Hack -- white-space means "enter command now" */
@@ -3580,7 +3421,7 @@ void request_command(int shopping)
 				if (!get_com("Command: ", &cmd))
 				{
 					/* Clear count */
-					command_arg = 0;
+					p_ptr->command_arg = 0;
 
 					/* Continue */
 					continue;
@@ -3593,20 +3434,10 @@ void request_command(int shopping)
 		if (cmd == '\\')
 		{
 			/* Get a real command */
-			(void) get_com("Command: ", &cmd);
+			(void)get_com("Command: ", &cmd);
 
-#if 1 /* BUG -- TNB */
-			/* Hack -- bypass keymaps */
-			skip_keymap = TRUE;
-
-			/*
-			 * XXX Can't set inkey_next, because inkey() may get
-			 * called to get a control char, which clears inkey_next!
-			 */
-#else /* BUG -- TNB */
 			/* Hack -- bypass keymaps */
 			if (!inkey_next) inkey_next = "";
-#endif /* BUG -- TNB */
 		}
 
 
@@ -3614,23 +3445,18 @@ void request_command(int shopping)
 		if (cmd == '^')
 		{
 			/* Get a new command and controlify it */
-			if (get_com("Control: ", &cmd))
-				cmd = KTRL(cmd);
+			if (get_com("Control: ", &cmd)) cmd = KTRL(cmd);
 		}
 
 
 		/* Look up applicable keymap */
-		act = keymap_act[mode][(byte) (cmd)];
+		act = keymap_act[mode][(byte)(cmd)];
 
 		/* Apply keymap if not inside a keymap already */
-#if 1 /* BUG -- TNB */
-		if (act && !skip_keymap && !inkey_next)
-#else /* BUG -- TNB */
 		if (act && !inkey_next)
-#endif /* BUG -- TNB */
 		{
 			/* Install the keymap (limited buffer size) */
-			(void) strnfmt(request_command_buffer, 256, "%s", act);
+			(void)strnfmt(request_command_buffer, 256, "%s", act);
 
 			/* Start using the buffer */
 			inkey_next = request_command_buffer;
@@ -3641,25 +3467,24 @@ void request_command(int shopping)
 
 
 		/* Paranoia */
-		if (!cmd)
-			continue;
+		if (!cmd) continue;
 
 
 		/* Use command */
-		command_cmd = cmd;
+		p_ptr->command_cmd = cmd;
 
 		/* Done */
 		break;
 	}
 
 	/* Hack -- Auto-repeat certain commands */
-	if (always_repeat && (command_arg <= 0))
+	if (always_repeat && (p_ptr->command_arg <= 0))
 	{
 		/* Hack -- auto repeat certain commands */
-		if (strchr("TBDoc+", command_cmd))
+		if (strchr("TBDoc+", p_ptr->command_cmd))
 		{
 			/* Repeat 99 times */
-			command_arg = 99;
+			p_ptr->command_arg = 99;
 		}
 	}
 
@@ -3667,22 +3492,16 @@ void request_command(int shopping)
 	if (shopping == 1)
 	{
 		/* Convert */
-		switch (command_cmd)
+		switch (p_ptr->command_cmd)
 		{
-				/* Command "p" -> "purchase" (get) */
-			case 'p':
-				command_cmd = 'g';
-				break;
+			/* Command "p" -> "purchase" (get) */
+			case 'p': p_ptr->command_cmd = 'g'; break;
 
-				/* Command "m" -> "purchase" (get) */
-			case 'm':
-				command_cmd = 'g';
-				break;
+			/* Command "m" -> "purchase" (get) */
+			case 'm': p_ptr->command_cmd = 'g'; break;
 
-				/* Command "s" -> "sell" (drop) */
-			case 's':
-				command_cmd = 'd';
-				break;
+			/* Command "s" -> "sell" (drop) */
+			case 's': p_ptr->command_cmd = 'd'; break;
 		}
 	}
 
@@ -3694,12 +3513,10 @@ void request_command(int shopping)
 		object_type *o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* No inscription */
-		if (!o_ptr->inscription)
-			continue;
+		if (!o_ptr->inscription) continue;
 
 		/* Obtain the inscription */
 		s = quark_str(o_ptr->inscription);
@@ -3711,13 +3528,13 @@ void request_command(int shopping)
 		while (s)
 		{
 			/* Check the "restriction" character */
-			if ((s[1] == command_cmd) || (s[1] == '*'))
+			if ((s[1] == p_ptr->command_cmd) || (s[1] == '*'))
 			{
 				/* Hack -- Verify command */
 				if (!get_check("Are you sure? "))
 				{
 					/* Hack -- Use space */
-					command_cmd = ' ';
+					p_ptr->command_cmd = ' ';
 				}
 			}
 
@@ -3741,17 +3558,17 @@ bool is_a_vowel(int ch)
 {
 	switch (ch)
 	{
-		case 'a':
-		case 'e':
-		case 'i':
-		case 'o':
-		case 'u':
-		case 'A':
-		case 'E':
-		case 'I':
-		case 'O':
-		case 'U':
-			return (TRUE);
+	case 'a':
+	case 'e':
+	case 'i':
+	case 'o':
+	case 'u':
+	case 'A':
+	case 'E':
+	case 'I':
+	case 'O':
+	case 'U':
+		return (TRUE);
 	}
 
 	return (FALSE);
@@ -3771,19 +3588,17 @@ bool is_a_vowel(int ch)
  */
 static bool insert_str(char *buf, cptr target, cptr insert)
 {
-	int i, len;
-	int b_len, t_len, i_len;
+	int   i, len;
+	int		   b_len, t_len, i_len;
 
 	/* Attempt to find the target (modify "buf") */
 	buf = strstr(buf, target);
 
 	/* No target found */
-	if (!buf)
-		return (FALSE);
+	if (!buf) return (FALSE);
 
 	/* Be sure we have an insertion string */
-	if (!insert)
-		insert = "";
+	if (!insert) insert = "";
 
 	/* Extract some lengths */
 	t_len = strlen(target);
@@ -3796,24 +3611,20 @@ static bool insert_str(char *buf, cptr target, cptr insert)
 	/* We need less space (for insert) */
 	if (len < 0)
 	{
-		for (i = t_len; i < b_len; ++i)
-			buf[i + len] = buf[i];
+		for (i = t_len; i < b_len; ++i) buf[i+len] = buf[i];
 	}
 
 	/* We need more space (for insert) */
 	else if (len > 0)
 	{
-		for (i = b_len - 1; i >= t_len; --i)
-			buf[i + len] = buf[i];
+		for (i = b_len-1; i >= t_len; --i) buf[i+len] = buf[i];
 	}
 
 	/* If movement occured, we need a new terminator */
-	if (len)
-		buf[b_len + len] = '\0';
+	if (len) buf[b_len+len] = '\0';
 
 	/* Now copy the insertion string */
-	for (i = 0; i < i_len; ++i)
-		buf[i] = insert[i];
+	for (i = 0; i < i_len; ++i) buf[i] = insert[i];
 
 	/* Successful operation */
 	return (TRUE);
@@ -3836,30 +3647,34 @@ int get_keymap_dir(char ch)
 	cptr act, s;
 	int d = 0;
 
-	if (rogue_like_commands)
+	if (isdigit(ch))
 	{
-		act = keymap_act[KEYMAP_MODE_ROGUE][(byte) ch];
+		d = D2I(ch);
 	}
 	else
 	{
-		act = keymap_act[KEYMAP_MODE_ORIG][(byte) ch];
-	}
-
-	if (act)
-	{
-		/* Convert to a direction */
-		for (s = act; *s; ++s)
+		if (rogue_like_commands)
 		{
-			/* Use any digits in keymap */
-			if (isdigit(*s))
-				d = D2I(*s);
+			act = keymap_act[KEYMAP_MODE_ROGUE][(byte)ch];
+		}
+		else
+		{
+			act = keymap_act[KEYMAP_MODE_ORIG][(byte)ch];
+		}
+
+		if (act)
+		{
+			/* Convert to a direction */
+			for (s = act; *s; ++s)
+			{
+				/* Use any digits in keymap */
+				if (isdigit(*s)) d = D2I(*s);
+			}
 		}
 	}
 	return d;
 }
 
-
-#ifdef ALLOW_REPEAT	/* TNB */
 
 #define REPEAT_MAX		20
 
@@ -3876,8 +3691,7 @@ static int repeat__key[REPEAT_MAX];
 void repeat_push(int what)
 {
 	/* Too many keys */
-	if (repeat__cnt == REPEAT_MAX)
-		return;
+	if (repeat__cnt == REPEAT_MAX) return;
 
 	/* Push the "stuff" */
 	repeat__key[repeat__cnt++] = what;
@@ -3890,8 +3704,7 @@ void repeat_push(int what)
 bool repeat_pull(int *what)
 {
 	/* All out of keys */
-	if (repeat__idx == repeat__cnt)
-		return (FALSE);
+	if (repeat__idx == repeat__cnt) return (FALSE);
 
 	/* Grab the next key, advance */
 	*what = repeat__key[repeat__idx++];
@@ -3902,20 +3715,16 @@ bool repeat_pull(int *what)
 
 void repeat_check(void)
 {
-	int what;
+	int		what;
 
 	/* Ignore some commands */
-	if (command_cmd == ESCAPE)
-		return;
-	if (command_cmd == ' ')
-		return;
-	if (command_cmd == '\r')
-		return;
-	if (command_cmd == '\n')
-		return;
+	if (p_ptr->command_cmd == ESCAPE) return;
+	if (p_ptr->command_cmd == ' ') return;
+	if (p_ptr->command_cmd == '\r') return;
+	if (p_ptr->command_cmd == '\n') return;
 
 	/* Repeat Last Command */
-	if (command_cmd == 'n')
+	if (p_ptr->command_cmd == 'n')
 	{
 		/* Reset */
 		repeat__idx = 0;
@@ -3924,7 +3733,7 @@ void repeat_check(void)
 		if (repeat_pull(&what))
 		{
 			/* Save the command */
-			command_cmd = what;
+			p_ptr->command_cmd = what;
 		}
 	}
 
@@ -3935,146 +3744,13 @@ void repeat_check(void)
 		repeat__cnt = 0;
 		repeat__idx = 0;
 
-		what = command_cmd;
+		what = p_ptr->command_cmd;
 
 		/* Save this command */
 		repeat_push(what);
 	}
 }
 
-#endif /* ALLOW_REPEAT -- TNB */
-
-
-#ifdef SORT_R_INFO
-
-
-/*
- * Array size for which InsertionSort
- * is used instead of QuickSort
- */
-#define CUTOFF 4
-
-
-/*
- * Exchange two sort-entries
- * (should probably be coded inline
- * for speed increase)
- */
-static void swap(tag_type * a, tag_type * b)
-{
-	tag_type temp;
-
-	temp.tag = a->tag;
-	temp.pointer = a->pointer;
-
-	a->tag = b->tag;
-	a->pointer = b->pointer;
-
-	b->tag = temp.tag;
-	b->pointer = temp.pointer;
-}
-
-
-/*
- * Insertion-Sort algorithm
- * (used by the Quicksort algorithm)
- */
-static void InsertionSort(tag_type elements[], int number)
-{
-	int j, P;
-
-	tag_type tmp;
-
-	for (P = 1; P < number; P++)
-	{
-		tmp = elements[P];
-		for (j = P; (j > 0) && (elements[j - 1].tag > tmp.tag); j--)
-			elements[j] = elements[j - 1];
-		elements[j] = tmp;
-	}
-}
-
-
-/*
- * Helper function for Quicksort
- */
-static tag_type median3(tag_type elements[], int left, int right)
-{
-	int center = (left + right) / 2;
-
-	if (elements[left].tag > elements[center].tag)
-		swap(&elements[left], &elements[center]);
-	if (elements[left].tag > elements[right].tag)
-		swap(&elements[left], &elements[right]);
-	if (elements[center].tag > elements[right].tag)
-		swap(&elements[center], &elements[right]);
-
-	swap(&elements[center], &elements[right - 1]);
-	return (elements[right - 1]);
-}
-
-
-/*
- * Quicksort algorithm
- *
- * The "median of three" pivot selection eliminates
- * the bad case of already sorted input.
- *
- * We use InsertionSort for smaller sub-arrays,
- * because it is faster in this case.
- *
- * For details see: "Data Structures and Algorithm
- * Analysis in C" by Mark Allen Weiss.
- */
-static void quicksort(tag_type elements[], int left, int right)
-{
-	int i, j;
-	tag_type pivot;
-
-	if (left + CUTOFF <= right)
-	{
-		pivot = median3(elements, left, right);
-
-		i = left;
-		j = right - 1;
-
-		while (TRUE)
-		{
-			while (elements[++i].tag < pivot.tag);
-			while (elements[--j].tag > pivot.tag);
-
-			if (i < j)
-				swap(&elements[i], &elements[j]);
-			else
-				break;
-		}
-
-		/* Restore pivot */
-		swap(&elements[i], &elements[right - 1]);
-
-		quicksort(elements, left, i - 1);
-		quicksort(elements, i + 1, right);
-	}
-	else
-	{
-		/* Use InsertionSort on small arrays */
-		InsertionSort(elements + left, right - left + 1);
-	}
-}
-
-
-/*
- * Frontend for the sorting algorithm
- *
- * Sorts an array of tagged pointers
- * with <number> elements.
- */
-void tag_sort(tag_type elements[], int number)
-{
-	quicksort(elements, 0, number - 1);
-}
-
-#endif /* SORT_R_INFO */
 
 #ifdef SUPPORT_GAMMA
 
@@ -4082,44 +3758,30 @@ void tag_sort(tag_type elements[], int number)
 byte gamma_table[256];
 
 /* Table of ln(x/256) * 256 for x going from 0 -> 255 */
-static s16b gamma_helper[256] = {
-	0, -1420, -1242, -1138, -1065, -1007, -961, -921, -887, -857, -830,
-		-806, -783, -762, -744, -726,
-	-710, -694, -679, -666, -652, -640, -628, -617, -606, -596, -586, -576,
-		-567, -577, -549, -541,
-	-532, -525, -517, -509, -502, -495, -488, -482, -475, -469, -463, -457,
-		-451, -455, -439, -434,
-	-429, -423, -418, -413, -408, -403, -398, -394, -389, -385, -380, -376,
-		-371, -367, -363, -359,
-	-355, -351, -347, -343, -339, -336, -332, -328, -325, -321, -318, -314,
-		-311, -308, -304, -301,
-	-298, -295, -291, -288, -285, -282, -279, -276, -273, -271, -268, -265,
-		-262, -259, -257, -254,
-	-251, -248, -246, -243, -241, -238, -236, -233, -231, -228, -226, -223,
-		-221, -219, -216, -214,
-	-212, -209, -207, -205, -203, -200, -198, -196, -194, -192, -190, -188,
-		-186, -184, -182, -180,
-	-178, -176, -174, -172, -170, -168, -166, -164, -162, -160, -158, -156,
-		-155, -153, -151, -149,
-	-147, -146, -144, -142, -140, -139, -137, -135, -134, -132, -130, -128,
-		-127, -125, -124, -122,
-	-120, -119, -117, -116, -114, -112, -111, -109, -108, -106, -105, -103,
-		-102, -100, -99, -97,
-	-96, -95, -93, -92, -90, -89, -87, -86, -85, -83, -82, -80, -79, -78,
-		-76, -75,
-	-74, -72, -71, -70, -68, -67, -66, -65, -63, -62, -61, -59, -58, -57,
-		-56, -54,
-	-53, -52, -51, -50, -48, -47, -46, -45, -44, -42, -41, -40, -39, -38,
-		-37, -35,
-	-34, -33, -32, -31, -30, -29, -27, -26, -25, -24, -23, -22, -21, -20,
-		-19, -18,
-	-17, -16, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1
+static const s16b gamma_helper[256] =
+{
+0,-1420,-1242,-1138,-1065,-1007,-961,-921,-887,-857,-830,-806,-783,-762,-744,-726,
+-710,-694,-679,-666,-652,-640,-628,-617,-606,-596,-586,-576,-567,-577,-549,-541,
+-532,-525,-517,-509,-502,-495,-488,-482,-475,-469,-463,-457,-451,-455,-439,-434,
+-429,-423,-418,-413,-408,-403,-398,-394,-389,-385,-380,-376,-371,-367,-363,-359,
+-355,-351,-347,-343,-339,-336,-332,-328,-325,-321,-318,-314,-311,-308,-304,-301,
+-298,-295,-291,-288,-285,-282,-279,-276,-273,-271,-268,-265,-262,-259,-257,-254,
+-251,-248,-246,-243,-241,-238,-236,-233,-231,-228,-226,-223,-221,-219,-216,-214,
+-212,-209,-207,-205,-203,-200,-198,-196,-194,-192,-190,-188,-186,-184,-182,-180,
+-178,-176,-174,-172,-170,-168,-166,-164,-162,-160,-158,-156,-155,-153,-151,-149,
+-147,-146,-144,-142,-140,-139,-137,-135,-134,-132,-130,-128,-127,-125,-124,-122,
+-120,-119,-117,-116,-114,-112,-111,-109,-108,-106,-105,-103,-102,-100,-99,-97,
+-96,-95,-93,-92,-90,-89,-87,-86,-85,-83,-82,-80,-79,-78,-76,-75,
+-74,-72,-71,-70,-68,-67,-66,-65,-63,-62,-61,-59,-58,-57,-56,-54,
+-53,-52,-51,-50,-48,-47,-46,-45,-44,-42,-41,-40,-39,-38,-37,-35,
+-34,-33,-32,-31,-30,-29,-27,-26,-25,-24,-23,-22,-21,-20,-19,-18,
+-17,-16,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1
 };
 
 
-/* 
+/*
  * Build the gamma table so that floating point isn't needed.
- * 
+ *
  * Note gamma goes from 0->256.  The old value of 100 is now 128.
  */
 void build_gamma_table(int gamma)
@@ -4138,7 +3800,7 @@ void build_gamma_table(int gamma)
 
 	for (i = 1; i < 255; i++)
 	{
-		/* 
+		/*
 		 * Initialise the Taylor series
 		 *
 		 * value and diff have been scaled by 256
@@ -4146,20 +3808,19 @@ void build_gamma_table(int gamma)
 
 		n = 1;
 		value = 256 * 256;
-		diff = ((long) gamma_helper[i]) * (gamma - 256);
+		diff = ((long)gamma_helper[i]) * (gamma - 256);
 
 		while (diff)
 		{
 			value += diff;
 			n++;
 
-
 			/*
 			 * Use the following identiy to calculate the gamma table.
 			 * exp(x) = 1 + x + x^2/2 + x^3/(2*3) + x^4/(2*3*4) +...
 			 *
 			 * n is the current term number.
-			 * 
+			 *
 			 * The gamma_helper array contains a table of
 			 * ln(x/256) * 256
 			 * This is used because a^b = exp(b*ln(a))
@@ -4174,17 +3835,91 @@ void build_gamma_table(int gamma)
 			 * divided by 256*256 each itteration, to get back to
 			 * the original power series.
 			 */
-			diff =
-				(((diff / 256) * gamma_helper[i]) * (gamma -
-				 256)) / (256 * n);
+			diff = (((diff / 256) * gamma_helper[i]) *
+				 (gamma - 256)) / (256 * n);
 		}
 
-		/* 
+		/*
 		 * Store the value in the table so that the
 		 * floating point pow function isn't needed .
 		 */
-		gamma_table[i] = ((long) (value / 256) * i) / 256;
+		gamma_table[i] = ((long)(value / 256) * i) / 256;
 	}
 }
 
 #endif /* SUPPORT_GAMMA */
+
+/*
+ * Get the name of the default font to use for the term.
+ */
+cptr get_default_font(int term_num)
+{
+	cptr font;
+	
+	char buf[80];
+	
+	/* Window specific font name */
+	sprintf(buf, "ANGBAND_X11_FONT_%d", term_num);
+
+	/* Check environment for that font */
+	font = getenv(buf);
+
+	/* Check environment for "base" font */
+	if (!font) font = getenv("ANGBAND_X11_FONT");
+
+	/* No environment variables, use default font */
+	if (!font)
+	{
+		switch (term_num)
+		{
+			case 0:
+			{
+				font = DEFAULT_X11_FONT_0;
+			}
+			break;
+			case 1:
+			{
+				font = DEFAULT_X11_FONT_1;
+			}
+			break;
+			case 2:
+			{
+				font = DEFAULT_X11_FONT_2;
+			}
+			break;
+			case 3:
+			{
+				font = DEFAULT_X11_FONT_3;
+			}
+			break;
+			case 4:
+			{
+				font = DEFAULT_X11_FONT_4;
+			}
+			break;
+			case 5:
+			{
+				font = DEFAULT_X11_FONT_5;
+			}
+			break;
+			case 6:
+			{
+				font = DEFAULT_X11_FONT_6;
+			}
+			break;
+			case 7:
+			{
+				font = DEFAULT_X11_FONT_7;
+			}
+			break;
+			default:
+			{
+				font = DEFAULT_X11_FONT;
+			}
+		}
+	}
+	
+	return (font);
+}
+
+

@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: rr9 $ on $Date: 2000/08/02 11:47:07 $ */
 /* File: generate.c */
 
 /* Purpose: Dungeon generation */
@@ -100,16 +99,13 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* TNB */
 #include "generate.h"
 #include "grid.h"
 #include "rooms.h"
 #include "streams.h"
 
-
-#include "tnb.h" /* TNB */
-
-
-int dun_rooms;
+static int dun_rooms;
 
 int dun_tun_rnd;
 int dun_tun_chg;
@@ -128,53 +124,47 @@ dun_data *dun;
  */
 static bool alloc_stairs(int feat, int num, int walls)
 {
-	int y, x, i, j, flag;
-	cave_type *c_ptr;
+	int         y, x, i, j, flag;
+	cave_type   *c_ptr;
 
 	if (feat == FEAT_LESS)
 	{
 		/* No up stairs in town or in ironman mode */
-		if (ironman_downward || !dun_level)
-			return TRUE;
+		if (ironman_downward || !p_ptr->depth) return TRUE;
 	}
 	else if (feat == FEAT_MORE)
 	{
 		/* No downstairs on quest levels */
-		if ((dun_level > 1) && quest_number(dun_level))
-			return TRUE;
+		if ((p_ptr->depth > 1) && quest_number(p_ptr->depth)) return TRUE;
 
 		/* No downstairs at the bottom */
-		if (dun_level >= MAX_DEPTH - 1)
-			return TRUE;
+		if (p_ptr->depth >= MAX_DEPTH - 1) return TRUE;
 	}
 
 	/* Place "num" stairs */
 	for (i = 0; i < num; i++)
 	{
 		/* Place some stairs */
-		for (flag = FALSE; !flag;)
+		for (flag = FALSE; !flag; )
 		{
 			/* Try several times, then decrease "walls" */
 			for (j = 0; !flag && j <= 10000; j++)
 			{
 				/* Pick a random grid */
-				y = rand_int(cur_hgt);
-				x = rand_int(cur_wid);
-
-				/* Require "naked" floor grid */
-				if (!cave_naked_bold(y, x))
-					continue;
-
-				/* Require floor */
-				if (cave[y][x].feat != FEAT_FLOOR)
-					continue;
-
-				/* Require a certain number of adjacent walls */
-				if (next_to_walls(y, x) < walls)
-					continue;
+				y = rand_range(min_hgt + 1, max_hgt - 2);
+				x = rand_range(min_wid + 1, max_wid - 2);
 
 				/* Access the grid */
 				c_ptr = &cave[y][x];
+
+				/* Require "naked" floor grid */
+				if (!cave_naked_grid(c_ptr)) continue;
+
+				/* Require floor */
+				if (c_ptr->feat != FEAT_FLOOR) continue;
+
+				/* Require a certain number of adjacent walls */
+				if (next_to_walls(y, x) < walls) continue;
 
 				/* Clear previous contents, add stairs */
 				c_ptr->feat = feat;
@@ -187,8 +177,7 @@ static bool alloc_stairs(int feat, int num, int walls)
 			if (!walls)
 			{
 				/* Placed at least one. */
-				if (i > 0)
-					return TRUE;
+				if (i > 0) return TRUE;
 
 				/* Couldn't place any stairs */
 				return FALSE;
@@ -211,6 +200,7 @@ static void alloc_object(int set, int typ, int num)
 {
 	int y, x, k;
 	int dummy = 0;
+	cave_type *c_ptr = NULL;
 
 	/* Place some objects */
 	for (k = 0; k < num; k++)
@@ -223,23 +213,25 @@ static void alloc_object(int set, int typ, int num)
 			dummy++;
 
 			/* Location */
-			y = rand_int(cur_hgt);
-			x = rand_int(cur_wid);
+			y = rand_range(min_hgt + 1, max_hgt - 2);
+			x = rand_range(min_wid + 1, max_wid - 2);
+
+			c_ptr = &cave[y][x];
 
 			/* Require "naked" floor grid */
-			if (!cave_naked_bold(y, x) && !((y == py) && (x == px)))
-				continue;
+			if (!cave_naked_grid(c_ptr)) continue;
 
 			/* Check for "room" */
-			room = (cave[y][x].info & CAVE_ROOM) ? TRUE : FALSE;
+			room = (c_ptr->info & CAVE_ROOM) ? TRUE : FALSE;
 
 			/* Require corridor? */
-			if ((set == ALLOC_SET_CORR) && room)
-				continue;
+			if ((set == ALLOC_SET_CORR) && room) continue;
 
 			/* Require room? */
-			if ((set == ALLOC_SET_ROOM) && !room)
-				continue;
+			if ((set == ALLOC_SET_ROOM) && !room) continue;
+			
+			/* Traps cannot be placed on 'icky' grids (rivers/lakes) */
+			if ((typ == ALLOC_TYP_TRAP) && (c_ptr->info & CAVE_ICKY)) continue;
 
 			/* Accept it */
 			break;
@@ -260,7 +252,7 @@ static void alloc_object(int set, int typ, int num)
 		{
 			case ALLOC_TYP_RUBBLE:
 			{
-				place_rubble(y, x);
+				c_ptr->feat = FEAT_RUBBLE;
 				break;
 			}
 
@@ -284,7 +276,9 @@ static void alloc_object(int set, int typ, int num)
 
 			case ALLOC_TYP_INVIS:
 			{
-				place_invis_wall(y, x);
+				/* Create invisible wall */
+				cave_set_feat(y, x, FEAT_FLOOR);
+				(void)place_field(y, x, FT_WALL_INVIS);
 				break;
 			}
 		}
@@ -314,20 +308,17 @@ static int next_to_corr(int y1, int x1)
 		y = y1 + ddy_ddd[i];
 		x = x1 + ddx_ddd[i];
 
-		/* Skip non floors */
-		if (!cave_floor_bold(y, x))
-			continue;
-
 		/* Access the grid */
 		c_ptr = &cave[y][x];
 
+		/* Skip non floors */
+		if (!cave_floor_grid(c_ptr)) continue;
+
 		/* Skip non "empty floor" grids */
-		if (c_ptr->feat != FEAT_FLOOR)
-			continue;
+		if (c_ptr->feat != FEAT_FLOOR) continue;
 
 		/* Skip grids inside rooms */
-		if (c_ptr->info & (CAVE_ROOM))
-			continue;
+		if (c_ptr->info & (CAVE_ROOM)) continue;
 
 		/* Count these grids */
 		k++;
@@ -350,15 +341,15 @@ static bool possible_doorway(int y, int x)
 	if (next_to_corr(y, x) >= 2)
 	{
 		/* Check Vertical */
-		if ((cave[y - 1][x].feat >= FEAT_MAGMA) &&
-			(cave[y + 1][x].feat >= FEAT_MAGMA))
+		if ((cave[y-1][x].feat >= FEAT_MAGMA) &&
+		    (cave[y+1][x].feat >= FEAT_MAGMA))
 		{
 			return (TRUE);
 		}
 
 		/* Check Horizontal */
-		if ((cave[y][x - 1].feat >= FEAT_MAGMA) &&
-			(cave[y][x + 1].feat >= FEAT_MAGMA))
+		if ((cave[y][x-1].feat >= FEAT_MAGMA) &&
+		    (cave[y][x+1].feat >= FEAT_MAGMA))
 		{
 			return (TRUE);
 		}
@@ -375,19 +366,16 @@ static bool possible_doorway(int y, int x)
 static void try_door(int y, int x)
 {
 	/* Paranoia */
-	if (!in_bounds(y, x))
-		return;
+	if (!in_bounds(y, x)) return;
 
 	/* Ignore walls */
-	if (cave[y][x].feat >= FEAT_MAGMA)
-		return;
+	if (cave[y][x].feat >= FEAT_MAGMA) return;
 
 	/* Ignore room grids */
-	if (cave[y][x].info & (CAVE_ROOM))
-		return;
+	if (cave[y][x].info & (CAVE_ROOM)) return;
 
 	/* Occasional door (if allowed) */
-	if ((rand_int(100) < dun_tun_jct) && possible_doorway(y, x))
+	if ((randint0(100) < dun_tun_jct) && possible_doorway(y, x))
 	{
 		/* Place a door */
 		place_random_door(y, x);
@@ -425,10 +413,11 @@ static bool cave_gen(void)
 	/* Global data */
 	dun = &dun_body;
 
-	if (!max_panel_rows)
-		max_vault_ok--;
-	if (!max_panel_cols)
-		max_vault_ok--;
+	if (max_hgt - min_hgt < 23) max_vault_ok--;
+	if (max_wid - min_wid < 34) max_vault_ok--;
+
+	/* Hack - no vaults in moria mode */
+	if (ironman_moria) max_vault_ok = 0;
 
 	/* Randomize the dungeon creation values */
 	dun_rooms = rand_range(DUN_ROOMS_MIN, DUN_ROOMS_MAX);
@@ -439,8 +428,7 @@ static bool cave_gen(void)
 	dun_tun_jct = rand_range(DUN_TUN_JCT_MIN, DUN_TUN_JCT_MAX);
 
 	/* Empty arena levels */
-	if (ironman_empty_levels || (empty_levels &&
-			(randint(EMPTY_LEVEL) == 1)))
+	if (ironman_empty_levels || (empty_levels && one_in_(EMPTY_LEVEL)))
 	{
 		empty_level = TRUE;
 
@@ -450,41 +438,35 @@ static bool cave_gen(void)
 
 
 	/* Hack -- Start with basic granite */
-	for (y = 0; y < cur_hgt; y++)
+	for (y = min_hgt; y < max_hgt; y++)
 	{
-		for (x = 0; x < cur_wid; x++)
+		for (x = min_wid; x < max_wid; x++)
 		{
-			cave_type *c_ptr = &cave[y][x];
-
 			if (empty_level)
-				c_ptr->feat = FEAT_FLOOR;
+				cave[y][x].feat = FEAT_FLOOR;
 			else
-				/* Create granite wall */
-				c_ptr->feat = FEAT_WALL_EXTRA;
+			  /* Create granite wall */
+				cave[y][x].feat = FEAT_WALL_EXTRA;
 		}
 	}
 
-#ifdef ALLOW_CAVERNS_AND_LAKES
 	/* Possible "destroyed" level */
-	if ((dun_level > 10) && (rand_int(DUN_DEST) == 0) && (small_levels))
+	if ((p_ptr->depth > 15) && one_in_(DUN_DEST) && (small_levels))
 	{
 		destroyed = TRUE;
 
 		/* extra rubble around the place looks cool */
-		build_lake(3);
+		build_lake(LAKE_DESTROY);
 	}
 
 	/* Make a lake some of the time */
-	if ((rand_int(LAKE_LEVEL) == 0) && !empty_level && !destroyed &&
-		terrain_streams)
+	if (one_in_(LAKE_LEVEL) && !empty_level && !destroyed && terrain_streams)
 	{
 		/* Lake of Water */
-		if (dun_level > 30)
-			laketype = 2;
+		if (p_ptr->depth > 52) laketype = LAKE_WATER;
 
 		/* Lake of Lava */
-		if (dun_level > 60)
-			laketype = 1;
+		if (p_ptr->depth > 90) laketype = LAKE_LAVA;
 
 		if (laketype != 0)
 		{
@@ -494,8 +476,8 @@ static bool cave_gen(void)
 		}
 	}
 
-	if ((rand_int(DUN_CAV1 / (dun_level + DUN_CAV2)) == 0) && !empty_level
-		&& (laketype == 0) && !destroyed && (dun_level >= MIN_CAVERN))
+	if (one_in_(DUN_CAV1/(p_ptr->depth + DUN_CAV2)) && !empty_level &&
+	    (laketype == 0) && !destroyed && (p_ptr->depth >= MIN_CAVERN))
 	{
 		cavern = TRUE;
 
@@ -506,15 +488,13 @@ static bool cave_gen(void)
 
 		build_cavern();
 	}
-#endif /* ALLOW_CAVERNS_AND_LAKES */
 
 	/* Hack -- No destroyed "quest" levels */
-	if (quest_number(dun_level))
-		destroyed = FALSE;
+	if (quest_number(p_ptr->depth)) destroyed = FALSE;
 
 	/* Actual maximum number of rooms on this level */
-	dun->row_rooms = cur_hgt / BLOCK_HGT;
-	dun->col_rooms = cur_wid / BLOCK_WID;
+	dun->row_rooms = (max_hgt - min_hgt) / BLOCK_HGT;
+	dun->col_rooms = (max_wid - min_hgt) / BLOCK_WID;
 
 	/* Initialize the room table */
 	for (y = 0; y < dun->row_rooms; y++)
@@ -532,143 +512,145 @@ static bool cave_gen(void)
 
 	/* No rooms yet */
 	dun->cent_n = 0;
-
+	
 	/* Build some rooms */
 	for (i = 0; i < dun_rooms; i++)
 	{
 		/* Pick a block for the room */
-		y = rand_int(dun->row_rooms);
-		x = rand_int(dun->col_rooms);
+		y = randint0(dun->row_rooms);
+		x = randint0(dun->col_rooms);
 
 		/* Align dungeon rooms */
 		if (dungeon_align)
 		{
 			/* Slide some rooms right */
-			if ((x % 3) == 0)
-				x++;
+			if ((x % 3) == 0) x++;
 
 			/* Slide some rooms left */
-			if ((x % 3) == 2)
-				x--;
+			if ((x % 3) == 2) x--;
 		}
 
 		/* Attempt an "unusual" room */
-		if (ironman_rooms || (rand_int(DUN_UNUSUAL) < dun_level))
+		if (ironman_rooms || (randint0(DUN_UNUSUAL) < p_ptr->depth))
 		{
 			/* Roll for room type */
-			k = rand_int(100);
+			k = randint0(100);
 
 			/* Attempt a very unusual room */
-			if ((ironman_rooms && (rand_int(DUN_UNUSUAL) < dun_level * 2))
-				|| (rand_int(DUN_UNUSUAL) < dun_level))
+			if ((ironman_rooms && (randint0(DUN_UNUSUAL) < p_ptr->depth * 2)) ||
+				 (randint0(DUN_UNUSUAL) < p_ptr->depth))
 			{
 #ifdef FORCE_V_IDX
-				if (room_build(y, x, 8))
-					continue;
+				if (room_build(y, x, 8)) continue;
 #else
-				/* Type 8 -- Greater vault (4%) */
-				if (k < 4)
+				/* Type 8 -- Greater vault (10%) */
+				if (k < 10)
 				{
 					if (max_vault_ok > 1)
 					{
-						if (room_build(y, x, 8))
-							continue;
+						if (room_build(y, x, 8)) continue;
 					}
 					else
 					{
-						if (cheat_room)
-							msg_print("Refusing a greater vault.");
+						if (cheat_room) msg_format("Refusing a greater vault. %d", max_vault_ok);
 					}
 				}
 
-				/* Type 7 -- Lesser vault (6%) */
-				if (k < 10)
+				/* Type 7 -- Lesser vault (13%) */
+				if (k < 23)
 				{
 					if (max_vault_ok > 0)
 					{
-						if (room_build(y, x, 7))
-							continue;
+						if (room_build(y, x, 7)) continue;
 					}
 					else
 					{
-						if (cheat_room)
-							msg_print("Refusing a lesser vault.");
+						if (cheat_room) msg_print("Refusing a lesser vault.");
 					}
 				}
 
 
 				/* Type 5 -- Monster nest (8%) */
-				if ((k < 18) && room_build(y, x, 5))
-					continue;
+				if ((k < 31) && room_build(y, x, 5)) continue;
 
-				/* Type 6 -- Monster pit (10%) */
-				if ((k < 28) && room_build(y, x, 6))
-					continue;
-
-				/* Type 10 -- Random vault (8%) */
-				if ((k < 32) && room_build(y, x, 10))
-					continue;
+				/* Type 6 -- Monster pit (5%) */
+				if ((k < 36) && room_build(y, x, 6)) continue;
+				
+				/* Type 10 -- Random vault (11%) */
+				if (k < 47)
+				{
+					if (max_vault_ok > 0)
+					{
+						if (room_build(y, x, 10)) continue;
+					}
+					else
+					{
+						if (cheat_room) msg_print("Refusing a random vault.");
+					}
+				}
 #endif
 
 			}
 
-			/* Type 4 -- Large room (25%) */
-			if ((k < 25) && room_build(y, x, 4))
-				continue;
+			/* Type 4 -- Large room (15%) */
+			if ((k < 15) && room_build(y, x, 4)) continue;
 
-			/* Type 3 -- Cross room (25%) */
-			if ((k < 50) && room_build(y, x, 3))
-				continue;
+			/* Type 14 -- Large room (10%) */
+			if ((k < 25) && room_build(y, x, 14)) continue;
+			
+			/* Type 13 -- Large Feature room (5%) */
+			if ((k < 30) && room_build(y, x, 13)) continue;
+			
+			/* Type 3 -- Cross room (20%) */
+			if ((k < 50) && room_build(y, x, 3)) continue;
 
 			/* Type 2 -- Overlapping (25%) */
-			if ((k < 75) && room_build(y, x, 2))
-				continue;
+			if ((k < 75) && room_build(y, x, 2)) continue;
+			
+			/* Type 11 -- Parallelagram (5%) */
+			if ((k < 80) && room_build(y, x, 15)) continue;
 
-			/* Type 11 -- Circular (10%) */
-			if ((k < 85) && room_build(y, x, 11))
-				continue;
+			/* Type 11 -- Circular (5%) */
+			if ((k < 85) && room_build(y, x, 11)) continue;
 
 			/* Type 12 -- Crypt (15%) */
-			if ((k < 100) && room_build(y, x, 12))
-				continue;
+			if ((k < 100) && room_build(y, x, 12)) continue;
 		}
 
 		/* The deeper you are, the more cavelike the rooms are */
-		k = randint(100);
+		k = randint1(100);
 
 		/* No caves when a cavern exists: they look bad */
-		if ((k < dun_level) && (!cavern) && (!empty_level) &&
-			(laketype == 0))
+		if ((k < p_ptr->depth) && (!cavern) && (!empty_level) && (laketype == 0))
 		{
 			/* Type 9 -- Fractal cave */
-			if (room_build(y, x, 9))
-				continue;
+			if (room_build(y, x, 9)) continue;
 		}
 		else
+		{
 			/* Attempt a "trivial" room */
-		if (room_build(y, x, 1))
-			continue;
-		continue;
+			if (room_build(y, x, 1)) continue;
+		}
 	}
 
 	/* Make a hole in the dungeon roof sometimes at level 1 */
-	if ((dun_level == 1) && terrain_streams)
+	if ((p_ptr->depth == 1) && terrain_streams)
 	{
-		while (randint(DUN_MOS_DEN) == 1)
+		while (one_in_(DUN_MOS_DEN))
 		{
-			place_trees(randint(cur_wid - 2), randint(cur_hgt - 2));
+			place_trees(rand_range(min_wid + 1, max_wid - 2),
+				 rand_range(min_hgt + 1, max_hgt - 2));
 		}
 	}
 
 	/* Destroy the level if necessary */
-	if (destroyed)
-		destroy_level();
+	if (destroyed) destroy_level();
 
 	/* Hack -- Add some rivers */
-	if ((randint(3) == 1) && (randint(dun_level) > 5) && terrain_streams)
+	if (one_in_(3) && (randint1(p_ptr->depth) > 5) && terrain_streams)
 	{
-		/* Choose water or lava */
-		if (randint(MAX_DEPTH) - 1 > dun_level)
+	 	/* Choose water or lava */
+		if (randint0(MAX_DEPTH * 2) > p_ptr->depth)
 		{
 			feat1 = FEAT_DEEP_WATER;
 			feat2 = FEAT_SHAL_WATER;
@@ -680,57 +662,49 @@ static bool cave_gen(void)
 		}
 
 
-		/* Only add river if matches lake type or if have no lake at all */
-		if (((laketype == 1) && (feat1 == FEAT_DEEP_LAVA)) ||
-			((laketype == 2) && (feat1 == FEAT_DEEP_WATER)) ||
-			(laketype == 0))
-		{
+	 	/* Only add river if matches lake type or if have no lake at all */
+	 	if (((laketype == 1) && (feat1 == FEAT_DEEP_LAVA)) ||
+	 	    ((laketype == 2) && (feat1 == FEAT_DEEP_WATER)) ||
+		     (laketype == 0))
+	 	{
 			add_river(feat1, feat2);
 		}
 	}
 
 	/* Special boundary walls -- Top */
-	for (x = 0; x < cur_wid; x++)
+	for (x = min_wid; x < max_wid; x++)
 	{
-		cave_type *c_ptr = &cave[0][x];
-
 		/* Clear previous contents, add "solid" perma-wall */
-		c_ptr->feat = FEAT_PERM_SOLID;
+		cave[min_hgt][x].feat = FEAT_PERM_SOLID;
 	}
 
 	/* Special boundary walls -- Bottom */
-	for (x = 0; x < cur_wid; x++)
+	for (x = min_wid; x < max_wid; x++)
 	{
-		cave_type *c_ptr = &cave[cur_hgt - 1][x];
-
 		/* Clear previous contents, add "solid" perma-wall */
-		c_ptr->feat = FEAT_PERM_SOLID;
+		cave[max_hgt - 1][x].feat = FEAT_PERM_SOLID;
 	}
 
 	/* Special boundary walls -- Left */
-	for (y = 0; y < cur_hgt; y++)
+	for (y = min_hgt; y < max_hgt; y++)
 	{
-		cave_type *c_ptr = &cave[y][0];
-
 		/* Clear previous contents, add "solid" perma-wall */
-		c_ptr->feat = FEAT_PERM_SOLID;
+		cave[y][min_wid].feat = FEAT_PERM_SOLID;
 	}
 
 	/* Special boundary walls -- Right */
-	for (y = 0; y < cur_hgt; y++)
+	for (y = min_hgt; y < max_hgt; y++)
 	{
-		cave_type *c_ptr = &cave[y][cur_wid - 1];
-
 		/* Clear previous contents, add "solid" perma-wall */
-		c_ptr->feat = FEAT_PERM_SOLID;
+		cave[y][max_wid - 1].feat = FEAT_PERM_SOLID;
 	}
 
 
 	/* Hack -- Scramble the room order */
 	for (i = 0; i < dun->cent_n; i++)
 	{
-		int pick1 = rand_int(dun->cent_n);
-		int pick2 = rand_int(dun->cent_n);
+		int pick1 = randint0(dun->cent_n);
+		int pick2 = randint0(dun->cent_n);
 		y1 = dun->cent[pick1].y;
 		x1 = dun->cent[pick1].x;
 		dun->cent[pick1].y = dun->cent[pick2].y;
@@ -743,8 +717,8 @@ static bool cave_gen(void)
 	dun->door_n = 0;
 
 	/* Hack -- connect the first room to the last room */
-	y = dun->cent[dun->cent_n - 1].y;
-	x = dun->cent[dun->cent_n - 1].x;
+	y = dun->cent[dun->cent_n-1].y;
+	x = dun->cent[dun->cent_n-1].x;
 
 	/* Connect all the rooms together */
 	for (i = 0; i < dun->cent_n; i++)
@@ -755,16 +729,20 @@ static bool cave_gen(void)
 		dun->wall_n = 0;
 
 		/* Connect the room to the previous room */
-		if (pillar_tunnels && (randint(20) > dun_level) &&
-			(randint(100) < 25))
+#ifdef PILLAR_TUNNELS
+
+		if ((randint1(20) > p_ptr->depth) && one_in_(4))
 		{
 			/* make catacomb-like tunnel */
-			build_tunnel2(dun->cent[i].x, dun->cent[i].y, x, y, 3, 30);
+			(void)build_tunnel2(dun->cent[i].x, dun->cent[i].y, x, y, 3, 30);
 		}
-		else if (randint(dun_level) > 25)
+		else if (randint1(p_ptr->depth) > 50)
+#else
+		if (randint1(p_ptr->depth) > 50)
+#endif /* PILLAR_TUNNELS */
 		{
 			/* make cave-like tunnel */
-			build_tunnel2(dun->cent[i].x, dun->cent[i].y, x, y, 2, 2);
+			(void)build_tunnel2(dun->cent[i].x, dun->cent[i].y, x, y, 2, 2);
 		}
 		else
 		{
@@ -781,10 +759,13 @@ static bool cave_gen(void)
 
 			/* Access the grid */
 			c_ptr = &cave[y][x];
+			
+			/* Deleting a locked or jammed door is problematical */
+			delete_field_location(c_ptr);
 
 			/* Clear previous contents (if not a lake), add a floor */
 			if ((c_ptr->feat < FEAT_DEEP_WATER) ||
-				(c_ptr->feat > FEAT_SHAL_LAVA))
+			    (c_ptr->feat > FEAT_SHAL_LAVA))
 			{
 				c_ptr->feat = FEAT_FLOOR;
 			}
@@ -799,12 +780,15 @@ static bool cave_gen(void)
 
 			/* Access the grid */
 			c_ptr = &cave[y][x];
+			
+			/* Deleting a locked or jammed door is problematical */
+			delete_field_location(c_ptr);
 
 			/* Clear previous contents, add up floor */
 			c_ptr->feat = FEAT_FLOOR;
 
 			/* Occasional doorway */
-			if (rand_int(100) < dun_tun_pen)
+			if (randint0(100) < dun_tun_pen)
 			{
 				/* Place a random door */
 				place_random_door(y, x);
@@ -816,7 +800,7 @@ static bool cave_gen(void)
 		x = dun->cent[i].x;
 	}
 
-	/* Place intersection doors  */
+	/* Place intersection doors	 */
 	for (i = 0; i < dun->door_n; i++)
 	{
 		/* Extract junction location */
@@ -844,28 +828,25 @@ static bool cave_gen(void)
 	}
 
 	/* Place 3 or 4 down stairs near some walls */
-	if (!alloc_stairs(FEAT_MORE, rand_range(3, 4), 3))
-		return FALSE;
+	if (!alloc_stairs(FEAT_MORE, rand_range(3, 4), 3)) return FALSE;
 
 	/* Place 1 or 2 up stairs near some walls */
-	if (!alloc_stairs(FEAT_LESS, rand_range(1, 2), 3))
-		return FALSE;
-
+	if (!alloc_stairs(FEAT_LESS, rand_range(1, 2), 3)) return FALSE;
 
 	/* Handle the quest monster placements */
 	for (i = 0; i < max_quests; i++)
 	{
 		if ((quest[i].status == QUEST_STATUS_TAKEN) &&
-			((quest[i].type == QUEST_TYPE_KILL_LEVEL) ||
-				(quest[i].type == QUEST_TYPE_RANDOM)) &&
-			(quest[i].level == dun_level) &&
+		    ((quest[i].type == QUEST_TYPE_KILL_LEVEL) ||
+		    (quest[i].type == QUEST_TYPE_RANDOM)) &&
+		    (quest[i].level == p_ptr->depth) &&
 			!(quest[i].flags & QUEST_FLAG_PRESET))
 		{
 			monster_race *r_ptr = &r_info[quest[i].r_idx];
 
 			/* Hack -- "unique" monsters must be "unique" */
 			if ((r_ptr->flags1 & RF1_UNIQUE) &&
-				(r_ptr->cur_num >= r_ptr->max_num))
+			    (r_ptr->cur_num >= r_ptr->max_num))
 			{
 				/* The unique is already dead */
 				quest[i].status = QUEST_STATUS_FINISHED;
@@ -887,14 +868,15 @@ static bool cave_gen(void)
 						/* Find an empty grid */
 						while (TRUE)
 						{
-							y = rand_int(cur_hgt);
-							x = rand_int(cur_wid);
-							if (!cave_naked_bold(y, x))
-								continue;
-							if (distance(y, x, py, px) < 10)
-								continue;
-							else
-								break;
+							y = rand_range(min_hgt + 1, max_hgt - 2);
+							x = rand_range(min_wid + 1, max_wid - 2);
+
+							/* Access the grid */
+							c_ptr = &cave[y][x];
+
+							if (!cave_naked_grid(c_ptr)) continue;
+							if (distance(y, x, p_ptr->py, p_ptr->px) < 10) continue;
+							else break;
 						}
 
 						if (r_ptr->flags1 & RF1_FRIENDS)
@@ -903,8 +885,7 @@ static bool cave_gen(void)
 							group = TRUE;
 
 						/* Try to place the monster */
-						if (place_monster_aux(y, x, quest[i].r_idx, FALSE,
-								group, FALSE, FALSE))
+						if (place_monster_aux(y, x, quest[i].r_idx, FALSE, group, FALSE, FALSE))
 						{
 							/* Success */
 							break;
@@ -920,78 +901,69 @@ static bool cave_gen(void)
 		}
 	}
 
-
 	/* Basic "amount" */
-	k = (dun_level / 3);
-	if (k > 10)
-		k = 10;
-	if (k < 2)
-		k = 2;
+	k = (p_ptr->depth / 3);
+	if (k > 10) k = 10;
+	if (k < 2) k = 2;
 
 	/* Pick a base number of monsters */
 	i = MIN_M_ALLOC_LEVEL;
 
 	/* To make small levels a bit more playable */
-	if (cur_hgt < MAX_HGT || cur_wid < MAX_WID)
+	if (max_hgt < MAX_HGT || max_wid < MAX_WID)
 	{
 		int small_tester = i;
 
-		i = (i * cur_hgt) / MAX_HGT;
-		i = (i * cur_wid) / MAX_WID;
+		i = (i * max_hgt) / MAX_HGT;
+		i = (i * max_wid) / MAX_WID;
 		i += 1;
 
-		if (i > small_tester)
-			i = small_tester;
+		if (i > small_tester) i = small_tester;
 		else if (cheat_hear)
 		{
-			msg_format("Reduced monsters base from %d to %d", small_tester,
-				i);
+			msg_format("Reduced monsters base from %d to %d", small_tester, i);
 		}
 	}
 
-	i += randint(8);
+	i += randint1(8);
 
 	/* Put some monsters in the dungeon */
 	for (i = i + k; i > 0; i--)
 	{
-		(void) alloc_monster(0, TRUE);
+		(void)alloc_monster(0, TRUE);
 	}
 
 	/* Place some traps in the dungeon */
-	alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_TRAP, randint(k));
+	alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_TRAP, randint1(k));
 
 	/* Put some rubble in corridors */
-	alloc_object(ALLOC_SET_CORR, ALLOC_TYP_RUBBLE, randint(k));
+	alloc_object(ALLOC_SET_CORR, ALLOC_TYP_RUBBLE, randint1(k));
 
 	/* Put some objects in rooms */
-	alloc_object(ALLOC_SET_ROOM, ALLOC_TYP_OBJECT, randnor(DUN_AMT_ROOM,
-			3));
+	alloc_object(ALLOC_SET_ROOM, ALLOC_TYP_OBJECT, randnor(DUN_AMT_ROOM, 3));
 
 	/* Put some objects/gold in the dungeon */
-	alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_OBJECT, randnor(DUN_AMT_ITEM,
-			3));
+	alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_OBJECT, randnor(DUN_AMT_ITEM, 3));
 	alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_GOLD, randnor(DUN_AMT_GOLD, 3));
 
 	/* Put some invisible walls in the dungeon for nightmare mode */
 	if (ironman_nightmare)
 	{
-		alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_INVIS,
-			randnor(DUN_AMT_INVIS, 3));
+		alloc_object(ALLOC_SET_BOTH, ALLOC_TYP_INVIS, randnor(DUN_AMT_INVIS, 3));
 	}
 
-	if (empty_level && ((randint(DARK_EMPTY) != 1) ||
-			(randint(100) > dun_level)))
+	if (empty_level && (!one_in_(DARK_EMPTY) || (randint1(100) > p_ptr->depth)))
 	{
 		/* Lite the cave */
-		for (y = 0; y < cur_hgt; y++)
+		for (y = min_hgt; y < max_hgt; y++)
 		{
-			for (x = 0; x < cur_wid; x++)
+			for (x = min_hgt; x < max_wid; x++)
 			{
 				cave[y][x].info |= (CAVE_GLOW);
 			}
 		}
 	}
-
+	
 	/* Determine the character location */
 	if (!new_player_spot())
 		return FALSE;
@@ -1000,239 +972,138 @@ static bool cave_gen(void)
 }
 
 
-/*
- * Builds the arena after it is entered -KMW-
- */
-static void build_arena(void)
+static int map_wid_old = 66;
+
+
+void map_panel_size(void)
 {
-	int yval, y_height, y_depth, xval, x_left, x_right;
-	register int i, j;
-
-	yval = SCREEN_HGT / 2;
-	xval = SCREEN_WID / 2;
-	y_height = yval - 10 + SCREEN_HGT;
-	y_depth = yval + 10 + SCREEN_HGT;
-	x_left = xval - 32 + SCREEN_WID;
-	x_right = xval + 32 + SCREEN_WID;
-
-	for (i = y_height; i <= y_height + 5; i++)
-		for (j = x_left; j <= x_right; j++)
-		{
-			cave[i][j].feat = FEAT_PERM_EXTRA;
-			cave[i][j].info |= (CAVE_GLOW | CAVE_MARK);
-		}
-	for (i = y_depth; i >= y_depth - 5; i--)
-		for (j = x_left; j <= x_right; j++)
-		{
-			cave[i][j].feat = FEAT_PERM_EXTRA;
-			cave[i][j].info |= (CAVE_GLOW | CAVE_MARK);
-		}
-	for (j = x_left; j <= x_left + 17; j++)
-		for (i = y_height; i <= y_depth; i++)
-		{
-			cave[i][j].feat = FEAT_PERM_EXTRA;
-			cave[i][j].info |= (CAVE_GLOW | CAVE_MARK);
-		}
-	for (j = x_right; j >= x_right - 17; j--)
-		for (i = y_height; i <= y_depth; i++)
-		{
-			cave[i][j].feat = FEAT_PERM_EXTRA;
-			cave[i][j].info |= (CAVE_GLOW | CAVE_MARK);
-		}
-
-	cave[y_height + 6][x_left + 18].feat = FEAT_PERM_EXTRA;
-	cave[y_height + 6][x_left + 18].info |= (CAVE_GLOW | CAVE_MARK);
-	cave[y_depth - 6][x_left + 18].feat = FEAT_PERM_EXTRA;
-	cave[y_depth - 6][x_left + 18].info |= (CAVE_GLOW | CAVE_MARK);
-	cave[y_height + 6][x_right - 18].feat = FEAT_PERM_EXTRA;
-	cave[y_height + 6][x_right - 18].info |= (CAVE_GLOW | CAVE_MARK);
-	cave[y_depth - 6][x_right - 18].feat = FEAT_PERM_EXTRA;
-	cave[y_depth - 6][x_right - 18].info |= (CAVE_GLOW | CAVE_MARK);
-
-	i = y_height + 5;
-	j = xval + SCREEN_WID;
-	cave[i][j].feat = FEAT_BLDG_HEAD + 2;
-	cave[i][j].info |= (CAVE_GLOW | CAVE_MARK);
-	player_place(i + 1, j);
-}
+	int wid, hgt;
 
 
-/*
- * Town logic flow for generation of arena -KMW-
- */
-static void arena_gen(void)
-{
-	int y, x;
-	int qy = SCREEN_HGT;
-	int qx = SCREEN_WID;
-	bool daytime;
+	/* Only if the map exists */
+	if (!character_dungeon) return;
 
-	/* Day time */
-	if ((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2))
-		daytime = TRUE;
+	/* Get size */
+	Term_get_size(&wid, &hgt);
 
-	/* Night time */
+	/* Offset */
+	wid -= COL_MAP + 1;
+
+	/* reset panels */
+	if (p_ptr->depth)
+	{
+		/* Determine number of panels (dungeon) */
+		max_panel_rows = max_hgt - min_hgt;
+		max_panel_cols = max_wid - min_wid;
+	}
 	else
-		daytime = FALSE;
-
-	/* Start with solid walls */
-	for (y = 0; y < MAX_HGT; y++)
 	{
-		for (x = 0; x < MAX_WID; x++)
-		{
-			/* Create "solid" perma-wall */
-			cave[y][x].feat = FEAT_PERM_SOLID;
-
-			/* Illuminate and memorize the walls */
-			cave[y][x].info |= (CAVE_GLOW | CAVE_MARK);
-		}
+		/* Determine number of panels (wilderness) */
+		max_panel_rows = max_wild * 16;
+		max_panel_cols = max_wild * 16;
 	}
 
-	/* Then place some floors */
-	for (y = qy + 1; y < qy + SCREEN_HGT - 1; y++)
-	{
-		for (x = qx + 1; x < qx + SCREEN_WID - 1; x++)
-		{
-			/* Create empty floor */
-			cave[y][x].feat = FEAT_FLOOR;
+	/* Assume illegal panel */
+	panel_row_min = max_panel_rows;
+	panel_col_min = max_panel_cols;
+	
+	/* Kill previous size of line */
+	
+#ifdef USE_TRANSPARENCY
+	/* String of terrain characters along one row of the map */
+	if (mp_ta) C_KILL(mp_ta, map_wid_old, byte);
+	if (mp_tc) C_KILL(mp_tc, map_wid_old, char);
+	
+#endif /* USE_TRANSPARENCY */	
+	
+	/* String of characters along one row of the map */
+	if (mp_a) C_KILL(mp_a, map_wid_old, byte);
+	if (mp_c) C_KILL(mp_c, map_wid_old, char);
+	
+	/* Save size */
+	map_wid_old = wid;
+	
+	/* Make the new lines */
 
-			/* Darken and forget the floors */
-			cave[y][x].info &= ~(CAVE_GLOW | CAVE_MARK);
-
-			/* Day time */
-			if (daytime)
-			{
-				/* Perma-Lite */
-				cave[y][x].info |= (CAVE_GLOW);
-
-				/* Memorize */
-				if (view_perma_grids)
-					cave[y][x].info |= (CAVE_MARK);
-			}
-		}
-	}
-
-	build_arena();
-
-	place_monster_aux(py + 5, px, arena_monsters[p_ptr->arena_number],
-		FALSE, FALSE, FALSE, FALSE);
-}
-
-
-/*
- * Generate a quest level
- */
-static void quest_gen(void)
-{
-	int x, y;
-
-
-	/* Start with perm walls */
-	for (y = 0; y < cur_hgt; y++)
-	{
-		for (x = 0; x < cur_wid; x++)
-		{
-			cave[y][x].feat = FEAT_PERM_SOLID;
-		}
-	}
-
-	/* Set the quest level */
-	base_level = quest[p_ptr->inside_quest].level;
-	dun_level = base_level;
-	object_level = base_level;
-	monster_level = base_level;
-
-	/* Prepare allocation table */
-	get_mon_num_prep(get_monster_hook(), NULL);
-
-	init_flags = INIT_CREATE_DUNGEON | INIT_ASSIGN;
-	process_dungeon_file("q_info.txt", 0, 0, MAX_HGT, MAX_WID);
+#ifdef USE_TRANSPARENCY
+	/* String of terrain characters along one row of the map */
+	C_MAKE(mp_ta, wid, byte);
+	C_MAKE(mp_tc, wid, char);
+	
+#endif /* USE_TRANSPARENCY */	
+	
+	/* String of characters along one row of the map */
+	C_MAKE(mp_a, wid, byte);
+	C_MAKE(mp_c, wid, char);
 }
 
 /* Make a real level */
-static bool level_gen(cptr * why)
+static bool level_gen(cptr *why)
 {
 	int level_height, level_width;
 
-	if (always_small_levels || ironman_small_levels ||
-		((randint(SMALL_LEVEL) == 1) && small_levels))
+	if (ironman_small_levels || (one_in_(SMALL_LEVEL) && small_levels))
 	{
 		if (cheat_room)
-			msg_print("A 'small' dungeon level.");
+		  msg_print("A 'small' dungeon level.");
 
-		do
+		while (TRUE)
 		{
-			level_height = randint(MAX_HGT / SCREEN_HGT);
-			level_width = randint(MAX_WID / SCREEN_WID);
+			level_height = randint1(MAX_HGT / BLOCK_HGT);
+			level_width = randint1(MAX_WID / BLOCK_WID);
+			
+			/* Exit if larger than one screen, but less than normal dungeon */
+			if ((level_height < (MAX_HGT / BLOCK_HGT)) &&
+				(level_height >= (22 / BLOCK_HGT)) &&
+				(level_width < (MAX_WID / BLOCK_WID)) &&
+				(level_width >= (66 / BLOCK_WID))) break;
 		}
-		while ((level_height == MAX_HGT / SCREEN_HGT) &&
-			(level_width == MAX_WID / SCREEN_WID));
 
-		cur_hgt = level_height * SCREEN_HGT;
-		cur_wid = level_width * SCREEN_WID;
-
-		/* Determine number of panels */
-		max_panel_rows = level_height * 2 - 2;
-		max_panel_cols = level_width * 2 - 2;
-
-		/* Assume illegal panel */
-		panel_row = max_panel_rows;
-		panel_col = max_panel_cols;
+		/* Get bounds of dungeon */
+		min_hgt = 0;
+		max_hgt = level_height * BLOCK_HGT;
+		min_wid = 0;
+		max_wid = level_width * BLOCK_WID;
 
 		if (cheat_room)
-			msg_format("X:%d, Y:%d.", max_panel_cols, max_panel_rows);
+		  msg_format("X:%d, Y:%d.", max_wid, max_hgt);
 	}
 	else
 	{
 		/* Big dungeon */
-		cur_hgt = MAX_HGT;
-		cur_wid = MAX_WID;
-
-		/* Determine number of panels */
-		max_panel_rows = (cur_hgt / SCREEN_HGT) * 2 - 2;
-		max_panel_cols = (cur_wid / SCREEN_WID) * 2 - 2;
-
-		/* Assume illegal panel */
-		panel_row = max_panel_rows;
-		panel_col = max_panel_cols;
+		min_hgt = 0;
+		max_hgt = MAX_HGT;
+		min_wid = 0;
+		max_wid = MAX_WID;
 	}
-
+	
 	/* Make a dungeon */
 	if (!cave_gen())
 	{
 		*why = "could not place player";
 		return FALSE;
 	}
-	else
-		return TRUE;
+	
+	return TRUE;
 }
+
 
 static byte extract_feeling(void)
 {
 	/* Hack -- no feeling in the town */
-	if (!dun_level)
-		return 0;
+	if (!p_ptr->depth) return 0;
 
 	/* Hack -- Have a special feeling sometimes */
-	if (good_item_flag && !preserve_mode)
-		return 1;
+	if (good_item_flag && !preserve_mode) return 1;
 
-	if (rating > 100)
-		return 2;
-	if (rating > 80)
-		return 3;
-	if (rating > 60)
-		return 4;
-	if (rating > 40)
-		return 5;
-	if (rating > 30)
-		return 6;
-	if (rating > 20)
-		return 7;
-	if (rating > 10)
-		return 8;
-	if (rating > 0)
-		return 9;
+ 	if (rating > 100) return 2;
+	if (rating > 80) return 3;
+	if (rating > 60) return 4;
+	if (rating > 40) return 5;
+	if (rating > 30) return 6;
+	if (rating > 20) return 7;
+	if (rating > 10) return 8;
+	if (rating > 0) return 9;
 
 	if ((turn - old_turn) > 50000L)
 		chg_virtue(V_PATIENCE, 1);
@@ -1252,63 +1123,63 @@ void generate_cave(void)
 {
 	int y, x, num;
 
+	/* Hack - Reset the object theme */
+	dun_theme.treasure = 20;
+	dun_theme.combat = 20;
+	dun_theme.magic = 20;
+	dun_theme.tools = 20;
+	
+	/* Build the wilderness */
+	if (!p_ptr->depth)
+	{
+		/* Hack XXX XXX */
+		/* Exit, information is already in other data type. */
+
+		p_ptr->px = (s16b)p_ptr->wilderness_x;
+		p_ptr->py = (s16b)p_ptr->wilderness_y;
+
+		/* The "dungeon" is ready */
+		character_dungeon = TRUE;
+		
+		/* Reset map panels */
+		map_panel_size();
+
+		/* Add monsters to the wilderness */
+		repopulate_wilderness();
+
+		return;
+	}
 
 	/* The dungeon is not ready */
 	character_dungeon = FALSE;
-
+	
 	/* Generate */
 	for (num = 0; TRUE; num++)
 	{
 		bool okay = TRUE;
 
 		cptr why = NULL;
-
-
-		/* XXX XXX XXX XXX */
+		
+		/* 
+		 * Start with a blank cave
+		 */
+		for (y = 0; y < MAX_HGT; y++)
+		{
+			(void) C_WIPE(cave[y], MAX_WID, cave_type);
+		}
+		
+		/*
+		 * XXX XXX XXX XXX
+		 * Perhaps we should simply check for no monsters / objects
+		 * and complain if any exist.  That way these two lines
+		 * could eventually be removed.
+		 */
 		o_max = 1;
 		m_max = 1;
 
-		/* Start with a blank cave */
-		for (y = 0; y < MAX_HGT; y++)
-		{
-			for (x = 0; x < MAX_WID; x++)
-			{
-				/* No flags */
-				cave[y][x].info = 0;
-
-				/* No features */
-				cave[y][x].feat = 0;
-
-				/* No objects */
-				cave[y][x].o_idx = 0;
-
-				/* No monsters */
-				cave[y][x].m_idx = 0;
-
-				/* No mimic */
-				cave[y][x].mimic = 0;
-
-#ifdef MONSTER_FLOW
-				/* No flow */
-				cave[y][x].cost = 0;
-				cave[y][x].when = 0;
-#endif /* MONSTER_FLOW */
-
-				g_grid[y][x].xtra = 0; /* TNB */
-			}
-		}
-
-		/* Mega-Hack -- no player yet */
-		px = py = 0;
-
-		/* Mega-Hack -- no panel yet */
-		panel_row_min = 0;
-		panel_row_max = 0;
-		panel_col_min = 0;
-		panel_col_max = 0;
-
+		
 		/* Set the base level */
-		base_level = dun_level;
+		base_level = p_ptr->depth;
 
 		/* Reset the monster generation level */
 		monster_level = base_level;
@@ -1323,45 +1194,10 @@ void generate_cave(void)
 		rating = 0;
 
 #ifdef USE_SCRIPT
-		if (!generate_level_callback(dun_level))
+		if (!generate_level_callback(p_ptr->depth))
 #endif /* USE_SCRIPT */
 		{
-			/* Build the arena -KMW- */
-			if (p_ptr->inside_arena)
-			{
-				/* Small arena */
-				arena_gen();
-			}
-
-			/* Quest levels -KMW- */
-			else if (p_ptr->inside_quest)
-			{
-				quest_gen();
-			}
-
-			/* Build the town */
-			else if (!dun_level)
-			{
-				/* Make the wilderness */
-				wilderness_gen();
-			}
-
-#ifdef ALLOW_REMEMBER_RECALL /* TNB */
-
-			else if (wor_load())
-			{
-				g_cave_hgt = cur_hgt;
-				g_cave_wid = cur_wid;
-				return;
-			}
-
-#endif	/* ALLOW_REMEMBER_RECALL */	/* TNB */
-
-			/* Build a real level */
-			else
-			{
-				okay = level_gen(&why);
-			}
+			okay = level_gen(&why);
 		}
 
 		/* Extract the feeling */
@@ -1388,16 +1224,18 @@ void generate_cave(void)
 
 		/* Mega-Hack -- "auto-scum" */
 		else if ((auto_scum || ironman_autoscum) && (num < 100) &&
-			!p_ptr->inside_quest)
+				 !p_ptr->inside_quest)
 		{
 			/* Require "goodness" */
-			if ((feeling > 9) || ((dun_level >= 5) && (feeling > 8)) ||
-				((dun_level >= 10) && (feeling > 7)) || ((dun_level >= 20)
-					&& (feeling > 6)) || ((dun_level >= 40) &&
-					(feeling > 5)))
+			if ((feeling > 9) ||
+			    ((p_ptr->depth >= 7) && (feeling > 8)) ||
+			    ((p_ptr->depth >= 15) && (feeling > 7)) ||
+			    ((p_ptr->depth >= 35) && (feeling > 6)) ||
+			    ((p_ptr->depth >= 70) && (feeling > 5)))
 			{
 				/* Give message to cheaters */
-				if (cheat_room || cheat_hear || cheat_peek || cheat_xtra)
+				if (cheat_room || cheat_hear ||
+				    cheat_peek || cheat_xtra)
 				{
 					/* Message */
 					why = "boring level";
@@ -1408,43 +1246,43 @@ void generate_cave(void)
 			}
 		}
 
-#if 1 /* TNB */
-		if (okay)
-		{
-			int i = angtk_generate();
-			if (i != -1)
-			{
-				okay = i;
-				if (!okay)
-					why = "angband_generate";
-			}
-		}
-#endif /* TNB */
-
 		/* Accept */
-		if (okay)
-			break;
+		if (okay) break;
 
 		/* Message */
-		if (why)
-			msg_format("Generation restarted (%s)", why);
+		if (why) msg_format("Generation restarted (%s)", why);
 
 		/* Wipe the objects */
 		wipe_o_list();
 
 		/* Wipe the monsters */
 		wipe_m_list();
-	}
 
+		/* Wipe the fields */
+		wipe_f_list();
+	}
+	
 	/* The dungeon is ready */
 	character_dungeon = TRUE;
+	
+	/* Reset map panels */
+	map_panel_size();
+	
+	/* Verify the panel */
+	verify_panel();
+	
+	/* Remove the CAVE_ROOM flags... reused as CAVE_MNLT */
+	for (x = min_wid; x < max_wid; x++)
+	{
+		for (y = min_hgt; y < max_hgt; y++)
+		{
+			/* Clear the flag */
+			cave[y][x].info &= ~(CAVE_ROOM);
+		}
+	}
 
 	/* Remember when this level was "created" */
 	old_turn = turn;
 
-#if 1 /* TNB */
-	g_cave_hgt = cur_hgt;
-	g_cave_wid = cur_wid;
-	angtk_cave_generated();
-#endif /* TNB */
+	angtk_cave_generated(); /* TNB */
 }

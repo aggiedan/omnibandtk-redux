@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/07/19 13:50:23 $ */
 /* File: melee1.c */
 
 /* Purpose: Monster attacks */
@@ -14,8 +13,6 @@
 #include "angband.h"
 
 
-#include "tnb.h" /* TNB */
-
 
 /*
  * Critical blow.  All hits that do 95% of total possible damage,
@@ -28,35 +25,26 @@ static int monster_critical(int dice, int sides, int dam)
 	int total = dice * sides;
 
 	/* Must do at least 95% of perfect */
-	if (dam < total * 19 / 20)
-		return (0);
+	if (dam < total * 19 / 20) return (0);
 
 	/* Weak blows rarely work */
-	if ((dam < 20) && (rand_int(100) >= dam))
-		return (0);
+	if ((dam < 20) && (randint0(100) >= dam)) return (0);
 
 	/* Perfect damage */
-	if (dam == total)
-		max++;
+	if (dam == total) max++;
 
 	/* Super-charge */
 	if (dam >= 20)
 	{
-		while (rand_int(100) < 2)
-			max++;
+		while (one_in_(50)) max++;
 	}
 
 	/* Critical damage */
-	if (dam > 160)
-		return (6 + max);
-	if (dam > 80)
-		return (5 + max);
-	if (dam > 40)
-		return (4 + max);
-	if (dam > 20)
-		return (3 + max);
-	if (dam > 10)
-		return (2 + max);
+	if (dam > 160) return (6 + max);
+	if (dam > 80) return (5 + max);
+	if (dam > 40) return (4 + max);
+	if (dam > 20) return (3 + max);
+	if (dam > 10) return (2 + max);
 	return (1 + max);
 }
 
@@ -74,11 +62,10 @@ static int check_hit(int power, int level)
 	int i, k, ac;
 
 	/* Percentile dice */
-	k = rand_int(100);
+	k = randint0(100);
 
 	/* Hack -- Always miss or hit */
-	if (k < 10)
-		return (k < 5);
+	if (k < 10) return (k < 5);
 
 	/* Calculate the "attack quality" */
 	i = (power + (level * 3));
@@ -87,8 +74,7 @@ static int check_hit(int power, int level)
 	ac = p_ptr->ac + p_ptr->to_a;
 
 	/* Power and Level compete against Armor */
-	if ((i > 0) && (randint(i) > ((ac * 3) / 4)))
-		return (TRUE);
+	if ((i > 0) && (randint1(i) > ((ac * 3) / 4))) return (TRUE);
 
 	/* Assume miss */
 	return (FALSE);
@@ -99,7 +85,8 @@ static int check_hit(int power, int level)
 /*
  * Hack -- possible "insult" messages
  */
-static cptr desc_insult[] = {
+static cptr desc_insult[] =
+{
 	"insults you!",
 	"insults your mother!",
 	"gives you the finger!",
@@ -115,7 +102,8 @@ static cptr desc_insult[] = {
 /*
  * Hack -- possible "insult" messages
  */
-static cptr desc_moan[] = {
+static cptr desc_moan[] =
+{
 	"seems sad about something.",
 	"asks if you have seen his dogs.",
 	"tells you to get off his land.",
@@ -135,15 +123,13 @@ bool make_attack_normal(int m_idx)
 	int ap_cnt;
 
 	int i, k, tmp, ac, rlev;
-	int do_cut, do_stun;
+	bool do_cut, do_stun;
 
 	s32b gold;
 
 	object_type *o_ptr;
 
-	object_kind *k_ptr;
-
-	char o_name[O_NAME_MAX];
+	char o_name[80];
 
 	char m_name[80];
 
@@ -155,12 +141,10 @@ bool make_attack_normal(int m_idx)
 	bool resist_drain = FALSE;
 
 	/* Not allowed to attack */
-	if (r_ptr->flags1 & (RF1_NEVER_BLOW))
-		return (FALSE);
+	if (r_ptr->flags1 & (RF1_NEVER_BLOW)) return (FALSE);
 
 	/* ...nor if friendly */
-	if (!is_hostile(m_ptr))
-		return FALSE;
+	if (!is_hostile(m_ptr)) return FALSE;
 
 	/* Total armor */
 	ac = p_ptr->ac + p_ptr->to_a;
@@ -182,7 +166,6 @@ bool make_attack_normal(int m_idx)
 	/* Scan through all four blows */
 	for (ap_cnt = 0; ap_cnt < 4; ap_cnt++)
 	{
-		bool visible = FALSE;
 		bool obvious = FALSE;
 
 		int power = 0;
@@ -196,120 +179,52 @@ bool make_attack_normal(int m_idx)
 		int d_dice = r_ptr->blow[ap_cnt].d_dice;
 		int d_side = r_ptr->blow[ap_cnt].d_side;
 
+		/* Stop attacking if the aggressor dies (fire sheath etc.) */
+		if (!alive) break;
 
 		/* Hack -- no more attacks */
-		if (!method)
-			break;
-
+		if (!method) break;
 
 		/* Stop if player is dead or gone */
-		if (!alive || death)
-			break;
+		if (!p_ptr->playing || p_ptr->is_dead) break;
 
 		/* Handle "leaving" */
-		if (p_ptr->leaving)
-			break;
-
-		/* Extract visibility (before blink) */
-		if (m_ptr->ml)
-			visible = TRUE;
+		if (p_ptr->leaving) break;
 
 		/* Extract the attack "power" */
 		switch (effect)
 		{
-			case RBE_HURT:
-				power = 60;
-				break;
-			case RBE_POISON:
-				power = 5;
-				break;
-			case RBE_UN_BONUS:
-				power = 20;
-				break;
-			case RBE_UN_POWER:
-				power = 15;
-				break;
-			case RBE_EAT_GOLD:
-				power = 5;
-				break;
-			case RBE_EAT_ITEM:
-				power = 5;
-				break;
-			case RBE_EAT_FOOD:
-				power = 5;
-				break;
-			case RBE_EAT_LITE:
-				power = 5;
-				break;
-			case RBE_ACID:
-				power = 0;
-				break;
-			case RBE_ELEC:
-				power = 10;
-				break;
-			case RBE_FIRE:
-				power = 10;
-				break;
-			case RBE_COLD:
-				power = 10;
-				break;
-			case RBE_BLIND:
-				power = 2;
-				break;
-			case RBE_CONFUSE:
-				power = 10;
-				break;
-			case RBE_TERRIFY:
-				power = 10;
-				break;
-			case RBE_PARALYZE:
-				power = 2;
-				break;
-			case RBE_LOSE_STR:
-				power = 0;
-				break;
-			case RBE_LOSE_DEX:
-				power = 0;
-				break;
-			case RBE_LOSE_CON:
-				power = 0;
-				break;
-			case RBE_LOSE_INT:
-				power = 0;
-				break;
-			case RBE_LOSE_WIS:
-				power = 0;
-				break;
-			case RBE_LOSE_CHR:
-				power = 0;
-				break;
-			case RBE_LOSE_ALL:
-				power = 2;
-				break;
-			case RBE_SHATTER:
-				power = 60;
-				break;
-			case RBE_EXP_10:
-				power = 5;
-				break;
-			case RBE_EXP_20:
-				power = 5;
-				break;
-			case RBE_EXP_40:
-				power = 5;
-				break;
-			case RBE_EXP_80:
-				power = 5;
-				break;
-			case RBE_DISEASE:
-				power = 5;
-				break;
-			case RBE_TIME:
-				power = 5;
-				break;
-			case RBE_EXP_VAMP:
-				power = 5;
-				break;
+			case RBE_HURT:      power = 60; break;
+			case RBE_POISON:    power =  5; break;
+			case RBE_UN_BONUS:  power = 20; break;
+			case RBE_UN_POWER:  power = 15; break;
+			case RBE_EAT_GOLD:  power =  5; break;
+			case RBE_EAT_ITEM:  power =  5; break;
+			case RBE_EAT_FOOD:  power =  5; break;
+			case RBE_EAT_LITE:  power =  5; break;
+			case RBE_ACID:      power =  0; break;
+			case RBE_ELEC:      power = 10; break;
+			case RBE_FIRE:      power = 10; break;
+			case RBE_COLD:      power = 10; break;
+			case RBE_BLIND:     power =  2; break;
+			case RBE_CONFUSE:   power = 10; break;
+			case RBE_TERRIFY:   power = 10; break;
+			case RBE_PARALYZE:  power =  2; break;
+			case RBE_LOSE_STR:  power =  0; break;
+			case RBE_LOSE_DEX:  power =  0; break;
+			case RBE_LOSE_CON:  power =  0; break;
+			case RBE_LOSE_INT:  power =  0; break;
+			case RBE_LOSE_WIS:  power =  0; break;
+			case RBE_LOSE_CHR:  power =  0; break;
+			case RBE_LOSE_ALL:  power =  2; break;
+			case RBE_SHATTER:   power = 60; break;
+			case RBE_EXP_10:    power =  5; break;
+			case RBE_EXP_20:    power =  5; break;
+			case RBE_EXP_40:    power =  5; break;
+			case RBE_EXP_80:    power =  5; break;
+			case RBE_DISEASE:   power =  5; break;
+			case RBE_TIME:      power =  5; break;
+			case RBE_EXP_VAMP:  power =  5; break;
 		}
 
 
@@ -317,13 +232,14 @@ bool make_attack_normal(int m_idx)
 		if (!effect || check_hit(power, rlev))
 		{
 			/* Always disturbing */
-			disturb(1, 0);
+			disturb(TRUE);
 
 
 			/* Hack -- Apply "protection from evil" */
-			if ((p_ptr->protevil > 0) && (r_ptr->flags3 & RF3_EVIL) &&
-				(p_ptr->lev >= rlev) &&
-				((rand_int(100) + p_ptr->lev) > 50))
+			if ((p_ptr->protevil > 0) &&
+			    (r_ptr->flags3 & RF3_EVIL) &&
+			    (p_ptr->lev >= rlev) &&
+			    ((randint0(100) + p_ptr->lev) > 50))
 			{
 				/* Remember the Evil-ness */
 				if (m_ptr->ml)
@@ -340,7 +256,7 @@ bool make_attack_normal(int m_idx)
 
 
 			/* Assume no cut or stun */
-			do_cut = do_stun = 0;
+			do_cut = do_stun = FALSE;
 
 			/* Describe the attack method */
 			switch (method)
@@ -348,9 +264,8 @@ bool make_attack_normal(int m_idx)
 				case RBM_HIT:
 				{
 					act = "hits you.";
-					do_cut = do_stun = 1;
-					touched = TRUE;
-/*						sound(SOUND_HIT); ALLOW_SOUND */
+					do_cut = do_stun = touched = TRUE;
+					sound(SOUND_HIT);
 					break;
 				}
 
@@ -358,43 +273,39 @@ bool make_attack_normal(int m_idx)
 				{
 					act = "touches you.";
 					touched = TRUE;
-/*						sound(SOUND_TOUCH); ALLOW_SOUND */
+					sound(SOUND_TOUCH);
 					break;
 				}
 
 				case RBM_PUNCH:
 				{
 					act = "punches you.";
-					touched = TRUE;
-					do_stun = 1;
-/*						sound(SOUND_HIT); ALLOW_SOUND */
+					do_stun = touched = TRUE;
+					sound(SOUND_HIT);
 					break;
 				}
 
 				case RBM_KICK:
 				{
 					act = "kicks you.";
-					touched = TRUE;
-					do_stun = 1;
-/*						sound(SOUND_HIT); ALLOW_SOUND */
+					do_stun = touched = TRUE;
+					sound(SOUND_HIT);
 					break;
 				}
 
 				case RBM_CLAW:
 				{
 					act = "claws you.";
-					touched = TRUE;
-					do_cut = 1;
-/*						sound(SOUND_CLAW); ALLOW_SOUND */
+					do_cut = touched = TRUE;
+					sound(SOUND_CLAW);
 					break;
 				}
 
 				case RBM_BITE:
 				{
 					act = "bites you.";
-					do_cut = 1;
-					touched = TRUE;
-/*						sound(SOUND_BITE); ALLOW_SOUND */
+					do_cut = touched = TRUE;
+					sound(SOUND_BITE);
 					break;
 				}
 
@@ -402,7 +313,7 @@ bool make_attack_normal(int m_idx)
 				{
 					act = "stings you.";
 					touched = TRUE;
-/*						sound(SOUND_STING); ALLOW_SOUND */
+					sound(SOUND_STING);
 					break;
 				}
 
@@ -415,18 +326,16 @@ bool make_attack_normal(int m_idx)
 				case RBM_BUTT:
 				{
 					act = "butts you.";
-					do_stun = 1;
-					touched = TRUE;
-/*						sound(SOUND_HIT); ALLOW_SOUND */
+					do_stun = touched = TRUE;
+					sound(SOUND_HIT);
 					break;
 				}
 
 				case RBM_CRUSH:
 				{
 					act = "crushes you.";
-					do_stun = 1;
-					touched = TRUE;
-/*						sound(SOUND_CRUSH); ALLOW_SOUND */
+					do_stun = touched = TRUE;
+					sound(SOUND_CRUSH);
 					break;
 				}
 
@@ -434,7 +343,7 @@ bool make_attack_normal(int m_idx)
 				{
 					act = "engulfs you.";
 					touched = TRUE;
-/*						sound(SOUND_CRUSH); ALLOW_SOUND */
+					sound(SOUND_CRUSH);
 					break;
 				}
 
@@ -442,7 +351,7 @@ bool make_attack_normal(int m_idx)
 				{
 					act = "charges you.";
 					touched = TRUE;
-/*						sound(SOUND_BUY); ALLOW_SOUND *//* Note! This is "charges", not "charges at". */
+					sound(SOUND_BUY); /* Note! This is "charges", not "charges at". */
 					break;
 				}
 
@@ -450,21 +359,21 @@ bool make_attack_normal(int m_idx)
 				{
 					act = "crawls on you.";
 					touched = TRUE;
-/*						sound(SOUND_SLIME); ALLOW_SOUND */
+					sound(SOUND_SLIME);
 					break;
 				}
 
 				case RBM_DROOL:
 				{
 					act = "drools on you.";
-/*					sound(SOUND_SLIME); ALLOW_SOUND */
+					sound(SOUND_SLIME);
 					break;
 				}
 
 				case RBM_SPIT:
 				{
 					act = "spits on you.";
-/*					sound(SOUND_SLIME); ALLOW_SOUND */
+					sound(SOUND_SLIME);
 					break;
 				}
 
@@ -484,14 +393,14 @@ bool make_attack_normal(int m_idx)
 				case RBM_WAIL:
 				{
 					act = "wails at you.";
-/*					sound(SOUND_WAIL); ALLOW_SOUND */
+					sound(SOUND_WAIL);
 					break;
 				}
 
 				case RBM_SPORE:
 				{
 					act = "releases spores at you.";
-/*					sound(SOUND_SLIME); ALLOW_SOUND */
+					sound(SOUND_SLIME);
 					break;
 				}
 
@@ -504,59 +413,46 @@ bool make_attack_normal(int m_idx)
 				case RBM_BEG:
 				{
 					act = "begs you for money.";
-/*					sound(SOUND_MOAN); ALLOW_SOUND */
+					sound(SOUND_MOAN);
 					break;
 				}
 
 				case RBM_INSULT:
 				{
-					act = desc_insult[rand_int(8)];
-/*					sound(SOUND_MOAN); ALLOW_SOUND */
+					act = desc_insult[randint0(8)];
+					sound(SOUND_MOAN);
 					break;
 				}
 
 				case RBM_MOAN:
 				{
-					act = desc_moan[rand_int(4)];
-/*					sound(SOUND_MOAN); ALLOW_SOUND */
+					act = desc_moan[randint0(4)];
+					sound(SOUND_MOAN);
 					break;
 				}
 
 				case RBM_SHOW:
 				{
-					if (randint(3) == 1)
+					if (one_in_(3))
 						act = "sings 'We are a happy family.'";
 					else
 						act = "sings 'I love you, you love me.'";
-/*					sound(SOUND_SHOW); ALLOW_SOUND */
+					sound(SOUND_SHOW);
 					break;
 				}
 			}
 
 			/* Message */
-			/* Message */
 			if (act)
 			{
-				if ((p_ptr->image) && (randint(3) == 1))
+				if ((p_ptr->image) && one_in_(3))
 				{
 					msg_format("%^s %s you.", m_name,
-						silly_attacks[randint(MAX_SILLY_ATTACK) - 1]);
+					           silly_attacks[randint0(MAX_SILLY_ATTACK)]);
 				}
-#if 1 /* TNB */
-				/* Play the sound and print the message for RBM_EXPLODE
-				 * in monster_death() because exploding also happens when
-				 * the monster dies for other reasons and we don't know the
-				 * cause of death in monster_death(). */
-				else if (method != RBM_EXPLODE)
-#else /* TNB */
 				else
-#endif /* TNB */
-				{
-					sound(SNDGRP_MONSTER_ATTACK, method, 0); /* ALLOW_SOUND */
 					msg_format("%^s %s", m_name, act);
-				}
 			}
-
 
 			/* Hack -- assume all attacks are obvious */
 			obvious = TRUE;
@@ -606,8 +502,7 @@ bool make_attack_normal(int m_idx)
 						/* Take "poison" effect */
 						if (!(p_ptr->resist_pois || p_ptr->oppose_pois))
 						{
-							if (set_poisoned(p_ptr->poisoned +
-									randint(rlev) + 5))
+							if (set_poisoned(p_ptr->poisoned + randint1(rlev) + 5))
 							{
 								obvious = TRUE;
 							}
@@ -628,8 +523,7 @@ bool make_attack_normal(int m_idx)
 						if (!p_ptr->resist_disen)
 						{
 							/* Apply disenchantment */
-							if (apply_disenchant(0))
-								obvious = TRUE;
+							if (apply_disenchant()) obvious = TRUE;
 						}
 
 						/* Learn about the player */
@@ -647,29 +541,26 @@ bool make_attack_normal(int m_idx)
 						for (k = 0; k < 10; k++)
 						{
 							/* Pick an item */
-							i = rand_int(INVEN_PACK);
+							i = randint0(INVEN_PACK);
 
 							/* Obtain the item */
 							o_ptr = &inventory[i];
 
 							/* Skip non-objects */
-							if (!o_ptr->k_idx)
-								continue;
+							if (!o_ptr->k_idx) continue;
 
 							/* Drain charged wands/staffs */
 							if (((o_ptr->tval == TV_STAFF) ||
-									(o_ptr->tval == TV_WAND)) &&
+								 (o_ptr->tval == TV_WAND)) &&
 								(o_ptr->pval))
 							{
 								/* Calculate healed hitpoints */
-								int heal =
-									rlev * o_ptr->pval * o_ptr->number;
+								int heal = rlev * o_ptr->pval * o_ptr->number;
 
 								/* Don't heal more than max hp */
 								heal = MIN(heal, m_ptr->maxhp - m_ptr->hp);
 
 								/* Message */
-								sound(SNDGRP_EVENT, SND_PACK_DRAIN, 0);	/* ALLOW_SOUND */
 								msg_print("Energy drains from your pack!");
 
 								/* Obvious */
@@ -679,10 +570,13 @@ bool make_attack_normal(int m_idx)
 								m_ptr->hp += heal;
 
 								/* Redraw (later) if needed */
-								if (p_ptr->health_who == m_idx)
-									p_ptr->redraw |= (PR_HEALTH);
+								if (p_ptr->health_who == m_idx) p_ptr->redraw |= (PR_HEALTH);
 
 								/* Uncharge */
+								if (o_ptr->tval == TV_WAND)
+								{
+									o_ptr->ac += o_ptr->pval;
+								}
 								o_ptr->pval = 0;
 
 								/* Combine / Reorder the pack */
@@ -704,37 +598,31 @@ bool make_attack_normal(int m_idx)
 						/* Take some damage */
 						take_hit(damage, ddesc);
 
-						/* Confused monsters cannot steal successfully. -LM- */
-						if (m_ptr->confused)
-							break;
+						/* Confused monsters cannot steal successfully. -LM-*/
+						if (m_ptr->confused) break;
 
 						/* Obvious */
 						obvious = TRUE;
 
 						/* Saving throw (unless paralyzed) based on dex and level */
 						if (!p_ptr->paralyzed &&
-							(rand_int(100) <
-		   (adj_dex_safe[p_ptr->stat_ind[A_DEX]] + p_ptr->lev)))
+							(randint0(100) < (adj_dex_safe[p_ptr->stat_ind[A_DEX]] +
+											  p_ptr->lev)))
 						{
 							/* Saving throw message */
-							msg_print
-								("You quickly protect your money pouch!");
+							msg_print("You quickly protect your money pouch!");
 
 							/* Occasional blink anyway */
-							if (rand_int(3))
-								blinked = TRUE;
+							if (!one_in_(3)) blinked = TRUE;
 						}
 
 						/* Eat gold */
 						else
 						{
-							gold = (p_ptr->au / 10) + randint(25);
-							if (gold < 2)
-								gold = 2;
-							if (gold > 5000)
-								gold = (p_ptr->au / 20) + randint(3000);
-							if (gold > p_ptr->au)
-								gold = p_ptr->au;
+							gold = (p_ptr->au / 10) + randint1(25);
+							if (gold < 2) gold = 2;
+							if (gold > 5000) gold = (p_ptr->au / 20) + randint1(3000);
+							if (gold > p_ptr->au) gold = p_ptr->au;
 							p_ptr->au -= gold;
 							if (gold <= 0)
 							{
@@ -743,29 +631,17 @@ bool make_attack_normal(int m_idx)
 							else if (p_ptr->au)
 							{
 								msg_print("Your purse feels lighter.");
-								sound(SNDGRP_EVENT, SND_PACK_STEAL, 0);	/* ALLOW_SOUND */
-								msg_format("%ld coins were stolen!",
-									(long) gold);
+								msg_format("%ld coins were stolen!", (long)gold);
 
 								chg_virtue(V_SACRIFICE, 1);
 							}
 							else
 							{
 								msg_print("Your purse feels lighter.");
-								sound(SNDGRP_EVENT, SND_PACK_STEAL, 0);	/* ALLOW_SOUND */
-								msg_print
-									("All of your coins were stolen!");
+								msg_print("All of your coins were stolen!");
 
 								chg_virtue(V_SACRIFICE, 2);
 							}
-
-#if 1 /* TNB */
-							/* Steal that money! */
-							if (gold)
-							{
-								monster_steal_gold(m_idx, gold);
-							}
-#endif /* TNB */
 
 							/* Redraw gold */
 							p_ptr->redraw |= (PR_GOLD);
@@ -785,14 +661,13 @@ bool make_attack_normal(int m_idx)
 						/* Take some damage */
 						take_hit(damage, ddesc);
 
-						/* Confused monsters cannot steal successfully. -LM- */
-						if (m_ptr->confused)
-							break;
+						/* Confused monsters cannot steal successfully. -LM-*/
+						if (m_ptr->confused) break;
 
 						/* Saving throw (unless paralyzed) based on dex and level */
 						if (!p_ptr->paralyzed &&
-							(rand_int(100) <
-		   (adj_dex_safe[p_ptr->stat_ind[A_DEX]] + p_ptr->lev)))
+							(randint0(100) < (adj_dex_safe[p_ptr->stat_ind[A_DEX]] +
+											  p_ptr->lev)))
 						{
 							/* Saving throw message */
 							msg_print("You grab hold of your backpack!");
@@ -810,125 +685,62 @@ bool make_attack_normal(int m_idx)
 						/* Find an item */
 						for (k = 0; k < 10; k++)
 						{
+							s16b o_idx;
+							
 							/* Pick an item */
-							i = rand_int(INVEN_PACK);
+							i = randint0(INVEN_PACK);
 
 							/* Obtain the item */
 							o_ptr = &inventory[i];
 
 							/* Skip non-objects */
-							if (!o_ptr->k_idx)
-								continue;
+							if (!o_ptr->k_idx) continue;
 
 							/* Skip artifacts */
-							if (artifact_p(o_ptr) || o_ptr->art_name)
-								continue;
+							if (o_ptr->flags3 & TR3_INSTA_ART) continue;
 
 							/* Get a description */
 							object_desc(o_name, o_ptr, FALSE, 3);
 
 							/* Message */
 							msg_format("%sour %s (%c) was stolen!",
-								((o_ptr->number > 1) ? "One of y" : "Y"),
-								o_name, index_to_label(i));
+									   ((o_ptr->number > 1) ? "One of y" : "Y"),
+									   o_name, index_to_label(i));
 
 							chg_virtue(V_SACRIFICE, 1);
 
-							/* Option */
-							if (testing_carry)
+							/* Make an object */
+							o_idx = o_pop();
+
+							/* Success */
+							if (o_idx)
 							{
-								s16b o_idx;
+								object_type *j_ptr;
 
-								/* Make an object */
-								o_idx = o_pop();
+								/* Get new object */
+								j_ptr = &o_list[o_idx];
+								
+								/* Copy object */
+								object_copy(j_ptr, o_ptr);
 
-								/* Success */
-								if (o_idx)
-								{
-									object_type *j_ptr;
+								/* Modify number */
+								j_ptr->number = 1;
+									
+								/* Wand / rod stacking */
+								distribute_charges(o_ptr, j_ptr,
+									 --o_ptr->number);
 
-									/* Get new object */
-									j_ptr = &o_list[o_idx];
+								/* Forget mark */
+								j_ptr->marked = FALSE;
 
-									/* Copy object */
-									object_copy(j_ptr, o_ptr);
+								/* Memorize monster */
+								j_ptr->held_m_idx = m_idx;
 
-									/* Modify number */
-									j_ptr->number = 1;
+								/* Build stack */
+								j_ptr->next_o_idx = m_ptr->hold_o_idx;
 
-									/* Hack -- If a rod or wand, allocate total
-									 * maximum timeouts or charges between those
-									 * stolen and those missed. -LM-
-									 */
-									if ((o_ptr->tval == TV_ROD) ||
-										(o_ptr->tval == TV_WAND))
-									{
-										k_ptr = &k_info[o_ptr->k_idx];
-										j_ptr->pval =
-											o_ptr->pval / o_ptr->number;
-										o_ptr->pval -= j_ptr->pval;
-									}
-
-									/* Forget mark */
-									j_ptr->marked = FALSE;
-
-									/* Memorize monster */
-									j_ptr->held_m_idx = m_idx;
-
-									/* Build stack */
-									j_ptr->next_o_idx = m_ptr->hold_o_idx;
-
-									/* Build stack */
-									m_ptr->hold_o_idx = o_idx;
-								}
-							}
-							else
-							{
-								if (strstr((r_name + r_ptr->name),
-										"black market") && randint(2) != 1)
-								{
-									s16b o_idx;
-
-									/* Make an object */
-									o_idx = o_pop();
-
-									/* Success */
-									if (o_idx)
-									{
-										object_type *j_ptr;
-										if (cheat_xtra || cheat_peek)
-											msg_print
-												("Moving object to black market...");
-
-										/* Get new object */
-										j_ptr = &o_list[o_idx];
-
-										/* Copy object */
-										object_copy(j_ptr, o_ptr);
-
-										/* Modify number */
-										j_ptr->number = 1;
-
-										/* Hack -- If a rod or wand, allocate total
-										 * maximum timeouts or charges between those
-										 * stolen and those missed. -LM-
-										 */
-										if ((o_ptr->tval == TV_ROD) ||
-											(o_ptr->tval == TV_WAND))
-										{
-											k_ptr = &k_info[o_ptr->k_idx];
-											j_ptr->pval =
-												o_ptr->pval /
-												o_ptr->number;
-											o_ptr->pval -= j_ptr->pval;
-										}
-
-										/* Forget mark */
-										j_ptr->marked = FALSE;
-
-										move_to_black_market(j_ptr);
-									}
-								}
+								/* Build stack */
+								m_ptr->hold_o_idx = o_idx;
 							}
 
 							/* Steal the items */
@@ -957,27 +769,24 @@ bool make_attack_normal(int m_idx)
 						for (k = 0; k < 10; k++)
 						{
 							/* Pick an item from the pack */
-							i = rand_int(INVEN_PACK);
+							i = randint0(INVEN_PACK);
 
 							/* Get the item */
 							o_ptr = &inventory[i];
 
 							/* Skip non-objects */
-							if (!o_ptr->k_idx)
-								continue;
+							if (!o_ptr->k_idx) continue;
 
 							/* Skip non-food objects */
-							if (o_ptr->tval != TV_FOOD)
-								continue;
+							if (o_ptr->tval != TV_FOOD) continue;
 
 							/* Get a description */
 							object_desc(o_name, o_ptr, FALSE, 0);
 
 							/* Message */
-							sound(SNDGRP_EVENT, SND_PACK_STEAL, 0);	/* ALLOW_SOUND */
 							msg_format("%sour %s (%c) was eaten!",
-								((o_ptr->number > 1) ? "One of y" : "Y"),
-								o_name, index_to_label(i));
+									   ((o_ptr->number > 1) ? "One of y" : "Y"),
+									   o_name, index_to_label(i));
 
 							/* Steal the items */
 							inven_item_increase(i, -1);
@@ -1002,17 +811,16 @@ bool make_attack_normal(int m_idx)
 						o_ptr = &inventory[INVEN_LITE];
 
 						/* Drain fuel */
-						if ((o_ptr->pval > 0) && (!artifact_p(o_ptr)))
+						if ((o_ptr->pval > 0) &&
+							 (!(o_ptr->flags3 & TR3_INSTA_ART)))
 						{
 							/* Reduce fuel */
-							o_ptr->pval -= (250 + randint(250));
-							if (o_ptr->pval < 1)
-								o_ptr->pval = 1;
+							o_ptr->pval -= (s16b)rand_range(250, 500);
+							if (o_ptr->pval < 1) o_ptr->pval = 1;
 
 							/* Notice */
 							if (!p_ptr->blind)
 							{
-								angtk_flicker(); /* TNB */
 								msg_print("Your light dims.");
 								obvious = TRUE;
 							}
@@ -1100,8 +908,7 @@ bool make_attack_normal(int m_idx)
 						/* Increase "blind" */
 						if (!p_ptr->resist_blind)
 						{
-							if (set_blind(p_ptr->blind + 10 +
-									randint(rlev)))
+							if (set_blind(p_ptr->blind + 10 + randint1(rlev)))
 							{
 								obvious = TRUE;
 							}
@@ -1119,10 +926,9 @@ bool make_attack_normal(int m_idx)
 						take_hit(damage, ddesc);
 
 						/* Increase "confused" */
-						if (!p_ptr->resist_conf)
+						if (!p_ptr->resist_confu)
 						{
-							if (set_confused(p_ptr->confused + 3 +
-									randint(rlev)))
+							if (set_confused(p_ptr->confused + 3 + randint1(rlev)))
 							{
 								obvious = TRUE;
 							}
@@ -1145,15 +951,14 @@ bool make_attack_normal(int m_idx)
 							msg_print("You stand your ground!");
 							obvious = TRUE;
 						}
-						else if (rand_int(100) < p_ptr->skill_sav)
+						else if (randint0(100) < p_ptr->skill_sav)
 						{
 							msg_print("You stand your ground!");
 							obvious = TRUE;
 						}
 						else
 						{
-							if (set_afraid(p_ptr->afraid + 3 +
-									randint(rlev)))
+							if (set_afraid(p_ptr->afraid + 3 + randint1(rlev)))
 							{
 								obvious = TRUE;
 							}
@@ -1168,8 +973,7 @@ bool make_attack_normal(int m_idx)
 					case RBE_PARALYZE:
 					{
 						/* Hack -- Prevent perma-paralysis via damage */
-						if (p_ptr->paralyzed && (damage < 1))
-							damage = 1;
+						if (p_ptr->paralyzed && (damage < 1)) damage = 1;
 
 						/* Take damage */
 						take_hit(damage, ddesc);
@@ -1180,15 +984,14 @@ bool make_attack_normal(int m_idx)
 							msg_print("You are unaffected!");
 							obvious = TRUE;
 						}
-						else if (rand_int(100) < p_ptr->skill_sav)
+						else if (randint0(100) < p_ptr->skill_sav)
 						{
 							msg_print("You resist the effects!");
 							obvious = TRUE;
 						}
 						else
 						{
-							if (set_paralyzed(p_ptr->paralyzed + 3 +
-									randint(rlev)))
+							if (set_paralyzed(p_ptr->paralyzed + 3 + randint1(rlev)))
 							{
 								obvious = TRUE;
 							}
@@ -1206,8 +1009,7 @@ bool make_attack_normal(int m_idx)
 						take_hit(damage, ddesc);
 
 						/* Damage (stat) */
-						if (do_dec_stat(A_STR))
-							obvious = TRUE;
+						if (do_dec_stat(A_STR)) obvious = TRUE;
 
 						break;
 					}
@@ -1218,8 +1020,7 @@ bool make_attack_normal(int m_idx)
 						take_hit(damage, ddesc);
 
 						/* Damage (stat) */
-						if (do_dec_stat(A_INT))
-							obvious = TRUE;
+						if (do_dec_stat(A_INT)) obvious = TRUE;
 
 						break;
 					}
@@ -1230,8 +1031,7 @@ bool make_attack_normal(int m_idx)
 						take_hit(damage, ddesc);
 
 						/* Damage (stat) */
-						if (do_dec_stat(A_WIS))
-							obvious = TRUE;
+						if (do_dec_stat(A_WIS)) obvious = TRUE;
 
 						break;
 					}
@@ -1242,8 +1042,7 @@ bool make_attack_normal(int m_idx)
 						take_hit(damage, ddesc);
 
 						/* Damage (stat) */
-						if (do_dec_stat(A_DEX))
-							obvious = TRUE;
+						if (do_dec_stat(A_DEX)) obvious = TRUE;
 
 						break;
 					}
@@ -1254,8 +1053,7 @@ bool make_attack_normal(int m_idx)
 						take_hit(damage, ddesc);
 
 						/* Damage (stat) */
-						if (do_dec_stat(A_CON))
-							obvious = TRUE;
+						if (do_dec_stat(A_CON)) obvious = TRUE;
 
 						break;
 					}
@@ -1266,8 +1064,7 @@ bool make_attack_normal(int m_idx)
 						take_hit(damage, ddesc);
 
 						/* Damage (stat) */
-						if (do_dec_stat(A_CHR))
-							obvious = TRUE;
+						if (do_dec_stat(A_CHR)) obvious = TRUE;
 
 						break;
 					}
@@ -1278,18 +1075,12 @@ bool make_attack_normal(int m_idx)
 						take_hit(damage, ddesc);
 
 						/* Damage (stats) */
-						if (do_dec_stat(A_STR))
-							obvious = TRUE;
-						if (do_dec_stat(A_DEX))
-							obvious = TRUE;
-						if (do_dec_stat(A_CON))
-							obvious = TRUE;
-						if (do_dec_stat(A_INT))
-							obvious = TRUE;
-						if (do_dec_stat(A_WIS))
-							obvious = TRUE;
-						if (do_dec_stat(A_CHR))
-							obvious = TRUE;
+						if (do_dec_stat(A_STR)) obvious = TRUE;
+						if (do_dec_stat(A_DEX)) obvious = TRUE;
+						if (do_dec_stat(A_CON)) obvious = TRUE;
+						if (do_dec_stat(A_INT)) obvious = TRUE;
+						if (do_dec_stat(A_WIS)) obvious = TRUE;
+						if (do_dec_stat(A_CHR)) obvious = TRUE;
 
 						break;
 					}
@@ -1299,7 +1090,7 @@ bool make_attack_normal(int m_idx)
 						/* Obvious */
 						obvious = TRUE;
 
-						/* Hack -- Reduce damage based on the player armor class */
+						/* Hack Reduce damage based on the player armor class */
 						damage -= (damage * ((ac < 150) ? ac : 150) / 250);
 
 						/* Take damage */
@@ -1308,8 +1099,7 @@ bool make_attack_normal(int m_idx)
 						/* Radius 8 earthquake centered at the monster */
 						if (damage > 23)
 						{
-							sound(SNDGRP_EVENT, SND_SPELL_SHATTERQUAKE, 0); /* ALLOW_SOUND */
-							earthquake(m_ptr->fy, m_ptr->fx, 8);
+							(void)earthquake(m_ptr->fy, m_ptr->fx, 8);
 						}
 
 						break;
@@ -1323,26 +1113,21 @@ bool make_attack_normal(int m_idx)
 						/* Take damage */
 						take_hit(damage, ddesc);
 
-						if (p_ptr->hold_life && (rand_int(100) < 95))
+						if (p_ptr->hold_life && (randint0(100) < 95))
 						{
 							msg_print("You keep hold of your life force!");
 						}
 						else
 						{
-							s32b d =
-								damroll(10,
-								6) + (p_ptr->exp / 100) * MON_DRAIN_LIFE;
-							sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
+							s32b d = damroll(10, 6) + (p_ptr->exp/100) * MON_DRAIN_LIFE;
 							if (p_ptr->hold_life)
 							{
-								msg_print
-									("You feel your life slipping away!");
-								lose_exp(d / 10);
+								msg_print("You feel your life slipping away!");
+								lose_exp(d/10);
 							}
 							else
 							{
-								msg_print
-									("You feel your life draining away!");
+								msg_print("You feel your life draining away!");
 								lose_exp(d);
 							}
 						}
@@ -1357,26 +1142,21 @@ bool make_attack_normal(int m_idx)
 						/* Take damage */
 						take_hit(damage, ddesc);
 
-						if (p_ptr->hold_life && (rand_int(100) < 90))
+						if (p_ptr->hold_life && (randint0(100) < 90))
 						{
 							msg_print("You keep hold of your life force!");
 						}
 						else
 						{
-							s32b d =
-								damroll(20,
-								6) + (p_ptr->exp / 100) * MON_DRAIN_LIFE;
-							sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
+							s32b d = damroll(20, 6) + (p_ptr->exp/100) * MON_DRAIN_LIFE;
 							if (p_ptr->hold_life)
 							{
-								msg_print
-									("You feel your life slipping away!");
-								lose_exp(d / 10);
+								msg_print("You feel your life slipping away!");
+								lose_exp(d/10);
 							}
 							else
 							{
-								msg_print
-									("You feel your life draining away!");
+								msg_print("You feel your life draining away!");
 								lose_exp(d);
 							}
 						}
@@ -1391,26 +1171,21 @@ bool make_attack_normal(int m_idx)
 						/* Take damage */
 						take_hit(damage, ddesc);
 
-						if (p_ptr->hold_life && (rand_int(100) < 75))
+						if (p_ptr->hold_life && (randint0(100) < 75))
 						{
 							msg_print("You keep hold of your life force!");
 						}
 						else
 						{
-							s32b d =
-								damroll(40,
-								6) + (p_ptr->exp / 100) * MON_DRAIN_LIFE;
-							sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
+							s32b d = damroll(40, 6) + (p_ptr->exp/100) * MON_DRAIN_LIFE;
 							if (p_ptr->hold_life)
 							{
-								msg_print
-									("You feel your life slipping away!");
-								lose_exp(d / 10);
+								msg_print("You feel your life slipping away!");
+								lose_exp(d/10);
 							}
 							else
 							{
-								msg_print
-									("You feel your life draining away!");
+								msg_print("You feel your life draining away!");
 								lose_exp(d);
 							}
 						}
@@ -1425,26 +1200,21 @@ bool make_attack_normal(int m_idx)
 						/* Take damage */
 						take_hit(damage, ddesc);
 
-						if (p_ptr->hold_life && (rand_int(100) < 50))
+						if (p_ptr->hold_life && (randint0(100) < 50))
 						{
 							msg_print("You keep hold of your life force!");
 						}
 						else
 						{
-							s32b d =
-								damroll(80,
-								6) + (p_ptr->exp / 100) * MON_DRAIN_LIFE;
-							sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
+							s32b d = damroll(80, 6) + (p_ptr->exp/100) * MON_DRAIN_LIFE;
 							if (p_ptr->hold_life)
 							{
-								msg_print
-									("You feel your life slipping away!");
-								lose_exp(d / 10);
+								msg_print("You feel your life slipping away!");
+								lose_exp(d/10);
 							}
 							else
 							{
-								msg_print
-									("You feel your life draining away!");
+								msg_print("You feel your life draining away!");
 								lose_exp(d);
 							}
 						}
@@ -1459,96 +1229,63 @@ bool make_attack_normal(int m_idx)
 						/* Take "poison" effect */
 						if (!(p_ptr->resist_pois || p_ptr->oppose_pois))
 						{
-							if (set_poisoned(p_ptr->poisoned +
-									randint(rlev) + 5))
+							if (set_poisoned(p_ptr->poisoned + randint1(rlev) + 5))
 							{
 								obvious = TRUE;
 							}
 						}
 
 						/* Damage CON (10% chance) */
-						if (randint(100) < 11)
+						if (randint0(100) < 10)
 						{
 							/* 1% chance for perm. damage */
-							bool perm = (randint(10) == 1);
-							if (dec_stat(A_CON, randint(10), perm))
-								obvious = TRUE;
+							bool perm = (one_in_(10));
+							if (dec_stat(A_CON, randint1(10), perm)) obvious = TRUE;
 						}
 
 						break;
 					}
 					case RBE_TIME:
 					{
-						switch (randint(10))
+						switch (randint1(10))
 						{
-							case 1:
-							case 2:
-							case 3:
-							case 4:
-							case 5:
+							case 1: case 2: case 3: case 4: case 5:
 							{
-								sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
-								msg_print
-									("You feel life has clocked back.");
-								lose_exp(100 +
-									(p_ptr->exp / 100) * MON_DRAIN_LIFE);
+								msg_print("You feel life has clocked back.");
+								lose_exp(100 + (p_ptr->exp / 100) * MON_DRAIN_LIFE);
 								break;
 							}
 
-							case 6:
-							case 7:
-							case 8:
-							case 9:
+							case 6: case 7: case 8: case 9:
 							{
-								int stat = rand_int(6);
+								int stat = randint0(6);
 
 								switch (stat)
 								{
-									case A_STR:
-										act = "strong";
-										break;
-									case A_INT:
-										act = "bright";
-										break;
-									case A_WIS:
-										act = "wise";
-										break;
-									case A_DEX:
-										act = "agile";
-										break;
-									case A_CON:
-										act = "hale";
-										break;
-									case A_CHR:
-										act = "beautiful";
-										break;
+									case A_STR: act = "strong"; break;
+									case A_INT: act = "bright"; break;
+									case A_WIS: act = "wise"; break;
+									case A_DEX: act = "agile"; break;
+									case A_CON: act = "hale"; break;
+									case A_CHR: act = "beautiful"; break;
 								}
 
-								sound(SNDGRP_EVENT, SND_STAT_DRAIN, 0);	/* ALLOW_SOUND */
-								msg_format
-									("You're not as %s as you used to be...",
-									act);
+								msg_format("You're not as %s as you used to be...", act);
 
-								p_ptr->stat_cur[stat] =
-									(p_ptr->stat_cur[stat] * 3) / 4;
-								if (p_ptr->stat_cur[stat] < 3)
-									p_ptr->stat_cur[stat] = 3;
+								p_ptr->stat_cur[stat] = (p_ptr->stat_cur[stat] * 3) / 4;
+								if (p_ptr->stat_cur[stat] < 3) p_ptr->stat_cur[stat] = 3;
 								p_ptr->update |= (PU_BONUS);
 								break;
 							}
 
 							case 10:
 							{
-								sound(SNDGRP_EVENT, SND_STAT_DRAIN, 0);	/* ALLOW_SOUND */
-								msg_print
-									("You're not as powerful as you used to be...");
+								msg_print("You're not as powerful as you used to be...");
 
-								for (k = 0; k < 6; k++)
+								for (k = 0; k < A_MAX; k++)
 								{
-									p_ptr->stat_cur[k] =
-										(p_ptr->stat_cur[k] * 3) / 4;
-									if (p_ptr->stat_cur[k] < 3)
-										p_ptr->stat_cur[k] = 3;
+									p_ptr->stat_cur[k] = (p_ptr->stat_cur[k] * 3) / 4;
+									if (p_ptr->stat_cur[k] < 3) p_ptr->stat_cur[k] = 3;
 								}
 								p_ptr->update |= (PU_BONUS);
 								break;
@@ -1566,58 +1303,50 @@ bool make_attack_normal(int m_idx)
 						/* Take damage */
 						take_hit(damage, ddesc);
 
-						if (p_ptr->hold_life && (rand_int(100) < 50))
+						if (p_ptr->hold_life && (randint0(100) < 50))
 						{
 							msg_print("You keep hold of your life force!");
 							resist_drain = TRUE;
 						}
 						else
 						{
-							s32b d =
-								damroll(60,
-								6) + (p_ptr->exp / 100) * MON_DRAIN_LIFE;
-							sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
+							s32b d = damroll(60, 6) + (p_ptr->exp / 100) * MON_DRAIN_LIFE;
 							if (p_ptr->hold_life)
 							{
-								msg_print
-									("You feel your life slipping away!");
+								msg_print("You feel your life slipping away!");
 								lose_exp(d / 10);
 							}
 							else
 							{
-								msg_print
-									("You feel your life draining away!");
+								msg_print("You feel your life draining away!");
 								lose_exp(d);
 							}
 						}
 
 						/* Heal the attacker? */
 						if (!(p_ptr->prace == RACE_ZOMBIE ||
-								p_ptr->prace == RACE_VAMPIRE ||
-								p_ptr->prace == RACE_SPECTRE ||
-								p_ptr->prace == RACE_SKELETON ||
-								p_ptr->prace == RACE_GOLEM) && (damage > 2)
-							&& !(resist_drain))
+						      p_ptr->prace == RACE_VAMPIRE ||
+						      p_ptr->prace == RACE_SPECTRE ||
+						      p_ptr->prace == RACE_SKELETON ||
+						      p_ptr->prace == RACE_GOLEM ||
+						      p_ptr->prace == RACE_GHOUL) &&
+							(damage > 2) && !(resist_drain))
 						{
 							bool did_heal = FALSE;
 
-							if (m_ptr->hp < m_ptr->maxhp)
-								did_heal = TRUE;
+							if (m_ptr->hp < m_ptr->maxhp) did_heal = TRUE;
 
 							/* Heal */
 							m_ptr->hp += damroll(4, damage / 6);
-							if (m_ptr->hp > m_ptr->maxhp)
-								m_ptr->hp = m_ptr->maxhp;
+							if (m_ptr->hp > m_ptr->maxhp) m_ptr->hp = m_ptr->maxhp;
 
 							/* Redraw (later) if needed */
-							if (p_ptr->health_who == m_idx)
-								p_ptr->redraw |= (PR_HEALTH);
+							if (p_ptr->health_who == m_idx) p_ptr->redraw |= (PR_HEALTH);
 
 							/* Special message */
 							if ((m_ptr->ml) && (did_heal))
 							{
-								msg_format("%^s appears healthier.",
-									m_name);
+								msg_format("%^s appears healthier.", m_name);
 							}
 						}
 					}
@@ -1628,105 +1357,68 @@ bool make_attack_normal(int m_idx)
 			if (do_cut && do_stun)
 			{
 				/* Cancel cut */
-				if (rand_int(100) < 50)
+				if (randint0(100) < 50)
 				{
-					do_cut = 0;
+					do_cut = FALSE;
 				}
 
 				/* Cancel stun */
 				else
 				{
-					do_stun = 0;
+					do_stun = FALSE;
 				}
 			}
 
 			/* Handle cut */
 			if (do_cut)
 			{
-				int k = 0;
-
 				/* Critical hit (zero if non-critical) */
 				tmp = monster_critical(d_dice, d_side, damage);
 
 				/* Roll for damage */
 				switch (tmp)
 				{
-					case 0:
-						k = 0;
-						break;
-					case 1:
-						k = randint(5);
-						break;
-					case 2:
-						k = randint(5) + 5;
-						break;
-					case 3:
-						k = randint(20) + 20;
-						break;
-					case 4:
-						k = randint(50) + 50;
-						break;
-					case 5:
-						k = randint(100) + 100;
-						break;
-					case 6:
-						k = 300;
-						break;
-					default:
-						k = 500;
-						break;
+					case 0: k = 0; break;
+					case 1: k = randint1(5); break;
+					case 2: k = rand_range(5, 10); break;
+					case 3: k = rand_range(20, 40); break;
+					case 4: k = rand_range(50, 100); break;
+					case 5: k = rand_range(100, 200); break;
+					case 6: k = 300; break;
+					default: k = 500; break;
 				}
 
 				/* Apply the cut */
-				if (k)
-					(void) set_cut(p_ptr->cut + k);
+				if (k) (void)set_cut(p_ptr->cut + k);
 			}
 
 			/* Handle stun */
 			if (do_stun)
 			{
-				int k = 0;
-
 				/* Critical hit (zero if non-critical) */
 				tmp = monster_critical(d_dice, d_side, damage);
 
 				/* Roll for damage */
 				switch (tmp)
 				{
-					case 0:
-						k = 0;
-						break;
-					case 1:
-						k = randint(5);
-						break;
-					case 2:
-						k = randint(10) + 10;
-						break;
-					case 3:
-						k = randint(20) + 20;
-						break;
-					case 4:
-						k = randint(30) + 30;
-						break;
-					case 5:
-						k = randint(40) + 40;
-						break;
-					case 6:
-						k = 100;
-						break;
-					default:
-						k = 200;
-						break;
+					case 0: k = 0; break;
+					case 1: k = randint1(5); break;
+					case 2: k = rand_range(10, 20); break;
+					case 3: k = rand_range(20, 40); break;
+					case 4: k = rand_range(30, 60); break;
+					case 5: k = rand_range(40, 80); break;
+					case 6: k = 100; break;
+					default: k = 200; break;
 				}
 
 				/* Apply the stun */
-				if (k)
-					(void) set_stun(p_ptr->stun + k);
+				if (k) (void)set_stun(p_ptr->stun + k);
 			}
 
 			if (explode)
 			{
-/*				sound(SOUND_EXPLODE); ALLOW_SOUND */
+				sound(SOUND_EXPLODE);
+
 				if (mon_take_hit(m_idx, m_ptr->hp + 1, &fear, NULL))
 				{
 					blinked = FALSE;
@@ -1748,7 +1440,7 @@ bool make_attack_normal(int m_idx)
 						msg_format("%^s is suddenly very hot!", m_name);
 
 						if (mon_take_hit(m_idx, dam, &fear,
-								" turns into a pile of ash."))
+						    " turns into a pile of ash."))
 						{
 							blinked = FALSE;
 							alive = FALSE;
@@ -1773,7 +1465,7 @@ bool make_attack_normal(int m_idx)
 						msg_format("%^s gets zapped!", m_name);
 
 						if (mon_take_hit(m_idx, dam, &fear,
-								" turns into a pile of cinder."))
+						    " turns into a pile of cinder."))
 						{
 							blinked = FALSE;
 							alive = FALSE;
@@ -1808,23 +1500,23 @@ bool make_attack_normal(int m_idx)
 				case RBM_ENGULF:
 				case RBM_CHARGE:
 
-					/* Visible monsters */
-					if (m_ptr->ml)
-					{
-						/* Disturbing */
-						disturb(1, 0);
+				/* Visible monsters */
+				if (m_ptr->ml)
+				{
+					/* Disturbing */
+					disturb(TRUE);
 
-						/* Message */
-						msg_format("%^s misses you.", m_name);
-					}
+					/* Message */
+					msg_format("%^s misses you.", m_name);
+				}
 
-					break;
+				break;
 			}
 		}
 
 
 		/* Analyze "visible" monsters only */
-		if (visible)
+		if (alive && m_ptr->ml)
 		{
 			/* Count "obvious" attacks (and ones that cause damage) */
 			if (obvious || damage || (r_ptr->r_blows[ap_cnt] > 10))
@@ -1834,31 +1526,43 @@ bool make_attack_normal(int m_idx)
 				{
 					r_ptr->r_blows[ap_cnt]++;
 				}
+				
+				/* Look to see if we've spotted a mimic */
+				if (m_ptr->smart & SM_MIMIC)
+				{
+					/* Toggle flag */
+					m_ptr->smart &= ~(SM_MIMIC);
+					
+					/* It is in the monster list now */
+					update_mon_vis(m_ptr->r_idx, 1);
+				}
 			}
 		}
 	}
 
 
 	/* Blink away */
-	if (blinked)
+	if (blinked && alive)
 	{
 		msg_print("The thief flees laughing!");
-		teleport_away(m_idx, MAX_SIGHT * 2 + 5);
+		(void)teleport_away(m_idx, MAX_SIGHT * 2 + 5);
 	}
 
 
 	/* Always notice cause of death */
-	if (death && (r_ptr->r_deaths < MAX_SHORT))
+	if (p_ptr->is_dead && (r_ptr->r_deaths < MAX_SHORT))
 	{
 		r_ptr->r_deaths++;
 	}
 
-	if (m_ptr->ml && fear)
+	if (alive && m_ptr->ml && fear)
 	{
-/*		sound (SOUND_FLEE); ALLOW_SOUND */
+		sound(SOUND_FLEE);
 		msg_format("%^s flees in terror!", m_name);
 	}
 
 	/* Assume we attacked */
 	return (TRUE);
 }
+
+

@@ -17,21 +17,26 @@ have generated more than one character, you can switch back and forth
 between the two most recent characters, until you are presented with a
 character that you feel comfortable with.
 
-You may start the entire process over at any time by pressing 'S' at
+You may start the entire process over at any time by pressing 'ESC' at
 any prompt (with the exception of the autoroller (see below [1]) prompt
-and the prompt for the number of random quests (see below [2])).
+and the prompt for the number of random quests (see below [2])).  Also,
+on the final screen, use delete or backspace to restart.
 
-
-***** <StartUp>
-=== Start-up Options ===
+***** <BirthOptions>
+=== Birth Options ===
 
 During character generation you may press '=' at any time to access
-the start-up options. A more detailed description of the various
-start-up options can be found in the section on the Options Page
-(see option.txt#StartUp [3]). Perhaps one of the most important
-features of the start-up options is the ability to decide what type of
+the options screen. A more detailed description of the various options
+can be found in the section on the Options Page (see option.txt [3]).
+Here you may set yout 'Birth options' which are options set at birth
+and which cannot be changed again during the game. Note that you may
+change your birth option preferences in game but these will only have
+effect in your next character. Perhaps one of the most important
+features of the birth options is the ability to decide what type of
 town level you want. The various town options are discussed on the Town
-page (see dungeon.txt#TownLevel [4]).
+page (see town.txt#TownLevel [4]). Another important decision to make
+is whether you wish to use the Autoroller (see below [1]) or the point-
+based character generation system (see below [d]).
 
 
 ***** <CharAttributes>
@@ -223,6 +228,7 @@ race and class which you have chosen. The exact quantum of this
 modification can be found in the Character Attributes section (see
 charattr.txt#StatBonusTable [a]).
 
+***** <CharDisplay>
 Once a character that matches or exceeds your expectations has been
 rolled, the computer will display the character for you to look at and
 also display the character's life-rating (see below [b]). If you accept
@@ -243,6 +249,19 @@ random character at a time and then display it for you to either accept
 or reject. The 'r', 'p' and 'Esc' keys will work as outlined above.
 
 
+***** <PointBased>
+=== Point-based Character Generation ===
+This alternative method of determining your starting statistics gives
+you 48 'points' which may be 'spent' on increasing your statistics
+according to your own preference.  Using this system you are better
+able to customize your character but may not get such high individual
+statistics as are possible with th auto-roller. Note that as your stats
+get higher it takes more points to increase them further. Also note
+that should you choose not to spend all your points, you will be given
+100 gold pieces for each unused point subject to an upper limit of 600
+gold pieces.
+
+
 ***** <LifeRating>
 === Life Ratings ===
 
@@ -253,10 +272,22 @@ from having a high constitution. The life rating will be displayed in
 the form of x/100 where 'x' is typically a number varying between 80
 and 120.
 
-Your life rating is only a guarantee of your character's hitpoints at
-level 50. This might be achieved by small increases in the early stages
-and much larger increases in the later game or the other way around.
-Generally, however, the increases tend to be fairly even.
+Example 1, a human mage has a 10-sided hit dice yielding an average of
+5.5 hitpoints per level for an average maximum hitpoints at level 50
+of 50*5.5=275. If this mage had a life-rating of 110/100, then at level
+50, he would have 275*(110/100)=302 hitpoints (before considering any
+bonuses from constitution).
+
+Example 2, a human warrior has a 19-sided hit dice yielding an average
+of 10 hitpoints per level for an average maximum hitpoints at level 50
+of 50*10=500. If this warrior had a life-rating of 95/100, then at
+level 50, he would have 500*(95/100)=475 hitpoints (before considering
+any bonuses from constitution).
+
+Your life rating is only a guarantee of your character's base hitpoints
+at level 50. This might be achieved by small increases in the early
+stages and much larger increases in the later game or the other way
+around. Generally, however, the increases tend to be fairly even.
 
 
 ***** <CharName>
@@ -290,13 +321,13 @@ a magical item although there is some variance from this.
 Original   : (??)
 Updated    : (??)
 Updated    : Zangband DevTeam
-Last update: January 13, 2000
+Last update: May 24, 2001
 
 ***** Begin Hyperlinks
 ***** [1] birth.txt#AutoRoller
 ***** [2] birth.txt#RandomQuests
-***** [3] option.txt#StartUp
-***** [4] dungeon.txt#TownLevel
+***** [3] option.txt
+***** [4] town.txt#TownLevel
 ***** [5] charattr.txt#TheRaces
 ***** [6] charattr.txt#TheClasses
 ***** [7] magic.txt#MagicRealms
@@ -305,3 +336,5 @@ Last update: January 13, 2000
 ***** [a] charattr.txt#StatBonusTable
 ***** [b] birth.txt#LifeRating
 ***** [c] birth.txt#CharName
+***** [d] birth.txt#PointBased
+

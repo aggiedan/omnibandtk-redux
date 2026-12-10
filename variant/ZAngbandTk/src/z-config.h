@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/07/19 13:51:55 $ */
 /* File: z-config.h */
 
 /* Purpose: Angband specific configuration stuff */
@@ -49,13 +48,6 @@
  * You may also need to specify the "system", using defines such as
  * "SOLARIS" (for Solaris), etc, see "h-config.h" for more info.
  */
-
-
-/*
- * OPTION: define "SPECIAL_BSD" for using certain versions of UNIX
- * that use the 4.4BSD Lite version of Curses in "main-gcu.c"
- */
-/* #define SPECIAL_BSD */
 
 
 /*
@@ -218,17 +210,6 @@
 
 
 /*
- * OPTION: Allow monsters to "flee" when hit hard
- */
-#define ALLOW_FEAR
-
-/*
- * OPTION: Allow monsters to "flee" from strong players
- */
-#define ALLOW_TERROR
-
-
-/*
  * OPTION: Allow parsing of the ascii template files in "init.c".
  * This must be defined if you do not have valid binary image files.
  * It should be usually be defined anyway to allow easy "updating".
@@ -301,62 +282,6 @@
  */
 /* #define SCORE_CHEATERS */
 
-
-
-/*
- * OPTION: Allow use of the "flow_by_smell" and "flow_by_sound"
- * software options, which enable "monster flowing".
- */
-#define MONSTER_FLOW
-
-
-/*
- * OPTION: Maximum flow depth when using "MONSTER_FLOW"
- */
-#define MONSTER_FLOW_DEPTH 32
-
-
-
-/*
- * OPTION: Allow use of extended spell info	-DRS-
- */
-#define DRS_SHOW_SPELL_INFO
-
-/*
- * OPTION: Allow use of the monster health bar	-DRS-
- */
-#define DRS_SHOW_HEALTH_BAR
-
-
-/*
- * OPTION: Enable the "smart_learn" and "smart_cheat" options.
- * They let monsters make more "intelligent" choices about attacks
- * (including spell attacks) based on their observations of the
- * player's reactions to previous attacks.  The "smart_cheat" option
- * lets the monster know how the player would react to an attack
- * without actually needing to make the attack.  The "smart_learn"
- * option requires that a monster make a "failed" attack before
- * learning that the player is not harmed by that attack.
- *
- * This adds about 3K to the memory and about 5K to the executable.
- *
- * SPECIAL NOTE: In Z, the "smart" field is also used to store such
- * monster information as "friendly" and "cloned". Therefore this
- * option should always be defined when compiling Zangband 2.1.0
- * or later.
- */
-#define DRS_SMART_OPTIONS
-
-
-
-/*
- * OPTION: Enable the "track_follow" and "track_target" options.
- * They let monsters follow the player's foot-prints, or remember
- * the player's recent locations.  This code has been removed from
- * the current version because it is being rewritten by Billy, and
- * until it is ready, it will not work.  Do not define this option.
- */
-/* #define WDT_TRACK_OPTIONS */
 
 #ifdef USE_SPECIAL
 
@@ -433,6 +358,15 @@
 
 
 /*
+ * OPTION: Create and use a hidden directory in the users home directory
+ * for storing pref-files and character-dumps.
+ */
+#ifdef SET_UID
+#define PRIVATE_USER_PATH "~/.angband"
+#endif /* SET_UID */
+
+
+/*
  * On multiuser systems, add the "uid" to savefile names
  */
 #ifdef SET_UID
@@ -485,7 +419,7 @@
 /*
  * OPTION: Default font (when using X11).
  */
-#define DEFAULT_X11_FONT		"9x15"
+#define DEFAULT_X11_FONT		"fixed"
 
 /*
  * OPTION: Default fonts (when using X11)
@@ -500,7 +434,7 @@
 #define DEFAULT_X11_FONT_7		"5x8"
 
 /*
- * OPTION: Gamma correct X11 colours.
+ * OPTION: Gamma correct colours.
  */
 
 #define SUPPORT_GAMMA
@@ -528,9 +462,6 @@
 # undef ALLOW_COLORS
 # undef ALLOW_VISUALS
 # undef ALLOW_MACROS
-# undef MONSTER_FLOW
-# undef WDT_TRACK_OPTIONS
-# undef DRS_SMART_OPTIONS
 # undef ALLOW_OLD_SAVEFILES
 # undef ALLOW_BORG
 # undef ALLOW_WIZARD
@@ -557,18 +488,13 @@
 # define VERIFY_TIMESTAMPS
 #endif
 
-/* Zangband options: */
-
-/* (see above) */
-#ifndef DRS_SMART_OPTIONS
-#define DRS_SMART_OPTIONS
-#endif
-
-/* Should the player know his / her starting life rate? */
-/* # define SHOW_LIFE_RATE */
 
 /* Do we want different characters for different races? */
-# define VARIABLE_PLAYER_GRAPH
+/*
+ * Too slow for general use - note that the 16x16 tiles use a
+ * much faster version.
+ */
+/* # define VARIABLE_PLAYER_GRAPH */
 
 /* For longer martial arts descriptions */
 # define VERBOSE_MARTIAL_ARTS
@@ -584,18 +510,19 @@
  */
 /* #define MONK_HACK */
 
-/* Wizard mode testing options: */
-
-/* Testing upkeep */
-/* # define TRACK_FRIENDS */
+/*
+ * Check the modification time of *_info.raw files
+ * (by Keldon Jones)
+ */
+#define CHECK_MODIFICATION_TIME
 
 /*
- * OPTION: Allow open/disarm/close without direction.
+ * OPTION: Allow open/disarm/close without direction. -- TNB
  */
 #define ALLOW_EASY_OPEN
 
 /*
- * OPTION: Allow open/disarm doors/traps on motion.
+ * OPTION: Allow open/disarm doors/traps on motion. -- TNB
  */
 #define ALLOW_EASY_ALTER
 
@@ -610,43 +537,9 @@
 #define ALLOW_EASY_FLOOR
 
 /*
- * OPTION: Make item sensing easy -- TNB
- */
-#define ALLOW_EASY_SENSE
-
-/*
- * Option: Remember the recall level. -- TNB
- */
-#define ALLOW_REMEMBER_RECALL
-
-/*
- * Option: Sound++ -- TNB
+ * OPTION: Use OmnibandTk sound system -- TNB
  */
 #define ALLOW_SOUND
-
-/*
- * Option: Tunnelling decreases wall hitpoints -- TNB
- */
-#define ALLOW_TUNNEL_PATCH
-
-/*
- * Option: Pure spellcasting monsters won't melee -- TNB
- */
-#define ALLOW_SPELLCASTER_PATCH
-
-#define KEYSTUFF_283 /* TNB */
-
-/*
- * Check the modification time of *_info.raw files
- * (by Keldon Jones)
- */
-#define CHECK_MODIFICATION_TIME
-
-/*
- * Use the new sorting routines for creation
- * of the monster allocation table
- */
-#define SORT_R_INFO
 
 /*
  * Use a scripting language
@@ -664,9 +557,14 @@
 /*
  * Monsters can drop corpses when killed
  */
-/* #define USE_CORPSES */
+#define USE_CORPSES
 
 /*
- * Add caverns and lakes to the dungeon (buggy)
+ * Add caverns and lakes to the dungeon
  */
 #define ALLOW_CAVERNS_AND_LAKES
+
+/*
+ * Add pillar tunnels (Annoying)
+ */
+/* #define PILLAR_TUNNELS */

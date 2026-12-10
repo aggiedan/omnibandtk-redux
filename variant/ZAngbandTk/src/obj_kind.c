@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 1999/12/31 00:31:35 $ */
 /* File: obj_kind.c */
 
 /* Purpose: Code for the object templates */
@@ -66,7 +65,7 @@ void k_info_reset(void)
 
 
 /* Add a new object template */
-object_kind *k_info_add(object_kind * k_info_entry)
+object_kind *k_info_add(object_kind *k_info_entry)
 {
 	/* Resize if necessary */
 	while (k_info_size <= max_k_idx)
@@ -74,25 +73,23 @@ object_kind *k_info_add(object_kind * k_info_entry)
 		k_info_size += K_INFO_RESIZE;
 
 		/* Reallocate the extra memory */
-		k_info = realloc(k_info, k_info_size * sizeof(object_kind));
+		k_info = (object_kind*)realloc(k_info, k_info_size * sizeof(object_kind));
 
 		/* Failure */
-		if (!k_info)
-			quit("Out of memory!");
+		if (!k_info) quit("Out of memory!");
 
 		/* Wipe the new memory */
-		(void) C_WIPE(&k_info[(k_info_size - K_INFO_RESIZE)],
-			K_INFO_RESIZE, object_kind);
+		(void)C_WIPE(&k_info[(k_info_size - K_INFO_RESIZE)], K_INFO_RESIZE, object_kind);
 	}
 
 	/* Increase the maximum index of the array */
 	max_k_idx++;
 
 	/* Copy the new object_kind */
-	COPY(&k_info[max_k_idx - 1], k_info_entry, object_kind);
+	COPY(&k_info[max_k_idx-1], k_info_entry, object_kind);
 
 	/* Success */
-	return (&k_info[max_k_idx - 1]);
+	return (&k_info[max_k_idx-1]);
 }
 
 
@@ -101,8 +98,9 @@ object_kind *k_info_add(object_kind * k_info_entry)
  */
 errr init_object_alloc(void)
 {
-	int i, j;
+	int i, j, p, x, y, z;
 	object_kind *k_ptr;
+	ego_item_type *e_ptr;
 	alloc_entry *table;
 	s16b num[MAX_DEPTH];
 	s16b aux[MAX_DEPTH];
@@ -111,10 +109,10 @@ errr init_object_alloc(void)
 	/*** Analyze object allocation info ***/
 
 	/* Clear the "aux" array */
-	(void) C_WIPE(&aux, MAX_DEPTH, s16b);
+	(void)C_WIPE(aux, MAX_DEPTH, s16b);
 
 	/* Clear the "num" array */
-	(void) C_WIPE(&num, MAX_DEPTH, s16b);
+	(void)C_WIPE(num, MAX_DEPTH, s16b);
 
 	/* Free the old "alloc_kind_table" (if it exists) */
 	if (alloc_kind_table)
@@ -149,12 +147,11 @@ errr init_object_alloc(void)
 	for (i = 1; i < MAX_DEPTH; i++)
 	{
 		/* Group by level */
-		num[i] += num[i - 1];
+		num[i] += num[i-1];
 	}
 
 	/* Paranoia */
-	if (!num[0])
-		quit("No town objects!");
+	if (!num[0]) quit("No town objects!");
 
 
 	/*** Initialize object allocation info ***/
@@ -176,16 +173,14 @@ errr init_object_alloc(void)
 			/* Count the "legal" entries */
 			if (k_ptr->chance[j])
 			{
-				int p, x, y, z;
-
 				/* Extract the base level */
 				x = k_ptr->locale[j];
 
 				/* Extract the base probability */
-				p = (100 / k_ptr->chance[j]);
+				p = (255 / k_ptr->chance[j]);
 
 				/* Skip entries preceding our locale */
-				y = (x > 0) ? num[x - 1] : 0;
+				y = (x > 0) ? num[x-1] : 0;
 
 				/* Skip previous entries at this locale */
 				z = y + aux[x];
@@ -195,40 +190,103 @@ errr init_object_alloc(void)
 				table[z].level = x;
 				table[z].prob1 = p;
 				table[z].prob2 = p;
-				table[z].prob3 = p;
 
 				/* Another entry complete for this locale */
 				aux[x]++;
 			}
 		}
 	}
-
+	
+	/* Clear the temp arrays */
+	(void)C_WIPE(aux, MAX_DEPTH, s16b);
+	(void)C_WIPE(num, MAX_DEPTH, s16b);
+	
+	/* Free the old ego item allocation table (if it exists) */
+	if (alloc_ego_table)
+	{
+		C_KILL(alloc_ego_table, max_e_idx, alloc_entry);
+	}
+	
+	/* Create the ego item allocation table */
+	C_MAKE(alloc_ego_table, max_e_idx, alloc_entry);
+	
+	/* Access the table */
+	table = alloc_ego_table;
+	
+	/* No ego items in the table yet */
+	alloc_ego_size = 0;
+	
+	/* Count the number of legal entries */
+	for (i = 1; i < max_e_idx; i++)
+	{
+		e_ptr = &e_info[i];
+		
+		if (e_ptr->slot)
+		{
+			/* Count the item */
+			alloc_ego_size++;
+			
+			/* Group by level */
+			num[e_ptr->level]++;
+		}
+	}
+	
+	/* Collect the level indexes */
+	for (i = 1; i < MAX_DEPTH; i++)
+	{
+		/* Group by level */
+		num[i] += num[i-1];
+	}
+	
+	
+	/* Scan the ego items */
+	for (i = 1; i < max_e_idx; i++)
+	{
+		e_ptr = &e_info[i];
+		
+		if (e_ptr->slot)
+		{
+		
+			/* Extract the base level */
+			x = e_ptr->level;
+			
+			/* Extract the base probability */
+			p = (255 / e_ptr->rarity);
+			
+			/* Skip entries preceding our locale */
+			y = (x > 0) ? num[x-1] : 0;
+			
+			/* Skip previous entries at this locale */
+			z = y + aux[x];
+			
+			/* Load the entry */
+			table[z].index = i;
+			table[z].level = x;
+			table[z].prob1 = p;
+			table[z].prob2 = p;
+			
+			/* Another entry complete for this locale */
+			aux[x]++;
+		}
+	}
+	
+		
 	/* Success */
 	return (0);
 }
 
 
-byte get_object_level(object_type * o_ptr)
+byte get_object_level(const object_type *o_ptr)
 {
 #if 0
-	return (byte) get_object_level_callback(o_ptr);
+	return (byte)get_object_level_callback(o_ptr);
 #else
 	return k_info[o_ptr->k_idx].level;
 #endif
 }
 
 
-s32b get_object_cost(object_type * o_ptr)
-{
-#if 0
-	return get_object_cost_callback(o_ptr);
-#else
-	return k_info[o_ptr->k_idx].cost;
-#endif
-}
-
-
-cptr get_object_name(object_type * o_ptr)
+cptr get_object_name(const object_type *o_ptr)
 {
 #if 0
 	return get_object_name_callback(o_ptr);
@@ -239,7 +297,7 @@ cptr get_object_name(object_type * o_ptr)
 
 
 /* Default object attribute */
-byte get_object_d_attr(object_type * o_ptr)
+byte get_object_d_attr(const object_type *o_ptr)
 {
 #if 0
 	return get_object_d_attr_callback(o_ptr);
@@ -250,7 +308,7 @@ byte get_object_d_attr(object_type * o_ptr)
 
 
 /* Default object character */
-byte get_object_x_attr(object_type * o_ptr)
+byte get_object_x_attr(const object_type *o_ptr)
 {
 #if 0
 	return get_object_x_attr_callback(o_ptr);
@@ -261,7 +319,7 @@ byte get_object_x_attr(object_type * o_ptr)
 
 
 /* Desired object attribute */
-char get_object_d_char(object_type * o_ptr)
+char get_object_d_char(const object_type *o_ptr)
 {
 #if 0
 	return get_object_d_char_callback(o_ptr);
@@ -272,7 +330,7 @@ char get_object_d_char(object_type * o_ptr)
 
 
 /* Desired object character */
-char get_object_x_char(object_type * o_ptr)
+char get_object_x_char(const object_type *o_ptr)
 {
 #if 0
 	return get_object_x_char_callback(o_ptr);
@@ -283,7 +341,7 @@ char get_object_x_char(object_type * o_ptr)
 
 
 /* The player is "aware" of the item's effects */
-bool get_object_aware(object_type * o_ptr)
+bool get_object_aware(const object_type *o_ptr)
 {
 #if 0
 	return get_object_aware_callback(o_ptr);
@@ -294,7 +352,7 @@ bool get_object_aware(object_type * o_ptr)
 
 
 /* The player has "tried" one of the items */
-bool get_object_tried(object_type * o_ptr)
+bool get_object_tried(const object_type *o_ptr)
 {
 #if 0
 	return get_object_tried_callback(o_ptr);
@@ -304,7 +362,7 @@ bool get_object_tried(object_type * o_ptr)
 }
 
 
-bool object_is_potion(object_type * o_ptr)
+bool object_is_potion(const object_type *o_ptr)
 {
 	return (k_info[o_ptr->k_idx].tval == TV_POTION);
 }

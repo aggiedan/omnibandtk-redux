@@ -1,13 +1,8 @@
-/* CVS: Last edit by $Author: rr9 $ on $Date: 2000/08/06 09:19:47 $ */
 /* File: save.c */
 
 /* Purpose: interact with savefiles */
 
 #include "angband.h"
-
-
-#include "tnb.h" /* TNB */
-static void wr_tnb(void); /* TNB */
 
 
 #ifdef FUTURE_SAVEFILES
@@ -52,20 +47,10 @@ static void wr_tnb(void); /* TNB */
  *   TYPE_OBJECTS --> dungeon objects
  *   TYPE_MONSTERS --> dungeon monsters
  *
- * Conversions:
- *   Break old "races" into normals/uniques
- *   Extract info about the "unique" monsters
- *
  * Question:
  *   Should there be a single "block" for info about all the stores, or one
  *   "block" for each store?  Or one "block", which contains "sub-blocks" of
  *   some kind?  Should we dump every "sub-block", or just the "useful" ones?
- *
- * Question:
- *   Should the normals/uniques be broken for 2.8.0, or should 2.8.0 simply
- *   be a "fixed point" into which older savefiles are converted, and then
- *   future versions could ignore older savefiles, and the "conversions"
- *   would be much simpler.
  */
 
 
@@ -113,16 +98,16 @@ static errr wr_block(void)
 	byte fake[4];
 
 	/* Save the type and size */
-	fake[0] = (byte) (data_type);
-	fake[1] = (byte) (data_type >> 8);
-	fake[2] = (byte) (data_size);
-	fake[3] = (byte) (data_size >> 8);
+	fake[0] = (byte)(data_type);
+	fake[1] = (byte)(data_type >> 8);
+	fake[2] = (byte)(data_size);
+	fake[3] = (byte)(data_size >> 8);
 
 	/* Dump the head */
-	err = fd_write(data_fd, (char *) &fake, 4);
+	err = fd_write(data_fd, (char*)&fake, 4);
 
 	/* Dump the actual data */
-	err = fd_write(data_fd, (char *) data_head, data_size);
+	err = fd_write(data_fd, (char*)data_head, data_size);
 
 	/* XXX XXX XXX */
 	fake[0] = 0;
@@ -131,7 +116,7 @@ static errr wr_block(void)
 	fake[3] = 0;
 
 	/* Dump the tail */
-	err = fd_write(data_fd, (char *) &fake, 4);
+	err = fd_write(data_fd, (char*)&fake, 4);
 
 	/* Hack -- reset */
 	data_next = data_head;
@@ -158,7 +143,7 @@ static void put_byte(byte v)
  */
 static void put_char(char v)
 {
-	put_byte((byte) (v));
+	put_byte((byte)(v));
 }
 
 /*
@@ -166,8 +151,8 @@ static void put_char(char v)
  */
 static void put_u16b(u16b v)
 {
-	*data_next++ = (byte) (v);
-	*data_next++ = (byte) (v >> 8);
+	*data_next++ = (byte)(v);
+	*data_next++ = (byte)(v >> 8);
 }
 
 /*
@@ -175,7 +160,7 @@ static void put_u16b(u16b v)
  */
 static void put_s16b(s16b v)
 {
-	put_u16b((u16b) (v));
+	put_u16b((u16b)(v));
 }
 
 /*
@@ -183,10 +168,10 @@ static void put_s16b(s16b v)
  */
 static void put_u32b(u32b v)
 {
-	*data_next++ = (byte) (v);
-	*data_next++ = (byte) (v >> 8);
-	*data_next++ = (byte) (v >> 16);
-	*data_next++ = (byte) (v >> 24);
+	*data_next++ = (byte)(v);
+	*data_next++ = (byte)(v >> 8);
+	*data_next++ = (byte)(v >> 16);
+	*data_next++ = (byte)(v >> 24);
 }
 
 /*
@@ -194,7 +179,7 @@ static void put_u32b(u32b v)
  */
 static void put_s32b(s32b v)
 {
-	put_u32b((u32b) (v));
+	put_u32b((u32b)(v));
 }
 
 /*
@@ -212,22 +197,22 @@ static void put_string(char *str)
  */
 static errr wr_savefile(void)
 {
-	int i;
+	int     i;
 
-	u32b now;
+	u32b    now;
 
-	byte tmp8u;
-	u16b tmp16u;
+	byte    tmp8u;
+	u16b    tmp16u;
 
-	errr err;
+	errr    err;
 
-	byte fake[4];
+	byte    fake[4];
 
 
 	/*** Hack -- extract some data ***/
 
 	/* Hack -- Acquire the current time */
-	now = time((time_t *) (NULL));
+	now = time((time_t*)(NULL));
 
 	/* Note the operating system */
 	sf_xtra = 0L;
@@ -245,14 +230,14 @@ static errr wr_savefile(void)
 	data_fd = -1;
 
 	/* Dump the version */
-	fake[0] = (byte) (FAKE_VER_MAJOR);
-	fake[1] = (byte) (FAKE_VER_MINOR);
-	fake[2] = (byte) (FAKE_VER_PATCH);
-	fake[3] = (byte) (VERSION_EXTRA);
+	fake[0] = (byte)(FAKE_VER_MAJOR);
+	fake[1] = (byte)(FAKE_VER_MINOR);
+	fake[2] = (byte)(FAKE_VER_PATCH);
+	fake[3] = (byte)(VERSION_EXTRA);
 
 
 	/* Dump the data */
-	err = fd_write(data_fd, (char *) &fake, 4);
+	err = fd_write(data_fd, (char*)&fake, 4);
 
 
 	/* Make array XXX XXX XXX */
@@ -304,20 +289,20 @@ static errr rd_block(void)
 	byte fake[4];
 
 	/* Read the head data */
-	err = fd_read(data_fd, (char *) &fake, 4);
+	err = fd_read(data_fd, (char*)&fake, 4);
 
 	/* Extract the type and size */
-	data_type = (fake[0] | ((u16b) fake[1] << 8));
-	data_size = (fake[2] | ((u16b) fake[3] << 8));
+	data_type = (fake[0] | ((u16b)fake[1] << 8));
+	data_size = (fake[2] | ((u16b)fake[3] << 8));
 
 	/* Wipe the data block */
 	C_WIPE(data_head, 65535, byte);
 
 	/* Read the actual data */
-	err = fd_read(data_fd, (char *) data_head, data_size);
+	err = fd_read(data_fd, (char*)data_head, data_size);
 
 	/* Read the tail data */
-	err = fd_read(data_fd, (char *) &fake, 4);
+	err = fd_read(data_fd, (char*)&fake, 4);
 
 	/* XXX XXX XXX Verify */
 
@@ -332,7 +317,7 @@ static errr rd_block(void)
 /*
  * Hack -- get data from the current block
  */
-static void get_byte(byte * ip)
+static void get_byte(byte *ip)
 {
 	byte d1;
 	d1 = (*data_next++);
@@ -344,13 +329,13 @@ static void get_byte(byte * ip)
  */
 static void get_char(char *ip)
 {
-	get_byte((byte *) ip);
+	get_byte((byte*)ip);
 }
 
 /*
  * Hack -- get data from the current block
  */
-static void get_u16b(u16b * ip)
+static void get_u16b(u16b *ip)
 {
 	u16b d0, d1;
 	d0 = (*data_next++);
@@ -361,15 +346,15 @@ static void get_u16b(u16b * ip)
 /*
  * Hack -- get data from the current block
  */
-static void get_s16b(s16b * ip)
+static void get_s16b(s16b *ip)
 {
-	get_u16b((u16b *) ip);
+	get_u16b((u16b*)ip);
 }
 
 /*
  * Hack -- get data from the current block
  */
-static void get_u32b(u32b * ip)
+static void get_u32b(u32b *ip)
 {
 	u32b d0, d1, d2, d3;
 	d0 = (*data_next++);
@@ -382,9 +367,9 @@ static void get_u32b(u32b * ip)
 /*
  * Hack -- get data from the current block
  */
-static void get_s32b(s32b * ip)
+static void get_s32b(s32b *ip)
 {
-	get_u32b((u32b *) ip);
+	get_u32b((u32b*)ip);
 }
 
 
@@ -394,21 +379,19 @@ static void get_s32b(s32b * ip)
  */
 static errr rd_savefile(void)
 {
-	bool done = FALSE;
+	bool    done = FALSE;
 
-	byte fake[4];
+	byte    fake[4];
 
 
 	/* Open the savefile */
 	data_fd = fd_open(savefile, O_RDONLY);
 
 	/* No file */
-	if (data_fd < 0)
-		return (1);
+	if (data_fd < 0) return (1);
 
 	/* Strip the first four bytes (see below) */
-	if (fd_read(data_fd, (char *) (fake), 4))
-		return (1);
+	if (fd_read(data_fd, (char*)(fake), 4)) return (1);
 
 
 	/* Make array XXX XXX XXX */
@@ -422,31 +405,28 @@ static errr rd_savefile(void)
 	while (!done)
 	{
 		/* Read the block */
-		if (rd_block())
-			break;
+		if (rd_block()) break;
 
 		/* Analyze the type */
 		switch (data_type)
 		{
-				/* Done XXX XXX XXX */
+			/* Done XXX XXX XXX */
 			case 0:
 			{
 				done = TRUE;
 				break;
 			}
 
-				/* Grab the options */
+			/* Grab the options */
 			case TYPE_OPTIONS:
 			{
-				if (get_options())
-					err = -1;
+				if (get_options()) err = -1;
 				break;
 			}
 		}
 
 		/* XXX XXX XXX verify "data_next" */
-		if (data_next - data_head > data_size)
-			break;
+		if (data_next - data_head > data_size) break;
 	}
 
 
@@ -471,64 +451,14 @@ static errr rd_savefile(void)
  * Some "local" parameters, used to help write savefiles
  */
 
-static FILE *fff; /* Current save "file" */
+static FILE     *fff;           /* Current save "file" */
 
-static byte xor_byte; /* Simple encryption */
+static byte     xor_byte;       /* Simple encryption */
 
-static u32b v_stamp = 0L; /* A simple "checksum" on the actual values */
-static u32b x_stamp = 0L; /* A simple "checksum" on the encoded bytes */
+static u32b     v_stamp = 0L;   /* A simple "checksum" on the actual values */
+static u32b     x_stamp = 0L;   /* A simple "checksum" on the encoded bytes */
 
 
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-
-static byte *data_head;	/* Temporary buffer */
-static byte *data_next;	/* Pointer into temporary buffer */
-
-/*
- * Hack -- Flush/reset the file buffer whether full or not.
- */
-static void flush_buffer(void)
-{
-	u32b data_size = data_next - data_head;
-
-	/* Reset */
-	data_next = data_head;
-
-	/* Nothing to write */
-	if (data_size <= 0)
-		return;
-
-	/* Actually write data to the file */
-	(void) fwrite(data_head, 1, data_size, fff);
-}
-
-/*
- * Append a byte to the file buffer. Flush it it full.
- */
-static void put_byte(byte v)
-{
-	u32b data_size = data_next - data_head;
-
-	/* Dump/reset the buffer when full */
-	if (data_size >= SAVEFILE_BUFFER_MAX)
-		flush_buffer();
-
-	/* Append the byte to our buffer */
-	*data_next++ = v;
-}
-
-static void sf_put(byte v)
-{
-	/* Encode the value, write a character */
-	xor_byte ^= v;
-	put_byte(xor_byte);
-
-	/* Maintain the checksum info */
-	v_stamp += v;
-	x_stamp += xor_byte;
-}
-
-#else /* ALLOW_SAVEFILE_BUFFER -- TNB */
 
 /*
  * These functions place information into a savefile a byte at a time
@@ -538,14 +468,12 @@ static void sf_put(byte v)
 {
 	/* Encode the value, write a character */
 	xor_byte ^= v;
-	(void) putc((int) xor_byte, fff);
+	(void)putc((int)xor_byte, fff);
 
 	/* Maintain the checksum info */
 	v_stamp += v;
 	x_stamp += xor_byte;
 }
-
-#endif /* ALLOW_SAVEFILE_BUFFER -- TNB */
 
 static void wr_byte(byte v)
 {
@@ -554,26 +482,26 @@ static void wr_byte(byte v)
 
 static void wr_u16b(u16b v)
 {
-	sf_put((byte) (v & 0xFF));
-	sf_put((byte) ((v >> 8) & 0xFF));
+	sf_put((byte)(v & 0xFF));
+	sf_put((byte)((v >> 8) & 0xFF));
 }
 
 static void wr_s16b(s16b v)
 {
-	wr_u16b((u16b) v);
+	wr_u16b((u16b)v);
 }
 
 static void wr_u32b(u32b v)
 {
-	sf_put((byte) (v & 0xFF));
-	sf_put((byte) ((v >> 8) & 0xFF));
-	sf_put((byte) ((v >> 16) & 0xFF));
-	sf_put((byte) ((v >> 24) & 0xFF));
+	sf_put((byte)(v & 0xFF));
+	sf_put((byte)((v >> 8) & 0xFF));
+	sf_put((byte)((v >> 16) & 0xFF));
+	sf_put((byte)((v >> 24) & 0xFF));
 }
 
 static void wr_s32b(s32b v)
 {
-	wr_u32b((u32b) v);
+	wr_u32b((u32b)v);
 }
 
 static void wr_string(cptr str)
@@ -595,13 +523,13 @@ static void wr_string(cptr str)
 /*
  * Write an "item" record
  */
-static void wr_item(object_type * o_ptr)
+static void wr_item(const object_type *o_ptr)
 {
 	wr_s16b(o_ptr->k_idx);
 
 	/* Location */
-	wr_byte(o_ptr->iy);
-	wr_byte(o_ptr->ix);
+	wr_s16b(o_ptr->iy);
+	wr_s16b(o_ptr->ix);
 
 	wr_byte(o_ptr->tval);
 	wr_byte(o_ptr->sval);
@@ -611,8 +539,6 @@ static void wr_item(object_type * o_ptr)
 	wr_byte(o_ptr->number);
 	wr_s16b(o_ptr->weight);
 
-	wr_byte(o_ptr->name1);
-	wr_byte(o_ptr->name2);
 	wr_s16b(o_ptr->timeout);
 
 	wr_s16b(o_ptr->to_h);
@@ -626,31 +552,12 @@ static void wr_item(object_type * o_ptr)
 
 	wr_byte(o_ptr->marked);
 
-#if 0
-	/* Old flags */
-	if (o_ptr->art_name || o_ptr->art_flags1 || o_ptr->art_flags2 ||
-		o_ptr->art_flags3)
-	{
-#endif
-		wr_u32b(o_ptr->art_flags1);
-		wr_u32b(o_ptr->art_flags2);
-		wr_u32b(o_ptr->art_flags3);
-#if 0
-	}
-	else
-	{
-		wr_u32b(0L);
-		wr_u32b(0L);
-		wr_u32b(0L);
-	}
-#endif
+	wr_u32b(o_ptr->flags1);
+	wr_u32b(o_ptr->flags2);
+	wr_u32b(o_ptr->flags3);
 
 	/* Held by monster index */
 	wr_s16b(o_ptr->held_m_idx);
-
-	/* Extra information */
-	wr_byte(o_ptr->xtra1);
-	wr_byte(o_ptr->xtra2);
 
 	/* Feelings */
 	wr_byte(o_ptr->feeling);
@@ -665,48 +572,38 @@ static void wr_item(object_type * o_ptr)
 		wr_string("");
 	}
 
-	/* If it is a "new" named artifact, save the name */
-	if (o_ptr->art_name)
+	/* If it is a named item, save the name */
+	if (o_ptr->xtra_name)
 	{
-		wr_string(quark_str(o_ptr->art_name));
+		wr_string(quark_str(o_ptr->xtra_name));
 	}
 	else
 	{
 		wr_string("");
 	}
 
-#ifdef USE_SCRIPT
-	{
-		cptr python_object = object_save_callback(o_ptr);
-		if (python_object && *python_object)
-		{
-			wr_s32b(strlen(python_object));
-			wr_string(python_object);
-			string_free(python_object);
-		}
-		else
-		{
-			/* No Python object */
-			wr_s32b(0);
-		}
-	}
-#else /* USE_SCRIPT */
-
 	/* No Python object */
 	wr_s32b(0);
 
-#endif /* USE_SCRIPT */
+	/* The new flags */
+	wr_s32b(o_ptr->cost);
+	
+	wr_byte(o_ptr->activate);
+	
+	wr_u32b(o_ptr->kn_flags1);
+	wr_u32b(o_ptr->kn_flags2);
+	wr_u32b(o_ptr->kn_flags3);
 }
 
 
 /*
  * Write a "monster" record
  */
-static void wr_monster(monster_type * m_ptr)
+static void wr_monster(const monster_type *m_ptr)
 {
 	wr_s16b(m_ptr->r_idx);
-	wr_byte(m_ptr->fy);
-	wr_byte(m_ptr->fx);
+	wr_s16b(m_ptr->fy);
+	wr_s16b(m_ptr->fx);
 	wr_s16b(m_ptr->hp);
 	wr_s16b(m_ptr->maxhp);
 	wr_s16b(m_ptr->csleep);
@@ -719,6 +616,37 @@ static void wr_monster(monster_type * m_ptr)
 	wr_u32b(m_ptr->smart);
 	wr_byte(0);
 }
+
+/*
+ * Write a "field" record
+ */
+static void wr_field(const field_type *f_ptr)
+{
+	int i;
+
+	wr_s16b(f_ptr->t_idx);
+
+	/* Location */
+	wr_s16b(f_ptr->fy);
+	wr_s16b(f_ptr->fx);
+
+	/* Info flags */
+	wr_u16b(f_ptr->info);
+
+	/* Counter */
+	wr_s16b(f_ptr->counter);
+
+	/* Data */
+	for (i = 0; i < 8; i++)
+	{
+		wr_byte(f_ptr->data[i]);
+	}
+
+	/* No Python object */
+	wr_s32b(0);
+}
+
+
 
 
 /*
@@ -784,10 +712,8 @@ static void wr_xtra(int k_idx)
 
 	object_kind *k_ptr = &k_info[k_idx];
 
-	if (k_ptr->aware)
-		tmp8u |= 0x01;
-	if (k_ptr->tried)
-		tmp8u |= 0x02;
+	if (k_ptr->aware) tmp8u |= 0x01;
+	if (k_ptr->tried) tmp8u |= 0x02;
 
 	wr_byte(tmp8u);
 }
@@ -796,7 +722,7 @@ static void wr_xtra(int k_idx)
 /*
  * Write a "store" record
  */
-static void wr_store(store_type * st_ptr)
+static void wr_store(const store_type *st_ptr)
 {
 	int j;
 
@@ -816,6 +742,13 @@ static void wr_store(store_type * st_ptr)
 	wr_s16b(st_ptr->good_buy);
 	wr_s16b(st_ptr->bad_buy);
 
+	/* Position in the town */
+	wr_u16b(st_ptr->x);
+	wr_u16b(st_ptr->y);
+	
+	/* Type of store */
+	wr_byte(st_ptr->type);
+
 	wr_s32b(st_ptr->last_visit);
 
 	/* Save the stock */
@@ -830,7 +763,7 @@ static void wr_store(store_type * st_ptr)
 /*
  * Write RNG state
  */
-static errr wr_randomizer(void)
+static void wr_randomizer(void)
 {
 	int i;
 
@@ -845,9 +778,6 @@ static errr wr_randomizer(void)
 	{
 		wr_u32b(Rand_state[i]);
 	}
-
-	/* Success */
-	return (0);
 }
 
 
@@ -856,16 +786,15 @@ static errr wr_randomizer(void)
  */
 static void wr_options(void)
 {
-	int i;
+	int i, n;
 
 	u16b c;
-
+	u32b flag = 0;
 
 	/*** Oops ***/
 
 	/* Oops */
-	for (i = 0; i < 4; i++)
-		wr_u32b(0L);
+	for (i = 0; i < 4; i++) wr_u32b(0L);
 
 
 	/*** Special Options ***/
@@ -881,21 +810,14 @@ static void wr_options(void)
 
 	c = 0;
 
-	if (wizard)
-		c |= 0x0002;
+	if (p_ptr->wizard) c |= 0x0002;
 
-	if (cheat_peek)
-		c |= 0x0100;
-	if (cheat_hear)
-		c |= 0x0200;
-	if (cheat_room)
-		c |= 0x0400;
-	if (cheat_xtra)
-		c |= 0x0800;
-	if (cheat_know)
-		c |= 0x1000;
-	if (cheat_live)
-		c |= 0x2000;
+	if (cheat_peek) c |= 0x0100;
+	if (cheat_hear) c |= 0x0200;
+	if (cheat_room) c |= 0x0400;
+	if (cheat_xtra) c |= 0x0800;
+	if (cheat_know) c |= 0x1000;
+	if (cheat_live) c |= 0x2000;
 
 	wr_u16b(c);
 
@@ -904,54 +826,41 @@ static void wr_options(void)
 	wr_byte(autosave_t);
 	wr_s16b(autosave_freq);
 
-	/*** Extract options ***/
-
+	/*** Normal options ***/
+	
 	/* Analyze the options */
-	for (i = 0; option_info[i].o_desc; i++)
+	for (n = 0; n < 8; n++)
 	{
-		int os = option_info[i].o_set;
-		int ob = option_info[i].o_bit;
-
-		/* Process real entries */
-		if (option_info[i].o_var)
+		/* Analyze the options */
+		for (i = 0; i < 32; i++)
 		{
-			/* Set */
-			if (*option_info[i].o_var)
+			if (option_info[n * 32 + i].o_val)
 			{
-				/* Set */
-				option_flag[os] |= (1L << ob);
+				/* Set flag */
+				flag |= (1L << i);
 			}
-
-			/* Clear */
 			else
 			{
-				/* Clear */
-				option_flag[os] &= ~(1L << ob);
+				/* Clear flag */
+				flag &= ~(1L << i);
 			}
 		}
+		
+		/* Dump the flag */
+		wr_u32b(flag);
 	}
-
-
-	/*** Normal options ***/
-
-	/* Dump the flags */
-	for (i = 0; i < 8; i++)
-		wr_u32b(option_flag[i]);
-
-	/* Dump the masks */
-	for (i = 0; i < 8; i++)
-		wr_u32b(option_mask[i]);
+	
+	/* Oops */
+	for (i = 0; i < 8; i++) wr_u32b(option_mask[i]);
 
 
 	/*** Window options ***/
 
 	/* Dump the flags */
-	for (i = 0; i < 8; i++)
-		wr_u32b(window_flag[i]);
+	for (i = 0; i < 8; i++) wr_u32b(window_flag[i]);
 
 	/* Dump the masks */
-	for (i = 0; i < 8; i++)
-		wr_u32b(window_mask[i]);
+	for (i = 0; i < 8; i++) wr_u32b(window_mask[i]);
 }
 
 
@@ -966,8 +875,7 @@ static void wr_ghost(void)
 	wr_string("Broken Ghost");
 
 	/* Hack -- stupid data */
-	for (i = 0; i < 60; i++)
-		wr_byte(0);
+	for (i = 0; i < 60; i++) wr_byte(0);
 }
 
 
@@ -980,11 +888,11 @@ static void wr_extra(void)
 
 	wr_string(player_name);
 
-	wr_string(died_from);
+	wr_string(p_ptr->died_from);
 
 	for (i = 0; i < 4; i++)
 	{
-		wr_string(history[i]);
+		wr_string(p_ptr->history[i]);
 	}
 
 	/* Race/Class/Gender/Spells */
@@ -1003,14 +911,11 @@ static void wr_extra(void)
 	wr_s16b(p_ptr->wt);
 
 	/* Dump the stats (maximum and current) */
-	for (i = 0; i < 6; ++i)
-		wr_s16b(p_ptr->stat_max[i]);
-	for (i = 0; i < 6; ++i)
-		wr_s16b(p_ptr->stat_cur[i]);
+	for (i = 0; i < A_MAX; ++i) wr_s16b(p_ptr->stat_max[i]);
+	for (i = 0; i < A_MAX; ++i) wr_s16b(p_ptr->stat_cur[i]);
 
 	/* Ignore the transient stats */
-	for (i = 0; i < 12; ++i)
-		wr_s16b(0);
+	for (i = 0; i < 12; ++i) wr_s16b(0);
 
 	wr_u32b(p_ptr->au);
 
@@ -1022,20 +927,18 @@ static void wr_extra(void)
 	wr_s16b(p_ptr->town_num); /* -KMW- */
 
 	/* Write arena and rewards information -KMW- */
-	wr_s16b(p_ptr->arena_number);
-	wr_s16b(p_ptr->inside_arena);
+	wr_s16b(0);
+	wr_s16b(0);
 	wr_s16b(p_ptr->inside_quest);
-	wr_byte(p_ptr->exit_bldg);
-	wr_byte(p_ptr->leftbldg); /* save building leave status -KMW- */
+	wr_byte(0);
+	wr_byte(0);
 
-	wr_s16b(p_ptr->oldpx);
-	wr_s16b(p_ptr->oldpy);
+	/* oldpy and px are not required any more. */
+	wr_s16b(0);
+	wr_s16b(0);
 
-	/* Save builing rewards */
-	wr_s16b(MAX_BACT);
-
-	for (i = 0; i < MAX_BACT; i++)
-		wr_s16b(p_ptr->rewards[i]);
+	/* Save building rewards - not used. */
+	wr_s16b(0);
 
 	wr_s16b(p_ptr->mhp);
 	wr_s16b(p_ptr->chp);
@@ -1046,24 +949,24 @@ static void wr_extra(void)
 	wr_u16b(p_ptr->csp_frac);
 
 	/* Max Player and Dungeon Levels */
-	wr_s16b(p_ptr->max_plv);
-	wr_s16b(p_ptr->max_dlv);
+	wr_s16b(p_ptr->max_lev);
+	wr_s16b(p_ptr->max_depth);
 
 	/* More info */
-	wr_s16b(0);	/* oops */
-	wr_s16b(0);	/* oops */
-	wr_s16b(0);	/* oops */
-	wr_s16b(0);	/* oops */
+	wr_s16b(0);     /* oops */
+	wr_s16b(0);     /* oops */
+	wr_s16b(0);     /* oops */
+	wr_s16b(0);     /* oops */
 	wr_s16b(p_ptr->sc);
-	wr_s16b(0);	/* oops */
+	wr_s16b(0);     /* oops */
 
-	wr_s16b(0);	/* old "rest" */
+	wr_s16b(0);             /* old "rest" */
 	wr_s16b(p_ptr->blind);
 	wr_s16b(p_ptr->paralyzed);
 	wr_s16b(p_ptr->confused);
 	wr_s16b(p_ptr->food);
-	wr_s16b(0);	/* old "food_digested" */
-	wr_s16b(0);	/* old "protection" */
+	wr_s16b(0);     /* old "food_digested" */
+	wr_s16b(0);     /* old "protection" */
 	wr_s16b(p_ptr->energy);
 	wr_s16b(p_ptr->fast);
 	wr_s16b(p_ptr->slow);
@@ -1115,37 +1018,35 @@ static void wr_extra(void)
 	}
 
 	wr_byte(p_ptr->confusing);
-	wr_byte(0);	/* oops */
-	wr_byte(0);	/* oops */
-	wr_byte(0);	/* oops */
+	wr_byte(0);     /* oops */
+	wr_byte(0);     /* oops */
+	wr_byte(0);     /* oops */
 	wr_byte(p_ptr->searching);
 	wr_byte(maximize_mode);
 	wr_byte(preserve_mode);
 	wr_byte(0);
 
 	/* Future use */
-	for (i = 0; i < 12; i++)
-		wr_u32b(0L);
+	for (i = 0; i < 12; i++) wr_u32b(0L);
 
 	/* Ignore some flags */
-	wr_u32b(0L); /* oops */
-	wr_u32b(0L); /* oops */
-	wr_u32b(0L); /* oops */
+	wr_u32b(0L);    /* oops */
+	wr_u32b(0L);    /* oops */
+	wr_u32b(0L);    /* oops */
 
 
 	/* Write the "object seeds" */
 	wr_u32b(seed_flavor);
-	wr_u32b(seed_town);
 
 
 	/* Special stuff */
-	wr_u16b(panic_save);
-	wr_u16b(total_winner);
-	wr_u16b(noscore);
+	wr_u16b(p_ptr->panic_save);
+	wr_u16b(p_ptr->total_winner);
+	wr_u16b(p_ptr->noscore);
 
 
 	/* Write death */
-	wr_byte(death);
+	wr_byte(p_ptr->is_dead);
 
 	/* Write feeling */
 	wr_byte(feeling);
@@ -1155,40 +1056,29 @@ static void wr_extra(void)
 
 	/* Current turn */
 	wr_s32b(turn);
+	
+	/* Trap detection status */
+	wr_byte(p_ptr->detected);
+	
+	/* Coords of last trap detection spell */
+	wr_s16b(p_ptr->detecty);
+	wr_s16b(p_ptr->detectx);
 }
 
-
-
 /*
- * Write the current dungeon
+ * Save the dungeon or wilderness
  */
-static void wr_dungeon(void)
+
+static void save_map(int ymax, int ymin, int xmax, int xmin)
 {
-	int i, y, x;
+	int y, x;
 
 	byte tmp8u;
-	u16b tmp16s;
 
 	byte count;
 	byte prev_char;
-	s16b prev_s16b;
 
 	cave_type *c_ptr;
-
-
-	/*** Basic info ***/
-
-	/* Dungeon specific info follows */
-	wr_u16b(dun_level);
-	wr_u16b(base_level);
-	wr_u16b(num_repro);
-	wr_u16b(py);
-	wr_u16b(px);
-	wr_u16b(cur_hgt);
-	wr_u16b(cur_wid);
-	wr_u16b(max_panel_rows);
-	wr_u16b(max_panel_cols);
-
 
 	/*** Simple "Run-Length-Encoding" of cave ***/
 
@@ -1197,21 +1087,21 @@ static void wr_dungeon(void)
 	prev_char = 0;
 
 	/* Dump the cave */
-	for (y = 0; y < cur_hgt; y++)
+	for (y = ymin; y < ymax; y++)
 	{
-		for (x = 0; x < cur_wid; x++)
+		for (x = xmin; x < xmax; x++)
 		{
 			/* Get the cave */
-			c_ptr = &cave[y][x];
+			c_ptr = area(y, x);
 
 			/* Extract a byte */
 			tmp8u = c_ptr->info;
 
-			/* If the run is broken, or too full, flush it */
+			/* If the run is broken, or too full, flush it 	*/
 			if ((tmp8u != prev_char) || (count == MAX_UCHAR))
 			{
-				wr_byte((byte) count);
-				wr_byte((byte) prev_char);
+				wr_byte((byte)count);
+				wr_byte((byte)prev_char);
 				prev_char = tmp8u;
 				count = 1;
 			}
@@ -1227,8 +1117,8 @@ static void wr_dungeon(void)
 	/* Flush the data (if any) */
 	if (count)
 	{
-		wr_byte((byte) count);
-		wr_byte((byte) prev_char);
+		wr_byte((byte)count);
+		wr_byte((byte)prev_char);
 	}
 
 
@@ -1239,12 +1129,12 @@ static void wr_dungeon(void)
 	prev_char = 0;
 
 	/* Dump the cave */
-	for (y = 0; y < cur_hgt; y++)
+	for (y = ymin; y < ymax; y++)
 	{
-		for (x = 0; x < cur_wid; x++)
+		for (x = xmin; x < xmax; x++)
 		{
 			/* Get the cave */
-			c_ptr = &cave[y][x];
+			c_ptr = area(y,x);
 
 			/* Extract a byte */
 			tmp8u = c_ptr->feat;
@@ -1252,8 +1142,8 @@ static void wr_dungeon(void)
 			/* If the run is broken, or too full, flush it */
 			if ((tmp8u != prev_char) || (count == MAX_UCHAR))
 			{
-				wr_byte((byte) count);
-				wr_byte((byte) prev_char);
+				wr_byte((byte)count);
+				wr_byte((byte)prev_char);
 				prev_char = tmp8u;
 				count = 1;
 			}
@@ -1269,8 +1159,8 @@ static void wr_dungeon(void)
 	/* Flush the data (if any) */
 	if (count)
 	{
-		wr_byte((byte) count);
-		wr_byte((byte) prev_char);
+		wr_byte((byte)count);
+		wr_byte((byte)prev_char);
 	}
 
 
@@ -1281,21 +1171,21 @@ static void wr_dungeon(void)
 	prev_char = 0;
 
 	/* Dump the cave */
-	for (y = 0; y < cur_hgt; y++)
+	for (y = ymin; y < ymax; y++)
 	{
-		for (x = 0; x < cur_wid; x++)
+		for (x = xmin; x < xmax; x++)
 		{
 			/* Get the cave */
-			c_ptr = &cave[y][x];
+			c_ptr = area(y,x);
 
-			/* Extract a byte */
-			tmp8u = c_ptr->mimic;
+			/* Extract a byte - the "mimic" feat variable has been removed. */
+			tmp8u = 0;
 
 			/* If the run is broken, or too full, flush it */
 			if ((tmp8u != prev_char) || (count == MAX_UCHAR))
 			{
-				wr_byte((byte) count);
-				wr_byte((byte) prev_char);
+				wr_byte((byte)count);
+				wr_byte((byte)prev_char);
 				prev_char = tmp8u;
 				count = 1;
 			}
@@ -1311,57 +1201,120 @@ static void wr_dungeon(void)
 	/* Flush the data (if any) */
 	if (count)
 	{
-		wr_byte((byte) count);
-		wr_byte((byte) prev_char);
+		wr_byte((byte)count);
+		wr_byte((byte)prev_char);
 	}
+	
+}
 
+/*
+ * Save wilderness data
+ */
+static void save_wild_data(void)
+{
+	int i, j;
 
-	/*** Simple "Run-Length-Encoding" of cave ***/
+	/* Save bounds */
+	wr_u16b(wild_grid.y_max);
+	wr_u16b(wild_grid.x_max);
+	wr_u16b(wild_grid.y_min);
+	wr_u16b(wild_grid.x_min);
+	wr_byte(wild_grid.y);
+	wr_byte(wild_grid.x);
 
-	/* Note that this will induce two wasted bytes */
-	count = 0;
-	prev_s16b = 0;
+	/* Save cache status */
+	wr_byte(wild_grid.cache_count);
 
-	/* Dump the cave */
-	for (y = 0; y < cur_hgt; y++)
+	/* Save wilderness seed */
+	wr_u32b(wild_grid.wild_seed);
+
+	/* Save wilderness map */
+	for (i = 0; i < max_wild; i++)
 	{
-		for (x = 0; x < cur_wid; x++)
+		for (j = 0; j < max_wild; j++)
 		{
-			/* Get the cave */
-			c_ptr = &cave[y][x];
+			/* Terrain */
+			wr_u16b(wild[j][i].done.wild);
 
-			/* Extract a byte */
-			tmp16s = c_ptr->special;
+			/* Town / Dungeon / Specials */
+			wr_byte(wild[j][i].done.town);
 
-			/* If the run is broken, or too full, flush it */
-			if ((tmp16s != prev_s16b) || (count == MAX_UCHAR))
-			{
-				wr_byte((byte) count);
-				wr_u16b(prev_s16b);
-				prev_s16b = tmp16s;
-				count = 1;
-			}
+			/* Info flag */
+			wr_byte(wild[j][i].done.info);
 
-			/* Continue the run */
-			else
-			{
-				count++;
-			}
+			/* Monster Gen type */
+			wr_byte(wild[j][i].done.mon_gen);
+
+			/* Monster Probability */
+			wr_byte(wild[j][i].done.mon_prob);
 		}
 	}
+}
 
-	/* Flush the data (if any) */
-	if (count)
+/*
+ * Write the current dungeon
+ */
+static void wr_dungeon(void)
+{
+	int i;
+	
+	int cur_wid = max_wid;
+	int cur_hgt = max_hgt;
+
+	/*** Basic info ***/
+
+	/* Dungeon specific info follows */
+	wr_u16b(p_ptr->depth);
+	wr_u16b(base_level);
+	wr_u16b(num_repro);
+	wr_u16b(p_ptr->py);
+	wr_u16b(p_ptr->px);
+	wr_u16b(max_hgt);
+	wr_u16b(max_wid);
+	wr_u16b(max_panel_rows);
+	wr_u16b(max_panel_cols);
+
+	/* Save wilderness data */
+	save_wild_data();
+
+	if (p_ptr->depth)
 	{
-		wr_byte((byte) count);
-		wr_u16b(prev_s16b);
+		/* Save dungeon map */
+		save_map(max_hgt, min_hgt, max_wid, min_wid);
+
+		/* Hack - the player is not in this dungeon */
+		character_dungeon = FALSE;
+		
+		/* Save wilderness map */
+		change_level(0);
+
+		save_map(wild_grid.y_max, wild_grid.y_min,
+		         wild_grid.x_max, wild_grid.x_min);
+
+		change_level(p_ptr->depth);
+		
+		/* The character is back in the dungeon */
+		character_dungeon = TRUE;
+		
+		/* Restore bounds */
+		max_hgt = cur_hgt;
+		max_wid = cur_wid;
+	}
+	else
+	{
+		save_map(wild_grid.y_max, wild_grid.y_min,
+		         wild_grid.x_max, wild_grid.x_min);
 	}
 
 
 	/* Compact the objects */
 	compact_objects(0);
+
 	/* Compact the monsters */
 	compact_monsters(0);
+
+	/* Compact the fields */
+	compact_fields(0);
 
 	/*** Dump objects ***/
 
@@ -1392,6 +1345,20 @@ static void wr_dungeon(void)
 		/* Dump it */
 		wr_monster(m_ptr);
 	}
+
+	/*** Dump the fields ***/
+
+	/* Total fields */
+	wr_u16b(fld_max);
+
+	/* Dump the fields */
+	for (i = 1; i < fld_max; i++)
+	{
+		field_type *f_ptr = &fld_list[i];
+
+		/* Dump it */
+		wr_field(f_ptr);
+	}
 }
 
 
@@ -1401,16 +1368,16 @@ static void wr_dungeon(void)
  */
 static bool wr_savefile_new(void)
 {
-	int i, j;
+	int        i, j;
 
-	u32b now;
+	u32b              now;
 
-	byte tmp8u;
-	u16b tmp16u;
+	byte            tmp8u;
+	u16b            tmp16u;
 
 
 	/* Guess at the current time */
-	now = time((time_t *) 0);
+	now = time((time_t *)0);
 
 
 	/* Note the operating system */
@@ -1434,7 +1401,7 @@ static bool wr_savefile_new(void)
 	wr_byte(FAKE_VER_PATCH);
 	xor_byte = 0;
 
-	tmp8u = (byte) rand_int(256);
+	tmp8u = (byte)randint0(256);
 	wr_byte(tmp8u);
 
 
@@ -1474,29 +1441,27 @@ static bool wr_savefile_new(void)
 
 	/* Dump the number of "messages" */
 	tmp16u = message_num();
-	if (compress_savefile && (tmp16u > 40))
-		tmp16u = 40;
+	if (compress_savefile && (tmp16u > 40)) tmp16u = 40;
 	wr_u16b(tmp16u);
 
-	/* Dump the messages (oldest first!) */
+	/* Dump the messages and colors (oldest first!) */
 	for (i = tmp16u - 1; i >= 0; i--)
 	{
 		wr_string(message_str(i));
+		wr_byte(message_color(i));
 	}
 
 
 	/* Dump the monster lore */
 	tmp16u = max_r_idx;
 	wr_u16b(tmp16u);
-	for (i = 0; i < tmp16u; i++)
-		wr_lore(i);
+	for (i = 0; i < tmp16u; i++) wr_lore(i);
 
 
 	/* Dump the object memory */
 	tmp16u = max_k_idx;
 	wr_u16b(tmp16u);
-	for (i = 0; i < tmp16u; i++)
-		wr_xtra(i);
+	for (i = 0; i < tmp16u; i++) wr_xtra(i);
 
 	/* Dump the towns */
 	tmp16u = max_towns;
@@ -1531,17 +1496,8 @@ static bool wr_savefile_new(void)
 	wr_s32b(p_ptr->wilderness_x);
 	wr_s32b(p_ptr->wilderness_y);
 
-	wr_s32b(max_wild_x);
-	wr_s32b(max_wild_y);
-
-	/* Dump the wilderness seeds */
-	for (i = 0; i < max_wild_x; i++)
-	{
-		for (j = 0; j < max_wild_y; j++)
-		{
-			wr_u32b(wilderness[j][i].seed);
-		}
-	}
+	wr_s32b((s32b) max_wild);
+	wr_s32b((s32b) max_wild);
 
 	/* Hack -- Dump the artifacts */
 	tmp16u = max_a_idx;
@@ -1565,22 +1521,22 @@ static bool wr_savefile_new(void)
 	wr_u16b(tmp16u);
 	for (i = 0; i < tmp16u; i++)
 	{
-		wr_s16b(player_hp[i]);
+		wr_s16b(p_ptr->player_hp[i]);
 	}
 
 
 	/* Write spell data */
-	wr_u32b(spell_learned1);
-	wr_u32b(spell_learned2);
-	wr_u32b(spell_worked1);
-	wr_u32b(spell_worked2);
-	wr_u32b(spell_forgotten1);
-	wr_u32b(spell_forgotten2);
+	wr_u32b(p_ptr->spell_learned1);
+	wr_u32b(p_ptr->spell_learned2);
+	wr_u32b(p_ptr->spell_worked1);
+	wr_u32b(p_ptr->spell_worked2);
+	wr_u32b(p_ptr->spell_forgotten1);
+	wr_u32b(p_ptr->spell_forgotten2);
 
 	/* Dump the ordered spells */
 	for (i = 0; i < 64; i++)
 	{
-		wr_byte(spell_order[i]);
+		wr_byte(p_ptr->spell_order[i]);
 	}
 
 
@@ -1590,11 +1546,10 @@ static bool wr_savefile_new(void)
 		object_type *o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Dump index */
-		wr_u16b((u16b) i);
+		wr_u16b((u16b)i);
 
 		/* Dump object */
 		wr_item(o_ptr);
@@ -1604,17 +1559,42 @@ static bool wr_savefile_new(void)
 	wr_u16b(0xFFFF);
 
 	/* Note the towns */
-	tmp16u = max_towns;
+	tmp16u = town_count;
 	wr_u16b(tmp16u);
 
-	/* Note the stores */
-	tmp16u = MAX_STORES;
-	wr_u16b(tmp16u);
-
-	/* Dump the stores of all towns */
-	for (i = 1; i < max_towns; i++)
+	/* Dump the town data */
+	for (i = 1; i < town_count; i++)
 	{
-		for (j = 0; j < MAX_STORES; j++)
+		/* RNG seed */
+		wr_u32b(town[i].seed);
+
+		/* Number of stores */
+		wr_byte(town[i].numstores);
+
+		/* Type */
+		wr_u16b(town[i].type);
+		wr_byte(town[i].pop);
+		
+		/* Gates */
+		wr_byte(town[i].gates_x[0]);
+		wr_byte(town[i].gates_x[1]);
+		wr_byte(town[i].gates_x[2]);
+		wr_byte(town[i].gates_x[3]);
+		
+		wr_byte(town[i].gates_y[0]);
+		wr_byte(town[i].gates_y[1]);
+		wr_byte(town[i].gates_y[2]);
+		wr_byte(town[i].gates_y[3]);
+
+		/* Location */
+		wr_byte(town[i].x);
+		wr_byte(town[i].y);
+
+		/* Name */
+		wr_string(town[i].name);
+
+		/* Dump the stores of all towns */
+		for (j = 0; j < town[i].numstores; j++)
 		{
 			wr_store(&town[i].store[j]);
 		}
@@ -1626,7 +1606,7 @@ static bool wr_savefile_new(void)
 	wr_byte(p_ptr->pet_pickup_items);
 
 	/* Player is not dead, write the dungeon */
-	if (!death)
+	if (!p_ptr->is_dead)
 	{
 		/* Dump the dungeon */
 		wr_dungeon();
@@ -1636,7 +1616,7 @@ static bool wr_savefile_new(void)
 
 #ifdef USE_SCRIPT
 		{
-			cptr callbacks = callbacks_save_callback();
+			cptr callbacks = save_game_callback();
 			if (callbacks && *callbacks)
 			{
 				wr_s32b(strlen(callbacks));
@@ -1665,12 +1645,9 @@ static bool wr_savefile_new(void)
 	/* Write the "encoded checksum" */
 	wr_u32b(x_stamp);
 
-	/* Write additional stuff -- TNB */
-	wr_tnb();
 
 	/* Error in save */
-	if (ferror(fff) || (fflush(fff) == EOF))
-		return FALSE;
+	if (ferror(fff) || (fflush(fff) == EOF)) return FALSE;
 
 	/* Successful save */
 	return TRUE;
@@ -1684,11 +1661,9 @@ static bool wr_savefile_new(void)
  */
 static bool save_player_aux(char *name)
 {
-	bool ok = FALSE;
-
-	int fd = -1;
-
-	int mode = 0644;
+	bool    ok = FALSE;
+	int     fd;
+	int     mode = 0644;
 
 
 	/* No file yet */
@@ -1706,7 +1681,7 @@ static bool save_player_aux(char *name)
 	if (fd >= 0)
 	{
 		/* Close the "fd" */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 
 		/* Open the savefile */
 		fff = my_fopen(name, "wb");
@@ -1714,44 +1689,20 @@ static bool save_player_aux(char *name)
 		/* Successful open */
 		if (fff)
 		{
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-
-			/* Temporary file buffer */
-			C_MAKE(data_head, SAVEFILE_BUFFER_MAX, byte);
-
-			/* Reset */
-			data_next = data_head;
-
-#endif /* ALLOW_SAVEFILE_BUFFER -- TNB */
-
 			/* Write the savefile */
-			if (wr_savefile_new())
-				ok = TRUE;
-
-#ifdef ALLOW_SAVEFILE_BUFFER /* TNB */
-
-			/* Flush the file buffer */
-			flush_buffer();
-
-			/* Kill the buffer */
-			C_KILL(data_head, SAVEFILE_BUFFER_MAX, byte);
-
-#endif /* ALLOW_SAVEFILE_BUFFER -- TNB */
+			if (wr_savefile_new()) ok = TRUE;
 
 			/* Attempt to close it */
-			if (my_fclose(fff))
-				ok = FALSE;
+			my_fclose(fff);
 		}
 
 		/* Remove "broken" files */
-		if (!ok)
-			(void) fd_kill(name);
+		if (!ok) (void)fd_kill(name);
 	}
 
 
 	/* Failure */
-	if (!ok)
-		return (FALSE);
+	if (!ok) return (FALSE);
 
 	/* Successful save */
 	character_saved = TRUE;
@@ -1767,9 +1718,9 @@ static bool save_player_aux(char *name)
  */
 bool save_player(void)
 {
-	int result = FALSE;
+	int             result = FALSE;
 
-	char safe[1024];
+	char    safe[1024];
 
 
 #ifdef SET_UID
@@ -1795,7 +1746,7 @@ bool save_player(void)
 #endif /* VM */
 
 	/* Remove it */
-	fd_kill(safe);
+	(void)fd_kill(safe);
 
 	/* Attempt to save the player */
 	if (save_player_aux(safe))
@@ -1813,16 +1764,16 @@ bool save_player(void)
 #endif /* VM */
 
 		/* Remove it */
-		fd_kill(temp);
+		(void)fd_kill(temp);
 
 		/* Preserve old savefile */
-		fd_move(savefile, temp);
+		(void)fd_move(savefile, temp);
 
 		/* Activate new savefile */
-		fd_move(safe, savefile);
+		(void)fd_move(safe, savefile);
 
 		/* Remove preserved savefile */
-		fd_kill(temp);
+		(void)fd_kill(temp);
 
 		/* Hack -- Pretend the character was loaded */
 		character_loaded = TRUE;
@@ -1854,112 +1805,16 @@ bool save_player(void)
 
 #endif
 
-	if (result) angtk_eval("angband_save", savefile, NULL); /* TNB */
 
 	/* Return the result */
 	return (result);
 }
 
-
-#ifdef TNB_BACKUP
-bool save_player_backup(void)
-{
-	int result = FALSE;
-
-	char dest[1024];
-	char safe[1024];
-
-
-#ifdef SET_UID
-# ifdef SECURE
-
-	/* Get "games" permissions */
-	beGames();
-
-# endif
-
-#endif
-
-	/* Get the name of the backup savefile: xyz.bkp */
-	strcpy(dest, savefile);
-	strcat(dest, ".bkp");
-
-	/* Get the name of the temp savefile: xyz.bkp.new */
-	strcpy(safe, dest);
-	strcat(safe, ".new");
-
-#ifdef VM
-	/* Hack -- support "flat directory" usage on VM/ESA */
-	strcpy(safe, dest);
-	strcat(safe, "n");
-#endif /* VM */
-
-	/* Remove it */
-	fd_kill(safe);
-
-	/* Attempt to save the player */
-	if (save_player_aux(safe))
-	{
-		char temp[1024];
-
-		/* Old savefile */
-		strcpy(temp, dest);
-		strcat(temp, ".old");
-
-#ifdef VM
-		/* Hack -- support "flat directory" usage on VM/ESA */
-		strcpy(temp, dest);
-		strcat(temp, "o");
-#endif /* VM */
-
-		/* Remove it */
-		fd_kill(temp);
-
-		/* Preserve old savefile */
-		fd_move(dest, temp);
-
-		/* Activate new savefile */
-		fd_move(safe, dest);
-
-		/* Remove preserved savefile */
-		fd_kill(temp);
-
-		/* Hack -- Pretend the character was loaded */
-		character_loaded = TRUE;
-
-		/* Success */
-		result = TRUE;
-	}
-
-
-#ifdef SET_UID
-
-# ifdef SECURE
-
-	/* Drop "games" permissions */
-	bePlayer();
-
-# endif
-
-#endif
-
-	/* Return the result */
-	return (result);
-}
-#endif /* TNB_BACKUP */
 
 
 /*
  * Attempt to Load a "savefile"
  *
- * Version 2.7.0 introduced a slightly different "savefile" format from
- * older versions, requiring a completely different parsing method.
- *
- * Note that savefiles from 2.7.0 - 2.7.2 are completely obsolete.
- *
- * Pre-2.8.0 savefiles lose some data, see "load2.c" for info.
- *
- * Pre-2.7.0 savefiles lose a lot of things, see "load1.c" for info.
  *
  * On multi-user systems, you may only "read" a savefile if you will be
  * allowed to "write" it later, this prevents painful situations in which
@@ -1974,29 +1829,28 @@ bool save_player_backup(void)
  */
 bool load_player(void)
 {
-	int fd = -1;
+	int             fd = -1;
 
-	errr err = 0;
+	errr    err = 0;
 
-	byte vvv[4];
+	byte    vvv[4];
 
 #ifdef VERIFY_TIMESTAMP
-	struct stat statbuf;
+	struct stat     statbuf;
 #endif
 
-	cptr what = "generic";
+	cptr    what = "generic";
 
 
 	/* Paranoia */
 	turn = 0;
 
 	/* Paranoia */
-	death = FALSE;
+	p_ptr->is_dead = FALSE;
 
 
 	/* Allow empty savefile name */
-	if (!savefile[0])
-		return (TRUE);
+	if (!savefile[0]) return (TRUE);
 
 
 #if !defined(MACINTOSH) && !defined(WINDOWS) && !defined(VM)
@@ -2067,12 +1921,10 @@ bool load_player(void)
 		fd = fd_open(savefile, O_RDONLY);
 
 		/* No file */
-		if (fd < 0)
-			err = -1;
+		if (fd < 0) err = -1;
 
 		/* Message (below) */
-		if (err)
-			what = "Cannot open savefile";
+		if (err) what = "Cannot open savefile";
 	}
 
 	/* Process file */
@@ -2081,19 +1933,17 @@ bool load_player(void)
 
 #ifdef VERIFY_TIMESTAMP
 		/* Get the timestamp */
-		(void) fstat(fd, &statbuf);
+		(void)fstat(fd, &statbuf);
 #endif
 
 		/* Read the first four bytes */
-		if (fd_read(fd, (char *) (vvv), 4))
-			err = -1;
+		if (fd_read(fd, (char*)(vvv), 4)) err = -1;
 
 		/* What */
-		if (err)
-			what = "Cannot read savefile";
+		if (err) what = "Cannot read savefile";
 
 		/* Close the file */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 	}
 
 	/* Process file */
@@ -2111,8 +1961,9 @@ bool load_player(void)
 
 
 		/* Pre-2.1.0: Assume 2.0.6 (same as 2.0.0 - 2.0.5) */
-		if ((z_major == sf_major) && (z_minor == sf_minor) &&
-			(z_patch == sf_patch))
+		if ((z_major == sf_major) &&
+		    (z_minor == sf_minor) &&
+		    (z_patch == sf_patch))
 		{
 			z_major = 2;
 			z_minor = 0;
@@ -2150,20 +2001,17 @@ bool load_player(void)
 		}
 
 		/* Message (below) */
-		if (err)
-			what = "Cannot parse savefile";
+		if (err) what = "Cannot parse savefile";
 	}
 
 	/* Paranoia */
 	if (!err)
 	{
 		/* Invalid turn */
-		if (!turn)
-			err = -1;
+		if (!turn) err = -1;
 
 		/* Message (below) */
-		if (err)
-			what = "Broken savefile";
+		if (err) what = "Broken savefile";
 	}
 
 #ifdef VERIFY_TIMESTAMP
@@ -2172,7 +2020,7 @@ bool load_player(void)
 	{
 		/* Hack -- Verify the timestamp */
 		if (sf_when > (statbuf.st_ctime + 100) ||
-			sf_when < (statbuf.st_ctime - 100))
+		    sf_when < (statbuf.st_ctime - 100))
 		{
 			/* Message */
 			what = "Invalid timestamp";
@@ -2188,23 +2036,10 @@ bool load_player(void)
 	if (!err)
 	{
 		/* Give a conversion warning */
-		if ((FAKE_VER_MAJOR != z_major) || (FAKE_VER_MINOR != z_minor) ||
-			(FAKE_VER_PATCH != z_patch))
+		if ((FAKE_VER_MAJOR != z_major) ||
+		    (FAKE_VER_MINOR != z_minor) ||
+		    (FAKE_VER_PATCH != z_patch))
 		{
-#if 1 /* TNB */
-			if (z_major == 2 && z_minor == 0 && z_patch == 6)
-			{
-				angtk_eval("angband_load", "note",
-					format("Converted a 2.0.* savefile."), NULL);
-			}
-			else
-			{
-				/* Message */
-				angtk_eval("angband_load", "note",
-					format("Converted a %d.%d.%d savefile.", z_major,
-						z_minor, z_patch), NULL);
-			}
-#else /* TNB */
 			if (z_major == 2 && z_minor == 0 && z_patch == 6)
 			{
 				msg_print("Converted a 2.0.* savefile.");
@@ -2212,18 +2047,17 @@ bool load_player(void)
 			else
 			{
 				/* Message */
-				msg_format("Converted a %d.%d.%d savefile.", z_major,
-					z_minor, z_patch);
+				msg_format("Converted a %d.%d.%d savefile.",
+				    z_major, z_minor, z_patch);
 			}
 			msg_print(NULL);
-#endif /* TNB */
 		}
 
 		/* Player is dead */
-		if (death)
+		if (p_ptr->is_dead)
 		{
 			/* Player is no longer "dead" */
-			death = FALSE;
+			p_ptr->is_dead = FALSE;
 
 			/* Cheat death */
 			if (arg_wizard)
@@ -2252,7 +2086,7 @@ bool load_player(void)
 		if (p_ptr->chp >= 0)
 		{
 			/* Reset cause of death */
-			(void) strcpy(died_from, "(alive and well)");
+			(void)strcpy(p_ptr->died_from, "(alive and well)");
 		}
 
 		/* Success */
@@ -2279,15 +2113,9 @@ bool load_player(void)
 
 
 	/* Message */
-#if 1 /* TNB */
-	angtk_eval("angband_load", "note",
-		format("Error (%s) reading %d.%d.%d savefile.", what, z_major,
-			z_minor, z_patch), NULL);
-#else /* TNB */
-	msg_format("Error (%s) reading %d.%d.%d savefile.", what, z_major,
-		z_minor, z_patch);
+	msg_format("Error (%s) reading %d.%d.%d savefile.",
+		   what, z_major, z_minor, z_patch);
 	msg_print(NULL);
-#endif /* TNB */
 
 	/* Oops */
 	return (FALSE);
@@ -2306,7 +2134,7 @@ void remove_loc(void)
 	/* Get "games" permissions */
 	beGames();
 
-# endif	/* SECURE */
+# endif /* SECURE */
 #endif /* SET_UID */
 
 #ifdef VERIFY_SAVEFILE
@@ -2326,132 +2154,7 @@ void remove_loc(void)
 	/* Drop "games" permissions */
 	bePlayer();
 
-# endif	/* SECURE */
+# endif /* SECURE */
 #endif /* SET_UID */
 
 }
-
-
-#if 1 /* TNB */
-
-static void wr_grid_xtra(void)
-{
-	int y, x;
-	byte count, prev_char;
-	byte tmp8u;
-
-	/* Note that this will induce two wasted bytes */
-	count = 0;
-	prev_char = 0;
-
-	/* Dump the cave */
-	for (y = 0; y < cur_hgt; y++)
-	{
-		for (x = 0; x < cur_wid; x++)
-		{
-
-			/* Get the flags */
-			tmp8u = (byte) g_grid[y][x].xtra;
-
-			/* If the run is broken, or too full, flush it */
-			if ((tmp8u != prev_char) || (count == MAX_UCHAR))
-			{
-				wr_byte((byte) count);
-				wr_byte((byte) prev_char);
-				prev_char = tmp8u;
-				count = 1;
-			}
-
-			/* Continue the run */
-			else
-			{
-				count++;
-			}
-		}
-	}
-
-	/* Flush the data (if any) */
-	if (count)
-	{
-		wr_byte((byte) count);
-		wr_byte((byte) prev_char);
-	}
-}
-
-#ifdef TNB_SQUELCH
-static void wr_squelch(void)
-{
-	int i;
-	u16b tmp16u;
-
-	tmp16u = MAX_K_IDX;
-	wr_u16b(tmp16u);
-
-	for (i = 0; i < MAX_K_IDX; i++)
-	{
-		object_kind *k_ptr = &k_info[i];
-		byte tmp8u = k_ptr->squelch;
-		wr_byte(tmp8u);
-	}
-}
-#endif /* TNB_SQUELCH */
-
-/*
- * Write my extra stuff to the end of an Angband savefile.
- */
-static void wr_tnb(void)
-{
-	byte tmp8u;
-
-	dbwin("wr_tnb\n");
-
-	/*
-	 * Write 'TNB '. This is the indication that my extra stuff
-	 * exists. When reading a savefile, we check these things:
-	 * 1) The file version is 2.8.1 or greater.
-	 * 2) 'TNB ' follows the end of Angband data.
-	 */
-	xor_byte = 0;
-	wr_byte('T');
-	xor_byte = 0;
-	wr_byte('N');
-	xor_byte = 0;
-	wr_byte('B');
-	xor_byte = 0;
-	wr_byte(' ');
-
-	/* Dump the file header */
-	xor_byte = 0;
-	wr_byte(VERSION_MAJOR_TNB);
-	xor_byte = 0;
-	wr_byte(VERSION_MINOR_TNB);
-	xor_byte = 0;
-	wr_byte(VERSION_PATCH_TNB);
-	xor_byte = 0;
-	tmp8u = rand_int(256);
-	wr_byte(tmp8u);
-
-	/* Reset the checksum */
-	v_stamp = 0L;
-	x_stamp = 0L;
-
-	if (!death)
-	{
-
-		/* Write the g_grid[].xtra array */
-		wr_grid_xtra();
-	}
-
-#ifdef TNB_SQUELCH
-	/* Write k_ptr->squelch */
-	wr_squelch();
-#endif /* TNB_SQUELCH */
-
-	/* Write the "value check-sum" */
-	wr_u32b(v_stamp);
-
-	/* Write the "encoded checksum" */
-	wr_u32b(x_stamp);
-}
-
-#endif /* TNB */

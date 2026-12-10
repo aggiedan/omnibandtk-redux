@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to **OmnibandTk Redux** are documented in this file.
+In-game changelogs are also available under **Help → Changes** in each variant (`variant/*/tk/doc/changes.html`) and in `tk/doc/change-log.txt`.
+
+## [Unreleased] — 2026
+
+### ZAngbandTk 2.6.2r1
+- **Engine Upgrade (Zangband 2.4.0 → 2.6.2):**
+  - Ported Zangband 2.6.2 (`fields.c`, `wild.h`, `wild1.c`, `wild2.c`), introducing the fields engine, fractal scrolling wilderness generator, and the new `Ghoul` race.
+  - Synced all Zangband 2.6.2 `lib/edit/`, `lib/help/`, `lib/file/`, and `lib/info/` assets and updated `version.txt` to `2.6.2r1`.
+  - Adapted the shared frontend (`src/common/`) for Zangband 2.6.2's `player_type`, `p_ptr->options[]`, and field-based terrain/store architecture while keeping all 4 variants + `borg.dll` building cleanly.
+- **Wilderness, Graphics & Runtime Fixes:**
+  - Added `tnb_area(y, x)` coordinate adapter (`variant/ZAngbandTk/src/tnb-z262.c`, `src/common/tnb.h`) mapping OmnibandTk's 0-based `144×144` grid onto Zangband 2.6.2's scrolling world coordinates `[min_hgt..max_hgt] × [min_wid..max_wid]`.
+  - Added `angtk_wild_moved()` grid-sync and viewport-recentering hooks in `move_wild()` (`variant/ZAngbandTk/src/wild2.c`, `src/common/icon1.c`) and wired `Bind_Position()` into `cmd1.c` and `xtra2.c` so the viewport tracks the player smoothly on every step and across wilderness chunk boundaries.
+  - Mapped Zangband 2.6.2's field-based stores, buildings, locked doors, glyphs, and visible traps (`tnb_field_feat()` / `tnb_field_name()`) to OmnibandTk icons and tooltips, and wired the Tk Store Window hooks into `variant/ZAngbandTk/src/store.c`.
+  - Wired `close_game()` (`variant/ZAngbandTk/src/files.c`) to honor `exit_skip_save`, skip the blocking terminal score prompt, and invoke `angband_close_game` for clean exit with or without saving.
+  - Fixed a 1-arg vs. 3-arg `sound()` ABI collision between Zangband 2.6.2 engine calls and `src/common/sound.c` (`variant/ZAngbandTk/src/externs.h`, `tnb-z262.c`, `src/common/sound.h`) that crashed when bumping into walls or triggering sound events.
+  - Fixed `angtk_examine()` (`src/common/interp1.c`) to pass world coordinates `(y + min_hgt, x + min_wid)` to `scan_floor()` and `player_can_see_bold()`.
+  - Wired `angtk_flavor_init()` / `angtk_flavor_swap()` into `variant/ZAngbandTk/src/flavor.c` and fixed direct `gf_color[]` string handling in `src/common/icon2.c`.
+  - Mapped Zangband 2.6.2's new `Ghoul` race to the `Zombie` character icon in `tk/config/adamNN-common` and `tk/config/dg32-common`.
+  - Remapped all 34 new/renumbered Zangband 2.6.2 wilderness terrain features (`sand`, `salt`, `mud`, `pebbles`, `snow`, `swamp`, `acid`, `pine tree`, `bush`, `pillar`, `well`, `fountain`, etc.) across all `variant/ZAngbandTk/tk/config/*-assign` icon sets, `variant/ZAngbandTk/tk/config/feature`, and `tk/config/config-map` (with snow brightened on both main map and minimap).
+  - Added compatibility entries and live C option bindings across all ZAngbandTk tabs in `src/common/setting.c` (`SettingProc_opt` writing `option_info[].o_val` + `init_options()`), fixed point-buy and birth options surviving `player_wipe()` in `src/common/birth-tnb.c`, and fixed starting torch fuel (`timeout` instead of `pval`).
+  - Wired all Tk modal windows and input hooks: `z-term.c:Term_inkey()` (`<Term-inkey>`), `cmd3.c` (Inventory/Equipment), `cmd4.c` (Options, Messages, Knowledge, Quests), `files.c` (Character Sheet, Help, Tomb & Highscore on death), `cave.c` (Big Map, `cave_set_feat` / `delete_field_ptr` live door updates), `cmd5.c` / `mind.c` / `racial.c` / `scores.c` (Spellbook, Pets, Mindcraft, Powers, Victory), `object1.c` (`get_item` / `show_inven/equip/floor`), `xtra1.c` (`PU_MAP_INFO` and `EVENT_TRACK`), `xtra2.c` (Look & Target cursor/keys), `dungeon.c` (`INKEY_DISTURB`, level-transition widget wipe & recenter, day/night `g_daytime`), `util.c` (message bar mirroring, `-more-`, `get_string`/`askfor_aux` prompts, `get_check_aux` & `Bind_Ask` for Yes/No and Quantity), and `store.c` (`INKEY_ITEM_STORE`, full stock range, `angband_store` haggle bar, `Bind_Ask` haggle, and `auto_haggle` prompts).
+  - Wired Zangband 2.6.2 torchlight shading (`angtk_view_floor` / `angtk_view_wall` and viewport-relative `g_torchlite` radius) in `src/common/icon1.c`, updated `src/common/savefile-z.c` for 2.6.2 savefile headers (`sf_version >= 24`), fixed `TV_CORPSE` colliding with `TV_NONE` on empty equipment slots (`src/common/interp1.c`, `tk/value-manager.tcl`, `tk/debug-alloc.tcl`), and fixed undefined `$color`/`$char` in `NSChoiceWindow::hook_mindcraft` (`tk/choice-window.tcl`).
+
+### AngbandTk 2.9.3r1
+- Merged Vanilla Angband 2.9.3 into `variant/AngbandTk/` (`p_class.txt` / `c_info`, `cost_adj.txt`, updated `lib/edit/` and `lib/help/` assets) and updated APWBorg (`borg.dll`) and `angband.def` for 2.9.3 compatibility.
+
+### KAngbandTk 2.9.3r1
+- Upgraded `variant/KAngbandTk/` to final upstream Kangband 2.9.3r1 (Angband 2.9.3 rebase with `p_class.txt` / `c_info`, `lib/quest/` plot quests, and upstream 2.9.3r1 bugfixes).
+
+### Runtime, Audio, Build System & Documentation Modernization
+- Upgraded the embedded runtime from Tcl/Tk 8.5.7 to **Tcl/Tk 8.6.18** and **zlib 1.4**, including Tcl 8.6 `CONST86`/Stubs compatibility, `msgcat` 1.6 support, and a pure-Tcl 8.6 `TclZip` implementation (removing `tclzip.dll`).
+- Replaced proprietary BASS audio with cross-platform **SDL3 3.4.22** and **SDL3_mixer 3.2.6** (`sound-sdl3.dll` and `music-sdl3.dll`) supporting WAV, MP3, OGG/Vorbis, FLAC, and MIDI.
+- Migrated Windows builds from Cygwin/Jam to **CMake** (`CMakeLists.txt`, `CMakePresets.json`) and **MSYS2 MINGW32**, removing all legacy Jam/Cygwin files and references.
+- Updated in-game About, Help, startup screens, and error dialogs to reflect the modernized stack and current maintainer copyright (`Copyright (c) 2026 Dan Luera`), removing dead contact addresses.
+- Added variant porting documentation in [`docs/VARIANT_PORTING.md`](docs/VARIANT_PORTING.md).

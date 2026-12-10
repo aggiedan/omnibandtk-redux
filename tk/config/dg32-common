@@ -51,6 +51,13 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		}
 	}
 
+	# Map ZAngband races which don't have graphics
+	if {[variant ZANGBANDTK]} {
+		switch -- $playerRace {
+			Ghoul {set playerRace Zombie}
+		}
+	}
+
 	# Map OAngband classes which don't have graphics
 	if {[variant OANGBANDTK]} {
 		if {$playerClass eq "Assassin"} {

@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/07/19 13:49:27 $ */
 /* File: effects.c */
 
 /* Purpose: effects of various "objects" */
@@ -13,12 +12,10 @@
 
 #include "angband.h"
 
-#include "tnb.h" /* TNB */
-
 /*
  * Set "p_ptr->blind", notice observable changes
  *
- * Note the use of "PU_UN_LITE" and "PU_UN_VIEW", which is needed to
+ * Note the use of "PU_UN_VIEW", which is needed to
  * memorize any terrain features which suddenly become "visible".
  * Note that blindness is currently the only thing which can affect
  * "player_can_see_bold()".
@@ -35,7 +32,6 @@ bool set_blind(int v)
 	{
 		if (!p_ptr->blind)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_BLIND, 0); /* ALLOW_SOUND */
 			msg_print("You are blind!");
 			notice = TRUE;
 
@@ -48,7 +44,6 @@ bool set_blind(int v)
 	{
 		if (p_ptr->blind)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You can see again.");
 			notice = TRUE;
 		}
@@ -58,19 +53,16 @@ bool set_blind(int v)
 	p_ptr->blind = v;
 
 	/* Redraw status bar */
-	p_ptr->redraw |= (PR_STATUS);
+	p_ptr->redraw |=  (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(FALSE);
 
-	/* Fully update the visuals */
-	p_ptr->update |=
-		(PU_UN_VIEW | PU_UN_LITE | PU_VIEW | PU_LITE | PU_MONSTERS);
+	/* Fully update the visuals - hack set torch to be radius 0 */
+	p_ptr->update |= (PU_UN_VIEW | PU_VIEW | PU_MONSTERS | PU_TORCH);
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
@@ -104,7 +96,6 @@ bool set_confused(int v)
 	{
 		if (!p_ptr->confused)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CONFUSED, 0);	/* ALLOW_SOUND */
 			msg_print("You are confused!");
 			notice = TRUE;
 
@@ -117,7 +108,6 @@ bool set_confused(int v)
 	{
 		if (p_ptr->confused)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You feel less confused now.");
 			notice = TRUE;
 		}
@@ -130,12 +120,10 @@ bool set_confused(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(FALSE);
 
 	/* Redraw the "confused" */
 	p_ptr->redraw |= (PR_CONFUSED);
@@ -163,7 +151,6 @@ bool set_poisoned(int v)
 	{
 		if (!p_ptr->poisoned)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_POISONED, 0x01);	/* ALLOW_SOUND */
 			msg_print("You are poisoned!");
 			notice = TRUE;
 		}
@@ -174,7 +161,6 @@ bool set_poisoned(int v)
 	{
 		if (p_ptr->poisoned)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You are no longer poisoned.");
 			notice = TRUE;
 		}
@@ -184,12 +170,10 @@ bool set_poisoned(int v)
 	p_ptr->poisoned = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(FALSE);
 
 	/* Redraw the "poisoned" */
 	p_ptr->redraw |= (PR_POISONED);
@@ -217,7 +201,6 @@ bool set_afraid(int v)
 	{
 		if (!p_ptr->afraid)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_AFRAID, 0); /* ALLOW_SOUND */
 			msg_print("You are terrified!");
 			notice = TRUE;
 
@@ -230,7 +213,6 @@ bool set_afraid(int v)
 	{
 		if (p_ptr->afraid)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You feel bolder now.");
 			notice = TRUE;
 		}
@@ -240,12 +222,10 @@ bool set_afraid(int v)
 	p_ptr->afraid = v;
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(FALSE);
 
 	/* Redraw the "afraid" */
 	p_ptr->redraw |= (PR_AFRAID);
@@ -273,7 +253,6 @@ bool set_paralyzed(int v)
 	{
 		if (!p_ptr->paralyzed)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_PARALYZED, 0); /* ALLOW_SOUND */
 			msg_print("You are paralyzed!");
 			notice = TRUE;
 		}
@@ -284,7 +263,6 @@ bool set_paralyzed(int v)
 	{
 		if (p_ptr->paralyzed)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You can move again.");
 			notice = TRUE;
 		}
@@ -297,12 +275,10 @@ bool set_paralyzed(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(FALSE);
 
 	/* Redraw the state */
 	p_ptr->redraw |= (PR_STATE);
@@ -332,9 +308,11 @@ bool set_image(int v)
 	{
 		if (!p_ptr->image)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_HALLUCINATE, 0); /* ALLOW_SOUND */
 			msg_print("Oh, wow! Everything looks so cosmic now!");
 			notice = TRUE;
+			
+			/* Update the monster vis window */
+			p_ptr->window |= PW_VISIBLE;
 		}
 	}
 
@@ -343,9 +321,11 @@ bool set_image(int v)
 	{
 		if (p_ptr->image)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You can see clearly again.");
 			notice = TRUE;
+			
+			/* Update the monster vis window */
+			p_ptr->window |= PW_VISIBLE;
 		}
 	}
 
@@ -356,17 +336,13 @@ bool set_image(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(FALSE);
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
-
-	redraw_add(PR_IMAGE); /* ALLOW_STATUS_EXTRA */
 
 	/* Update monsters */
 	p_ptr->update |= (PU_MONSTERS);
@@ -397,7 +373,6 @@ bool set_fast(int v)
 	{
 		if (!p_ptr->fast)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_FAST, 0);	/* ALLOW_SOUND */
 			msg_print("You feel yourself moving faster!");
 			notice = TRUE;
 
@@ -411,7 +386,6 @@ bool set_fast(int v)
 	{
 		if (p_ptr->fast)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel yourself slow down.");
 			notice = TRUE;
 		}
@@ -424,14 +398,10 @@ bool set_fast(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_FAST); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -459,7 +429,6 @@ bool set_slow(int v)
 	{
 		if (!p_ptr->slow)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_SLOW, 0);	/* ALLOW_SOUND */
 			msg_print("You feel yourself moving slower!");
 			notice = TRUE;
 		}
@@ -470,7 +439,6 @@ bool set_slow(int v)
 	{
 		if (p_ptr->slow)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
 			msg_print("You feel yourself speed up.");
 			notice = TRUE;
 		}
@@ -483,14 +451,10 @@ bool set_slow(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_SLOW); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -518,7 +482,6 @@ bool set_shield(int v)
 	{
 		if (!p_ptr->shield)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_SHIELD, 0); /* ALLOW_SOUND */
 			msg_print("Your skin turns to stone.");
 			notice = TRUE;
 		}
@@ -529,7 +492,6 @@ bool set_shield(int v)
 	{
 		if (p_ptr->shield)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("Your skin returns to normal.");
 			notice = TRUE;
 		}
@@ -542,14 +504,10 @@ bool set_shield(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_SHIELD); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -578,7 +536,6 @@ bool set_blessed(int v)
 	{
 		if (!p_ptr->blessed)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_BLESS, 0); /* ALLOW_SOUND */
 			msg_print("You feel righteous!");
 			notice = TRUE;
 		}
@@ -589,7 +546,6 @@ bool set_blessed(int v)
 	{
 		if (p_ptr->blessed)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("The prayer has expired.");
 			notice = TRUE;
 		}
@@ -602,14 +558,10 @@ bool set_blessed(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_BLESSED);	/* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -637,7 +589,6 @@ bool set_hero(int v)
 	{
 		if (!p_ptr->hero)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_HERO, 0);	/* ALLOW_SOUND */
 			msg_print("You feel like a hero!");
 			notice = TRUE;
 		}
@@ -648,7 +599,6 @@ bool set_hero(int v)
 	{
 		if (p_ptr->hero)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("The heroism wears off.");
 			notice = TRUE;
 		}
@@ -661,14 +611,10 @@ bool set_hero(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_HERO); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -699,7 +645,6 @@ bool set_shero(int v)
 	{
 		if (!p_ptr->shero)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_BERSERK, 0); /* ALLOW_SOUND */
 			msg_print("You feel like a killing machine!");
 			notice = TRUE;
 		}
@@ -710,7 +655,6 @@ bool set_shero(int v)
 	{
 		if (p_ptr->shero)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less Berserk.");
 			notice = TRUE;
 		}
@@ -723,14 +667,10 @@ bool set_shero(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_SHERO); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -761,7 +701,6 @@ bool set_protevil(int v)
 	{
 		if (!p_ptr->protevil)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_PROT_EVIL, 0); /* ALLOW_SOUND */
 			msg_print("You feel safe from evil!");
 			notice = TRUE;
 		}
@@ -772,7 +711,6 @@ bool set_protevil(int v)
 	{
 		if (p_ptr->protevil)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You no longer feel safe from evil.");
 			notice = TRUE;
 		}
@@ -785,14 +723,10 @@ bool set_protevil(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_PROTEVIL); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Handle stuff */
 	handle_stuff();
@@ -816,8 +750,7 @@ bool set_wraith_form(int v)
 	{
 		if (!p_ptr->wraith_form)
 		{
-			msg_print
-				("You leave the physical world and turn into a wraith-being!");
+			msg_print("You leave the physical world and turn into a wraith-being!");
 			notice = TRUE;
 
 			/* Redraw map */
@@ -836,7 +769,6 @@ bool set_wraith_form(int v)
 	{
 		if (p_ptr->wraith_form)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel opaque.");
 			notice = TRUE;
 
@@ -858,14 +790,10 @@ bool set_wraith_form(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_WRAITH); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -894,7 +822,6 @@ bool set_invuln(int v)
 	{
 		if (!p_ptr->invuln)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_INVULN, 0); /* ALLOW_SOUND */
 			msg_print("Invulnerability!");
 			notice = TRUE;
 
@@ -919,7 +846,6 @@ bool set_invuln(int v)
 	{
 		if (p_ptr->invuln)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("The invulnerability wears off.");
 			notice = TRUE;
 
@@ -941,14 +867,10 @@ bool set_invuln(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_INVULN); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -986,7 +908,6 @@ bool set_tim_esp(int v)
 	{
 		if (p_ptr->tim_esp)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("Your consciousness contracts again.");
 			notice = TRUE;
 		}
@@ -999,14 +920,10 @@ bool set_tim_esp(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_TIM_ESP);	/* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1037,7 +954,6 @@ bool set_tim_invis(int v)
 	{
 		if (!p_ptr->tim_invis)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_SEE_INVIS, 0); /* ALLOW_SOUND */
 			msg_print("Your eyes feel very sensitive!");
 			notice = TRUE;
 		}
@@ -1048,7 +964,6 @@ bool set_tim_invis(int v)
 	{
 		if (p_ptr->tim_invis)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("Your eyes feel less sensitive.");
 			notice = TRUE;
 		}
@@ -1061,14 +976,10 @@ bool set_tim_invis(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_SEE_INVIS); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1099,7 +1010,6 @@ bool set_tim_infra(int v)
 	{
 		if (!p_ptr->tim_infra)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_INFRA, 0); /* ALLOW_SOUND */
 			msg_print("Your eyes begin to tingle!");
 			notice = TRUE;
 		}
@@ -1110,7 +1020,6 @@ bool set_tim_infra(int v)
 	{
 		if (p_ptr->tim_infra)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("Your eyes stop tingling.");
 			notice = TRUE;
 		}
@@ -1123,14 +1032,10 @@ bool set_tim_infra(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_TIM_INFRA); /* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1161,7 +1066,6 @@ bool set_oppose_acid(int v)
 	{
 		if (!p_ptr->oppose_acid)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_ACID, 0); /* ALLOW_SOUND */
 			msg_print("You feel resistant to acid!");
 			notice = TRUE;
 		}
@@ -1172,7 +1076,6 @@ bool set_oppose_acid(int v)
 	{
 		if (p_ptr->oppose_acid)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to acid.");
 			notice = TRUE;
 		}
@@ -1185,14 +1088,10 @@ bool set_oppose_acid(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_OPPOSE_ACID);	/* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1217,7 +1116,6 @@ bool set_oppose_elec(int v)
 	{
 		if (!p_ptr->oppose_elec)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_LIGHTNING, 0);	/* ALLOW_SOUND */
 			msg_print("You feel resistant to electricity!");
 			notice = TRUE;
 		}
@@ -1228,7 +1126,6 @@ bool set_oppose_elec(int v)
 	{
 		if (p_ptr->oppose_elec)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to electricity.");
 			notice = TRUE;
 		}
@@ -1241,14 +1138,10 @@ bool set_oppose_elec(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_OPPOSE_ELEC);	/* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1273,7 +1166,6 @@ bool set_oppose_fire(int v)
 	{
 		if (!p_ptr->oppose_fire)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_FIRE, 0); /* ALLOW_SOUND */
 			msg_print("You feel resistant to fire!");
 			notice = TRUE;
 		}
@@ -1284,7 +1176,6 @@ bool set_oppose_fire(int v)
 	{
 		if (p_ptr->oppose_fire)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to fire.");
 			notice = TRUE;
 		}
@@ -1297,14 +1188,10 @@ bool set_oppose_fire(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_OPPOSE_FIRE);	/* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1329,7 +1216,6 @@ bool set_oppose_cold(int v)
 	{
 		if (!p_ptr->oppose_cold)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_COLD, 0); /* ALLOW_SOUND */
 			msg_print("You feel resistant to cold!");
 			notice = TRUE;
 		}
@@ -1340,7 +1226,6 @@ bool set_oppose_cold(int v)
 	{
 		if (p_ptr->oppose_cold)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to cold.");
 			notice = TRUE;
 		}
@@ -1353,14 +1238,10 @@ bool set_oppose_cold(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_OPPOSE_COLD);	/* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1385,7 +1266,6 @@ bool set_oppose_pois(int v)
 	{
 		if (!p_ptr->oppose_pois)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_RESIST_POISON, 0); /* ALLOW_SOUND */
 			msg_print("You feel resistant to poison!");
 			notice = TRUE;
 		}
@@ -1396,7 +1276,6 @@ bool set_oppose_pois(int v)
 	{
 		if (p_ptr->oppose_pois)
 		{
-			sound(SNDGRP_EVENT, SND_STATE_CHANGE, 0); /* ALLOW_SOUND */
 			msg_print("You feel less resistant to poison.");
 			notice = TRUE;
 		}
@@ -1409,14 +1288,10 @@ bool set_oppose_pois(int v)
 	p_ptr->redraw |= (PR_STATUS);
 
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
-
-	redraw_add(PR_OPPOSE_POIS);	/* ALLOW_STATUS_EXTRA */
+	if (disturb_state) disturb(FALSE);
 
 	/* Handle stuff */
 	handle_stuff();
@@ -1446,9 +1321,9 @@ bool set_stun(int v)
 	 * a hard game - they lose this advantage.  (Golems are
 	 * designed for newbies - not scummers.)
 	 */
-	if ((p_ptr->prace == RACE_GOLEM) && !(ironman_shops || ironman_downward
-			|| ironman_hard_quests || ironman_empty_levels || ironman_rooms
-			|| ironman_nightmare))
+	if ((p_ptr->prace == RACE_GOLEM) &&
+	    !(ironman_shops || ironman_downward || ironman_hard_quests ||
+	      ironman_empty_levels || ironman_rooms || ironman_nightmare))
 	{
 		v = 0;
 	}
@@ -1504,28 +1379,26 @@ bool set_stun(int v)
 	/* Increase cut */
 	if (new_aux > old_aux)
 	{
-		sound(SNDGRP_EVENT, SND_STATE_STUN, 0);	/* ALLOW_SOUND */
-
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* Stun */
+			/* Stun */
 			case 1:
-				msg_print("You have been stunned.");
-				break;
+			msg_print("You have been stunned.");
+			break;
 
-				/* Heavy stun */
+			/* Heavy stun */
 			case 2:
-				msg_print("You have been heavily stunned.");
-				break;
+			msg_print("You have been heavily stunned.");
+			break;
 
-				/* Knocked out */
+			/* Knocked out */
 			case 3:
-				msg_print("You have been knocked out.");
-				break;
+			msg_print("You have been knocked out.");
+			break;
 		}
 
-		/* 
+		/*
 		 * XXX XXX Hack -
 		 * Mindcrafters cannot get this effect when
 		 * casting a spell.  It really doesn't make sense.
@@ -1535,26 +1408,22 @@ bool set_stun(int v)
 		 * explained away by their "superior mental skills" or
 		 * something...
 		 */
-		if ((randint(1000) < v || randint(16) == 1) &&
-			(!(p_ptr->pclass == CLASS_MINDCRAFTER)))
+		if ((randint1(1000) < v || one_in_(16)) &&
+		 (!(p_ptr->pclass == CLASS_MINDCRAFTER)))
 		{
 			msg_print("A vicious blow hits your head.");
-			if (randint(3) == 1)
+			if (one_in_(3))
 			{
-				if (!p_ptr->sustain_int)
-					(void) do_dec_stat(A_INT);
-				if (!p_ptr->sustain_wis)
-					(void) do_dec_stat(A_WIS);
+				if (!p_ptr->sustain_int) (void)do_dec_stat(A_INT);
+				if (!p_ptr->sustain_wis) (void)do_dec_stat(A_WIS);
 			}
-			else if (randint(2) == 1)
+			else if (one_in_(2))
 			{
-				if (!p_ptr->sustain_int)
-					(void) do_dec_stat(A_INT);
+				if (!p_ptr->sustain_int) (void)do_dec_stat(A_INT);
 			}
 			else
 			{
-				if (!p_ptr->sustain_wis)
-					(void) do_dec_stat(A_WIS);
+				if (!p_ptr->sustain_wis) (void)do_dec_stat(A_WIS);
 			}
 		}
 
@@ -1568,13 +1437,11 @@ bool set_stun(int v)
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* None */
+			/* None */
 			case 0:
-				sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
-				msg_print("You are no longer stunned.");
-				if (disturb_state)
-					disturb(0, 0);
-				break;
+			msg_print("You are no longer stunned.");
+			if (disturb_state) disturb(FALSE);
+			break;
 		}
 
 		/* Notice */
@@ -1585,12 +1452,10 @@ bool set_stun(int v)
 	p_ptr->stun = v;
 
 	/* No change */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1620,9 +1485,10 @@ bool set_cut(int v)
 	/* Hack -- Force good values */
 	v = (v > 10000) ? 10000 : (v < 0) ? 0 : v;
 
-	if (p_ptr->prace == RACE_GOLEM || p_ptr->prace == RACE_SKELETON ||
-		p_ptr->prace == RACE_SPECTRE || (p_ptr->prace == RACE_ZOMBIE &&
-			p_ptr->lev > 11))
+	if (p_ptr->prace == RACE_GOLEM ||
+	    p_ptr->prace == RACE_SKELETON ||
+	    p_ptr->prace == RACE_SPECTRE ||
+		(p_ptr->prace == RACE_ZOMBIE && p_ptr->lev > 11))
 		v = 0;
 
 	/* Mortal wound */
@@ -1724,57 +1590,55 @@ bool set_cut(int v)
 	/* Increase cut */
 	if (new_aux > old_aux)
 	{
-		sound(SNDGRP_EVENT, SND_STATE_CUT, 0); /* ALLOW_SOUND */
-
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* Graze */
+			/* Graze */
 			case 1:
-				msg_print("You have been given a graze.");
-				break;
+			msg_print("You have been given a graze.");
+			break;
 
-				/* Light cut */
+			/* Light cut */
 			case 2:
-				msg_print("You have been given a light cut.");
-				break;
+			msg_print("You have been given a light cut.");
+			break;
 
-				/* Bad cut */
+			/* Bad cut */
 			case 3:
-				msg_print("You have been given a bad cut.");
-				break;
+			msg_print("You have been given a bad cut.");
+			break;
 
-				/* Nasty cut */
+			/* Nasty cut */
 			case 4:
-				msg_print("You have been given a nasty cut.");
-				break;
+			msg_print("You have been given a nasty cut.");
+			break;
 
-				/* Severe cut */
+			/* Severe cut */
 			case 5:
-				msg_print("You have been given a severe cut.");
-				break;
+			msg_print("You have been given a severe cut.");
+			break;
 
-				/* Deep gash */
+			/* Deep gash */
 			case 6:
-				msg_print("You have been given a deep gash.");
-				break;
+			msg_print("You have been given a deep gash.");
+			break;
 
-				/* Mortal wound */
+			/* Mortal wound */
 			case 7:
-				msg_print("You have been given a mortal wound.");
-				break;
+			msg_print("You have been given a mortal wound.");
+			break;
 		}
 
 		/* Notice */
 		notice = TRUE;
 
-		if (randint(1000) < v || randint(16) == 1)
+		if (randint1(1000) < v || one_in_(16))
 		{
 			if (!p_ptr->sustain_chr)
 			{
 				msg_print("You have been horribly scarred.");
 
-				do_dec_stat(A_CHR);
+				(void)do_dec_stat(A_CHR);
 			}
 		}
 	}
@@ -1785,13 +1649,11 @@ bool set_cut(int v)
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* None */
+			/* None */
 			case 0:
-				sound(SNDGRP_EVENT, SND_STATE_RECOVER, 0); /* ALLOW_SOUND */
-				msg_print("You are no longer bleeding.");
-				if (disturb_state)
-					disturb(0, 0);
-				break;
+			msg_print("You are no longer bleeding.");
+			if (disturb_state) disturb(FALSE);
+			break;
 		}
 
 		/* Notice */
@@ -1802,12 +1664,10 @@ bool set_cut(int v)
 	p_ptr->cut = v;
 
 	/* No change */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -1941,39 +1801,34 @@ bool set_food(int v)
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* Weak */
+			/* Weak */
 			case 1:
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
-				msg_print("You are still weak.");
-				break;
+			msg_print("You are still weak.");
+			break;
 
-				/* Hungry */
+			/* Hungry */
 			case 2:
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
-				msg_print("You are still hungry.");
-				break;
+			msg_print("You are still hungry.");
+			break;
 
-				/* Normal */
+			/* Normal */
 			case 3:
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY_END, 0); /* ALLOW_SOUND */
-				msg_print("You are no longer hungry.");
-				break;
+			msg_print("You are no longer hungry.");
+			break;
 
-				/* Full */
+			/* Full */
 			case 4:
-				sound(SNDGRP_EVENT, SND_STATE_FULL, 0); /* ALLOW_SOUND */
-				msg_print("You are full!");
-				break;
+			msg_print("You are full!");
+			break;
 
-				/* Bloated */
+			/* Bloated */
 			case 5:
-				sound(SNDGRP_EVENT, SND_STATE_GORGED, 0); /* ALLOW_SOUND */
-				msg_print("You have gorged yourself!");
+			msg_print("You have gorged yourself!");
 
-				chg_virtue(V_HARMONY, -1);
-				chg_virtue(V_PATIENCE, -1);
-				chg_virtue(V_TEMPERANCE, -2);
-				break;
+			chg_virtue(V_HARMONY, -1);
+			chg_virtue(V_PATIENCE, -1);
+			chg_virtue(V_TEMPERANCE, -2);
+			break;
 		}
 
 		/* Change */
@@ -1986,35 +1841,30 @@ bool set_food(int v)
 		/* Describe the state */
 		switch (new_aux)
 		{
-				/* Fainting / Starving */
+			/* Fainting / Starving */
 			case 0:
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
-				msg_print("You are getting faint from hunger!");
-				break;
+			msg_print("You are getting faint from hunger!");
+			break;
 
-				/* Weak */
+			/* Weak */
 			case 1:
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
-				msg_print("You are getting weak from hunger!");
-				break;
+			msg_print("You are getting weak from hunger!");
+			break;
 
-				/* Hungry */
+			/* Hungry */
 			case 2:
-				sound(SNDGRP_EVENT, SND_STATE_HUNGRY, 0); /* ALLOW_SOUND */
-				msg_print("You are getting hungry.");
-				break;
+			msg_print("You are getting hungry.");
+			break;
 
-				/* Normal */
+			/* Normal */
 			case 3:
-				sound(SNDGRP_EVENT, SND_STATE_FULL_END, 0); /* ALLOW_SOUND */
-				msg_print("You are no longer full.");
-				break;
+			msg_print("You are no longer full.");
+			break;
 
-				/* Full */
+			/* Full */
 			case 4:
-				sound(SNDGRP_EVENT, SND_STATE_GORGED_END, 0); /* ALLOW_SOUND */
-				msg_print("You are no longer gorged.");
-				break;
+			msg_print("You are no longer gorged.");
+			break;
 		}
 
 		/* Change */
@@ -2024,15 +1874,11 @@ bool set_food(int v)
 	/* Use the value */
 	p_ptr->food = v;
 
-	Bind_Generic(EVENT_PY, KEYWORD_PY_FOOD + 1);
-
 	/* Nothing to notice */
-	if (!notice)
-		return (FALSE);
+	if (!notice) return (FALSE);
 
 	/* Disturb */
-	if (disturb_state)
-		disturb(0, 0);
+	if (disturb_state) disturb(FALSE);
 
 	/* Recalculate bonuses */
 	p_ptr->update |= (PU_BONUS);
@@ -2061,31 +1907,29 @@ bool inc_stat(int stat)
 	value = p_ptr->stat_cur[stat];
 
 	/* Cannot go above 18/100 */
-	if (value < 18 + 100)
+	if (value < 18+100)
 	{
 		/* Gain one (sometimes two) points */
 		if (value < 18)
 		{
-			gain = ((rand_int(100) < 75) ? 1 : 2);
+			gain = ((randint0(100) < 75) ? 1 : 2);
 			value += gain;
 		}
 
 		/* Gain 1/6 to 1/3 of distance to 18/100 */
-		else if (value < 18 + 98)
+		else if (value < 18+98)
 		{
 			/* Approximate gain value */
-			gain = (((18 + 100) - value) / 2 + 3) / 2;
+			gain = (((18+100) - value) / 2 + 3) / 2;
 
 			/* Paranoia */
-			if (gain < 1)
-				gain = 1;
+			if (gain < 1) gain = 1;
 
 			/* Apply the bonus */
-			value += randint(gain) + gain / 2;
+			value += randint1(gain) + gain / 2;
 
 			/* Maximal value */
-			if (value > 18 + 99)
-				value = 18 + 99;
+			if (value > 18+99) value = 18 + 99;
 		}
 
 		/* Gain one point at a time */
@@ -2146,12 +1990,9 @@ bool dec_stat(int stat, int amount, int permanent)
 		/* Handle "low" values */
 		if (cur <= 18)
 		{
-			if (amount > 90)
-				cur--;
-			if (amount > 50)
-				cur--;
-			if (amount > 20)
-				cur--;
+			if (amount > 90) cur--;
+			if (amount > 50) cur--;
+			if (amount > 20) cur--;
 			cur--;
 		}
 
@@ -2161,34 +2002,29 @@ bool dec_stat(int stat, int amount, int permanent)
 			/* Hack -- Decrement by a random amount between one-quarter */
 			/* and one-half of the stat bonus times the percentage, with a */
 			/* minimum damage of half the percentage. -CWS */
-			loss = (((cur - 18) / 2 + 1) / 2 + 1);
+			loss = (((cur-18) / 2 + 1) / 2 + 1);
 
 			/* Paranoia */
-			if (loss < 1)
-				loss = 1;
+			if (loss < 1) loss = 1;
 
 			/* Randomize the loss */
-			loss = ((randint(loss) + loss) * amount) / 100;
+			loss = (rand_range(loss, loss * 2) * amount) / 100;
 
 			/* Maximal loss */
-			if (loss < amount / 2)
-				loss = amount / 2;
+			if (loss < amount/2) loss = amount/2;
 
 			/* Lose some points */
 			cur = cur - loss;
 
 			/* Hack -- Only reduce stat to 17 sometimes */
-			if (cur < 18)
-				cur = (amount <= 20) ? 18 : 17;
+			if (cur < 18) cur = (amount <= 20) ? 18 : 17;
 		}
 
 		/* Prevent illegal values */
-		if (cur < 3)
-			cur = 3;
+		if (cur < 3) cur = 3;
 
 		/* Something happened */
-		if (cur != p_ptr->stat_cur[stat])
-			res = TRUE;
+		if (cur != p_ptr->stat_cur[stat]) res = TRUE;
 	}
 
 	/* Damage "max" value */
@@ -2201,12 +2037,9 @@ bool dec_stat(int stat, int amount, int permanent)
 		/* Handle "low" values */
 		if (max <= 18)
 		{
-			if (amount > 90)
-				max--;
-			if (amount > 50)
-				max--;
-			if (amount > 20)
-				max--;
+			if (amount > 90) max--;
+			if (amount > 50) max--;
+			if (amount > 20) max--;
 			max--;
 		}
 
@@ -2216,28 +2049,22 @@ bool dec_stat(int stat, int amount, int permanent)
 			/* Hack -- Decrement by a random amount between one-quarter */
 			/* and one-half of the stat bonus times the percentage, with a */
 			/* minimum damage of half the percentage. -CWS */
-			loss = (((max - 18) / 2 + 1) / 2 + 1);
-			if (loss < 1)
-				loss = 1; /* BUG -- TNB */
-			loss = ((randint(loss) + loss) * amount) / 100;
-			if (loss < amount / 2)
-				loss = amount / 2;
+			loss = (((max-18) / 2 + 1) / 2 + 1);
+			loss = (rand_range(loss, loss * 2) * amount) / 100;
+			if (loss < amount/2) loss = amount/2;
 
 			/* Lose some points */
 			max = max - loss;
 
 			/* Hack -- Only reduce stat to 17 sometimes */
-			if (max < 18)
-				max = (amount <= 20) ? 18 : 17;
+			if (max < 18) max = (amount <= 20) ? 18 : 17;
 		}
 
 		/* Hack -- keep it clean */
-		if (same || (max < cur))
-			max = cur;
+		if (same || (max < cur)) max = cur;
 
 		/* Something happened */
-		if (max != p_ptr->stat_max[stat])
-			res = TRUE;
+		if (max != p_ptr->stat_max[stat]) res = TRUE;
 	}
 
 	/* Apply changes */
@@ -2343,7 +2170,8 @@ bool hp_player(int num)
 /*
  * Array of stat "descriptions"
  */
-static cptr desc_stat_pos[] = {
+static cptr desc_stat_pos[] =
+{
 	"strong",
 	"smart",
 	"wise",
@@ -2356,7 +2184,8 @@ static cptr desc_stat_pos[] = {
 /*
  * Array of stat "descriptions"
  */
-static cptr desc_stat_neg[] = {
+static cptr desc_stat_neg[] =
+{
 	"weak",
 	"stupid",
 	"naive",
@@ -2376,48 +2205,29 @@ bool do_dec_stat(int stat)
 	/* Access the "sustain" */
 	switch (stat)
 	{
-		case A_STR:
-			if (p_ptr->sustain_str)
-				sust = TRUE;
-			break;
-		case A_INT:
-			if (p_ptr->sustain_int)
-				sust = TRUE;
-			break;
-		case A_WIS:
-			if (p_ptr->sustain_wis)
-				sust = TRUE;
-			break;
-		case A_DEX:
-			if (p_ptr->sustain_dex)
-				sust = TRUE;
-			break;
-		case A_CON:
-			if (p_ptr->sustain_con)
-				sust = TRUE;
-			break;
-		case A_CHR:
-			if (p_ptr->sustain_chr)
-				sust = TRUE;
-			break;
+		case A_STR: if (p_ptr->sustain_str) sust = TRUE; break;
+		case A_INT: if (p_ptr->sustain_int) sust = TRUE; break;
+		case A_WIS: if (p_ptr->sustain_wis) sust = TRUE; break;
+		case A_DEX: if (p_ptr->sustain_dex) sust = TRUE; break;
+		case A_CON: if (p_ptr->sustain_con) sust = TRUE; break;
+		case A_CHR: if (p_ptr->sustain_chr) sust = TRUE; break;
 	}
 
 	/* Sustain */
-	if (sust && (!ironman_nightmare || rand_int(13)))
+	if (sust && !(ironman_nightmare && one_in_(13)))
 	{
 		/* Message */
 		msg_format("You feel %s for a moment, but the feeling passes.",
-			desc_stat_neg[stat]);
+				desc_stat_neg[stat]);
 
 		/* Notice effect */
 		return (TRUE);
 	}
 
 	/* Attempt to reduce the stat */
-	if (dec_stat(stat, 10, (ironman_nightmare && !rand_int(13))))
+	if (dec_stat(stat, 10, (ironman_nightmare && !one_in_(13))))
 	{
 		/* Message */
-		sound(SNDGRP_EVENT, SND_STAT_DRAIN, 0);	/* ALLOW_SOUND */
 		msg_format("You feel very %s.", desc_stat_neg[stat]);
 
 		/* Notice effect */
@@ -2438,7 +2248,6 @@ bool do_res_stat(int stat)
 	if (res_stat(stat))
 	{
 		/* Message */
-		sound(SNDGRP_EVENT, SND_STAT_RESTORE, 0); /* ALLOW_SOUND */
 		msg_format("You feel less %s.", desc_stat_neg[stat]);
 
 		/* Notice */
@@ -2477,7 +2286,6 @@ bool do_inc_stat(int stat)
 			chg_virtue(V_VITALITY, 1);
 
 		/* Message */
-		sound(SNDGRP_EVENT, SND_STAT_GAIN, 0); /* ALLOW_SOUND */
 		msg_format("Wow!  You feel very %s!", desc_stat_pos[stat]);
 
 		/* Notice */
@@ -2488,7 +2296,6 @@ bool do_inc_stat(int stat)
 	if (res)
 	{
 		/* Message */
-		sound(SNDGRP_EVENT, SND_STAT_RESTORE, 0); /* ALLOW_SOUND */
 		msg_format("You feel less %s.", desc_stat_neg[stat]);
 
 		/* Notice */
@@ -2509,7 +2316,6 @@ bool restore_level(void)
 	if (p_ptr->exp < p_ptr->max_exp)
 	{
 		/* Message */
-		sound(SNDGRP_EVENT, SND_EXPER_RESTORE, 0); /* ALLOW_SOUND */
 		msg_print("You feel your life energies returning.");
 
 		/* Restore the experience */
@@ -2532,7 +2338,7 @@ bool restore_level(void)
  */
 bool lose_all_info(void)
 {
-	int i;
+	int i, k;
 
 	chg_virtue(V_KNOWLEDGE, -5);
 	chg_virtue(V_ENLIGHTEN, -5);
@@ -2543,12 +2349,10 @@ bool lose_all_info(void)
 		object_type *o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Allow "protection" by the MENTAL flag */
-		if (o_ptr->ident & (IDENT_MENTAL))
-			continue;
+		if (o_ptr->ident & (IDENT_MENTAL)) continue;
 
 		/* Remove "default inscriptions" */
 		o_ptr->feeling = FEEL_NONE;
@@ -2561,6 +2365,22 @@ bool lose_all_info(void)
 
 		/* Hack -- Clear the "felt" flag */
 		o_ptr->ident &= ~(IDENT_SENSE);
+	}
+
+	/* Hack - Remove all knowledge about objects */
+	
+	/* Scan the object kinds */
+	for (k = 1; k < max_k_idx; k++)
+	{
+		object_kind *k_ptr = &k_info[k];
+	
+		/* Forget flavored items, with saving throw */
+		if (k_ptr->flavor && one_in_(p_ptr->skill_sav))
+		{
+			/* Forget knowledge */
+			k_ptr->aware = FALSE;
+			k_ptr->tried = FALSE;
+		}
 	}
 
 	/* Recalculate bonuses */
@@ -2586,22 +2406,21 @@ void do_poly_wounds(void)
 	s16b wounds = p_ptr->cut;
 	s16b hit_p = (p_ptr->mhp - p_ptr->chp);
 	s16b change = damroll(p_ptr->lev, 5);
-	bool Nasty_effect = (randint(5) == 1);
+	bool Nasty_effect = (one_in_(5));
 
-	if (!(wounds || hit_p || Nasty_effect))
-		return;
+	if (!(wounds || hit_p || Nasty_effect)) return;
 
 	msg_print("Your wounds are polymorphed into less serious ones.");
-	hp_player(change);
+	(void)hp_player(change);
 	if (Nasty_effect)
 	{
 		msg_print("A new wound was created!");
 		take_hit(change / 2, "a polymorphed wound");
-		set_cut(change);
+		(void)set_cut(change);
 	}
 	else
 	{
-		set_cut(p_ptr->cut - (change / 2));
+		(void)set_cut(p_ptr->cut - (change / 2));
 	}
 }
 
@@ -2614,7 +2433,7 @@ void do_poly_self(void)
 
 	chg_virtue(V_CHANCE, 1);
 
-	if ((power > rand_int(20)) && (rand_int(3) == 1))
+	if ((power > randint0(20)) && one_in_(3))
 	{
 		char effect_msg[80] = "";
 		int new_race, expfact, goalexpfact;
@@ -2622,7 +2441,7 @@ void do_poly_self(void)
 		/* Some form of racial polymorph... */
 		power -= 10;
 
-		if ((power > rand_int(5)) && (rand_int(4) == 1))
+		if ((power > randint0(5)) && one_in_(4))
 		{
 			/* sex change */
 			power -= 2;
@@ -2641,26 +2460,25 @@ void do_poly_self(void)
 			}
 		}
 
-		if ((power > rand_int(30)) && (rand_int(5) == 1))
+		if ((power > randint0(30)) && one_in_(5))
 		{
 			int tmp = 0;
 
 			/* Harmful deformity */
 			power -= 15;
 
-			while (tmp < 6)
+			while (tmp < A_MAX)
 			{
-				if (rand_int(2) == 1)
+				if (one_in_(2))
 				{
-					(void) dec_stat(tmp, randint(6) + 6,
-						(randint(3) == 1));
+					(void)dec_stat(tmp, rand_range(6, 12), one_in_(3));
 					power -= 1;
 				}
 				tmp++;
 			}
 
 			/* Deformities are discriminated against! */
-			(void) dec_stat(A_CHR, randint(6), TRUE);
+			(void)dec_stat(A_CHR, randint1(6), TRUE);
 
 			if (effect_msg[0])
 			{
@@ -2674,7 +2492,7 @@ void do_poly_self(void)
 			}
 		}
 
-		while ((power > rand_int(20)) && (rand_int(10) == 1))
+		while ((power > randint0(20)) && one_in_(10))
 		{
 			/* Polymorph into a less mutated form */
 			power -= 10;
@@ -2690,27 +2508,25 @@ void do_poly_self(void)
 		if (power < 0)
 			goalexpfact = 100;
 		else
-			goalexpfact = 100 + 3 * rand_int(power);
+			goalexpfact = 100 + 3 * randint0(power);
 
 		do
 		{
-			new_race = rand_int(MAX_RACES);
+			new_race = randint0(MAX_RACES);
 			expfact = race_info[new_race].r_exp;
 		}
 		while ((new_race == p_ptr->prace) && (expfact > goalexpfact));
 
-		if (effect_msg[0])
+		if (!effect_msg[0])
 		{
-
 			msg_format("You turn into a%s %s!",
-				(((new_race == RACE_AMBERITE) || (new_race == RACE_ELF) ||
-						(new_race == RACE_IMP)) ? "n" : ""),
+			    (((new_race == RACE_AMBERITE) ||
+			      (new_race == RACE_ELF) ||
+			      (new_race == RACE_IMP)) ? "n" : ""),
 				race_info[new_race].title);
 		}
 		else
 		{
-
-
 			msg_format("You turn into a %s%s!", effect_msg,
 				race_info[new_race].title);
 		}
@@ -2738,17 +2554,17 @@ void do_poly_self(void)
 		}
 
 		check_experience();
-		p_ptr->max_plv = p_ptr->lev;
+		p_ptr->max_lev = p_ptr->lev;
 
 		p_ptr->redraw |= (PR_BASIC);
 
 		p_ptr->update |= (PU_BONUS);
 
 		handle_stuff();
-		lite_spot(py, px);
+		lite_spot(p_ptr->py, p_ptr->px);
 	}
 
-	if ((power > rand_int(30)) && (rand_int(6) == 1))
+	if ((power > randint0(30)) && one_in_(6))
 	{
 		int tmp = 0;
 
@@ -2756,34 +2572,33 @@ void do_poly_self(void)
 		power -= 20;
 
 		msg_print("Your internal organs are rearranged!");
-		while (tmp < 6)
+		while (tmp < A_MAX)
 		{
-			(void) dec_stat(tmp, randint(6) + 6, (randint(3) == 1));
+			(void)dec_stat(tmp, rand_range(6, 12), one_in_(3));
 			tmp++;
 		}
-		if (randint(6) == 1)
+		if (one_in_(6))
 		{
 			msg_print("You find living difficult in your present form!");
-			take_hit(damroll(randint(10), p_ptr->lev),
-				"a lethal mutation");
+			take_hit(damroll(randint1(10), p_ptr->lev), "a lethal mutation");
 			power -= 10;
 		}
 	}
 
-	if ((power > rand_int(20)) && (rand_int(4) == 1))
+	if ((power > randint0(20)) && one_in_(4))
 	{
 		power -= 10;
 
 		do_cmd_rerate();
 	}
 
-	while ((power > rand_int(15)) && (rand_int(3) == 1))
+	while ((power > randint0(15)) && one_in_(3))
 	{
 		power -= 7;
-		(void) gain_random_mutation(0);
+		(void)gain_mutation(0);
 	}
 
-	if (power > rand_int(5))
+	if (power > randint0(5))
 	{
 		power -= 5;
 		do_poly_wounds();
@@ -2795,6 +2610,9 @@ void do_poly_self(void)
 		mutate_player();
 		power--;
 	}
+	
+	/* Hack - reset visuals so the player's tile can change */
+	reset_visuals();
 }
 
 
@@ -2819,16 +2637,15 @@ void take_hit(int damage, cptr hit_from)
 
 
 	/* Paranoia */
-	if (death)
-		return;
+	if (p_ptr->is_dead) return;
 
 	/* Disturb */
-	disturb(1, 0);
+	disturb(TRUE);
 
 	/* Mega-Hack -- Apply "invulnerability" */
 	if (p_ptr->invuln && (damage < 9000))
 	{
-		if (randint(PENETRATE_INVULNERABILITY) == 1)
+		if (one_in_(PENETRATE_INVULNERABILITY))
 		{
 			pen_invuln = TRUE;
 		}
@@ -2841,8 +2658,7 @@ void take_hit(int damage, cptr hit_from)
 	if (p_ptr->wraith_form)
 	{
 		damage /= 10;
-		if ((damage == 0) && (randint(10) == 1))
-			damage = 1;
+		if ((damage == 0) && one_in_(10)) damage = 1;
 	}
 
 	/* Hurt the player */
@@ -2853,6 +2669,9 @@ void take_hit(int damage, cptr hit_from)
 
 	/* Window stuff */
 	p_ptr->window |= (PW_PLAYER);
+
+	/* Do not skip the message */
+	p_ptr->skip_more = FALSE;
 
 	if (pen_invuln)
 		msg_print("The attack penetrates your shield of invulnerability!");
@@ -2870,8 +2689,7 @@ void take_hit(int damage, cptr hit_from)
 	if (p_ptr->chp < 0)
 	{
 		/* Sound */
-		sound(SNDGRP_EVENT, SND_CHARACTER_DEATH, 0); /* ALLOW_SOUND */
-/*		sound(SOUND_DEATH); ALLOW_SOUND */
+		sound(SOUND_DEATH);
 
 		chg_virtue(V_SACRIFICE, 10);
 
@@ -2888,26 +2706,23 @@ void take_hit(int damage, cptr hit_from)
 		}
 
 		/* Note cause of death */
-		(void) strcpy(died_from, hit_from);
+		(void)strcpy(p_ptr->died_from, hit_from);
 
-		if (p_ptr->image)
-			strcat(died_from, "(?)");
+		if (p_ptr->image) strcat(p_ptr->died_from, "(?)");
 
 		/* No longer a winner */
-		total_winner = FALSE;
+		p_ptr->total_winner = FALSE;
 
 		/* Leaving */
 		p_ptr->leaving = TRUE;
 
 		/* Note death */
-		death = TRUE;
+		p_ptr->is_dead = TRUE;
 
-#if 0 /* Photo perhaps? -- TNB */
 		if (get_check("Dump the screen? "))
 		{
 			do_cmd_save_screen();
 		}
-#endif /* TNB */
 
 		/* Dead */
 		return;
@@ -2917,21 +2732,9 @@ void take_hit(int damage, cptr hit_from)
 	if (p_ptr->chp < warning)
 	{
 		/* Hack -- bell on first notice */
-#ifdef ALLOW_SOUND /* TNB */
-
-		if (alert_hitpoint && (old_chp > warning))
-		{
-			sound(SNDGRP_EVENT, SND_WARN_HITPOINT, 0);
-		}
-
-#else /* ALLOW_SOUND -- TNB */
-
-		if (alert_hitpoint && (old_chp > warning))
-			bell();
+		if (old_chp > warning) bell();
 
 		sound(SOUND_WARN);
-
-#endif /* ALLOW_SOUND -- TNB */
 
 		/* Message */
 		msg_print("*** LOW HITPOINT WARNING! ***");
@@ -2966,8 +2769,7 @@ void gain_exp(s32b amount)
 void lose_exp(s32b amount)
 {
 	/* Never drop below zero experience */
-	if (amount > p_ptr->exp)
-		amount = p_ptr->exp;
+	if (amount > p_ptr->exp) amount = p_ptr->exp;
 
 	/* Lose some experience */
 	p_ptr->exp -= amount;

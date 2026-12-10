@@ -223,7 +223,7 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 			apply_magic(o_ptr, p_ptr_depth, FALSE, FALSE, FALSE);
 #endif /* */
 #if defined(ZANGBANDTK)
-			apply_magic(o_ptr, p_ptr_depth, FALSE, FALSE, FALSE, FALSE);
+			apply_magic(o_ptr, p_ptr_depth, 0, OC_NORMAL);
 #endif /* */
 			drop_near(o_ptr, -1, p_ptr_py, p_ptr_px);
 			break;
@@ -312,15 +312,20 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 				int d = (i / 15) + 1;
 		
 				/* Pick a location */
+#if defined(ZANGBANDTK)
+				scatter(&y, &x, y1, x1, d);
+#else
 				scatter(&y, &x, y1, x1, d, 0);
+#endif
 		
 				/* Require "empty" floor grid */
 				if (!cave_empty_bold(y, x)) continue;
 		
 				/* Hack -- no summon on glyph of warding */
+#if !defined(ZANGBANDTK)
 				if (cave_feat(y, x) == FEAT_GLYPH) continue;
-#if defined(ZANGBANDTK)
-				if (cave_feat(y, x) == FEAT_MINOR_GLYPH) continue;
+#else
+				if (field_is_type(&tnb_area(y, x)->fld_idx, FTYPE_MISC)) continue;
 		
 				/* ... nor on the Pattern */
 				if ((cave_feat(y, x) >= FEAT_PATTERN_START)

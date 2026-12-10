@@ -385,7 +385,7 @@ void map_update_blinkers(void)
 static int is_stair_up(int feat)
 {
 	if (feat == FEAT_LESS) return 1;
-#if defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(KANGBANDTK)
 	if (feat == FEAT_QUEST_EXIT) return 1;
 	if (feat == FEAT_QUEST_UP) return 1;
 #endif
@@ -395,7 +395,7 @@ static int is_stair_up(int feat)
 static int is_stair_down(int feat)
 {
 	if (feat == FEAT_MORE) return 1;
-#if defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(KANGBANDTK)
 	if (feat == FEAT_QUEST_ENTER) return 1;
 	if (feat == FEAT_QUEST_DOWN) return 1;
 #endif

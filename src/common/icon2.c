@@ -1242,10 +1242,11 @@ int objcmd_effect_color(ClientData clientData, Tcl_Interp *interp, int objc,
 
 	gf = effect_to_gf[effectIndex];
 #if defined(ZANGBANDTK)
-	s = quark_str(gf_color[gf]);
-	if (s)
+	s = gf_color[gf];
+	if (s && s[0])
 	{
-		a = strchr(color_char, s[0]) - color_char;
+		cptr p = strchr(color_char, s[0]);
+		a = p ? (byte)(p - color_char) : TERM_WHITE;
 		if (a > 15)
 			a = TERM_WHITE;
 	}

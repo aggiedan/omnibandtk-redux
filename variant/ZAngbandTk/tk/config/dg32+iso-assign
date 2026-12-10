@@ -51,22 +51,22 @@ One 6 2 27 99
 Feat none 1
 One 7 2 27 100
 Feat none 1
-One 8 2 27 100
-Feat none 1
-One 9 2 27 99
-Feat none 1
-One 10 2 27 100
-Feat none 1
-One 11 2 27 99
-Feat none 1
-One 12 2 2 0
-Feat none 1
-One 13 2 2 0
+One 8 2 27 11
+Feat none 8
+One 9 2 2 0
+Feat none 9
+One 10 2 27 11
+Feat none 10
+One 11 2 27 11
+Feat none 11
+One 12 2 27 13
+Feat none 12
+One 13 2 27 13
 Feat none 13
-One 14 2 2 0
+One 14 2 27 11
 Feat none 14
-One 15 2 2 0
-Feat none 15
+One 15 2 27 169
+Feat none 1
 One 16 2 10 38
 Feat none 1
 One 17 2 10 36
@@ -102,7 +102,7 @@ Feat none 1
 One 32 2 2 0
 Feat none 1
 One 33 2 2 0
-Feat none 1
+Feat none 33
 One 34 2 2 0
 Feat none 1
 One 35 2 2 0
@@ -217,28 +217,28 @@ One 89 2 27 0
 Feat none 89
 One 90 2 10 41
 Feat none 1
-One 91 2 27 101
+One 91 2 27 13
 Feat none 91
-One 92 2 2 0
+One 92 2 27 5
 Feat none 92
-One 93 2 2 0
+One 93 2 27 5
 Feat none 93
-One 94 2 2 0
+One 94 2 27 3
 Feat none 94
-One 95 2 2 0
-Feat none 95
+One 95 2 26 22
+Feat none 1
 One 96 2 26 22
 Feat none 1
 One 97 2 27 34
 Feat none 1
-One 98 2 2 0
-Feat none 98
-One 99 2 2 0
-Feat none 99
-One 100 2 2 0
-Feat none 100
-One 101 2 2 0
-Feat none 101
+One 98 2 27 34
+Feat none 1
+One 99 2 27 169
+Feat none 1
+One 100 2 26 22
+Feat none 1
+One 101 2 26 22
+Feat none 1
 One 102 2 2 0
 Feat none 102
 One 103 2 2 0
@@ -261,12 +261,12 @@ One 111 2 2 0
 Feat none 111
 One 112 2 2 0
 Feat none 112
-One 113 2 2 0
+One 113 2 27 3
 Feat none 113
-One 114 2 2 0
+One 114 2 27 3
 Feat none 114
-One 115 2 2 0
-Feat none 115
+One 115 2 26 22
+Feat none 1
 One 116 2 2 0
 Feat none 116
 One 117 2 2 0
@@ -291,26 +291,26 @@ One 126 2 2 0
 Feat none 126
 One 127 2 2 0
 Feat none 127
-One 128 2 2 0
+One 128 2 26 22
 Feat none 1
-One 129 2 2 0
+One 129 2 26 22
 Feat none 1
-One 130 2 2 0
+One 130 2 27 0
+Feat none 130
+One 131 2 27 169
 Feat none 1
-One 131 2 2 0
+One 132 2 27 169
 Feat none 1
-One 132 2 2 0
+One 133 2 26 22
 Feat none 1
-One 133 2 2 0
-Feat none 1
-One 134 2 2 0
+One 134 2 26 22
 Feat none 1
 One 135 2 2 0
-Feat none 1
-One 136 2 2 0
-Feat none 1
-One 137 2 2 0
-Feat none 1
+Feat none 135
+One 136 2 27 3
+Feat none 136
+One 137 2 27 3
+Feat none 137
 One 138 2 2 0
 Feat none 1
 One 139 2 2 0

@@ -1359,11 +1359,6 @@ int objcmd_vault_tocave(ClientData clientData, Tcl_Interp * interp, int objc,
 	g_cave_hgt = vaultPtr->height;
 	g_cave_wid = vaultPtr->width;
 
-#if defined(ZANGBANDTK)
-	cur_hgt = g_cave_hgt;
-	cur_wid = g_cave_wid;
-#endif /* ZANGBANDTK */
-
 	/* Start with solid walls */
 	for (y = 0; y < DUNGEON_HGT; y++)
 	{
@@ -1391,11 +1386,6 @@ int objcmd_vault_tocave(ClientData clientData, Tcl_Interp * interp, int objc,
 
 			/* Create "solid" perma-wall */
 			cave_set_feat(y, x, FEAT_PERM_SOLID);
-
-#if defined(ZANGBANDTK)
-			/* Hack -- Cancel the wilderness mimicry */
-			cave[y][x].mimic = 0;
-#endif /* ZANGBANDTK */
 		}
 	}
 
@@ -2117,17 +2107,13 @@ int vault_icon(int y, int x, bool test_feat, t_assign assign[ICON_LAYER_MAX])
 	{
 		int feat2 = cave_feat(y, x);
 
-#if defined(ZANGBANDTK)
-		/* Apply "mimic" field */
-		if (cave[y][x].mimic)
-			feat2 = cave[y][x].mimic;
-#endif /* ZANGBANDTK */
-
+#if !defined(ZANGBANDTK)
 		/* Apply mimic field */
 		feat2 = f_info[feat2].mimic;
 
 		/* XXX Hack -- Invisible trap -> floor */
 		if (feat2 == FEAT_INVIS) feat2 = FEAT_FLOOR;
+#endif
 
 		PlaneDataGet(vaultPtr, y, x, VLT_PLANE_FEAT, &feat);
 		if (feat != feat2)
@@ -2221,8 +2207,10 @@ void vault_wtd(Widget *widgetPtr, int y, int x, t_display *wtd)
 	{
 		PlaneDataGet(vaultPtr, y, x, VLT_PLANE_FEAT, &feat);
 
+#if !defined(ZANGBANDTK)
 		/* Apply mimic field */
 		feat = f_info[feat].mimic;
+#endif
 
 		assign = g_assign[ASSIGN_FEATURE].assign[feat];
 

@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/07/19 13:51:41 $ */
 /* File: wizard1.c */
 
 /* Purpose: Spoiler generation -BEN- */
@@ -23,38 +22,22 @@ static cptr attr_to_text(byte a)
 {
 	switch (a)
 	{
-		case TERM_DARK:
-			return ("xxx");
-		case TERM_WHITE:
-			return ("White");
-		case TERM_SLATE:
-			return ("Slate");
-		case TERM_ORANGE:
-			return ("Orange");
-		case TERM_RED:
-			return ("Red");
-		case TERM_GREEN:
-			return ("Green");
-		case TERM_BLUE:
-			return ("Blue");
-		case TERM_UMBER:
-			return ("Umber");
-		case TERM_L_DARK:
-			return ("L.Dark");
-		case TERM_L_WHITE:
-			return ("L.Slate");
-		case TERM_VIOLET:
-			return ("Violet");
-		case TERM_YELLOW:
-			return ("Yellow");
-		case TERM_L_RED:
-			return ("L.Red");
-		case TERM_L_GREEN:
-			return ("L.Green");
-		case TERM_L_BLUE:
-			return ("L.Blue");
-		case TERM_L_UMBER:
-			return ("L.Umber");
+		case TERM_DARK:    return ("xxx");
+		case TERM_WHITE:   return ("White");
+		case TERM_SLATE:   return ("Slate");
+		case TERM_ORANGE:  return ("Orange");
+		case TERM_RED:     return ("Red");
+		case TERM_GREEN:   return ("Green");
+		case TERM_BLUE:    return ("Blue");
+		case TERM_UMBER:   return ("Umber");
+		case TERM_L_DARK:  return ("L.Dark");
+		case TERM_L_WHITE: return ("L.Slate");
+		case TERM_VIOLET:  return ("Violet");
+		case TERM_YELLOW:  return ("Yellow");
+		case TERM_L_RED:   return ("L.Red");
+		case TERM_L_GREEN: return ("L.Green");
+		case TERM_L_BLUE:  return ("L.Blue");
+		case TERM_L_UMBER: return ("L.Umber");
 	}
 
 	/* Oops */
@@ -70,8 +53,7 @@ typedef struct
 {
 	byte tval;
 	cptr name;
-}
-grouper;
+} grouper;
 
 
 
@@ -83,70 +65,69 @@ grouper;
 /*
  * The basic items categorized by type
  */
-static grouper group_item[] = {
-	{TV_SHOT, "Ammo"},
-	{TV_ARROW, NULL},
-	{TV_BOLT, NULL},
+static const grouper group_item[] =
+{
+	{ TV_SHOT,          "Ammo" },
+	{ TV_ARROW,         NULL },
+	{ TV_BOLT,          NULL },
 
-	{TV_BOW, "Bows"},
+	{ TV_BOW,           "Bows" },
 
-	{TV_SWORD, "Weapons"},
-	{TV_POLEARM, NULL},
-	{TV_HAFTED, NULL},
-	{TV_DIGGING, NULL},
+	{ TV_SWORD,         "Weapons" },
+	{ TV_POLEARM,       NULL },
+	{ TV_HAFTED,        NULL },
+	{ TV_DIGGING,       NULL },
 
-	{TV_SOFT_ARMOR, "Armour (Body)"},
-	{TV_HARD_ARMOR, NULL},
-	{TV_DRAG_ARMOR, NULL},
+	{ TV_SOFT_ARMOR,    "Armour (Body)" },
+	{ TV_HARD_ARMOR,    NULL },
+	{ TV_DRAG_ARMOR,    NULL },
 
-	{TV_CLOAK, "Armour (Misc)"},
-	{TV_SHIELD, NULL},
-	{TV_HELM, NULL},
-	{TV_CROWN, NULL},
-	{TV_GLOVES, NULL},
-	{TV_BOOTS, NULL},
+	{ TV_CLOAK,         "Armour (Misc)" },
+	{ TV_SHIELD,        NULL },
+	{ TV_HELM,          NULL },
+	{ TV_CROWN,         NULL },
+	{ TV_GLOVES,        NULL },
+	{ TV_BOOTS,         NULL },
 
-	{TV_AMULET, "Amulets"},
-	{TV_RING, "Rings"},
+	{ TV_AMULET,        "Amulets" },
+	{ TV_RING,          "Rings" },
 
-	{TV_SCROLL, "Scrolls"},
-	{TV_POTION, "Potions"},
-	{TV_FOOD, "Food"},
+	{ TV_SCROLL,        "Scrolls" },
+	{ TV_POTION,        "Potions" },
+	{ TV_FOOD,          "Food" },
 
-	{TV_ROD, "Rods"},
-	{TV_WAND, "Wands"},
-	{TV_STAFF, "Staffs"},
+	{ TV_ROD,           "Rods" },
+	{ TV_WAND,          "Wands" },
+	{ TV_STAFF,         "Staffs" },
 
-	{TV_LIFE_BOOK, "Books (Life)"},
-	{TV_SORCERY_BOOK, "Books (Sorcery)"},
-	{TV_NATURE_BOOK, "Books (Nature)"},
-	{TV_CHAOS_BOOK, "Books (Chaos)"},
-	{TV_DEATH_BOOK, "Books (Death)"},
-	{TV_TRUMP_BOOK, "Books (Trump)"},
-	{TV_ARCANE_BOOK, "Books (Arcane)"},
+	{ TV_LIFE_BOOK,     "Books (Life)" },
+	{ TV_SORCERY_BOOK,  "Books (Sorcery)" },
+	{ TV_NATURE_BOOK,   "Books (Nature)" },
+	{ TV_CHAOS_BOOK,    "Books (Chaos)" },
+	{ TV_DEATH_BOOK,    "Books (Death)" },
+	{ TV_TRUMP_BOOK,    "Books (Trump)" },
+	{ TV_ARCANE_BOOK,   "Books (Arcane)" },
 
-	{TV_CHEST, "Chests"},
+	{ TV_CHEST,         "Chests" },
 
-	{TV_FIGURINE, "Magical Figurines"},
-	{TV_STATUE, "Statues"},
-	{TV_CORPSE, "Corpses"},
+	{ TV_FIGURINE,      "Magical Figurines" },
+	{ TV_STATUE,        "Statues" },
 
-	{TV_SPIKE, "Various"},
-	{TV_LITE, NULL},
-	{TV_FLASK, NULL},
-	{TV_JUNK, NULL},
-	{TV_BOTTLE, NULL},
-	{TV_SKELETON, NULL},
+	{ TV_SPIKE,         "Various" },
+	{ TV_LITE,          NULL },
+	{ TV_FLASK,         NULL },
+	{ TV_JUNK,          NULL },
+	{ TV_BOTTLE,        NULL },
+	{ TV_SKELETON,      NULL },
 
-	{0, ""}
+	{ 0, "" }
 };
 
 
 /*
  * Describe the kind
  */
-static void kind_info(char *buf, char *dam, char *wgt, int *lev,
-	s32b * val, int k)
+static void kind_info(char *buf, char *dam, char *wgt, int *lev, s32b *val, int k)
 {
 	object_type forge;
 	object_type *q_ptr;
@@ -176,8 +157,7 @@ static void kind_info(char *buf, char *dam, char *wgt, int *lev,
 
 
 	/* Hack */
-	if (!buf || !dam || !wgt)
-		return;
+	if (!buf || !dam || !wgt) return;
 
 
 	/* Description (too brief) */
@@ -190,32 +170,32 @@ static void kind_info(char *buf, char *dam, char *wgt, int *lev,
 	/* Damage */
 	switch (q_ptr->tval)
 	{
-			/* Bows */
+		/* Bows */
 		case TV_BOW:
 		{
 			break;
 		}
 
-			/* Ammo */
+		/* Ammo */
 		case TV_SHOT:
 		case TV_BOLT:
 		case TV_ARROW:
 		{
-			sprintf(dam, "%dd%d", q_ptr->dd, q_ptr->ds);
+			sprintf(dam, "%dd%d", (int)q_ptr->dd, (int)q_ptr->ds);
 			break;
 		}
 
-			/* Weapons */
+		/* Weapons */
 		case TV_HAFTED:
 		case TV_POLEARM:
 		case TV_SWORD:
 		case TV_DIGGING:
 		{
-			sprintf(dam, "%dd%d", q_ptr->dd, q_ptr->ds);
+			sprintf(dam, "%dd%d", (int)q_ptr->dd, (int)q_ptr->ds);
 			break;
 		}
 
-			/* Armour */
+		/* Armour */
 		case TV_BOOTS:
 		case TV_GLOVES:
 		case TV_CLOAK:
@@ -270,15 +250,15 @@ static void spoil_obj_desc(cptr fname)
 
 
 	/* Header */
-	fprintf(fff, "Spoiler File -- Basic Items (ZAngband %d.%d.%d)\n\n\n",
-		FAKE_VER_MAJOR, FAKE_VER_MINOR, FAKE_VER_PATCH);
+	fprintf(fff, "Spoiler File -- Basic Items (%s %s)\n\n\n",
+	        VERSION_NAME, VERSION_STRING);
 
 	/* More Header */
-	fprintf(fff, "%-45s     %8s%7s%5s%9s\n", "Description", "Dam/AC",
-		"Wgt", "Lev", "Cost");
 	fprintf(fff, "%-45s     %8s%7s%5s%9s\n",
-		"----------------------------------------", "------", "---", "---",
-		"----");
+		"Description", "Dam/AC", "Wgt", "Lev", "Cost");
+	fprintf(fff, "%-45s     %8s%7s%5s%9s\n",
+		"----------------------------------------",
+		"------", "---", "---", "----");
 
 	/* List the groups */
 	for (i = 0; TRUE; i++)
@@ -322,16 +302,15 @@ static void spoil_obj_desc(cptr fname)
 				kind_info(buf, dam, wgt, &e, &v, who[s]);
 
 				/* Dump it */
-				fprintf(fff, "     %-45s%8s%7s%5d%9ld\n", buf, dam, wgt, e,
-					(long) (v));
+				fprintf(fff, "     %-45s%8s%7s%5d%9ld\n",
+					buf, dam, wgt, e, (long)(v));
 			}
 
 			/* Start a new set */
 			n = 0;
 
 			/* Notice the end */
-			if (!group_item[i].tval)
-				break;
+			if (!group_item[i].tval) break;
 
 			/* Start a new set */
 			fprintf(fff, "\n\n%s\n\n", group_item[i].name);
@@ -343,12 +322,10 @@ static void spoil_obj_desc(cptr fname)
 			object_kind *k_ptr = &k_info[k];
 
 			/* Skip wrong tval's */
-			if (k_ptr->tval != group_item[i].tval)
-				continue;
+			if (k_ptr->tval != group_item[i].tval) continue;
 
 			/* Hack -- Skip instant-artifacts */
-			if (k_ptr->flags3 & (TR3_INSTA_ART))
-				continue;
+			if (k_ptr->flags3 & (TR3_INSTA_ART)) continue;
 
 			/* Save the index */
 			who[n++] = k;
@@ -357,11 +334,13 @@ static void spoil_obj_desc(cptr fname)
 
 
 	/* Check for errors */
-	if (ferror(fff) || my_fclose(fff))
+	if (ferror(fff))
 	{
 		msg_print("Cannot close spoiler file.");
 		return;
 	}
+	
+	my_fclose(fff);
 
 	/* Message */
 	msg_print("Successfully created a spoiler file.");
@@ -400,28 +379,29 @@ static void spoil_obj_desc(cptr fname)
 /*
  * The artifacts categorized by type
  */
-static grouper group_artifact[] = {
-	{TV_SWORD, "Edged Weapons"},
-	{TV_POLEARM, "Polearms"},
-	{TV_HAFTED, "Hafted Weapons"},
-	{TV_BOW, "Bows"},
+static const grouper group_artifact[] =
+{
+	{ TV_SWORD,             "Edged Weapons" },
+	{ TV_POLEARM,           "Polearms" },
+	{ TV_HAFTED,            "Hafted Weapons" },
+	{ TV_BOW,               "Bows" },
 
-	{TV_SOFT_ARMOR, "Body Armor"},
-	{TV_HARD_ARMOR, NULL},
-	{TV_DRAG_ARMOR, NULL},
+	{ TV_SOFT_ARMOR,        "Body Armor" },
+	{ TV_HARD_ARMOR,        NULL },
+	{ TV_DRAG_ARMOR,        NULL },
 
-	{TV_CLOAK, "Cloaks"},
-	{TV_SHIELD, "Shields"},
-	{TV_HELM, "Helms/Crowns"},
-	{TV_CROWN, NULL},
-	{TV_GLOVES, "Gloves"},
-	{TV_BOOTS, "Boots"},
+	{ TV_CLOAK,             "Cloaks" },
+	{ TV_SHIELD,            "Shields" },
+	{ TV_HELM,              "Helms/Crowns" },
+	{ TV_CROWN,             NULL },
+	{ TV_GLOVES,            "Gloves" },
+	{ TV_BOOTS,             "Boots" },
 
-	{TV_LITE, "Light Sources"},
-	{TV_AMULET, "Amulets"},
-	{TV_RING, "Rings"},
+	{ TV_LITE,              "Light Sources" },
+	{ TV_AMULET,            "Amulets" },
+	{ TV_RING,              "Rings" },
 
-	{0, NULL}
+	{ 0, NULL }
 };
 
 
@@ -453,13 +433,14 @@ struct flag_desc
  * listing each stat individually.
  */
 
-static flag_desc stat_flags_desc[] = {
-	{TR1_STR, "STR"},
-	{TR1_INT, "INT"},
-	{TR1_WIS, "WIS"},
-	{TR1_DEX, "DEX"},
-	{TR1_CON, "CON"},
-	{TR1_CHR, "CHR"}
+static const flag_desc stat_flags_desc[] =
+{
+	{ TR1_STR,        "STR" },
+	{ TR1_INT,        "INT" },
+	{ TR1_WIS,        "WIS" },
+	{ TR1_DEX,        "DEX" },
+	{ TR1_CON,        "CON" },
+	{ TR1_CHR,        "CHR" }
 };
 
 /*
@@ -467,29 +448,31 @@ static flag_desc stat_flags_desc[] = {
  * which may be affected by an object's pval
  */
 
-static flag_desc pval_flags1_desc[] = {
-	{TR1_STEALTH, "Stealth"},
-	{TR1_SEARCH, "Searching"},
-	{TR1_INFRA, "Infravision"},
-	{TR1_TUNNEL, "Tunneling"},
-	{TR1_BLOWS, "Attacks"},
-	{TR1_SPEED, "Speed"}
+static const flag_desc pval_flags1_desc[] =
+{
+	{ TR1_STEALTH,    "Stealth" },
+	{ TR1_SEARCH,     "Searching" },
+	{ TR1_INFRA,      "Infravision" },
+	{ TR1_TUNNEL,     "Tunneling" },
+	{ TR1_BLOWS,      "Attacks" },
+	{ TR1_SPEED,      "Speed" }
 };
 
 /*
  * Slaying preferences for weapons
  */
 
-static flag_desc slay_flags_desc[] = {
-	{TR1_SLAY_ANIMAL, "Animal"},
-	{TR1_SLAY_EVIL, "Evil"},
-	{TR1_SLAY_UNDEAD, "Undead"},
-	{TR1_SLAY_DEMON, "Demon"},
-	{TR1_SLAY_ORC, "Orc"},
-	{TR1_SLAY_TROLL, "Troll"},
-	{TR1_SLAY_GIANT, "Giant"},
-	{TR1_SLAY_DRAGON, "Dragon"},
-	{TR1_KILL_DRAGON, "Xdragon"}
+static const flag_desc slay_flags_desc[] =
+{
+	{ TR1_SLAY_ANIMAL,        "Animal" },
+	{ TR1_SLAY_EVIL,          "Evil" },
+	{ TR1_SLAY_UNDEAD,        "Undead" },
+	{ TR1_SLAY_DEMON,         "Demon" },
+	{ TR1_SLAY_ORC,           "Orc" },
+	{ TR1_SLAY_TROLL,         "Troll" },
+	{ TR1_SLAY_GIANT,         "Giant" },
+	{ TR1_SLAY_DRAGON,        "Dragon" },
+	{ TR1_KILL_DRAGON,        "Xdragon" }
 };
 
 /*
@@ -500,75 +483,80 @@ static flag_desc slay_flags_desc[] = {
  * brands. It does seem to fit in with the brands and slaying
  * more than the miscellaneous section.
  */
-static flag_desc brand_flags_desc[] = {
-	{TR1_BRAND_ACID, "Acid Brand"},
-	{TR1_BRAND_ELEC, "Lightning Brand"},
-	{TR1_BRAND_FIRE, "Flame Tongue"},
-	{TR1_BRAND_COLD, "Frost Brand"},
-	{TR1_BRAND_POIS, "Poisoned"},
+static const flag_desc brand_flags_desc[] =
+{
+	{ TR1_BRAND_ACID,         "Acid Brand" },
+	{ TR1_BRAND_ELEC,         "Lightning Brand" },
+	{ TR1_BRAND_FIRE,         "Flame Tongue" },
+	{ TR1_BRAND_COLD,         "Frost Brand" },
+	{ TR1_BRAND_POIS,         "Poisoned" },
 
-	{TR1_CHAOTIC, "Mark of Chaos"},
-	{TR1_VAMPIRIC, "Vampiric"},
-	{TR1_IMPACT, "Earthquake impact on hit"},
-	{TR1_VORPAL, "Very sharp"},
+	{ TR1_CHAOTIC,            "Mark of Chaos" },
+	{ TR1_VAMPIRIC,           "Vampiric" },
+	{ TR1_IMPACT,             "Earthquake impact on hit" },
+	{ TR1_VORPAL,             "Very sharp" },
 };
 
 
 /*
  * The 15 resistables
  */
-static const flag_desc resist_flags_desc[] = {
-	{TR2_RES_ACID, "Acid"},
-	{TR2_RES_ELEC, "Lightning"},
-	{TR2_RES_FIRE, "Fire"},
-	{TR2_RES_COLD, "Cold"},
-	{TR2_RES_POIS, "Poison"},
-	{TR2_RES_FEAR, "Fear"},
-	{TR2_RES_LITE, "Light"},
-	{TR2_RES_DARK, "Dark"},
-	{TR2_RES_BLIND, "Blindness"},
-	{TR2_RES_CONF, "Confusion"},
-	{TR2_RES_SOUND, "Sound"},
-	{TR2_RES_SHARDS, "Shards"},
-	{TR2_RES_NETHER, "Nether"},
-	{TR2_RES_NEXUS, "Nexus"},
-	{TR2_RES_CHAOS, "Chaos"},
-	{TR2_RES_DISEN, "Disenchantment"},
+static const flag_desc resist_flags_desc[] =
+{
+	{ TR2_RES_ACID,   "Acid" },
+	{ TR2_RES_ELEC,   "Lightning" },
+	{ TR2_RES_FIRE,   "Fire" },
+	{ TR2_RES_COLD,   "Cold" },
+	{ TR2_RES_POIS,   "Poison" },
+	{ TR2_RES_FEAR,   "Fear"},
+	{ TR2_RES_LITE,   "Light" },
+	{ TR2_RES_DARK,   "Dark" },
+	{ TR2_RES_BLIND,  "Blindness" },
+	{ TR2_RES_CONF,   "Confusion" },
+	{ TR2_RES_SOUND,  "Sound" },
+	{ TR2_RES_SHARDS, "Shards" },
+	{ TR2_RES_NETHER, "Nether" },
+	{ TR2_RES_NEXUS,  "Nexus" },
+	{ TR2_RES_CHAOS,  "Chaos" },
+	{ TR2_RES_DISEN,  "Disenchantment" },
 };
 
 /*
  * Elemental immunities (along with poison)
  */
 
-static const flag_desc immune_flags_desc[] = {
-	{TR2_IM_ACID, "Acid"},
-	{TR2_IM_ELEC, "Lightning"},
-	{TR2_IM_FIRE, "Fire"},
-	{TR2_IM_COLD, "Cold"},
+static const flag_desc immune_flags_desc[] =
+{
+	{ TR2_IM_ACID,    "Acid" },
+	{ TR2_IM_ELEC,    "Lightning" },
+	{ TR2_IM_FIRE,    "Fire" },
+	{ TR2_IM_COLD,    "Cold" },
 };
 
 /*
  * Sustain stats -  these are given their "own" line in the
  * spoiler file, mainly for simplicity
  */
-static const flag_desc sustain_flags_desc[] = {
-	{TR2_SUST_STR, "STR"},
-	{TR2_SUST_INT, "INT"},
-	{TR2_SUST_WIS, "WIS"},
-	{TR2_SUST_DEX, "DEX"},
-	{TR2_SUST_CON, "CON"},
-	{TR2_SUST_CHR, "CHR"},
+static const flag_desc sustain_flags_desc[] =
+{
+	{ TR2_SUST_STR,   "STR" },
+	{ TR2_SUST_INT,   "INT" },
+	{ TR2_SUST_WIS,   "WIS" },
+	{ TR2_SUST_DEX,   "DEX" },
+	{ TR2_SUST_CON,   "CON" },
+	{ TR2_SUST_CHR,   "CHR" },
 };
 
 /*
  * Miscellaneous magic given by an object's "flags2" field
  */
 
-static const flag_desc misc_flags2_desc[] = {
-	{TR2_THROW, "Throwing"},
-	{TR2_REFLECT, "Reflection"},
-	{TR2_FREE_ACT, "Free Action"},
-	{TR2_HOLD_LIFE, "Hold Life"},
+static const flag_desc misc_flags2_desc[] =
+{
+	{ TR2_THROW,      "Throwing" },
+	{ TR2_REFLECT,    "Reflection" },
+	{ TR2_FREE_ACT,   "Free Action" },
+	{ TR2_HOLD_LIFE,  "Hold Life" },
 };
 
 /*
@@ -578,21 +566,21 @@ static const flag_desc misc_flags2_desc[] = {
  * are handled "directly" -- see analyze_misc_magic()
  */
 
-static const flag_desc misc_flags3_desc[] = {
-	{TR3_SH_FIRE, "Fiery Aura"},
-	{TR3_SH_ELEC, "Electric Aura"},
-	{TR3_NO_TELE, "Prevent Teleportation"},
-	{TR3_NO_MAGIC, "Anti-Magic"},
-	{TR3_WRAITH, "Wraith Form"},
-	{TR3_FEATHER, "Levitation"},
-	{TR3_SEE_INVIS, "See Invisible"},
-	{TR3_TELEPATHY, "ESP"},
-	{TR3_SLOW_DIGEST, "Slow Digestion"},
-	{TR3_REGEN, "Regeneration"},
-	{TR3_XTRA_SHOTS, "+1 Extra Shot"}, /* always +1? */
-	{TR3_DRAIN_EXP, "Drains Experience"},
-	{TR3_AGGRAVATE, "Aggravates"},
-	{TR3_BLESSED, "Blessed Blade"},
+static const flag_desc misc_flags3_desc[] =
+{
+	{ TR3_SH_FIRE,            "Fiery Aura" },
+	{ TR3_SH_ELEC,            "Electric Aura" },
+	{ TR3_NO_TELE,            "Prevent Teleportation" },
+	{ TR3_NO_MAGIC,           "Anti-Magic" },
+	{ TR3_FEATHER,            "Levitation" },
+	{ TR3_SEE_INVIS,          "See Invisible" },
+	{ TR3_TELEPATHY,          "ESP" },
+	{ TR3_SLOW_DIGEST,        "Slow Digestion" },
+	{ TR3_REGEN,              "Regeneration" },
+	{ TR3_XTRA_SHOTS,         "+1 Extra Shot" },        /* always +1? */
+	{ TR3_DRAIN_EXP,          "Drains Experience" },
+	{ TR3_AGGRAVATE,          "Aggravates" },
+	{ TR3_BLESSED,            "Blessed Blade" },
 };
 
 
@@ -621,10 +609,9 @@ typedef struct
 	 * This list includes extra attacks, for simplicity.
 	 */
 	cptr pval_affects[N_ELEMENTS(stat_flags_desc) - 1 +
-		N_ELEMENTS(pval_flags1_desc) + 1];
+			  N_ELEMENTS(pval_flags1_desc) + 1];
 
-}
-pval_info_type;
+} pval_info_type;
 
 
 /*
@@ -634,7 +621,6 @@ pval_info_type;
  * various magical powers. The "ignore X" traits are not noted since
  * all artifacts ignore "normal" destruction.
  */
-
 typedef struct
 {
 	/* "The Longsword Dragonsmiter (6d4) (+20, +25)" */
@@ -656,20 +642,20 @@ typedef struct
 	cptr resistances[N_ELEMENTS(resist_flags_desc) + 1];
 
 	/* A list of stats sustained by an object */
-	cptr sustains[N_ELEMENTS(sustain_flags_desc) - 1 + 1];
+	cptr sustains[N_ELEMENTS(sustain_flags_desc)  - 1 + 1];
 
 	/* A list of various magical qualities an object may have */
-	cptr misc_magic[N_ELEMENTS(misc_flags2_desc) +
-		N_ELEMENTS(misc_flags3_desc) + 1 /* Permanent Light */  + 1	/* type of curse */
-		 + 1]; /* sentinel NULL */
+	cptr misc_magic[N_ELEMENTS(misc_flags2_desc) + N_ELEMENTS(misc_flags3_desc) +
+			1 +      /* Permanent Light */
+			1 +      /* type of curse */
+			1];     /* sentinel NULL */
 
 	/* A string describing an artifact's activation */
 	cptr activation;
 
 	/* "Level 20, Rarity 30, 3.0 lbs, 20000 Gold" */
 	char misc_desc[80];
-}
-obj_desc_list;
+} obj_desc_list;
 
 
 /*
@@ -677,8 +663,7 @@ obj_desc_list;
  */
 static void spoiler_out_n_chars(int n, char c)
 {
-	while (--n >= 0)
-		fputc(c, fff);
+	while (--n >= 0) fputc(c, fff);
 }
 
 
@@ -713,14 +698,14 @@ static void spoiler_underline(cptr str)
  *
  * The possibly updated description pointer is returned.
  */
-static cptr *spoiler_flag_aux(const u32b art_flags,
-	const flag_desc * flag_ptr, cptr * desc_ptr, const int n_elmnts)
+static cptr *spoiler_flag_aux(const u32b flags, const flag_desc *flag_ptr,
+			      cptr *desc_ptr, const int n_elmnts)
 {
 	int i;
 
 	for (i = 0; i < n_elmnts; ++i)
 	{
-		if (art_flags & flag_ptr[i].flag)
+		if (flags & flag_ptr[i].flag)
 		{
 			*desc_ptr++ = flag_ptr[i].desc;
 		}
@@ -733,7 +718,7 @@ static cptr *spoiler_flag_aux(const u32b art_flags,
 /*
  * Acquire a "basic" description "The Cloak of Death [1,+10]"
  */
-static void analyze_general(object_type * o_ptr, char *desc_ptr)
+static void analyze_general(const object_type *o_ptr, char *desc_ptr)
 {
 	/* Get a "useful" description of the object */
 	object_desc_store(desc_ptr, o_ptr, TRUE, 1);
@@ -744,10 +729,10 @@ static void analyze_general(object_type * o_ptr, char *desc_ptr)
  * List "player traits" altered by an artifact's pval. These include stats,
  * speed, infravision, tunneling, stealth, searching, and extra attacks.
  */
-static void analyze_pval(object_type * o_ptr, pval_info_type * p_ptr)
+static void analyze_pval(const object_type *o_ptr, pval_info_type *p_ptr)
 {
-	const u32b all_stats =
-		(TR1_STR | TR1_INT | TR1_WIS | TR1_DEX | TR1_CON | TR1_CHR);
+	const u32b all_stats = (TR1_STR | TR1_INT | TR1_WIS |
+				TR1_DEX | TR1_CON | TR1_CHR);
 
 	u32b f1, f2, f3;
 
@@ -778,15 +763,15 @@ static void analyze_pval(object_type * o_ptr, pval_info_type * p_ptr)
 	/* Are any stats affected? */
 	else if (f1 & all_stats)
 	{
-		affects_list =
-			spoiler_flag_aux(f1, stat_flags_desc, affects_list,
-			N_ELEMENTS(stat_flags_desc));
+		affects_list = spoiler_flag_aux(f1, stat_flags_desc,
+						affects_list,
+						N_ELEMENTS(stat_flags_desc));
 	}
 
 	/* And now the "rest" */
-	affects_list =
-		spoiler_flag_aux(f1, pval_flags1_desc, affects_list,
-		N_ELEMENTS(pval_flags1_desc));
+	affects_list = spoiler_flag_aux(f1, pval_flags1_desc,
+					affects_list,
+					N_ELEMENTS(pval_flags1_desc));
 
 	/* Terminate the description list */
 	*affects_list = NULL;
@@ -794,30 +779,28 @@ static void analyze_pval(object_type * o_ptr, pval_info_type * p_ptr)
 
 
 /* Note the slaying specialties of a weapon */
-static void analyze_slay(object_type * o_ptr, cptr * slay_list)
+static void analyze_slay(const object_type *o_ptr, cptr *slay_list)
 {
 	u32b f1, f2, f3;
 
 	object_flags(o_ptr, &f1, &f2, &f3);
 
-	slay_list =
-		spoiler_flag_aux(f1, slay_flags_desc, slay_list,
-		N_ELEMENTS(slay_flags_desc));
+	slay_list = spoiler_flag_aux(f1, slay_flags_desc, slay_list,
+				     N_ELEMENTS(slay_flags_desc));
 
 	/* Terminate the description list */
 	*slay_list = NULL;
 }
 
 /* Note an object's elemental brands */
-static void analyze_brand(object_type * o_ptr, cptr * brand_list)
+static void analyze_brand(const object_type *o_ptr, cptr *brand_list)
 {
 	u32b f1, f2, f3;
 
 	object_flags(o_ptr, &f1, &f2, &f3);
 
-	brand_list =
-		spoiler_flag_aux(f1, brand_flags_desc, brand_list,
-		N_ELEMENTS(brand_flags_desc));
+	brand_list = spoiler_flag_aux(f1, brand_flags_desc, brand_list,
+				      N_ELEMENTS(brand_flags_desc));
 
 	/* Terminate the description list */
 	*brand_list = NULL;
@@ -825,15 +808,14 @@ static void analyze_brand(object_type * o_ptr, cptr * brand_list)
 
 
 /* Note the resistances granted by an object */
-static void analyze_resist(object_type * o_ptr, cptr * resist_list)
+static void analyze_resist(const object_type *o_ptr, cptr *resist_list)
 {
 	u32b f1, f2, f3;
 
 	object_flags(o_ptr, &f1, &f2, &f3);
 
-	resist_list =
-		spoiler_flag_aux(f2, resist_flags_desc, resist_list,
-		N_ELEMENTS(resist_flags_desc));
+	resist_list = spoiler_flag_aux(f2, resist_flags_desc,
+				       resist_list, N_ELEMENTS(resist_flags_desc));
 
 	/* Terminate the description list */
 	*resist_list = NULL;
@@ -841,15 +823,14 @@ static void analyze_resist(object_type * o_ptr, cptr * resist_list)
 
 
 /* Note the immunities granted by an object */
-static void analyze_immune(object_type * o_ptr, cptr * immune_list)
+static void analyze_immune(const object_type *o_ptr, cptr *immune_list)
 {
 	u32b f1, f2, f3;
 
 	object_flags(o_ptr, &f1, &f2, &f3);
 
-	immune_list =
-		spoiler_flag_aux(f2, immune_flags_desc, immune_list,
-		N_ELEMENTS(immune_flags_desc));
+	immune_list = spoiler_flag_aux(f2, immune_flags_desc,
+				       immune_list, N_ELEMENTS(immune_flags_desc));
 
 	/* Terminate the description list */
 	*immune_list = NULL;
@@ -857,11 +838,10 @@ static void analyze_immune(object_type * o_ptr, cptr * immune_list)
 
 /* Note which stats an object sustains */
 
-static void analyze_sustains(object_type * o_ptr, cptr * sustain_list)
+static void analyze_sustains(const object_type *o_ptr, cptr *sustain_list)
 {
-	const u32b all_sustains =
-		(TR2_SUST_STR | TR2_SUST_INT | TR2_SUST_WIS | TR2_SUST_DEX |
-		TR2_SUST_CON | TR2_SUST_CHR);
+	const u32b all_sustains = (TR2_SUST_STR | TR2_SUST_INT | TR2_SUST_WIS |
+				   TR2_SUST_DEX | TR2_SUST_CON | TR2_SUST_CHR);
 
 	u32b f1, f2, f3;
 
@@ -876,9 +856,9 @@ static void analyze_sustains(object_type * o_ptr, cptr * sustain_list)
 	/* Should we bother? */
 	else if ((f2 & all_sustains))
 	{
-		sustain_list =
-			spoiler_flag_aux(f2, sustain_flags_desc, sustain_list,
-			N_ELEMENTS(sustain_flags_desc));
+		sustain_list = spoiler_flag_aux(f2, sustain_flags_desc,
+						sustain_list,
+						N_ELEMENTS(sustain_flags_desc));
 	}
 
 	/* Terminate the description list */
@@ -890,24 +870,22 @@ static void analyze_sustains(object_type * o_ptr, cptr * sustain_list)
  * Note miscellaneous powers bestowed by an artifact such as see invisible,
  * free action, permanent light, etc.
  */
-static void analyze_misc_magic(object_type * o_ptr, cptr * misc_list)
+static void analyze_misc_magic(const object_type *o_ptr, cptr *misc_list)
 {
 	u32b f1, f2, f3;
 
 	object_flags(o_ptr, &f1, &f2, &f3);
 
-	misc_list =
-		spoiler_flag_aux(f2, misc_flags2_desc, misc_list,
-		N_ELEMENTS(misc_flags2_desc));
+	misc_list = spoiler_flag_aux(f2, misc_flags2_desc, misc_list,
+				     N_ELEMENTS(misc_flags2_desc));
 
-	misc_list =
-		spoiler_flag_aux(f3, misc_flags3_desc, misc_list,
-		N_ELEMENTS(misc_flags3_desc));
+	misc_list = spoiler_flag_aux(f3, misc_flags3_desc, misc_list,
+				     N_ELEMENTS(misc_flags3_desc));
 
 	/*
 	 * Artifact lights -- large radius light.
 	 */
-	if ((o_ptr->tval == TV_LITE) && artifact_p(o_ptr))
+	if ((o_ptr->tval == TV_LITE) && (o_ptr->flags3 & TR3_LITE))
 	{
 		*misc_list++ = "Permanent Light(3)";
 	}
@@ -915,7 +893,7 @@ static void analyze_misc_magic(object_type * o_ptr, cptr * misc_list)
 	/*
 	 * Glowing artifacts -- small radius light.
 	 */
-	if (f3 & (TR3_LITE))
+	else if (f3 & (TR3_LITE))
 	{
 		*misc_list++ = "Permanent Light(1)";
 	}
@@ -957,20 +935,25 @@ static void analyze_misc_magic(object_type * o_ptr, cptr * misc_list)
  * Determine the minimum depth an artifact can appear, its rarity, its weight,
  * and its value in gold pieces
  */
-static void analyze_misc(object_type * o_ptr, char *misc_desc)
+static void analyze_misc(const object_type *o_ptr, char *misc_desc)
 {
-	artifact_type *a_ptr = &a_info[o_ptr->name1];
+	artifact_type *a_ptr;
+
+	/* Only look at artifacts */
+	if (o_ptr->activate < 128) return;
+
+	a_ptr = &a_info[o_ptr->activate - 128];
 
 	sprintf(misc_desc, "Level %u, Rarity %u, %d.%d lbs, %ld Gold",
-		a_ptr->level, a_ptr->rarity, a_ptr->weight / 10,
-		a_ptr->weight % 10, a_ptr->cost);
+		(uint)a_ptr->level, (uint)a_ptr->rarity,
+		a_ptr->weight / 10, a_ptr->weight % 10, a_ptr->cost);
 }
 
 
 /*
  * Fill in an object description structure for a given object
  */
-static void object_analyze(object_type * o_ptr, obj_desc_list * desc_ptr)
+static void object_analyze(const object_type *o_ptr, obj_desc_list *desc_ptr)
 {
 	analyze_general(o_ptr, desc_ptr->description);
 
@@ -991,6 +974,12 @@ static void object_analyze(object_type * o_ptr, obj_desc_list * desc_ptr)
 	analyze_misc(o_ptr, desc_ptr->misc_desc);
 
 	desc_ptr->activation = item_activation(o_ptr);
+
+	if (streq("nothing", desc_ptr->activation))
+	{
+		/* Display nothing, if there is no activation */
+		desc_ptr->activation = "";
+	}
 }
 
 
@@ -998,17 +987,11 @@ static void print_header(void)
 {
 	char buf[80];
 
-#ifndef FAKE_VERSION
-	sprintf(buf, "Artifact Spoilers for Angband Version %d.%d.%d",
-		VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
+	sprintf(buf, "Artifact Spoilers for %s Version %s",
+	        VERSION_NAME, VERSION_STRING);
 	spoiler_underline(buf);
-#else /* FAKE_VERSION */
-	sprintf(buf, "Artifact Spoilers for Zangband Version %d.%d.%d",
-		FAKE_VER_MAJOR, FAKE_VER_MINOR, FAKE_VER_PATCH);
-	spoiler_underline(buf);
-#endif /* FAKE_VERSION */
-
 }
+
 
 /*
  * This is somewhat ugly.
@@ -1049,14 +1032,13 @@ static void print_header(void)
 #define LIST_SEP ';'
 
 
-static void spoiler_outlist(cptr header, cptr * list, char separator)
+static void spoiler_outlist(cptr header, cptr *list, char separator)
 {
 	int line_len, buf_len;
-	char line[MAX_LINE_LEN + 1], buf[80];
+	char line[MAX_LINE_LEN+1], buf[80];
 
 	/* Ignore an empty list */
-	if (*list == NULL)
-		return;
+	if (*list == NULL) return;
 
 	/* This function always indents */
 	strcpy(line, INDENT1);
@@ -1109,7 +1091,7 @@ static void spoiler_outlist(cptr header, cptr * list, char separator)
 			 * item separator.
 			 */
 			if ((line_len > 1) && (line[line_len - 1] == ' ') &&
-				(line[line_len - 2] == LIST_SEP))
+			    (line[line_len - 2] == LIST_SEP))
 			{
 				/* Ignore space and separator */
 				line[line_len - 2] = '\0';
@@ -1134,8 +1116,7 @@ static void spoiler_outlist(cptr header, cptr * list, char separator)
 		}
 
 		/* Advance, with break */
-		if (!*++list)
-			break;
+		if (!*++list) break;
 	}
 
 	/* Write what's left to the spoiler file */
@@ -1143,9 +1124,10 @@ static void spoiler_outlist(cptr header, cptr * list, char separator)
 }
 
 
-/* Create a spoiler file entry for an artifact */
-
-static void spoiler_print_art(obj_desc_list * art_ptr)
+/*
+ * Create a spoiler file entry for an artifact
+ */
+static void spoiler_print_art(obj_desc_list *art_ptr)
 {
 	pval_info_type *pval_ptr = &art_ptr->pval_info;
 
@@ -1191,31 +1173,30 @@ static void spoiler_print_art(obj_desc_list * art_ptr)
 /*
  * Hack -- Create a "forged" artifact
  */
-static bool make_fake_artifact(object_type * o_ptr, int name1)
+static bool make_fake_artifact(object_type *o_ptr, int a_idx)
 {
 	int i;
 
-	artifact_type *a_ptr = &a_info[name1];
-
+	artifact_type *a_ptr = &a_info[a_idx];
 
 	/* Ignore "empty" artifacts */
-	if (!a_ptr->name)
-		return FALSE;
+	if (!a_ptr->name) return FALSE;
 
 	/* Acquire the "kind" index */
 	i = lookup_kind(a_ptr->tval, a_ptr->sval);
 
 	/* Oops */
-	if (!i)
-		return (FALSE);
+	if (!i) return (FALSE);
 
 	/* Create the artifact */
 	object_prep(o_ptr, i);
 
-	/* Save the name */
-	o_ptr->name1 = name1;
+	/* Save the artifact flags */
+	o_ptr->flags1 |= a_ptr->flags1;
+	o_ptr->flags2 |= a_ptr->flags2;
+	o_ptr->flags3 |= a_ptr->flags3;
 
-	/* Extract the fields */
+	/* Set the fields */
 	o_ptr->pval = a_ptr->pval;
 	o_ptr->ac = a_ptr->ac;
 	o_ptr->dd = a_ptr->dd;
@@ -1224,6 +1205,18 @@ static bool make_fake_artifact(object_type * o_ptr, int name1)
 	o_ptr->to_h = a_ptr->to_h;
 	o_ptr->to_d = a_ptr->to_d;
 	o_ptr->weight = a_ptr->weight;
+
+	/* Mega-Hack -- set activation */
+	o_ptr->activate = a_idx + 128;
+
+	/* Do not make another one */
+	a_ptr->cur_num = 1;
+
+	/* Hack: Some artifacts get random extra powers */
+	random_artifact_resistance(o_ptr);
+	
+	/* Save the inscription */
+	o_ptr->xtra_name = quark_add(a_name + a_ptr->name);
 
 	/* Success */
 	return (TRUE);
@@ -1281,8 +1274,7 @@ static void spoil_artifact(cptr fname)
 			artifact_type *a_ptr = &a_info[j];
 
 			/* We only want objects in the current group */
-			if (a_ptr->tval != group_artifact[i].tval)
-				continue;
+			if (a_ptr->tval != group_artifact[i].tval) continue;
 
 			/* Get local object */
 			q_ptr = &forge;
@@ -1291,8 +1283,7 @@ static void spoil_artifact(cptr fname)
 			object_wipe(q_ptr);
 
 			/* Attempt to "forge" the artifact */
-			if (!make_fake_artifact(q_ptr, j))
-				continue;
+			if (!make_fake_artifact(q_ptr, j)) continue;
 
 			/* Analyze the artifact */
 			object_analyze(q_ptr, &artifact);
@@ -1303,11 +1294,13 @@ static void spoil_artifact(cptr fname)
 	}
 
 	/* Check for errors */
-	if (ferror(fff) || my_fclose(fff))
+	if (ferror(fff))
 	{
 		msg_print("Cannot close spoiler file.");
 		return;
 	}
+	
+	my_fclose(fff);
 
 	/* Message */
 	msg_print("Successfully created a spoiler file.");
@@ -1355,22 +1348,13 @@ static void spoil_mon_desc(cptr fname)
 	}
 
 	/* Dump the header */
-
-#ifndef FAKE_VERSION
-	fprintf(fff, "Monster Spoilers for Angband Version %d.%d.%d\n",
-		VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
-	fprintf(fff, "------------------------------------------\n\n");
-#else
-	fprintf(fff, "Monster Spoilers for Zangband Version %d.%d.%d\n",
-		FAKE_VER_MAJOR, FAKE_VER_MINOR, FAKE_VER_PATCH);
-	fprintf(fff, "------------------------------------------\n\n");
-#endif
-
-	/* Dump the header */
-	fprintf(fff, "%-40.40s%4s%4s%6s%8s%4s  %11.11s\n", "Name", "Lev",
-		"Rar", "Spd", "Hp", "Ac", "Visual Info");
-	fprintf(fff, "%-40.40s%4s%4s%6s%8s%4s  %11.11s\n", "----", "---",
-		"---", "---", "--", "--", "-----------");
+	fprintf(fff, "Monster Spoilers for %s Version %s\n",
+	        VERSION_NAME, VERSION_STRING);
+	fprintf(fff, "-------------------------------------------\n\n");
+	fprintf(fff, "%-40.40s%4s%4s%6s%8s%4s  %11.11s\n",
+		"Name", "Lev", "Rar", "Spd", "Hp", "Ac", "Visual Info");
+	fprintf(fff, "%-40.40s%4s%4s%6s%8s%4s  %11.11s\n",
+		"----", "---", "---", "---", "--", "--", "-----------");
 
 
 	/* Allocate the "who" array */
@@ -1382,8 +1366,7 @@ static void spoil_mon_desc(cptr fname)
 		monster_race *r_ptr = &r_info[i];
 
 		/* Use that monster */
-		if (r_ptr->name)
-			who[n++] = i;
+		if (r_ptr->name) who[n++] = i;
 	}
 
 	/* Select the sort method */
@@ -1417,10 +1400,10 @@ static void spoil_mon_desc(cptr fname)
 
 
 		/* Level */
-		sprintf(lev, "%d", r_ptr->level);
+		sprintf(lev, "%d", (int)r_ptr->level);
 
 		/* Rarity */
-		sprintf(rar, "%d", r_ptr->rarity);
+		sprintf(rar, "%d", (int)r_ptr->rarity);
 
 		/* Speed */
 		if (r_ptr->speed >= 110)
@@ -1438,24 +1421,23 @@ static void spoil_mon_desc(cptr fname)
 		/* Hitpoints */
 		if ((r_ptr->flags1 & (RF1_FORCE_MAXHP)) || (r_ptr->hside == 1))
 		{
-			sprintf(hp, "%d", r_ptr->hdice * r_ptr->hside);
+			sprintf(hp, "%d", (int)r_ptr->hdice * r_ptr->hside);
 		}
 		else
 		{
-			sprintf(hp, "%dd%d", r_ptr->hdice, r_ptr->hside);
+			sprintf(hp, "%dd%d", (int)r_ptr->hdice, (int)r_ptr->hside);
 		}
 
 
 		/* Experience */
-		sprintf(exp, "%ld", (long) (r_ptr->mexp));
+		sprintf(exp, "%ld", (long)(r_ptr->mexp));
 
 		/* Hack -- use visual instead */
-		sprintf(exp, "%s '%c'", attr_to_text(r_ptr->d_attr),
-			r_ptr->d_char);
+		sprintf(exp, "%s '%c'", attr_to_text(r_ptr->d_attr), r_ptr->d_char);
 
 		/* Dump the info */
-		fprintf(fff, "%-40.40s%4s%4s%6s%8s%4s  %11.11s\n", nam, lev, rar,
-			spd, hp, ac, exp);
+		fprintf(fff, "%-40.40s%4s%4s%6s%8s%4s  %11.11s\n",
+			nam, lev, rar, spd, hp, ac, exp);
 	}
 
 	/* Free the "who" array */
@@ -1464,13 +1446,14 @@ static void spoil_mon_desc(cptr fname)
 	/* End it */
 	fprintf(fff, "\n");
 
-
 	/* Check for errors */
-	if (ferror(fff) || my_fclose(fff))
+	if (ferror(fff))
 	{
 		msg_print("Cannot close spoiler file.");
 		return;
 	}
+	
+	my_fclose(fff);
 
 	/* Worked */
 	msg_print("Successfully created a spoiler file.");
@@ -1488,8 +1471,12 @@ static void spoil_mon_desc(cptr fname)
 /*
  * Pronoun arrays
  */
-static cptr wd_che[3] = { "It", "He", "She" };
-static cptr wd_lhe[3] = { "it", "he", "she" };
+static cptr wd_che[3] =
+{ "It", "He", "She" };
+
+static cptr wd_lhe[3] =
+{ "it", "he", "she" };
+
 
 /*
  * Buffer text to the given file. (-SHAWN-)
@@ -1511,12 +1498,9 @@ static void spoil_out(cptr str)
 	/* Special handling for "new sequence" */
 	if (!str)
 	{
-		if (roff_p != roff_buf)
-			roff_p--;
-		while (*roff_p == ' ' && roff_p != roff_buf)
-			roff_p--;
-		if (roff_p == roff_buf)
-			fprintf(fff, "\n");
+		if (roff_p != roff_buf) roff_p--;
+		while (*roff_p == ' ' && roff_p != roff_buf) roff_p--;
+		if (roff_p == roff_buf) fprintf(fff, "\n");
 		else
 		{
 			*(roff_p + 1) = '\0';
@@ -1534,12 +1518,9 @@ static void spoil_out(cptr str)
 		char ch = *str;
 		int wrap = (ch == '\n');
 
-		if (!isprint(ch))
-			ch = ' ';
-		if (roff_p >= roff_buf + 75)
-			wrap = 1;
-		if ((ch == ' ') && (roff_p + 2 >= roff_buf + 75))
-			wrap = 1;
+		if (!isprint(ch)) ch = ' ';
+		if (roff_p >= roff_buf + 75) wrap = 1;
+		if ((ch == ' ') && (roff_p + 2 >= roff_buf + 75)) wrap = 1;
 
 		/* Handle line-wrap */
 		if (wrap)
@@ -1554,15 +1535,13 @@ static void spoil_out(cptr str)
 			fprintf(fff, "%s\n", roff_buf);
 			roff_s = NULL;
 			roff_p = roff_buf;
-			while (*r)
-				*roff_p++ = *r++;
+			while (*r) *roff_p++ = *r++;
 		}
 
 		/* Save the char */
 		if ((roff_p > roff_buf) || (ch != ' '))
 		{
-			if (ch == ' ')
-				roff_s = roff_p;
+			if (ch == ' ') roff_s = roff_p;
 			*roff_p++ = ch;
 		}
 	}
@@ -1579,7 +1558,7 @@ static void spoil_mon_info(cptr fname)
 	bool breath, magic, sin;
 	cptr p, q;
 	cptr vp[64];
-	u32b flags1, flags2, flags3, flags4, flags5, flags6;
+	u32b flags1, flags2, flags3, flags4, flags5, flags6, flags7;
 
 	u16b why = 2;
 	s16b *who;
@@ -1603,16 +1582,10 @@ static void spoil_mon_info(cptr fname)
 
 
 	/* Dump the header */
-#ifndef FAKE_VERSION
-	sprintf(buf, "Monster Spoilers for Angband Version %d.%d.%d\n",
-		VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
-#else
-	sprintf(buf, "Monster Spoilers for Zangband Version %d.%d.%d\n",
-		FAKE_VER_MAJOR, FAKE_VER_MINOR, FAKE_VER_PATCH);
-#endif
-
-	spoil_out(buf);
-	spoil_out("------------------------------------------\n\n");
+	sprintf(buf, "Monster Spoilers for %s Version %s",
+	        VERSION_NAME, VERSION_STRING);
+	spoiler_underline(buf);
+	spoiler_blanklines(1);
 
 	/* Allocate the "who" array */
 	C_MAKE(who, max_r_idx, s16b);
@@ -1623,8 +1596,7 @@ static void spoil_mon_info(cptr fname)
 		monster_race *r_ptr = &r_info[i];
 
 		/* Use that monster */
-		if (r_ptr->name)
-			who[count++] = i;
+		if (r_ptr->name) who[count++] = i;
 	}
 
 	/* Select the sort method */
@@ -1647,16 +1619,14 @@ static void spoil_mon_info(cptr fname)
 		flags4 = r_ptr->flags4;
 		flags5 = r_ptr->flags5;
 		flags6 = r_ptr->flags6;
+		flags7 = r_ptr->flags7;
 		breath = FALSE;
 		magic = FALSE;
 
 		/* Extract a gender (if applicable) */
-		if (flags1 & (RF1_FEMALE))
-			msex = 2;
-		else if (flags1 & (RF1_MALE))
-			msex = 1;
-		else
-			msex = 0;
+		if (flags1 & (RF1_FEMALE)) msex = 2;
+		else if (flags1 & (RF1_MALE)) msex = 1;
+		else msex = 0;
 
 
 		/* Prefix */
@@ -1674,7 +1644,7 @@ static void spoil_mon_info(cptr fname)
 		}
 
 		/* Name */
-		sprintf(buf, "%s  (", (r_name + r_ptr->name)); /* ---)--- */
+		sprintf(buf, "%s  (", (r_name + r_ptr->name));  /* ---)--- */
 		spoil_out(buf);
 
 		/* Color */
@@ -1694,11 +1664,11 @@ static void spoil_mon_info(cptr fname)
 		spoil_out(buf);
 
 		/* Level */
-		sprintf(buf, "Lev:%d  ", r_ptr->level);
+		sprintf(buf, "Lev:%d  ", (int)r_ptr->level);
 		spoil_out(buf);
 
 		/* Rarity */
-		sprintf(buf, "Rar:%d  ", r_ptr->rarity);
+		sprintf(buf, "Rar:%d  ", (int)r_ptr->rarity);
 		spoil_out(buf);
 
 		/* Speed */
@@ -1715,11 +1685,11 @@ static void spoil_mon_info(cptr fname)
 		/* Hitpoints */
 		if ((flags1 & (RF1_FORCE_MAXHP)) || (r_ptr->hside == 1))
 		{
-			sprintf(buf, "Hp:%d  ", r_ptr->hdice * r_ptr->hside);
+			sprintf(buf, "Hp:%d  ", ((int)r_ptr->hdice) * r_ptr->hside);
 		}
 		else
 		{
-			sprintf(buf, "Hp:%dd%d  ", r_ptr->hdice, r_ptr->hside);
+			sprintf(buf, "Hp:%dd%d  ", (int)r_ptr->hdice, (int)r_ptr->hside);
 		}
 		spoil_out(buf);
 
@@ -1728,7 +1698,7 @@ static void spoil_mon_info(cptr fname)
 		spoil_out(buf);
 
 		/* Experience */
-		sprintf(buf, "Exp:%ld\n", (long) (r_ptr->mexp));
+		sprintf(buf, "Exp:%ld\n", (long)(r_ptr->mexp));
 		spoil_out(buf);
 
 
@@ -1739,31 +1709,19 @@ static void spoil_mon_info(cptr fname)
 
 		spoil_out("This");
 
-		if (flags2 & (RF2_ELDRITCH_HORROR))
-			spoil_out(" sanity-blasting");
-		if (flags3 & (RF3_ANIMAL))
-			spoil_out(" natural");
-		if (flags3 & (RF3_EVIL))
-			spoil_out(" evil");
-		if (flags3 & (RF3_GOOD))
-			spoil_out(" good");
-		if (flags3 & (RF3_UNDEAD))
-			spoil_out(" undead");
+		if (flags2 & (RF2_XXX_1)) spoil_out (" something");
+		if (flags3 & (RF3_ANIMAL)) spoil_out(" natural");
+		if (flags3 & (RF3_EVIL)) spoil_out(" evil");
+		if (flags3 & (RF3_GOOD)) spoil_out(" good");
+		if (flags3 & (RF3_UNDEAD)) spoil_out(" undead");
 
-		if (flags3 & (RF3_DRAGON))
-			spoil_out(" dragon");
-		else if (flags3 & (RF3_DEMON))
-			spoil_out(" demon");
-		else if (flags3 & (RF3_GIANT))
-			spoil_out(" giant");
-		else if (flags3 & (RF3_TROLL))
-			spoil_out(" troll");
-		else if (flags3 & (RF3_ORC))
-			spoil_out(" orc");
-		else if (flags3 & (RF3_AMBERITE))
-			spoil_out(" Amberite");
-		else
-			spoil_out(" creature");
+		if (flags3 & (RF3_DRAGON)) spoil_out(" dragon");
+		else if (flags3 & (RF3_DEMON)) spoil_out(" demon");
+		else if (flags3 & (RF3_GIANT)) spoil_out(" giant");
+		else if (flags3 & (RF3_TROLL)) spoil_out(" troll");
+		else if (flags3 & (RF3_ORC)) spoil_out(" orc");
+		else if (flags3 & (RF3_AMBERITE)) spoil_out (" Amberite");
+		else spoil_out(" creature");
 
 		spoil_out(" moves");
 
@@ -1793,8 +1751,7 @@ static void spoil_mon_info(cptr fname)
 
 		if (!r_ptr->level || (flags1 & (RF1_FORCE_DEPTH)))
 		{
-			sprintf(buf, "%s is never found out of depth.  ",
-				wd_che[msex]);
+			sprintf(buf, "%s is never found out of depth.  ", wd_che[msex]);
 			spoil_out(buf);
 		}
 
@@ -1818,8 +1775,7 @@ static void spoil_mon_info(cptr fname)
 
 		if (flags2 & (RF2_AURA_ELEC))
 		{
-			sprintf(buf, "%s is surrounded by electricity.  ",
-				wd_che[msex]);
+			sprintf(buf, "%s is surrounded by electricity.  ", wd_che[msex]);
 			spoil_out(buf);
 		}
 
@@ -1833,46 +1789,34 @@ static void spoil_mon_info(cptr fname)
 		{
 			sprintf(buf, "%s usually appears with ", wd_che[msex]);
 			spoil_out(buf);
-			if (flags1 & (RF1_ESCORTS))
-				spoil_out("escorts.  ");
-			else
-				spoil_out("an escort.  ");
+			if (flags1 & (RF1_ESCORTS)) spoil_out("escorts.  ");
+			else spoil_out("an escort.  ");
 		}
 
-		if ((flags1 & RF1_FRIEND) || (flags1 & RF1_FRIENDS))
+		if (flags1 & (RF1_CHAR_MIMIC))
 		{
-			sprintf(buf, "%s usually appears in groups.  ", wd_che[msex]);
+			sprintf(buf, "%s is a mimic.  ", wd_che[msex]);
 			spoil_out(buf);
 		}
 
 		/* Collect inate attacks */
 		vn = 0;
-		if (flags4 & RF4_SHRIEK)
-			vp[vn++] = "shriek for help";
-		if (flags4 & RF4_XXX3)
-			vp[vn++] = "do something";
-		if (flags4 & RF4_ROCKET)
-			vp[vn++] = "shoot a rocket";
-		if (flags4 & RF4_ARROW_1)
-			vp[vn++] = "fire arrows";
-		if (flags4 & RF4_ARROW_2)
-			vp[vn++] = "fire arrows";
-		if (flags4 & RF4_ARROW_3)
-			vp[vn++] = "fire missiles";
-		if (flags4 & RF4_ARROW_4)
-			vp[vn++] = "fire missiles";
+		if (flags4 & RF4_SHRIEK)  vp[vn++] = "shriek for help";
+		if (flags4 & RF4_ELDRITCH_HORROR) vp[vn++] = "blast your sanity";
+		if (flags4 & RF4_ROCKET)  vp[vn++] = "shoot a rocket";
+		if (flags4 & RF4_ARROW_1) vp[vn++] = "fire arrows";
+		if (flags4 & RF4_ARROW_2) vp[vn++] = "fire arrows";
+		if (flags4 & RF4_ARROW_3) vp[vn++] = "fire missiles";
+		if (flags4 & RF4_ARROW_4) vp[vn++] = "fire missiles";
 
 		if (vn)
 		{
 			spoil_out(wd_che[msex]);
 			for (i = 0; i < vn; i++)
 			{
-				if (!i)
-					spoil_out(" may ");
-				else if (i < vn - 1)
-					spoil_out(", ");
-				else
-					spoil_out(" or ");
+				if (!i) spoil_out(" may ");
+				else if (i < vn-1) spoil_out(", ");
+				else spoil_out(" or ");
 				spoil_out(vp[i]);
 			}
 			spoil_out(".  ");
@@ -1880,50 +1824,28 @@ static void spoil_mon_info(cptr fname)
 
 		/* Collect breaths */
 		vn = 0;
-		if (flags4 & (RF4_BR_ACID))
-			vp[vn++] = "acid";
-		if (flags4 & (RF4_BR_ELEC))
-			vp[vn++] = "lightning";
-		if (flags4 & (RF4_BR_FIRE))
-			vp[vn++] = "fire";
-		if (flags4 & (RF4_BR_COLD))
-			vp[vn++] = "frost";
-		if (flags4 & (RF4_BR_POIS))
-			vp[vn++] = "poison";
-		if (flags4 & (RF4_BR_NETH))
-			vp[vn++] = "nether";
-		if (flags4 & (RF4_BR_LITE))
-			vp[vn++] = "light";
-		if (flags4 & (RF4_BR_DARK))
-			vp[vn++] = "darkness";
-		if (flags4 & (RF4_BR_CONF))
-			vp[vn++] = "confusion";
-		if (flags4 & (RF4_BR_SOUN))
-			vp[vn++] = "sound";
-		if (flags4 & (RF4_BR_CHAO))
-			vp[vn++] = "chaos";
-		if (flags4 & (RF4_BR_DISE))
-			vp[vn++] = "disenchantment";
-		if (flags4 & (RF4_BR_NEXU))
-			vp[vn++] = "nexus";
-		if (flags4 & (RF4_BR_TIME))
-			vp[vn++] = "time";
-		if (flags4 & (RF4_BR_INER))
-			vp[vn++] = "inertia";
-		if (flags4 & (RF4_BR_GRAV))
-			vp[vn++] = "gravity";
-		if (flags4 & (RF4_BR_SHAR))
-			vp[vn++] = "shards";
-		if (flags4 & (RF4_BR_PLAS))
-			vp[vn++] = "plasma";
-		if (flags4 & (RF4_BR_WALL))
-			vp[vn++] = "force";
-		if (flags4 & (RF4_BR_MANA))
-			vp[vn++] = "mana";
-		if (flags4 & (RF4_BR_NUKE))
-			vp[vn++] = "toxic waste";
-		if (flags4 & (RF4_BR_DISI))
-			vp[vn++] = "disintegration";
+		if (flags4 & (RF4_BR_ACID)) vp[vn++] = "acid";
+		if (flags4 & (RF4_BR_ELEC)) vp[vn++] = "lightning";
+		if (flags4 & (RF4_BR_FIRE)) vp[vn++] = "fire";
+		if (flags4 & (RF4_BR_COLD)) vp[vn++] = "frost";
+		if (flags4 & (RF4_BR_POIS)) vp[vn++] = "poison";
+		if (flags4 & (RF4_BR_NETH)) vp[vn++] = "nether";
+		if (flags4 & (RF4_BR_LITE)) vp[vn++] = "light";
+		if (flags4 & (RF4_BR_DARK)) vp[vn++] = "darkness";
+		if (flags4 & (RF4_BR_CONF)) vp[vn++] = "confusion";
+		if (flags4 & (RF4_BR_SOUN)) vp[vn++] = "sound";
+		if (flags4 & (RF4_BR_CHAO)) vp[vn++] = "chaos";
+		if (flags4 & (RF4_BR_DISE)) vp[vn++] = "disenchantment";
+		if (flags4 & (RF4_BR_NEXU)) vp[vn++] = "nexus";
+		if (flags4 & (RF4_BR_TIME)) vp[vn++] = "time";
+		if (flags4 & (RF4_BR_INER)) vp[vn++] = "inertia";
+		if (flags4 & (RF4_BR_GRAV)) vp[vn++] = "gravity";
+		if (flags4 & (RF4_BR_SHAR)) vp[vn++] = "shards";
+		if (flags4 & (RF4_BR_PLAS)) vp[vn++] = "plasma";
+		if (flags4 & (RF4_BR_WALL)) vp[vn++] = "force";
+		if (flags4 & (RF4_BR_MANA)) vp[vn++] = "mana";
+		if (flags4 & (RF4_BR_NUKE)) vp[vn++] = "toxic waste";
+		if (flags4 & (RF4_BR_DISI)) vp[vn++] = "disintegration";
 
 		if (vn)
 		{
@@ -1931,152 +1853,82 @@ static void spoil_mon_info(cptr fname)
 			spoil_out(wd_che[msex]);
 			for (i = 0; i < vn; i++)
 			{
-				if (!i)
-					spoil_out(" may breathe ");
-				else if (i < vn - 1)
-					spoil_out(", ");
-				else
-					spoil_out(" or ");
+				if (!i) spoil_out(" may breathe ");
+				else if (i < vn-1) spoil_out(", ");
+				else spoil_out(" or ");
 				spoil_out(vp[i]);
 			}
-			if (flags2 & (RF2_POWERFUL))
-				spoil_out(" powerfully");
+			if (flags2 & (RF2_POWERFUL)) spoil_out(" powerfully");
 		}
 
 		/* Collect spells */
 		vn = 0;
-		if (flags5 & (RF5_BA_ACID))
-			vp[vn++] = "produce acid balls";
-		if (flags5 & (RF5_BA_ELEC))
-			vp[vn++] = "produce lightning balls";
-		if (flags5 & (RF5_BA_FIRE))
-			vp[vn++] = "produce fire balls";
-		if (flags5 & (RF5_BA_COLD))
-			vp[vn++] = "produce frost balls";
-		if (flags5 & (RF5_BA_POIS))
-			vp[vn++] = "produce poison balls";
-		if (flags5 & (RF5_BA_NETH))
-			vp[vn++] = "produce nether balls";
-		if (flags5 & (RF5_BA_WATE))
-			vp[vn++] = "produce water balls";
-		if (flags4 & (RF4_BA_NUKE))
-			vp[vn++] = "produce balls of radiation";
-		if (flags5 & (RF5_BA_MANA))
-			vp[vn++] = "produce mana storms";
-		if (flags5 & (RF5_BA_DARK))
-			vp[vn++] = "produce darkness storms";
-		if (flags4 & (RF4_BA_CHAO))
-			vp[vn++] = "invoke raw Logrus";
-		if (flags6 & (RF6_HAND_DOOM))
-			vp[vn++] = "invoke the Hand of Doom";
-		if (flags5 & (RF5_DRAIN_MANA))
-			vp[vn++] = "drain mana";
-		if (flags5 & (RF5_MIND_BLAST))
-			vp[vn++] = "cause mind blasting";
-		if (flags5 & (RF5_BRAIN_SMASH))
-			vp[vn++] = "cause brain smashing";
-		if (flags5 & (RF5_CAUSE_1))
-			vp[vn++] = "cause light wounds and cursing";
-		if (flags5 & (RF5_CAUSE_2))
-			vp[vn++] = "cause serious wounds and cursing";
-		if (flags5 & (RF5_CAUSE_3))
-			vp[vn++] = "cause critical wounds and cursing";
-		if (flags5 & (RF5_CAUSE_4))
-			vp[vn++] = "cause mortal wounds";
-		if (flags5 & (RF5_BO_ACID))
-			vp[vn++] = "produce acid bolts";
-		if (flags5 & (RF5_BO_ELEC))
-			vp[vn++] = "produce lightning bolts";
-		if (flags5 & (RF5_BO_FIRE))
-			vp[vn++] = "produce fire bolts";
-		if (flags5 & (RF5_BO_COLD))
-			vp[vn++] = "produce frost bolts";
-		if (flags5 & (RF5_BO_POIS))
-			vp[vn++] = "produce poison bolts";
-		if (flags5 & (RF5_BO_NETH))
-			vp[vn++] = "produce nether bolts";
-		if (flags5 & (RF5_BO_WATE))
-			vp[vn++] = "produce water bolts";
-		if (flags5 & (RF5_BO_MANA))
-			vp[vn++] = "produce mana bolts";
-		if (flags5 & (RF5_BO_PLAS))
-			vp[vn++] = "produce plasma bolts";
-		if (flags5 & (RF5_BO_ICEE))
-			vp[vn++] = "produce ice bolts";
-		if (flags5 & (RF5_MISSILE))
-			vp[vn++] = "produce magic missiles";
-		if (flags5 & (RF5_SCARE))
-			vp[vn++] = "terrify";
-		if (flags5 & (RF5_BLIND))
-			vp[vn++] = "blind";
-		if (flags5 & (RF5_CONF))
-			vp[vn++] = "confuse";
-		if (flags5 & (RF5_SLOW))
-			vp[vn++] = "slow";
-		if (flags5 & (RF5_HOLD))
-			vp[vn++] = "paralyze";
-		if (flags6 & (RF6_HASTE))
-			vp[vn++] = "haste-self";
-		if (flags6 & (RF6_HEAL))
-			vp[vn++] = "heal-self";
-		if (flags6 & (RF6_INVULNER))
-			vp[vn++] = "make invulnerable";
-		if (flags6 & (RF6_BLINK))
-			vp[vn++] = "blink-self";
-		if (flags6 & (RF6_TPORT))
-			vp[vn++] = "teleport-self";
-		if (flags6 & (RF6_XXX3))
-			vp[vn++] = "do something";
-		if (flags6 & (RF6_XXX4))
-			vp[vn++] = "do something";
-		if (flags6 & (RF6_TELE_TO))
-			vp[vn++] = "teleport to";
-		if (flags6 & (RF6_TELE_AWAY))
-			vp[vn++] = "teleport away";
-		if (flags6 & (RF6_TELE_LEVEL))
-			vp[vn++] = "teleport level";
-		if (flags6 & (RF6_XXX5))
-			vp[vn++] = "do something";
-		if (flags6 & (RF6_DARKNESS))
-			vp[vn++] = "create darkness";
-		if (flags6 & (RF6_TRAPS))
-			vp[vn++] = "create traps";
-		if (flags6 & (RF6_FORGET))
-			vp[vn++] = "cause amnesia";
-		if (flags6 & (RF6_RAISE_DEAD))
-			vp[vn++] = "raise dead";
-		if (flags6 & (RF6_S_MONSTER))
-			vp[vn++] = "summon a monster";
-		if (flags6 & (RF6_S_MONSTERS))
-			vp[vn++] = "summon monsters";
-		if (flags6 & (RF6_S_KIN))
-			vp[vn++] = "summon aid";
-		if (flags6 & (RF6_S_ANT))
-			vp[vn++] = "summon ants";
-		if (flags6 & (RF6_S_SPIDER))
-			vp[vn++] = "summon spiders";
-		if (flags6 & (RF6_S_HOUND))
-			vp[vn++] = "summon hounds";
-		if (flags6 & (RF6_S_HYDRA))
-			vp[vn++] = "summon hydras";
-		if (flags6 & (RF6_S_ANGEL))
-			vp[vn++] = "summon an angel";
-		if (flags6 & (RF6_S_DEMON))
-			vp[vn++] = "summon a demon";
-		if (flags6 & (RF6_S_UNDEAD))
-			vp[vn++] = "summon an undead";
-		if (flags6 & (RF6_S_DRAGON))
-			vp[vn++] = "summon a dragon";
-		if (flags6 & (RF6_S_HI_UNDEAD))
-			vp[vn++] = "summon greater undead";
-		if (flags6 & (RF6_S_HI_DRAGON))
-			vp[vn++] = "summon ancient dragons";
-		if (flags6 & (RF6_S_CYBER))
-			vp[vn++] = "summon Cyberdemons";
-		if (flags6 & (RF6_S_AMBERITES))
-			vp[vn++] = "summon Lords of Amber";
-		if (flags6 & (RF6_S_UNIQUE))
-			vp[vn++] = "summon unique monsters";
+		if (flags5 & (RF5_BA_ACID))           vp[vn++] = "produce acid balls";
+		if (flags5 & (RF5_BA_ELEC))           vp[vn++] = "produce lightning balls";
+		if (flags5 & (RF5_BA_FIRE))           vp[vn++] = "produce fire balls";
+		if (flags5 & (RF5_BA_COLD))           vp[vn++] = "produce frost balls";
+		if (flags5 & (RF5_BA_POIS))           vp[vn++] = "produce poison balls";
+		if (flags5 & (RF5_BA_NETH))           vp[vn++] = "produce nether balls";
+		if (flags5 & (RF5_BA_WATE))           vp[vn++] = "produce water balls";
+		if (flags4 & (RF4_BA_NUKE))           vp[vn++] = "produce balls of radiation";
+		if (flags5 & (RF5_BA_MANA))           vp[vn++] = "produce mana storms";
+		if (flags5 & (RF5_BA_DARK))           vp[vn++] = "produce darkness storms";
+		if (flags4 & (RF4_BA_CHAO))           vp[vn++] = "invoke raw Logrus";
+		if (flags6 & (RF6_HAND_DOOM))         vp[vn++] = "invoke the Hand of Doom";
+		if (flags5 & (RF5_DRAIN_MANA))        vp[vn++] = "drain mana";
+		if (flags5 & (RF5_MIND_BLAST))        vp[vn++] = "cause mind blasting";
+		if (flags5 & (RF5_BRAIN_SMASH))       vp[vn++] = "cause brain smashing";
+		if (flags5 & (RF5_CAUSE_1))           vp[vn++] = "cause light wounds and cursing";
+		if (flags5 & (RF5_CAUSE_2))           vp[vn++] = "cause serious wounds and cursing";
+		if (flags5 & (RF5_CAUSE_3))           vp[vn++] = "cause critical wounds and cursing";
+		if (flags5 & (RF5_CAUSE_4))           vp[vn++] = "cause mortal wounds";
+		if (flags5 & (RF5_BO_ACID))           vp[vn++] = "produce acid bolts";
+		if (flags5 & (RF5_BO_ELEC))           vp[vn++] = "produce lightning bolts";
+		if (flags5 & (RF5_BO_FIRE))           vp[vn++] = "produce fire bolts";
+		if (flags5 & (RF5_BO_COLD))           vp[vn++] = "produce frost bolts";
+		if (flags5 & (RF5_BO_POIS))           vp[vn++] = "produce poison bolts";
+		if (flags5 & (RF5_BO_NETH))           vp[vn++] = "produce nether bolts";
+		if (flags5 & (RF5_BO_WATE))           vp[vn++] = "produce water bolts";
+		if (flags5 & (RF5_BO_MANA))           vp[vn++] = "produce mana bolts";
+		if (flags5 & (RF5_BO_PLAS))           vp[vn++] = "produce plasma bolts";
+		if (flags5 & (RF5_BO_ICEE))           vp[vn++] = "produce ice bolts";
+		if (flags5 & (RF5_MISSILE))           vp[vn++] = "produce magic missiles";
+		if (flags5 & (RF5_SCARE))             vp[vn++] = "terrify";
+		if (flags5 & (RF5_BLIND))             vp[vn++] = "blind";
+		if (flags5 & (RF5_CONF))              vp[vn++] = "confuse";
+		if (flags5 & (RF5_SLOW))              vp[vn++] = "slow";
+		if (flags5 & (RF5_HOLD))              vp[vn++] = "paralyze";
+		if (flags6 & (RF6_HASTE))             vp[vn++] = "haste-self";
+		if (flags6 & (RF6_HEAL))              vp[vn++] = "heal-self";
+		if (flags6 & (RF6_INVULNER))          vp[vn++] = "make invulnerable";
+		if (flags6 & (RF6_BLINK))             vp[vn++] = "blink-self";
+		if (flags6 & (RF6_TPORT))             vp[vn++] = "teleport-self";
+		if (flags6 & (RF6_XXX3))              vp[vn++] = "do something";
+		if (flags6 & (RF6_XXX4))              vp[vn++] = "do something";
+		if (flags6 & (RF6_TELE_TO))           vp[vn++] = "teleport to";
+		if (flags6 & (RF6_TELE_AWAY))         vp[vn++] = "teleport away";
+		if (flags6 & (RF6_TELE_LEVEL))        vp[vn++] = "teleport level";
+		if (flags6 & (RF6_XXX5))              vp[vn++] = "do something";
+		if (flags6 & (RF6_DARKNESS))          vp[vn++] = "create darkness";
+		if (flags6 & (RF6_TRAPS))             vp[vn++] = "create traps";
+		if (flags6 & (RF6_FORGET))            vp[vn++] = "cause amnesia";
+		if (flags6 & (RF6_RAISE_DEAD))        vp[vn++] = "raise dead";
+		if (flags6 & (RF6_S_MONSTER))         vp[vn++] = "summon a monster";
+		if (flags6 & (RF6_S_MONSTERS))        vp[vn++] = "summon monsters";
+		if (flags6 & (RF6_S_KIN))             vp[vn++] = "summon aid";
+		if (flags6 & (RF6_S_ANT))             vp[vn++] = "summon ants";
+		if (flags6 & (RF6_S_SPIDER))          vp[vn++] = "summon spiders";
+		if (flags6 & (RF6_S_HOUND))           vp[vn++] = "summon hounds";
+		if (flags6 & (RF6_S_HYDRA))           vp[vn++] = "summon hydras";
+		if (flags6 & (RF6_S_ANGEL))           vp[vn++] = "summon an angel";
+		if (flags6 & (RF6_S_DEMON))           vp[vn++] = "summon a demon";
+		if (flags6 & (RF6_S_UNDEAD))          vp[vn++] = "summon an undead";
+		if (flags6 & (RF6_S_DRAGON))          vp[vn++] = "summon a dragon";
+		if (flags6 & (RF6_S_HI_UNDEAD))       vp[vn++] = "summon greater undead";
+		if (flags6 & (RF6_S_HI_DRAGON))       vp[vn++] = "summon ancient dragons";
+		if (flags6 & (RF6_S_CYBER))           vp[vn++] = "summon Cyberdemons";
+		if (flags6 & (RF6_S_AMBERITES))       vp[vn++] = "summon Lords of Amber";
+		if (flags6 & (RF6_S_UNIQUE))          vp[vn++] = "summon unique monsters";
 
 		if (vn)
 		{
@@ -2092,17 +1944,13 @@ static void spoil_mon_info(cptr fname)
 			}
 
 			spoil_out(" magical, casting spells");
-			if (flags2 & (RF2_SMART))
-				spoil_out(" intelligently");
+			if (flags2 & (RF2_SMART)) spoil_out(" intelligently");
 
 			for (i = 0; i < vn; i++)
 			{
-				if (!i)
-					spoil_out(" which ");
-				else if (i < vn - 1)
-					spoil_out(", ");
-				else
-					spoil_out(" or ");
+				if (!i) spoil_out(" which ");
+				else if (i < vn-1) spoil_out(", ");
+				else spoil_out(" or ");
 				spoil_out(vp[i]);
 			}
 		}
@@ -2116,34 +1964,24 @@ static void spoil_mon_info(cptr fname)
 
 		/* Collect special abilities. */
 		vn = 0;
-		if (flags2 & (RF2_OPEN_DOOR))
-			vp[vn++] = "open doors";
-		if (flags2 & (RF2_BASH_DOOR))
-			vp[vn++] = "bash down doors";
-		if (flags2 & (RF2_PASS_WALL))
-			vp[vn++] = "pass through walls";
-		if (flags2 & (RF2_KILL_WALL))
-			vp[vn++] = "bore through walls";
-		if (flags2 & (RF2_MOVE_BODY))
-			vp[vn++] = "push past weaker monsters";
-		if (flags2 & (RF2_KILL_BODY))
-			vp[vn++] = "destroy weaker monsters";
-		if (flags2 & (RF2_TAKE_ITEM))
-			vp[vn++] = "pick up objects";
-		if (flags2 & (RF2_KILL_ITEM))
-			vp[vn++] = "destroy objects";
+		if (flags2 & (RF2_OPEN_DOOR)) vp[vn++] = "open doors";
+		if (flags2 & (RF2_BASH_DOOR)) vp[vn++] = "bash down doors";
+		if (flags2 & (RF2_PASS_WALL)) vp[vn++] = "pass through walls";
+		if (flags2 & (RF2_KILL_WALL)) vp[vn++] = "bore through walls";
+		if (flags2 & (RF2_MOVE_BODY)) vp[vn++] = "push past weaker monsters";
+		if (flags2 & (RF2_KILL_BODY)) vp[vn++] = "destroy weaker monsters";
+		if (flags2 & (RF2_TAKE_ITEM)) vp[vn++] = "pick up objects";
+		if (flags2 & (RF2_KILL_ITEM)) vp[vn++] = "destroy objects";
+		if (flags7 & (RF7_LITE_1 | RF7_LITE_2)) vp[vn++] = "carrys a light";
 
 		if (vn)
 		{
 			spoil_out(wd_che[msex]);
 			for (i = 0; i < vn; i++)
 			{
-				if (!i)
-					spoil_out(" can ");
-				else if (i < vn - 1)
-					spoil_out(", ");
-				else
-					spoil_out(" and ");
+				if (!i) spoil_out(" can ");
+				else if (i < vn-1) spoil_out(", ");
+				else spoil_out(" and ");
 				spoil_out(vp[i]);
 			}
 			spoil_out(".  ");
@@ -2182,26 +2020,19 @@ static void spoil_mon_info(cptr fname)
 
 		/* Collect susceptibilities */
 		vn = 0;
-		if (flags3 & (RF3_HURT_ROCK))
-			vp[vn++] = "rock remover";
-		if (flags3 & (RF3_HURT_LITE))
-			vp[vn++] = "bright light";
-		if (flags3 & (RF3_HURT_FIRE))
-			vp[vn++] = "fire";
-		if (flags3 & (RF3_HURT_COLD))
-			vp[vn++] = "cold";
+		if (flags3 & (RF3_HURT_ROCK)) vp[vn++] = "rock remover";
+		if (flags3 & (RF3_HURT_LITE)) vp[vn++] = "bright light";
+		if (flags3 & (RF3_HURT_FIRE)) vp[vn++] = "fire";
+		if (flags3 & (RF3_HURT_COLD)) vp[vn++] = "cold";
 
 		if (vn)
 		{
 			spoil_out(wd_che[msex]);
 			for (i = 0; i < vn; i++)
 			{
-				if (!i)
-					spoil_out(" is hurt by ");
-				else if (i < vn - 1)
-					spoil_out(", ");
-				else
-					spoil_out(" and ");
+				if (!i) spoil_out(" is hurt by ");
+				else if (i < vn-1) spoil_out(", ");
+				else spoil_out(" and ");
 				spoil_out(vp[i]);
 			}
 			spoil_out(".  ");
@@ -2209,28 +2040,20 @@ static void spoil_mon_info(cptr fname)
 
 		/* Collect immunities */
 		vn = 0;
-		if (flags3 & (RF3_IM_ACID))
-			vp[vn++] = "acid";
-		if (flags3 & (RF3_IM_ELEC))
-			vp[vn++] = "lightning";
-		if (flags3 & (RF3_IM_FIRE))
-			vp[vn++] = "fire";
-		if (flags3 & (RF3_IM_COLD))
-			vp[vn++] = "cold";
-		if (flags3 & (RF3_IM_POIS))
-			vp[vn++] = "poison";
+		if (flags3 & (RF3_IM_ACID)) vp[vn++] = "acid";
+		if (flags3 & (RF3_IM_ELEC)) vp[vn++] = "lightning";
+		if (flags3 & (RF3_IM_FIRE)) vp[vn++] = "fire";
+		if (flags3 & (RF3_IM_COLD)) vp[vn++] = "cold";
+		if (flags3 & (RF3_IM_POIS)) vp[vn++] = "poison";
 
 		if (vn)
 		{
 			spoil_out(wd_che[msex]);
 			for (i = 0; i < vn; i++)
 			{
-				if (!i)
-					spoil_out(" resists ");
-				else if (i < vn - 1)
-					spoil_out(", ");
-				else
-					spoil_out(" and ");
+				if (!i) spoil_out(" resists ");
+				else if (i < vn-1) spoil_out(", ");
+				else spoil_out(" and ");
 				spoil_out(vp[i]);
 			}
 			spoil_out(".  ");
@@ -2238,32 +2061,22 @@ static void spoil_mon_info(cptr fname)
 
 		/* Collect resistances */
 		vn = 0;
-		if (flags3 & (RF3_RES_NETH))
-			vp[vn++] = "nether";
-		if (flags3 & (RF3_RES_WATE))
-			vp[vn++] = "water";
-		if (flags3 & (RF3_RES_PLAS))
-			vp[vn++] = "plasma";
-		if (flags3 & (RF3_RES_NEXU))
-			vp[vn++] = "nexus";
-		if (flags3 & (RF3_RES_DISE))
-			vp[vn++] = "disenchantment";
-		if (flags3 & (RF3_RES_TELE))
-			vp[vn++] = "teleportation";
-		if ((flags3 & RF3_RES_TELE) && !(r_ptr->flags1 & RF1_UNIQUE))
-			vp[vn++] = "teleportation";
+		if (flags3 & (RF3_RES_NETH)) vp[vn++] = "nether";
+		if (flags3 & (RF3_RES_WATE)) vp[vn++] = "water";
+		if (flags3 & (RF3_RES_PLAS)) vp[vn++] = "plasma";
+		if (flags3 & (RF3_RES_NEXU)) vp[vn++] = "nexus";
+		if (flags3 & (RF3_RES_DISE)) vp[vn++] = "disenchantment";
+		if (flags3 & (RF3_RES_TELE)) vp[vn++] = "teleportation";
+		if ((flags3 & RF3_RES_TELE) && !(r_ptr->flags1 & RF1_UNIQUE)) vp[vn++] = "teleportation";
 
 		if (vn)
 		{
 			spoil_out(wd_che[msex]);
 			for (i = 0; i < vn; i++)
 			{
-				if (!i)
-					spoil_out(" resists ");
-				else if (i < vn - 1)
-					spoil_out(", ");
-				else
-					spoil_out(" and ");
+				if (!i) spoil_out(" resists ");
+				else if (i < vn-1) spoil_out(", ");
+				else spoil_out(" and ");
 				spoil_out(vp[i]);
 			}
 			spoil_out(".  ");
@@ -2271,74 +2084,49 @@ static void spoil_mon_info(cptr fname)
 
 		/* Collect non-effects */
 		vn = 0;
-		if (flags3 & (RF3_NO_STUN))
-			vp[vn++] = "stunned";
-		if (flags3 & (RF3_NO_FEAR))
-			vp[vn++] = "frightened";
-		if (flags3 & (RF3_NO_CONF))
-			vp[vn++] = "confused";
-		if (flags3 & (RF3_NO_SLEEP))
-			vp[vn++] = "slept";
-		if ((flags3 & RF3_RES_TELE) && (r_ptr->flags1 & RF1_UNIQUE))
-			vp[vn++] = "teleported";
+		if (flags3 & (RF3_NO_STUN)) vp[vn++] = "stunned";
+		if (flags3 & (RF3_NO_FEAR)) vp[vn++] = "frightened";
+		if (flags3 & (RF3_NO_CONF)) vp[vn++] = "confused";
+		if (flags3 & (RF3_NO_SLEEP)) vp[vn++] = "slept";
+		if ((flags3 & RF3_RES_TELE) && (r_ptr->flags1 & RF1_UNIQUE)) vp[vn++] = "teleported";
 
 		if (vn)
 		{
 			spoil_out(wd_che[msex]);
 			for (i = 0; i < vn; i++)
 			{
-				if (!i)
-					spoil_out(" cannot be ");
-				else if (i < vn - 1)
-					spoil_out(", ");
-				else
-					spoil_out(" or ");
+				if (!i) spoil_out(" cannot be ");
+				else if (i < vn-1) spoil_out(", ");
+				else spoil_out(" or ");
 				spoil_out(vp[i]);
 			}
 			spoil_out(".  ");
 		}
 
 		spoil_out(wd_che[msex]);
-		if (r_ptr->sleep > 200)
-			spoil_out(" prefers to ignore");
-		else if (r_ptr->sleep > 95)
-			spoil_out(" pays very little attention to");
-		else if (r_ptr->sleep > 75)
-			spoil_out(" pays little attention to");
-		else if (r_ptr->sleep > 45)
-			spoil_out(" tends to overlook");
-		else if (r_ptr->sleep > 25)
-			spoil_out(" takes quite a while to see");
-		else if (r_ptr->sleep > 10)
-			spoil_out(" takes a while to see");
-		else if (r_ptr->sleep > 5)
-			spoil_out(" is fairly observant of");
-		else if (r_ptr->sleep > 3)
-			spoil_out(" is observant of");
-		else if (r_ptr->sleep > 1)
-			spoil_out(" is very observant of");
-		else if (r_ptr->sleep > 0)
-			spoil_out(" is vigilant for");
-		else
-			spoil_out(" is ever vigilant for");
+		if (r_ptr->sleep > 200)     spoil_out(" prefers to ignore");
+		else if (r_ptr->sleep > 95) spoil_out(" pays very little attention to");
+		else if (r_ptr->sleep > 75) spoil_out(" pays little attention to");
+		else if (r_ptr->sleep > 45) spoil_out(" tends to overlook");
+		else if (r_ptr->sleep > 25) spoil_out(" takes quite a while to see");
+		else if (r_ptr->sleep > 10) spoil_out(" takes a while to see");
+		else if (r_ptr->sleep > 5)  spoil_out(" is fairly observant of");
+		else if (r_ptr->sleep > 3)  spoil_out(" is observant of");
+		else if (r_ptr->sleep > 1)  spoil_out(" is very observant of");
+		else if (r_ptr->sleep > 0)  spoil_out(" is vigilant for");
+		else spoil_out(" is ever vigilant for");
 
 		sprintf(buf, " intruders, which %s may notice from %d feet.  ",
 			wd_lhe[msex], 10 * r_ptr->aaf);
 		spoil_out(buf);
 
 		i = 0;
-		if (flags1 & (RF1_DROP_60))
-			i += 1;
-		if (flags1 & (RF1_DROP_90))
-			i += 2;
-		if (flags1 & (RF1_DROP_1D2))
-			i += 2;
-		if (flags1 & (RF1_DROP_2D2))
-			i += 4;
-		if (flags1 & (RF1_DROP_3D2))
-			i += 6;
-		if (flags1 & (RF1_DROP_4D2))
-			i += 8;
+		if (flags1 & (RF1_DROP_60)) i += 1;
+		if (flags1 & (RF1_DROP_90)) i += 2;
+		if (flags1 & (RF1_DROP_1D2)) i += 2;
+		if (flags1 & (RF1_DROP_2D2)) i += 4;
+		if (flags1 & (RF1_DROP_3D2)) i += 6;
+		if (flags1 & (RF1_DROP_4D2)) i += 8;
 
 		/* Drops gold and/or items */
 		if (i)
@@ -2349,8 +2137,7 @@ static void spoil_mon_info(cptr fname)
 
 			if (i == 1)
 			{
-				spoil_out(" a");
-				sin = TRUE;
+				spoil_out(" a"); sin = TRUE;
 			}
 			else if (i == 2)
 			{
@@ -2359,14 +2146,13 @@ static void spoil_mon_info(cptr fname)
 			}
 			else
 			{
-				sprintf(buf, " up to %u", i);
+				sprintf(buf, " up to %u", (uint) i);
 				spoil_out(buf);
 			}
 
 			if (flags1 & (RF1_DROP_GREAT))
 			{
-				if (sin)
-					spoil_out("n");
+				if (sin) spoil_out("n");
 				spoil_out(" exceptional object");
 			}
 			else if (flags1 & (RF1_DROP_GOOD))
@@ -2388,12 +2174,10 @@ static void spoil_mon_info(cptr fname)
 			else
 			{
 				spoil_out(" object");
-				if (i > 1)
-					spoil_out("s");
+				if (i > 1) spoil_out("s");
 				spoil_out(" or treasure");
 			}
-			if (i > 1)
-				spoil_out("s");
+			if (i > 1) spoil_out("s");
 
 			if (flags1 & (RF1_DROP_CHOSEN))
 			{
@@ -2406,15 +2190,13 @@ static void spoil_mon_info(cptr fname)
 		/* Count the actual attacks */
 		for (i = 0, j = 0; j < 4; j++)
 		{
-			if (r_ptr->blow[j].method)
-				i++;
+			if (r_ptr->blow[j].method) i++;
 		}
 
 		/* Examine the actual attacks */
 		for (k = 0, j = 0; j < 4; j++)
 		{
-			if (!r_ptr->blow[j].method)
-				continue;
+			if (!r_ptr->blow[j].method) continue;
 
 			/* No method yet */
 			p = "???";
@@ -2422,76 +2204,30 @@ static void spoil_mon_info(cptr fname)
 			/* Acquire the method */
 			switch (r_ptr->blow[j].method)
 			{
-				case RBM_HIT:
-					p = "hit";
-					break;
-				case RBM_TOUCH:
-					p = "touch";
-					break;
-				case RBM_PUNCH:
-					p = "punch";
-					break;
-				case RBM_KICK:
-					p = "kick";
-					break;
-				case RBM_CLAW:
-					p = "claw";
-					break;
-				case RBM_BITE:
-					p = "bite";
-					break;
-				case RBM_STING:
-					p = "sting";
-					break;
-				case RBM_XXX1:
-					break;
-				case RBM_BUTT:
-					p = "butt";
-					break;
-				case RBM_CRUSH:
-					p = "crush";
-					break;
-				case RBM_ENGULF:
-					p = "engulf";
-					break;
-				case RBM_CHARGE:
-					p = "charge";
-					break;
-				case RBM_CRAWL:
-					p = "crawl on you";
-					break;
-				case RBM_DROOL:
-					p = "drool on you";
-					break;
-				case RBM_SPIT:
-					p = "spit";
-					break;
-				case RBM_EXPLODE:
-					p = "explode";
-					break;
-				case RBM_GAZE:
-					p = "gaze";
-					break;
-				case RBM_WAIL:
-					p = "wail";
-					break;
-				case RBM_SPORE:
-					p = "release spores";
-					break;
-				case RBM_XXX4:
-					break;
-				case RBM_BEG:
-					p = "beg";
-					break;
-				case RBM_INSULT:
-					p = "insult";
-					break;
-				case RBM_MOAN:
-					p = "moan";
-					break;
-				case RBM_SHOW:
-					p = "sing";
-					break;
+				case RBM_HIT:    p = "hit"; break;
+				case RBM_TOUCH:  p = "touch"; break;
+				case RBM_PUNCH:  p = "punch"; break;
+				case RBM_KICK:   p = "kick"; break;
+				case RBM_CLAW:   p = "claw"; break;
+				case RBM_BITE:   p = "bite"; break;
+				case RBM_STING:  p = "sting"; break;
+				case RBM_XXX1:   break;
+				case RBM_BUTT:   p = "butt"; break;
+				case RBM_CRUSH:  p = "crush"; break;
+				case RBM_ENGULF: p = "engulf"; break;
+				case RBM_CHARGE: p = "charge"; break;
+				case RBM_CRAWL:  p = "crawl on you"; break;
+				case RBM_DROOL:  p = "drool on you"; break;
+				case RBM_SPIT:   p = "spit"; break;
+				case RBM_EXPLODE: p = "explode"; break;
+				case RBM_GAZE:   p = "gaze"; break;
+				case RBM_WAIL:   p = "wail"; break;
+				case RBM_SPORE:  p = "release spores"; break;
+				case RBM_XXX4:   break;
+				case RBM_BEG:    p = "beg"; break;
+				case RBM_INSULT: p = "insult"; break;
+				case RBM_MOAN:   p = "moan"; break;
+				case RBM_SHOW:   p = "sing"; break;
 			}
 
 
@@ -2501,99 +2237,37 @@ static void spoil_mon_info(cptr fname)
 			/* Acquire the effect */
 			switch (r_ptr->blow[j].effect)
 			{
-				case RBE_HURT:
-					q = "attack";
-					break;
-				case RBE_POISON:
-					q = "poison";
-					break;
-				case RBE_UN_BONUS:
-					q = "disenchant";
-					break;
-				case RBE_UN_POWER:
-					q = "drain charges";
-					break;
-				case RBE_EAT_GOLD:
-					q = "steal gold";
-					break;
-				case RBE_EAT_ITEM:
-					q = "steal items";
-					break;
-				case RBE_EAT_FOOD:
-					q = "eat your food";
-					break;
-				case RBE_EAT_LITE:
-					q = "absorb light";
-					break;
-				case RBE_ACID:
-					q = "shoot acid";
-					break;
-				case RBE_ELEC:
-					q = "electrocute";
-					break;
-				case RBE_FIRE:
-					q = "burn";
-					break;
-				case RBE_COLD:
-					q = "freeze";
-					break;
-				case RBE_BLIND:
-					q = "blind";
-					break;
-				case RBE_CONFUSE:
-					q = "confuse";
-					break;
-				case RBE_TERRIFY:
-					q = "terrify";
-					break;
-				case RBE_PARALYZE:
-					q = "paralyze";
-					break;
-				case RBE_LOSE_STR:
-					q = "reduce strength";
-					break;
-				case RBE_LOSE_INT:
-					q = "reduce intelligence";
-					break;
-				case RBE_LOSE_WIS:
-					q = "reduce wisdom";
-					break;
-				case RBE_LOSE_DEX:
-					q = "reduce dexterity";
-					break;
-				case RBE_LOSE_CON:
-					q = "reduce constitution";
-					break;
-				case RBE_LOSE_CHR:
-					q = "reduce charisma";
-					break;
-				case RBE_LOSE_ALL:
-					q = "reduce all stats";
-					break;
-				case RBE_SHATTER:
-					q = "shatter";
-					break;
-				case RBE_EXP_10:
-					q = "lower experience (by 10d6+)";
-					break;
-				case RBE_EXP_20:
-					q = "lower experience (by 20d6+)";
-					break;
-				case RBE_EXP_40:
-					q = "lower experience (by 40d6+)";
-					break;
-				case RBE_EXP_80:
-					q = "lower experience (by 80d6+)";
-					break;
-				case RBE_DISEASE:
-					q = "disease";
-					break;
-				case RBE_TIME:
-					q = "time";
-					break;
-				case RBE_EXP_VAMP:
-					q = "drain life force";
-					break;
+				case RBE_HURT:          q = "attack"; break;
+				case RBE_POISON:        q = "poison"; break;
+				case RBE_UN_BONUS:      q = "disenchant"; break;
+				case RBE_UN_POWER:      q = "drain charges"; break;
+				case RBE_EAT_GOLD:      q = "steal gold"; break;
+				case RBE_EAT_ITEM:      q = "steal items"; break;
+				case RBE_EAT_FOOD:      q = "eat your food"; break;
+				case RBE_EAT_LITE:      q = "absorb light"; break;
+				case RBE_ACID:          q = "shoot acid"; break;
+				case RBE_ELEC:          q = "electrocute"; break;
+				case RBE_FIRE:          q = "burn"; break;
+				case RBE_COLD:          q = "freeze"; break;
+				case RBE_BLIND:         q = "blind"; break;
+				case RBE_CONFUSE:       q = "confuse"; break;
+				case RBE_TERRIFY:       q = "terrify"; break;
+				case RBE_PARALYZE:      q = "paralyze"; break;
+				case RBE_LOSE_STR:      q = "reduce strength"; break;
+				case RBE_LOSE_INT:      q = "reduce intelligence"; break;
+				case RBE_LOSE_WIS:      q = "reduce wisdom"; break;
+				case RBE_LOSE_DEX:      q = "reduce dexterity"; break;
+				case RBE_LOSE_CON:      q = "reduce constitution"; break;
+				case RBE_LOSE_CHR:      q = "reduce charisma"; break;
+				case RBE_LOSE_ALL:      q = "reduce all stats"; break;
+				case RBE_SHATTER:       q = "shatter"; break;
+				case RBE_EXP_10:        q = "lower experience (by 10d6+)"; break;
+				case RBE_EXP_20:        q = "lower experience (by 20d6+)"; break;
+				case RBE_EXP_40:        q = "lower experience (by 40d6+)"; break;
+				case RBE_EXP_80:        q = "lower experience (by 80d6+)"; break;
+				case RBE_DISEASE:       q = "disease"; break;
+				case RBE_TIME:          q = "time"; break;
+				case RBE_EXP_VAMP:      q = "drain life force"; break;
 			}
 
 
@@ -2602,7 +2276,7 @@ static void spoil_mon_info(cptr fname)
 				spoil_out(wd_che[msex]);
 				spoil_out(" can ");
 			}
-			else if (k < i - 1)
+			else if (k < i-1)
 			{
 				spoil_out(", ");
 			}
@@ -2623,10 +2297,10 @@ static void spoil_mon_info(cptr fname)
 				{
 					spoil_out(" with damage");
 					if (r_ptr->blow[j].d_side == 1)
-						sprintf(buf, " %d", r_ptr->blow[j].d_dice);
+						sprintf(buf, " %d", (int) r_ptr->blow[j].d_dice);
 					else
-						sprintf(buf, " %dd%d", r_ptr->blow[j].d_dice,
-							r_ptr->blow[j].d_side);
+						sprintf(buf, " %dd%d",
+						(int)r_ptr->blow[j].d_dice, (int)r_ptr->blow[j].d_side);
 					spoil_out(buf);
 				}
 			}
@@ -2651,11 +2325,13 @@ static void spoil_mon_info(cptr fname)
 	C_KILL(who, max_r_idx, s16b);
 
 	/* Check for errors */
-	if (ferror(fff) || my_fclose(fff))
+	if (ferror(fff))
 	{
 		msg_print("Cannot close spoiler file.");
 		return;
 	}
+
+	 my_fclose(fff);
 
 	msg_print("Successfully created a spoiler file.");
 }
@@ -2663,6 +2339,195 @@ static void spoil_mon_info(cptr fname)
 
 
 
+/*
+ * Create a spoiler file for nutations
+ */
+static void spoil_mutation(cptr fname)
+{
+	int i;
+	char buf[1024];
+
+	const mutation_type *mut_ptr;
+
+	/* Build the filename */
+	path_build(buf, 1024, ANGBAND_DIR_USER, fname);
+
+	/* File type is "TEXT" */
+	FILE_TYPE(FILE_TYPE_TEXT);
+
+	/* Open the file */
+	fff = my_fopen(buf, "w");
+
+	/* Oops */
+	if (!fff)
+	{
+		msg_print("Cannot create spoiler file.");
+		return;
+	}
+
+	/* Dump the header */
+	sprintf(buf, "Mutation Spoilers for %s Version %s",
+	        VERSION_NAME, VERSION_STRING);
+	spoiler_underline(buf);
+	spoiler_blanklines(1);
+
+	for (i = 0; i < MUT_PER_SET * 3; i++)
+	{
+		mut_ptr = &mutations[i];
+
+		/* Headers */
+		if (i == 0)
+		{
+			/* Activatable mutations */
+			sprintf(buf, "The activatable mutations");
+			spoiler_underline(buf);
+			spoiler_blanklines(1);
+		}
+		else if (i == MUT_PER_SET)
+		{
+			/* Random mutations */
+			sprintf(buf, "Randomly activating mutations");
+			spoiler_underline(buf);
+			spoil_out(NULL);		
+		}
+		else if (i == MUT_PER_SET * 2)
+		{
+			/* Other mutations */
+			sprintf(buf, "Other mutations");
+			spoiler_underline(buf);
+			spoil_out(NULL);		
+		}
+		
+		/* Describe mutation */
+		sprintf(buf, mut_ptr->desc_text);
+		spoil_out(buf);
+
+		/* Type 1? */
+		if (i < MUT_PER_SET)
+		{
+			sprintf(buf, "- Activation: %s \n", mut_ptr->name);
+			spoil_out(buf);
+
+			sprintf(buf, "- Min. level: %d \n", (int)mut_ptr->level);
+			spoil_out(buf);
+
+			sprintf(buf, "- HP/SP Cost: %d \n", mut_ptr->cost);
+			spoil_out(buf);
+
+			sprintf(buf, "- Statistic : %3s \n", 
+				stat_names_reduced[mut_ptr->stat]);
+			spoil_out(buf);
+
+			sprintf(buf, "- Difficulty: %d \n", mut_ptr->diff);
+			spoil_out(buf);
+		}
+		
+		/* Type 2? */
+		else if (i < MUT_PER_SET * 2)
+		{
+			if (mut_ptr->chance > 0)
+			{
+				sprintf(buf, "- Chance/turn: 1-in-%d\n", mut_ptr->chance * 100);
+				spoil_out(buf);
+			}	
+		}
+
+		spoiler_blanklines(1);
+	}
+
+	/* Check for errors */
+	if (ferror(fff))
+	{
+		msg_print("Cannot close spoiler file.");
+		return;
+	}
+	
+	my_fclose(fff);
+
+	/* Message */
+	msg_print("Successfully created a spoiler file.");
+}
+
+
+/*
+ * Create a spoiler file for artifacts
+ */
+static void spoil_rac_pow(cptr fname)
+{
+	int i;
+	char buf[1024];
+
+	const mutation_type *mut_ptr;
+
+	/* Build the filename */
+	path_build(buf, 1024, ANGBAND_DIR_USER, fname);
+
+	/* File type is "TEXT" */
+	FILE_TYPE(FILE_TYPE_TEXT);
+
+	/* Open the file */
+	fff = my_fopen(buf, "w");
+
+	/* Oops */
+	if (!fff)
+	{
+		msg_print("Cannot create spoiler file.");
+		return;
+	}
+
+	/* Dump the header */
+	sprintf(buf, "Racial Powers Spoilers for %s Version %s",
+	        VERSION_NAME, VERSION_STRING);
+	spoiler_underline(buf);
+	spoiler_blanklines(1);
+
+	/* The Racial Powers */
+	sprintf(buf, "The Racial Powers");
+	spoiler_underline(buf);
+	spoiler_blanklines(1);
+
+	for (i = 0; i < MAX_RACE_POWERS; i++)
+	{
+		mut_ptr = &race_powers[i];
+
+		/* Describe power */
+		rp_ptr = &race_info[mut_ptr->which];
+		sprintf(buf, "%s", rp_ptr->title);
+		spoiler_underline(buf);
+
+		sprintf(buf, mut_ptr->desc_text);
+		spoil_out(buf);
+
+		sprintf(buf, "- Activation: %s \n", mut_ptr->name);
+		spoil_out(buf);
+
+		sprintf(buf, "- Min. level: %d \n", (int)mut_ptr->level);
+		spoil_out(buf);
+
+		sprintf(buf, "- HP/SP Cost: %d \n", mut_ptr->cost);
+		spoil_out(buf);
+
+		sprintf(buf, "- Statistic : %3s \n", stat_names_reduced[mut_ptr->stat]);
+		spoil_out(buf);
+
+		sprintf(buf, "- Difficulty: %d \n", mut_ptr->diff);
+		spoil_out(buf);
+
+		spoiler_blanklines(1);
+	}
+
+	/* Check for errors */
+	if (ferror(fff))
+	{
+		msg_print("Cannot close spoiler file.");
+		return;
+	}
+	
+	my_fclose(fff);
+
+	/* Message */
+	msg_print("Successfully created a spoiler file.");
+}
 
 
 /*
@@ -2700,6 +2565,8 @@ void do_cmd_spoilers(void)
 		prt("(2) Brief Artifact Info (artifact.spo)", 6, 5);
 		prt("(3) Brief Monster Info (mon-desc.spo)", 7, 5);
 		prt("(4) Full Monster Info (mon-info.spo)", 8, 5);
+		prt("(5) Brief Mutation Info (mutation.spo)", 9, 5);
+		prt("(6) Brief Racial Powers Info (rac-pow.spo)", 10, 5);
 
 		/* Prompt */
 		prt("Command: ", 12, 0);
@@ -2736,7 +2603,19 @@ void do_cmd_spoilers(void)
 		{
 			spoil_mon_info("mon-info.spo");
 		}
+		
+		/* Option (5) */
+		else if (i == '5')
+		{
+			spoil_mutation("mutation.spo");
+		}
 
+		/* Option (6) */
+		else if (i == '6')
+		{
+			spoil_rac_pow("rac-pow.spo");
+		}
+		
 		/* Oops */
 		else
 		{

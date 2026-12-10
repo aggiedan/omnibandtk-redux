@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/07/19 13:49:40 $ */
 /* File: h-config.h */
 
 #ifndef INCLUDED_H_CONFIG_H
@@ -40,7 +39,7 @@
 * OPTION: Compile on an IBM (automatic)
 */
 #ifndef MSDOS
-#define MSDOS
+	#define MSDOS
 #endif /* MSDOS */
 
 #endif /* USE_IBM */
@@ -154,7 +153,6 @@
 /*
  * Extract the "WINDOWS" flag from the compiler
  */
-#ifndef WIN_CYGWIN /* TNB */
 #if defined(_Windows) || defined(__WINDOWS__) || \
     defined(__WIN32__) || defined(WIN32) || \
     defined(__WINNT__) || defined(__NT__)
@@ -162,7 +160,7 @@
 #  define WINDOWS
 # endif
 #endif
-#endif /* WIN_CYGWIN -- TNB */
+
 
 
 /*
@@ -307,9 +305,19 @@
 #endif
 
 #ifdef USE_IBM
-#ifndef HAS_USLEEP
-#define HAS_USLEEP /* Set for gcc (djgpp-v2), TY */
+    #ifndef HAS_USLEEP
+    #define HAS_USLEEP /* Set for gcc (djgpp-v2), TY */
+    #endif
 #endif
+
+/*
+ * Try to use safe tempfile handling on multi-user machines.
+ *
+ * Activate this if you have mkstemp().
+ */
+#ifdef SET_UID
+/* #define HAVE_MKSTEMP */
 #endif
 
 #endif
+

@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: rr9 $ on $Date: 2000/05/18 17:29:11 $ */
 /* File: object1.c */
 
 /* Purpose: Object code, part 1 */
@@ -12,9 +11,8 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(num) z262_sound(num) /* TNB */
 
 
 /*
@@ -43,6 +41,10 @@ void reset_visuals(void)
 		/* Assume we will use the underlying values */
 		f_ptr->x_attr = f_ptr->d_attr;
 		f_ptr->x_char = f_ptr->d_char;
+		
+		/* No extra information */
+		f_ptr->w_attr = 0;
+		f_ptr->w_char = 0;
 	}
 
 	/* Extract default attr/char code for objects */
@@ -64,428 +66,112 @@ void reset_visuals(void)
 		r_ptr->x_attr = r_ptr->d_attr;
 		r_ptr->x_char = r_ptr->d_char;
 	}
-
-#if 0
-
-	/* Extract attr/chars for equippy items (by tval) */
-	for (i = 0; i < 128; i++)
+	
+	/* Extract default attr/char code for fields */
+	for (i = 0; i < max_t_idx; i++)
 	{
-		/* Extract a default attr */
-		tval_to_attr[i] = default_tval_to_attr(i);
+		field_thaum *t_ptr = &t_info[i];
 
-		/* Extract a default char */
-		tval_to_char[i] = default_tval_to_char(i);
+		/* Default attr/char */
+		t_ptr->f_attr = t_ptr->d_attr;
+		t_ptr->f_char = t_ptr->d_char;
 	}
 
-#endif
 
 	if (use_graphics)
 	{
 		/* Process "graf.prf" */
-		process_pref_file("graf.prf");
+		(void)process_pref_file("graf.prf");
 	}
 
 	/* Normal symbols */
 	else
 	{
 		/* Process "font.prf" */
-		process_pref_file("font.prf");
+		(void)process_pref_file("font.prf");
 	}
+
+	/* Reset the fake monochrome flag */
+	fake_monochrome = (!use_graphics || streq(ANGBAND_SYS, "ibm")) ? TRUE:FALSE;
+	
+	/* Fields have to notice the change of visuals. */
+	init_fields();
 }
 
 
 /*
  * Obtain the "flags" for an item
  */
-void object_flags(object_type * o_ptr, u32b * f1, u32b * f2, u32b * f3)
+void object_flags(const object_type *o_ptr, u32b *f1, u32b *f2, u32b *f3)
 {
-	object_kind *k_ptr = &k_info[o_ptr->k_idx];
+	const object_kind *k_ptr = &k_info[o_ptr->k_idx];
 
 	/* Base object */
-	(*f1) = k_ptr->flags1;
-	(*f2) = k_ptr->flags2;
-	(*f3) = k_ptr->flags3;
+	(*f1) = k_ptr->flags1 | o_ptr->flags1;
+	(*f2) = k_ptr->flags2 | o_ptr->flags2;
+	(*f3) = k_ptr->flags3 | o_ptr->flags3;
 
-	/* Artifact */
-	if (o_ptr->name1)
+	/* Remove the Moria flags */
+	if (ironman_moria)
 	{
-		artifact_type *a_ptr = &a_info[o_ptr->name1];
-
-		(*f1) = a_ptr->flags1;
-		(*f2) = a_ptr->flags2;
-		(*f3) = a_ptr->flags3;
-	}
-
-	/* Ego-item */
-	if (o_ptr->name2)
-	{
-		ego_item_type *e_ptr = &e_info[o_ptr->name2];
-
-		(*f1) |= e_ptr->flags1;
-		(*f2) |= e_ptr->flags2;
-		(*f3) |= e_ptr->flags3;
-	}
-
-	/* Random artifact ! */
-	if (o_ptr->art_flags1 || o_ptr->art_flags2 || o_ptr->art_flags3)
-	{
-		(*f1) |= o_ptr->art_flags1;
-		(*f2) |= o_ptr->art_flags2;
-		(*f3) |= o_ptr->art_flags3;
-	}
-
-	/* Extra powers */
-	if (!(o_ptr->art_name))
-	{
-		switch (o_ptr->xtra1)
-		{
-			case EGO_XTRA_SUSTAIN:
-			{
-				/* Choose a sustain */
-				switch (o_ptr->xtra2 % 6)
-				{
-					case 0:
-						(*f2) |= (TR2_SUST_STR);
-						break;
-					case 1:
-						(*f2) |= (TR2_SUST_INT);
-						break;
-					case 2:
-						(*f2) |= (TR2_SUST_WIS);
-						break;
-					case 3:
-						(*f2) |= (TR2_SUST_DEX);
-						break;
-					case 4:
-						(*f2) |= (TR2_SUST_CON);
-						break;
-					case 5:
-						(*f2) |= (TR2_SUST_CHR);
-						break;
-				}
-
-				break;
-			}
-
-			case EGO_XTRA_POWER:
-			{
-				/* Choose a power */
-				switch (o_ptr->xtra2 % 11)
-				{
-					case 0:
-						(*f2) |= (TR2_RES_BLIND);
-						break;
-					case 1:
-						(*f2) |= (TR2_RES_CONF);
-						break;
-					case 2:
-						(*f2) |= (TR2_RES_SOUND);
-						break;
-					case 3:
-						(*f2) |= (TR2_RES_SHARDS);
-						break;
-					case 4:
-						(*f2) |= (TR2_RES_NETHER);
-						break;
-					case 5:
-						(*f2) |= (TR2_RES_NEXUS);
-						break;
-					case 6:
-						(*f2) |= (TR2_RES_CHAOS);
-						break;
-					case 7:
-						(*f2) |= (TR2_RES_DISEN);
-						break;
-					case 8:
-						(*f2) |= (TR2_RES_POIS);
-						break;
-					case 9:
-						(*f2) |= (TR2_RES_DARK);
-						break;
-					case 10:
-						(*f2) |= (TR2_RES_LITE);
-						break;
-				}
-
-				break;
-			}
-
-			case EGO_XTRA_ABILITY:
-			{
-				/* Choose an ability */
-				switch (o_ptr->xtra2 % 8)
-				{
-					case 0:
-						(*f3) |= (TR3_FEATHER);
-						break;
-					case 1:
-						(*f3) |= (TR3_LITE);
-						break;
-					case 2:
-						(*f3) |= (TR3_SEE_INVIS);
-						break;
-					case 3:
-						(*f3) |= (TR3_TELEPATHY);
-						break;
-					case 4:
-						(*f3) |= (TR3_SLOW_DIGEST);
-						break;
-					case 5:
-						(*f3) |= (TR3_REGEN);
-						break;
-					case 6:
-						(*f2) |= (TR2_FREE_ACT);
-						break;
-					case 7:
-						(*f2) |= (TR2_HOLD_LIFE);
-						break;
-				}
-
-				break;
-			}
-		}
+		(*f1) &= TR1_MORIA_MASK;
+		(*f2) &= TR2_MORIA_MASK;
+		(*f3) &= TR3_MORIA_MASK;
 	}
 }
-
 
 
 /*
  * Obtain the "flags" for an item which are known to the player
  */
-void object_flags_known(object_type * o_ptr, u32b * f1, u32b * f2,
-	u32b * f3)
+void object_flags_known(const object_type *o_ptr, u32b *f1, u32b *f2, u32b *f3)
 {
-	bool spoil = FALSE;
-
-	object_kind *k_ptr = &k_info[o_ptr->k_idx];
+	const object_kind *k_ptr = &k_info[o_ptr->k_idx];
 
 	/* Clear */
 	(*f1) = (*f2) = (*f3) = 0L;
 
 	/* Must be identified */
-	if (!object_known_p(o_ptr))
-		return;
+	if (!object_known_p(o_ptr)) return;
 
 	/* Base object */
 	(*f1) = k_ptr->flags1;
 	(*f2) = k_ptr->flags2;
 	(*f3) = k_ptr->flags3;
 
-	/* Ego-item (known basic flags) */
-	if (o_ptr->name2)
-	{
-		ego_item_type *e_ptr = &e_info[o_ptr->name2];
-
-		(*f1) |= e_ptr->flags1;
-		(*f2) |= e_ptr->flags2;
-		(*f3) |= e_ptr->flags3;
-	}
-
 	/* Show modifications to stats */
-	(*f1) |=
-		(o_ptr->
-		art_flags1 & (TR1_STR | TR1_INT | TR1_WIS | TR1_DEX | TR1_CON |
-			TR1_CHR));
+	(*f1) |= (o_ptr->flags1 &
+		(TR1_STR | TR1_INT | TR1_WIS | TR1_DEX | TR1_CON | TR1_CHR));
 
 
-#ifdef SPOIL_ARTIFACTS
-	/* Full knowledge for some artifacts */
-	if (artifact_p(o_ptr) || o_ptr->art_name)
-		spoil = TRUE;
-#endif /* SPOIL_ARTIFACTS */
-
-#ifdef SPOIL_EGO_ITEMS
-	/* Full knowledge for some ego-items */
-	if (ego_item_p(o_ptr))
-		spoil = TRUE;
-#endif /* SPOIL_EGO_ITEMS */
-
-	/* Need full knowledge or spoilers */
-	if (spoil || (o_ptr->ident & IDENT_MENTAL))
+	/* Identified? */
+	if (o_ptr->ident & (IDENT_KNOWN | IDENT_MENTAL))
 	{
-		/* Artifact */
-		if (o_ptr->name1)
-		{
-			artifact_type *a_ptr = &a_info[o_ptr->name1];
-
-			(*f1) = a_ptr->flags1;
-			(*f2) = a_ptr->flags2;
-			(*f3) = a_ptr->flags3;
-		}
-
-		/* Ego-item */
-		if (o_ptr->name2)
-		{
-			ego_item_type *e_ptr = &e_info[o_ptr->name2];
-
-			(*f1) |= e_ptr->flags1;
-			(*f2) |= e_ptr->flags2;
-			(*f3) |= e_ptr->flags3;
-		}
-
-		/* Random artifact ! */
-		if (o_ptr->art_flags1 || o_ptr->art_flags2 || o_ptr->art_flags3)
-		{
-			(*f1) |= o_ptr->art_flags1;
-			(*f2) |= o_ptr->art_flags2;
-			(*f3) |= o_ptr->art_flags3;
-		}
-
-		if (!(o_ptr->art_name))
-		{
-			/* Extra powers */
-			switch (o_ptr->xtra1)
-			{
-				case EGO_XTRA_SUSTAIN:
-				{
-					/* Choose a sustain */
-					switch (o_ptr->xtra2 % 6)
-					{
-						case 0:
-							(*f2) |= (TR2_SUST_STR);
-							break;
-						case 1:
-							(*f2) |= (TR2_SUST_INT);
-							break;
-						case 2:
-							(*f2) |= (TR2_SUST_WIS);
-							break;
-						case 3:
-							(*f2) |= (TR2_SUST_DEX);
-							break;
-						case 4:
-							(*f2) |= (TR2_SUST_CON);
-							break;
-						case 5:
-							(*f2) |= (TR2_SUST_CHR);
-							break;
-					}
-
-					break;
-				}
-
-				case EGO_XTRA_POWER:
-				{
-					/* Choose a power */
-					switch (o_ptr->xtra2 % 11)
-					{
-						case 0:
-							(*f2) |= (TR2_RES_BLIND);
-							break;
-						case 1:
-							(*f2) |= (TR2_RES_CONF);
-							break;
-						case 2:
-							(*f2) |= (TR2_RES_SOUND);
-							break;
-						case 3:
-							(*f2) |= (TR2_RES_SHARDS);
-							break;
-						case 4:
-							(*f2) |= (TR2_RES_NETHER);
-							break;
-						case 5:
-							(*f2) |= (TR2_RES_NEXUS);
-							break;
-						case 6:
-							(*f2) |= (TR2_RES_CHAOS);
-							break;
-						case 7:
-							(*f2) |= (TR2_RES_DISEN);
-							break;
-						case 8:
-							(*f2) |= (TR2_RES_POIS);
-							break;
-						case 9:
-							(*f2) |= (TR2_RES_DARK);
-							break;
-						case 10:
-							(*f2) |= (TR2_RES_LITE);
-							break;
-					}
-
-					break;
-				}
-
-				case EGO_XTRA_ABILITY:
-				{
-					/* Choose an ability */
-					switch (o_ptr->xtra2 % 8)
-					{
-						case 0:
-							(*f3) |= (TR3_FEATHER);
-							break;
-						case 1:
-							(*f3) |= (TR3_LITE);
-							break;
-						case 2:
-							(*f3) |= (TR3_SEE_INVIS);
-							break;
-						case 3:
-							(*f3) |= (TR3_TELEPATHY);
-							break;
-						case 4:
-							(*f3) |= (TR3_SLOW_DIGEST);
-							break;
-						case 5:
-							(*f3) |= (TR3_REGEN);
-							break;
-						case 6:
-							(*f2) |= (TR2_FREE_ACT);
-							break;
-						case 7:
-							(*f2) |= (TR2_HOLD_LIFE);
-							break;
-					}
-
-					break;
-				}
-			}
-		}
+		/* 
+		 * *Identify* sets these flags,
+		 * and ego items have some set on creation.
+		 */
+		
+		(*f1) |= o_ptr->kn_flags1;
+		(*f2) |= o_ptr->kn_flags2;
+		(*f3) |= o_ptr->kn_flags3;
+	}
+	
+	/* Remove the Moria flags */
+	if (ironman_moria)
+	{
+		(*f1) &= TR1_MORIA_MASK;
+		(*f2) &= TR2_MORIA_MASK;
+		(*f3) &= TR3_MORIA_MASK;
 	}
 }
-
-
-/*
- * Hack -- describe an item currently in a store's inventory
- * This allows an item to *look* like the player is "aware" of it
- */
-void object_desc_store(char *buf, object_type * o_ptr, int pref, int mode)
-{
-	/* Save the "aware" flag */
-	bool hack_aware = object_aware_p(o_ptr);
-
-	/* Save the "known" flag */
-	bool hack_known = (o_ptr->ident & (IDENT_KNOWN)) ? TRUE : FALSE;
-
-
-	/* Set the "known" flag */
-	o_ptr->ident |= (IDENT_KNOWN);
-
-	/* Force "aware" for description */
-	k_info[o_ptr->k_idx].aware = TRUE;
-
-
-	/* Describe the object */
-	object_desc(buf, o_ptr, pref, mode);
-
-
-	/* Restore "aware" flag */
-	k_info[o_ptr->k_idx].aware = hack_aware;
-
-	/* Clear the known flag */
-	if (!hack_known)
-		o_ptr->ident &= ~(IDENT_KNOWN);
-}
-
-
 
 
 /*
  * Determine the "Activation" (if any) for an artifact
  * Return a string, or NULL for "no activation"
  */
-cptr item_activation(object_type * o_ptr)
+cptr item_activation(const object_type *o_ptr)
 {
 	u32b f1, f2, f3;
 
@@ -493,21 +179,11 @@ cptr item_activation(object_type * o_ptr)
 	object_flags(o_ptr, &f1, &f2, &f3);
 
 	/* Require activation ability */
-	if (!(f3 & (TR3_ACTIVATE)))
-		return ("nothing");
+	if (!(f3 & (TR3_ACTIVATE))) return ("nothing");
 
-
-	/*
-	 * We need to deduce somehow that it is a random artifact -- one
-	 * problem: It could be a random artifact which has NOT YET received
-	 * a name. Thus we eliminate other possibilities instead of checking
-	 * for art_name
-	 */
-
-	if (!(o_ptr->name1) && !(o_ptr->name2) && !(o_ptr->xtra1) &&
-		(o_ptr->xtra2))
+	if (o_ptr->activate < 128)
 	{
-		switch (o_ptr->xtra2)
+		switch (o_ptr->activate)
 		{
 			case ACT_SUNLIGHT:
 			{
@@ -515,71 +191,71 @@ cptr item_activation(object_type * o_ptr)
 			}
 			case ACT_BO_MISS_1:
 			{
-				return "magic missile (2d6) every 2 turns";
+				return "magic missile (3d6) every 2 turns";
 			}
 			case ACT_BA_POIS_1:
 			{
-				return "stinking cloud (12), rad. 3, every 4+d4 turns";
+				return "stinking cloud (25), rad. 3, every 4+d4 turns";
 			}
 			case ACT_BO_ELEC_1:
 			{
-				return "lightning bolt (4d8) every 6+d6 turns";
+				return "lightning bolt (6d8) every 6+d6 turns";
 			}
 			case ACT_BO_ACID_1:
 			{
-				return "acid bolt (5d8) every 5+d5 turns";
+				return "acid bolt (8d8) every 5+d5 turns";
 			}
 			case ACT_BO_COLD_1:
 			{
-				return "frost bolt (6d8) every 7+d7 turns";
+				return "frost bolt (9d8) every 7+d7 turns";
 			}
 			case ACT_BO_FIRE_1:
 			{
-				return "fire bolt (9d8) every 8+d8 turns";
+				return "fire bolt (11d8) every 8+d8 turns";
 			}
 			case ACT_BA_COLD_1:
 			{
-				return "ball of cold (48) every 400 turns";
+				return "ball of cold (100) every 400 turns";
 			}
 			case ACT_BA_FIRE_1:
 			{
-				return "ball of fire (72) every 400 turns";
+				return "ball of fire (150) every 400 turns";
 			}
 			case ACT_DRAIN_1:
 			{
-				return "drain life (100) every 100+d100 turns";
+				return "drain life (200) every 100+d100 turns";
 			}
 			case ACT_BA_COLD_2:
 			{
-				return "ball of cold (100) every 300 turns";
+				return "ball of cold (200) every 300 turns";
 			}
 			case ACT_BA_ELEC_2:
 			{
-				return "ball of lightning (100) every 500 turns";
+				return "ball of lightning (200) every 500 turns";
 			}
 			case ACT_DRAIN_2:
 			{
-				return "drain life (120) every 400 turns";
+				return "drain life (250) every 400 turns";
 			}
 			case ACT_VAMPIRE_1:
 			{
-				return "vampiric drain (3*50) every 400 turns";
+				return "vampiric drain (3*100) every 400 turns";
 			}
 			case ACT_BO_MISS_2:
 			{
-				return "arrows (150) every 90+d90 turns";
+				return "arrows (250) every 90+d90 turns";
 			}
 			case ACT_BA_FIRE_2:
 			{
-				return "fire ball (120) every 225+d225 turns";
+				return "fire ball (250) every 225+d225 turns";
 			}
 			case ACT_BA_COLD_3:
 			{
-				return "ball of cold (200) every 325+d325 turns";
+				return "ball of cold (400) every 325+d325 turns";
 			}
 			case ACT_BA_ELEC_3:
 			{
-				return "ball of lightning (250) every 425+d425 turns";
+				return "ball of lightning (500) every 425+d425 turns";
 			}
 			case ACT_WHIRLWIND:
 			{
@@ -587,7 +263,7 @@ cptr item_activation(object_type * o_ptr)
 			}
 			case ACT_VAMPIRE_2:
 			{
-				return "vampiric drain (3*100) every 400 turns";
+				return "vampiric drain (3*200) every 400 turns";
 			}
 			case ACT_CALL_CHAOS:
 			{
@@ -595,7 +271,7 @@ cptr item_activation(object_type * o_ptr)
 			}
 			case ACT_ROCKET:
 			{
-				return "launch rocket (120+level) every 400 turns";
+				return "launch rocket (300+level) every 400 turns";
 			}
 			case ACT_DISP_EVIL:
 			{
@@ -603,7 +279,7 @@ cptr item_activation(object_type * o_ptr)
 			}
 			case ACT_BA_MISS_3:
 			{
-				return "elemental breath (300) every 500 turns";
+				return "elemental breath (500) every 500 turns";
 			}
 			case ACT_DISP_GOOD:
 			{
@@ -687,7 +363,7 @@ cptr item_activation(object_type * o_ptr)
 			}
 			case ACT_CURE_MW:
 			{
-				return "heal 4d8 & wounds every 3+d3 turns";
+				return "heal 75 hp & wounds every 3+d3 turns";
 			}
 			case ACT_CURE_POISON:
 			{
@@ -715,13 +391,11 @@ cptr item_activation(object_type * o_ptr)
 			}
 			case ACT_BERSERK:
 			{
-				return
-					"heroism and berserk (dur 50+d50) every 100+d100 turns";
+				return "heroism and berserk (dur 50+d50) every 100+d100 turns";
 			}
 			case ACT_PROT_EVIL:
 			{
-				return
-					"protect evil (dur level*3 + d25) every 225+d225 turns";
+				return "protect evil (dur level*3 + d25) every 225+d225 turns";
 			}
 			case ACT_RESIST_ALL:
 			{
@@ -737,8 +411,7 @@ cptr item_activation(object_type * o_ptr)
 			}
 			case ACT_WRAITH:
 			{
-				return
-					"wraith form (level/2 + d(level/2)) every 1000 turns";
+				return "wraith form (level/2 + d(level/2)) every 1000 turns";
 			}
 			case ACT_INVULN:
 			{
@@ -758,8 +431,7 @@ cptr item_activation(object_type * o_ptr)
 			}
 			case ACT_DETECT_XTRA:
 			{
-				return
-					"detection, probing and identify true every 1000 turns";
+				return "detection, probing and identify true every 1000 turns";
 			}
 			case ACT_ID_FULL:
 			{
@@ -801,7 +473,11 @@ cptr item_activation(object_type * o_ptr)
 			{
 				return "dimension door every 100 turns";
 			}
-			case ACT_TELEPORT:
+			case ACT_TELEPORT_1:
+			{
+				return "teleport (range 100) every 50+d50 turns";
+			}
+			case ACT_TELEPORT_2:
 			{
 				return "teleport (range 100) every 45 turns";
 			}
@@ -811,246 +487,241 @@ cptr item_activation(object_type * o_ptr)
 			}
 			default:
 			{
-				return "something undefined";
+				/* No randart activation */
+				break;
 			}
 		}
-	}
-
-	/* Some artifacts can be activated */
-	switch (o_ptr->name1)
+	}	
+	else
 	{
-		case ART_NARTHANC:
+		/* Some artifacts can be activated */
+		switch (o_ptr->activate - 128)
 		{
-			return "fire bolt (9d8) every 8+d8 turns";
+			case ART_NARTHANC:
+			{
+				return "fire bolt (11d8) every 8+d8 turns";
+			}
+			case ART_NIMTHANC:
+			{
+				return "frost bolt (8d8) every 7+d7 turns";
+			}
+			case ART_DETHANC:
+			{
+				return "lightning bolt (6d8) every 6+d6 turns";
+			}
+			case ART_RILIA:
+			{
+				return "stinking cloud (25) every 4+d4 turns";
+			}
+			case ART_BELANGIL:
+			{
+				return "frost ball (100) every 5+d5 turns";
+			}
+			case ART_DAL:
+			{
+				return "remove fear and cure poison every 5 turns";
+			}
+			case ART_RINGIL:
+			{
+				return "frost ball (200) every 300 turns";
+			}
+			case ART_DAWN:
+			{
+				return "summon the Legion of the Dawn every 500+d500 turns";
+			}
+			case ART_ANDURIL:
+			{
+				return "fire ball (150) every 400 turns";
+			}
+			case ART_FIRESTAR:
+			{
+				return "large fire ball (200) every 100 turns";
+			}
+			case ART_FEANOR:
+			{
+				return "haste self (20+d20 turns) every 200 turns";
+			}
+			case ART_THEODEN:
+			{
+				return "drain life (200) every 400 turns";
+			}
+			case ART_TURMIL:
+			{
+				return "drain life (200) every 70 turns";
+			}
+			case ART_CASPANION:
+			{
+				return "door and trap destruction every 10 turns";
+			}
+			case ART_AVAVIR:
+			{
+				return "word of recall every 200 turns";
+			}
+			case ART_TARATOL:
+			{
+				return "haste self (20+d20 turns) every 100+d100 turns";
+			}
+			case ART_ERIRIL:
+			{
+				return "identify every 10 turns";
+			}
+			case ART_OLORIN:
+			{
+				return "probing, detection and full id every 1000 turns";
+			}
+			case ART_EONWE:
+			{
+				return "mass genocide every 1000 turns";
+			}
+			case ART_LOTHARANG:
+			{
+				return "cure wounds (100) every 3+d3 turns";
+			}
+			case ART_BRAND:
+			{
+				return "fire branding of bolts every 999 turns";
+			}
+			case ART_ANGUIREL:
+			{
+				return "a getaway every 35 turns";
+			}
+			case ART_AEGLOS:
+			{
+				return "lightning ball (200) every 500 turns";
+			}
+			case ART_OROME:
+			{
+				return "stone to mud every 5 turns";
+			}
+			case ART_SOULKEEPER:
+			{
+				return "heal (1000) every 888 turns";
+			}
+			case ART_BELEGENNON:
+			{
+				return ("heal (777), curing and heroism every 300 turns");
+			}
+			case ART_CELEBORN:
+			{
+				return "genocide every 500 turns";
+			}
+			case ART_LUTHIEN:
+			{
+				return "restore life levels every 450 turns";
+			}
+			case ART_ULMO:
+			{
+				return "teleport away every 150 turns";
+			}
+			case ART_COLLUIN:
+			{
+				return "resistance (20+d20 turns) every 111 turns";
+			}
+			case ART_HOLCOLLETH:
+			{
+				return "Sleep II every 55 turns";
+			}
+			case ART_THINGOL:
+			{
+				return "recharge item every 70 turns";
+			}
+			case ART_COLANNON:
+			{
+				return "teleport every 45 turns";
+			}
+			case ART_TOTILA:
+			{
+				return "confuse monster every 15 turns";
+			}
+			case ART_CAMMITHRIM:
+			{
+				return "magic missile (3d6) every 2 turns";
+			}
+			case ART_PAURHACH:
+			{
+				return "fire bolt (11d8) every 8+d8 turns";
+			}
+			case ART_CORWIN:
+			{
+				return "frost bolt (8d8) every 7+d7 turns";
+			}
+			case ART_PAURAEGEN:
+			{
+				return "lightning bolt (6d8) every 6+d6 turns";
+			}
+			case ART_PAURNEN:
+			{
+				return "acid bolt (8d8) every 5+d5 turns";
+			}
+			case ART_FINGOLFIN:
+			{
+				return "a magical arrow (250) every 90+d90 turns";
+			}
+			case ART_HOLHENNETH:
+			{
+				return "detection every 55+d55 turns";
+			}
+			case ART_GONDOR:
+			{
+				return "heal (700) every 250 turns";
+			}
+			case ART_RAZORBACK:
+			{
+				return "star ball (1500) every 100 turns";
+			}
+			case ART_BLADETURNER:
+			{
+				return "breathe elements (1500), berserk rage, bless, and resistance";
+			}
+			case ART_GALADRIEL:
+			{
+				return "illumination every 10+d10 turns";
+			}
+			case ART_ELENDIL:
+			{
+				return "magic mapping and light every 50+d50 turns";
+			}
+			case ART_THRAIN:
+			{
+				return "clairvoyance and recall, draining you";
+			}
+			case ART_INGWE:
+			{
+				return "dispel evil (x5) every 300+d300 turns";
+			}
+			case ART_CARLAMMAS:
+			{
+				return "protection from evil every 225+d225 turns";
+			}
+			case ART_BARAHIR:
+			{
+				return "a strangling attack (200) every 100+d100 turns";
+			}
+			case ART_TULKAS:
+			{
+				return "haste self (75+d75 turns) every 150+d150 turns";
+			}
+			case ART_NARYA:
+			{
+				return "large fire ball (250) every 225+d225 turns";
+			}
+			case ART_NENYA:
+			{
+				return "large frost ball (400) every 325+d325 turns";
+			}
+			case ART_VILYA:
+			{
+				return "large lightning ball (500) every 425+d425 turns";
+			}
+			case ART_POWER:
+			{
+				return "bizarre things every 450+d450 turns";
+			}
+			case ART_DOR: case ART_TERROR:
+			{
+				return "rays of fear in every direction";
+			}
 		}
-		case ART_NIMTHANC:
-		{
-			return "frost bolt (6d8) every 7+d7 turns";
-		}
-		case ART_DETHANC:
-		{
-			return "lightning bolt (4d8) every 6+d6 turns";
-		}
-		case ART_RILIA:
-		{
-			return "stinking cloud (12) every 4+d4 turns";
-		}
-		case ART_BELANGIL:
-		{
-			return "frost ball (48) every 5+d5 turns";
-		}
-		case ART_DAL:
-		{
-			return "remove fear and cure poison every 5 turns";
-		}
-		case ART_RINGIL:
-		{
-			return "frost ball (100) every 300 turns";
-		}
-		case ART_DAWN:
-		{
-			return "summon the Legion of the Dawn every 500+d500 turns";
-		}
-		case ART_ANDURIL:
-		{
-			return "fire ball (72) every 400 turns";
-		}
-		case ART_FIRESTAR:
-		{
-			return "large fire ball (72) every 100 turns";
-		}
-		case ART_FEANOR:
-		{
-			return "haste self (20+d20 turns) every 200 turns";
-		}
-		case ART_THEODEN:
-		{
-			return "drain life (120) every 400 turns";
-		}
-		case ART_TURMIL:
-		{
-			return "drain life (90) every 70 turns";
-		}
-		case ART_CASPANION:
-		{
-			return "door and trap destruction every 10 turns";
-		}
-		case ART_AVAVIR:
-		{
-			return "word of recall every 200 turns";
-		}
-		case ART_TARATOL:
-		{
-			return "haste self (20+d20 turns) every 100+d100 turns";
-		}
-		case ART_ERIRIL:
-		{
-			return "identify every 10 turns";
-		}
-		case ART_OLORIN:
-		{
-			return "probing, detection and full id every 1000 turns";
-		}
-		case ART_EONWE:
-		{
-			return "mass genocide every 1000 turns";
-		}
-		case ART_LOTHARANG:
-		{
-			return "cure wounds (4d7) every 3+d3 turns";
-		}
-		case ART_BRAND:
-		{
-			return "fire branding of bolts every 999 turns";
-		}
-		case ART_ANGUIREL:
-		{
-			return "a getaway every 35 turns";
-		}
-		case ART_AEGLOS:
-		{
-			return "lightning ball (100) every 500 turns";
-		}
-		case ART_OROME:
-		{
-			return "stone to mud every 5 turns";
-		}
-		case ART_SOULKEEPER:
-		{
-			return "heal (1000) every 888 turns";
-		}
-		case ART_BELEGENNON:
-		{
-			return ("heal (777), curing and heroism every 300 turns");
-		}
-		case ART_CELEBORN:
-		{
-			return "genocide every 500 turns";
-		}
-		case ART_LUTHIEN:
-		{
-			return "restore life levels every 450 turns";
-		}
-		case ART_ULMO:
-		{
-			return "teleport away every 150 turns";
-		}
-		case ART_COLLUIN:
-		{
-			return "resistance (20+d20 turns) every 111 turns";
-		}
-		case ART_HOLCOLLETH:
-		{
-			return "Sleep II every 55 turns";
-		}
-		case ART_THINGOL:
-		{
-			return "recharge item I every 70 turns";
-		}
-		case ART_COLANNON:
-		{
-			return "teleport every 45 turns";
-		}
-		case ART_TOTILA:
-		{
-			return "confuse monster every 15 turns";
-		}
-		case ART_CAMMITHRIM:
-		{
-			return "magic missile (2d6) every 2 turns";
-		}
-		case ART_PAURHACH:
-		{
-			return "fire bolt (9d8) every 8+d8 turns";
-		}
-		case ART_CORWIN:
-		{
-			return "frost bolt (6d8) every 7+d7 turns";
-		}
-		case ART_PAURAEGEN:
-		{
-			return "lightning bolt (4d8) every 6+d6 turns";
-		}
-		case ART_PAURNEN:
-		{
-			return "acid bolt (5d8) every 5+d5 turns";
-		}
-		case ART_FINGOLFIN:
-		{
-			return "a magical arrow (150) every 90+d90 turns";
-		}
-		case ART_HOLHENNETH:
-		{
-			return "detection every 55+d55 turns";
-		}
-		case ART_GONDOR:
-		{
-			return "heal (700) every 250 turns";
-		}
-		case ART_RAZORBACK:
-		{
-			return "star ball (150) every 1000 turns";
-		}
-		case ART_BLADETURNER:
-		{
-			return
-				"breathe elements (300), berserk rage, bless, and resistance";
-		}
-		case ART_GALADRIEL:
-		{
-			return "illumination every 10+d10 turns";
-		}
-		case ART_ELENDIL:
-		{
-			return "magic mapping and light every 50+d50 turns";
-		}
-		case ART_THRAIN:
-		{
-			return "clairvoyance and recall, draining you";
-		}
-		case ART_INGWE:
-		{
-			return "dispel evil (x5) every 300+d300 turns";
-		}
-		case ART_CARLAMMAS:
-		{
-			return "protection from evil every 225+d225 turns";
-		}
-		case ART_BARAHIR:
-		{
-			return "a strangling attack (100) every 100+d100 turns";
-		}
-		case ART_TULKAS:
-		{
-			return "haste self (75+d75 turns) every 150+d150 turns";
-		}
-		case ART_NARYA:
-		{
-			return "large fire ball (120) every 225+d225 turns";
-		}
-		case ART_NENYA:
-		{
-			return "large frost ball (200) every 325+d325 turns";
-		}
-		case ART_VILYA:
-		{
-			return "large lightning ball (250) every 425+d425 turns";
-		}
-		case ART_POWER:
-		{
-			return "bizarre things every 450+d450 turns";
-		}
-		case ART_DOR:
-		case ART_TERROR:
-		{
-			return "rays of fear in every direction";
-		}
-	}
-
-
-	if (o_ptr->name2 == EGO_TRUMP)
-	{
-		return "teleport every 50+d50 turns";
 	}
 
 	if (o_ptr->tval == TV_RING)
@@ -1069,63 +740,62 @@ cptr item_activation(object_type * o_ptr)
 	}
 
 	/* Require dragon scale mail */
-	if (o_ptr->tval != TV_DRAG_ARMOR)
-		return ("a strange glow");
+	if (o_ptr->tval != TV_DRAG_ARMOR) return ("a strange glow");
 
 	/* Branch on the sub-type */
 	switch (o_ptr->sval)
 	{
 		case SV_DRAGON_BLUE:
 		{
-			return "breathe lightning (100) every 450+d450 turns";
+			return "breathe lightning (330) every 50+d50 turns";
 		}
 		case SV_DRAGON_WHITE:
 		{
-			return "breathe frost (110) every 450+d450 turns";
+			return "breathe frost (370) every 50+d50 turns";
 		}
 		case SV_DRAGON_BLACK:
 		{
-			return "breathe acid (130) every 450+d450 turns";
+			return "breathe acid (430) every 50+d50 turns";
 		}
 		case SV_DRAGON_GREEN:
 		{
-			return "breathe poison gas (150) every 450+d450 turns";
+			return "breathe poison gas (500) every 50+d50 turns";
 		}
 		case SV_DRAGON_RED:
 		{
-			return "breathe fire (200) every 450+d450 turns";
+			return "breathe fire (670) every 50+d50 turns";
 		}
 		case SV_DRAGON_MULTIHUED:
 		{
-			return "breathe multi-hued (250) every 225+d225 turns";
+			return "breathe multi-hued (840) every 25+d25 turns";
 		}
 		case SV_DRAGON_BRONZE:
 		{
-			return "breathe confusion (120) every 450+d450 turns";
+			return "breathe confusion (400) every 50+d50 turns";
 		}
 		case SV_DRAGON_GOLD:
 		{
-			return "breathe sound (130) every 450+d450 turns";
+			return "breathe sound (430) every 50+d50 turns";
 		}
 		case SV_DRAGON_CHAOS:
 		{
-			return "breathe chaos/disenchant (220) every 300+d300 turns";
+			return "breathe chaos/disenchant (740) every 30+d30 turns";
 		}
 		case SV_DRAGON_LAW:
 		{
-			return "breathe sound/shards (230) every 300+d300 turns";
+			return "breathe sound/shards (750) every 30+d30 turns";
 		}
 		case SV_DRAGON_BALANCE:
 		{
-			return "breathe balance (250) every 300+d300 turns";
+			return "breathe balance (850) every 30+d30 turns";
 		}
 		case SV_DRAGON_SHINING:
 		{
-			return "breathe light/darkness (200) every 300+d300 turns";
+			return "breathe light/darkness (670) every 30+d30 turns";
 		}
 		case SV_DRAGON_POWER:
 		{
-			return "breathe the elements (300) every 300+d300 turns";
+			return "breathe the elements (1000) every 30+d30 turns";
 		}
 	}
 
@@ -1137,13 +807,13 @@ cptr item_activation(object_type * o_ptr)
 /*
  * Describe a "fully identified" item
  */
-bool identify_fully_aux(object_type * o_ptr)
+bool identify_fully_aux(const object_type *o_ptr)
 {
-	int i = 0 /* , j, k -- TNB */ ;
+	int                     i = 0, j, k;
 
 	u32b f1, f2, f3;
 
-	cptr info[128];
+	cptr            info[128];
 
 
 	/* Extract the flags */
@@ -1158,6 +828,13 @@ bool identify_fully_aux(object_type * o_ptr)
 		info[i++] = "...if it is being worn.";
 	}
 
+	/* Books, a hack */
+	if ((o_ptr->tval >= TV_BOOKS_MIN) && (o_ptr->tval <= TV_BOOKS_MAX))
+	{
+		do_cmd_browse_aux(o_ptr);
+		return (TRUE);
+	}
+
 	/* Figurines, a hack */
 	if (o_ptr->tval == TV_FIGURINE)
 	{
@@ -1167,9 +844,9 @@ bool identify_fully_aux(object_type * o_ptr)
 	/* Hack -- describe lite's */
 	if (o_ptr->tval == TV_LITE)
 	{
-		if (artifact_p(o_ptr))
+		if (o_ptr->flags3 & TR3_INSTA_ART)
 		{
-			info[i++] = "It provides light (radius 3) forever.";
+			info[i++] = "It provides light (radius 3).";
 		}
 		else if (o_ptr->sval == SV_LITE_LANTERN)
 		{
@@ -1436,9 +1113,9 @@ bool identify_fully_aux(object_type * o_ptr)
 		info[i++] = "It provides resistance to disenchantment.";
 	}
 
-	if (f3 & (TR3_WRAITH))
+	if (f3 & (TR3_XXX7))
 	{
-		info[i++] = "It renders you incorporeal.";
+		info[i++] = "It renders you XXX7'ed.";
 	}
 	if (f3 & (TR3_FEATHER))
 	{
@@ -1551,29 +1228,14 @@ bool identify_fully_aux(object_type * o_ptr)
 
 
 	/* No special effects */
-	if (!i)
-		return (FALSE);
+	if (!i) return (FALSE);
 
-#if 1 /* TNB */
-
-	msg_print(NULL);
-
-	angtk_display_info("Item Attributes:", (char **) info, i);
-	prompt_print("[Press any key to continue]");
-
-	(void) inkey();
-
-	angtk_eval("angband_display", "info", "hide", NULL);
-	prompt_erase();
-
-#else /* TNB */
 
 	/* Save the screen */
 	screen_save();
 
 	/* Erase the screen */
-	for (k = 1; k < 24; k++)
-		prt("", k, 13);
+	for (k = 1; k < 24; k++) prt("", k, 13);
 
 	/* Label the information */
 	prt("     Item Attributes:", 1, 15);
@@ -1585,23 +1247,20 @@ bool identify_fully_aux(object_type * o_ptr)
 		prt(info[j], k++, 15);
 
 		/* Every 20 entries (lines 2 to 21), start over */
-		if ((k == 22) && (j + 1 < i))
+		if ((k == 22) && (j+1 < i))
 		{
 			prt("-- more --", k, 15);
-			inkey();
-			for (; k > 2; k--)
-				prt("", k, 15);
+			(void)inkey();
+			for (; k > 2; k--) prt("", k, 15);
 		}
 	}
 
 	/* Wait for it */
 	prt("[Press any key to continue]", k, 15);
-	inkey();
+	(void)inkey();
 
 	/* Restore the screen */
 	screen_load();
-
-#endif /* TNB */
 
 	/* Gave knowledge */
 	return (TRUE);
@@ -1616,8 +1275,7 @@ bool identify_fully_aux(object_type * o_ptr)
 char index_to_label(int i)
 {
 	/* Indexes for "inven" are easy */
-	if (i < INVEN_WIELD)
-		return (I2A(i));
+	if (i < INVEN_WIELD) return (I2A(i));
 
 	/* Indexes for "equip" are offset */
 	return (I2A(i - INVEN_WIELD));
@@ -1636,12 +1294,10 @@ s16b label_to_inven(int c)
 	i = (islower(c) ? A2I(c) : -1);
 
 	/* Verify the index */
-	if ((i < 0) || (i > INVEN_PACK))
-		return (-1);
+	if ((i < 0) || (i > INVEN_PACK)) return (-1);
 
 	/* Empty slots can never be chosen */
-	if (!inventory[i].k_idx)
-		return (-1);
+	if (!inventory[i].k_idx) return (-1);
 
 	/* Return the index */
 	return (i);
@@ -1660,12 +1316,10 @@ s16b label_to_equip(int c)
 	i = (islower(c) ? A2I(c) : -1) + INVEN_WIELD;
 
 	/* Verify the index */
-	if ((i < INVEN_WIELD) || (i >= INVEN_TOTAL))
-		return (-1);
+	if ((i < INVEN_WIELD) || (i >= INVEN_TOTAL)) return (-1);
 
 	/* Empty slots can never be chosen */
-	if (!inventory[i].k_idx)
-		return (-1);
+	if (!inventory[i].k_idx) return (-1);
 
 	/* Return the index */
 	return (i);
@@ -1676,7 +1330,7 @@ s16b label_to_equip(int c)
 /*
  * Determine which equipment slot (if any) an item likes
  */
-s16b wield_slot(object_type * o_ptr)
+s16b wield_slot(const object_type *o_ptr)
 {
 	/* Slot for equipment */
 	switch (o_ptr->tval)
@@ -1697,8 +1351,7 @@ s16b wield_slot(object_type * o_ptr)
 		case TV_RING:
 		{
 			/* Use the right hand first */
-			if (!inventory[INVEN_RIGHT].k_idx)
-				return (INVEN_RIGHT);
+			if (!inventory[INVEN_RIGHT].k_idx) return (INVEN_RIGHT);
 
 			/* Use the left hand for swapping (by default) */
 			return (INVEN_LEFT);
@@ -1763,45 +1416,19 @@ cptr mention_use(int i)
 	/* Examine the location */
 	switch (i)
 	{
-		case INVEN_WIELD:
-			p = "Wielding";
-			break;
-		case INVEN_BOW:
-			p = "Shooting";
-			break;
-		case INVEN_LEFT:
-			p = "On left hand";
-			break;
-		case INVEN_RIGHT:
-			p = "On right hand";
-			break;
-		case INVEN_NECK:
-			p = "Around neck";
-			break;
-		case INVEN_LITE:
-			p = "Light source";
-			break;
-		case INVEN_BODY:
-			p = "On body";
-			break;
-		case INVEN_OUTER:
-			p = "About body";
-			break;
-		case INVEN_ARM:
-			p = "On arm";
-			break;
-		case INVEN_HEAD:
-			p = "On head";
-			break;
-		case INVEN_HANDS:
-			p = "On hands";
-			break;
-		case INVEN_FEET:
-			p = "On feet";
-			break;
-		default:
-			p = "In pack";
-			break;
+		case INVEN_WIELD: p = "Wielding"; break;
+		case INVEN_BOW:   p = "Shooting"; break;
+		case INVEN_LEFT:  p = "On left hand"; break;
+		case INVEN_RIGHT: p = "On right hand"; break;
+		case INVEN_NECK:  p = "Around neck"; break;
+		case INVEN_LITE:  p = "Light source"; break;
+		case INVEN_BODY:  p = "On body"; break;
+		case INVEN_OUTER: p = "About body"; break;
+		case INVEN_ARM:   p = "On arm"; break;
+		case INVEN_HEAD:  p = "On head"; break;
+		case INVEN_HANDS: p = "On hands"; break;
+		case INVEN_FEET:  p = "On feet"; break;
+		default:          p = "In pack"; break;
 	}
 
 	/* Hack -- Heavy weapon */
@@ -1841,45 +1468,19 @@ cptr describe_use(int i)
 
 	switch (i)
 	{
-		case INVEN_WIELD:
-			p = "attacking monsters with";
-			break;
-		case INVEN_BOW:
-			p = "shooting missiles with";
-			break;
-		case INVEN_LEFT:
-			p = "wearing on your left hand";
-			break;
-		case INVEN_RIGHT:
-			p = "wearing on your right hand";
-			break;
-		case INVEN_NECK:
-			p = "wearing around your neck";
-			break;
-		case INVEN_LITE:
-			p = "using to light the way";
-			break;
-		case INVEN_BODY:
-			p = "wearing on your body";
-			break;
-		case INVEN_OUTER:
-			p = "wearing on your back";
-			break;
-		case INVEN_ARM:
-			p = "wearing on your arm";
-			break;
-		case INVEN_HEAD:
-			p = "wearing on your head";
-			break;
-		case INVEN_HANDS:
-			p = "wearing on your hands";
-			break;
-		case INVEN_FEET:
-			p = "wearing on your feet";
-			break;
-		default:
-			p = "carrying in your pack";
-			break;
+		case INVEN_WIELD: p = "attacking monsters with"; break;
+		case INVEN_BOW:   p = "shooting missiles with"; break;
+		case INVEN_LEFT:  p = "wearing on your left hand"; break;
+		case INVEN_RIGHT: p = "wearing on your right hand"; break;
+		case INVEN_NECK:  p = "wearing around your neck"; break;
+		case INVEN_LITE:  p = "using to light the way"; break;
+		case INVEN_BODY:  p = "wearing on your body"; break;
+		case INVEN_OUTER: p = "wearing on your back"; break;
+		case INVEN_ARM:   p = "wearing on your arm"; break;
+		case INVEN_HEAD:  p = "wearing on your head"; break;
+		case INVEN_HANDS: p = "wearing on your hands"; break;
+		case INVEN_FEET:  p = "wearing on your feet"; break;
+		default:          p = "carrying in your pack"; break;
 	}
 
 	/* Hack -- Heavy weapon */
@@ -1909,9 +1510,359 @@ cptr describe_use(int i)
 }
 
 
+/*
+ * Hook to specify "weapon"
+ */
+bool item_tester_hook_weapon(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_SWORD:
+		case TV_HAFTED:
+		case TV_POLEARM:
+		case TV_DIGGING:
+		case TV_BOW:
+		case TV_BOLT:
+		case TV_ARROW:
+		case TV_SHOT:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+/*
+ * Hook to specify "melee weapon"
+ */
+bool item_tester_hook_melee_weapon(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_SWORD:
+		case TV_HAFTED:
+		case TV_POLEARM:
+		case TV_DIGGING:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+/*
+ * Hook to specify "non-sword melee"
+ */
+bool item_tester_hook_nonsword(const object_type *o_ptr)
+{
+	if ((o_ptr->tval == TV_HAFTED) || (o_ptr->tval == TV_POLEARM))
+	{
+		return (TRUE);
+	}
+
+	return (FALSE);
+}
+
+
+
+/*
+ * Hook to specify "ammo"
+ */
+bool item_tester_hook_ammo(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_SHOT:
+		case TV_ARROW:
+		case TV_BOLT:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+/*
+ * Hook to specify "Bows+arrows"
+ */
+bool item_tester_hook_fletcher(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_SHOT:
+		case TV_ARROW:
+		case TV_BOLT:
+		case TV_BOW:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+
+/*
+ * Hook to specify "armour"
+ */
+bool item_tester_hook_armour(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_DRAG_ARMOR:
+		case TV_HARD_ARMOR:
+		case TV_SOFT_ARMOR:
+		case TV_SHIELD:
+		case TV_CLOAK:
+		case TV_CROWN:
+		case TV_HELM:
+		case TV_BOOTS:
+		case TV_GLOVES:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+/*
+ * Hook to specify "soft armour"
+ */
+bool item_tester_hook_soft_armour(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_SOFT_ARMOR:
+		case TV_CLOAK:
+		case TV_BOOTS:
+		case TV_GLOVES:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+/*
+ * Hook to specify "hard armour"
+ */
+bool item_tester_hook_hard_armour(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_DRAG_ARMOR:
+		case TV_HARD_ARMOR:
+		case TV_SHIELD:
+		case TV_CROWN:
+		case TV_HELM:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+
+/*
+ * Hook to specify "helm or crown"
+ */
+bool item_tester_hook_helm(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_CROWN:
+		case TV_HELM:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+/*
+ * Hook to specify "pure hard armour"
+ */
+bool item_tester_hook_pure_hard_armour(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_DRAG_ARMOR:
+		case TV_HARD_ARMOR:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+
+
+/*
+ * Check if an object is weapon or armour (but not arrow, bolt, or shot)
+ */
+bool item_tester_hook_weapon_armour(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_SWORD:
+		case TV_HAFTED:
+		case TV_POLEARM:
+		case TV_BOW:
+		case TV_DRAG_ARMOR:
+		case TV_HARD_ARMOR:
+		case TV_SOFT_ARMOR:
+		case TV_SHIELD:
+		case TV_CLOAK:
+		case TV_CROWN:
+		case TV_HELM:
+		case TV_BOOTS:
+		case TV_GLOVES:
+		{
+			return (TRUE);
+		}
+	}
+
+	return (FALSE);
+}
+
+
+/*
+ * The "wearable" tester
+ */
+bool item_tester_hook_wear(const object_type *o_ptr)
+{
+	/* Check for a usable slot */
+	if (wield_slot(o_ptr) >= INVEN_WIELD) return (TRUE);
+
+	/* Assume not wearable */
+	return (FALSE);
+}
+
+
+/*
+ * Determine if something is rechargable.
+ */
+bool item_tester_hook_recharge(const object_type *o_ptr)
+{
+	/* Staffs */
+	if (o_ptr->tval == TV_STAFF) return (TRUE);
+
+	/* Wands */
+	if (o_ptr->tval == TV_WAND) return (TRUE);
+
+	/* Rods */
+	if (o_ptr->tval == TV_ROD) return (TRUE);
+
+	/* Nope */
+	return (FALSE);
+}
+
+/*
+ * Determine if something is a 'jewel'
+ */
+bool item_tester_hook_jewel(const object_type *o_ptr)
+{
+	/* Rings */
+	if (o_ptr->tval == TV_RING) return (TRUE);
+
+	/* Amulets */
+	if (o_ptr->tval == TV_AMULET) return (TRUE);
+
+	/* Nope */
+	return (FALSE);
+}
+
+
+
+/* Hack - match item_tester_tval */
+bool item_tester_hook_tval(const object_type *o_ptr)
+{
+	/* A match? */
+	if (o_ptr->tval == item_tester_tval) return (TRUE);
+
+	/* Nope */
+	return (FALSE);
+}
+
+
+bool item_tester_hook_is_blessed(const object_type *o_ptr)
+{
+	u32b f1, f2, f3;
+	object_flags(o_ptr, &f1, &f2, &f3);
+	
+	/* Is it blessed? */
+	if (f3 & TR3_BLESSED) return (TRUE);
+	
+	/* Check for unallowable weapons */
+	if ((o_ptr->tval == TV_SWORD) || (o_ptr->tval == TV_POLEARM)) return (FALSE);
+	
+	/* Everthing else is ok */
+	return (TRUE);
+}
+
+bool item_tester_hook_is_good(const object_type *o_ptr)
+{
+	if (cursed_p(o_ptr)) return (FALSE);
+	
+	/* Ego item or artifact */
+	if (o_ptr->xtra_name) return (TRUE);
+	
+	/* Positve AC bonus */
+	if (o_ptr->to_a > 0) return (TRUE);
+	
+	/* Good attack + defence */
+	if (o_ptr->to_h + o_ptr->to_d > 0) return (TRUE);
+	
+	/* Everthing else isn't good */
+	return (FALSE);
+}
+
+
+bool item_tester_hook_is_great(const object_type *o_ptr)
+{
+	if (cursed_p(o_ptr)) return (FALSE);
+	
+	/* Ego item or artifact */
+	if (o_ptr->xtra_name) return (TRUE);
+	
+	/* Everthing else isn't great */
+	return (FALSE);
+}
+
+
+
+bool item_tester_hook_is_book(const object_type *o_ptr)
+{
+	switch (o_ptr->tval)
+	{
+		case TV_SORCERY_BOOK:
+		case TV_NATURE_BOOK:
+		case TV_CHAOS_BOOK:
+		case TV_DEATH_BOOK:
+		case TV_TRUMP_BOOK:
+		case TV_ARCANE_BOOK:
+		case TV_LIFE_BOOK:
+		
+		/* It is a book */	
+		return (TRUE);
+	}
+	
+	/* It isn't a book */
+	return (FALSE);
+}
+
+
 /* Hack: Check if a spellbook is one of the realms we can use. -- TY */
 
-bool check_book_realm(const byte book_tval)
+static bool check_book_realm(const byte book_tval)
 {
 	return (REALM1_BOOK == book_tval || REALM2_BOOK == book_tval);
 }
@@ -1920,19 +1871,16 @@ bool check_book_realm(const byte book_tval)
 /*
  * Check an item against the item tester info
  */
-bool item_tester_okay(object_type * o_ptr)
+bool item_tester_okay(const object_type *o_ptr)
 {
 	/* Hack -- allow listing empty slots */
-	if (item_tester_full)
-		return (TRUE);
+	if (item_tester_full) return (TRUE);
 
 	/* Require an item */
-	if (!o_ptr->k_idx)
-		return (FALSE);
+	if (!o_ptr->k_idx) return (FALSE);
 
 	/* Hack -- ignore "gold" */
-	if (o_ptr->tval == TV_GOLD)
-		return (FALSE);
+	if (o_ptr->tval == TV_GOLD) return (FALSE);
 
 	/* Check the tval */
 	if (item_tester_tval)
@@ -1941,15 +1889,14 @@ bool item_tester_okay(object_type * o_ptr)
 		if ((item_tester_tval <= TV_DEATH_BOOK) &&
 			(item_tester_tval >= TV_LIFE_BOOK))
 			return check_book_realm(o_ptr->tval);
-		else if (item_tester_tval != o_ptr->tval)
-			return (FALSE);
+		else
+			if (item_tester_tval != o_ptr->tval) return (FALSE);
 	}
 
 	/* Check the hook */
 	if (item_tester_hook)
 	{
-		if (!(*item_tester_hook) (o_ptr))
-			return (FALSE);
+		if (!(*item_tester_hook)(o_ptr)) return (FALSE);
 	}
 
 	/* Assume okay */
@@ -1958,18 +1905,17 @@ bool item_tester_okay(object_type * o_ptr)
 
 
 
-#if 0 /* TNB */
 
 /*
  * Choice window "shadow" of the "show_inven()" function
  */
 void display_inven(void)
 {
-	register int i, n, z = 0;
-	object_type *o_ptr;
-	byte attr;
-	char tmp_val[80];
-	char o_name[80];
+	int i, n, z = 0;
+	object_type     *o_ptr;
+	byte            attr;
+	char            tmp_val[80];
+	char            o_name[80];
 
 
 	/* Find the "final" slot */
@@ -1978,8 +1924,7 @@ void display_inven(void)
 		o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Track */
 		z = i + 1;
@@ -2017,20 +1962,20 @@ void display_inven(void)
 		attr = tval_to_attr[o_ptr->tval % 128];
 
 		/* Grey out charging items */
-		if (o_ptr->timeout)
+		if (o_ptr->timeout && 
+			((o_ptr->tval != TV_LITE) || (o_ptr->flags3 & TR3_INSTA_ART)))
 		{
 			attr = TERM_L_DARK;
 		}
 
 		/* Hack -- fake monochrome */
-		if (!use_color)
-			attr = TERM_WHITE;
+		if (!use_color || ironman_moria) attr = TERM_WHITE;
 
 		/* Display the entry itself */
 		Term_putstr(3, i, n, attr, o_name);
 
 		/* Erase the rest of the line */
-		Term_erase(3 + n, i, 255);
+		Term_erase(3+n, i, 255);
 
 		/* Display the weight if needed */
 		if (show_weights && o_ptr->weight)
@@ -2056,11 +2001,11 @@ void display_inven(void)
  */
 void display_equip(void)
 {
-	register int i, n;
-	object_type *o_ptr;
-	byte attr;
-	char tmp_val[80];
-	char o_name[80];
+	int i, n;
+	object_type     *o_ptr;
+	byte            attr;
+	char            tmp_val[80];
+	char            o_name[80];
 
 
 	/* Display the equipment */
@@ -2095,27 +2040,26 @@ void display_equip(void)
 		attr = tval_to_attr[o_ptr->tval % 128];
 
 		/* Grey out charging items */
-		if (o_ptr->timeout)
+		if (o_ptr->timeout && 
+			((o_ptr->tval != TV_LITE) || (o_ptr->flags3 & TR3_INSTA_ART)))
 		{
 			attr = TERM_L_DARK;
 		}
 
 		/* Hack -- fake monochrome */
-		if (!use_color)
-			attr = TERM_WHITE;
+		if (!use_color || ironman_moria) attr = TERM_WHITE;
 
 		/* Display the entry itself */
 		Term_putstr(3, i - INVEN_WIELD, n, attr, o_name);
 
 		/* Erase the rest of the line */
-		Term_erase(3 + n, i - INVEN_WIELD, 255);
+		Term_erase(3+n, i - INVEN_WIELD, 255);
 
 		/* Display the slot description (if needed) */
 		if (show_labels)
 		{
 			Term_putstr(61, i - INVEN_WIELD, -1, TERM_WHITE, "<--");
-			Term_putstr(65, i - INVEN_WIELD, -1, TERM_WHITE,
-				mention_use(i));
+			Term_putstr(65, i - INVEN_WIELD, -1, TERM_WHITE, mention_use(i));
 		}
 
 		/* Display the weight (if needed) */
@@ -2137,7 +2081,6 @@ void display_equip(void)
 }
 
 
-#endif /* TNB */
 
 
 
@@ -2150,37 +2093,32 @@ void display_equip(void)
 void show_inven(void)
 {
 #if 1 /* TNB */
-
 	angtk_eval("angband_display", "inven", "show", NULL);
+	return;
+#endif
+	int             i, j, k, l, z = 0;
+	int             col, len, lim;
+	object_type     *o_ptr;
+	char            o_name[80];
+	char            tmp_val[80];
+	int             out_index[23];
+	byte            out_color[23];
+	char            out_desc[23][80];
+	byte		a;
+	char		c;
 
-#else /* TNB */
-
-	int i, j, k, l, z = 0;
-	int col, len, lim;
-	object_type *o_ptr;
-	char o_name[80];
-	char tmp_val[80];
-	int out_index[23];
-	byte out_color[23];
-	char out_desc[23][80];
-
-
-	/* Starting column */
-	col = command_gap;
 
 	/* Default "max-length" */
-	len = 79 - col;
+	len = 79 - 50;
 
 	/* Maximum space allowed for descriptions */
 	lim = 79 - 3;
 
 	/* Require space for weight (if needed) */
-	if (show_weights)
-		lim -= 9;
+	if (show_weights) lim -= 9;
 
 	/* Require space for icon */
-	if (show_inven_graph)
-		lim -= 2;
+	lim -= 2;
 
 	/* Find the "final" slot */
 	for (i = 0; i < INVEN_PACK; i++)
@@ -2188,8 +2126,7 @@ void show_inven(void)
 		o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Track */
 		z = i + 1;
@@ -2201,8 +2138,7 @@ void show_inven(void)
 		o_ptr = &inventory[i];
 
 		/* Is this item acceptable? */
-		if (!item_tester_okay(o_ptr))
-			continue;
+		if (!item_tester_okay(o_ptr)) continue;
 
 		/* Describe the object */
 		object_desc(o_name, o_ptr, TRUE, 3);
@@ -2215,27 +2151,31 @@ void show_inven(void)
 		out_color[k] = tval_to_attr[o_ptr->tval % 128];
 
 		/* Grey out charging items */
-		if (o_ptr->timeout)
+		if (o_ptr->timeout && 
+			((o_ptr->tval != TV_LITE) || (o_ptr->flags3 & TR3_INSTA_ART)))
 		{
 			out_color[k] = TERM_L_DARK;
 		}
+		
+		/* Fake monochrome */
+		if (!use_color || ironman_moria)
+		{
+			out_color[k] = TERM_WHITE;
+		}
 
-		(void) strcpy(out_desc[k], o_name);
+		(void)strcpy(out_desc[k], o_name);
 
 		/* Find the predicted "line length" */
 		l = strlen(out_desc[k]) + 5;
 
 		/* Be sure to account for the weight */
-		if (show_weights)
-			l += 9;
+		if (show_weights) l += 9;
 
 		/* Account for icon if displayed */
-		if (show_inven_graph)
-			l += 2;
+		l += 2;
 
 		/* Maintain the maximum length */
-		if (l > len)
-			len = l;
+		if (l > len) len = l;
 
 		/* Advance to next "line" */
 		k++;
@@ -2263,41 +2203,37 @@ void show_inven(void)
 		put_str(tmp_val, j + 1, col);
 
 		/* Display graphics for object, if desired */
-		if (show_inven_graph)
-		{
-			byte a = object_attr(o_ptr);
-			char c = object_char(o_ptr);
+		a = object_attr(o_ptr);
+		c = object_char(o_ptr);
 
 #ifdef AMIGA
-			if (a & 0x80)
-				a |= 0x40;
+		if (a & 0x80) a |= 0x40;
 #endif
 
-			Term_draw(col + 3, j + 1, a, c);
+		/* Fake monochrome */
+		if (!use_color || ironman_moria)
+		{
+			/* Hack - no equippy char */
+			a = TERM_WHITE;
+			c = ' ';
 		}
 
+		Term_draw(col + 3, j + 1, a, c);
 
 		/* Display the entry itself */
-		c_put_str(out_color[j], out_desc[j], j + 1,
-			show_inven_graph ? (col + 5) : (col + 3));
+		c_put_str(out_color[j], out_desc[j], j + 1, (col + 5));
 
 		/* Display the weight if needed */
 		if (show_weights)
 		{
 			int wgt = o_ptr->weight * o_ptr->number;
-			(void) sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
+			(void)sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
 			put_str(tmp_val, j + 1, 71);
 		}
 	}
 
 	/* Make a "shadow" below the list (only if needed) */
-	if (j && (j < 23))
-		prt("", j + 1, col ? col - 2 : col);
-
-	/* Save the new column */
-	command_gap = col;
-
-#endif /* TNB */
+	if (j && (j < 23)) prt("", j + 1, col ? col - 2 : col);
 }
 
 
@@ -2308,40 +2244,35 @@ void show_inven(void)
 void show_equip(void)
 {
 #if 1 /* TNB */
-
 	angtk_eval("angband_display", "equip", "show", NULL);
+	return;
+#endif
+	int             i, j, k, l;
+	int             col, len, lim;
+	object_type     *o_ptr;
+	char            tmp_val[80];
+	char            o_name[80];
+	int             out_index[23];
+	byte            out_color[23];
+	char            out_desc[23][80];
+	byte		a;
+	char		c;
 
-#else	/* 1 */	/* TNB */
-
-	int i, j, k, l;
-	int col, len, lim;
-	object_type *o_ptr;
-	char tmp_val[80];
-	char o_name[80];
-	int out_index[23];
-	byte out_color[23];
-	char out_desc[23][80];
-
-
-	/* Starting column */
-	col = command_gap;
 
 	/* Maximal length */
-	len = 79 - col;
+	len = 79 - 50;
 
 	/* Maximum space allowed for descriptions */
 	lim = 79 - 3;
 
 	/* Require space for labels (if needed) */
-	if (show_labels)
-		lim -= (14 + 2);
+	if (show_labels) lim -= (14 + 2);
 
 	/* Require space for weight (if needed) */
-	if (show_weights)
-		lim -= 9;
+	if (show_weights) lim -= 9;
 
-	if (show_equip_graph)
-		lim -= 2;
+	/* Old show_equip_graph option Perm. on. */
+	lim -= 2;
 
 	/* Scan the equipment list */
 	for (k = 0, i = INVEN_WIELD; i < INVEN_TOTAL; i++)
@@ -2349,8 +2280,7 @@ void show_equip(void)
 		o_ptr = &inventory[i];
 
 		/* Is this item acceptable? */
-		if (!item_tester_okay(o_ptr))
-			continue;
+		if (!item_tester_okay(o_ptr)) continue;
 
 		/* Description */
 		object_desc(o_name, o_ptr, TRUE, 3);
@@ -2363,30 +2293,34 @@ void show_equip(void)
 		out_color[k] = tval_to_attr[o_ptr->tval % 128];
 
 		/* Grey out charging items */
-		if (o_ptr->timeout)
+		if (o_ptr->timeout && 
+			((o_ptr->tval != TV_LITE) || (o_ptr->flags3 & TR3_INSTA_ART)))
 		{
 			out_color[k] = TERM_L_DARK;
 		}
+		
+		/* Fake monochrome */
+		if (!use_color || ironman_moria)
+		{
+			out_color[k] = TERM_WHITE;
+		}
 
-		(void) strcpy(out_desc[k], o_name);
+		(void)strcpy(out_desc[k], o_name);
 
 		/* Extract the maximal length (see below) */
 		l = strlen(out_desc[k]) + (2 + 3);
 
 		/* Increase length for labels (if needed) */
-		if (show_labels)
-			l += (14 + 2);
+		if (show_labels) l += (14 + 2);
 
 		/* Increase length for weight (if needed) */
-		if (show_weights)
-			l += 9;
+		if (show_weights) l += 9;
 
-		if (show_equip_graph)
-			l += 2;
+		/* old show_equip_graph option perm. on. */
+		l += 2;
 
 		/* Maintain the max-length */
-		if (l > len)
-			len = l;
+		if (l > len) len = l;
 
 		/* Advance the entry */
 		k++;
@@ -2411,58 +2345,56 @@ void show_equip(void)
 		sprintf(tmp_val, "%c)", index_to_label(i));
 
 		/* Clear the line with the (possibly indented) index */
-		put_str(tmp_val, j + 1, col);
+		put_str(tmp_val, j+1, col);
 
-		if (show_equip_graph)
-		{
-			byte a = object_attr(o_ptr);
-			char c = object_char(o_ptr);
+		/* Show_equip_graph perm. on. */
+		a = object_attr(o_ptr);
+		c = object_char(o_ptr);
 
 #ifdef AMIGA
-			if (a & 0x80)
-				a |= 0x40;
+		if (a & 0x80) a |= 0x40;
 #endif
 
-			Term_draw(col + 3, j + 1, a, c);
+		/* Fake monochrome */
+		if (!use_color || ironman_moria)
+		{
+			/* Hack - no equippy char */
+			a = TERM_WHITE;
+			c = ' ';
 		}
+
+		Term_draw(col + 3, j + 1, a, c);
+
 
 		/* Use labels */
 		if (show_labels)
 		{
 			/* Mention the use */
-			(void) sprintf(tmp_val, "%-14s: ", mention_use(i));
-			put_str(tmp_val, j + 1, show_equip_graph ? col + 5 : col + 3);
+			(void)sprintf(tmp_val, "%-14s: ", mention_use(i));
+			put_str(tmp_val, j+1, col + 5);
 
 			/* Display the entry itself */
-			c_put_str(out_color[j], out_desc[j], j + 1,
-				show_equip_graph ? col + 21 : col + 19);
+			c_put_str(out_color[j], out_desc[j], j+1, col + 21);
 		}
 
 		/* No labels */
 		else
 		{
 			/* Display the entry itself */
-			c_put_str(out_color[j], out_desc[j], j + 1,
-				show_equip_graph ? col + 5 : col + 3);
+			c_put_str(out_color[j], out_desc[j], j+1, col + 5);
 		}
 
 		/* Display the weight if needed */
 		if (show_weights)
 		{
 			int wgt = o_ptr->weight * o_ptr->number;
-			(void) sprintf(tmp_val, "%3d.%d lb", wgt / 10, wgt % 10);
-			put_str(tmp_val, j + 1, 71);
+			(void)sprintf(tmp_val, "%3d.%d lb", wgt / 10, wgt % 10);
+			put_str(tmp_val, j+1, 71);
 		}
 	}
 
 	/* Make a "shadow" below the list (only if needed) */
-	if (j && (j < 23))
-		prt("", j + 1, col ? col - 2 : col);
-
-	/* Save the new column */
-	command_gap = col;
-
-#endif /* TNB */
+	if (j && (j < 23)) prt("", j + 1, col ? col - 2 : col);
 }
 
 
@@ -2473,16 +2405,13 @@ void show_equip(void)
  */
 void toggle_inven_equip(void)
 {
-#if 0 /* TNB */
-
 	int j;
 
 	/* Scan windows */
 	for (j = 0; j < 8; j++)
 	{
 		/* Unused */
-		if (!angband_term[j])
-			continue;
+		if (!angband_term[j]) continue;
 
 		/* Flip inven to equip */
 		if (window_flag[j] & (PW_INVEN))
@@ -2506,8 +2435,6 @@ void toggle_inven_equip(void)
 			p_ptr->window |= (PW_INVEN);
 		}
 	}
-
-#endif /* TNB */
 }
 
 
@@ -2519,8 +2446,8 @@ void toggle_inven_equip(void)
  */
 static bool verify(cptr prompt, int item)
 {
-	char o_name[O_NAME_MAX];
-	char out_val[160];
+	char        o_name[80];
+	char        out_val[160];
 	object_type *o_ptr;
 
 
@@ -2540,7 +2467,7 @@ static bool verify(cptr prompt, int item)
 	object_desc(o_name, o_ptr, TRUE, 3);
 
 	/* Prompt */
-	(void) sprintf(out_val, "%s %s? ", prompt, o_name);
+	(void)sprintf(out_val, "%s %s? ", prompt, o_name);
 
 	/* Query */
 	return (get_check(out_val));
@@ -2571,8 +2498,7 @@ static bool get_item_allow(int item)
 	}
 
 	/* No inscription */
-	if (!o_ptr->inscription)
-		return (TRUE);
+	if (!o_ptr->inscription) return (TRUE);
 
 	/* Find a '!' */
 	s = strchr(quark_str(o_ptr->inscription), '!');
@@ -2581,11 +2507,10 @@ static bool get_item_allow(int item)
 	while (s)
 	{
 		/* Check the "restriction" */
-		if ((s[1] == command_cmd) || (s[1] == '*'))
+		if ((s[1] == p_ptr->command_cmd) || (s[1] == '*'))
 		{
 			/* Verify the choice */
-			if (!verify("Really try", item))
-				return (FALSE);
+			if (!verify("Really try", item)) return (FALSE);
 		}
 
 		/* Find another '!' */
@@ -2604,12 +2529,10 @@ static bool get_item_allow(int item)
 static bool get_item_okay(int i)
 {
 	/* Illegal items */
-	if ((i < 0) || (i >= INVEN_TOTAL))
-		return (FALSE);
+	if ((i < 0) || (i >= INVEN_TOTAL)) return (FALSE);
 
 	/* Verify the item */
-	if (!item_tester_okay(&inventory[i]))
-		return (FALSE);
+	if (!item_tester_okay(&inventory[i])) return (FALSE);
 
 	/* Assume okay */
 	return (TRUE);
@@ -2638,12 +2561,10 @@ static int get_tag(int *cp, char tag)
 		object_type *o_ptr = &inventory[i];
 
 		/* Skip non-objects */
-		if (!o_ptr->k_idx)
-			continue;
+		if (!o_ptr->k_idx) continue;
 
 		/* Skip empty inscriptions */
-		if (!o_ptr->inscription)
-			continue;
+		if (!o_ptr->inscription) continue;
 
 		/* Find a '@' */
 		s = strchr(quark_str(o_ptr->inscription), '@');
@@ -2662,7 +2583,7 @@ static int get_tag(int *cp, char tag)
 			}
 
 			/* Check the special tags */
-			if ((s[1] == command_cmd) && (s[2] == tag))
+			if ((s[1] == p_ptr->command_cmd) && (s[2] == tag))
 			{
 				/* Save the actual inventory ID */
 				*cp = i;
@@ -2681,6 +2602,167 @@ static int get_tag(int *cp, char tag)
 }
 
 
+/*
+ * scan_floor --
+ *
+ * Return a list of o_list[] indexes of items at the given cave
+ * location. Valid flags are:
+ *
+ *		mode & 0x01 -- Item tester
+ *		mode & 0x02 -- Marked items only
+ *		mode & 0x04 -- Stop after first
+ */
+bool scan_floor(int *items, int *item_num, int y, int x, int mode)
+{
+	int this_o_idx, next_o_idx;
+
+	int num = 0;
+
+	(*item_num) = 0;
+
+	/* Sanity */
+	if (!in_bounds(y, x)) return (FALSE);
+
+	/* Scan all objects in the grid */
+	for (this_o_idx = area(y, x)->o_idx; this_o_idx; this_o_idx = next_o_idx)
+	{
+		object_type *o_ptr;
+
+		/* Acquire object */
+		o_ptr = &o_list[this_o_idx];
+
+		/* Acquire next object */
+		next_o_idx = o_ptr->next_o_idx;
+
+		/* Item tester */
+		if ((mode & 0x01) && !item_tester_okay(o_ptr)) continue;
+
+		/* Marked */
+		if ((mode & 0x02) && !o_ptr->marked) continue;
+
+		/* Accept this item */
+		items[num++] = this_o_idx;
+
+		/* Only one */
+		if (mode & 0x04) break;
+
+		/* XXX Hack -- Enforce limit */
+		if (num == 23) break;
+	}
+
+	/* Number of items */
+	(*item_num) = num;
+
+	/* Result */
+	return (num != 0);
+}
+
+/*
+ * Display a list of the items on the floor at the given location.
+ */
+void show_floor(int y, int x)
+{
+#if 1 /* TNB */
+	(void)y; (void)x;
+	angtk_eval("angband_display", "floor", "show", NULL);
+	return;
+#endif
+	int i, j, k, l;
+	int col, len, lim;
+
+	object_type *o_ptr;
+
+	char o_name[80];
+
+	char tmp_val[80];
+
+	int out_index[23];
+	byte out_color[23];
+	char out_desc[23][80];
+
+	int floor_list[23], floor_num;
+
+	/* Default length */
+	len = 79 - 50;
+
+	/* Maximum space allowed for descriptions */
+	lim = 79 - 3;
+
+	/* Require space for weight (if needed) */
+	if (show_weights) lim -= 9;
+
+	/* Scan for objects in the grid, using item_tester_okay() */
+	(void)scan_floor(floor_list, &floor_num, y, x, 0x01);
+
+	/* Display the inventory */
+	for (k = 0, i = 0; i < floor_num; i++)
+	{
+		o_ptr = &o_list[floor_list[i]];
+
+		/* Describe the object */
+		object_desc(o_name, o_ptr, TRUE, 3);
+
+		/* Hack -- enforce max length */
+		o_name[lim] = '\0';
+
+		/* Save the index */
+		out_index[k] = i;
+
+		/* Acquire inventory color */
+		out_color[k] = tval_to_attr[o_ptr->tval & 0x7F];
+
+		/* Save the object description */
+		strcpy(out_desc[k], o_name);
+
+		/* Find the predicted "line length" */
+		l = strlen(out_desc[k]) + 5;
+
+		/* Be sure to account for the weight */
+		if (show_weights) l += 9;
+
+		/* Maintain the maximum length */
+		if (l > len) len = l;
+
+		/* Advance to next "line" */
+		k++;
+	}
+
+	/* Find the column to start in */
+	col = (len > 76) ? 0 : (79 - len);
+
+	/* Output each entry */
+	for (j = 0; j < k; j++)
+	{
+		/* Get the index */
+		i = floor_list[out_index[j]];
+
+		/* Get the item */
+		o_ptr = &o_list[i];
+
+		/* Clear the line */
+		prt("", j + 1, col ? col - 2 : col);
+
+		/* Prepare an index --(-- */
+		sprintf(tmp_val, "%c)", index_to_label(j));
+
+		/* Clear the line with the (possibly indented) index */
+		put_str(tmp_val, j + 1, col);
+
+		/* Display the entry itself */
+		c_put_str(out_color[j], out_desc[j], j + 1, col + 3);
+
+		/* Display the weight if needed */
+		if (show_weights)
+		{
+			int wgt = o_ptr->weight * o_ptr->number;
+			sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
+			put_str(tmp_val, j + 1, 71);
+		}
+	}
+
+	/* Make a "shadow" below the list (only if needed) */
+	if (j && (j < 23)) prt("", j + 1, col ? col - 2 : col);
+}
 
 /*
  * Let the user select an item, save its "index"
@@ -2731,949 +2813,18 @@ static int get_tag(int *cp, char tag)
  *
  * We always erase the prompt when we are done, leaving a blank line,
  * or a warning message, if appropriate, if no items are available.
+ *
+ * This version of get_item() includes the modifications due to the
+ * easy_floor flag.  This flag changes how items on the floor are treated.
  */
 bool get_item(int *cp, cptr pmt, cptr str, int mode)
 {
-	s16b this_o_idx, next_o_idx = 0;
+	int py = p_ptr->py;
+	int px = p_ptr->px;
 
-	char n1, n2, which = ' ';
+	char n1 = ' ', n2 = ' ', which;
 
-	int j, k, i1, i2, e1, e2;
-
-	bool done, item;
-
-	bool oops = FALSE;
-
-	bool equip = FALSE;
-	bool inven = FALSE;
-	bool floor = FALSE;
-
-	bool allow_floor = FALSE;
-
-	bool toggle = FALSE;
-
-	char tmp_val[160];
-	char out_val[160];
-
-#if 1 /* TNB */
-	int choose_what = -1;
-	int allow = 0;
-	int allow_equip = FALSE;
-	int allow_inven = FALSE;
-	cptr saved_options = inkey_options;
-#endif
-
-#ifdef ALLOW_REPEAT	/* TNB */
-	int repeat_k_idx;
-#endif /* ALLOW_REPEAT */
-
-#ifdef ALLOW_EASY_FLOOR	/* TNB */
-
-	if (easy_floor)
-		return get_item_floor(cp, pmt, str, mode);
-
-#endif /* ALLOW_EASY_FLOOR -- TNB */
-
-	inkey_options = NULL; /* TNB */
-
-	/* Extract args */
-	if (mode & (USE_EQUIP))
-		equip = TRUE;
-	if (mode & (USE_INVEN))
-		inven = TRUE;
-	if (mode & (USE_FLOOR))
-		floor = TRUE;
-
-#ifdef ALLOW_REPEAT	/* TNB */
-
-	/* Get the item index */
-	if (repeat_pull(cp) && repeat_pull(&repeat_k_idx))
-	{
-		/* Floor item? */
-		if (*cp < 0)
-		{
-			object_type *o_ptr;
-
-			/* Special index */
-			k = 0 - (*cp);
-
-			/* Acquire object */
-			o_ptr = &o_list[k];
-
-			/* Validate the item */
-			if (item_tester_okay(o_ptr) && (o_ptr->k_idx == repeat_k_idx))
-			{
-				/* Forget the item_tester_tval restriction */
-				item_tester_tval = 0;
-
-				/* Forget the item_tester_hook restriction */
-				item_tester_hook = NULL;
-
-				/* Success */
-				return (TRUE);
-			}
-		}
-
-		/* Verify the item */
-		else if (get_item_okay(*cp))
-		{
-			object_type *o_ptr;
-	
-			o_ptr = &inventory[(*cp)];
-
-			/* Require same object kind */
-			if (o_ptr->k_idx == repeat_k_idx)
-			{
-				/* Forget the item_tester_tval restriction */
-				item_tester_tval = 0;
-	
-				/* Forget the item_tester_hook restriction */
-				item_tester_hook = NULL;
-	
-				/* Success */
-				return (TRUE);
-			}
-		}
-	}
-
-#endif /* ALLOW_REPEAT -- TNB */
-
-	/* Paranoia XXX XXX XXX */
-	msg_print(NULL);
-
-
-	/* Not done */
-	done = FALSE;
-
-	/* No item selected */
-	item = FALSE;
-
-
-	/* Full inventory */
-	i1 = 0;
-	i2 = INVEN_PACK - 1;
-
-	/* Forbid inventory */
-	if (!inven)
-		i2 = -1;
-
-	/* Restrict inventory indexes */
-	while ((i1 <= i2) && (!get_item_okay(i1)))
-		i1++;
-	while ((i1 <= i2) && (!get_item_okay(i2)))
-		i2--;
-
-
-	/* Full equipment */
-	e1 = INVEN_WIELD;
-	e2 = INVEN_TOTAL - 1;
-
-	/* Forbid equipment */
-	if (!equip)
-		e2 = -1;
-
-	/* Restrict equipment indexes */
-	while ((e1 <= e2) && (!get_item_okay(e1)))
-		e1++;
-	while ((e1 <= e2) && (!get_item_okay(e2)))
-		e2--;
-
-
-	/* Restrict floor usage */
-	if (floor)
-	{
-		/* Scan all objects in the grid */
-		for (this_o_idx = cave[py][px].o_idx; this_o_idx;
-			this_o_idx = next_o_idx)
-		{
-			object_type *o_ptr;
-
-			/* Acquire object */
-			o_ptr = &o_list[this_o_idx];
-
-			/* Acquire next object */
-			next_o_idx = o_ptr->next_o_idx;
-
-			/* Accept the item on the floor if legal */
-			if (item_tester_okay(o_ptr))
-				allow_floor = TRUE;
-		}
-	}
-
-#if 1 /* TNB */
-	if (i1 <= i2) allow_inven = TRUE;
-	if (e1 <= e2) allow_equip = TRUE;
-
-	if (allow_inven) allow |= USE_INVEN;
-	if (allow_equip) allow |= USE_EQUIP;
-	if (allow_floor) allow |= USE_FLOOR;
-#endif /* TNB */
-
-	/* Require at least one legal choice */
-	if (!allow_floor && (i1 > i2) && (e1 > e2))
-	{
-		/* Cancel p_ptr->command_see */
-		command_see = FALSE;
-
-		/* Oops */
-		oops = TRUE;
-
-		/* Done */
-		done = TRUE;
-	}
-
-	/* Analyze choices */
-	else
-	{
-		/* Hack -- Start on equipment if requested */
-#if 1 /* TNB */
-		if (command_see && command_wrk && allow_equip)
-		{
-			command_wrk = TRUE;
-		}
-
-		/* Use inventory if allowed */
-		else if (allow_inven)
-		{
-			command_wrk = FALSE;
-		}
-
-		/* Use equipment if allowed */
-		else if (allow_equip)
-		{
-			command_wrk = TRUE;
-		}
-
-		/* Use inventory for floor */
-		else
-		{
-			command_wrk = FALSE;
-		}
-#else /* TNB */
-		if (command_see && command_wrk && equip)
-		{
-			command_wrk = TRUE;
-		}
-
-		/* Use inventory if allowed */
-		else if (inven)
-		{
-			command_wrk = FALSE;
-		}
-
-		/* Use equipment if allowed */
-		else if (equip)
-		{
-			command_wrk = TRUE;
-		}
-
-		/* Use inventory for floor */
-		else
-		{
-			command_wrk = FALSE;
-		}
-#endif /* TNB */
-	}
-
-
-	/* Hack -- start out in "display" mode */
-	if (command_see)
-	{
-		/* Save screen */
-		screen_save();
-	}
-
-
-	/* Repeat until done */
-	while (!done)
-	{
-		/* Show choices */
-		if (show_choices)
-		{
-			int ni = 0;
-			int ne = 0;
-
-			/* Scan windows */
-			for (j = 0; j < 8; j++)
-			{
-				/* Unused */
-				if (!angband_term[j])
-					continue;
-
-				/* Count windows displaying inven */
-				if (window_flag[j] & (PW_INVEN))
-					ni++;
-
-				/* Count windows displaying equip */
-				if (window_flag[j] & (PW_EQUIP))
-					ne++;
-			}
-
-			/* Toggle if needed */
-			if ((command_wrk && ni && !ne) || (!command_wrk && !ni && ne))
-			{
-				/* Toggle */
-				toggle_inven_equip();
-
-				/* Track toggles */
-				toggle = !toggle;
-			}
-
-			/* Update */
-			p_ptr->window |= (PW_INVEN | PW_EQUIP);
-
-			/* Redraw windows */
-			window_stuff();
-		}
-
-		/* Inventory screen */
-		if (!command_wrk)
-		{
-			/* Extract the legal requests */
-			n1 = I2A(i1);
-			n2 = I2A(i2);
-
-			/* Redraw if needed */
-			if (command_see)
-				show_inven();
-		}
-
-		/* Equipment screen */
-		else
-		{
-			/* Extract the legal requests */
-			n1 = I2A(e1 - INVEN_WIELD);
-			n2 = I2A(e2 - INVEN_WIELD);
-
-			/* Redraw if needed */
-			if (command_see)
-				show_equip();
-		}
-
-		/* Viewing inventory */
-		if (!command_wrk)
-		{
-			/* Begin the prompt */
-			sprintf(out_val, "Inven:");
-
-			/* Some legal items */
-			if (i1 <= i2)
-			{
-				/* Build the prompt */
-				sprintf(tmp_val, " %c-%c,", index_to_label(i1),
-					index_to_label(i2));
-
-				/* Append */
-				strcat(out_val, tmp_val);
-			}
-
-			/* Indicate ability to "view" */
-			if (!command_see)
-				strcat(out_val, " * to see,");
-
-			/* Append */
-#if 1 /* TNB */
-			if (allow_equip)
-#else /* TNB */
-			if (equip)
-#endif /* TNB */
-				strcat(out_val, " / for Equip,");
-		}
-
-		/* Viewing equipment */
-		else
-		{
-			/* Begin the prompt */
-			sprintf(out_val, "Equip:");
-
-			/* Some legal items */
-			if (e1 <= e2)
-			{
-				/* Build the prompt */
-				sprintf(tmp_val, " %c-%c,", index_to_label(e1),
-					index_to_label(e2));
-
-				/* Append */
-				strcat(out_val, tmp_val);
-			}
-
-			/* Indicate ability to "view" */
-			if (!command_see)
-				strcat(out_val, " * to see,");
-
-			/* Append */
-#if 1 /* TNB */
-			if (allow_inven)
-#else /* TNB */
-			if (inven)
-#endif /* TNB */
-				strcat(out_val, " / for Inven,");
-		}
-
-		/* Indicate legality of the "floor" item */
-		if (allow_floor)
-			strcat(out_val, " - for floor,");
-
-		/* Finish the prompt */
-		strcat(out_val, " ESC");
-
-		/* Build the prompt */
-		sprintf(tmp_val, "(%s) %s", out_val, pmt);
-
-#if 1 /* TNB */
-
-		if (choose_what != command_wrk)
-		{
-			inkey_options = saved_options;
-			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1,
-				(command_wrk ? 1 : 0) | (allow << 8), TRUE);
-			choose_what = command_wrk;
-			inkey_options = NULL;
-		}
-
-#endif /* TNB */
-
-		/* Show the prompt */
-		prt(tmp_val, 0, 0);
-		prompt_print(tmp_val); /* TNB */
-
-		/* Get a key */
-		inkey_flags = (INKEY_ITEM);	/* TNB */
-		which = inkey();
-		inkey_flags = 0; /* TNB */
-
-		/* Parse it */
-		switch (which)
-		{
-			case ESCAPE:
-			{
-				done = TRUE;
-				break;
-			}
-
-			case '*':
-			case '?':
-			case ' ':
-			{
-				/* Hide the list */
-				if (command_see)
-				{
-					/* Flip flag */
-					command_see = FALSE;
-
-					/* Load screen */
-					screen_load();
-
-					angtk_eval("angband_display",
-						command_wrk ? "equip" : "inven", "hide", NULL);	/* TNB */
-				}
-
-				/* Show the list */
-				else
-				{
-					/* Save screen */
-					screen_save();
-
-					/* Flip flag */
-					command_see = TRUE;
-				}
-				break;
-			}
-
-			case '/':
-			{
-				/* Verify legality */
-#if 1 /* TNB */
-				if (!allow_inven || !allow_equip)
-#else /* TNB */
-				if (!inven || !equip)
-#endif /* TNB */
-				{
-					bell();
-					break;
-				}
-
-				/* Hack -- Fix screen */
-				if (command_see)
-				{
-					/* Load screen */
-					screen_load();
-
-					/* Save screen */
-					screen_save();
-				}
-
-				/* Switch inven/equip */
-				command_wrk = !command_wrk;
-
-				/* Need to redraw */
-				break;
-			}
-
-			case '-':
-			{
-				/* Use floor item */
-				if (allow_floor)
-				{
-					/* Scan all objects in the grid */
-					for (this_o_idx = cave[py][px].o_idx; this_o_idx;
-						this_o_idx = next_o_idx)
-					{
-						object_type *o_ptr;
-
-						/* Acquire object */
-						o_ptr = &o_list[this_o_idx];
-
-						/* Acquire next object */
-						next_o_idx = o_ptr->next_o_idx;
-
-						/* Validate the item */
-						if (!item_tester_okay(o_ptr))
-							continue;
-
-						/* Special index */
-						k = 0 - this_o_idx;
-
-						/* Verify the item (if required) */
-						if (other_query_flag && !verify("Try", k))
-							continue;
-
-						/* Allow player to "refuse" certain actions */
-						if (!get_item_allow(k))
-							continue;
-
-						/* Accept that choice */
-						(*cp) = k;
-						item = TRUE;
-						done = TRUE;
-						break;
-					}
-
-					/* Outer break */
-					if (done)
-						break;
-				}
-
-				/* Oops */
-				bell();
-				break;
-			}
-
-			case '0':
-			case '1':
-			case '2':
-			case '3':
-			case '4':
-			case '5':
-			case '6':
-			case '7':
-			case '8':
-			case '9':
-			{
-				/* Look up the tag */
-				if (!get_tag(&k, which))
-				{
-					bell();
-					break;
-				}
-
-				/* Hack -- Validate the item */
-#if 1 /* TNB */
-				if ((k < INVEN_WIELD) ? !allow_inven : !allow_equip)
-#else /* TNB */
-				if ((k < INVEN_WIELD) ? !inven : !equip)
-#endif /* TNB */
-				{
-					bell();
-					break;
-				}
-
-				/* Validate the item */
-				if (!get_item_okay(k))
-				{
-					bell();
-					break;
-				}
-
-				/* Allow player to "refuse" certain actions */
-				if (!get_item_allow(k))
-				{
-					done = TRUE;
-					break;
-				}
-
-				/* Accept that choice */
-				(*cp) = k;
-				item = TRUE;
-				done = TRUE;
-				break;
-			}
-
-			case '\n':
-			case '\r':
-			{
-				/* Choose "default" inventory item */
-				if (!command_wrk)
-				{
-					k = ((i1 == i2) ? i1 : -1);
-				}
-
-				/* Choose "default" equipment item */
-				else
-				{
-					k = ((e1 == e2) ? e1 : -1);
-				}
-
-				/* Validate the item */
-				if (!get_item_okay(k))
-				{
-					bell();
-					break;
-				}
-
-				/* Allow player to "refuse" certain actions */
-				if (!get_item_allow(k))
-				{
-					done = TRUE;
-					break;
-				}
-
-				/* Accept that choice */
-				(*cp) = k;
-				item = TRUE;
-				done = TRUE;
-				break;
-			}
-
-			default:
-			{
-				int ver;
-
-				/* Extract "query" setting */
-				ver = isupper(which);
-				which = tolower(which);
-
-				/* Convert letter to inventory index */
-				if (!command_wrk)
-				{
-					k = label_to_inven(which);
-				}
-
-				/* Convert letter to equipment index */
-				else
-				{
-					k = label_to_equip(which);
-				}
-
-				/* Validate the item */
-				if (!get_item_okay(k))
-				{
-					bell();
-					break;
-				}
-
-				/* Verify the item */
-				if (ver && !verify("Try", k))
-				{
-					done = TRUE;
-					break;
-				}
-
-				/* Allow player to "refuse" certain actions */
-				if (!get_item_allow(k))
-				{
-					done = TRUE;
-					break;
-				}
-
-				/* Accept that choice */
-				(*cp) = k;
-				item = TRUE;
-				done = TRUE;
-				break;
-			}
-		}
-	}
-
-	Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, command_wrk ? 1 : 0, FALSE); /* TNB */
-
-	/* Fix the screen if necessary */
-	if (command_see)
-	{
-		/* Load screen */
-		screen_load();
-
-		/* Hack -- Cancel "display" */
-		command_see = FALSE;
-
-		angtk_eval("angband_display", command_wrk ? "equip" : "inven",
-			"hide", NULL); /* TNB */
-	}
-
-
-	/* Forget the item_tester_tval restriction */
-	item_tester_tval = 0;
-
-	/* Forget the item_tester_hook restriction */
-	item_tester_hook = NULL;
-
-
-	/* Clean up */
-	if (show_choices)
-	{
-		/* Toggle again if needed */
-		if (toggle)
-			toggle_inven_equip();
-
-		/* Update */
-		p_ptr->window |= (PW_INVEN | PW_EQUIP);
-
-		/* Window stuff */
-		window_stuff();
-	}
-
-
-	/* Clear the prompt line */
-	prt("", 0, 0);
-	prompt_erase();	/* TNB */
-
-#if 1 /* TNB */
-	/* Warning if needed */
-	if (oops)
-	{
-		if (flush_failure)
-			flush();
-		if (str)
-		{
-			sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-			msg_print(str);
-		}
-	}
-#else /* TNB */
-	/* Warning if needed */
-	if (oops && str)
-		msg_print(str);
-#endif /* TNB */
-
-#ifdef ALLOW_REPEAT	/* TNB */
-
-	/* Save item if available */
-	if (item)
-	{
-		object_type *o_ptr;
-
-		/* Inventory */
-		if ((*cp) >= 0)
-		{
-			o_ptr = &inventory[(*cp)];
-		}
-
-		/* Floor */
-		else
-		{
-			o_ptr = &o_list[0 - (*cp)];
-		}
-
-		/* Remember the object index */
-		repeat_push(*cp);
-
-		/* Remember the object kind */
-		repeat_push(o_ptr->k_idx);
-	}
-
-#endif /* ALLOW_REPEAT */
-
-	/* Result */
-	return (item);
-}
-
-
-#ifdef ALLOW_EASY_FLOOR
-
-/*
- * scan_floor --
- *
- * Return a list of o_list[] indexes of items at the given cave
- * location. Valid flags are:
- *
- *		mode & 0x01 -- Item tester
- *		mode & 0x02 -- Marked items only
- *		mode & 0x04 -- Stop after first
- */
-bool scan_floor(int *items, int *item_num, int y, int x, int mode)
-{
-	int this_o_idx, next_o_idx;
-
-	int num = 0;
-
-	(*item_num) = 0;
-
-	/* Sanity */
-	if (!in_bounds(y, x))
-		return (FALSE);
-
-	/* Scan all objects in the grid */
-	for (this_o_idx = cave[y][x].o_idx; this_o_idx;
-		this_o_idx = next_o_idx)
-	{
-		object_type *o_ptr;
-
-		/* Get the object */
-		o_ptr = &o_list[this_o_idx];
-
-		/* Get the next object */
-		next_o_idx = o_ptr->next_o_idx;
-
-		/* Verify item tester */
-		if ((mode & 0x01) && !item_tester_okay(o_ptr)) continue;
-
-		/* Marked items only */
-		if ((mode & 0x02) && !o_ptr->marked) continue;
-
-		/* Accept this item */
-		items[num++] = this_o_idx;
-
-		/* Only one */
-		if (mode & 0x04)
-			break;
-
-		/* XXX Hack -- Enforce limit */
-		if (num == 23)
-			break;
-	}
-
-	/* Number of items */
-	(*item_num) = num;
-
-	/* Result */
-	return (num != 0);
-}
-
-/*
- * Display a list of the items on the floor at the given location.
- */
-void show_floor(int y, int x)
-{
-#if 1 /* TNB */
-
-	floor_y = y, floor_x = x;
-	angtk_eval("angband_display", "floor", "show", NULL);
-	floor_y = floor_x = -1;
-
-#else /* TNB */
-
-	int i, j, k, l;
-	int col, len, lim;
-
-	object_type *o_ptr;
-
-	char o_name[80];
-
-	char tmp_val[80];
-
-	int out_index[23];
-	byte out_color[23];
-	char out_desc[23][80];
-
-	int floor_list[23], floor_num;
-
-	/* Default length */
-	len = 79 - 50;
-
-	/* Maximum space allowed for descriptions */
-	lim = 79 - 3;
-
-	/* Require space for weight (if needed) */
-	if (show_weights)
-		lim -= 9;
-
-	/* Scan for objects in the grid, using item_tester_okay() */
-	(void) scan_floor(floor_list, &floor_num, y, x, 0x01);
-
-	/* Display the inventory */
-	for (k = 0, i = 0; i < floor_num; i++)
-	{
-		o_ptr = &o_list[floor_list[i]];
-
-		/* Describe the object */
-		object_desc(o_name, o_ptr, TRUE, 3);
-
-		/* Hack -- enforce max length */
-		o_name[lim] = '\0';
-
-		/* Save the index */
-		out_index[k] = i;
-
-		/* Acquire inventory color */
-		out_color[k] = tval_to_attr[o_ptr->tval & 0x7F];
-
-		/* Save the object description */
-		strcpy(out_desc[k], o_name);
-
-		/* Find the predicted "line length" */
-		l = strlen(out_desc[k]) + 5;
-
-		/* Be sure to account for the weight */
-		if (show_weights)
-			l += 9;
-
-		/* Maintain the maximum length */
-		if (l > len)
-			len = l;
-
-		/* Advance to next "line" */
-		k++;
-	}
-
-	/* Find the column to start in */
-	col = (len > 76) ? 0 : (79 - len);
-
-	/* Output each entry */
-	for (j = 0; j < k; j++)
-	{
-		/* Get the index */
-		i = floor_list[out_index[j]];
-
-		/* Get the item */
-		o_ptr = &o_list[i];
-
-		/* Clear the line */
-		prt("", j + 1, col ? col - 2 : col);
-
-		/* Prepare an index --(-- */
-		sprintf(tmp_val, "%c)", index_to_label(j));
-
-		/* Clear the line with the (possibly indented) index */
-		put_str(tmp_val, j + 1, col);
-
-		/* Display the entry itself */
-		c_put_str(out_color[j], out_desc[j], j + 1, col + 3);
-
-		/* Display the weight if needed */
-		if (show_weights)
-		{
-			int wgt = o_ptr->weight * o_ptr->number;
-			sprintf(tmp_val, "%3d.%1d lb", wgt / 10, wgt % 10);
-			put_str(tmp_val, j + 1, 71);
-		}
-	}
-
-	/* Make a "shadow" below the list (only if needed) */
-	if (j && (j < 23))
-		prt("", j + 1, col ? col - 2 : col);
-
-#endif /* TNB */
-}
-
-/*
- * This version of get_item() is called by get_item() when
- * the easy_floor is on.
- */
-bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
-{
-	char n1 = ' ', n2 = ' ', which = ' ';
-
-	int j, k, i1, i2, e1, e2;
+	int i, j, k, i1, i2, e1, e2;
 
 	bool done, item;
 
@@ -3694,22 +2845,8 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 
 	int floor_num, floor_list[23], floor_top = 0;
 
-#if 1 /* TNB */
-	int choose_what = -1;
-	int allow = 0;
-	cptr saved_options = inkey_options;
-#endif
-
-#ifdef ALLOW_REPEAT	/* TNB */
-	int repeat_k_idx;
-#endif /* ALLOW_REPEAT */
-
-	inkey_options = NULL; /* TNB */
-
-#ifdef ALLOW_REPEAT	/* TNB */
-
 	/* Get the item index */
-	if (repeat_pull(cp) && repeat_pull(&repeat_k_idx))
+	if (repeat_pull(cp))
 	{
 		/* Floor item? */
 		if (*cp < 0)
@@ -3723,7 +2860,7 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 			o_ptr = &o_list[k];
 
 			/* Validate the item */
-			if (item_tester_okay(o_ptr) && (o_ptr->k_idx == repeat_k_idx))
+			if (item_tester_okay(o_ptr))
 			{
 				/* Forget the item_tester_tval restriction */
 				item_tester_tval = 0;
@@ -3739,34 +2876,21 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 		/* Verify the item */
 		else if (get_item_okay(*cp))
 		{
-			object_type *o_ptr;
+			/* Forget the item_tester_tval restriction */
+			item_tester_tval = 0;
 
-			o_ptr = &inventory[(*cp)];
+			/* Forget the item_tester_hook restriction */
+			item_tester_hook = NULL;
 
-			/* Require same object kind */
-			if (o_ptr->k_idx == repeat_k_idx)
-			{
-				/* Forget the item_tester_tval restriction */
-				item_tester_tval = 0;
-
-				/* Forget the item_tester_hook restriction */
-				item_tester_hook = NULL;
-
-				/* Success */
-				return (TRUE);
-			}
+			/* Success */
+			return (TRUE);
 		}
 	}
 
-#endif /* ALLOW_REPEAT */
-
 	/* Extract args */
-	if (mode & (USE_EQUIP))
-		equip = TRUE;
-	if (mode & (USE_INVEN))
-		inven = TRUE;
-	if (mode & (USE_FLOOR))
-		floor = TRUE;
+	if (mode & (USE_EQUIP)) equip = TRUE;
+	if (mode & (USE_INVEN)) inven = TRUE;
+	if (mode & (USE_FLOOR)) floor = TRUE;
 
 
 	/* Paranoia XXX XXX XXX */
@@ -3785,14 +2909,11 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 	i2 = INVEN_PACK - 1;
 
 	/* Forbid inventory */
-	if (!inven)
-		i2 = -1;
+	if (!inven) i2 = -1;
 
 	/* Restrict inventory indexes */
-	while ((i1 <= i2) && (!get_item_okay(i1)))
-		i1++;
-	while ((i1 <= i2) && (!get_item_okay(i2)))
-		i2--;
+	while ((i1 <= i2) && (!get_item_okay(i1))) i1++;
+	while ((i1 <= i2) && (!get_item_okay(i2))) i2--;
 
 
 	/* Full equipment */
@@ -3800,14 +2921,11 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 	e2 = INVEN_TOTAL - 1;
 
 	/* Forbid equipment */
-	if (!equip)
-		e2 = -1;
+	if (!equip) e2 = -1;
 
 	/* Restrict equipment indexes */
-	while ((e1 <= e2) && (!get_item_okay(e1)))
-		e1++;
-	while ((e1 <= e2) && (!get_item_okay(e2)))
-		e2--;
+	while ((e1 <= e2) && (!get_item_okay(e1))) e1++;
+	while ((e1 <= e2) && (!get_item_okay(e2))) e2--;
 
 
 	/* Count "okay" floor items */
@@ -3817,32 +2935,23 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 	if (floor)
 	{
 		/* Scan all objects in the grid */
-		(void) scan_floor(floor_list, &floor_num, py, px, 0x01);
+		(void)scan_floor(floor_list, &floor_num, py, px, 0x01);
 	}
 
 	/* Accept inventory */
-	if (i1 <= i2)
-		allow_inven = TRUE;
+	if (i1 <= i2) allow_inven = TRUE;
 
 	/* Accept equipment */
-	if (e1 <= e2)
-		allow_equip = TRUE;
+	if (e1 <= e2) allow_equip = TRUE;
 
 	/* Accept floor */
-	if (floor_num)
-		allow_floor = TRUE;
-
-#if 1 /* TNB */
-	if (allow_inven) allow |= USE_INVEN;
-	if (allow_equip) allow |= USE_EQUIP;
-	if (allow_floor) allow |= USE_FLOOR;
-#endif /* TNB */
+	if (floor_num) allow_floor = TRUE;
 
 	/* Require at least one legal choice */
 	if (!allow_inven && !allow_equip && !allow_floor)
 	{
 		/* Cancel p_ptr->command_see */
-		command_see = FALSE;
+		p_ptr->command_see = FALSE;
 
 		/* Oops */
 		oops = TRUE;
@@ -3855,32 +2964,33 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 	else
 	{
 		/* Hack -- Start on equipment if requested */
-		if (command_see && (command_wrk == (USE_EQUIP)) && allow_equip)
+		if (p_ptr->command_see && (p_ptr->command_wrk == (USE_EQUIP)) && allow_equip)
 		{
-			command_wrk = (USE_EQUIP);
+			/* This line is redundant */
+			p_ptr->command_wrk = (USE_EQUIP);
 		}
 
 		/* Use inventory if allowed */
 		else if (allow_inven)
 		{
-			command_wrk = (USE_INVEN);
+			p_ptr->command_wrk = (USE_INVEN);
 		}
 
 		/* Use equipment if allowed */
 		else if (allow_equip)
 		{
-			command_wrk = (USE_EQUIP);
+			p_ptr->command_wrk = (USE_EQUIP);
 		}
 
 		/* Use floor if allowed */
 		else if (allow_floor)
 		{
-			command_wrk = (USE_FLOOR);
+			p_ptr->command_wrk = (USE_FLOOR);
 		}
 	}
 
 	/* Hack -- start out in "display" mode */
-	if (command_see)
+	if (p_ptr->command_see)
 	{
 		/* Save screen */
 		screen_save();
@@ -3889,72 +2999,63 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 	/* Repeat until done */
 	while (!done)
 	{
-		/* Show choices */
-		if (show_choices)
+		int ni = 0;
+		int ne = 0;
+
+		/* Scan windows */
+		for (j = 0; j < 8; j++)
 		{
-			int ni = 0;
-			int ne = 0;
+			/* Unused */
+			if (!angband_term[j]) continue;
 
-			/* Scan windows */
-			for (j = 0; j < 8; j++)
-			{
-				/* Unused */
-				if (!angband_term[j])
-					continue;
+			/* Count windows displaying inven */
+			if (window_flag[j] & (PW_INVEN)) ni++;
 
-				/* Count windows displaying inven */
-				if (window_flag[j] & (PW_INVEN))
-					ni++;
-
-				/* Count windows displaying equip */
-				if (window_flag[j] & (PW_EQUIP))
-					ne++;
-			}
-
-			/* Toggle if needed */
-			if ((command_wrk == (USE_EQUIP) && ni && !ne) ||
-				(command_wrk == (USE_INVEN) && !ni && ne))
-			{
-				/* Toggle */
-				toggle_inven_equip();
-
-				/* Track toggles */
-				toggle = !toggle;
-			}
-
-			/* Update */
-			p_ptr->window |= (PW_INVEN | PW_EQUIP);
-
-			/* Redraw windows */
-			window_stuff();
+			/* Count windows displaying equip */
+			if (window_flag[j] & (PW_EQUIP)) ne++;
 		}
 
+		/* Toggle if needed */
+		if ((p_ptr->command_wrk == (USE_EQUIP) && ni && !ne) ||
+			(p_ptr->command_wrk == (USE_INVEN) && !ni && ne))
+		{
+			/* Toggle */
+			toggle_inven_equip();
+
+			/* Track toggles */
+			toggle = !toggle;
+		}
+
+		/* Update */
+		p_ptr->window |= (PW_INVEN | PW_EQUIP);
+
+		/* Redraw windows */
+		window_stuff();
+
 		/* Inventory screen */
-		if (command_wrk == (USE_INVEN))
+		if (p_ptr->command_wrk == (USE_INVEN))
 		{
 			/* Extract the legal requests */
 			n1 = I2A(i1);
 			n2 = I2A(i2);
 
 			/* Redraw if needed */
-			if (command_see)
-				show_inven();
+			if (p_ptr->command_see) show_inven();
 		}
 
 		/* Equipment screen */
-		else if (command_wrk == (USE_EQUIP))
+		else if (p_ptr->command_wrk == (USE_EQUIP))
 		{
 			/* Extract the legal requests */
 			n1 = I2A(e1 - INVEN_WIELD);
 			n2 = I2A(e2 - INVEN_WIELD);
 
 			/* Redraw if needed */
-			if (command_see)
-				show_equip();
+			if (p_ptr->command_see) show_equip();
 		}
 
 		/* Floor screen */
-		else if (command_wrk == (USE_FLOOR))
+		else if (p_ptr->command_wrk == (USE_FLOOR))
 		{
 			j = floor_top;
 			k = MIN(floor_top + 23, floor_num) - 1;
@@ -3964,64 +3065,57 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 			n2 = I2A(k - floor_top);
 
 			/* Redraw if needed */
-			if (command_see)
-				show_floor(py, px);
+			if (p_ptr->command_see && easy_floor) show_floor(py, px);
 		}
 
 		/* Viewing inventory */
-		if (command_wrk == (USE_INVEN))
+		if (p_ptr->command_wrk == (USE_INVEN))
 		{
 			/* Begin the prompt */
 			sprintf(out_val, "Inven:");
 
 			/* Build the prompt */
-			sprintf(tmp_val, " %c-%c,", index_to_label(i1),
-				index_to_label(i2));
+			sprintf(tmp_val, " %c-%c,",
+			        index_to_label(i1), index_to_label(i2));
 
 			/* Append */
 			strcat(out_val, tmp_val);
 
 			/* Indicate ability to "view" */
-			if (!command_see)
-				strcat(out_val, " * to see,");
+			if (!p_ptr->command_see) strcat(out_val, " * to see,");
 
 			/* Append */
-			if (allow_equip)
-				strcat(out_val, " / for Equip,");
+			if (allow_equip) strcat(out_val, " / for Equip,");
 
 			/* Append */
-			if (allow_floor)
-				strcat(out_val, " - for floor,");
+			if (allow_floor) strcat(out_val, " - for floor,");
 		}
 
 		/* Viewing equipment */
-		else if (command_wrk == (USE_EQUIP))
+		else if (p_ptr->command_wrk == (USE_EQUIP))
 		{
 			/* Begin the prompt */
 			sprintf(out_val, "Equip:");
 
 			/* Build the prompt */
-			sprintf(tmp_val, " %c-%c,", index_to_label(e1),
-				index_to_label(e2));
+			sprintf(tmp_val, " %c-%c,",
+			        index_to_label(e1), index_to_label(e2));
 
 			/* Append */
 			strcat(out_val, tmp_val);
 
 			/* Indicate ability to "view" */
-			if (!command_see)
-				strcat(out_val, " * to see,");
+			if (!p_ptr->command_see) strcat(out_val, " * to see,");
 
 			/* Append */
-			if (allow_inven)
-				strcat(out_val, " / for Inven,");
+			if (allow_inven) strcat(out_val, " / for Inven,");
 
 			/* Append */
-			if (allow_floor)
-				strcat(out_val, " - for floor,");
+			if (allow_floor) strcat(out_val, " - for floor,");
 		}
 
 		/* Viewing floor */
-		else if (command_wrk == (USE_FLOOR))
+		else if (p_ptr->command_wrk == (USE_FLOOR) && easy_floor)
 		{
 			/* Begin the prompt */
 			sprintf(out_val, "Floor:");
@@ -4033,8 +3127,7 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 			strcat(out_val, tmp_val);
 
 			/* Indicate ability to "view" */
-			if (!command_see)
-				strcat(out_val, " * to see,");
+			if (!p_ptr->command_see) strcat(out_val, " * to see,");
 
 			/* Append */
 			if (allow_inven)
@@ -4046,6 +3139,11 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 				strcat(out_val, " / for Equip,");
 			}
 		}
+		else
+		{
+			/* Begin the prompt */
+			sprintf(out_val, "Top item on floor: '-'");
+		}
 
 		/* Finish the prompt */
 		strcat(out_val, " ESC");
@@ -4053,40 +3151,30 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 		/* Build the prompt */
 		sprintf(tmp_val, "(%s) %s", out_val, pmt);
 
-#if 1 /* TNB */
-
-		if (choose_what != command_wrk)
-		{
-			inkey_options = saved_options;
-			switch (command_wrk)
-			{
-				case USE_INVEN:
-					Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 0 | (allow << 8), TRUE);
-					break;
-					
-				case USE_EQUIP:
-					Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 1 | (allow << 8), TRUE);
-					break;
-					
-				case USE_FLOOR:
-					Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 2 | (allow << 8), TRUE);
-					break;
-			}
-			choose_what = command_wrk;
-			inkey_options = NULL;
-		}
-
-#endif /* TNB */
-
 		/* Show the prompt */
 		prt(tmp_val, 0, 0);
 		prompt_print(tmp_val); /* TNB */
 
-		inkey_flags = (INKEY_ITEM);	/* TNB */
+		/* Notify Tk Choice/Inventory window -- TNB */
+		{
+			int allow = (allow_inven ? 1 : 0) | (allow_equip ? 2 : 0) | (allow_floor ? 4 : 0);
+			switch (p_ptr->command_wrk)
+			{
+				case USE_INVEN:
+					Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 0 | (allow << 8), TRUE);
+					break;
+				case USE_EQUIP:
+					Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 1 | (allow << 8), TRUE);
+					break;
+				case USE_FLOOR:
+					Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 2 | (allow << 8), TRUE);
+					break;
+			}
+		}
 
 		/* Get a key */
+		inkey_flags = (INKEY_ITEM); /* TNB */
 		which = inkey();
-
 		inkey_flags = 0; /* TNB */
 
 		/* Parse it */
@@ -4103,18 +3191,17 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 			case ' ':
 			{
 				/* Hide the list */
-				if (command_see)
+				if (p_ptr->command_see)
 				{
 					/* Flip flag */
-					command_see = FALSE;
+					p_ptr->command_see = FALSE;
 
 					/* Load screen */
 					screen_load();
-
 					angtk_eval("angband_display",
-						(command_wrk == (USE_EQUIP)) ? "equip" :
-						(command_wrk == (USE_INVEN)) ? "inven" :
-						"floor", "hide", NULL); /* TNB */
+						(p_ptr->command_wrk == USE_EQUIP) ? "equip" :
+						(p_ptr->command_wrk == USE_FLOOR) ? "floor" : "inven",
+						"hide", NULL); /* TNB */
 				}
 
 				/* Show the list */
@@ -4124,40 +3211,40 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 					screen_save();
 
 					/* Flip flag */
-					command_see = TRUE;
+					p_ptr->command_see = TRUE;
 				}
 				break;
 			}
 
 			case '/':
 			{
-				if (command_wrk == (USE_INVEN))
+				if (p_ptr->command_wrk == (USE_INVEN))
 				{
 					if (!allow_equip)
 					{
 						bell();
 						break;
 					}
-					command_wrk = (USE_EQUIP);
+					p_ptr->command_wrk = (USE_EQUIP);
 				}
-				else if (command_wrk == (USE_EQUIP))
+				else if (p_ptr->command_wrk == (USE_EQUIP))
 				{
 					if (!allow_inven)
 					{
 						bell();
 						break;
 					}
-					command_wrk = (USE_INVEN);
+					p_ptr->command_wrk = (USE_INVEN);
 				}
-				else if (command_wrk == (USE_FLOOR))
+				else if (p_ptr->command_wrk == (USE_FLOOR))
 				{
 					if (allow_inven)
 					{
-						command_wrk = (USE_INVEN);
+						p_ptr->command_wrk = (USE_INVEN);
 					}
 					else if (allow_equip)
 					{
-						command_wrk = (USE_EQUIP);
+						p_ptr->command_wrk = (USE_EQUIP);
 					}
 					else
 					{
@@ -4167,7 +3254,7 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 				}
 
 				/* Hack -- Fix screen */
-				if (command_see)
+				if (p_ptr->command_see)
 				{
 					/* Load screen */
 					screen_load();
@@ -4188,17 +3275,38 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 					break;
 				}
 
+				if (!easy_floor)
+				{
+					/* Scan all objects in the grid */
+					for (i = 0; i < floor_num; i++)
+					{
+						/* Floor item */
+						k = 0 - floor_list[i];
+
+						/* Verify the item (if required) */
+						if (other_query_flag && !verify("Try", k)) continue;
+
+						/* Allow player to "refuse" certain actions */
+						if (!get_item_allow(k)) continue;
+
+						/* Accept that choice */
+						(*cp) = k;
+						item = TRUE;
+						done = TRUE;
+						break;
+					}
+				}
+
 				/*
 				 * If we are already examining the floor, and there
-				 * is only one item, we will automatically select it.
+				 * is only one item, we will always select it.
 				 * If we aren't examining the floor and there is only
-				 * one item, we will pick it up if other_query_flag
+				 * one item, we will select it if floor_query_flag
 				 * is FALSE.
 				 */
-				if (floor_num == 1)
+				else if (floor_num == 1)
 				{
-					if ((command_wrk == (USE_FLOOR)) ||
-						(!other_query_flag))
+					if ((p_ptr->command_wrk == (USE_FLOOR)) || (!carry_query_flag))
 					{
 						/* Special index */
 						k = 0 - floor_list[0];
@@ -4220,7 +3328,7 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 				}
 
 				/* Hack -- Fix screen */
-				if (command_see)
+				if (p_ptr->command_see)
 				{
 					/* Load screen */
 					screen_load();
@@ -4229,21 +3337,15 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 					screen_save();
 				}
 
-				command_wrk = (USE_FLOOR);
+				p_ptr->command_wrk = (USE_FLOOR);
 
 				break;
 			}
 
 			case '0':
-			case '1':
-			case '2':
-			case '3':
-			case '4':
-			case '5':
-			case '6':
-			case '7':
-			case '8':
-			case '9':
+			case '1': case '2': case '3':
+			case '4': case '5': case '6':
+			case '7': case '8': case '9':
 			{
 				/* Look up the tag */
 				if (!get_tag(&k, which))
@@ -4284,19 +3386,19 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 			case '\r':
 			{
 				/* Choose "default" inventory item */
-				if (command_wrk == (USE_INVEN))
+				if (p_ptr->command_wrk == (USE_INVEN))
 				{
 					k = ((i1 == i2) ? i1 : -1);
 				}
 
 				/* Choose "default" equipment item */
-				else if (command_wrk == (USE_EQUIP))
+				else if (p_ptr->command_wrk == (USE_EQUIP))
 				{
 					k = ((e1 == e2) ? e1 : -1);
 				}
 
 				/* Choose "default" floor item */
-				else if (command_wrk == (USE_FLOOR))
+				else if (p_ptr->command_wrk == (USE_FLOOR))
 				{
 					if (floor_num == 1)
 					{
@@ -4348,19 +3450,19 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 				which = tolower(which);
 
 				/* Convert letter to inventory index */
-				if (command_wrk == (USE_INVEN))
+				if (p_ptr->command_wrk == (USE_INVEN))
 				{
 					k = label_to_inven(which);
 				}
 
 				/* Convert letter to equipment index */
-				else if (command_wrk == (USE_EQUIP))
+				else if (p_ptr->command_wrk == (USE_EQUIP))
 				{
 					k = label_to_equip(which);
 				}
 
 				/* Convert letter to floor index */
-				else if (command_wrk == USE_FLOOR)
+				else if (p_ptr->command_wrk == USE_FLOOR)
 				{
 					k = islower(which) ? A2I(which) : -1;
 					if (k < 0 || k >= floor_num)
@@ -4374,7 +3476,7 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 				}
 
 				/* Validate the item */
-				if ((command_wrk != USE_FLOOR) && !get_item_okay(k))
+				if ((p_ptr->command_wrk != USE_FLOOR) && !get_item_okay(k))
 				{
 					bell();
 					break;
@@ -4403,37 +3505,33 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 		}
 	}
 
-#if 1 /* TNB */
-
-	switch (command_wrk)
+	/* Notify Tk Choice/Inventory window done -- TNB */
+	switch (p_ptr->command_wrk)
 	{
 		case USE_INVEN:
 			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 0, FALSE);
 			break;
-			
 		case USE_EQUIP:
 			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 1, FALSE);
 			break;
-			
 		case USE_FLOOR:
 			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 2, FALSE);
 			break;
 	}
-
-#endif /* TNB */
+	prompt_erase(); /* TNB */
 
 	/* Fix the screen if necessary */
-	if (command_see)
+	if (p_ptr->command_see)
 	{
 		/* Load screen */
 		screen_load();
-
 		angtk_eval("angband_display",
-			(command_wrk == (USE_EQUIP)) ? "equip" : (command_wrk ==
-				(USE_INVEN)) ? "inven" : "floor", "hide", NULL); /* TNB */
+			(p_ptr->command_wrk == USE_EQUIP) ? "equip" :
+			(p_ptr->command_wrk == USE_FLOOR) ? "floor" : "inven",
+			"hide", NULL); /* TNB */
 
 		/* Hack -- Cancel "display" */
-		command_see = FALSE;
+		p_ptr->command_see = FALSE;
 	}
 
 
@@ -4445,354 +3543,24 @@ bool get_item_floor(int *cp, cptr pmt, cptr str, int mode)
 
 
 	/* Clean up */
-	if (show_choices)
-	{
-		/* Toggle again if needed */
-		if (toggle)
-			toggle_inven_equip();
 
-		/* Update */
-		p_ptr->window |= (PW_INVEN | PW_EQUIP);
+	/* Toggle again if needed */
+	if (toggle) toggle_inven_equip();
 
-		/* Window stuff */
-		window_stuff();
-	}
+	/* Update */
+	p_ptr->window |= (PW_INVEN | PW_EQUIP);
 
+	/* Window stuff */
+	window_stuff();
 
 	/* Clear the prompt line */
 	prt("", 0, 0);
-	prompt_erase();	/* TNB */
 
-#if 1 /* TNB */
-	if (oops)
-	{
-		if (flush_failure)
-			flush();
-		if (str)
-		{
-			sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-			msg_print(str);
-		}
-	}
-#else /* TNB */
 	/* Warning if needed */
-	if (oops && str)
-		msg_print(str);
-#endif /* TNB */
+	if (oops && str) msg_print(str);
 
-#ifdef ALLOW_REPEAT	/* TNB */
-
-	/* Save item if available */
-	if (item)
-	{
-		object_type *o_ptr;
-
-		/* Inventory */
-		if ((*cp) >= 0)
-		{
-			o_ptr = &inventory[(*cp)];
-		}
-
-		/* Floor */
-		else
-		{
-			o_ptr = &o_list[0 - (*cp)];
-		}
-
-		/* Remember the object index */
-		repeat_push(*cp);
-
-		/* Remember the object kind */
-		repeat_push(o_ptr->k_idx);
-	}
-
-#endif /* ALLOW_REPEAT */
+	if (item) repeat_push(*cp);
 
 	/* Result */
 	return (item);
 }
-
-
-/*
- * Make the player carry everything in a grid
- *
- * If "pickup" is FALSE then only gold will be picked up
- *
- * This is called by py_pickup() when easy_floor is TRUE.
- */
-void py_pickup_floor(int pickup)
-{
-	s16b this_o_idx, next_o_idx;
-
-	char o_name[O_NAME_MAX];
-	object_type *o_ptr;
-
-	int floor_num = 0, floor_list[23], floor_o_idx = 0;
-
-	int can_pickup = 0;
-
-	bool do_ask = TRUE;
-
-	/* Scan the pile of objects */
-	for (this_o_idx = cave[py][px].o_idx; this_o_idx;
-		this_o_idx = next_o_idx)
-	{
-		object_type *o_ptr;
-
-		/* Access the object */
-		o_ptr = &o_list[this_o_idx];
-
-		/* Describe the object */
-		object_desc(o_name, o_ptr, TRUE, 3);
-
-		/* Access the next object */
-		next_o_idx = o_ptr->next_o_idx;
-
-		/* Hack -- disturb */
-		disturb(0, 0);
-
-		/* Pick up gold */
-		if (o_ptr->tval == TV_GOLD)
-		{
-#ifdef ALLOW_SOUND /* TNB */
-
-			if (o_ptr->pval > 600)
-				sound(SNDGRP_EVENT, SND_MONEY_600, 0);
-			else if (o_ptr->pval > 200)
-				sound(SNDGRP_EVENT, SND_MONEY_200, 0);
-			else
-				sound(SNDGRP_EVENT, SND_MONEY, 0);
-
-#endif /* ALLOW_SOUND -- TNB */
-
-			/* Message */
-			msg_format("You have found %ld gold pieces worth of %s.",
-				(long) o_ptr->pval, o_name);
-
-			/* Collect the gold */
-			p_ptr->au += o_ptr->pval;
-
-			/* Redraw gold */
-			p_ptr->redraw |= (PR_GOLD);
-
-			/* Window stuff */
-			p_ptr->window |= (PW_PLAYER);
-
-			/* Delete the gold */
-			delete_object_idx(this_o_idx);
-
-			/* Check the next object */
-			continue;
-		}
-
-		/* Test for auto-pickup */
-		if (auto_pickup_okay(o_ptr))
-		{
-			/* Pick up the object */
-			py_pickup_aux(this_o_idx);
-
-			/* Check the next object */
-			continue;
-		}
-
-		/* Count non-gold objects that can be picked up. */
-		if (inven_carry_okay(o_ptr))
-		{
-			can_pickup++;
-		}
-
-		/* Remember this object index */
-		floor_list[floor_num] = this_o_idx;
-
-		/* Count non-gold objects */
-		floor_num++;
-
-		/* Remember this index */
-		floor_o_idx = this_o_idx;
-	}
-
-	/* There are no non-gold objects */
-	if (!floor_num)
-		return;
-
-	/* Mention the number of objects */
-	if (!pickup)
-	{
-		/* One object */
-		if (floor_num == 1)
-		{
-			/* Access the object */
-			o_ptr = &o_list[floor_o_idx];
-
-#ifdef ALLOW_EASY_SENSE
-
-			/* Option: Make object sensing easy */
-			if (easy_sense)
-			{
-				/* Sense the object */
-				(void) sense_object(o_ptr);
-			}
-
-#endif /* ALLOW_EASY_SENSE */
-
-			/* Describe the object */
-			object_desc(o_name, o_ptr, TRUE, 3);
-
-			/* Message */
-			msg_format("You see %s.", o_name);
-		}
-
-		/* Multiple objects */
-		else
-		{
-			/* Message */
-			msg_format("You see a pile of %d items.", floor_num);
-		}
-
-		/* Done */
-		return;
-	}
-
-	/* The player has no room for anything on the floor. */
-	if (!can_pickup)
-	{
-#ifdef ALLOW_SOUND
-
-		/* Play a sound if it isn't annoying */
-		if (!always_pickup)
-		{
-			sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0);
-		}
-
-#endif /* ALLOW_SOUND */
-
-		/* One object */
-		if (floor_num == 1)
-		{
-			/* Access the object */
-			o_ptr = &o_list[floor_o_idx];
-
-#ifdef ALLOW_EASY_SENSE
-
-			/* Option: Make object sensing easy */
-			if (easy_sense)
-			{
-				/* Sense the object */
-				(void) sense_object(o_ptr);
-			}
-
-#endif /* ALLOW_EASY_SENSE */
-
-			/* Describe the object */
-			object_desc(o_name, o_ptr, TRUE, 3);
-
-			/* Message */
-			msg_format("You have no room for %s.", o_name);
-		}
-
-		/* Multiple objects */
-		else
-		{
-			/* Message */
-			msg_print
-				("You have no room for any of the objects on the floor.");
-		}
-
-		/* Done */
-		return;
-	}
-
-	/* One object */
-	if (floor_num == 1)
-	{
-		/* Hack -- query every object */
-		if (carry_query_flag)
-		{
-			char out_val[160];
-
-			/* Access the object */
-			o_ptr = &o_list[floor_o_idx];
-
-#ifdef ALLOW_EASY_SENSE
-
-			/* Option: Make object sensing easy */
-			if (easy_sense)
-			{
-				/* Sense the object */
-				(void) sense_object(o_ptr);
-			}
-
-#endif /* ALLOW_EASY_SENSE */
-
-			/* Describe the object */
-			object_desc(o_name, o_ptr, TRUE, 3);
-
-			/* Build a prompt */
-			(void) sprintf(out_val, "Pick up %s? ", o_name);
-
-			/* Ask the user to confirm */
-			if (!get_check(out_val))
-			{
-				/* Done */
-				return;
-			}
-		}
-
-		/* Don't ask */
-		do_ask = FALSE;
-
-		/* Remember the object to pick up */
-		this_o_idx = floor_o_idx;
-	}
-
-	/* Allow the user to choose an object */
-	if (do_ask)
-	{
-		cptr q, s;
-
-		int item;
-
-#ifdef ALLOW_EASY_SENSE
-
-		/* Option: Make object sensing easy */
-		if (easy_sense)
-		{
-			int i;
-
-			/* Sense each object in the stack */
-			for (i = 0; i < floor_num; i++)
-			{
-				/* Access the object */
-				o_ptr = &o_list[floor_list[i]];
-
-				/* Sense the object */
-				(void) sense_object(o_ptr);
-			}
-		}
-
-#endif /* ALLOW_EASY_SENSE */
-
-		/* Restrict the choices */
-		item_tester_hook = inven_carry_okay;
-
-		/* Get an object */
-		q = "Get which item? ";
-		s = "You see nothing there.";
-		if (get_item(&item, q, s, (USE_FLOOR)))
-		{
-			this_o_idx = 0 - item;
-		}
-		else
-		{
-			return;
-		}
-	}
-
-	/* Access the object */
-	o_ptr = &o_list[this_o_idx];
-
-	/* Pick up the object */
-	py_pickup_aux(this_o_idx);
-}
-
-#endif /* ALLOW_EASY_FLOOR */

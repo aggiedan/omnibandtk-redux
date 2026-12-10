@@ -8,8 +8,6 @@
  * are included in all such copies.
  */
 
-#include <math.h>
-
 
 /*
  * This file defines some "XImage" manipulation functions for X11.
@@ -24,81 +22,51 @@
  * which will have already "included" several relevant header files.
  */
 
+#include "angband.h"
 
+#ifdef USE_XMAID
 
-#ifndef IsModifierKey
+#ifndef __MAKEDEPEND__
+#include <X11/Xlib.h>
+#include <X11/Xutil.h>
+#include <X11/keysym.h>
+#include <X11/keysymdef.h>
+#endif /* __MAKEDEPEND__ */
 
-/*
- * Keysym macros, used on Keysyms to test for classes of symbols
- * These were stolen from one of the X11 header files
- *
- * Also appears in "main-x11.c".
- */
-
-#define IsKeypadKey(keysym) \
-  (((unsigned)(keysym) >= XK_KP_Space) && ((unsigned)(keysym) <= XK_KP_Equal))
-
-#define IsCursorKey(keysym) \
-  (((unsigned)(keysym) >= XK_Home)     && ((unsigned)(keysym) <  XK_Select))
-
-#define IsPFKey(keysym) \
-  (((unsigned)(keysym) >= XK_KP_F1)     && ((unsigned)(keysym) <= XK_KP_F4))
-
-#define IsFunctionKey(keysym) \
-  (((unsigned)(keysym) >= XK_F1)       && ((unsigned)(keysym) <= XK_F35))
-
-#define IsMiscFunctionKey(keysym) \
-  (((unsigned)(keysym) >= XK_Select)   && ((unsigned)(keysym) <  XK_KP_Space))
-
-#define IsModifierKey(keysym) \
-  (((unsigned)(keysym) >= XK_Shift_L)  && ((unsigned)(keysym) <= XK_Hyper_R))
-
-#endif /* IsModifierKey */
-
-
-/*
- * Checks if the keysym is a special key or a normal key
- * Assume that XK_MISCELLANY keysyms are special
- *
- * Also appears in "main-x11.c".
- */
-#define IsSpecialKey(keysym) \
-  ((unsigned)(keysym) >= 0xFF00)
+/* Include our headers */
+#include "maid-x11.h"
 
 
 #ifdef SUPPORT_GAMMA
 static bool gamma_table_ready = FALSE;
+static int gamma_val = 0;
 #endif /* SUPPORT_GAMMA */
 
 
 /*
  * Hack -- Convert an RGB value to an X11 Pixel, or die.
  */
-static unsigned long create_pixel(Display *dpy, byte red, byte green, byte blue)
+u32b create_pixel(Display *dpy, byte red, byte green, byte blue)
 {
 	Colormap cmap = DefaultColormapOfScreen(DefaultScreenOfDisplay(dpy));
-
-	char cname[8];
 
 	XColor xcolour;
 
 #ifdef SUPPORT_GAMMA
 
-	int gamma = 0;
-
 	if (!gamma_table_ready)
 	{
 		cptr str = getenv("ANGBAND_X11_GAMMA");
-		if (str != NULL) gamma = atoi(str);
-		
+		if (str != NULL) gamma_val = atoi(str);
+
 		gamma_table_ready = TRUE;
-		
+
 		/* Only need to build the table if gamma exists */
-		if (gamma) build_gamma_table(gamma);
+		if (gamma_val) build_gamma_table(gamma_val);
 	}
 
 	/* Hack -- Gamma Correction */
-	if (gamma > 0)
+	if (gamma_val > 0)
 	{
 		red = gamma_table[red];
 		green = gamma_table[green];
@@ -108,7 +76,7 @@ static unsigned long create_pixel(Display *dpy, byte red, byte green, byte blue)
 #endif /* SUPPORT_GAMMA */
 
 	/* Build the color */
-	
+
 	xcolour.red = red * 255;
 	xcolour.green = green * 255;
 	xcolour.blue = blue * 255;
@@ -117,7 +85,69 @@ static unsigned long create_pixel(Display *dpy, byte red, byte green, byte blue)
 	/* Attempt to Allocate the Parsed color */
 	if (!(XAllocColor(dpy, cmap, &xcolour)))
 	{
-		quit_fmt("Couldn't allocate bitmap color '%s'\n", cname);
+		u32b i, mincolour = 0;
+		u32b mindiff, diff;
+		XColor *colours;
+		u32b numcolours = 1 << DefaultDepth(dpy, DefaultScreen(dpy));
+		
+		/* Allocate the place where we can store the colourmap */
+		C_MAKE(colours, numcolours, XColor);
+		
+		/* Initialize */
+		for (i = 0; i < numcolours; i++)
+		{
+			colours[i].pixel = i;
+		}
+		
+		/* Load the colourmap */
+		XQueryColors(dpy, cmap, colours, numcolours);
+		
+		while (TRUE)
+		{		
+			mindiff = 0xFFFFFFFF;
+			
+			/* Find the closest colour */
+			for (i = 0; i < numcolours; i++)
+			{
+				/* Work out the 'difference' between the colours */
+			
+				diff = (u32b)abs((long)xcolour.blue - (long)colours[i].blue);
+				diff += (u32b)abs((long)xcolour.red - (long)colours[i].red);
+				diff += (u32b)abs((long)xcolour.green - (long)colours[i].green);
+		
+				/* Multiply by the 'colour factor' */
+				diff *= 3;
+			
+				/* Add in the effects of brightness */
+				diff += (u32b)abs((long)xcolour.blue + (long)xcolour.red
+					 + (long)xcolour.green - (long)colours[i].blue
+					 - (long)colours[i].red - (long)colours[i].green);
+			
+				
+				/* Is it a better match? */
+				if (diff < mindiff)
+				{
+					mindiff = diff;
+					mincolour = i;
+				}
+			}
+		
+			/* Change to the new colour */
+			xcolour.blue = colours[mincolour].blue;
+			xcolour.red = colours[mincolour].red;
+			xcolour.green = colours[mincolour].green;
+		
+			/* Delete the old colour, so do not loop if it is read/write */
+			colours[mincolour].blue = 0;
+			colours[mincolour].red = 0;
+			colours[mincolour].green = 0;
+			
+			/* Keep on looping if we still cannot get the colour. */
+			if (XAllocColor(dpy, cmap, &xcolour)) break;
+		}
+		
+		/* free the colour map */
+		C_FREE(colours, numcolours, XColor);
 	}
 
 	return (xcolour.pixel);
@@ -129,20 +159,16 @@ static unsigned long create_pixel(Display *dpy, byte red, byte green, byte blue)
 
 /*
  * The Win32 "BITMAPFILEHEADER" type.
- *
- * Note the "bfAlign" field, which is a complete hack to ensure that the
- * "u32b" fields in the structure get aligned.  Thus, when reading this
- * header from the file, we must be careful to skip this field.
  */
 typedef struct BITMAPFILEHEADER
 {
-	u16b bfAlign;    /* HATE this */
 	u16b bfType;
 	u32b bfSize;
 	u16b bfReserved1;
 	u16b bfReserved2;
 	u32b bfOffBits;
 } BITMAPFILEHEADER;
+
 
 /*
  * The Win32 "BITMAPINFOHEADER" type.
@@ -172,6 +198,34 @@ typedef struct RGBQUAD
 } RGBQUAD;
 
 
+/*** Helper functions for system independent file loading. ***/
+
+static byte get_byte(FILE *fff)
+{
+	/* Get a character, and return it */
+	return (getc(fff) & 0xFF);
+}
+
+static void rd_byte(FILE *fff, byte *ip)
+{
+	*ip = get_byte(fff);
+}
+
+static void rd_u16b(FILE *fff, u16b *ip)
+{
+	(*ip) = get_byte(fff);
+	(*ip) |= ((u16b)(get_byte(fff)) << 8);
+}
+
+static void rd_u32b(FILE *fff, u32b *ip)
+{
+	(*ip) = get_byte(fff);
+	(*ip) |= ((u32b)(get_byte(fff)) << 8);
+	(*ip) |= ((u32b)(get_byte(fff)) << 16);
+	(*ip) |= ((u32b)(get_byte(fff)) << 24);
+}
+
+
 /*
  * Read a Win32 BMP file.
  *
@@ -180,7 +234,7 @@ typedef struct RGBQUAD
  * Assumes that the bitmap has a size such that no padding is needed in
  * various places.  Currently only handles bitmaps with 3 to 256 colors.
  */
-static XImage *ReadBMP(Display *dpy, char *Name)
+XImage *ReadBMP(Display *dpy, char *Name)
 {
 	Visual *visual = DefaultVisual(dpy, DefaultScreen(dpy));
 
@@ -190,8 +244,6 @@ static XImage *ReadBMP(Display *dpy, char *Name)
 
 	BITMAPFILEHEADER fileheader;
 	BITMAPINFOHEADER infoheader;
-
-	vptr fileheaderhack = (vptr)((char *)(&fileheader) + 2);
 
 	XImage *Res = NULL;
 
@@ -203,7 +255,7 @@ static XImage *ReadBMP(Display *dpy, char *Name)
 
 	int i, j;
 
-	int x, y;
+	u32b x, y;
 
 	unsigned long clr_pixels[256];
 
@@ -218,10 +270,24 @@ static XImage *ReadBMP(Display *dpy, char *Name)
 	}
 
 	/* Read the "BITMAPFILEHEADER" */
-	fread(fileheaderhack, sizeof(fileheader) - 2, 1, f);
+	rd_u16b(f, &(fileheader.bfType));
+	rd_u32b(f, &(fileheader.bfSize));
+	rd_u16b(f, &(fileheader.bfReserved1));
+	rd_u16b(f, &(fileheader.bfReserved2));
+	rd_u32b(f, &(fileheader.bfOffBits));
 
 	/* Read the "BITMAPINFOHEADER" */
-	fread(&infoheader, sizeof(infoheader), 1, f);
+	rd_u32b(f, &(infoheader.biSize));
+	rd_u32b(f, &(infoheader.biWidth));
+	rd_u32b(f, &(infoheader.biHeight));
+	rd_u16b(f, &(infoheader.biPlanes));
+	rd_u16b(f, &(infoheader.biBitCount));
+	rd_u32b(f, &(infoheader.biCompresion));
+	rd_u32b(f, &(infoheader.biSizeImage));
+	rd_u32b(f, &(infoheader.biXPelsPerMeter));
+	rd_u32b(f, &(infoheader.biYPelsPerMeter));
+	rd_u32b(f, &(infoheader.biClrUsed));
+	rd_u32b(f, &(infoheader.biClrImportand));
 
 	/* Verify the header */
 	if (feof(f) ||
@@ -241,8 +307,12 @@ static XImage *ReadBMP(Display *dpy, char *Name)
 	{
 		RGBQUAD clrg;
 
-		fread(&clrg, 4, 1, f);
-		
+		/* Read an "RGBQUAD" */
+		rd_byte(f, &(clrg.b));
+		rd_byte(f, &(clrg.g));
+		rd_byte(f, &(clrg.r));
+		rd_byte(f, &(clrg.filler));
+
 		/* Analyze the color */
 		clr_pixels[i] = create_pixel(dpy, clrg.r, clrg.g, clrg.b);
 	}
@@ -258,7 +328,7 @@ static XImage *ReadBMP(Display *dpy, char *Name)
 
 	Res = XCreateImage(dpy, visual, depth, ZPixmap, 0 /*offset*/,
 	                   Data, infoheader.biWidth, infoheader.biHeight,
-	                   8 /*bitmap_pad*/, 0 /*bytes_per_line*/);
+	                   32 /*bitmap_pad*/, 0 /*bytes_per_line*/);
 
 	/* Failure */
 	if (Res == NULL)
@@ -270,7 +340,7 @@ static XImage *ReadBMP(Display *dpy, char *Name)
 
 	for (y = 0; y < infoheader.biHeight; y++)
 	{
-		int y2 = infoheader.biHeight - y - 1;
+		u32b y2 = infoheader.biHeight - y - 1;
 
 		for (x = 0; x < infoheader.biWidth; x++)
 		{
@@ -281,8 +351,12 @@ static XImage *ReadBMP(Display *dpy, char *Name)
 
 			if (infoheader.biBitCount == 24)
 			{
-				int c2 = getc(f);
-				int c3 = getc(f);
+				int c3, c2 = getc(f);
+				
+				/* Verify not at end of file XXX XXX */
+				if (feof(f)) quit_fmt("Unexpected end of file in %s", Name);
+				
+				c3 = getc(f);
 
 				/* Verify not at end of file XXX XXX */
 				if (feof(f)) quit_fmt("Unexpected end of file in %s", Name);
@@ -334,7 +408,7 @@ static int redShift, greenShift, blueShift;
 /*
  * Use smooth rescaling?
  */
-static bool smoothRescaling = TRUE;
+bool smoothRescaling = TRUE;
 
 
 /*
@@ -742,11 +816,9 @@ static XImage *ResizeImageSmooth(Display *dpy, XImage *Im,
 
 
 /*
- * Resize an image. XXX XXX XXX
- *
- * Also appears in "main-xaw.c".
+ * Resize an image.
  */
-static XImage *ResizeImage(Display *dpy, XImage *Im,
+XImage *ResizeImage(Display *dpy, XImage *Im,
                            int ix, int iy, int ox, int oy)
 {
 	Visual *visual = DefaultVisual(dpy, DefaultScreen(dpy));
@@ -843,4 +915,4 @@ static XImage *ResizeImage(Display *dpy, XImage *Im,
 
 #endif /* USE_GRAPHICS */
 
-
+#endif /* USE_XMAID */

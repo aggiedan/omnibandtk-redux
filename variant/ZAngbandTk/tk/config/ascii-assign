@@ -71,21 +71,21 @@ One 6 2 4 8
 Feat none 6
 One 7 2 4 9
 Feat none 7
-One 8 2 14 3
+One 8 2 10 2
 Feat none 8
-One 9 2 14 2
+One 9 2 4 5
 Feat none 9
-One 10 2 7 3
+One 10 2 10 2
 Feat none 10
-One 11 2 7 2
+One 11 2 10 2
 Feat none 11
-One 12 2 8 2
+One 12 2 4 5
 Feat none 12
-One 13 2 2 0
+One 13 2 4 5
 Feat none 13
-One 14 2 2 0
+One 14 2 10 2
 Feat none 14
-One 15 2 2 0
+One 15 2 4 7
 Feat none 15
 One 16 2 4 10
 Feat none 16
@@ -121,7 +121,7 @@ One 31 2 8 3
 Feat none 31
 One 32 2 18 2
 Feat none 32
-One 33 2 18 2
+One 33 2 4 1
 Feat none 33
 One 34 2 18 2
 Feat none 34
@@ -239,29 +239,29 @@ One 90 2 11 3
 Feat none 90
 One 91 2 4 5
 Feat none 91
-One 92 2 2 0
+One 92 2 9 0
 Feat none 92
-One 93 2 2 0
+One 93 2 9 0
 Feat none 93
-One 94 2 2 0
+One 94 2 17 0
 Feat none 94
-One 95 2 2 0
+One 95 2 16 0
 Feat none 95
 One 96 2 16 0
 Feat none 96
 One 97 2 18 4
 Feat none 97
-One 98 2 2 0
+One 98 2 18 4
 Feat none 98
-One 99 2 2 0
+One 99 2 4 7
 Feat none 99
-One 100 2 2 0
+One 100 2 16 0
 Feat none 100
-One 101 2 2 0
+One 101 2 16 0
 Feat none 101
-One 102 2 2 0
+One 102 2 4 1
 Feat none 102
-One 103 2 2 0
+One 103 2 4 1
 Feat none 103
 One 104 2 2 0
 Feat none 104
@@ -279,13 +279,13 @@ One 110 2 2 0
 Feat none 110
 One 111 2 2 0
 Feat none 111
-One 112 2 2 0
+One 112 2 4 1
 Feat none 112
-One 113 2 2 0
+One 113 2 17 0
 Feat none 113
-One 114 2 2 0
+One 114 2 17 0
 Feat none 114
-One 115 2 2 0
+One 115 2 16 0
 Feat none 115
 One 116 2 2 0
 Feat none 116
@@ -311,25 +311,25 @@ One 126 2 2 0
 Feat none 126
 One 127 2 2 0
 Feat none 127
-One 128 2 18 2
+One 128 2 16 0
 Feat none 128
-One 129 2 18 2
+One 129 2 16 0
 Feat none 129
-One 130 2 18 2
+One 130 2 8 0
 Feat none 130
-One 131 2 18 2
+One 131 2 4 7
 Feat none 131
-One 132 2 18 2
+One 132 2 4 7
 Feat none 132
-One 133 2 18 2
+One 133 2 16 0
 Feat none 133
-One 134 2 18 2
+One 134 2 16 0
 Feat none 134
-One 135 2 6 1
+One 135 2 4 5
 Feat none 135
-One 136 2 15 1
+One 136 2 17 0
 Feat none 136
-One 137 2 16 1
+One 137 2 17 0
 Feat none 137
 One 138 2 13 0
 Feat none 138

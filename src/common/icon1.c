@@ -304,13 +304,15 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 	feat = cave_feat(y, x);
 
 #if defined(ZANGBANDTK)
-	/* Apply "mimic" field */
-	if (cave[y][x].mimic)
-		feat = cave[y][x].mimic;
-#endif /* ZANGBANDTK */
-
+	{
+		extern int tnb_field_feat(int ry, int rx);
+		int ffeat = tnb_field_feat(y, x);
+		if (ffeat) feat = ffeat;
+	}
+#else
 	/* Apply mimic field */
 	feat = f_info[feat].mimic;
+#endif
 
 	/* Monster/Player */
 	m_idx = cave_m_idx(y, x);
@@ -365,8 +367,15 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 	/* Interesting grids (non-floors) */
 	else
 	{
-		/* Memorized grids */
-		if (info & (CAVE_MARK))
+		/* Memorized (or currently seen in Zangband 2.6.2) grids */
+		if ((info & (CAVE_MARK))
+#if defined(ZANGBANDTK)
+		    || (((info & (CAVE_LITE)) ||
+		         ((info & (CAVE_GLOW)) &&
+		          (info & (CAVE_VIEW)))) &&
+		        !p_ptr->blind)
+#endif /* ZANGBANDTK */
+		   )
 		{
 			/* Remember the feature index */
 			gridPtr->f_idx = feat;
@@ -434,6 +443,21 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 			gridPtr->m_idx = m_idx;
 		}
 	}
+
+#if defined(ZANGBANDTK)
+	/* Update Tk lighting level from Zangband 2.6.2 CAVE_LITE / CAVE_VIEW / CAVE_GLOW */
+	{
+		int torch = (info & (CAVE_LITE | CAVE_MNLT)) ? 1 : 0;
+		if (!(feat & 0x20))
+		{
+			angtk_view_floor(y, x, info, torch);
+		}
+		else
+		{
+			angtk_view_wall(y, x, info, torch);
+		}
+	}
+#endif /* ZANGBANDTK */
 }
 
 /*
@@ -743,7 +767,11 @@ void get_display_info(int y, int x, t_display *displayPtr)
 		if (dark == GRID_LITE_TORCH)
 		{
 			/* Calculate distance from py,px */
+#if defined(ZANGBANDTK)
+			dark = MAX(ABS(x - (p_ptr_px - min_wid)), ABS(y - (p_ptr_py - min_hgt))) - 1;
+#else
 			dark = MAX(ABS(x - p_ptr_px), ABS(y - p_ptr_py)) - 1;
+#endif
 
 			/* We may have dark == -1 at py,px */
 			if (dark < 0) dark = 0;
@@ -874,16 +902,10 @@ bool is_wall(int y, int x)
 {
 	int f_idx = cave_feat(y, x);
 
-#if defined(ZANGBANDTK)
-
-	/* Apply "mimic" field */
-	if (cave[y][x].mimic)
-		f_idx = cave[y][x].mimic;
-
-#endif /* ZANGBANDTK */
-
+#if !defined(ZANGBANDTK)
 	/* Apply mimic field */
 	f_idx = f_info[f_idx].mimic;
+#endif
 
 	/* FIXME: wall for each variant */
 	if ((f_idx == FEAT_SECRET) ||
@@ -898,21 +920,20 @@ bool is_door(int y, int x)
 {
 	int f_idx = cave_feat(y, x);
 
-#if defined(ZANGBANDTK)
-
-	/* Apply "mimic" field */
-	if (cave[y][x].mimic)
-		f_idx = cave[y][x].mimic;
-
-#endif /* ZANGBANDTK */
-
+#if !defined(ZANGBANDTK)
 	/* Apply mimic field */
 	f_idx = f_info[f_idx].mimic;
+#endif
 
 	if (f_idx == FEAT_OPEN || f_idx == FEAT_BROKEN)
 		return TRUE;
+#if defined(ZANGBANDTK)
+	if (field_is_type(&tnb_area(y, x)->fld_idx, FTYPE_DOOR))
+		return TRUE;
+#else
 	if (f_idx >= FEAT_DOOR_HEAD && f_idx <= FEAT_DOOR_TAIL)
 		return TRUE;
+#endif
 	return FALSE;
 }
 
@@ -1288,6 +1309,24 @@ void angtk_cave_changed(void)
 	}
 }
 
+#if defined(ZANGBANDTK)
+void angtk_wild_moved(void)
+{
+	DoubleLink *link;
+
+	angtk_cave_changed();
+
+	for (link = WidgetListMapped.head; link; link = link->next)
+	{
+		Widget *widgetPtr = DoubleLink_Data(link, Widget);
+		if (widgetPtr->style != WIDGET_STYLE_MAP)
+		{
+			Widget_Center(widgetPtr, p_ptr_py, p_ptr_px);
+		}
+	}
+}
+#endif /* ZANGBANDTK */
+
 /*
  * Updates knowledge about a grid, including shape.
  * Called when a dungeon feature changes.
@@ -1410,15 +1449,15 @@ void set_grid_assign(int y, int x)
 	if (g_icon_map[ICON_LAYER_1][0] == NULL) return;
 
 #if defined(ZANGBANDTK)
-
-	/* Apply "mimic" field */
-	if (cave[y][x].mimic)
-		feat = cave[y][x].mimic;
-
-#endif /* ZANGBANDTK */
-
+	{
+		extern int tnb_field_feat(int ry, int rx);
+		int ffeat = tnb_field_feat(y, x);
+		if (ffeat) feat = ffeat;
+	}
+#else
 	/* Apply mimic field */
 	feat = f_info[feat].mimic;
+#endif
 
 g_grid[y][x].xtra &= ~0x0001;
 
@@ -1482,8 +1521,7 @@ g_grid[y][x].xtra &= ~0x0001;
 		int index;
 
 		/* This is a door */
-		if ((feat == FEAT_OPEN) || (feat == FEAT_BROKEN) ||
-			((feat >= FEAT_DOOR_HEAD) && (feat <= FEAT_DOOR_TAIL)))
+		if (is_door(y, x))
 		{
 			/* The reason must be REASON_FEATURE */
 			/* Index 0 is horizontal door, 1 is vertical door */
@@ -1541,8 +1579,7 @@ g_grid[y][x].xtra &= ~0x0001;
 			int index;
 
 			/* This is a door */
-			if ((feat == FEAT_OPEN) || (feat == FEAT_BROKEN) ||
-				((feat >= FEAT_DOOR_HEAD) && (feat <= FEAT_DOOR_TAIL)))
+			if (is_door(y, x))
 			{
 				/* The reason must be REASON_FEATURE */
 				/* Index 0 is horizontal door, 1 is vertical door */
@@ -1845,10 +1882,15 @@ bool door_vertical(int y, int x)
 	f_right = cave_feat(y, x + 1);
 
 	/* Note we also check secret doors */
+#if defined(ZANGBANDTK)
+	door_left = is_door(y, x - 1) || (f_left == FEAT_SECRET);
+	door_right = is_door(y, x + 1) || (f_right == FEAT_SECRET);
+#else
 	door_left = (f_left == FEAT_OPEN) || (f_left == FEAT_BROKEN) ||
 		(f_left >= FEAT_DOOR_HEAD && f_left <= FEAT_SECRET);
 	door_right = (f_right == FEAT_OPEN) || (f_right == FEAT_BROKEN) ||
 		(f_right >= FEAT_DOOR_HEAD && f_right <= FEAT_SECRET);
+#endif
 
 	/* Doors on left and right */
 	if (door_left && door_right) return (0);

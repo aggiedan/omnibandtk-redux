@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/08/21 11:27:16 $ */
 /* File: mspells2.c */
 
 /* Purpose: Monster spells (attack monster) */
@@ -14,16 +13,12 @@
 #include "angband.h"
 
 
-#include "tnb.h" /* TNB */
-
-
 /*
  * Monster casts a breath (or ball) attack at another monster.
  * Pass over any monsters that may be in the way
  * Affect grids, objects, monsters, and the player
  */
-static void monst_breath_monst(int m_idx, int y, int x, int typ,
-	int dam_hp, int rad, bool breath)
+static void monst_breath_monst(int m_idx, int y, int x, int typ, int dam_hp, int rad, bool breath)
 {
 	u16b flg = PROJECT_GRID | PROJECT_ITEM | PROJECT_KILL;
 
@@ -31,14 +26,12 @@ static void monst_breath_monst(int m_idx, int y, int x, int typ,
 	monster_race *r_ptr = &r_info[m_ptr->r_idx];
 
 	/* Determine the radius of the blast */
-	if (rad < 1)
-		rad = (r_ptr->flags2 & RF2_POWERFUL) ? 3 : 2;
+	if (rad < 1) rad = (r_ptr->flags2 & RF2_POWERFUL) ? 3 : 2;
 
 	/* Handle breath attacks */
-	if (breath)
-		rad = 0 - rad;
+	if (breath) rad = 0 - rad;
 
-	(void) project(m_idx, rad, y, x, dam_hp, typ, flg);
+	(void)project(m_idx, rad, y, x, dam_hp, typ, flg);
 }
 
 
@@ -51,7 +44,7 @@ static void monst_bolt_monst(int m_idx, int y, int x, int typ, int dam_hp)
 {
 	u16b flg = PROJECT_STOP | PROJECT_KILL;
 
-	(void) project(m_idx, 0, y, x, dam_hp, typ, flg);
+	(void)project(m_idx, 0, y, x, dam_hp, typ, flg);
 }
 
 
@@ -101,42 +94,40 @@ bool monst_spell_monst(int m_idx)
 	bool pet = is_pet(m_ptr);
 
 	/* Cannot cast spells when confused */
-	if (m_ptr->confused)
-		return (FALSE);
+	if (m_ptr->confused) return (FALSE);
 
 	/* Hack -- Extract the spell probability */
 	chance = (r_ptr->freq_inate + r_ptr->freq_spell) / 2;
 
 	/* Not allowed to cast spells */
-	if (!chance)
-		return (FALSE);
+	if (!chance) return (FALSE);
 
-	if (rand_int(100) >= chance)
-		return (FALSE);
+	if (randint0(100) >= chance) return (FALSE);
+		
+	/* Stop if player is dead or gone */
+	if (!p_ptr->playing || p_ptr->is_dead) return (FALSE);
 
+	/* Handle "leaving" */
+	if (p_ptr->leaving) return (FALSE);
 
 	/* Scan thru all monsters */
 	for (i = 1; i < m_max; i++)
 	{
 		/* The monster itself isn't a target */
-		if (i == m_idx)
-			continue;
+		if (i == m_idx) continue;
 
 		t_idx = i;
 		t_ptr = &m_list[t_idx];
 		tr_ptr = &r_info[t_ptr->r_idx];
 
 		/* Paranoia -- Skip dead monsters */
-		if (!t_ptr->r_idx)
-			continue;
+		if (!t_ptr->r_idx) continue;
 
 		/* Monster must be 'an enemy' */
-		if (!are_enemies(m_ptr, t_ptr))
-			continue;
+		if (!are_enemies(m_ptr, t_ptr)) continue;
 
 		/* Monster must be projectable */
-		if (!projectable(t_ptr->fy, t_ptr->fx, m_ptr->fy, m_ptr->fx))
-			continue;
+		if (!projectable(m_ptr->fy, m_ptr->fx, t_ptr->fy, t_ptr->fx)) continue;
 
 		/* OK -- we've got a target */
 		y = t_ptr->fy;
@@ -151,23 +142,21 @@ bool monst_spell_monst(int m_idx)
 		f6 = r_ptr->flags6;
 
 		/* Disallow blink unless close */
-		if ((distance(m_ptr->fy, m_ptr->fx, y, x) > 1) || !rand_int(3))
-			f6 &= ~(RF6_BLINK);
+		if ((distance(m_ptr->fy, m_ptr->fx, y, x) > 1) || one_in_(3)) f6 &= ~(RF6_BLINK);
 
 		/* Disallow teleport unless wounded */
-		if (m_ptr->hp > m_ptr->maxhp / 2)
-			f6 &= ~(RF6_TPORT);
+		if (m_ptr->hp > m_ptr->maxhp / 2) f6 &= ~(RF6_TPORT);
 
 		/* Disallow teleport away unless a friend is wounded */
-		if (friendly && (p_ptr->chp > p_ptr->mhp / 4))
-			f6 &= ~(RF6_TELE_AWAY);
+		if (friendly && (p_ptr->chp > p_ptr->mhp / 4)) f6 &= ~(RF6_TELE_AWAY);
 
 		/* Remove some spells if necessary */
-		if (!stupid_monsters && ((f4 & RF4_BOLT_MASK) ||
-				(f5 & RF5_BOLT_MASK) || (f6 & RF6_BOLT_MASK)) &&
-			!(r_ptr->flags2 & RF2_STUPID) &&
-			!clean_shot(t_ptr->fy, t_ptr->fx, m_ptr->fy, m_ptr->fx,
-				is_pet(m_ptr)))
+		if (!stupid_monsters &&
+			 ((f4 & RF4_BOLT_MASK) ||
+			  (f5 & RF5_BOLT_MASK) ||
+			  (f6 & RF6_BOLT_MASK)) &&
+			 !(r_ptr->flags2 & RF2_STUPID) &&
+			 !clean_shot(m_ptr->fy, m_ptr->fx, t_ptr->fy, t_ptr->fx, is_pet(m_ptr)))
 		{
 			f4 &= ~(RF4_BOLT_MASK);
 			f5 &= ~(RF5_BOLT_MASK);
@@ -175,7 +164,7 @@ bool monst_spell_monst(int m_idx)
 		}
 
 		/* Prevent collateral damage */
-		if (friendly && (distance(py, px, y, x) <= rad))
+		if (friendly && (distance(p_ptr->py, p_ptr->px, y, x) <= rad))
 		{
 			f4 &= ~(RF4_BALL_MASK);
 			f5 &= ~(RF5_BALL_MASK);
@@ -193,8 +182,8 @@ bool monst_spell_monst(int m_idx)
 		}
 
 		/* Hack -- allow "desperate" spells */
-		if ((r_ptr->flags2 & RF2_SMART) && (m_ptr->hp < m_ptr->maxhp / 10)
-			&& (rand_int(100) < 50))
+		if ((r_ptr->flags2 & RF2_SMART) &&
+			(m_ptr->hp < m_ptr->maxhp / 10) && one_in_(2))
 		{
 			/* Require intelligent spells */
 			f4 &= (RF4_INT_MASK);
@@ -202,42 +191,29 @@ bool monst_spell_monst(int m_idx)
 			f6 &= (RF6_INT_MASK);
 
 			/* No spells left */
-			if (!f4 && !f5 && !f6)
-				return (FALSE);
+			if (!f4 && !f5 && !f6) return (FALSE);
 		}
 
 		/* Extract the "inate" spells */
 		for (k = 0; k < 32; k++)
 		{
-			if (f4 & (1L << k))
-				spell[num++] = k + 32 * 3;
+			if (f4 & (1L << k)) spell[num++] = k + 32 * 3;
 		}
 
 		/* Extract the "normal" spells */
 		for (k = 0; k < 32; k++)
 		{
-			if (f5 & (1L << k))
-				spell[num++] = k + 32 * 4;
+			if (f5 & (1L << k)) spell[num++] = k + 32 * 4;
 		}
 
 		/* Extract the "bizarre" spells */
 		for (k = 0; k < 32; k++)
 		{
-			if (f6 & (1L << k))
-				spell[num++] = k + 32 * 5;
+			if (f6 & (1L << k)) spell[num++] = k + 32 * 5;
 		}
 
 		/* No spells left */
-		if (!num)
-			return (FALSE);
-
-		/* Stop if player is dead or gone */
-		if (!alive || death)
-			return (FALSE);
-
-		/* Handle "leaving" */
-		if (p_ptr->leaving)
-			return (FALSE);
+		if (!num) return (FALSE);
 
 		/* Get the monster name (or "it") */
 		monster_desc(m_name, m_ptr, 0x00);
@@ -252,7 +228,7 @@ bool monst_spell_monst(int m_idx)
 		monster_desc(ddesc, m_ptr, 0x88);
 
 		/* Choose a spell to cast */
-		thrown_spell = spell[rand_int(num)];
+		thrown_spell = spell[randint0(num)];
 
 		see_t = t_ptr->ml;
 		see_either = (see_m || see_t);
@@ -261,12 +237,10 @@ bool monst_spell_monst(int m_idx)
 		/* Can the player be aware of this attack? */
 		known = (m_ptr->cdis <= MAX_SIGHT) || (t_ptr->cdis <= MAX_SIGHT);
 
-		sound(SNDGRP_MONSTER_SPELL, thrown_spell - 96, 0); /* ALLOW_SOUND */
-
 		switch (thrown_spell)
 		{
-				/* RF4_SHRIEK */
-			case 96 + 0:
+			/* RF4_SHRIEK */
+			case 96+0:
 			{
 				if (known)
 				{
@@ -276,7 +250,7 @@ bool monst_spell_monst(int m_idx)
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
@@ -285,26 +259,40 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF4_XXX2X4 */
-			case 96 + 1:
+			/* RF4_ELDRITCH_HORROR */
+			case 96+1:
+			{
+				if (known)
+				{
+					if (see_m)
+					{
+						msg_format("%^s stares at %s.", m_name, t_name);
+					}
+					else
+					{
+						p_ptr->mon_fight = TRUE;
+					}
+				}
+
+				wake_up = TRUE;
+				
+				break;
+			}
+
+			/* RF4_XXX3X4 */
+			case 96+2:
 			{
 				break;
 			}
 
-				/* RF4_XXX3X4 */
-			case 96 + 2:
-			{
-				break;
-			}
-
-				/* RF4_XXX4X4 */
-			case 96 + 3:
+			/* RF4_XXX4X4 */
+			case 96+3:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -312,25 +300,23 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s fires a rocket at %s.", m_name,
-								t_name);
+							msg_format("%^s fires a rocket at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_ROCKET,
-					((m_ptr->hp / 4) > 600 ? 600 : (m_ptr->hp / 4)), 2,
-					FALSE);
+					((m_ptr->hp / 4) > 600 ? 600 : (m_ptr->hp / 4)), 2, FALSE);
 
 				break;
 			}
 
-				/* RF4_ARROW_1 */
-			case 96 + 4:
+			/* RF4_ARROW_1 */
+			case 96+4:
 			{
 				if (known)
 				{
@@ -338,21 +324,19 @@ bool monst_spell_monst(int m_idx)
 					{
 						if (blind)
 						{
-							msg_format("%^s makes a strange noise.",
-								m_name);
+							msg_format("%^s makes a strange noise.", m_name);
 						}
 						else
 						{
-							msg_format("%^s fires an arrow at %s.", m_name,
-								t_name);
+							msg_format("%^s fires an arrow at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_SHOOT); ALLOW_SOUND */
+					sound(SOUND_SHOOT);
 				}
 
 				monst_bolt_monst(m_idx, y, x, GF_ARROW, damroll(1, 6));
@@ -360,8 +344,8 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF4_ARROW_2 */
-			case 96 + 5:
+			/* RF4_ARROW_2 */
+			case 96+5:
 			{
 				if (known)
 				{
@@ -369,21 +353,19 @@ bool monst_spell_monst(int m_idx)
 					{
 						if (blind)
 						{
-							msg_format("%^s makes a strange noise.",
-								m_name);
+							msg_format("%^s makes a strange noise.", m_name);
 						}
 						else
 						{
-							msg_format("%^s fires an arrow at %s.", m_name,
-								t_name);
+							msg_format("%^s fires an arrow at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_SHOOT); ALLOW_SOUND */
+					sound(SOUND_SHOOT);
 				}
 
 				monst_bolt_monst(m_idx, y, x, GF_ARROW, damroll(3, 6));
@@ -391,8 +373,8 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF4_ARROW_3 */
-			case 96 + 6:
+			/* RF4_ARROW_3 */
+			case 96+6:
 			{
 				if (known)
 				{
@@ -400,21 +382,19 @@ bool monst_spell_monst(int m_idx)
 					{
 						if (blind)
 						{
-							msg_format("%^s makes a strange noise.",
-								m_name);
+							msg_format("%^s makes a strange noise.", m_name);
 						}
 						else
 						{
-							msg_format("%^s fires a bolt at %s.", m_name,
-								t_name);
+							msg_format("%^s fires a bolt at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_SHOOT); ALLOW_SOUND */
+					sound(SOUND_SHOOT);
 				}
 
 				monst_bolt_monst(m_idx, y, x, GF_ARROW, damroll(5, 6));
@@ -422,8 +402,8 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF4_ARROW_4 */
-			case 96 + 7:
+			/* RF4_ARROW_4 */
+			case 96+7:
 			{
 				if (known)
 				{
@@ -431,21 +411,19 @@ bool monst_spell_monst(int m_idx)
 					{
 						if (blind)
 						{
-							msg_format("%^s makes a strange noise.",
-								m_name);
+							msg_format("%^s makes a strange noise.", m_name);
 						}
 						else
 						{
-							msg_format("%^s fires a bolt at %s.", m_name,
-								t_name);
+							msg_format("%^s fires a bolt at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_SHOOT); ALLOW_SOUND */
+					sound(SOUND_SHOOT);
 				}
 
 				monst_bolt_monst(m_idx, y, x, GF_ARROW, damroll(7, 6));
@@ -453,14 +431,14 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF4_BR_ACID */
-			case 96 + 8:
+			/* RF4_BR_ACID */
+			case 96+8:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -468,33 +446,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes acid at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes acid at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_ACID,
-					((m_ptr->hp / 3) > 1200 ? 1200 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 3) > 1200 ? 1200 : (m_ptr->hp / 3)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_ELEC */
-			case 96 + 9:
+			/* RF4_BR_ELEC */
+			case 96+9:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -502,33 +478,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes lightning at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes lightning at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_ELEC,
-					((m_ptr->hp / 3) > 1200 ? 1200 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 1200 ? 1200 : (m_ptr->hp / 2)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_FIRE */
-			case 96 + 10:
+			/* RF4_BR_FIRE */
+			case 96+10:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -536,33 +510,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes fire at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes fire at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_FIRE,
-					((m_ptr->hp / 3) > 1200 ? 1200 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 1200 ? 1200 : (m_ptr->hp / 2)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_COLD */
-			case 96 + 11:
+			/* RF4_BR_COLD */
+			case 96+11:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -570,32 +542,30 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes frost at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes frost at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_COLD,
-					((m_ptr->hp / 3) > 1200 ? 1200 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 1200 ? 1200 : (m_ptr->hp / 2)), 0, TRUE);
 				break;
 			}
 
-				/* RF4_BR_POIS */
-			case 96 + 12:
+			/* RF4_BR_POIS */
+			case 96+12:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -603,33 +573,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes gas at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes gas at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_POIS,
-					((m_ptr->hp / 3) > 600 ? 600 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 600 ? 600 : (m_ptr->hp / 2)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_NETH */
-			case 96 + 13:
+			/* RF4_BR_NETH */
+			case 96+13:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -637,33 +605,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes nether at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes nether at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_NETHER,
-					((m_ptr->hp / 6) > 450 ? 450 : (m_ptr->hp / 6)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 450 ? 450 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_LITE */
-			case 96 + 14:
+			/* RF4_BR_LITE */
+			case 96+14:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -671,33 +637,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes light at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes light at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_LITE,
-					((m_ptr->hp / 4) > 350 ? 350 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 350 ? 350 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_DARK */
-			case 96 + 15:
+			/* RF4_BR_DARK */
+			case 96+15:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -705,33 +669,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes darkness at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes darkness at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_DARK,
-					((m_ptr->hp / 4) > 350 ? 350 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 350 ? 350 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_CONF */
-			case 96 + 16:
+			/* RF4_BR_CONF */
+			case 96+16:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -739,33 +701,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes confusion at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes confusion at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_CONFUSION,
-					((m_ptr->hp / 4) > 350 ? 350 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 350 ? 350 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_SOUN */
-			case 96 + 17:
+			/* RF4_BR_SOUN */
+			case 96+17:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -773,33 +733,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes sound at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes sound at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_SOUND,
-					((m_ptr->hp / 4) > 350 ? 350 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 350 ? 350 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_CHAO */
-			case 96 + 18:
+			/* RF4_BR_CHAO */
+			case 96+18:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -807,33 +765,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes chaos at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes chaos at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_CHAOS,
-					((m_ptr->hp / 4) > 500 ? 500 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 500 ? 500 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_DISE */
-			case 96 + 19:
+			/* RF4_BR_DISE */
+			case 96+19:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -841,34 +797,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format
-								("%^s breathes disenchantment at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes disenchantment at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_DISENCHANT,
-					((m_ptr->hp / 4) > 400 ? 400 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 400 ? 400 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_NEXU */
-			case 96 + 20:
+			/* RF4_BR_NEXU */
+			case 96+20:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -876,33 +829,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes nexus at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes nexus at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_NEXUS,
-					((m_ptr->hp / 3) > 250 ? 250 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 250 ? 250 : (m_ptr->hp / 2)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_TIME */
-			case 96 + 21:
+			/* RF4_BR_TIME */
+			case 96+21:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -910,33 +861,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes time at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes time at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_TIME,
-					((m_ptr->hp / 3) > 150 ? 150 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 150 ? 150 : (m_ptr->hp / 2)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_INER */
-			case 96 + 22:
+			/* RF4_BR_INER */
+			case 96+22:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -944,33 +893,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes inertia at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes inertia at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_INERTIA,
-					((m_ptr->hp / 4) > 200 ? 200 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 200 ? 200 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_GRAV */
-			case 96 + 23:
+			/* RF4_BR_GRAV */
+			case 96+23:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -978,33 +925,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes gravity at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes gravity at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_GRAVITY,
-					((m_ptr->hp / 3) > 200 ? 200 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 200 ? 200 : (m_ptr->hp / 2)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_SHAR */
-			case 96 + 24:
+			/* RF4_BR_SHAR */
+			case 96+24:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1012,33 +957,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes shards at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes shards at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_SHARDS,
-					((m_ptr->hp / 4) > 400 ? 400 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 400 ? 400 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_PLAS */
-			case 96 + 25:
+			/* RF4_BR_PLAS */
+			case 96+25:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1046,33 +989,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes plasma at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes plasma at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_PLASMA,
-					((m_ptr->hp / 4) > 150 ? 150 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 150 ? 150 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_WALL */
-			case 96 + 26:
+			/* RF4_BR_WALL */
+			case 96+26:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1080,33 +1021,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes force at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes force at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_FORCE,
-					((m_ptr->hp / 4) > 200 ? 200 : (m_ptr->hp / 4)), 0,
-					TRUE);
+					((m_ptr->hp / 4) > 200 ? 200 : (m_ptr->hp / 4)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_BR_MANA */
-			case 96 + 27:
+			/* RF4_BR_MANA */
+			case 96+27:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1114,33 +1053,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes mana at %s.", m_name,
-								t_name);
+							msg_format("%^s breathes mana at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_MANA,
-					((m_ptr->hp / 3) > 250 ? 250 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 200 ? 200 : (m_ptr->hp / 2)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_XXX5X4 */
-			case 96 + 28:
+			/* RF4_BA_NUKE */
+			case 96+28:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1148,14 +1085,12 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format
-								("%^s casts a ball of radiation at %s.",
-								m_name, t_name);
+							msg_format("%^s casts a ball of radiation at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
@@ -1165,14 +1100,14 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF4_XXX6X4 */
-			case 96 + 29:
+			/* RF4_BR_NUKE */
+			case 96+29:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1180,48 +1115,44 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s breathes toxic waste at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes toxic waste at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_NUKE,
-					((m_ptr->hp / 2) > 600 ? 600 : (m_ptr->hp / 2)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 600 ? 600 : (m_ptr->hp / 2)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF4_XXX7X4 */
-			case 96 + 30:
+			/* RF4_BA_CHAO */
+			case 96+30:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
-							msg_format("%^s mumbles frighteningly.",
-								m_name);
+							msg_format("%^s mumbles frighteningly.", m_name);
 						}
 						else
 						{
-							msg_format("%^s invokes raw Logrus upon %s.",
-								m_name, t_name);
+							msg_format("%^s invokes raw Logrus upon %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
@@ -1231,14 +1162,14 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF4_XXX8X4 -> Breathe Disintegration */
-			case 96 + 31:
+			/* RF4_BR_DISI -> Breathe Disintegration */
+			case 96+31:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1246,34 +1177,31 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format
-								("%^s breathes disintegration at %s.",
-								m_name, t_name);
+							msg_format("%^s breathes disintegration at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 
-/*					sound(SOUND_BREATH); ALLOW_SOUND */
+					sound(SOUND_BREATH);
 				}
 
 				monst_breath_monst(m_idx, y, x, GF_DISINTEGRATE,
-					((m_ptr->hp / 3) > 300 ? 300 : (m_ptr->hp / 3)), 0,
-					TRUE);
+					((m_ptr->hp / 2) > 300 ? 300 : (m_ptr->hp / 2)), 0, TRUE);
 
 				break;
 			}
 
-				/* RF5_BA_ACID */
-			case 128 + 0:
+			/* RF5_BA_ACID */
+			case 128+0:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1281,30 +1209,28 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s casts an acid ball at %s.",
-								m_name, t_name);
+							msg_format("%^s casts an acid ball at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_breath_monst(m_idx, y, x, GF_ACID,
-					randint(rlev * 3) + 15, 2, FALSE);
+				monst_breath_monst(m_idx, y, x, GF_ACID, randint1(rlev * 3) + 15, 2, FALSE);
 
 				break;
 			}
 
-				/* RF5_BA_ELEC */
-			case 128 + 1:
+			/* RF5_BA_ELEC */
+			case 128+1:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1312,30 +1238,28 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s casts a lightning ball at %s.",
-								m_name, t_name);
+							msg_format("%^s casts a lightning ball at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_breath_monst(m_idx, y, x, GF_ELEC,
-					randint(rlev * 3 / 2) + 8, 2, FALSE);
+				monst_breath_monst(m_idx, y, x, GF_ELEC, randint1(rlev * 3) / 2 + 8, 2, FALSE);
 
 				break;
 			}
 
-				/* RF5_BA_FIRE */
-			case 128 + 2:
+			/* RF5_BA_FIRE */
+			case 128+2:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1343,30 +1267,28 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s casts a fire ball at %s.",
-								m_name, t_name);
+							msg_format("%^s casts a fire ball at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_breath_monst(m_idx, y, x, GF_FIRE,
-					randint(rlev * 7 / 2) + 10, 2, FALSE);
+				monst_breath_monst(m_idx, y, x, GF_FIRE, randint1(rlev * 7 / 2) + 10, 2, FALSE);
 
 				break;
 			}
 
-				/* RF5_BA_COLD */
-			case 128 + 3:
+			/* RF5_BA_COLD */
+			case 128+3:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1374,30 +1296,28 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s casts a frost ball at %s.",
-								m_name, t_name);
+							msg_format("%^s casts a frost ball at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_breath_monst(m_idx, y, x, GF_COLD,
-					randint(rlev * 3 / 2) + 10, 2, FALSE);
+				monst_breath_monst(m_idx, y, x, GF_COLD, randint1(rlev * 3) / 2 + 10, 2, FALSE);
 
 				break;
 			}
 
-				/* RF5_BA_POIS */
-			case 128 + 4:
+			/* RF5_BA_POIS */
+			case 128+4:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1405,30 +1325,28 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s casts a stinking cloud at %s.",
-								m_name, t_name);
+							msg_format("%^s casts a stinking cloud at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_breath_monst(m_idx, y, x, GF_POIS, damroll(12, 2), 2,
-					FALSE);
+				monst_breath_monst(m_idx, y, x, GF_POIS, damroll(12, 2), 2, FALSE);
 
 				break;
 			}
 
-				/* RF5_BA_NETH */
-			case 128 + 5:
+			/* RF5_BA_NETH */
+			case 128+5:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1436,30 +1354,28 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s casts a nether ball at %s.",
-								m_name, t_name);
+							msg_format("%^s casts a nether ball at %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_breath_monst(m_idx, y, x, GF_NETHER,
-					(50 + damroll(10, 10) + rlev), 2, FALSE);
+				monst_breath_monst(m_idx, y, x, GF_NETHER, (50 + damroll(10, 10) + rlev), 2, FALSE);
 
 				break;
 			}
 
-				/* RF5_BA_WATE */
-			case 128 + 6:
+			/* RF5_BA_WATE */
+			case 128+6:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1467,32 +1383,29 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s gestures fluidly at %s.",
-								m_name, t_name);
-							msg_format("%^s is engulfed in a whirlpool.",
-								t_name);
+							msg_format("%^s gestures fluidly at %s.", m_name, t_name);
+							msg_format("%^s is engulfed in a whirlpool.", t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_breath_monst(m_idx, y, x, GF_WATER,
-					randint(rlev * 5 / 2) + 50, 4, FALSE);
+				monst_breath_monst(m_idx, y, x, GF_WATER, randint1(rlev * 5 / 2) + 50, 4, FALSE);
 
 				break;
 			}
 
-				/* RF5_BA_MANA */
-			case 128 + 7:
+			/* RF5_BA_MANA */
+			case 128+7:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1500,30 +1413,28 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format("%^s invokes a mana storm upon %s.",
-								m_name, t_name);
+							msg_format("%^s invokes a mana storm upon %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_breath_monst(m_idx, y, x, GF_MANA,
-					(rlev * 4) + damroll(10, 10), 4, FALSE);
+				monst_breath_monst(m_idx, y, x, GF_MANA, (rlev * 4) + damroll(10, 10), 4, FALSE);
 
 				break;
 			}
 
-				/* RF5_BA_DARK */
-			case 128 + 8:
+			/* RF5_BA_DARK */
+			case 128+8:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						if (blind)
 						{
@@ -1531,41 +1442,36 @@ bool monst_spell_monst(int m_idx)
 						}
 						else
 						{
-							msg_format
-								("%^s invokes a darkness storm upon %s.",
-								m_name, t_name);
+							msg_format("%^s invokes a darkness storm upon %s.", m_name, t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_breath_monst(m_idx, y, x, GF_DARK,
-					(rlev * 4) + damroll(10, 10), 4, FALSE);
+				monst_breath_monst(m_idx, y, x, GF_DARK, (rlev * 4) + damroll(10, 10), 4, FALSE);
 
 				break;
 			}
 
-				/* RF5_DRAIN_MANA */
-			case 128 + 9:
+			/* RF5_DRAIN_MANA */
+			case 128+9:
 			{
 				/* Attack power */
-				int power = (randint(rlev) / 2) + 1;
+				int power = (randint1(rlev) / 2) + 1;
 
 				if (see_m)
 				{
 					/* Basic message */
-					msg_format("%^s draws psychic energy from %s.", m_name,
-						t_name);
+					msg_format("%^s draws psychic energy from %s.", m_name, t_name);
 				}
 
 				/* Heal the monster */
 				if (m_ptr->hp < m_ptr->maxhp)
 				{
-					if (!tr_ptr->flags4 && !tr_ptr->flags5 &&
-						!tr_ptr->flags6)
+					if (!tr_ptr->flags4 && !tr_ptr->flags5 && !tr_ptr->flags6)
 					{
 						if (see_both)
 						{
@@ -1576,12 +1482,10 @@ bool monst_spell_monst(int m_idx)
 					{
 						/* Heal */
 						m_ptr->hp += 6 * power;
-						if (m_ptr->hp > m_ptr->maxhp)
-							m_ptr->hp = m_ptr->maxhp;
+						if (m_ptr->hp > m_ptr->maxhp) m_ptr->hp = m_ptr->maxhp;
 
 						/* Redraw (later) if needed */
-						if (p_ptr->health_who == m_idx)
-							p_ptr->redraw |= (PR_HEALTH);
+						if (p_ptr->health_who == m_idx) p_ptr->redraw |= (PR_HEALTH);
 
 						/* Special message */
 						if (see_m)
@@ -1596,20 +1500,18 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_MIND_BLAST */
-			case 128 + 10:
+			/* RF5_MIND_BLAST */
+			case 128+10:
 			{
 				if (see_m)
 				{
-					msg_format("%^s gazes intently at %s.", m_name,
-						t_name);
+					msg_format("%^s gazes intently at %s.", m_name, t_name);
 				}
 
 				/* Attempt a saving throw */
 				if ((tr_ptr->flags1 & RF1_UNIQUE) ||
-					(tr_ptr->flags3 & RF3_NO_CONF) ||
-					(tr_ptr->level > randint((rlev - 10) <
-							1 ? 1 : (rlev - 10)) + 10))
+					 (tr_ptr->flags3 & RF3_NO_CONF) ||
+					 (tr_ptr->level > randint1(rlev * 3) / 2))
 				{
 					/* No obvious effect */
 					if (see_both)
@@ -1627,14 +1529,12 @@ bool monst_spell_monst(int m_idx)
 				{
 					if (see_t)
 					{
-						msg_format("%^s is blasted by psionic energy.",
-							t_name);
+						msg_format("%^s is blasted by psionic energy.", t_name);
 					}
 
-					t_ptr->confused += rand_int(4) + 4;
+					t_ptr->confused += (byte)rand_range(4, 8);
 
-					mon_take_hit_mon(t_idx, damroll(8, 8), &fear,
-						" collapses, a mindless husk.");
+					mon_take_hit_mon(t_idx, damroll(8, 8), &fear, " collapses, a mindless husk.");
 				}
 
 				wake_up = TRUE;
@@ -1642,20 +1542,18 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_BRAIN_SMASH */
-			case 128 + 11:
+			/* RF5_BRAIN_SMASH */
+			case 128+11:
 			{
 				if (see_m)
 				{
-					msg_format("%^s gazes intently at %s.", m_name,
-						t_name);
+					msg_format("%^s gazes intently at %s.", m_name, t_name);
 				}
 
 				/* Attempt a saving throw */
 				if ((tr_ptr->flags1 & RF1_UNIQUE) ||
-					(tr_ptr->flags3 & RF3_NO_CONF) ||
-					(tr_ptr->level > randint((rlev - 10) <
-							1 ? 1 : (rlev - 10)) + 10))
+					 (tr_ptr->flags3 & RF3_NO_CONF) ||
+					 (tr_ptr->level > randint1(rlev * 3) / 2))
 				{
 					/* No obvious effect */
 					if (see_both)
@@ -1673,16 +1571,14 @@ bool monst_spell_monst(int m_idx)
 				{
 					if (see_t)
 					{
-						msg_format("%^s is blasted by psionic energy.",
-							t_name);
+						msg_format("%^s is blasted by psionic energy.", t_name);
 					}
 
-					t_ptr->confused += rand_int(4) + 4;
-					t_ptr->mspeed -= rand_int(4) + 4;
-					t_ptr->stunned += rand_int(4) + 4;
+					t_ptr->confused += (byte)rand_range(4, 8);
+					t_ptr->mspeed -= (byte)rand_range(4, 8);
+					t_ptr->stunned += (byte)rand_range(4, 8);
 
-					mon_take_hit_mon(t_idx, damroll(12, 15), &fear,
-						" collapses, a mindless husk.");
+					mon_take_hit_mon(t_idx, damroll(12, 15), &fear, " collapses, a mindless husk.");
 				}
 
 				wake_up = TRUE;
@@ -1690,32 +1586,28 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_CAUSE_1 */
-			case 128 + 12:
+			/* RF5_CAUSE_1 */
+			case 128+12:
 			{
 				if (known)
 				{
 					if (see_m)
 					{
-						msg_format("%^s points at %s and curses.", m_name,
-							t_name);
+						msg_format("%^s points at %s and curses.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				if (tr_ptr->level > randint((rlev - 10) <
-						1 ? 1 : (rlev - 10)) + 10)
+				if (tr_ptr->level > randint1(rlev * 3) / 2)
 				{
-					if (see_both)
-						msg_format("%^s resists!", t_name);
+					if (see_both) msg_format("%^s resists!", t_name);
 				}
 				else
 				{
-					mon_take_hit_mon(t_idx, damroll(3, 8), &fear,
-						" is destroyed.");
+					mon_take_hit_mon(t_idx, damroll(3, 8), &fear, " is destroyed.");
 				}
 
 				wake_up = TRUE;
@@ -1723,32 +1615,28 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_CAUSE_2 */
-			case 128 + 13:
+			/* RF5_CAUSE_2 */
+			case 128+13:
 			{
 				if (known)
 				{
 					if (see_m)
 					{
-						msg_format("%^s points at %s and curses horribly.",
-							m_name, t_name);
+						msg_format("%^s points at %s and curses horribly.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				if (tr_ptr->level > randint((rlev - 10) <
-						1 ? 1 : (rlev - 10)) + 10)
+				if (tr_ptr->level > randint1(rlev * 3) / 2)
 				{
-					if (see_both)
-						msg_format("%^s resists!", t_name);
+					if (see_both) msg_format("%^s resists!", t_name);
 				}
 				else
 				{
-					mon_take_hit_mon(t_idx, damroll(8, 8), &fear,
-						" is destroyed.");
+					mon_take_hit_mon(t_idx, damroll(8, 8), &fear, " is destroyed.");
 				}
 
 				wake_up = TRUE;
@@ -1756,32 +1644,28 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_CAUSE_3 */
-			case 128 + 14:
+			/* RF5_CAUSE_3 */
+			case 128+14:
 			{
 				if (known)
 				{
 					if (see_m)
 					{
-						msg_format("%^s points at %s, incanting terribly!",
-							m_name, t_name);
+						msg_format("%^s points at %s, incanting terribly!", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				if (tr_ptr->level > randint((rlev - 10) <
-						1 ? 1 : (rlev - 10)) + 10)
+				if (tr_ptr->level > randint1(rlev * 3) / 2)
 				{
-					if (see_both)
-						msg_format("%^s resists!", t_name);
+					if (see_both) msg_format("%^s resists!", t_name);
 				}
 				else
 				{
-					mon_take_hit_mon(t_idx, damroll(10, 15), &fear,
-						" is destroyed.");
+					mon_take_hit_mon(t_idx, damroll(10, 15), &fear, " is destroyed.");
 				}
 
 				wake_up = TRUE;
@@ -1789,33 +1673,28 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_CAUSE_4 */
-			case 128 + 15:
+			/* RF5_CAUSE_4 */
+			case 128+15:
 			{
 				if (known)
 				{
 					if (see_m)
 					{
-						msg_format
-							("%^s points at %s, screaming the word, 'DIE!'",
-							m_name, t_name);
+						msg_format("%^s points at %s, screaming the word, 'DIE!'", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				if (tr_ptr->level > randint((rlev - 10) <
-						1 ? 1 : (rlev - 10)) + 10)
+				if (tr_ptr->level > randint1(rlev * 3) / 2)
 				{
-					if (see_both)
-						msg_format("%^s resists!", t_name);
+					if (see_both) msg_format("%^s resists!", t_name);
 				}
 				else
 				{
-					mon_take_hit_mon(t_idx, damroll(15, 15), &fear,
-						" is destroyed.");
+					mon_take_hit_mon(t_idx, damroll(15, 15), &fear, " is destroyed.");
 				}
 
 				wake_up = TRUE;
@@ -1823,269 +1702,251 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_BO_ACID */
-			case 128 + 16:
+			/* RF5_BO_ACID */
+			case 128+16:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts an acid bolt at %s.", m_name,
-							t_name);
+						msg_format("%^s casts an acid bolt at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_bolt_monst(m_idx, y, x, GF_ACID, damroll(7,
-						8) + (rlev / 3));
+				monst_bolt_monst(m_idx, y, x, GF_ACID,
+					damroll(7, 8) + (rlev / 3));
 
 				break;
 			}
 
-				/* RF5_BO_ELEC */
-			case 128 + 17:
+			/* RF5_BO_ELEC */
+			case 128+17:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts a lightning bolt at %s.",
-							m_name, t_name);
+						msg_format("%^s casts a lightning bolt at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_bolt_monst(m_idx, y, x, GF_ELEC, damroll(4,
-						8) + (rlev / 3));
+				monst_bolt_monst(m_idx, y, x, GF_ELEC,
+					damroll(4, 8) + (rlev / 3));
 
 				break;
 			}
 
-				/* RF5_BO_FIRE */
-			case 128 + 18:
+			/* RF5_BO_FIRE */
+			case 128+18:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts a fire bolt at %s.", m_name,
-							t_name);
+						msg_format("%^s casts a fire bolt at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_bolt_monst(m_idx, y, x, GF_FIRE, damroll(9,
-						8) + (rlev / 3));
+				monst_bolt_monst(m_idx, y, x, GF_FIRE,
+					damroll(9, 8) + (rlev / 3));
 
 				break;
 			}
 
-				/* RF5_BO_COLD */
-			case 128 + 19:
+			/* RF5_BO_COLD */
+			case 128+19:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts a frost bolt at %s.", m_name,
-							t_name);
+						msg_format("%^s casts a frost bolt at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_bolt_monst(m_idx, y, x, GF_COLD, damroll(6,
-						8) + (rlev / 3));
+				monst_bolt_monst(m_idx, y, x, GF_COLD,
+					damroll(6, 8) + (rlev / 3));
 
 				break;
 			}
 
-				/* RF5_BO_POIS */
-			case 128 + 20:
+			/* RF5_BO_POIS */
+			case 128+20:
 			{
 				/* XXX XXX XXX */
 				break;
 			}
 
-				/* RF5_BO_NETH */
-			case 128 + 21:
+			/* RF5_BO_NETH */
+			case 128+21:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts a nether bolt at %s.",
-							m_name, t_name);
+						msg_format("%^s casts a nether bolt at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_bolt_monst(m_idx, y, x, GF_NETHER, 30 + damroll(5,
-						5) + (rlev * 3) / 2);
+				monst_bolt_monst(m_idx, y, x, GF_NETHER,
+					30 + damroll(5, 5) + (rlev * 3) / 2);
 
 				break;
 			}
 
-				/* RF5_BO_WATE */
-			case 128 + 22:
+			/* RF5_BO_WATE */
+			case 128+22:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts a water bolt at %s.", m_name,
-							t_name);
+						msg_format("%^s casts a water bolt at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_bolt_monst(m_idx, y, x, GF_WATER, damroll(10,
-						10) + rlev);
+				monst_bolt_monst(m_idx, y, x, GF_WATER,
+					damroll(10, 10) + rlev);
 
 				break;
 			}
 
-				/* RF5_BO_MANA */
-			case 128 + 23:
+			/* RF5_BO_MANA */
+			case 128+23:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts a mana bolt at %s.", m_name,
-							t_name);
+						msg_format("%^s casts a mana bolt at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				monst_bolt_monst(m_idx, y, x, GF_MANA,
-					randint(rlev * 7 / 2) + 50);
+					randint1(rlev * 7 / 2) + 50);
 
 				break;
 			}
 
-				/* RF5_BO_PLAS */
-			case 128 + 24:
+			/* RF5_BO_PLAS */
+			case 128+24:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts a plasma bolt at %s.",
-							m_name, t_name);
+						msg_format("%^s casts a plasma bolt at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_bolt_monst(m_idx, y, x, GF_PLASMA, 10 + damroll(8,
-						7) + rlev);
+				monst_bolt_monst(m_idx, y, x, GF_PLASMA,
+					10 + damroll(8, 7) + rlev);
 
 				break;
 			}
 
-				/* RF5_BO_ICEE */
-			case 128 + 25:
+			/* RF5_BO_ICEE */
+			case 128+25:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts an ice bolt at %s.", m_name,
-							t_name);
+						msg_format("%^s casts an ice bolt at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_bolt_monst(m_idx, y, x, GF_ICE, damroll(6,
-						6) + rlev);
+				monst_bolt_monst(m_idx, y, x, GF_ICE,
+					damroll(6, 6) + rlev);
 
 				break;
 			}
 
-				/* RF5_MISSILE */
-			case 128 + 26:
+			/* RF5_MISSILE */
+			case 128+26:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts a magic missile at %s.",
-							m_name, t_name);
+						msg_format("%^s casts a magic missile at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				monst_bolt_monst(m_idx, y, x, GF_MISSILE, damroll(2,
-						6) + (rlev / 3));
+				monst_bolt_monst(m_idx, y, x, GF_MISSILE,
+					damroll(2, 6) + (rlev / 3));
 
 				break;
 			}
 
-				/* RF5_SCARE */
-			case 128 + 27:
+			/* RF5_SCARE */
+			case 128+27:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format
-							("%^s casts a fearful illusion in front of %s.",
-							m_name, t_name);
+						msg_format("%^s casts a fearful illusion in front of %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				if (tr_ptr->flags3 & RF3_NO_FEAR)
 				{
-					if (see_t)
-						msg_format("%^s refuses to be frightened.",
-							t_name);
+					if (see_t) msg_format("%^s refuses to be frightened.", t_name);
 				}
-				else if (tr_ptr->level > randint((rlev - 10) <
-						1 ? 1 : (rlev - 10)) + 10)
+				else if (tr_ptr->level > randint1(rlev * 3) / 2)
 				{
-					if (see_t)
-						msg_format("%^s refuses to be frightened.",
-							t_name);
+					if (see_t) msg_format("%^s refuses to be frightened.", t_name);
 				}
 				else
 				{
-					if (!t_ptr->monfear)
-						fear = TRUE;
+					if (!t_ptr->monfear) fear = TRUE;
 
-					t_ptr->monfear += rand_int(4) + 4;
+					t_ptr->monfear += (byte)rand_range(4, 8);
 				}
 
 				wake_up = TRUE;
@@ -2093,41 +1954,36 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_BLIND */
-			case 128 + 28:
+			/* RF5_BLIND */
+			case 128+28:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s casts a spell, burning %s%s eyes.",
-							m_name, t_name, (streq(t_name,
-									"it") ? "s" : "'s"));
+						msg_format("%^s casts a spell, burning %s%s eyes.", m_name, t_name,
+									  (streq(t_name, "it") ? "s" : "'s"));
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				/* Simulate blindness with confusion */
 				if (tr_ptr->flags3 & RF3_NO_CONF)
 				{
-					if (see_t)
-						msg_format("%^s is unaffected.", t_name);
+					if (see_t) msg_format("%^s is unaffected.", t_name);
 				}
-				else if (tr_ptr->level > randint((rlev - 10) <
-						1 ? 1 : (rlev - 10)) + 10)
+				else if (tr_ptr->level > randint1(rlev * 3) / 2)
 				{
-					if (see_t)
-						msg_format("%^s is unaffected.", t_name);
+					if (see_t) msg_format("%^s is unaffected.", t_name);
 				}
 				else
 				{
-					if (see_t)
-						msg_format("%^s is blinded!", t_name);
+					if (see_t) msg_format("%^s is blinded!", t_name);
 
-					t_ptr->confused += 12 + (byte) rand_int(4);
+					t_ptr->confused += (byte)rand_range(12, 16);
 				}
 
 				wake_up = TRUE;
@@ -2135,42 +1991,34 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_CONF */
-			case 128 + 29:
+			/* RF5_CONF */
+			case 128+29:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format
-							("%^s casts a mesmerizing illusion in front of %s.",
-							m_name, t_name);
+						msg_format("%^s casts a mesmerizing illusion in front of %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				if (tr_ptr->flags3 & RF3_NO_CONF)
 				{
-					if (see_t)
-						msg_format("%^s disbelieves the feeble spell.",
-							t_name);
+					if (see_t) msg_format("%^s disbelieves the feeble spell.", t_name);
 				}
-				else if (tr_ptr->level > randint((rlev - 10) <
-						1 ? 1 : (rlev - 10)) + 10)
+				else if (tr_ptr->level > randint1(rlev * 3) / 2)
 				{
-					if (see_t)
-						msg_format("%^s disbelieves the feeble spell.",
-							t_name);
+					if (see_t) msg_format("%^s disbelieves the feeble spell.", t_name);
 				}
 				else
 				{
-					if (see_t)
-						msg_format("%^s seems confused.", t_name);
+					if (see_t) msg_format("%^s seems confused.", t_name);
 
-					t_ptr->confused += 12 + (byte) rand_int(4);
+					t_ptr->confused += (byte)rand_range(12, 16);
 				}
 
 				wake_up = TRUE;
@@ -2178,38 +2026,33 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_SLOW */
-			case 128 + 30:
+			/* RF5_SLOW */
+			case 128+30:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s drains power from %s%s muscles.",
-							m_name, t_name, (streq(t_name,
-									"it") ? "s" : "'s"));
+						msg_format("%^s drains power from %s%s muscles.", m_name, t_name,
+									  (streq(t_name, "it") ? "s" : "'s"));
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				if (tr_ptr->flags1 & RF1_UNIQUE)
 				{
-					if (see_t)
-						msg_format("%^s is unaffected.", t_name);
+					if (see_t) msg_format("%^s is unaffected.", t_name);
 				}
-				else if (tr_ptr->level > randint((rlev - 10) <
-						1 ? 1 : (rlev - 10)) + 10)
+				else if (tr_ptr->level > randint1(rlev * 3) / 2)
 				{
-					if (see_t)
-						msg_format("%^s is unaffected.", t_name);
+					if (see_t) msg_format("%^s is unaffected.", t_name);
 				}
 				else
 				{
-					if (see_t)
-						msg_format("%^s starts moving slower.", t_name);
+					if (see_t) msg_format("%^s starts moving slower.", t_name);
 
 					t_ptr->mspeed -= 10;
 				}
@@ -2219,40 +2062,35 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF5_HOLD */
-			case 128 + 31:
+			/* RF5_HOLD */
+			case 128+31:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						msg_format("%^s stares intently at %s.", m_name,
-							t_name);
+						msg_format("%^s stares intently at %s.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				if ((tr_ptr->flags1 & RF1_UNIQUE) ||
-					(tr_ptr->flags3 & RF3_NO_STUN))
+					 (tr_ptr->flags3 & RF3_NO_STUN))
 				{
-					if (see_t)
-						msg_format("%^s is unaffected.", t_name);
+					if (see_t) msg_format("%^s is unaffected.", t_name);
 				}
-				else if (tr_ptr->level > randint((rlev - 10) <
-						1 ? 1 : (rlev - 10)) + 10)
+				else if (tr_ptr->level > randint1(rlev * 3) / 2)
 				{
-					if (see_t)
-						msg_format("%^s is unaffected.", t_name);
+					if (see_t) msg_format("%^s is unaffected.", t_name);
 				}
 				else
 				{
-					if (see_t)
-						msg_format("%^s is paralyzed!", t_name);
+					if (see_t) msg_format("%^s is paralyzed!", t_name);
 
-					t_ptr->stunned += randint(4) + 4;
+					t_ptr->stunned += (byte)rand_range(4, 8);
 				}
 
 				wake_up = TRUE;
@@ -2261,27 +2099,25 @@ bool monst_spell_monst(int m_idx)
 			}
 
 
-				/* RF6_HASTE */
-			case 160 + 0:
+			/* RF6_HASTE */
+			case 160+0:
 			{
 				if (known)
 				{
 					if (see_m)
 					{
-						msg_format("%^s concentrates on %s body.", m_name,
-							m_poss);
+						msg_format("%^s concentrates on %s body.", m_name, m_poss);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				/* Allow quick speed increases to base+10 */
 				if (m_ptr->mspeed < r_ptr->speed + 10)
 				{
-					if (see_m)
-						msg_format("%^s starts moving faster.", m_name);
+					if (see_m) msg_format("%^s starts moving faster.", m_name);
 
 					m_ptr->mspeed += 10;
 				}
@@ -2289,8 +2125,7 @@ bool monst_spell_monst(int m_idx)
 				/* Allow small speed increases to base+20 */
 				else if (m_ptr->mspeed < r_ptr->speed + 20)
 				{
-					if (see_m)
-						msg_format("%^s starts moving faster.", m_name);
+					if (see_m) msg_format("%^s starts moving faster.", m_name);
 
 					m_ptr->mspeed += 2;
 				}
@@ -2298,47 +2133,38 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF6_HAND_DOOM */
-			case 160 + 1:
+			/* RF6_HAND_DOOM */
+			case 160+1:
 			{
 				if (known)
 				{
 					if (see_m)
 					{
-						msg_format("%^s invokes the Hand of Doom upon %s!",
-							m_name, t_name);
+						msg_format("%^s invokes the Hand of Doom upon %s!", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				if (tr_ptr->flags1 & RF1_UNIQUE)
 				{
-					if (see_both)
-#if 1 /* BUG -- TNB */
-						msg_format("%^s is unaffected!", t_name);
-#else /* TNB */
-						msg_format("^%s is unaffected!", t_name);
-#endif /* TNB */
+					if (see_both) msg_format("^%s is unaffected!", t_name);
 				}
 				else
 				{
-					if ((r_ptr->level + randint(20)) >
-						(tr_ptr->level + 10 + randint(20)))
+					if ((r_ptr->level + randint1(20)) >
+						(tr_ptr->level + rand_range(10, 30)))
 					{
-						t_ptr->hp =
-							t_ptr->hp - (((s32b) ((65 +
-								randint(25)) * t_ptr->hp)) / 100);
+						t_ptr->hp = t_ptr->hp -
+						  (((s32b)(rand_range(65, 90) * t_ptr->hp)) / 100);
 
-						if (t_ptr->hp < 1)
-							t_ptr->hp = 1;
+						if (t_ptr->hp < 1) t_ptr->hp = 1;
 					}
 					else
 					{
-						if (see_both)
-							msg_format("%^s resists!", t_name);
+						if (see_both) msg_format("%^s resists!", t_name);
 					}
 				}
 
@@ -2347,26 +2173,20 @@ bool monst_spell_monst(int m_idx)
 				break;
 			}
 
-				/* RF6_HEAL */
-			case 160 + 2:
+			/* RF6_HEAL */
+			case 160+2:
 			{
 				if (known)
 				{
 					if (see_m)
 					{
-						msg_format("%^s concentrates on %s wounds.",
-							m_name, m_poss);
+						msg_format("%^s concentrates on %s wounds.", m_name, m_poss);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
-
-#if 1 /* Ultra-elite paladin horde cast this repeatedly - not "SMART" -- TNB */
-				if (m_ptr->hp < m_ptr->maxhp)
-				{
-#endif /* TNB */
 
 				/* Heal some */
 				m_ptr->hp += (rlev * 6);
@@ -2381,12 +2201,11 @@ bool monst_spell_monst(int m_idx)
 					{
 						if (see_m)
 						{
-							msg_format("%^s looks completely healed!",
-								m_name);
+							msg_format("%^s looks completely healed!", m_name);
 						}
 						else
 						{
-							mon_fight = TRUE;
+							p_ptr->mon_fight = TRUE;
 						}
 					}
 				}
@@ -2400,22 +2219,12 @@ bool monst_spell_monst(int m_idx)
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				/* Redraw (later) if needed */
-				if (p_ptr->health_who == m_idx)
-					p_ptr->redraw |= (PR_HEALTH);
-
-#if 1 /* TNB */
-				}
-				else
-				{
-					if (known && !see_m)
-						mon_fight = TRUE;
-				}
-#endif /* TNB */
+				if (p_ptr->health_who == m_idx) p_ptr->redraw |= (PR_HEALTH);
 
 				/* Cancel fear */
 				if (m_ptr->monfear)
@@ -2424,84 +2233,80 @@ bool monst_spell_monst(int m_idx)
 					m_ptr->monfear = 0;
 
 					/* Message */
-					if (see_m)
-						msg_format("%^s recovers %s courage.", m_name,
-							m_poss);
+					if (see_m) msg_format("%^s recovers %s courage.", m_name, m_poss);
 				}
 
 				break;
 			}
 
-				/* RF6_INVULNER */
-			case 160 + 3:
+			/* RF6_INVULNER */
+			case 160+3:
 			{
 				if (known)
 				{
 					if (see_m)
 					{
-						disturb(1, 0);
-						msg_format("%^s casts a Globe of Invulnerability.",
-							m_name);
+						disturb(TRUE);
+						msg_format("%^s casts a Globe of Invulnerability.", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				if (!m_ptr->invulner)
-					m_ptr->invulner = randint(4) + 4;
+				if (!m_ptr->invulner) m_ptr->invulner = (byte)rand_range(4, 8);
 
 				break;
 			}
 
-				/* RF6_BLINK */
-			case 160 + 4:
+			/* RF6_BLINK */
+			case 160+4:
 			{
 				if (see_m)
 				{
 					msg_format("%^s blinks away.", m_name);
 				}
 
-				teleport_away(m_idx, 10);
+				(void)teleport_away(m_idx, 10);
 
 				break;
 			}
 
-				/* RF6_TPORT */
-			case 160 + 5:
+			/* RF6_TPORT */
+			case 160+5:
 			{
 				if (see_m)
 				{
 					msg_format("%^s teleports away.", m_name);
 				}
 
-				teleport_away(m_idx, MAX_SIGHT * 2 + 5);
+				(void)teleport_away(m_idx, MAX_SIGHT * 2 + 5);
 
 				break;
 			}
 
-				/* RF6_XXX3X6 */
-			case 160 + 6:
+			/* RF6_XXX3X6 */
+			case 160+6:
 			{
 				break;
 			}
 
-				/* RF6_XXX4X6 */
-			case 160 + 7:
+			/* RF6_XXX4X6 */
+			case 160+7:
 			{
 				break;
 			}
 
-				/* RF6_TELE_TO */
-			case 160 + 8:
+			/* RF6_TELE_TO */
+			case 160+8:
 			{
 				/* Not implemented */
 				break;
 			}
 
-				/* RF6_TELE_AWAY */
-			case 160 + 9:
+			/* RF6_TELE_AWAY */
+			case 160+9:
 			{
 				bool resists_tele = FALSE;
 
@@ -2509,12 +2314,11 @@ bool monst_spell_monst(int m_idx)
 				{
 					if (see_either)
 					{
-						msg_format("%^s teleports %s away.", m_name,
-							t_name);
+						msg_format("%^s teleports %s away.", m_name, t_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
@@ -2530,7 +2334,7 @@ bool monst_spell_monst(int m_idx)
 
 						resists_tele = TRUE;
 					}
-					else if (tr_ptr->level > randint(100))
+					else if (tr_ptr->level > randint1(100))
 					{
 						if (see_t)
 						{
@@ -2544,27 +2348,27 @@ bool monst_spell_monst(int m_idx)
 
 				if (!resists_tele)
 				{
-					teleport_away(t_idx, MAX_SIGHT * 2 + 5);
+					(void)teleport_away(t_idx, MAX_SIGHT * 2 + 5);
 				}
 
 				break;
 			}
 
-				/* RF6_TELE_LEVEL */
-			case 160 + 10:
+			/* RF6_TELE_LEVEL */
+			case 160+10:
 			{
 				/* Not implemented */
 				break;
 			}
 
-				/* RF6_XXX5 */
-			case 160 + 11:
+			/* RF6_XXX5 */
+			case 160+11:
 			{
 				break;
 			}
 
-				/* RF6_DARKNESS */
-			case 160 + 12:
+			/* RF6_DARKNESS */
+			case 160+12:
 			{
 				if (known)
 				{
@@ -2574,61 +2378,61 @@ bool monst_spell_monst(int m_idx)
 
 						if (see_t)
 						{
-							msg_format("%^s is surrounded by darkness.",
-								t_name);
+							msg_format("%^s is surrounded by darkness.", t_name);
 						}
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				(void) project(m_idx, 3, y, x, 0, GF_DARK_WEAK,
-					PROJECT_GRID | PROJECT_KILL);
+				(void)project(m_idx, 3, y, x, 0, GF_DARK_WEAK, PROJECT_GRID | PROJECT_KILL);
 
 				unlite_room(y, x);
 
 				break;
 			}
 
-				/* RF6_TRAPS */
-			case 160 + 13:
+			/* RF6_TRAPS */
+			case 160+13:
 			{
 				/* Not implemented */
 				break;
 			}
 
-				/* RF6_FORGET */
-			case 160 + 14:
+			/* RF6_FORGET */
+			case 160+14:
 			{
 				/* Not implemented */
 				break;
 			}
 
-				/* RF6_XXX6X6 */
-			case 160 + 15:
+			/* RF6_RAISE_DEAD */
+			case 160+15:
 			{
+				if (raise_dead(m_ptr->fy, m_ptr->fx, (bool)(!is_hostile(m_ptr))) && known && see_m)
+				{
+					msg_format("%^s mutters quietly.", m_name);
+				}
 				break;
 			}
 
-				/* RF6_SUMMON_KIN */
-			case 160 + 16:
+			/* RF6_SUMMON_KIN */
+			case 160+16:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons %s %s.", m_name,
-							m_poss,
-							((r_ptr->
-flags1 & RF1_UNIQUE) ? "minions" : "kin"));
+						msg_format("%^s magically summons %s %s.", m_name, m_poss,
+									  ((r_ptr->flags1 & RF1_UNIQUE) ? "minions" : "kin"));
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
@@ -2636,34 +2440,31 @@ flags1 & RF1_UNIQUE) ? "minions" : "kin"));
 
 				for (k = 0; k < 6; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_KIN,
-						TRUE, friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_KIN, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_CYBER */
-			case 160 + 17:
+			/* RF6_S_CYBER */
+			case 160+17:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons Cyberdemons!",
-							m_name);
+						msg_format("%^s magically summons Cyberdemons!", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
@@ -2671,14 +2472,14 @@ flags1 & RF1_UNIQUE) ? "minions" : "kin"));
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_MONSTER */
-			case 160 + 18:
+			/* RF6_S_MONSTER */
+			case 160+18:
 			{
 				int type = (friendly ? SUMMON_NO_UNIQUES : 0);
 
@@ -2686,30 +2487,28 @@ flags1 & RF1_UNIQUE) ? "minions" : "kin"));
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						msg_format("%^s magically summons help!", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
-				count +=
-					summon_specific(m_idx, y, x, rlev, type, FALSE,
-					friendly, pet);
+				count += summon_specific(m_idx, y, x, rlev, type, FALSE, friendly, pet);
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_MONSTERS */
-			case 160 + 19:
+			/* RF6_S_MONSTERS */
+			case 160+19:
 			{
 				int type = (friendly ? SUMMON_NO_UNIQUES : 0);
 
@@ -2717,441 +2516,393 @@ flags1 & RF1_UNIQUE) ? "minions" : "kin"));
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons monsters!",
-							m_name);
+						msg_format("%^s magically summons monsters!", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 8; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, type, TRUE,
-						friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, type, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_ANT */
-			case 160 + 20:
+			/* RF6_S_ANT */
+			case 160+20:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
 						msg_format("%^s magically summons ants.", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 6; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_ANT,
-						TRUE, friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_ANT, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_SPIDER */
-			case 160 + 21:
+			/* RF6_S_SPIDER */
+			case 160+21:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons spiders.",
-							m_name);
+						msg_format("%^s magically summons spiders.", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 6; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_SPIDER,
-						TRUE, friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_SPIDER, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_HOUND */
-			case 160 + 22:
+			/* RF6_S_HOUND */
+			case 160+22:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons hounds.",
-							m_name);
+						msg_format("%^s magically summons hounds.", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 6; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_HOUND,
-						TRUE, friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_HOUND, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_HYDRA */
-			case 160 + 23:
+			/* RF6_S_HYDRA */
+			case 160+23:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons hydras.",
-							m_name);
+						msg_format("%^s magically summons hydras.", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 6; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_HYDRA,
-						TRUE, friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_HYDRA, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_ANGEL */
-			case 160 + 24:
+			/* RF6_S_ANGEL */
+			case 160+24:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons an angel!",
-							m_name);
+						msg_format("%^s magically summons an angel!", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 1; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_ANGEL,
-						TRUE, friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_ANGEL, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_DEMON */
-			case 160 + 25:
+			/* RF6_S_DEMON */
+			case 160+25:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format
-							("%^s magically summons a demon from the Courts of Chaos!",
-							m_name);
+						msg_format("%^s magically summons a demon from the Courts of Chaos!", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 1; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_DEMON,
-						TRUE, friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_DEMON, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_UNDEAD */
-			case 160 + 26:
+			/* RF6_S_UNDEAD */
+			case 160+26:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons undead.",
-							m_name);
+						msg_format("%^s magically summons undead.", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 1; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_UNDEAD,
-						TRUE, friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_UNDEAD, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_DRAGON */
-			case 160 + 27:
+			/* RF6_S_DRAGON */
+			case 160+27:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons a dragon!",
-							m_name);
+						msg_format("%^s magically summons a dragon!", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 1; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_DRAGON,
-						TRUE, friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_DRAGON, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_HI_UNDEAD */
-			case 160 + 28:
+			/* RF6_S_HI_UNDEAD */
+			case 160+28:
 			{
-				int type =
-					(friendly ? SUMMON_HI_UNDEAD_NO_UNIQUES :
-					SUMMON_HI_UNDEAD);
+				int type = (friendly ? SUMMON_HI_UNDEAD_NO_UNIQUES : SUMMON_HI_UNDEAD);
 
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons undead.",
-							m_name);
+						msg_format("%^s magically summons undead.", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 8; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, type, TRUE,
-						friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, type, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_HI_DRAGON */
-			case 160 + 29:
+			/* RF6_S_HI_DRAGON */
+			case 160+29:
 			{
-				int type =
-					(friendly ? SUMMON_HI_DRAGON_NO_UNIQUES :
-					SUMMON_HI_DRAGON);
+				int type = (friendly ? SUMMON_HI_DRAGON_NO_UNIQUES : SUMMON_HI_DRAGON);
 
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format
-							("%^s magically summons ancient dragons!",
-							m_name);
+						msg_format("%^s magically summons ancient dragons!", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 8; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, type, TRUE,
-						friendly, pet);
+					count += summon_specific(m_idx, y, x, rlev, type, TRUE, friendly, pet);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_AMBERITES */
-			case 160 + 30:
+			/* RF6_S_AMBERITES */
+			case 160+30:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format("%^s magically summons Lords of Amber!",
-							m_name);
+						msg_format("%^s magically summons Lords of Amber!", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 8; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev,
-						SUMMON_AMBERITES, TRUE, FALSE, FALSE);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_AMBERITES, TRUE, FALSE, FALSE);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 
-				/* RF6_S_UNIQUE */
-			case 160 + 31:
+			/* RF6_S_UNIQUE */
+			case 160+31:
 			{
 				if (known)
 				{
 					if (see_either)
 					{
-						disturb(1, 0);
+						disturb(TRUE);
 
-						msg_format
-							("%^s magically summons special opponents!",
-							m_name);
+						msg_format("%^s magically summons special opponents!", m_name);
 					}
 					else
 					{
-						mon_fight = TRUE;
+						p_ptr->mon_fight = TRUE;
 					}
 				}
 
 				for (k = 0; k < 8; k++)
 				{
-					count +=
-						summon_specific(m_idx, y, x, rlev, SUMMON_UNIQUE,
-						TRUE, FALSE, FALSE);
+					count += summon_specific(m_idx, y, x, rlev, SUMMON_UNIQUE, TRUE, FALSE, FALSE);
 				}
 
 				if (known && !see_t && count)
 				{
-					mon_fight = TRUE;
+					p_ptr->mon_fight = TRUE;
 				}
 
 				break;
 			}
 		}
-
-		/* Handle aborted/failed spells -- ALLOW_SOUND */
-		sound_cancel();
 
 		if (wake_up)
 		{
@@ -3164,35 +2915,44 @@ flags1 & RF1_UNIQUE) ? "minions" : "kin"));
 		}
 
 		/* Remember what the monster did, if we saw it */
-		if (see_m)
+		if (m_ptr->ml)
 		{
-			/* Inate spell */
-			if (thrown_spell < 32 * 4)
+			/* Look to see if we've spotted a mimic */
+			if (m_ptr->smart & SM_MIMIC)
 			{
-				r_ptr->r_flags4 |= (1L << (thrown_spell - 32 * 3));
-				if (r_ptr->r_cast_inate < MAX_UCHAR)
-					r_ptr->r_cast_inate++;
+				/* Toggle flag */
+				m_ptr->smart &= ~(SM_MIMIC);
+				
+				/* It is in the monster list now */
+				update_mon_vis(m_ptr->r_idx, 1);
+		
+				/*Hack - no need for a message */
+			}
+
+			/* Inate spell */
+			if (thrown_spell < 32*4)
+			{
+				r_ptr->r_flags4 |= (1L << (thrown_spell - 32*3));
+				if (r_ptr->r_cast_inate < MAX_UCHAR) r_ptr->r_cast_inate++;
 			}
 
 			/* Bolt or Ball */
-			else if (thrown_spell < 32 * 5)
+			else if (thrown_spell < 32*5)
 			{
-				r_ptr->r_flags5 |= (1L << (thrown_spell - 32 * 4));
-				if (r_ptr->r_cast_spell < MAX_UCHAR)
-					r_ptr->r_cast_spell++;
+				r_ptr->r_flags5 |= (1L << (thrown_spell - 32*4));
+				if (r_ptr->r_cast_spell < MAX_UCHAR) r_ptr->r_cast_spell++;
 			}
 
 			/* Special spell */
-			else if (thrown_spell < 32 * 6)
+			else if (thrown_spell < 32*6)
 			{
-				r_ptr->r_flags6 |= (1L << (thrown_spell - 32 * 5));
-				if (r_ptr->r_cast_spell < MAX_UCHAR)
-					r_ptr->r_cast_spell++;
+				r_ptr->r_flags6 |= (1L << (thrown_spell - 32*5));
+				if (r_ptr->r_cast_spell < MAX_UCHAR) r_ptr->r_cast_spell++;
 			}
 		}
 
 		/* Always take note of monsters that kill you */
-		if (death && (r_ptr->r_deaths < MAX_SHORT))
+		if (p_ptr->is_dead && (r_ptr->r_deaths < MAX_SHORT))
 		{
 			r_ptr->r_deaths++;
 		}

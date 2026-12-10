@@ -495,8 +495,8 @@ static void rd_extra(void)
 	strip_bytes(12);
 
 
-	/* Hack -- the two "special seeds" */
-	strip_bytes(8);
+	/* Hack -- the "special seeds" (seed_town removed in sf_version >= 24) */
+	strip_bytes((s_version < 24) ? 8 : 4);
 
 
 	/* Special stuff */
@@ -555,6 +555,9 @@ static void rd_messages(void)
 	{
 		/* Read the message */
 		rd_string(buf, 128);
+
+		/* Message color added in Zangband 2.5+/2.6.2 (sf_version > 10) */
+		if (s_version > 10) strip_bytes(1);
 	}
 }
 
@@ -582,13 +585,9 @@ static errr rd_dungeon(void)
 	}
 	
 	strip_bytes(6);
-	rd_s16b(&cur_hgt);
-	rd_s16b(&cur_wid);
+	rd_s16b(&ymax);
+	rd_s16b(&xmax);
 	strip_bytes(4);
-
-	/* Maximal size */
-	ymax = cur_hgt;
-	xmax = cur_wid;
 
 	/*** Run length decoding ***/
 
@@ -970,18 +969,21 @@ static errr rd_savefile_new_aux(void)
 		rd_s32b(&wild_y_size);
 
 		/* Incompatible save files */
-		if ((wild_x_size > max_wild_x) || (wild_y_size > max_wild_y))
+		if ((wild_x_size > max_wild_size) || (wild_y_size > max_wild_size))
 		{
 			dbwin("Wilderness is too big (%u/%u)!\n", wild_x_size, wild_y_size);
 			return (23);
 		}
 
-		/* Load the wilderness seeds */
-		for (i = 0; i < wild_x_size; i++)
+		/* Load the wilderness seeds (pre-2.6.2 only) */
+		if (s_version < 9)
 		{
-			for (j = 0; j < wild_y_size; j++)
+			for (i = 0; i < wild_x_size; i++)
 			{
-				rd_u32b(&tmp32u);
+				for (j = 0; j < wild_y_size; j++)
+				{
+					rd_u32b(&tmp32u);
+				}
 			}
 		}
 	}
@@ -1038,6 +1040,12 @@ static errr rd_savefile_new_aux(void)
 
 	/* Read the extra stuff */
 	rd_extra();
+
+	/* Zangband 2.6.2 savefiles: we already have all character metadata */
+	if (s_version >= 9)
+	{
+		return (0);
+	}
 
 	/* Read the player_hp array */
 	rd_u16b(&tmp16u);

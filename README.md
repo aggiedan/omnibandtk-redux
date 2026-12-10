@@ -9,14 +9,14 @@ A preservation and modernization project reviving **Tim Baker's OmnibandTk** mul
 * **Automated Build System:** Uses **CMake** (`CMakeLists.txt` + `CMakePresets.json`) with out-of-source builds (`build-out/`) and automatic runtime staging (`install-out/`).
 * **All 4 Variants Launch & Play:**
   * **AngbandTk 2.9.3r1** (`angband.dll` + optional `borg.dll` APWBorg — updated to Vanilla Angband `2.9.3`)
-  * **ZAngbandTk** (`angband.dll`)
+  * **ZAngbandTk 2.6.2r1** (`angband.dll` — updated to Zangband `2.6.2` with fields engine and fractal wilderness)
   * **KAngbandTk 2.9.3r1** (`angband.dll` — updated to final Kangband `2.9.3r1` / Angband `2.9.3` codebase with all quests and arena)
   * **OAngbandTk** (`angband.dll` + OAngband combat and specialties)
 * **Verified Features:**
   * Boots natively on Windows 11 with 16x16/32x32 tiles, isometric/canvas widgets, HTML help (`Tkhtml 3.0`), tree lists (`TkTreeCtrl 2.2.9`), and persistent window layouts.
   * Full character lifecycle: creation, dungeon exploration, tombstone screen, zipped character record dumps (`TclZip`), and Hall of Fame.
 
-See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—next up is Phase 3 (**64-bit native builds** and **Tcl/Tk 9.x readiness**), followed by incremental Angband engine updates. For upgrading existing variants or porting new ones, see [`docs/VARIANT_PORTING.md`](docs/VARIANT_PORTING.md).
+See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—next up is Phase 3 (**64-bit native builds** and **Tcl/Tk 9.x readiness**), followed by incremental Angband engine updates. See [`CHANGELOG.md`](CHANGELOG.md) for a full history of changes, and [`docs/VARIANT_PORTING.md`](docs/VARIANT_PORTING.md) for upgrading existing variants or porting new ones.
 
 ---
 

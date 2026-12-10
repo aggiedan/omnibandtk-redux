@@ -1715,9 +1715,11 @@ proc NSChoiceWindow::hook_mindcraft {oop message args} {
 				angband mindcraft info $power attrib
 				if {!$attrib(okay)} continue
 
+				set color White
+
 				# Append the character and description
 				NewListItem $oop $attrib(char) $attrib(name) $color \
-					$power $char
+					$power $attrib(char)
 			}
 
 			# Delete trailing newline

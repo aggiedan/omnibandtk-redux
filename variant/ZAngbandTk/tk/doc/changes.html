@@ -11,6 +11,110 @@ of ZAngbandTk to the next, in reverse-chronological order (most recent
 versions first).
 
 <h1>
+<a name="262r1">
+ZAngbandTk 2.6.2r1 (OmnibandTk Redux, 2026)
+</a>
+</h1>
+
+<h3>Engine Upgrade (Zangband 2.6.2)</h3>
+<ul>
+<li>
+Upgraded ZAngbandTk from Zangband 2.4.0 to Zangband 2.6.2, introducing the new
+fields engine (<code>fields.c</code>, <code>t_info.txt</code>), fractal
+scrolling wilderness generator (<code>wild1.c</code>, <code>wild2.c</code>,
+<code>w_info.txt</code>, <code>wild.map</code>), and the new <code>Ghoul</code>
+player race.
+</li>
+<li>
+Synced all Zangband 2.6.2 <code>lib/edit/</code>, <code>lib/help/</code>,
+<code>lib/file/</code>, and <code>lib/info/</code> assets, and adapted the
+shared OmnibandTk frontend (<code>src/common/</code>) for the 2.6.2
+<code>player_type</code>, <code>options[]</code>, and field-based terrain
+architecture.
+</li>
+<li>
+Added a scrolling wilderness coordinate adapter (<code>tnb_area()</code>) to
+map OmnibandTk's 0-based <code>144&times;144</code> display grid onto Zangband
+2.6.2's scrolling world coordinates, added <code>angtk_wild_moved()</code> in
+<code>move_wild()</code> to rebuild the tile/map grid and seamlessly recenter
+the viewport when crossing wilderness chunk boundaries, wired
+<code>Bind_Position()</code> into movement and <code>verify_panel()</code> so
+the viewport tracks the player smoothly, and updated
+<code>angtk_examine()</code> to pass world coordinates to
+<code>scan_floor()</code> and <code>player_can_see_bold()</code>.
+</li>
+<li>
+Mapped Zangband 2.6.2's field-based stores, buildings, locked doors, glyphs,
+and visible traps (<code>tnb_field_feat()</code> / <code>tnb_field_name()</code>)
+to OmnibandTk tile icons and tooltips, and wired the Tk Store Window hooks
+(<code>storedata</code>, <code>angband_display store show/hide</code>) into
+<code>store.c</code>.
+</li>
+<li>
+Wired <code>close_game()</code> in <code>files.c</code> to honor
+<code>exit_skip_save</code>, skip the blocking terminal score prompt, and call
+<code>angband_close_game</code> so quitting with or without saving exits cleanly.
+</li>
+<li>
+Fixed a 1-argument vs. 3-argument <code>sound()</code> ABI collision between
+Zangband 2.6.2 engine calls and OmnibandTk's <code>src/common/sound.c</code>
+that caused crashes when bumping into walls or triggering sound events, and
+added <code>sound_flush()</code> calls so action sounds play reliably.
+</li>
+<li>
+Wired all Tk modal windows, prompts, and input hooks across
+<code>z-term.c</code> (<code>&lt;Term-inkey&gt;</code>), <code>util.c</code>
+(main-window message bar, <code>-more-</code> prompts, <code>get_string</code>,
+<code>Bind_Ask</code> Yes/No &amp; Quantity), <code>store.c</code> (full stock
+selection, haggle bar, and <code>auto_haggle</code> prompts),
+<code>cmd3.c</code>, <code>cmd4.c</code> (Options, Messages, Knowledge, Quests),
+<code>cmd5.c</code>, <code>mind.c</code>, <code>racial.c</code>,
+<code>files.c</code> (Character Sheet, Help, Tomb &amp; Highscore on death),
+<code>cave.c</code> (Big Map and live door/field icon updates),
+<code>object1.c</code>, <code>xtra1.c</code> (<code>PU_MAP_INFO</code> &amp;
+window tracking), <code>xtra2.c</code> (keyboard look &amp; targeting), and
+<code>dungeon.c</code> (clean level transitions and day/night lighting).
+</li>
+<li>
+Fixed point-buy character generation, birth option persistence, starting torch
+fuel (<code>timeout</code>), Zangband 2.6.2 torchlight shading in
+<code>icon1.c</code>, savefile browser parsing in <code>savefile-z.c</code>,
+empty equipment slot inspection, and Mindcrafter power selection in
+<code>choice-window.tcl</code>.
+</li>
+<li>
+Wired <code>angtk_flavor_init()</code> / <code>angtk_flavor_swap()</code> into
+Zangband 2.6.2's <code>flavor.c</code> and fixed direct <code>gf_color[]</code>
+string handling in <code>icon2.c</code>.
+</li>
+<li>
+Mapped the new <code>Ghoul</code> race to character icons in the Adam Bolt and
+David E. Gervais icon sets, remapped all 34 new/renumbered Zangband 2.6.2
+wilderness terrain feature icons across all icon sets (<code>*-assign</code>)
+and micromap symbols (<code>config-map</code>), and registered legacy 2.4.0 UI
+settings and constants for full Tk interface compatibility.
+</li>
+</ul>
+
+<h3>OmnibandTk Redux Modernization</h3>
+<ul>
+<li>
+Upgraded the embedded runtime from Tcl/Tk 8.5.7 to Tcl/Tk 8.6.18 and zlib 1.4,
+including Tcl 8.6 C API compatibility, <code>msgcat</code> 1.6 support, and a
+pure-Tcl 8.6 <code>TclZip</code> implementation using built-in zlib.
+</li>
+<li>
+Replaced the legacy proprietary BASS audio backend with cross-platform
+SDL3 3.4.22 and SDL3_mixer 3.2.6 (<code>sound-sdl3.dll</code> and
+<code>music-sdl3.dll</code>), supporting WAV, MP3, OGG/Vorbis, FLAC, and MIDI
+playback out of the box.
+</li>
+<li>
+Migrated the Windows build system from Cygwin/Jam to CMake and MSYS2 MINGW32.
+</li>
+</ul>
+
+<h1>
 <a name="240r6">
 ZAngbandTk 2.4.0r6 (May 8, 2009)
 </a>

@@ -149,11 +149,20 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapRace(Shadow_Fairy) Elf
 		set mapRace(Ent) Half-Troll
 	}
+
+	# Map ZAngband races which don't have graphics
+	if {[variant ZANGBANDTK]} {
+		set mapRace(Ghoul) Zombie
+	}
 	
 	if {$::DEBUG} {
 		foreach race [angband info race_name] {
 			regsub -all " " $race _ race
-			if {[lsearch -exact $raceList $race] == -1} {
+			set mapped $race
+			if {[info exists mapRace($race)]} {
+				set mapped $mapRace($race)
+			}
+			if {[lsearch -exact $raceList $mapped] == -1} {
 				error "can't find race \"$race\""
 			}
 		}

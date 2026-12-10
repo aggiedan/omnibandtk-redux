@@ -88,7 +88,7 @@ errr init_script(void)
 	char path1[1024];
 	cptr *program_name = &argv0;
 
-	Py_SetProgramName((char *) argv0);
+	Py_SetProgramName((char*)argv0);
 
 #ifdef __djgpp__
 	/* Set the enviroment variables */
@@ -100,10 +100,10 @@ errr init_script(void)
 	Py_Initialize();
 
 	/* Define sys.argv.  It is up to the application if you
-	 * want this; you can also let it undefined (since the Python 
-	 * code is generally not a main program it has no business
-	 * touching sys.argv...) */
-	PySys_SetArgv(1, (char **) program_name);
+	   want this; you can also let it undefined (since the Python
+	   code is generally not a main program it has no business
+	   touching sys.argv...) */
+	PySys_SetArgv(1, (char **)program_name);
 
 
 	/* Convert the script path to a nice string */
@@ -116,9 +116,7 @@ errr init_script(void)
 	ascii_to_text(path1, buf);
 
 	/* Add the "script" directory to the module search path */
-	sprintf(buf,
-		"import sys; sys.path.insert(0, '%s'); sys.path.insert(0, '%s')",
-		path1, path);
+	sprintf(buf, "import sys; sys.path.insert(0, '%s'); sys.path.insert(0, '%s')", path1, path);
 
 	if (PyRun_SimpleString(buf) == 0)
 	{
@@ -140,8 +138,7 @@ errr init_script(void)
 		initsystemc();
 #endif /* STATIC_PYTHON */
 
-		if (PyRun_SimpleString("import init") == 0)
-			return 0;
+		if (PyRun_SimpleString("import init") == 0) return 0;
 	}
 
 	return -1;

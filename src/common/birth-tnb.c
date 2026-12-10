@@ -1009,18 +1009,7 @@ static void get_extra(void)
 
 #if defined(ZANGBANDTK)
 
-	/* Initialize arena and rewards information -KMW- */
-	p_ptr->arena_number = 0;
-	p_ptr->inside_arena = 0;
 	p_ptr->inside_quest = 0;
-	p_ptr->leftbldg = FALSE;
-	p_ptr->exit_bldg = TRUE; /* only used for arena now -KMW- */
-
-	/* Reset rewards */
-	for (i = 0; i < MAX_BACT; i++)
-	{
-		p_ptr->rewards[i] = 0;
-	}
 
 #endif /* ZANGBANDTK */
 
@@ -1081,7 +1070,7 @@ static void get_extra(void)
 			/* If class hit dice is non zero - add it on */
 			if (cp_ptr->c_mhp)
 			{
-				player_hp[i] += randint(cp_ptr->c_mhp);
+				p_ptr_player_hp[i] += randint(cp_ptr->c_mhp);
 			}
 #endif
 		}
@@ -1782,11 +1771,13 @@ static void player_wipe(void)
 	(void) WIPE(p_ptr, player_type);
 
 #if defined(ZANGBANDTK)
+	/* Restore options into p_ptr->birth[] and p_ptr->options[] */
+	init_options(OPT_FLAG_BIRTH | OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
 
 	/* Wipe the history */
 	for (i = 0; i < 4; i++)
 	{
-		strcpy(history[i], "");
+		strcpy(p_ptr->history[i], "");
 	}
 
 	/* Wipe the quests */
@@ -1802,8 +1793,8 @@ static void player_wipe(void)
 	}
 
 	/* No items */
-	inven_cnt = 0;
-	equip_cnt = 0;
+	p_ptr->inven_cnt = 0;
+	p_ptr->equip_cnt = 0;
 
 #endif /* ZANGBANDTK */
 
@@ -1970,11 +1961,11 @@ static void player_wipe(void)
 
 #if defined(ZANGBANDTK)
 	/* Wipe the spells */
-	spell_learned1 = spell_learned2 = 0L;
-	spell_worked1 = spell_worked2 = 0L;
-	spell_forgotten1 = spell_forgotten2 = 0L;
+	p_ptr->spell_learned1 = p_ptr->spell_learned2 = 0L;
+	p_ptr->spell_worked1 = p_ptr->spell_worked2 = 0L;
+	p_ptr->spell_forgotten1 = p_ptr->spell_forgotten2 = 0L;
 	for (i = 0; i < 64; i++)
-		spell_order[i] = 99;
+		p_ptr->spell_order[i] = 99;
 
 	/* Clean the mutation count */
 	mutant_regenerate_mod = 100;
@@ -1988,13 +1979,13 @@ static void player_wipe(void)
 	cheat_live = FALSE;
 
 	/* Assume no winning game */
-	total_winner = FALSE;
+	p_ptr->total_winner = FALSE;
 
 	/* Assume no panic save */
-	panic_save = 0;
+	p_ptr->panic_save = 0;
 
 	/* Assume no cheating */
-	noscore = 0;
+	p_ptr->noscore = 0;
 
 	/* Default pet command settings */
 	p_ptr->pet_follow_distance = PET_FOLLOW_DIST;
@@ -2363,7 +2354,11 @@ static void player_outfit(void)
 		/* Hack -- Give the player some torches */
 		object_prep(q_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
 		q_ptr->number = (byte) rand_range(3, 7);
+#if defined(ZANGBANDTK)
+		q_ptr->timeout = rand_range(3, 7) * 500;
+#else
 		q_ptr->pval = rand_range(3, 7) * 500;
+#endif
 		object_aware(q_ptr);
 		object_known(q_ptr);
 		(void) inven_carry(q_ptr);
@@ -2438,7 +2433,7 @@ static void player_outfit(void)
 		if (tv == TV_SWORD && p_ptr->pclass == CLASS_ROGUE &&
 			p_ptr->realm1 == REALM_DEATH) /* Only assassins get a poisoned weapon */
 		{
-			q_ptr->name2 = EGO_BRAND_POIS;
+			add_ego_flags(q_ptr, EGO_BRAND_POIS);
 		}
 
 		/* These objects are "storebought" */
@@ -2494,11 +2489,11 @@ void player_birth(void)
 #endif /* A */
 #if defined(ZANGBANDTK)
 	/* Note player birth in the message recall */
-	message_add(" ");
-	message_add("  ");
-	message_add("====================");
-	message_add("  ");
-	message_add(" ");
+	message_add(" ", TERM_WHITE);
+	message_add("  ", TERM_WHITE);
+	message_add("====================", TERM_WHITE);
+	message_add("  ", TERM_WHITE);
+	message_add(" ", TERM_WHITE);
 #endif /* K, O, Z */
 
 	/* Hack -- outfit the player */
@@ -2548,15 +2543,7 @@ void player_birth(void)
 #endif /* OANGBANDTK */
 
 #if defined(ZANGBANDTK)
-	/* Init the shops */
-	for (i = 1; i < max_towns; i++)
-	{
-		for (j = 0; j < MAX_STORES; j++)
-		{
-			/* Initialize */
-			store_init(i, j);
-		}
-	}
+	/* Wilderness and towns are initialized by play_game() after player_birth() */
 #endif /* ZANGBANDTK */
 
 #if defined(OANGBANDTK) || defined(TNB_SQUELCH)
@@ -2573,9 +2560,8 @@ static void init_quests(int num_random)
 	int i, j;
 	
 	/* Init the random quests */
-	init_flags = INIT_ASSIGN;
 	p_ptr->inside_quest = MIN_RANDOM_QUEST;
-	process_dungeon_file("q_info.txt", 0, 0, 0, 0);
+	(void)process_dungeon_file("q_info.txt", INIT_ASSIGN);
 	p_ptr->inside_quest = 0;
 
 	/* Prepare allocation table */
@@ -2641,13 +2627,12 @@ static void init_quests(int num_random)
 	}
 
 	/* Init the two main quests (Oberon + Serpent) */
-	init_flags = INIT_ASSIGN;
 	p_ptr->inside_quest = QUEST_OBERON;
-	process_dungeon_file("q_info.txt", 0, 0, 0, 0);
+	(void)process_dungeon_file("q_info.txt", INIT_ASSIGN);
 	quest[QUEST_OBERON].status = QUEST_STATUS_TAKEN;
 
 	p_ptr->inside_quest = QUEST_SERPENT;
-	process_dungeon_file("q_info.txt", 0, 0, 0, 0);
+	(void)process_dungeon_file("q_info.txt", INIT_ASSIGN);
 	quest[QUEST_SERPENT].status = QUEST_STATUS_TAKEN;
 	p_ptr->inside_quest = 0;
 }
@@ -2903,6 +2888,10 @@ objcmd_birth_done_options(ClientData clientData, Tcl_Interp *interp, int objc, T
 	{
 		return TCL_ERROR;
 	}
+
+#if defined(ZANGBANDTK)
+	init_options(OPT_FLAG_BIRTH | OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
+#endif /* ZANGBANDTK */
 
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 

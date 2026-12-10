@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: rr9 $ on $Date: 2000/08/02 11:47:25 $ */
 /* File: xtra2.c */
 
 /* Purpose: effects of various "objects" */
@@ -12,10 +11,8 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
-
+#define sound(num) z262_sound(num) /* TNB */
 
 #define REWARD_CHANCE 10
 
@@ -25,33 +22,24 @@
  */
 void check_experience(void)
 {
-	int i;
 	bool level_reward = FALSE;
+	bool multi_rew = FALSE;
 	bool level_mutation = FALSE;
 
-
-	/* Note current level */
-	i = p_ptr->lev;
+	/* Hack -- lower limit */
+	if (p_ptr->exp < 0) p_ptr->exp = 0;
 
 	/* Hack -- lower limit */
-	if (p_ptr->exp < 0)
-		p_ptr->exp = 0;
-
-	/* Hack -- lower limit */
-	if (p_ptr->max_exp < 0)
-		p_ptr->max_exp = 0;
+	if (p_ptr->max_exp < 0) p_ptr->max_exp = 0;
 
 	/* Hack -- upper limit */
-	if (p_ptr->exp > PY_MAX_EXP)
-		p_ptr->exp = PY_MAX_EXP;
+	if (p_ptr->exp > PY_MAX_EXP) p_ptr->exp = PY_MAX_EXP;
 
 	/* Hack -- upper limit */
-	if (p_ptr->max_exp > PY_MAX_EXP)
-		p_ptr->max_exp = PY_MAX_EXP;
+	if (p_ptr->max_exp > PY_MAX_EXP) p_ptr->max_exp = PY_MAX_EXP;
 
 	/* Hack -- maintain "max" experience */
-	if (p_ptr->exp > p_ptr->max_exp)
-		p_ptr->max_exp = p_ptr->exp;
+	if (p_ptr->exp > p_ptr->max_exp) p_ptr->max_exp = p_ptr->exp;
 
 	/* Redraw experience */
 	p_ptr->redraw |= (PR_EXP);
@@ -59,23 +47,19 @@ void check_experience(void)
 	/* Handle stuff */
 	handle_stuff();
 
-
 	/* Lose levels while possible */
 	while ((p_ptr->lev > 1) &&
-		(p_ptr->exp <
-(player_exp[p_ptr->lev - 2] * p_ptr->expfact / 100L)))
+	       (p_ptr->exp < (player_exp[p_ptr->lev - 2] * p_ptr->expfact / 100L)))
 	{
 		/* Lose a level */
 		p_ptr->lev--;
-		lite_spot(py, px);
-
-		sound(SNDGRP_EVENT, SND_EXPER_LEVEL_DOWN, 0x02); /* ALLOW_SOUND */
+		lite_spot(p_ptr->py, p_ptr->px);
 
 		/* Update some stuff */
 		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
 
 		/* Redraw some stuff */
-		p_ptr->redraw |= (PR_LEV | PR_TITLE);
+		p_ptr->redraw |= (PR_LEV | PR_TITLE | PR_EXP);
 
 		/* Window stuff */
 		p_ptr->window |= (PW_PLAYER);
@@ -87,18 +71,17 @@ void check_experience(void)
 
 	/* Gain levels while possible */
 	while ((p_ptr->lev < PY_MAX_LEVEL) &&
-		(p_ptr->exp >=
-(player_exp[p_ptr->lev - 1] * p_ptr->expfact / 100L)))
+	       (p_ptr->exp >= (player_exp[p_ptr->lev-1] * p_ptr->expfact / 100L)))
 	{
 		/* Gain a level */
 		p_ptr->lev++;
-		lite_spot(py, px);
+		lite_spot(p_ptr->py, p_ptr->px);
 
 		/*
 		 * If auto-note taking enabled, write a note to the file.
 		 * Only write this note when the level is gained for the first time.
 		 */
-		if (take_notes && auto_notes && (p_ptr->lev > p_ptr->max_plv))
+		if (take_notes && auto_notes && (p_ptr->lev > p_ptr->max_lev))
 		{
 			char note[80];
 
@@ -109,38 +92,46 @@ void check_experience(void)
 		}
 
 		/* Save the highest level */
-		if (p_ptr->lev > p_ptr->max_plv)
+		if (p_ptr->lev > p_ptr->max_lev)
 		{
-			int vir;
+			int vir, i;
 			for (vir = 0; vir < MAX_PLAYER_VIRTUES; vir++)
 				p_ptr->virtues[vir] = p_ptr->virtues[vir] + 1;
 
-			p_ptr->max_plv = p_ptr->lev;
+			if (p_ptr->prace == RACE_BEASTMAN)
+			{
+				/*
+				 * Chance for a mutation is increased
+				 * if multiple levels are gained.
+				 */
+				for (i = p_ptr->max_lev; i < p_ptr->lev; i++)
+				{
+					if (one_in_(5)) level_mutation = TRUE;
+				}
+			}
+
+			p_ptr->max_lev = p_ptr->lev;
 
 			if ((p_ptr->pclass == CLASS_CHAOS_WARRIOR) ||
-				(p_ptr->muta2 & MUT2_CHAOS_GIFT))
+			    (p_ptr->muta2 & MUT2_CHAOS_GIFT))
 			{
 				level_reward = TRUE;
 			}
-			if (p_ptr->prace == RACE_BEASTMAN)
-			{
-				if (randint(5) == 1)
-					level_mutation = TRUE;
-			}
+
+
 		}
 
 		/* Sound */
-/*		sound(SOUND_LEVEL); ALLOW_SOUND */
+		sound(SOUND_LEVEL);
 
 		/* Message */
-		sound(SNDGRP_EVENT, SND_EXPER_LEVEL_UP, 0);	/* ALLOW_SOUND */
 		msg_format("Welcome to level %d.", p_ptr->lev);
 
 		/* Update some stuff */
 		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
 
 		/* Redraw some stuff */
-		p_ptr->redraw |= (PR_LEV | PR_TITLE);
+		p_ptr->redraw |= (PR_LEV | PR_TITLE | PR_EXP);
 
 		/* Window stuff */
 		p_ptr->window |= (PW_PLAYER | PW_SPELL);
@@ -150,14 +141,19 @@ void check_experience(void)
 
 		if (level_reward)
 		{
-			gain_level_reward(0);
+			if (!multi_rew)
+			{
+				gain_level_reward(0);
+				multi_rew = TRUE;
+			}
+			
 			level_reward = FALSE;
 		}
 
 		if (level_mutation)
 		{
 			msg_print("You feel different...");
-			(void) gain_random_mutation(0);
+			(void)gain_mutation(0);
 			level_mutation = FALSE;
 		}
 	}
@@ -170,7 +166,7 @@ void check_experience(void)
  *
  * XXX XXX XXX Note the use of actual "monster names"
  */
-static int get_coin_type(monster_race * r_ptr)
+static int get_coin_type(const monster_race *r_ptr)
 {
 	cptr name = (r_name + r_ptr->name);
 
@@ -178,28 +174,18 @@ static int get_coin_type(monster_race * r_ptr)
 	if (r_ptr->d_char == '$')
 	{
 		/* Look for textual clues */
-		if (strstr(name, " copper "))
-			return (2);
-		if (strstr(name, " silver "))
-			return (5);
-		if (strstr(name, " gold "))
-			return (10);
-		if (strstr(name, " mithril "))
-			return (16);
-		if (strstr(name, " adamantite "))
-			return (17);
+		if (strstr(name, " copper ")) return (2);
+		if (strstr(name, " silver ")) return (5);
+		if (strstr(name, " gold ")) return (10);
+		if (strstr(name, " mithril ")) return (16);
+		if (strstr(name, " adamantite ")) return (17);
 
 		/* Look for textual clues */
-		if (strstr(name, "Copper "))
-			return (2);
-		if (strstr(name, "Silver "))
-			return (5);
-		if (strstr(name, "Gold "))
-			return (10);
-		if (strstr(name, "Mithril "))
-			return (16);
-		if (strstr(name, "Adamantite "))
-			return (17);
+		if (strstr(name, "Copper ")) return (2);
+		if (strstr(name, "Silver ")) return (5);
+		if (strstr(name, "Gold ")) return (10);
+		if (strstr(name, "Mithril ")) return (16);
+		if (strstr(name, "Adamantite ")) return (17);
 	}
 
 	/* Assume nothing */
@@ -220,8 +206,10 @@ static int get_coin_type(monster_race * r_ptr)
  *
  * Note that monsters can now carry objects, and when a monster dies,
  * it drops all of its objects, which may disappear in crowded rooms.
+ *
+ * Hack - monsters only explode if explode is TRUE.
  */
-void monster_death(int m_idx)
+bool monster_death(int m_idx, bool explode)
 {
 	int i, j, y, x, ny, nx, i2, j2;
 
@@ -246,6 +234,7 @@ void monster_death(int m_idx)
 	bool cloned = FALSE;
 	bool create_stairs = FALSE;
 	bool reward = FALSE;
+	bool dropped_corpse = FALSE;
 	int force_coin = get_coin_type(r_ptr);
 
 	int quest_num;
@@ -253,17 +242,18 @@ void monster_death(int m_idx)
 	object_type forge;
 	object_type *q_ptr;
 
+	cave_type *c_ptr;
+
+	/* Notice changes in view */
+	if (r_ptr->flags7 & (RF7_LITE_1 | RF7_LITE_2))
+	{
+		/* Update some things */
+		p_ptr->update |= (PU_MON_LITE);
+	}
+	
 	/* Get the location */
 	y = m_ptr->fy;
 	x = m_ptr->fx;
-
-	/* Handle the possibility of player vanquishing arena combatant -KMW- */
-	if (p_ptr->inside_arena)
-	{
-		p_ptr->exit_bldg = TRUE;
-		msg_print("Victorious! You're on your way to becoming Champion.");
-		p_ptr->arena_number++;
-	}
 
 	if (m_ptr->smart & SM_CLONED)
 		cloned = TRUE;
@@ -271,7 +261,7 @@ void monster_death(int m_idx)
 	/* Let monsters explode! */
 	for (i = 0; i < 4; i++)
 	{
-		if (r_ptr->blow[i].method == RBM_EXPLODE)
+		if ((r_ptr->blow[i].method == RBM_EXPLODE) && explode)
 		{
 			u16b flg = PROJECT_GRID | PROJECT_ITEM | PROJECT_KILL;
 			int typ = GF_MISSILE;
@@ -281,102 +271,40 @@ void monster_death(int m_idx)
 
 			switch (r_ptr->blow[i].effect)
 			{
-				case RBE_HURT:
-					typ = GF_MISSILE;
-					break;
-				case RBE_POISON:
-					typ = GF_POIS;
-					break;
-				case RBE_UN_BONUS:
-					typ = GF_DISENCHANT;
-					break;
-				case RBE_UN_POWER:
-					typ = GF_MISSILE;
-					break; /* ToDo: Apply the correct effects */
-				case RBE_EAT_GOLD:
-					typ = GF_MISSILE;
-					break;
-				case RBE_EAT_ITEM:
-					typ = GF_MISSILE;
-					break;
-				case RBE_EAT_FOOD:
-					typ = GF_MISSILE;
-					break;
-				case RBE_EAT_LITE:
-					typ = GF_MISSILE;
-					break;
-				case RBE_ACID:
-					typ = GF_ACID;
-					break;
-				case RBE_ELEC:
-					typ = GF_ELEC;
-					break;
-				case RBE_FIRE:
-					typ = GF_FIRE;
-					break;
-				case RBE_COLD:
-					typ = GF_COLD;
-					break;
-				case RBE_BLIND:
-					typ = GF_MISSILE;
-					break;
-				case RBE_CONFUSE:
-					typ = GF_CONFUSION;
-					break;
-				case RBE_TERRIFY:
-					typ = GF_MISSILE;
-					break;
-				case RBE_PARALYZE:
-					typ = GF_MISSILE;
-					break;
-				case RBE_LOSE_STR:
-					typ = GF_MISSILE;
-					break;
-				case RBE_LOSE_DEX:
-					typ = GF_MISSILE;
-					break;
-				case RBE_LOSE_CON:
-					typ = GF_MISSILE;
-					break;
-				case RBE_LOSE_INT:
-					typ = GF_MISSILE;
-					break;
-				case RBE_LOSE_WIS:
-					typ = GF_MISSILE;
-					break;
-				case RBE_LOSE_CHR:
-					typ = GF_MISSILE;
-					break;
-				case RBE_LOSE_ALL:
-					typ = GF_MISSILE;
-					break;
-				case RBE_SHATTER:
-					typ = GF_ROCKET;
-					break;
-				case RBE_EXP_10:
-					typ = GF_MISSILE;
-					break;
-				case RBE_EXP_20:
-					typ = GF_MISSILE;
-					break;
-				case RBE_EXP_40:
-					typ = GF_MISSILE;
-					break;
-				case RBE_EXP_80:
-					typ = GF_MISSILE;
-					break;
-				case RBE_DISEASE:
-					typ = GF_POIS;
-					break;
-				case RBE_TIME:
-					typ = GF_TIME;
-					break;
-				case RBE_EXP_VAMP:
-					typ = GF_MISSILE;
-					break;
+				case RBE_HURT:      typ = GF_MISSILE; break;
+				case RBE_POISON:    typ = GF_POIS; break;
+				case RBE_UN_BONUS:  typ = GF_DISENCHANT; break;
+				case RBE_UN_POWER:  typ = GF_MISSILE; break; /* ToDo: Apply the correct effects */
+				case RBE_EAT_GOLD:  typ = GF_MISSILE; break;
+				case RBE_EAT_ITEM:  typ = GF_MISSILE; break;
+				case RBE_EAT_FOOD:  typ = GF_MISSILE; break;
+				case RBE_EAT_LITE:  typ = GF_MISSILE; break;
+				case RBE_ACID:      typ = GF_ACID; break;
+				case RBE_ELEC:      typ = GF_ELEC; break;
+				case RBE_FIRE:      typ = GF_FIRE; break;
+				case RBE_COLD:      typ = GF_COLD; break;
+				case RBE_BLIND:     typ = GF_LITE; break; /* HACK - for Yellow light */
+				case RBE_CONFUSE:   typ = GF_CONFUSION; break;
+				case RBE_TERRIFY:   typ = GF_MISSILE; break;
+				case RBE_PARALYZE:  typ = GF_MISSILE; break;
+				case RBE_LOSE_STR:  typ = GF_MISSILE; break;
+				case RBE_LOSE_DEX:  typ = GF_MISSILE; break;
+				case RBE_LOSE_CON:  typ = GF_MISSILE; break;
+				case RBE_LOSE_INT:  typ = GF_MISSILE; break;
+				case RBE_LOSE_WIS:  typ = GF_MISSILE; break;
+				case RBE_LOSE_CHR:  typ = GF_MISSILE; break;
+				case RBE_LOSE_ALL:  typ = GF_MISSILE; break;
+				case RBE_SHATTER:   typ = GF_ROCKET; break;
+				case RBE_EXP_10:    typ = GF_MISSILE; break;
+				case RBE_EXP_20:    typ = GF_MISSILE; break;
+				case RBE_EXP_40:    typ = GF_MISSILE; break;
+				case RBE_EXP_80:    typ = GF_MISSILE; break;
+				case RBE_DISEASE:   typ = GF_POIS; break;
+				case RBE_TIME:      typ = GF_TIME; break;
+				case RBE_EXP_VAMP:  typ = GF_MISSILE; break;
 			}
 
-			project(m_idx, 3, y, x, damage, typ, flg);
+			(void)project(m_idx, 3, y, x, damage, typ, flg);
 			break;
 		}
 	}
@@ -398,25 +326,25 @@ void monster_death(int m_idx)
 				continue;
 
 			/* Quest is not on this level */
-			if ((quest[i].level != dun_level) &&
-				(quest[i].type != QUEST_TYPE_KILL_ANY_LEVEL))
+			if ((quest[i].level != p_ptr->depth) &&
+				 (quest[i].type != QUEST_TYPE_KILL_ANY_LEVEL))
 				continue;
 
 			/* Not a "kill monster" quest */
 			if ((quest[i].type == QUEST_TYPE_FIND_ARTIFACT) ||
-				(quest[i].type == QUEST_TYPE_FIND_EXIT))
+			    (quest[i].type == QUEST_TYPE_FIND_EXIT))
 				continue;
 
 			/* Interesting quest */
 			if ((quest[i].type == QUEST_TYPE_KILL_NUMBER) ||
-				(quest[i].type == QUEST_TYPE_KILL_ALL))
+			    (quest[i].type == QUEST_TYPE_KILL_ALL))
 				break;
 
 			/* Interesting quest */
 			if (((quest[i].type == QUEST_TYPE_KILL_LEVEL) ||
-					(quest[i].type == QUEST_TYPE_KILL_ANY_LEVEL) ||
-					(quest[i].type == QUEST_TYPE_RANDOM)) &&
-				(quest[i].r_idx == m_ptr->r_idx))
+			     (quest[i].type == QUEST_TYPE_KILL_ANY_LEVEL) ||
+			     (quest[i].type == QUEST_TYPE_RANDOM)) &&
+			     (quest[i].r_idx == m_ptr->r_idx))
 				break;
 		}
 
@@ -442,7 +370,6 @@ void monster_death(int m_idx)
 
 					if (!(quest[i].flags & QUEST_FLAG_SILENT))
 					{
-						sound(SNDGRP_EVENT, SND_QUEST_DONE, 0);	/* ALLOW_SOUND */
 						msg_print("You just completed your quest!");
 						msg_print(NULL);
 					}
@@ -455,13 +382,15 @@ void monster_death(int m_idx)
 			{
 				number_mon = 0;
 
+				/* This only happens in the dungeon I hope. */
+
 				/* Count all hostile monsters */
-				for (i2 = 0; i2 < cur_wid; ++i2)
-					for (j2 = 0; j2 < cur_hgt; j2++)
-						if (cave[j2][i2].m_idx > 0)
-							if (is_hostile(&m_list[cave[j2][i2].m_idx]) &&
-								cave[j2][i2].m_idx != m_idx)
-								number_mon++;
+				for (i2 = min_wid; i2 < max_wid; ++i2)
+					for (j2 = min_hgt; j2 < max_hgt; j2++)
+						if (area(j2,i2)->m_idx > 0)
+							if (is_hostile(&m_list[area(j2,i2)->m_idx]) &&
+								area(j2,i2)->m_idx != m_idx)
+									number_mon++;
 
 				if (number_mon == 0)
 				{
@@ -473,7 +402,6 @@ void monster_death(int m_idx)
 					else
 					{
 						quest[i].status = QUEST_STATUS_COMPLETED;
-						sound(SNDGRP_EVENT, SND_QUEST_DONE, 0);	/* ALLOW_SOUND */
 						msg_print("You just completed your quest!");
 						msg_print(NULL);
 					}
@@ -484,15 +412,18 @@ void monster_death(int m_idx)
 			case QUEST_TYPE_RANDOM:
 			{
 				/* Only count valid monsters */
-				if (quest[i].r_idx != m_ptr->r_idx)
-					break;
+				if (quest[i].r_idx != m_ptr->r_idx)	break;
 
+				/* Do not count clones */
+				if (m_ptr->smart & SM_CLONED) break;
+				
 				quest[i].cur_num++;
 
 				if (quest[i].cur_num >= quest[i].max_num)
 				{
 					/* completed quest */
 					quest[i].status = QUEST_STATUS_COMPLETED;
+
 					if (!p_ptr->inside_quest)
 						create_stairs = TRUE;
 
@@ -501,16 +432,13 @@ void monster_death(int m_idx)
 					{
 						char note[80];
 
-						sprintf(note, "Finished quest: %d %s",
-							quest[i].max_num,
-							(r_name + r_info[quest[i].r_idx].name));
+						sprintf(note, "Finished quest: %d %s", quest[i].max_num, (r_name + r_info[quest[i].r_idx].name));
 
 						add_note(note, 'Q');
 					}
 
 					if (!(quest[i].flags & QUEST_FLAG_SILENT))
 					{
-						sound(SNDGRP_EVENT, SND_QUEST_DONE, 0);	/* ALLOW_SOUND */
 						msg_print("You just completed your quest!");
 						msg_print(NULL);
 					}
@@ -534,12 +462,11 @@ void monster_death(int m_idx)
 				quest[i].cur_num++;
 				if (quest[i].cur_num >= quest[i].max_num)
 				{
-					/* completed quest */
+					 /* completed quest */
 					quest[i].status = QUEST_STATUS_COMPLETED;
 
 					if (!(quest[i].flags & QUEST_FLAG_SILENT))
 					{
-						sound(SNDGRP_EVENT, SND_QUEST_DONE, 0);	/* ALLOW_SOUND */
 						msg_print("You just completed your quest!");
 						msg_print(NULL);
 					}
@@ -554,14 +481,23 @@ void monster_death(int m_idx)
 	if (create_stairs)
 	{
 		/* Stagger around */
-		while (cave_perma_bold(y, x) || cave[y][x].o_idx)
+		c_ptr = area(y, x);
+		i = 0;
+		while ((cave_perma_grid(c_ptr) || c_ptr->o_idx) && !(i > 100))
 		{
 			/* Pick a location */
-			scatter(&ny, &nx, y, x, 1, 0);
+			scatter(&ny, &nx, y, x, 1);
 
 			/* Stagger */
-			y = ny;
-			x = nx;
+			y = ny; x = nx;
+
+			/* paranoia - increment counter */
+			i++;
+
+			/* paranoia */
+			if (!in_bounds(y, x)) continue;
+
+			c_ptr = area(y, x);
 		}
 
 		/* Explain the staircase */
@@ -571,17 +507,20 @@ void monster_death(int m_idx)
 		cave_set_feat(y, x, FEAT_MORE);
 
 		/* Remember to update everything */
-		p_ptr->update |= (PU_VIEW | PU_LITE | PU_FLOW | PU_MONSTERS);
+		p_ptr->update |= (PU_VIEW | PU_FLOW | PU_MONSTERS);
 	}
 
 #ifdef USE_CORPSES
 	/* Drop a dead corpse? */
-	if ((randint(r_ptr->flags1 & RF1_UNIQUE ? 1 : 4) == 1) &&
-		((r_ptr->flags9 & RF9_DROP_CORPSE) ||
-			(r_ptr->flags9 & RF9_DROP_SKELETON)))
+
+	/* Hack: Do not drop a corpse in a random quest.  (reward is set) */
+	if ((one_in_(r_ptr->flags1 & RF1_UNIQUE ? 1 : 2) &&
+	    ((r_ptr->flags9 & RF9_DROP_CORPSE) ||
+	    (r_ptr->flags9 & RF9_DROP_SKELETON))) && !reward)
 	{
 		/* Assume skeleton */
 		bool corpse = FALSE;
+		byte feat;
 
 		/*
 		 * We cannot drop a skeleton? Note, if we are in this check,
@@ -596,33 +535,47 @@ void monster_death(int m_idx)
 			/* Lots of damage in one blow */
 			if ((0 - ((m_ptr->maxhp) / 4)) > m_ptr->hp)
 			{
-				if (randint(5) == 1)
-					corpse = TRUE;
+				if (one_in_(3)) corpse = TRUE;
 			}
 			else
 			{
-				if (randint(5) != 1)
-					corpse = TRUE;
+				if (!one_in_(3)) corpse = TRUE;
 			}
 		}
 
-		/* Get local object */
-		q_ptr = &forge;
+		/* Terrain to put corpse on. */
+		feat = area(y, x)->feat;
 
-		/* Prepare to make a corpse */
-		object_prep(q_ptr, lookup_kind(TV_CORPSE,
-				(corpse ? SV_CORPSE : SV_SKELETON)));
-
-		apply_magic(q_ptr, object_level, FALSE, FALSE, FALSE, FALSE);
-
-		q_ptr->pval = m_ptr->r_idx;
-
-#ifdef USE_SCRIPT
-		q_ptr->python = object_create_callback(q_ptr);
-#endif /* USE_SCRIPT */
-
-		/* Drop it in the dungeon */
-		(void) drop_near(q_ptr, -1, y, x);
+		/* Hack - corpses only appear on certain floors */
+		if ((feat == FEAT_FLOOR) ||
+			((feat >= FEAT_SAND) && (feat <= FEAT_SOLID_LAVA)) ||
+			((feat >= FEAT_DIRT) && (feat <= FEAT_OBELISK)) ||
+			((feat >= FEAT_BUSH) && (feat <= FEAT_SHAL_SWAMP)))
+		{
+			if (corpse)
+			{
+				/* Make a corpse */
+				if (place_field(y, x, FT_CORPSE))
+				{
+					/* Initialise it */
+					(void)field_hook_single(hack_fld_ptr,
+						 FIELD_ACT_INIT, m_ptr);
+				}
+			}
+			else
+			{
+				/* Make a skeleton */
+				if (place_field(y, x, FT_SKELETON))
+				{
+					/* Initialise it */
+					(void)field_hook_single(hack_fld_ptr,
+						 FIELD_ACT_INIT, m_ptr);
+				}
+			}
+			
+			/* We dropped a corpse */
+			dropped_corpse = TRUE;		
+		}
 	}
 #endif /* USE_CORPSES */
 
@@ -638,40 +591,35 @@ void monster_death(int m_idx)
 		/* Prepare to make the Stormbringer */
 		object_prep(q_ptr, lookup_kind(TV_SWORD, SV_BLADE_OF_CHAOS));
 
-		/* Mega-Hack -- Name the sword  */
-		q_ptr->art_name = quark_add("'Stormbringer'");
+		/* Mega-Hack -- Name the sword */
+		q_ptr->xtra_name = quark_add("'Stormbringer'");
 		q_ptr->to_h = 16;
 		q_ptr->to_d = 16;
 		q_ptr->ds = 6;
 		q_ptr->dd = 6;
 		q_ptr->pval = 2;
 
-		q_ptr->art_flags1 |= (TR1_VAMPIRIC | TR1_STR | TR1_CON);
-		q_ptr->art_flags2 |=
-			(TR2_FREE_ACT | TR2_HOLD_LIFE | TR2_RES_NEXUS | TR2_RES_CHAOS |
-			TR2_RES_NETHER | TR2_RES_CONF);	/* No longer resist_disen */
-		q_ptr->art_flags3 |=
-			(TR3_IGNORE_ACID | TR3_IGNORE_ELEC | TR3_IGNORE_FIRE |
-			TR3_IGNORE_COLD);
+		q_ptr->flags1 |= (TR1_VAMPIRIC | TR1_STR | TR1_CON);
+		q_ptr->flags2 |= (TR2_FREE_ACT | TR2_HOLD_LIFE |
+		                  TR2_RES_NEXUS | TR2_RES_CHAOS | TR2_RES_NETHER |
+		                  TR2_RES_CONF); /* No longer resist_disen */
+		q_ptr->flags3 |= (TR3_IGNORE_ACID | TR3_IGNORE_ELEC |
+		                  TR3_IGNORE_FIRE | TR3_IGNORE_COLD);
 
 		/* Just to be sure */
-		q_ptr->art_flags3 |= TR3_NO_TELE; /* How's that for a downside? */
+		q_ptr->flags3 |= TR3_NO_TELE; /* How's that for a downside? */
 
 		/* For game balance... */
-		q_ptr->art_flags3 |= (TR3_CURSED | TR3_HEAVY_CURSE);
+		q_ptr->flags3 |= (TR3_CURSED | TR3_HEAVY_CURSE);
 		q_ptr->ident |= IDENT_CURSED;
 
-		if (randint(2) == 1)
-			q_ptr->art_flags3 |= (TR3_DRAIN_EXP);
+		if (one_in_(2))
+			q_ptr->flags3 |= (TR3_DRAIN_EXP);
 		else
-			q_ptr->art_flags3 |= (TR3_AGGRAVATE);
-
-#ifdef USE_SCRIPT
-		q_ptr->python = object_create_callback(q_ptr);
-#endif /* USE_SCRIPT */
+			q_ptr->flags3 |= (TR3_AGGRAVATE);
 
 		/* Drop it in the dungeon */
-		(void) drop_near(q_ptr, -1, y, x);
+		(void)drop_near(q_ptr, -1, y, x);
 	}
 
 	/*
@@ -680,7 +628,7 @@ void monster_death(int m_idx)
 	 */
 	else if (strstr((r_name + r_ptr->name), "the Dawn"))
 	{
-		if (randint(20) != 13)
+		if (!one_in_(20))
 		{
 			int wy = y, wx = x;
 			int attempts = 100;
@@ -688,15 +636,14 @@ void monster_death(int m_idx)
 
 			do
 			{
-				scatter(&wy, &wx, y, x, 20, 0);
+				scatter(&wy, &wx, y, x, 20);
 			}
-			while (!(in_bounds(wy, wx) && cave_floor_bold(wy, wx)) &&
-				--attempts);
+			while (!(in_bounds(wy, wx) && cave_floor_grid(area(wy, wx))) && --attempts);
 
 			if (attempts > 0)
 			{
-				if (summon_specific((pet ? -1 : 0), wy, wx, 100,
-						SUMMON_DAWN, FALSE, is_friendly(m_ptr), pet))
+				if (summon_specific((pet ? -1 : 0), wy, wx, 100, SUMMON_DAWN,
+										  FALSE, is_friendly(m_ptr), pet))
 				{
 					if (player_can_see_bold(wy, wx))
 						msg_print("A new warrior steps forth!");
@@ -715,8 +662,8 @@ void monster_death(int m_idx)
 			int wy = y, wx = x;
 			bool pet = is_pet(m_ptr);
 
-			if (summon_specific((pet ? -1 : 0), wy, wx, 100,
-					SUMMON_BLUE_HORROR, FALSE, is_friendly(m_ptr), pet))
+			if (summon_specific((pet ? -1 : 0), wy, wx, 100, SUMMON_BLUE_HORROR,
+									  FALSE, is_friendly(m_ptr), pet))
 			{
 				if (player_can_see_bold(wy, wx))
 					notice = TRUE;
@@ -728,15 +675,15 @@ void monster_death(int m_idx)
 	}
 
 	/* One more ultra-hack: An Unmaker goes out with a big bang! */
-	else if (strstr((r_name + r_ptr->name), "Unmaker"))
+	else if (strstr((r_name + r_ptr->name), "Unmaker") && explode)
 	{
 		u16b flg = PROJECT_GRID | PROJECT_ITEM | PROJECT_KILL;
-		(void) project(m_idx, 6, y, x, 100, GF_CHAOS, flg);
+		(void)project(m_idx, 6, y, x, 100, GF_CHAOS, flg);
 	}
 
 	/* Bloodletters of Khorne may drop a blade of chaos */
 	else if (strstr((r_name + r_ptr->name), "Bloodletter") &&
-		(randint(100) < 15))
+	         (randint1(100) < 15))
 	{
 		/* Get local object */
 		q_ptr = &forge;
@@ -744,19 +691,14 @@ void monster_death(int m_idx)
 		/* Prepare to make a Blade of Chaos */
 		object_prep(q_ptr, lookup_kind(TV_SWORD, SV_BLADE_OF_CHAOS));
 
-		apply_magic(q_ptr, object_level, FALSE, FALSE, FALSE, FALSE);
-
-#ifdef USE_SCRIPT
-		q_ptr->python = object_create_callback(q_ptr);
-#endif /* USE_SCRIPT */
+		apply_magic(q_ptr, object_level, 0, 0);
 
 		/* Drop it in the dungeon */
-		(void) drop_near(q_ptr, -1, y, x);
+		(void)drop_near(q_ptr, -1, y, x);
 	}
 
 	/* Mega^2-hack -- Get a t-shirt from our first Greater Hell-beast kill */
-	else if (!r_ptr->r_pkills &&
-		strstr((r_name + r_ptr->name), "Greater hell-beast"))
+	else if (!r_ptr->r_pkills && strstr((r_name + r_ptr->name), "Greater hell-beast"))
 	{
 		/* Get local object */
 		q_ptr = &forge;
@@ -764,21 +706,14 @@ void monster_death(int m_idx)
 		/* Prepare to make the Stormbringer */
 		object_prep(q_ptr, lookup_kind(TV_SOFT_ARMOR, SV_T_SHIRT));
 
-		/* Mega-Hack -- Name the shirt  */
-		q_ptr->art_name =
-			quark_add
-			("'I killed the GHB and all I got was this lousy t-shirt!'");
+		/* Mega-Hack -- Name the shirt */
+		q_ptr->xtra_name = quark_add("'I killed the GHB and all I got was this lousy t-shirt!'");
 
-		q_ptr->art_flags3 |=
-			(TR3_IGNORE_ACID | TR3_IGNORE_ELEC | TR3_IGNORE_FIRE |
-			TR3_IGNORE_COLD);
-
-#ifdef USE_SCRIPT
-		q_ptr->python = object_create_callback(q_ptr);
-#endif /* USE_SCRIPT */
+		q_ptr->flags3 |= (TR3_IGNORE_ACID | TR3_IGNORE_ELEC |
+						 TR3_IGNORE_FIRE | TR3_IGNORE_COLD);
 
 		/* Drop it in the dungeon */
-		(void) drop_near(q_ptr, -1, y, x);
+		(void)drop_near(q_ptr, -1, y, x);
 	}
 
 	/* Mega-Hack -- drop "winner" treasures */
@@ -786,43 +721,11 @@ void monster_death(int m_idx)
 	{
 		if (strstr((r_name + r_ptr->name), "Serpent of Chaos"))
 		{
-			/* Get local object */
-			q_ptr = &forge;
-
-			/* Mega-Hack -- Prepare to make "Grond" */
-			object_prep(q_ptr, lookup_kind(TV_HAFTED, SV_GROND));
-
-			/* Mega-Hack -- Mark this item as "Grond" */
-			q_ptr->name1 = ART_GROND;
-
-			/* Mega-Hack -- Actually create "Grond" */
-			apply_magic(q_ptr, -1, TRUE, TRUE, TRUE, FALSE);
-
-#ifdef USE_SCRIPT
-			q_ptr->python = object_create_callback(q_ptr);
-#endif /* USE_SCRIPT */
-
-			/* Drop it in the dungeon */
-			(void) drop_near(q_ptr, -1, y, x);
-
-			/* Get local object */
-			q_ptr = &forge;
-
-			/* Mega-Hack -- Prepare to make "Morgoth" */
-			object_prep(q_ptr, lookup_kind(TV_CROWN, SV_MORGOTH));
-
-			/* Mega-Hack -- Mark this item as "Morgoth" */
-			q_ptr->name1 = ART_MORGOTH;
-
-			/* Mega-Hack -- Actually create "Morgoth" */
-			apply_magic(q_ptr, -1, TRUE, TRUE, TRUE, FALSE);
-
-#ifdef USE_SCRIPT
-			q_ptr->python = object_create_callback(q_ptr);
-#endif /* USE_SCRIPT */
-
-			/* Drop it in the dungeon */
-			(void) drop_near(q_ptr, -1, y, x);
+			/* Make Grond */
+			create_named_art(ART_GROND, y, x);
+			
+			/* Make Crown of Morgoth */
+			create_named_art(ART_MORGOTH, y, x);
 		}
 		else
 		{
@@ -831,7 +734,7 @@ void monster_death(int m_idx)
 
 			if (strstr((r_name + r_ptr->name), "Oberon,"))
 			{
-				if (randint(3) == 1)
+				if (one_in_(3))
 				{
 					a_idx = ART_THRAIN;
 					chance = 33;
@@ -854,27 +757,27 @@ void monster_death(int m_idx)
 			}
 			else if (strstr((r_name + r_ptr->name), "Brand, "))
 			{
-				if (randint(3) != 1)
-				{
-					a_idx = ART_BRAND;
-					chance = 25;
-				}
-				else
+				if (one_in_(3))
 				{
 					a_idx = ART_ANGUIREL;
 					chance = 33;
 				}
+				else
+				{
+					a_idx = ART_BRAND;
+					chance = 25;
+				}
 			}
 			else if (strstr((r_name + r_ptr->name), "Corwin,"))
 			{
-				if (randint(3) != 1)
+				if (one_in_(3))
 				{
-					a_idx = ART_GRAYSWANDIR;
+					a_idx = ART_CORWIN;
 					chance = 33;
 				}
 				else
 				{
-					a_idx = ART_CORWIN;
+					a_idx = ART_GRAYSWANDIR;
 					chance = 33;
 				}
 			}
@@ -914,13 +817,14 @@ void monster_death(int m_idx)
 				chance = 50;
 			}
 
-			if ((a_idx > 0) && ((randint(99) < chance) || (wizard)))
+			if ((a_idx > 0) && ((randint1(99) < chance) || (p_ptr->wizard)))
 			{
 				if (a_info[a_idx].cur_num == 0)
 				{
 					/* Create the artifact */
 					create_named_art(a_idx, y, x);
 
+					/* The artifact has been created */
 					a_info[a_idx].cur_num = 1;
 				}
 			}
@@ -928,27 +832,17 @@ void monster_death(int m_idx)
 	}
 
 	/* Determine how much we can drop */
-	if ((r_ptr->flags1 & RF1_DROP_60) && (rand_int(100) < 60))
-		number++;
-	if ((r_ptr->flags1 & RF1_DROP_90) && (rand_int(100) < 90))
-		number++;
-	if (r_ptr->flags1 & RF1_DROP_1D2)
-		number += damroll(1, 2);
-	if (r_ptr->flags1 & RF1_DROP_2D2)
-		number += damroll(2, 2);
-	if (r_ptr->flags1 & RF1_DROP_3D2)
-		number += damroll(3, 2);
-	if (r_ptr->flags1 & RF1_DROP_4D2)
-		number += damroll(4, 2);
+	if ((r_ptr->flags1 & RF1_DROP_60) && (randint0(100) < 60)) number++;
+	if ((r_ptr->flags1 & RF1_DROP_90) && (randint0(100) < 90)) number++;
+	if  (r_ptr->flags1 & RF1_DROP_1D2) number += damroll(1, 2);
+	if  (r_ptr->flags1 & RF1_DROP_2D2) number += damroll(2, 2);
+	if  (r_ptr->flags1 & RF1_DROP_3D2) number += damroll(3, 2);
+	if  (r_ptr->flags1 & RF1_DROP_4D2) number += damroll(4, 2);
 
-	if (cloned)
-		number = 0;	/* Clones drop no stuff */
-
-	/* Hack -- handle creeping coins */
-	coin_type = force_coin;
+	if (cloned) number = 0; /* Clones drop no stuff */
 
 	/* Average dungeon and monster levels */
-	object_level = (dun_level + r_ptr->level) / 2;
+	object_level = (p_ptr->depth + r_ptr->level) / 2;
 
 	/* Drop some objects */
 	for (j = 0; j < number; j++)
@@ -960,11 +854,10 @@ void monster_death(int m_idx)
 		object_wipe(q_ptr);
 
 		/* Make Gold */
-		if (do_gold && (!do_item || (rand_int(100) < 50)))
+		if (do_gold && (!do_item || one_in_(2)))
 		{
 			/* Make some gold */
-			if (!make_gold(q_ptr))
-				continue;
+			if (!make_gold(q_ptr, force_coin)) continue;
 
 			/* XXX XXX XXX */
 			dump_gold++;
@@ -973,30 +866,18 @@ void monster_death(int m_idx)
 		/* Make Object */
 		else
 		{
+			u16b delta_level = (good ? 15 : 0) + (great ? 15 : 0);
+
 			/* Make an object */
-			if (!make_object(q_ptr, good, great))
-				continue;
+			if (!make_object(q_ptr, delta_level, r_ptr->obj_drop)) continue;
 
 			/* XXX XXX XXX */
 			dump_item++;
 		}
 
-#ifdef USE_SCRIPT
-
-		q_ptr->python = object_create_callback(q_ptr);
-
-#endif /* USE_SCRIPT */
-
 		/* Drop it in the dungeon */
-		(void) drop_near(q_ptr, -1, y, x);
+		(void)drop_near(q_ptr, -1, y, x);
 	}
-
-	/* Reset the object level */
-	object_level = base_level;
-
-	/* Reset "coin" type */
-	coin_type = 0;
-
 
 	/* Take note of any dropped treasure */
 	if (visible && (dump_item || dump_gold))
@@ -1006,50 +887,65 @@ void monster_death(int m_idx)
 	}
 
 	/*
-	 * Drop quest reward
+	 * Drop random quest reward
 	 */
 	if (reward)
 	{
-		/* Get local object */
-		q_ptr = &forge;
+		while (TRUE)
+		{
+			/* Get local object */
+			q_ptr = &forge;
 
-		/* Wipe the object */
-		object_wipe(q_ptr);
+			/* Wipe the object */
+			object_wipe(q_ptr);
 
-		/* Make a great object */
-		make_object(q_ptr, TRUE, TRUE);
-
-#ifdef USE_SCRIPT
-		q_ptr->python = object_create_callback(q_ptr);
-#endif /* USE_SCRIPT */
-
+			/* Average of 20 great objects per game */
+			if (randint0(number_of_quests()) < 20)
+			{
+				/* Make a great object */
+				(void)make_object(q_ptr, 30, dun_theme);
+			}
+			else
+			{
+				/* Make a good object */
+				(void)make_object(q_ptr, 15, dun_theme);
+			}
+		
+			/* We need a 'good' item - so check the price */
+			if (object_value_real(q_ptr) > 100 * p_ptr->depth) break;
+		}
+		
 		/* Drop it in the dungeon */
-		(void) drop_near(q_ptr, -1, y, x);
+		(void)drop_near(q_ptr, -1, y, x);
 	}
+	
+	/* Reset the object level */
+	object_level = base_level;
 
 #ifdef USE_SCRIPT
 	kill_monster_callback(m_idx);
 #endif /* USE_SCRIPT */
 
 	/* Only process "Quest Monsters" */
-	if (!(r_ptr->flags1 & RF1_QUESTOR))
-		return;
+	if (!(r_ptr->flags1 & RF1_QUESTOR)) return (dropped_corpse);
 
 	/* Winner? */
 	if (strstr((r_name + r_ptr->name), "Serpent of Chaos"))
 	{
 		/* Total winner */
-		total_winner = TRUE;
+		p_ptr->total_winner = TRUE;
 
 		/* Redraw the "title" */
 		p_ptr->redraw |= (PR_TITLE);
 
 		/* Congratulations */
-		sound(SNDGRP_EVENT, SND_CHARACTER_WIN, 0); /* ALLOW_SOUND */
 		msg_print("*** CONGRATULATIONS ***");
 		msg_print("You have won the game!");
 		msg_print("You may retire (commit suicide) when you are ready.");
 	}
+	
+	/* Return TRUE if we dropped a corpse for the player to see */
+	return (dropped_corpse);
 }
 
 /*
@@ -1061,15 +957,42 @@ void monster_death(int m_idx)
  *
  * "type" is not yet used and should be 0.
  */
-int mon_damage_mod(monster_type * m_ptr, int dam, int type)
+int mon_damage_mod(const monster_type *m_ptr, int dam, int type)
 {
-	if (m_ptr->invulner && !(randint(PENETRATE_INVULNERABILITY) == 1))
+	/* Hack - ignore type for now */
+	(void) type;
+	
+	if (m_ptr->invulner && !one_in_(PENETRATE_INVULNERABILITY))
 		return (0);
 	else
 		return (dam);
 }
 
+/*
+ * This function calculates the experience gained for killing a monster.
+ */
+void exp_for_kill(const monster_race *r_ptr, s32b *new_exp, s32b *new_exp_frac)
+{
+	s32b div, exp;
 
+	if (r_ptr->mexp)
+	{
+		div = p_ptr->lev;
+
+		exp = r_ptr->mexp;
+
+		/* calculate the integer exp part */
+		*new_exp = ((long) exp / div);
+
+		/* Handle fractional experience */
+		*new_exp_frac = ((long) (exp % div) * 0x10000L / div);
+	}
+	else
+	{
+		*new_exp = 0;
+		*new_exp_frac = 0;
+	}
+}
 
 /*
  * Decreases monsters hit points, handling monster death.
@@ -1093,29 +1016,23 @@ int mon_damage_mod(monster_type * m_ptr, int dam, int type)
  * As always, the "ghost" processing is a total hack.
  *
  * Hack -- we "delay" fear messages by passing around a "fear" flag.
- *
- * XXX XXX XXX Consider decreasing monster experience over time, say,
- * by using "(m_exp * m_lev * (m_lev)) / (p_lev * (m_lev + n_killed))"
- * instead of simply "(m_exp * m_lev) / (p_lev)", to make the first
- * monster worth more than subsequent monsters.  This would also need
- * to induce changes in the monster recall code.
  */
-bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
+bool mon_take_hit(int m_idx, int dam, bool *fear, cptr note)
 {
-	monster_type *m_ptr = &m_list[m_idx];
-	monster_race *r_ptr = &r_info[m_ptr->r_idx];
-	s32b div, new_exp, new_exp_frac;
+	monster_type    *m_ptr = &m_list[m_idx];
+	monster_race    *r_ptr = &r_info[m_ptr->r_idx];
+	s32b            new_exp, new_exp_frac;
 
 	/* Innocent until proven otherwise */
-	bool innocent = TRUE, thief = FALSE;
-	int i;
+	bool        innocent = TRUE, thief = FALSE;
+	bool		corpse = FALSE;
+	int         i;
 
 	/* Redraw (later) if needed */
-	if (p_ptr->health_who == m_idx)
-		p_ptr->redraw |= (PR_HEALTH);
+	if (p_ptr->health_who == m_idx) p_ptr->redraw |= (PR_HEALTH);
 
 	/* Wake it up */
-	monster_disturb(m_idx);	/* m_ptr->csleep = 0; -- TNB */
+	m_ptr->csleep = 0;
 
 	/* Hurt it */
 	m_ptr->hp -= dam;
@@ -1128,23 +1045,6 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		/* Extract monster name */
 		monster_desc(m_name, m_ptr, 0);
 
-		/* Don't kill Amberites */
-		if ((r_ptr->flags3 & RF3_AMBERITE) && (randint(2) == 1))
-		{
-			int curses = 1 + randint(3);
-			bool stop_ty = FALSE;
-			int count = 0;
-
-			msg_format("%^s puts a terrible blood curse on you!", m_name);
-			curse_equipment(100, 50);
-
-			do
-			{
-				stop_ty = activate_ty_curse(stop_ty, &count);
-			}
-			while (--curses);
-		}
-
 		if (r_ptr->flags2 & RF2_CAN_SPEAK)
 		{
 			char line_got[1024];
@@ -1156,24 +1056,20 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 					msg_format("%^s says: %s", m_name, line_got);
 			}
 
-			if ((r_ptr->flags1 & RF1_UNIQUE) &&
-				(randint(REWARD_CHANCE) == 1) &&
-				!(r_ptr->flags7 & RF7_FRIENDLY))
+			if ((r_ptr->flags1 & RF1_UNIQUE) && one_in_(REWARD_CHANCE) &&
+			    !(r_ptr->flags7 & RF7_FRIENDLY))
 			{
 				if (!get_rnd_line("crime.txt", m_ptr->r_idx, line_got))
 				{
-					int reward = 250 * (randint(10) + r_ptr->level - 5);
+					int reward = 250 * (randint1(10) + r_ptr->level - 5);
 
 					/* Force 'good' values */
-					if (reward > 32000)
-						reward = 32000;
-					else if (reward < 250)
-						reward = 250;
+					if (reward > 32000) reward = 32000;
+					else if (reward < 250) reward = 250;
 
 					msg_format("There was a price on %s's head.", m_name);
 					msg_format("%^s was wanted for %s", m_name, line_got);
-					msg_format("You collect a reward of %d gold pieces.",
-						reward);
+					msg_format("You collect a reward of %d gold pieces.", reward);
 
 					p_ptr->au += reward;
 					p_ptr->redraw |= (PR_GOLD);
@@ -1183,16 +1079,16 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 			}
 		}
 
-		if (r_ptr->level > dun_level)
+		if (r_ptr->level > p_ptr->depth)
 		{
-			if (randint(10) <= (dun_level - r_ptr->level))
+			if (randint1(10) <= (p_ptr->depth - r_ptr->level))
 				chg_virtue(V_VALOUR, 1);
 		}
 		if (r_ptr->level >= 2 * (p_ptr->lev))
 			chg_virtue(V_VALOUR, 1);
 
 		if ((r_ptr->flags1 & RF1_UNIQUE) && ((r_ptr->flags3 & RF3_EVIL) ||
-				(r_ptr->flags3 & RF3_GOOD)))
+			(r_ptr->flags3 & RF3_GOOD)))
 
 			chg_virtue(V_HARMONY, 2);
 
@@ -1202,17 +1098,17 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 			chg_virtue(V_VITALITY, -2);
 		}
 
-		if ((r_ptr->flags1 & RF1_UNIQUE) & (randint(3) == 1))
+		if ((r_ptr->flags1 & RF1_UNIQUE) && one_in_(3))
 			chg_virtue(V_INDIVIDUALISM, -1);
 
-		if ((strstr((r_name + r_ptr->name), "beggar")) ||
-			(strstr((r_name + r_ptr->name), "leper")))
+		if ((strstr((r_name + r_ptr->name),"beggar")) ||
+			(strstr((r_name + r_ptr->name),"leper")))
 		{
 			chg_virtue(V_COMPASSION, -1);
 		}
 
 		if ((r_ptr->flags1 & RF3_GOOD) &&
-			((r_ptr->level) / 10 + (3 * dun_level) >= randint(100)))
+			((r_ptr->level) / 10 + (3 * p_ptr->depth) >= randint1(100)))
 
 			chg_virtue(V_UNLIFE, 1);
 
@@ -1221,19 +1117,17 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		{
 			if (r_ptr->flags1 & RF1_UNIQUE)
 				chg_virtue(V_FAITH, -2);
-			else if ((r_ptr->level) / 10 + (3 * dun_level) >= randint(100))
+			else if ((r_ptr->level) / 10 + (3 * p_ptr->depth) >= randint1(100))
 				chg_virtue(V_FAITH, -1);
 		}
 
-		/*
-		 * "Evil" angel or a demon (what's the theological difference,
-		 * anyway...)
-		 */
+		/* "Evil" angel or a demon (what's the theological difference,
+		   anyway...) */
 		else if ((r_ptr->d_char == 'A') || (r_ptr->flags3 & RF3_DEMON))
 		{
 			if (r_ptr->flags1 & RF1_UNIQUE)
 				chg_virtue(V_FAITH, 2);
-			else if ((r_ptr->level) / 10 + (3 * dun_level) >= randint(100))
+			else if ((r_ptr->level) / 10 + (3 * p_ptr->depth) >= randint1(100))
 				chg_virtue(V_FAITH, 1);
 		}
 
@@ -1246,7 +1140,7 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 			{
 				chg_virtue(V_HONOUR, 10);
 			}
-			else if ((r_ptr->level) / 10 + (2 * dun_level) >= randint(100))
+			else if ((r_ptr->level) / 10 + (2 * p_ptr->depth) >= randint1(100))
 			{
 				chg_virtue(V_HONOUR, 1);
 			}
@@ -1254,58 +1148,35 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 
 		for (i = 0; i < 4; i++)
 		{
-			if (r_ptr->blow[i].d_dice != 0)
-				innocent = FALSE; /* Murderer! */
+			if (r_ptr->blow[i].d_dice != 0) innocent = FALSE; /* Murderer! */
 
 			if ((r_ptr->blow[i].effect == RBE_EAT_ITEM) ||
-				(r_ptr->blow[i].effect == RBE_EAT_GOLD))
+			    (r_ptr->blow[i].effect == RBE_EAT_GOLD))
 				thief = TRUE; /* Thief! */
 		}
 
 		/* The new law says it is illegal to live in the dungeon */
-		if (r_ptr->level != 0)
-			innocent = FALSE;
+		if (r_ptr->level != 0) innocent = FALSE;
 
 		if (thief)
 		{
 			if (r_ptr->flags1 & RF1_UNIQUE)
 				chg_virtue(V_JUSTICE, 3);
-			else if (1 + ((r_ptr->level) / 10 + (2 * dun_level)) >=
-				randint(100))
+			else if (1 + (r_ptr->level / 10 + (2 * p_ptr->depth)) >= randint1(100))
 				chg_virtue(V_JUSTICE, 1);
 		}
 		else if (innocent)
 		{
-			chg_virtue(V_JUSTICE, -1);
+			chg_virtue (V_JUSTICE, -1);
 		}
 
 		if ((r_ptr->flags3 & RF3_ANIMAL) && !(r_ptr->flags3 & RF3_EVIL))
 		{
-			if (randint(3) == 1)
-				chg_virtue(V_NATURE, -1);
+			if (one_in_(3)) chg_virtue(V_NATURE, -1);
 		}
-
-#ifdef ALLOW_SOUND /* TNB */
-		sound_stop(SNDGRP_MONSTER, m_ptr->r_idx);
-		sound(SNDGRP_EVENT, SND_MONSTER_DEATH, 0);
-		if (r_ptr->flags1 & (RF1_UNIQUE))
-			sound(SNDGRP_EVENT, SND_MONSTER_DEATH_UNIQUE, 0);
-#endif /* ALLOW_SOUND -- TNB */
 
 		/* Make a sound */
-/*		sound(SOUND_KILL); ALLOW_SOUND */
-
-#if 1 /* TNB */
-		for (i = 0; i < 4; i++)
-		{
-			if (r_ptr->blow[i].method == RBM_EXPLODE)
-			{
-				note = " explodes!";
-				sound(SNDGRP_MONSTER_ATTACK, RBM_EXPLODE, 0); /* ALLOW_SOUND */
-				break;
-			}
-		}
-#endif /* TNB */
+		sound(SOUND_KILL);
 
 		/* Death by Missile/Spell attack */
 		if (note)
@@ -1331,37 +1202,31 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 			msg_format("You have slain %s.", m_name);
 		}
 
-		/* Maximum player level */
-		div = p_ptr->max_plv;
+		/* Get how much the kill was worth */
+		exp_for_kill(r_ptr, &new_exp, &new_exp_frac);
 
-		/* Give some experience for the kill */
-		new_exp = ((long) r_ptr->mexp * r_ptr->level) / div;
-
+		/* Generate treasure */
+		corpse = monster_death(m_idx, TRUE);
+		
 		/* Handle fractional experience */
-		new_exp_frac =
-			((((long) r_ptr->mexp * r_ptr->level) % div) * 0x10000L /
-			div) + p_ptr->exp_frac;
+		new_exp_frac += p_ptr->exp_frac;
 
 		/* Keep track of experience */
 		if (new_exp_frac >= 0x10000L)
 		{
 			new_exp++;
-			p_ptr->exp_frac = (u16b) (new_exp_frac - 0x10000L);
+			p_ptr->exp_frac = (u16b)(new_exp_frac - 0x10000L);
 		}
 		else
 		{
-			p_ptr->exp_frac = (u16b) new_exp_frac;
+			p_ptr->exp_frac = (u16b)new_exp_frac;
 		}
 
 		/* Gain experience */
 		gain_exp(new_exp);
 
-		/* Generate treasure */
-		monster_death(m_idx);
-
 		/* When the player kills a Unique, it stays dead */
-		if (r_ptr->flags1 & RF1_UNIQUE)
-			r_ptr->max_num = 0;
+		if (r_ptr->flags1 & RF1_UNIQUE) r_ptr->max_num = 0;
 
 		/*
 		 * If the player kills a Unique,
@@ -1369,34 +1234,48 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		 */
 		if ((r_ptr->flags1 & RF1_UNIQUE) && take_notes && auto_notes)
 		{
-			char note[80];
+			char notes[80];
 
 			/* Get true name even if blinded/hallucinating */
 			cptr monst = (r_name + r_ptr->name);
 
 			/* Write note */
-			sprintf(note, "Killed %s", monst);
+			sprintf(notes, "Killed %s", monst);
 
-			add_note(note, 'U');
+			add_note(notes, 'U');
 		}
 
 		/* When the player kills a Nazgul, it stays dead */
-		if (r_ptr->flags3 & RF3_UNIQUE_7)
-			r_ptr->max_num--;
+		if (r_ptr->flags3 & RF3_UNIQUE_7) r_ptr->max_num--;
 
 		/* Recall even invisible uniques or winners */
-		if (m_ptr->ml || (r_ptr->flags1 & RF1_UNIQUE))
+		if (m_ptr->ml || (r_ptr->flags1 & RF1_UNIQUE) || corpse)
 		{
 			/* Count kills this life */
-			if (r_ptr->r_pkills < MAX_SHORT)
-				r_ptr->r_pkills++;
+			if (r_ptr->r_pkills < MAX_SHORT) r_ptr->r_pkills++;
 
 			/* Count kills in all lives */
-			if (r_ptr->r_tkills < MAX_SHORT)
-				r_ptr->r_tkills++;
+			if (r_ptr->r_tkills < MAX_SHORT) r_ptr->r_tkills++;
 
 			/* Hack -- Auto-recall */
 			monster_race_track(m_ptr->r_idx);
+		}
+		
+		/* Don't kill Amberites */
+		if ((r_ptr->flags3 & RF3_AMBERITE) && one_in_(2))
+		{
+			int curses = rand_range(2, 4);
+			bool stop_ty = FALSE;
+			int count = 0;
+
+			msg_format("%^s puts a terrible blood curse on you!", m_name);
+			curse_equipment(100, 50);
+
+			do
+			{
+				stop_ty = activate_ty_curse(stop_ty, &count);
+			}
+			while (--curses);
 		}
 
 		/* Delete the monster */
@@ -1409,13 +1288,10 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		return (TRUE);
 	}
 
-
-#ifdef ALLOW_FEAR
-
 	/* Mega-Hack -- Pain cancels fear */
 	if (m_ptr->monfear && (dam > 0))
 	{
-		int tmp = randint(dam);
+		int tmp = randint1(dam);
 
 		/* Cure a little fear */
 		if (tmp < m_ptr->monfear)
@@ -1436,7 +1312,7 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 	}
 
 	/* Sometimes a monster gets scared by damage */
-	if (!m_ptr->monfear && !(r_ptr->flags3 & (RF3_NO_FEAR)))
+	if (!m_ptr->monfear && !(r_ptr->flags3 & (RF3_NO_FEAR)) && (dam > 0))
 	{
 		int percentage;
 
@@ -1447,54 +1323,37 @@ bool mon_take_hit(int m_idx, int dam, bool * fear, cptr note)
 		 * Run (sometimes) if at 10% or less of max hit points,
 		 * or (usually) when hit for half its current hit points
 		 */
-		if (((percentage <= 10) && (rand_int(10) < percentage)) ||
-			((dam >= m_ptr->hp) && (rand_int(100) < 80)))
+		if ((randint1(10) >= percentage) ||
+		    ((dam >= m_ptr->hp) && (randint0(100) < 80)))
 		{
 			/* Hack -- note fear */
 			(*fear) = TRUE;
 
 			/* XXX XXX XXX Hack -- Add some timed fear */
-			m_ptr->monfear = (randint(10) + (((dam >= m_ptr->hp) &&
-						(percentage > 7)) ? 20 : ((11 - percentage) * 5)));
+			m_ptr->monfear = (randint1(10) +
+			                  (((dam >= m_ptr->hp) && (percentage > 7)) ?
+			                   20 : ((11 - percentage) * 5)));
 		}
 	}
-
-#endif
-
 
 	/* Not dead yet */
 	return (FALSE);
 }
 
 
-
 /*
  * Calculates current boundaries
- * Called below and from "do_cmd_locate()".
  */
-void panel_bounds(void)
+static void panel_recalc_bounds(void)
 {
-	panel_row_min = panel_row * (SCREEN_HGT / 2);
-	panel_row_max = panel_row_min + SCREEN_HGT - 1;
-	panel_row_prt = panel_row_min - 1;
-	panel_col_min = panel_col * (SCREEN_WID / 2);
-	panel_col_max = panel_col_min + SCREEN_WID - 1;
-	panel_col_prt = panel_col_min - 13;
-}
+	int wid, hgt;
 
+	/* Get size */
+	Term_get_size(&wid, &hgt);
 
-/*
- * Calculates current boundaries
- * Called below and from "do_cmd_locate()".
- * Modified for "centering player on screen"
- */
-void panel_bounds_center(void)
-{
-	panel_row = panel_row_min / (SCREEN_HGT / 2);
-	panel_row_max = panel_row_min + SCREEN_HGT - 1;
+	panel_row_max = panel_row_min + hgt - ROW_MAP - 2;
 	panel_row_prt = panel_row_min - 1;
-	panel_col = panel_col_min / (SCREEN_WID / 2);
-	panel_col_max = panel_col_min + SCREEN_WID - 1;
+	panel_col_max = panel_col_min + wid - COL_MAP - 2;
 	panel_col_prt = panel_col_min - 13;
 }
 
@@ -1508,17 +1367,31 @@ void panel_bounds_center(void)
  */
 bool change_panel(int dy, int dx)
 {
+	int y, x;
+	int wid, hgt;
+
+	/* Get size */
+	Term_get_size(&wid, &hgt);
+	
+	/* Offset */
+	hgt -= ROW_MAP + 1;
+	wid -= COL_MAP + 1;
+
 	/* Apply the motion */
-	int y = panel_row_min + dy * (SCREEN_HGT / 2);
-	int x = panel_col_min + dx * (SCREEN_WID / 2);
+	y = panel_row_min + dy * (hgt / 2);
+	x = panel_col_min + dx * (wid / 2);
 
-	/* Verify the row */
-	if (y > max_panel_rows * (SCREEN_HGT / 2)) y = max_panel_rows * (SCREEN_HGT / 2);
-	else if (y < 0) y = 0;
-
-	/* Verify the col */
-	if (x > max_panel_cols * (SCREEN_WID / 2)) x = max_panel_cols * (SCREEN_WID / 2);
-	else if (x < 0) x = 0;
+	/* Bounds */
+	if (y > max_hgt - hgt) y = max_hgt - hgt;
+	if (y < min_hgt) y = min_hgt;
+	if (x > max_wid - wid) x = max_wid - wid;
+	if (x < min_wid) x = min_wid;
+	
+	if (vanilla_town && (!p_ptr->depth))
+	{
+		x = max_wild * WILD_BLOCK_SIZE / 2 - wid / 2 - 15;
+		y = max_wild * WILD_BLOCK_SIZE / 2 - hgt / 2 - 5;
+	}
 
 	/* Handle "changes" */
 	if ((y != panel_row_min) || (x != panel_col_min))
@@ -1528,7 +1401,7 @@ bool change_panel(int dy, int dx)
 		panel_col_min = x;
 
 		/* Recalculate the boundaries */
-		panel_bounds_center();
+		panel_recalc_bounds();
 
 		/* Update stuff */
 		p_ptr->update |= (PU_MONSTERS);
@@ -1548,96 +1421,181 @@ bool change_panel(int dy, int dx)
 }
 
 
-/*
- * Given an row (y) and col (x), this routine detects when a move
- * off the screen has occurred and figures new borders. -RAK-
- *
- * "Update" forces a "full update" to take place.
- *
- * The map is reprinted if necessary, and "TRUE" is returned.
- */
 void verify_panel(void)
 {
-#if 0 /* TNB */
+	int py = p_ptr->py;
+	int px = p_ptr->px;
 
 	int y = py;
 	int x = px;
 
-	/* Center on player */
-	if (center_player && (!avoid_center || !running))
+	int wid, hgt;
+
+	int prow_min;
+	int pcol_min;
+
+	int max_prow_min;
+	int max_pcol_min;
+
+
+	/* Hack - in vanilla town mode - do not move the screen */
+	if (vanilla_town && (!p_ptr->depth))
 	{
-		int prow_min;
-		int pcol_min;
+		(void)change_panel(0, 0);
+		return;
+	}
 
-		int max_prow_min = max_panel_rows * (SCREEN_HGT / 2);
-		int max_pcol_min = max_panel_cols * (SCREEN_WID / 2);
+	/* Get size */
+	Term_get_size(&wid, &hgt);
+	
+	/* Offset */
+	hgt -= ROW_MAP + 1;
+	wid -= COL_MAP + 1;
 
+	max_prow_min = max_panel_rows - hgt;
+	max_pcol_min = max_panel_cols - wid;
+	
+	/* Bounds checking */
+	if (max_prow_min < 0) max_prow_min = 0;
+	if (max_pcol_min < 0) max_pcol_min = 0;
+
+	/* Center on player */
+	{ extern void Bind_Position(int who, int y1, int x1, int y2, int x2); Bind_Position(0, 0, 0, p_ptr->py - min_hgt, p_ptr->px - min_wid); } /* TNB */
+	if (center_player && (!avoid_center || !p_ptr->running))
+	{
 		/* Center vertically */
-		prow_min = y - SCREEN_HGT / 2;
-		if (prow_min > max_prow_min)
-			prow_min = max_prow_min;
-		else if (prow_min < 0)
-			prow_min = 0;
+		prow_min = y - hgt / 2;
+		if (prow_min < 0) prow_min = 0;
+		else if (prow_min > max_prow_min) prow_min = max_prow_min;
 
 		/* Center horizontally */
-		pcol_min = x - SCREEN_WID / 2;
-		if (pcol_min > max_pcol_min)
-			pcol_min = max_pcol_min;
-		else if (pcol_min < 0)
-			pcol_min = 0;
-
-		/* Check for "no change" */
-		if ((prow_min == panel_row_min) && (pcol_min == panel_col_min))
-			return;
-
-		/* Save the new panel info */
-		panel_row_min = prow_min;
-		panel_col_min = pcol_min;
-
-		/* Recalculate the boundaries */
-		panel_bounds_center();
+		pcol_min = x - wid / 2;
+		if (pcol_min < 0) pcol_min = 0;
+		else if (pcol_min > max_pcol_min) pcol_min = max_pcol_min;
 	}
 	else
 	{
-		int prow = panel_row;
-		int pcol = panel_col;
+		prow_min = panel_row_min;
+		pcol_min = panel_col_min;
 
 		/* Scroll screen when 2 grids from top/bottom edge */
-		if ((y < panel_row_min + 2) || (y > panel_row_max - 2))
+		if (y > panel_row_max - 2)
 		{
-			prow = ((y - SCREEN_HGT / 4) / (SCREEN_HGT / 2));
-			if (prow > max_panel_rows)
-				prow = max_panel_rows;
-			else if (prow < 0)
-				prow = 0;
+			while (y > prow_min + hgt - 2)
+			{
+				prow_min += (hgt / 2);
+			}
+
+			if (prow_min > max_prow_min) prow_min = max_prow_min;
+		}
+
+		if (y < panel_row_min + 2)
+		{
+			while (y < prow_min + 2)
+			{
+				prow_min -= (hgt / 2);
+			}
+
+			if (prow_min < 0) prow_min = 0;
 		}
 
 		/* Scroll screen when 4 grids from left/right edge */
-		if ((x < panel_col_min + 4) || (x > panel_col_max - 4))
+		if (x > panel_col_max - 4)
 		{
-			pcol = ((x - SCREEN_WID / 4) / (SCREEN_WID / 2));
-			if (pcol > max_panel_cols)
-				pcol = max_panel_cols;
-			else if (pcol < 0)
-				pcol = 0;
+			while (x > pcol_min + wid - 4)
+			{
+				pcol_min += (wid / 2);
+			}
+
+			if (pcol_min > max_pcol_min) pcol_min = max_pcol_min;
 		}
+		
+		if (x < panel_col_min + 4)
+		{
+			while (x < pcol_min + 4)
+			{
+				pcol_min -= (wid / 2);
+			}
 
-		/* Check for "no change" */
-		if ((prow == panel_row) && (pcol == panel_col))
-			return;
-
-		/* Hack -- optional disturb on "panel change" */
-		if (disturb_panel && !center_player)
-			disturb(0, 0);
-
-		/* Save the new panel info */
-		panel_row = prow;
-		panel_col = pcol;
-
-		/* Recalculate the boundaries */
-		panel_bounds();
+			if (pcol_min < 0) pcol_min = 0;
+		}
 	}
 
+	/* Check for "no change" */
+	if ((prow_min == panel_row_min) && (pcol_min == panel_col_min)) return;
+
+	/* Save the new panel info */
+	panel_row_min = prow_min;
+	panel_col_min = pcol_min;
+
+	/* Hack -- optional disturb on "panel change" */
+	if (disturb_panel && !center_player) disturb(FALSE);
+
+	/* Recalculate the boundaries */
+	panel_recalc_bounds();
+	
+	/* Update stuff */
+	p_ptr->update |= (PU_MONSTERS);
+
+	/* Redraw map */
+	p_ptr->redraw |= (PR_MAP);
+	
+	/* Window stuff */
+	p_ptr->window |= (PW_OVERHEAD | PW_DUNGEON);
+}
+
+   
+
+   
+
+/*
+ * Center the dungeon display around the player
+ */
+void panel_center(void)
+{
+	int wid, hgt;
+	int new_panel_row, new_panel_col;
+
+	/* Hack - in vanilla town mode - do not move the screen */
+	if (vanilla_town && (!p_ptr->depth))
+	{
+		(void)change_panel(0, 0);
+		return;
+	}
+	
+	/* Get the screen size */
+	Term_get_size(&wid, &hgt);
+
+	/* Calculate the dimensions of the displayed map */
+	hgt -= ROW_MAP + 1;
+	wid -= COL_MAP + 1;
+	
+	/* Center the map around the player */
+	new_panel_row = p_ptr->py - (hgt / 2);
+	new_panel_col = p_ptr->px - (wid / 2);
+
+	/* Move the map so that it only shows the dungeon */
+	if (new_panel_row + hgt > max_hgt) new_panel_row = max_hgt - hgt;
+	if (new_panel_col + wid > max_wid) new_panel_col = max_wid - wid;
+
+	/* Verify the lower panel bounds */
+	if (new_panel_row < 0) new_panel_row = 0;
+	if (new_panel_col < 0) new_panel_col = 0;
+
+	/* Check for "no change" */
+	if ((new_panel_row == panel_row_min) && (new_panel_col ==
+		panel_col_min)) return;
+
+	/* Save the new panel info */
+	panel_row_min = new_panel_row;
+	panel_col_min = new_panel_col;
+
+	/* Hack -- optional disturb on "panel change" */
+	if (disturb_panel && !center_player) disturb(FALSE);
+
+	/* Recalculate the boundaries */
+	panel_recalc_bounds();
+	
 	/* Update stuff */
 	p_ptr->update |= (PU_MONSTERS);
 
@@ -1646,109 +1604,19 @@ void verify_panel(void)
 
 	/* Window stuff */
 	p_ptr->window |= (PW_OVERHEAD | PW_DUNGEON);
-
-#endif /* TNB */
 }
 
 
 /*
  * Monster health description
  */
-#if 1 /* TNB */
-char *look_mon_desc(char *buf, int m_idx)
-{
-	monster_type *m_ptr = &m_list[m_idx];
-	monster_race *r_ptr = &r_info[m_ptr->r_idx];
-	bool living;
-	int perc;
-
-	buf[0] = '\0';
-
-	if (is_pet(m_ptr))
-		strcat(buf, "pet, ");
-	else if (is_friendly(m_ptr))
-		strcat(buf, "friendly, ");
-
-	if (m_ptr->smart & SM_CLONED)
-		strcat(buf, "clone, ");
-
-	/* Determine if the monster is "living" */
-	living = monster_living(r_ptr);
-
-	/* Healthy monsters */
-	if (m_ptr->hp >= m_ptr->maxhp)
-	{
-		/* No damage */
-		strcat(buf, living ? "unhurt" : "undamaged");
-	}
-	else
-	{
-		/* Calculate a health "percentage" */
-		perc = 100L * m_ptr->hp / m_ptr->maxhp;
-
-		if (perc >= 60)
-			strcat(buf, living ? "somewhat wounded" : "somewhat damaged");
-		else if (perc >= 25)
-			strcat(buf, living ? "wounded" : "damaged");
-		else if (perc >= 10)
-			strcat(buf, living ? "badly wounded" : "badly damaged");
-		else
-			strcat(buf, living ? "almost dead" : "almost destroyed");
-	}
-
-	if (m_ptr->csleep)
-		strcat(buf, ", asleep");
-	if (m_ptr->confused)
-		strcat(buf, ", confused");
-	if (m_ptr->monfear)
-		strcat(buf, ", afraid");
-	if (m_ptr->stunned)
-		strcat(buf, ", stunned");
-	if (m_ptr->invulner)
-		strcat(buf, ", invulnerable");
-
-#if 1 /* TNB */
-	if (m_ptr->hold_o_idx)
-	{
-		int this_o_idx, next_o_idx;
-		int count = 0;
-
-		for (this_o_idx = m_ptr->hold_o_idx; this_o_idx;
-			this_o_idx = next_o_idx)
-		{
-			object_type *o_ptr;
-
-			/* Acquire object */
-			o_ptr = &o_list[this_o_idx];
-
-			/* Acquire next object */
-			next_o_idx = o_ptr->next_o_idx;
-
-			++count;
-		}
-
-		sprintf(buf + strlen(buf), ", %d object%s",
-			count, (count > 1) ? "s" : "");
-	}
-
-	if (m_ptr->mspeed > 110)
-		sprintf(buf + strlen(buf), ", speed +%d", m_ptr->mspeed - 110);
-	else if (m_ptr->mspeed < 110)
-		sprintf(buf + strlen(buf), ", speed -%d", 110 - m_ptr->mspeed);
-#endif /* TNB */
-
-	return buf;
-}
-#else /* TNB */
 cptr look_mon_desc(int m_idx)
 {
 	monster_type *m_ptr = &m_list[m_idx];
 	monster_race *r_ptr = &r_info[m_ptr->r_idx];
-	bool living;
-	int perc;
+	bool         living;
+	int          perc;
 
-	if (m_ptr->csleep)
-		return "sleeping"; /* TNB */
 
 	/* Determine if the monster is "living" */
 	living = monster_living(r_ptr);
@@ -1782,7 +1650,7 @@ cptr look_mon_desc(int m_idx)
 
 	return (living ? "almost dead" : "almost destroyed");
 }
-#endif /* TNB */
+
 
 
 /*
@@ -1798,8 +1666,7 @@ void ang_sort_aux(vptr u, vptr v, int p, int q)
 	int z, a, b;
 
 	/* Done sort */
-	if (p >= q)
-		return;
+	if (p >= q) return;
 
 	/* Pivot */
 	z = p;
@@ -1812,19 +1679,16 @@ void ang_sort_aux(vptr u, vptr v, int p, int q)
 	while (TRUE)
 	{
 		/* Slide i2 */
-		while (!(*ang_sort_comp) (u, v, b, z))
-			b--;
+		while (!(*ang_sort_comp)(u, v, b, z)) b--;
 
 		/* Slide i1 */
-		while (!(*ang_sort_comp) (u, v, z, a))
-			a++;
+		while (!(*ang_sort_comp)(u, v, z, a)) a++;
 
 		/* Done partition */
-		if (a >= b)
-			break;
+		if (a >= b) break;
 
 		/* Swap */
-		(*ang_sort_swap) (u, v, a, b);
+		(*ang_sort_swap)(u, v, a, b);
 
 		/* Advance */
 		a++, b--;
@@ -1834,7 +1698,7 @@ void ang_sort_aux(vptr u, vptr v, int p, int q)
 	ang_sort_aux(u, v, p, b);
 
 	/* Recurse right side */
-	ang_sort_aux(u, v, b + 1, q);
+	ang_sort_aux(u, v, b+1, q);
 }
 
 
@@ -1849,103 +1713,13 @@ void ang_sort_aux(vptr u, vptr v, int p, int q)
 void ang_sort(vptr u, vptr v, int n)
 {
 	/* Sort the array */
-	ang_sort_aux(u, v, 0, n - 1);
+	ang_sort_aux(u, v, 0, n-1);
 }
 
 
 
-/*** Targetting Code ***/
+/*** Targeting Code ***/
 
-#ifdef ALLOW_EASY_OPEN
-
-/* From 2.8.5 beta */
-
-/*
- * Given a "source" and "target" location, extract a "direction",
- * which will move one step from the "source" towards the "target".
- *
- * Note that we use "diagonal" motion whenever possible.
- *
- * We return "5" if no motion is needed.
- */
-sint motion_dir(int y1, int x1, int y2, int x2)
-{
-	/* No movement required */
-	if ((y1 == y2) && (x1 == x2)) return (5);
-
-	/* South or North */
-	if (x1 == x2) return ((y1 < y2) ? 2 : 8);
-
-	/* East or West */
-	if (y1 == y2) return ((x1 < x2) ? 6 : 4);
-
-	/* South-east or South-west */
-	if (y1 < y2) return ((x1 < x2) ? 3 : 1);
-
-	/* North-east or North-west */
-	if (y1 > y2) return ((x1 < x2) ? 9 : 7);
-
-	/* Paranoia */
-	return (5);
-}
-
-#endif /* ALLOW_EASY_OPEN */
-
-#ifdef KEYSTUFF_283	/* TNB */
-
-/*
- * Extract a direction (or zero) from a character
- */
-int target_dir(char ch)
-{
-	int d;
-
-	int mode;
-
-	cptr act;
-
-	cptr s;
-
-
-	/* Default direction */
-	d = (isdigit(ch) ? D2I(ch) : 0);
-
-	/* Roguelike */
-	if (rogue_like_commands)
-	{
-		mode = KEYMAP_MODE_ROGUE;
-	}
-
-	/* Original */
-	else
-	{
-		mode = KEYMAP_MODE_ORIG;
-	}
-
-	/* Extract the action (if any) */
-	act = keymap_act[mode][(byte) (ch)];
-
-	/* Analyze */
-	if (act)
-	{
-		/* Convert to a direction */
-		for (s = act; *s; ++s)
-		{
-			/* Use any digits in keymap */
-			if (isdigit(*s))
-				d = D2I(*s);
-		}
-	}
-
-	/* Paranoia */
-	if (d == 5)
-		d = 0;
-
-	/* Return direction */
-	return (d);
-}
-
-#endif /* KEYSTUFF_283 -- TNB */
 
 /*
  * Determine is a monster makes a reasonable target
@@ -1957,37 +1731,124 @@ int target_dir(char ch)
  * Currently, a monster is "target_able" if it is visible, and if
  * the player can hit it with a projection, and the player is not
  * hallucinating.  This allows use of "use closest target" macros.
- *
- * Future versions may restrict the ability to target "trappers"
- * and "mimics", but the semantics is a little bit weird.
  */
 bool target_able(int m_idx)
 {
+	int py = p_ptr->py;
+	int px = p_ptr->px;
+
 	monster_type *m_ptr = &m_list[m_idx];
 
 	/* Monster must be alive */
-	if (!m_ptr->r_idx)
-		return (FALSE);
+	if (!m_ptr->r_idx) return (FALSE);
 
 	/* Monster must be visible */
-	if (!m_ptr->ml)
-		return (FALSE);
+	if (!m_ptr->ml) return (FALSE);
 
+	/* Monster must not be a mimic */
+	if (m_ptr->smart & SM_MIMIC) return (FALSE);
+	
 	/* Monster must be projectable */
-	if (!projectable(py, px, m_ptr->fy, m_ptr->fx))
-		return (FALSE);
+	if (!projectable(py, px, m_ptr->fy, m_ptr->fx)) return (FALSE);
 
 	/* Hack -- no targeting hallucinations */
-	if (p_ptr->image)
-		return (FALSE);
-
-	/* XXX XXX XXX Hack -- Never target trappers */
-	/* if (CLEAR_ATTR && (CLEAR_CHAR)) return (FALSE); */
+	if (p_ptr->image) return (FALSE);
 
 	/* Assume okay */
 	return (TRUE);
 }
 
+
+/*
+ * Hack - function to get object name of mimic
+ */
+static bool mimic_desc(char *m_name, const monster_race *r_ptr)
+{
+	/* Hack - look at default character */
+	switch (r_ptr->d_char)
+	{
+		case '$':
+		{
+			/* XXX XXX XXX Mega-Hack */
+			strcpy(m_name, r_name + r_ptr->name	+ sizeof("Creeping ") - 1);
+			return (TRUE);
+		}
+			
+		case '|':
+		{
+			/* Hack */
+			strcpy(m_name, r_name + r_ptr->name);
+			return (TRUE);
+		}
+			
+		case '?':
+		{
+			if (strstr(r_ptr->name + r_name, "Tome "))
+			{
+				strcpy(m_name, "tome");
+			}
+			else
+			{
+				strcpy(m_name, "scroll");
+			}
+			
+			return (TRUE);
+		}
+		
+		case '!':
+		{
+			strcpy(m_name, "potion");
+			return (TRUE);
+		}
+		
+		case '=':
+		{
+			strcpy(m_name, "ring");
+			return (TRUE);
+		}
+		
+		case '+':
+		{
+			strcpy(m_name, "door");
+			return (TRUE);
+		}
+		
+		case '&':
+		{
+			strcpy(m_name, "chest");
+			return (TRUE);
+		}
+		
+		case '(':
+		{
+			strcpy(m_name, "cloak");
+			return (TRUE);
+		}
+		
+		case '>':
+		{
+			strcpy(m_name, "down staircase");
+			return (TRUE);
+		}
+		
+		case '.':
+		{
+			/* Hack - do not notice lurkers etc. */
+			return (FALSE);
+		}
+		
+		case '#':
+		{
+			strcpy(m_name, "granite wall");
+			return (TRUE);
+		}
+	
+		default:
+		{
+			return (TRUE);
+		}
+	}
+}
 
 
 
@@ -1999,20 +1860,19 @@ bool target_able(int m_idx)
 bool target_okay(void)
 {
 	/* Accept stationary targets */
-	if (target_who < 0)
-		return (TRUE);
+	if (p_ptr->target_who < 0) return (TRUE);
 
 	/* Check moving targets */
-	if (target_who > 0)
+	if (p_ptr->target_who > 0)
 	{
 		/* Accept reasonable targets */
-		if (target_able(target_who))
+		if (target_able(p_ptr->target_who))
 		{
-			monster_type *m_ptr = &m_list[target_who];
+			monster_type *m_ptr = &m_list[p_ptr->target_who];
 
 			/* Acquire monster location */
-			target_row = m_ptr->fy;
-			target_col = m_ptr->fx;
+			p_ptr->target_row = m_ptr->fy;
+			p_ptr->target_col = m_ptr->fx;
 
 			/* Good target */
 			return (TRUE);
@@ -2023,72 +1883,6 @@ bool target_okay(void)
 	return (FALSE);
 }
 
-#if 1 /* TNB */
-
-/* These 2 routines modified from Angband 2.8.3 */
-
-/*
- * Set the target to a monster (or nobody)
- */
-void target_set_monster(int m_idx)
-{
-	/* Acceptable target */
-	if ((m_idx > 0) && target_able(m_idx))
-	{
-		monster_type *m_ptr = &m_list[m_idx];
-
-		/* Save target info */
-		target_who = m_idx;
-		target_row = m_ptr->fy;
-		target_col = m_ptr->fx;
-	}
-
-	/* Clear target */
-	else
-	{
-		/* Reset target info */
-		target_who = 0;
-		target_row = 0;
-		target_col = 0;
-	}
-
-	p_ptr->redraw |= (PR_TARGET);
-	target_state |= TARGET_STATE_CHANGE;
-	target_vis = (target_who != 0);
-}
-
-
-/*
- * Set the target to a location
- */
-void target_set_location(int y, int x)
-{
-	/* Legal target */
-	if (in_bounds(y, x))
-	{
-		/* Save target info */
-		target_who = -1;
-		target_row = y;
-		target_col = x;
-	}
-
-	/* Clear target */
-	else
-	{
-		/* Reset target info */
-		target_who = 0;
-		target_row = 0;
-		target_col = 0;
-	}
-
-	p_ptr->redraw |= (PR_TARGET);
-	target_state |= TARGET_STATE_CHANGE;
-	target_vis = (target_who < 0) &&
-		(((y == py) && (x == px)) ||
-		projectable(py, px, y, x));
-}
-
-#endif /* TNB */
 
 
 /*
@@ -2097,32 +1891,26 @@ void target_set_location(int y, int x)
  * We use "u" and "v" to point to arrays of "x" and "y" positions,
  * and sort the arrays by double-distance to the player.
  */
-/* static -- TNB */ bool ang_sort_comp_distance(vptr u, vptr v, int a,
-	int b)
+static bool ang_sort_comp_distance(vptr u, vptr v, int a, int b)
 {
-	s16b *x = (s16b *) (u);
-	s16b *y = (s16b *) (v);
+	int py = p_ptr->py;
+	int px = p_ptr->px;
+
+	s16b *x = (s16b*)(u);
+	s16b *y = (s16b*)(v);
 
 	int da, db, kx, ky;
 
 	/* Absolute distance components */
-	kx = x[a];
-	kx -= px;
-	kx = ABS(kx);
-	ky = y[a];
-	ky -= py;
-	ky = ABS(ky);
+	kx = x[a]; kx -= px; kx = ABS(kx);
+	ky = y[a]; ky -= py; ky = ABS(ky);
 
 	/* Approximate Double Distance to the first point */
 	da = ((kx > ky) ? (kx + kx + ky) : (ky + ky + kx));
 
 	/* Absolute distance components */
-	kx = x[b];
-	kx -= px;
-	kx = ABS(kx);
-	ky = y[b];
-	ky -= py;
-	ky = ABS(ky);
+	kx = x[b]; kx -= px; kx = ABS(kx);
+	ky = y[b]; ky -= py; ky = ABS(ky);
 
 	/* Approximate Double Distance to the first point */
 	db = ((kx > ky) ? (kx + kx + ky) : (ky + ky + kx));
@@ -2138,11 +1926,10 @@ void target_set_location(int y, int x)
  * We use "u" and "v" to point to arrays of "x" and "y" positions,
  * and sort the arrays by distance to the player.
  */
-/* static -- TNB */ void ang_sort_swap_distance(vptr u, vptr v, int a,
-	int b)
+static void ang_sort_swap_distance(vptr u, vptr v, int a, int b)
 {
-	s16b *x = (s16b *) (u);
-	s16b *y = (s16b *) (v);
+	s16b *x = (s16b*)(u);
+	s16b *y = (s16b*)(v);
 
 	s16b temp;
 
@@ -2162,7 +1949,7 @@ void target_set_location(int y, int x)
 /*
  * Hack -- help "select" a location (see below)
  */
-/* static -- TNB */ s16b target_pick(int y1, int x1, int dy, int dx)
+static s16b target_pick(int y1, int x1, int dy, int dx)
 {
 	int i, v;
 
@@ -2183,20 +1970,16 @@ void target_set_location(int y, int x)
 		y3 = (y2 - y1);
 
 		/* Verify quadrant */
-		if (dx && (x3 * dx <= 0))
-			continue;
-		if (dy && (y3 * dy <= 0))
-			continue;
+		if (dx && (x3 * dx <= 0)) continue;
+		if (dy && (y3 * dy <= 0)) continue;
 
 		/* Absolute distance */
 		x4 = ABS(x3);
 		y4 = ABS(y3);
 
 		/* Verify quadrant */
-		if (dy && !dx && (x4 > y4))
-			continue;
-		if (dx && !dy && (y4 > x4))
-			continue;
+		if (dy && !dx && (x4 > y4)) continue;
+		if (dx && !dy && (y4 > x4)) continue;
 
 		/* Approximate Double Distance */
 		v = ((x4 > y4) ? (x4 + x4 + y4) : (y4 + y4 + x4));
@@ -2204,12 +1987,10 @@ void target_set_location(int y, int x)
 		/* XXX XXX XXX Penalize location */
 
 		/* Track best */
-		if ((b_i >= 0) && (v >= b_v))
-			continue;
+		if ((b_i >= 0) && (v >= b_v)) continue;
 
 		/* Track best */
-		b_i = i;
-		b_v = v;
+		b_i = i; b_v = v;
 	}
 
 	/* Result */
@@ -2222,23 +2003,27 @@ void target_set_location(int y, int x)
  */
 static bool target_set_accept(int y, int x)
 {
+	int px = p_ptr->px;
+	int py = p_ptr->py;
+
 	cave_type *c_ptr;
 
 	s16b this_o_idx, next_o_idx = 0;
+	s16b this_f_idx, next_f_idx = 0;
 
 
 	/* Player grid is always interesting */
-	if ((y == py) && (x == px))
-		return (TRUE);
+	if ((y == py) && (x == px)) return (TRUE);
 
 
 	/* Handle hallucination */
-	if (p_ptr->image)
-		return (FALSE);
+	if (p_ptr->image) return (FALSE);
 
+	/* paranoia */
+	if (!in_bounds2(y, x)) return (FALSE);
 
 	/* Examine the grid */
-	c_ptr = &cave[y][x];
+	c_ptr = area(y, x);
 
 	/* Visible monsters */
 	if (c_ptr->m_idx)
@@ -2246,8 +2031,7 @@ static bool target_set_accept(int y, int x)
 		monster_type *m_ptr = &m_list[c_ptr->m_idx];
 
 		/* Visible monsters */
-		if (m_ptr->ml)
-			return (TRUE);
+		if (m_ptr->ml) return (TRUE);
 	}
 
 	/* Scan all objects in the grid */
@@ -2262,93 +2046,47 @@ static bool target_set_accept(int y, int x)
 		next_o_idx = o_ptr->next_o_idx;
 
 		/* Memorized object */
-		if (o_ptr->marked)
-			return (TRUE);
+		if (o_ptr->marked) return (TRUE);
+	}
+	
+	/* Scan all fields in the grid */
+	for (this_f_idx = c_ptr->fld_idx; this_f_idx; this_f_idx = next_f_idx)
+	{
+		field_type *f_ptr;
+
+		/* Acquire field */
+		f_ptr = &fld_list[this_f_idx];
+
+		/* Acquire next field */
+		next_f_idx = f_ptr->next_f_idx;
+
+		/* Memorized , lookable field */
+		if ((f_ptr->info & (FIELD_INFO_MARK | FIELD_INFO_NO_LOOK)) ==
+			 FIELD_INFO_MARK) return (TRUE);
 	}
 
 	/* Interesting memorized features */
 	if (c_ptr->info & (CAVE_MARK))
 	{
-		/* Notice glyphs */
-		if (c_ptr->feat == FEAT_GLYPH)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_MINOR_GLYPH)
-			return (TRUE);
-
 		/* Notice the Pattern */
 		if ((c_ptr->feat <= FEAT_PATTERN_XTRA2) &&
-			(c_ptr->feat >= FEAT_PATTERN_START))
+		    (c_ptr->feat >= FEAT_PATTERN_START))
 			return (TRUE);
 
 		/* Notice doors */
-		if (c_ptr->feat == FEAT_OPEN)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_BROKEN)
-			return (TRUE);
+		if (c_ptr->feat == FEAT_OPEN) return (TRUE);
+		if (c_ptr->feat == FEAT_BROKEN) return (TRUE);
 
 		/* Notice stairs */
-		if (c_ptr->feat == FEAT_LESS)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_MORE)
-			return (TRUE);
-
-		/* Notice shops */
-		if ((c_ptr->feat >= FEAT_SHOP_HEAD) &&
-			(c_ptr->feat <= FEAT_SHOP_TAIL)) return (TRUE);
-
-		/* Notice buildings -KMW- */
-		if ((c_ptr->feat >= FEAT_BLDG_HEAD) &&
-			(c_ptr->feat <= FEAT_BLDG_TAIL)) return (TRUE);
-
-		/* Notice traps */
-		if (is_trap(c_ptr->feat))
-			return (TRUE);
+		if (c_ptr->feat == FEAT_LESS) return (TRUE);
+		if (c_ptr->feat == FEAT_MORE) return (TRUE);
 
 		/* Notice doors */
-		if ((c_ptr->feat >= FEAT_DOOR_HEAD) &&
-			(c_ptr->feat <= FEAT_DOOR_TAIL)) return (TRUE);
-
-		/* Notice rubble */
-		if (c_ptr->feat == FEAT_RUBBLE)
-			return (TRUE);
+		if (c_ptr->feat == FEAT_CLOSED) return (TRUE);
 
 		/* Notice veins with treasure */
-		if (c_ptr->feat == FEAT_MAGMA_K)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_QUARTZ_K)
-			return (TRUE);
-
-#if 0
-		/* Notice water, lava, ... */
-		if (c_ptr->feat == FEAT_DEEP_WATER)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_SHAL_WATER)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_DEEP_LAVA)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_SHAL_LAVA)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_DIRT)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_GRASS)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_DARK_PIT)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_TREES)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_MOUNTAIN)
-			return (TRUE);
-#endif
-
-		/* Notice quest features */
-		if (c_ptr->feat == FEAT_QUEST_ENTER)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_QUEST_EXIT)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_QUEST_DOWN)
-			return (TRUE);
-		if (c_ptr->feat == FEAT_QUEST_UP)
-			return (TRUE);
+		if (c_ptr->feat == FEAT_MAGMA_K) return (TRUE);
+		if (c_ptr->feat == FEAT_QUARTZ_K) return (TRUE);
 	}
 
 	/* Nope */
@@ -2368,46 +2106,39 @@ static void target_set_prepare(int mode)
 	/* Reset "temp" array */
 	temp_n = 0;
 
-#if 1 /* TNB */
-
-	for (y = py - MAX_SIGHT; y <= py + MAX_SIGHT; y++)
-	{
-		for (x = px - MAX_SIGHT; x <= px + MAX_SIGHT; x++)
-		{
-			cave_type *c_ptr = &cave[y][x];
-
-			if (!in_bounds(y, x))
-				continue;
-
-#else /* TNB */
-
 	/* Scan the current panel */
 	for (y = panel_row_min; y <= panel_row_max; y++)
 	{
 		for (x = panel_col_min; x <= panel_col_max; x++)
 		{
-			cave_type *c_ptr = &cave[y][x];
+			cave_type *c_ptr;
 
-#endif /* TNB */
+			if (!in_bounds2(y, x)) continue;
 
-/* BUG -- A monster detected by infravision in los on an unknown grid is missed */
+			c_ptr = area(y, x);
 
 			/* Require line of sight, unless "look" is "expanded" */
-			if (!expand_look && !player_can_see_bold(y, x))
-				continue;
+			if (!expand_look && !player_can_see_bold(y, x)) continue;
 
 			/* Require "interesting" contents */
-			if (!target_set_accept(y, x))
-				continue;
+			if (!target_set_accept(y, x)) continue;
 
 			/* Require target_able monsters for "TARGET_KILL" */
-			if ((mode & (TARGET_KILL)) && !target_able(c_ptr->m_idx))
-				continue;
+			if ((mode & (TARGET_KILL)) && !target_able(c_ptr->m_idx)) continue;
 
 			/* Require hostile creatures if "TARGET_HOST" is used */
-			if ((mode & (TARGET_HOST)) &&
-				!is_hostile(&m_list[c_ptr->m_idx])) continue;
+			if ((mode & (TARGET_HOST)) && !is_hostile(&m_list[c_ptr->m_idx])) continue;
 
+			/* Do not target unknown mimics if we want monsters */
+			if ((mode & (TARGET_KILL | TARGET_HOST)) &&
+				 (m_list[c_ptr->m_idx].smart & SM_MIMIC))
+			{
+				continue;
+			}
+
+			/* Paranoia */
+			if (temp_n >= TEMP_MAX) continue;
+			
 			/* Save the location */
 			temp_x[temp_n] = x;
 			temp_y[temp_n] = y;
@@ -2440,20 +2171,22 @@ static void target_set_prepare(int mode)
  * Note that if a monster is in the grid, we update both the monster
  * recall info and the health bar info to track that monster.
  *
- * Eventually, we may allow multiple objects per grid, or objects
- * and terrain features in the same grid. XXX XXX XXX
- *
  * This function must handle blindness/hallucination.
  */
 static int target_set_aux(int y, int x, int mode, cptr info)
 {
-	cave_type *c_ptr = &cave[y][x];
+	int py = p_ptr->py;
+	int px = p_ptr->px;
+
+	cave_type *c_ptr = area(y, x);
 
 	s16b this_o_idx, next_o_idx = 0;
+	s16b *this_f_ptr, *next_f_ptr = NULL;
 
 	cptr s1, s2, s3;
 
 	bool boring;
+	bool seen = FALSE;
 
 	int feat;
 
@@ -2461,7 +2194,6 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 
 	char out_val[160];
 
-	char tmp_val[80]; /* TNB */
 
 	/* Repeat forever */
 	while (1)
@@ -2496,19 +2228,11 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 			/* Display a message */
 			sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
 			prt(out_val, 0, 0);
-#if 1 /* TNB */
-			prompt_print(out_val);
-			Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-			Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#endif /* TNB */
 			move_cursor_relative(y, x);
-			inkey_flags = INKEY_TARGET; /* TNB */
 			query = inkey();
-			inkey_flags = 0; /* TNB */
 
 			/* Stop on everything but "return" */
-			if ((query != '\r') && (query != '\n'))
-				break;
+			if ((query != '\r') && (query != '\n')) break;
 
 			/* Repeat forever */
 			continue;
@@ -2527,189 +2251,165 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 				bool recall = FALSE;
 
 				char m_name[80];
-
+				
 				/* Not boring */
 				boring = FALSE;
 
-				/* Get the monster name ("a kobold") */
-				monster_desc(m_name, m_ptr, 0x08);
-
-				/* Hack -- track this monster race */
-				monster_race_track(m_ptr->r_idx);
-
-				/* Hack -- health bar for this monster */
-				health_track(c_ptr->m_idx);
-
-				/* Hack -- handle stuff */
-				handle_stuff();
-
-				/* Interact */
-				while (1)
+				/* Check for mimics + obtain object description */
+				if ((m_ptr->smart & SM_MIMIC) && mimic_desc(m_name, r_ptr))
 				{
-					/* Recall */
-					if (recall)
-					{
-#if 1 /* TNB */
-						angtk_eval("angband_display", "displayinfo",
-							"show", "monster", format("%d", m_ptr->r_idx),
-							NULL);
-
-						/* Command */
-						query = inkey();
-
-						angtk_eval("angband_display", "displayinfo",
-							"hide", NULL);
-
-#else /* TNB */
-						/* Save */
-						screen_save();
-
-						/* Recall on screen */
-						screen_roff(m_ptr->r_idx, 0);
-
-						/* Hack -- Complete the prompt (again) */
-						Term_addstr(-1, TERM_WHITE, format("  [r,%s]",
-								info));
-
-						/* Command */
-						query = inkey();
-
-						/* Restore */
-						screen_load();
-#endif /* TNB */
-					}
-
-					/* Normal */
-					else
-					{
-#if 1 /* TNB */
-						char desc[80];
-						
-						/* Describe, and prompt for recall */
-						sprintf(out_val, "%s%s%s%s (%s) [r,%s]", s1, s2,
-							s3, m_name, look_mon_desc(desc, c_ptr->m_idx),
-							info);
-#else /* TNB */
-						cptr attitude;
-
-						if (is_pet(m_ptr))
-							attitude = " (pet) ";
-						else if (is_friendly(m_ptr))
-							attitude = " (friendly) ";
-						else
-							attitude = " ";
-
-						/* Describe, and prompt for recall */
-						sprintf(out_val, "%s%s%s%s (%s)%s%s[r,%s]", s1, s2,
-							s3, m_name, look_mon_desc(c_ptr->m_idx),
-							(m_ptr->smart & SM_CLONED ? " (clone)" : ""),
-							attitude, info);
-#endif /* TNB */
-
-						prt(out_val, 0, 0);
-#if 1 /* TNB */
-						prompt_print(out_val);
-						Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-						Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#endif /* TNB */
-
-						/* Place cursor */
-						move_cursor_relative(y, x);
-
-						/* Command */
-						inkey_flags = INKEY_TARGET; /* TNB */
-						query = inkey();
-						inkey_flags = 0; /* TNB */
-					}
-
-					/* Normal commands */
-					if (query != 'r')
-						break;
-
-					/* Toggle recall */
-					recall = !recall;
-				}
-
-				/* Always stop at "normal" keys */
-				if ((query != '\r') && (query != '\n') && (query != ' '))
-					break;
-
-				/* Sometimes stop at "space" key */
-				if ((query == ' ') && !(mode & (TARGET_LOOK)))
-					break;
-
-				/* Change the intro */
-				s1 = "It is ";
-
-				/* Hack -- take account of gender */
-				if (r_ptr->flags1 & (RF1_FEMALE))
-					s1 = "She is ";
-				else if (r_ptr->flags1 & (RF1_MALE))
-					s1 = "He is ";
-
-				/* Use a preposition */
-				s2 = "carrying ";
-
-				/* Scan all objects being carried */
-				for (this_o_idx = m_ptr->hold_o_idx; this_o_idx;
-					this_o_idx = next_o_idx)
-				{
-					char o_name[O_NAME_MAX];
-
-					object_type *o_ptr;
-
-					/* Acquire object */
-					o_ptr = &o_list[this_o_idx];
-
-					/* Acquire next object */
-					next_o_idx = o_ptr->next_o_idx;
-
-					/* Obtain an object description */
-					object_desc(o_name, o_ptr, TRUE, 3);
-
 					/* Describe the object */
-					sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name,
-						info);
+					s3 = "a ";
+					sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, m_name, info);
 					prt(out_val, 0, 0);
-#if 1 /* TNB */
-					prompt_print(out_val);
-					Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-					Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#endif /* TNB */
 					move_cursor_relative(y, x);
-					inkey_flags = INKEY_TARGET; /* TNB */
 					query = inkey();
-					inkey_flags = 0; /* TNB */
 
 					/* Always stop at "normal" keys */
-					if ((query != '\r') && (query != '\n') &&
-						(query != ' ')) break;
+					if ((query != '\r') && (query != '\n') && (query != ' ')) break;
 
 					/* Sometimes stop at "space" key */
-					if ((query == ' ') && !(mode & (TARGET_LOOK)))
-						break;
+					if ((query == ' ') && !(mode & TARGET_LOOK)) break;
 
 					/* Change the intro */
-					s2 = "also carrying ";
+					s1 = "It is ";
+
+					/* Preposition */
+					s2 = "on ";
 				}
+				
+				/* Normal monsters */
+				else
+				{
+					/* Get the monster name ("a kobold") */
+					monster_desc(m_name, m_ptr, 0x08);
 
-				/* Double break */
-				if (this_o_idx)
-					break;
+					/* Hack -- track this monster race */
+					monster_race_track(m_ptr->r_idx);
+	
+					/* Hack -- health bar for this monster */
+					health_track(c_ptr->m_idx);
 
-				/* Use a preposition */
-				s2 = "on ";
+					/* Hack -- handle stuff */
+					handle_stuff();
+
+					/* Interact */
+					while (1)
+					{
+						/* Recall */
+						if (recall)
+						{
+							/* Save */
+							screen_save();
+
+							/* Recall on screen */
+							screen_roff(m_ptr->r_idx, 0);
+
+							/* Hack -- Complete the prompt (again) */
+							Term_addstr(-1, TERM_WHITE, format("  [r,%s]", info));
+	
+							/* Command */
+							query = inkey();
+
+							/* Restore */
+							screen_load();
+						}
+
+						/* Normal */
+						else
+						{
+							cptr attitude;
+
+							if (is_pet(m_ptr))
+								attitude = " (pet) ";
+							else if (is_friendly(m_ptr))
+								attitude = " (friendly) ";
+							else
+								attitude = " ";
+
+							/* Describe, and prompt for recall */
+							sprintf(out_val, "%s%s%s%s (%s)%s[r,%s]",
+							    s1, s2, s3, m_name, look_mon_desc(c_ptr->m_idx),
+						    	attitude, info);
+
+							prt(out_val, 0, 0);
+
+							/* Place cursor */
+							move_cursor_relative(y, x);
+
+							/* Command */
+							query = inkey();
+						}
+
+						/* Normal commands */
+						if (query != 'r') break;
+
+						/* Toggle recall */
+						recall = !recall;
+					}
+
+					/* Always stop at "normal" keys */
+					if ((query != '\r') && (query != '\n') && (query != ' ')) break;
+
+					/* Sometimes stop at "space" key */
+					if ((query == ' ') && !(mode & (TARGET_LOOK))) break;
+
+					/* Change the intro */
+					s1 = "It is ";
+
+					/* Hack -- take account of gender */
+					if (r_ptr->flags1 & (RF1_FEMALE)) s1 = "She is ";
+					else if (r_ptr->flags1 & (RF1_MALE)) s1 = "He is ";
+
+					/* Use a preposition */
+					s2 = "carrying ";
+
+					/* Scan all objects being carried */
+					for (this_o_idx = m_ptr->hold_o_idx; this_o_idx; this_o_idx = next_o_idx)
+					{
+						char o_name[80];
+	
+						object_type *o_ptr;
+
+						/* Acquire object */
+						o_ptr = &o_list[this_o_idx];
+
+						/* Acquire next object */
+						next_o_idx = o_ptr->next_o_idx;
+
+						/* Obtain an object description */
+						object_desc(o_name, o_ptr, TRUE, 3);
+
+						/* Describe the object */
+						sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
+						prt(out_val, 0, 0);
+						move_cursor_relative(y, x);
+						query = inkey();
+
+						/* Always stop at "normal" keys */
+						if ((query != '\r') && (query != '\n') && (query != ' ')) break;
+	
+						/* Sometimes stop at "space" key */
+						if ((query == ' ') && !(mode & (TARGET_LOOK))) break;
+
+						/* Change the intro */
+						s2 = "also carrying ";
+					}
+
+					/* Double break */
+					if (this_o_idx) break;
+
+					/* Use a preposition */
+					s2 = "on ";
+				}
 			}
 		}
-
-#ifdef ALLOW_EASY_FLOOR	/* TNB */
 
 		/* Scan all objects in the grid */
 		if (easy_floor)
 		{
 			int floor_list[23], floor_num;
 
-			/* Scan for floor objects */
 			if (scan_floor(floor_list, &floor_num, y, x, 0x02))
 			{
 				/* Not boring */
@@ -2719,88 +2419,36 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 				{
 					if (floor_num == 1)
 					{
-						char o_name[O_NAME_MAX];
+						char o_name[80];
 
 						object_type *o_ptr;
 
 						/* Acquire object */
 						o_ptr = &o_list[floor_list[0]];
 
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
-						/* Option: Make item sensing easy */
-						if (easy_sense && player_can_see_bold(y, x))
-						{
-							/* Sense the object */
-							(void) sense_object(o_ptr);
-						}
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
-
 						/* Describe the object */
 						object_desc(o_name, o_ptr, TRUE, 3);
 
 						/* Message */
-						sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3,
-							o_name, info);
+						sprintf(out_val, "%s%s%s%s [%s]",
+							s1, s2, s3, o_name, info);
 					}
 					else
 					{
 						/* Message */
-#if 1 /* TNB */
-						sprintf(out_val,
-							"%s%s%sa pile of %d items [%c,%s]", s1, s2, s3,
-							floor_num, rogue_like_commands ? 'x' : 'l',
-							info);
-#else /* TNB */
-						sprintf(out_val,
-							"%s%s%sa pile of %d items [l,%s]", s1, s2, s3,
-							floor_num, info);
-#endif /* TNB */
+						sprintf(out_val, "%s%s%sa pile of %d items [%c,%s]",
+							s1, s2, s3, floor_num, rogue_like_commands ? 'x':'l', info);
 					}
 
-#if 1 /* TNB */
-					prompt_print(out_val);
-					Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-					Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#else /* TNB */
 					prt(out_val, 0, 0);
 					move_cursor_relative(y, x);
-#endif /* TNB */
 
 					/* Command */
-					inkey_flags = INKEY_TARGET; /* TNB */
 					query = inkey();
-					inkey_flags = 0; /* TNB */
 
-					/* Display list of items */
-					if ((floor_num > 1) &&
-						((query == (rogue_like_commands ? 'x' : 'l')) ||
-							(query == ' ') || (query == '*') ||
-							(query == '?')))
+					/* Display list of items (query == "el", not "won") */
+					 if ((floor_num > 1) && (query == (rogue_like_commands ? 'x' : 'l')))
 					{
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
-						/* Option: Make item sensing easy */
-						if (easy_sense && player_can_see_bold(y, x))
-						{
-							int i;
-
-							/* Get a feel for each object on the grid */
-							for (i = 0; i < floor_num; i++)
-							{
-								object_type *o_ptr;
-
-								/* Acquire object */
-								o_ptr = &o_list[floor_list[i]];
-
-								/* Sense the object */
-								(void) sense_object(o_ptr);
-							}
-						}
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
-
 						/* Save screen */
 						screen_save();
 
@@ -2810,14 +2458,8 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 						/* Prompt */
 						prt("Hit any key to continue", 0, 0);
 
-						prompt_print("Hit any key to continue");
-
 						/* Wait */
-						(void) inkey();
-
-						prompt_erase();
-						angtk_eval("angband_display", "floor", "hide",
-							NULL);
+						(void)inkey();
 
 						/* Load screen */
 						screen_load();
@@ -2834,11 +2476,8 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 			}
 		}
 
-#endif /* ALLOW_EASY_FLOOR -- TNB */
-
 		/* Scan all objects in the grid */
-		for (this_o_idx = c_ptr->o_idx; this_o_idx;
-			this_o_idx = next_o_idx)
+		for (this_o_idx = c_ptr->o_idx; this_o_idx; this_o_idx = next_o_idx)
 		{
 			object_type *o_ptr;
 
@@ -2851,53 +2490,31 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 			/* Describe it */
 			if (o_ptr->marked)
 			{
-				char o_name[O_NAME_MAX];
+				char o_name[80];
 
 				/* Not boring */
 				boring = FALSE;
-
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-
-				/* Option: Make item sensing easy */
-				if (easy_sense && player_can_see_bold(y, x))
-				{
-					/* Sense the object */
-					(void) sense_object(o_ptr);
-				}
-
-#endif /* ALLOW_EASY_SENSE -- TNB */
 
 				/* Obtain an object description */
 				object_desc(o_name, o_ptr, TRUE, 3);
 
 				/* Describe the object */
-				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name,
-					info);
+				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
 				prt(out_val, 0, 0);
-#if 1 /* TNB */
-				prompt_print(out_val);
-				Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-				Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#endif /* TNB */
 				move_cursor_relative(y, x);
-				inkey_flags = INKEY_TARGET; /* TNB */
 				query = inkey();
-				inkey_flags = 0; /* TNB */
 
 				/* Always stop at "normal" keys */
-				if ((query != '\r') && (query != '\n') && (query != ' '))
-					break;
+				if ((query != '\r') && (query != '\n') && (query != ' ')) break;
 
 				/* Sometimes stop at "space" key */
-				if ((query == ' ') && !(mode & TARGET_LOOK))
-					break;
+				if ((query == ' ') && !(mode & TARGET_LOOK)) break;
 
 				/* Change the intro */
 				s1 = "It is ";
 
 				/* Plurals */
-				if (o_ptr->number != 1)
-					s1 = "They are ";
+				if (o_ptr->number != 1) s1 = "They are ";
 
 				/* Preposition */
 				s2 = "on ";
@@ -2905,17 +2522,99 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 		}
 
 		/* Double break */
-		if (this_o_idx)
-			break;
+		if (this_o_idx) break;
+		
+		/* Scan all fields in the grid */
+		for (this_f_ptr = &c_ptr->fld_idx; *this_f_ptr; this_f_ptr = next_f_ptr)
+		{
+			field_type *f_ptr = &fld_list[*this_f_ptr];
+			field_thaum *t_ptr = &t_info[f_ptr->t_idx];
+			
+			cptr name = t_ptr->name;
 
-		if (c_ptr->mimic)
-		{
-			feat = c_ptr->mimic;
+			char fld_name[40];
+
+			/* Acquire next field */
+			next_f_ptr = &f_ptr->next_f_idx;
+			
+			/* Do not describe this field */
+			if (f_ptr->info & FIELD_INFO_NO_LOOK) continue;
+
+			/* Describe if if is visible and known. */
+			if (f_ptr->info & FIELD_INFO_MARK)
+			{
+				/* See if it has a special name */
+				if (t_ptr->action[FIELD_ACT_LOOK])
+				{
+					/* Get the name */
+					(void)field_hook_single(this_f_ptr, FIELD_ACT_LOOK,
+						 (vptr)fld_name);
+					
+					/* Point to it */
+					name = fld_name;
+				}
+				else
+				{
+					/* Just use the normal name of the field */
+					name = t_ptr->name;
+				}
+					
+				/* Not boring */
+				boring = FALSE;
+				
+				s3 = is_a_vowel(name[0]) ? "an " : "a ";
+
+				/* Describe the field */
+				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3,
+					 name, info);
+				prt(out_val, 0, 0);
+				move_cursor_relative(y, x);
+				query = inkey();
+
+				/* Always stop at "normal" keys */
+				if ((query != '\r') && (query != '\n') && (query != ' ')) break;
+
+				/* Sometimes stop at "space" key */
+				if ((query == ' ') && !(mode & TARGET_LOOK)) break;
+
+				/* Change the intro */
+				s1 = "It is ";
+
+				/* Preposition */
+				s2 = "on ";
+				
+				/* Hack - we've seen a field here */
+				seen = TRUE;
+				
+			}
 		}
-		else
+		
+		/* Sometimes a field stops the feat from being mentioned */
+		if (fields_have_flags(c_ptr->fld_idx, FIELD_INFO_NFT_LOOK))
 		{
-			feat = f_info[c_ptr->feat].mimic;
+			/* 
+			 * Only if we know about the field will it stop the
+			 * feat from being described.
+			 */
+			
+			/* If we have seen something */
+			if (seen)
+			{
+				if ((query != '\r') && (query != '\n'))
+				{
+					/* Just exit */
+					break;
+				}
+				else
+				{
+					/* Back for more */
+					continue;
+				}	
+			}
 		}
+
+		/* Get terrain feature */
+		feat = c_ptr->feat;
 
 		/* Require knowledge about grid, or ability to see grid */
 		if (!(c_ptr->info & CAVE_MARK) && !player_can_see_bold(y, x))
@@ -2925,67 +2624,40 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 		}
 
 		/* Terrain feature if needed */
-		if (boring || (feat > FEAT_INVIS))
+		if (boring || (feat >= FEAT_OPEN))
 		{
-			cptr name;
-
-			/* Hack -- special handling for building doors */
-			if ((feat >= FEAT_BLDG_HEAD) && (feat <= FEAT_BLDG_TAIL))
-			{
-				name = building[feat - FEAT_BLDG_HEAD].name;
-			}
-			else
-			{
-				name = f_name + f_info[feat].name;
-			}
-
-			/* Hack -- special handling for quest entrances */
-			if (feat == FEAT_QUEST_ENTER)
-			{
-				/* Set the quest number temporary */
-				int old_quest = p_ptr->inside_quest;
-				p_ptr->inside_quest = c_ptr->special;
-
-				/* Get the quest text */
-				init_flags = INIT_SHOW_TEXT;
-				quest_text_line = 0;
-				process_dungeon_file("q_info.txt", 0, 0, 0, 0);
-
-				name = quest[c_ptr->special].name;
-
-				/* Reset the old quest number */
-				p_ptr->inside_quest = old_quest;
-			}
+			cptr name = f_name + f_info[feat].name;
 
 			/* Hack -- handle unknown grids */
-			if (feat == FEAT_NONE)
-				name = "unknown grid";
+			if (feat == FEAT_NONE) name = "unknown grid";
 
 			/* Pick a prefix */
-			if (*s2 && ((feat >= FEAT_MINOR_GLYPH) &&
-					(feat <= FEAT_PATTERN_XTRA2)))
+			if (*s2 && ((feat >= FEAT_PATTERN_START) &&
+			   (feat <= FEAT_PATTERN_XTRA2)))
 			{
 				s2 = "on ";
 			}
-			else if (*s2 && ((feat >= FEAT_DOOR_HEAD) &&
-					(feat <= FEAT_PERM_SOLID)))
+			else if (*s2 && ((feat >= FEAT_CLOSED) &&
+				(feat <= FEAT_PERM_SOLID)))
 			{
 				s2 = "in ";
 			}
 
-			/* Hack -- special introduction for store & building doors -KMW- */
-			if (((feat >= FEAT_SHOP_HEAD) && (feat <= FEAT_SHOP_TAIL)) ||
-				((feat >= FEAT_BLDG_HEAD) && (feat <= FEAT_BLDG_TAIL)))
+			if ((feat == FEAT_FLOOR) ||
+				((feat & 0xF8) == 0x08) ||
+				(feat == FEAT_DEEP_WATER) ||
+				(feat == FEAT_SHAL_WATER) ||
+				(feat == FEAT_OCEAN_WATER) ||
+				(feat == FEAT_DEEP_LAVA) ||
+				(feat == FEAT_SHAL_LAVA) ||
+				(feat == FEAT_DIRT) ||
+				(feat == FEAT_DEEP_ACID) ||
+				(feat == FEAT_SHAL_ACID) ||
+				(feat == FEAT_JUNGLE) ||
+				(feat == FEAT_SNOW) ||
+				(feat == FEAT_GRASS_LONG))
 			{
-				s3 = "the entrance to the ";
-			}
-			else if (feat == FEAT_QUEST_ENTER)
-			{
-				s3 = "the quest-entrance to the ";
-			}
-			else if ((feat == FEAT_FLOOR) || (feat == FEAT_DIRT))
-			{
-				s3 = "";
+				s3 ="";
 			}
 			else
 			{
@@ -2993,71 +2665,21 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 				s3 = (is_a_vowel(name[0])) ? "an " : "a ";
 			}
 
-#if 1 /* TNB */
-			if (feat == FEAT_QUEST_ENTER)
-			{
-				int q_idx = cave[y][x].special;
-
-				/* Access the quest */
-				quest_type *q_ptr = &quest[q_idx];
-
-				/* Perhaps initialize the quest name */
-				if (!q_ptr->name[0])
-				{
-					int i, old_quest;
-
-					/* Clear the text */
-					for (i = 0; i < 10; i++)
-					{
-						quest_text[i][0] = '\0';
-					}
-
-					quest_text_line = 0;
-
-					/* Set the quest number temporarily */
-					old_quest = p_ptr->inside_quest;
-					p_ptr->inside_quest = q_idx;
-
-					/* Get the quest text */
-					init_flags = INIT_SHOW_TEXT;
-					process_dungeon_file("q_info.txt", 0, 0, 0, 0);
-
-					/* Reset the old quest number */
-					p_ptr->inside_quest = old_quest;
-				}
-
-				/* Build an expanded feature description */
-				(void) sprintf(tmp_val, "%s (%s)", name, q_ptr->name);
-
-				name = tmp_val;
-			}
-#endif /* TNB */
-
 			/* Display a message */
-			if (wizard)
-				sprintf(out_val, "%s%s%s%s [%s] (%d:%d)", s1, s2, s3, name,
-					info, y, x);
+			if (p_ptr->wizard)
+				sprintf(out_val, "%s%s%s%s [%s] (%d:%d)", s1, s2, s3, name, info, y, x);
 			else
 				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
 			prt(out_val, 0, 0);
-#if 1 /* TNB */
-			prompt_print(out_val);
-			Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
-			Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
-#endif /* TNB */
 			move_cursor_relative(y, x);
-			inkey_flags = INKEY_TARGET; /* TNB */
 			query = inkey();
-			inkey_flags = 0; /* TNB */
 
 			/* Always stop at "normal" keys */
-			if ((query != '\r') && (query != '\n') && (query != ' '))
-				break;
+			if ((query != '\r') && (query != '\n') && (query != ' ')) break;
 		}
 
 		/* Stop on everything but "return" */
-		if ((query != '\r') && (query != '\n'))
-			break;
+		if ((query != '\r') && (query != '\n')) break;
 	}
 
 	/* Keep going */
@@ -3070,13 +2692,7 @@ static int target_set_aux(int y, int x, int mode, cptr info)
  *
  * Note that this code can be called from "get_aim_dir()".
  *
- * All locations must be on the current panel.  Consider the use of
- * "panel_bounds()" to allow "off-panel" targets, perhaps by using
- * some form of "scrolling" the map around the cursor.  XXX XXX XXX
- * That is, consider the possibility of "auto-scrolling" the screen
- * while the cursor moves around.  This may require changes in the
- * "update_mon()" code to allow "visibility" even if off panel, and
- * may require dynamic recalculation of the "temp" grid set.
+ * All locations must be on the current panel.
  *
  * Hack -- targeting/observing an "outer border grid" may induce
  * problems, so this is not currently allowed.
@@ -3108,24 +2724,31 @@ static int target_set_aux(int y, int x, int mode, cptr info)
  */
 bool target_set(int mode)
 {
-	int i, d, m, t, bd;
-	int y = py;
-	int x = px;
+	int py = p_ptr->py;
+	int px = p_ptr->px;
 
-	bool done = FALSE;
+	int		i, d, m, t, bd;
+	int		y = py;
+	int		x = px;
 
-	bool flag = TRUE;
+	bool	done = FALSE;
 
-	char query;
+	bool	flag = TRUE;
 
-	char info[80];
+	char	query;
 
-	cave_type *c_ptr;
+	char	info[80];
 
-	int target_new = 0;	/* TNB */
+	cave_type		*c_ptr;
+
+	int wid, hgt;
+
+
+	/* Get size */
+	Term_get_size(&wid, &hgt);
 
 	/* Cancel target */
-	/* target_who = 0; -- TNB */
+	p_ptr->target_who = 0;
 
 
 	/* Cancel tracking */
@@ -3138,10 +2761,9 @@ bool target_set(int mode)
 	/* Start near the player */
 	m = 0;
 
-#ifdef PROJECT_HINT
-	if (flag && temp_n)
-		angtk_project_hint(2, 0, temp_y[m], temp_x[m], 0);
-#endif /* PROJECT_HINT */
+	/* Show graphical targeting cursor -- TNB */
+	inkey_flags = (INKEY_TARGET);
+	Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y - min_hgt, x - min_wid);
 
 	/* Interact */
 	while (!done)
@@ -3153,7 +2775,7 @@ bool target_set(int mode)
 			x = temp_x[m];
 
 			/* Access */
-			c_ptr = &cave[y][x];
+			c_ptr = area(y, x);
 
 			/* Allow target */
 			if (target_able(c_ptr->m_idx))
@@ -3193,14 +2815,10 @@ bool target_set(int mode)
 				{
 					if (target_able(c_ptr->m_idx))
 					{
-#if 1 /* TNB */
-						target_new = c_ptr->m_idx;
-#else /* TNB */
 						health_track(c_ptr->m_idx);
-						target_who = c_ptr->m_idx;
-						target_row = y;
-						target_col = x;
-#endif /* TNB */
+						p_ptr->target_who = c_ptr->m_idx;
+						p_ptr->target_row = y;
+						p_ptr->target_col = x;
 						done = TRUE;
 					}
 					else
@@ -3217,8 +2835,7 @@ bool target_set(int mode)
 					if (++m == temp_n)
 					{
 						m = 0;
-						if (!expand_list)
-							done = TRUE;
+						if (!expand_list) done = TRUE;
 					}
 					break;
 				}
@@ -3228,8 +2845,7 @@ bool target_set(int mode)
 					if (m-- == 0)
 					{
 						m = temp_n - 1;
-						if (!expand_list)
-							done = TRUE;
+						if (!expand_list) done = TRUE;
 					}
 					break;
 				}
@@ -3256,6 +2872,8 @@ bool target_set(int mode)
 
 					y = py;
 					x = px;
+					
+					/* Fall through */
 				}
 
 				case 'o':
@@ -3269,74 +2887,12 @@ bool target_set(int mode)
 					break;
 				}
 
-#if 1 /* TNB */
-				/* Hack -- Allow targetting by mouse */
-				case '@':
-				{
-					int ty, tx, m_idx;
-					char ybuf[4] = "", xbuf[4] = "";
-
-					if (!get_string("y: ", ybuf, 3)) break;
-					if (!get_string("x: ", xbuf, 3)) break;
-					ty = atoi(ybuf);
-					tx = atoi(xbuf);
-
-					if (!in_bounds(ty, tx)) break;
-
-					m_idx = cave[ty][tx].m_idx;
-					if ((m_idx > 0) && target_able(m_idx))
-					{
-						target_new = m_idx;
-					}
-					else
-					{
-						target_new = -1;
-						y = ty;
-						x = tx;
-					}
-					done = TRUE;
-					break;
-				}
-#endif /* TNB */
-
-#ifdef PROJECT_HINT
-				/* Hack -- Allow targetting by mouse */
-				case '&':
-				{
-					int ty, tx;
-					char ybuf[4] = "", xbuf[4] = "";
-
-					if (!get_string("y: ", ybuf, 3)) break;
-					if (!get_string("x: ", xbuf, 3)) break;
-					ty = atoi(ybuf);
-					tx = atoi(xbuf);
-
-					if (!in_bounds(ty, tx)) break;
-
-					angtk_project_hint(4, 0, ty, tx, 0);
-					break;
-				}
-#endif /* PROJECT_HINT */
-
 				default:
 				{
-#ifdef KEYSTUFF_283	/* TNB */
-
-					/* Extract direction */
-					d = target_dir(query);
-
-					/* Oops */
-					if (!d)
-						bell();
-
-#else /* KEYSTUFF_283 -- TNB */
 					/* Extract the action (if any) */
 					d = get_keymap_dir(query);
 
-					if (!d)
-						bell();
-
-#endif /* KEYSTUFF_283 -- TNB */
+					if (!d) bell();
 					break;
 				}
 			}
@@ -3344,19 +2900,6 @@ bool target_set(int mode)
 			/* Hack -- move around */
 			if (d)
 			{
-#if 1 /* TNB */
-				/* Find a new monster */
-				i = target_pick(temp_y[m], temp_x[m], ddy[d], ddx[d]);
-
-				/* Use that grid */
-				if (i >= 0) m = i;
-
-#ifdef PROJECT_HINT
-				if (i >= 0)
-					angtk_project_hint(2, 0, temp_y[m], temp_x[m], 0);
-#endif /* PROJECT_HINT */
-
-#else /* not 1 -- TNB */
 				/* Modified to scroll to monster */
 				int y2 = panel_row_min;
 				int x2 = panel_col_min;
@@ -3383,8 +2926,7 @@ bool target_set(int mode)
 						i = target_pick(v, u, ddy[d], ddx[d]);
 
 						/* Use that grid */
-						if (i >= 0)
-							m = i;
+						if (i >= 0) m = i;
 					}
 
 					/* Nothing interesting */
@@ -3396,7 +2938,7 @@ bool target_set(int mode)
 						/* Restore previous position */
 						panel_row_min = y2;
 						panel_col_min = x2;
-						panel_bounds_center();
+						panel_recalc_bounds();
 
 						/* Update stuff */
 						p_ptr->update |= (PU_MONSTERS);
@@ -3421,59 +2963,44 @@ bool target_set(int mode)
 						y += dy;
 
 						/* Do not move horizontally if unnecessary */
-						if (((x < panel_col_min + SCREEN_WID / 2) &&
-								(dx > 0)) ||
-							((x > panel_col_min + SCREEN_WID / 2) &&
-								(dx < 0)))
+						if (((x < panel_col_min + (wid - 14) / 2) && (dx > 0)) ||
+							 ((x > panel_col_min + (wid - 14) / 2) && (dx < 0)))
 						{
 							dx = 0;
 						}
 
 						/* Do not move vertically if unnecessary */
-						if (((y < panel_row_min + SCREEN_HGT / 2) &&
-								(dy > 0)) ||
-							((y > panel_row_min + SCREEN_HGT / 2) &&
-								(dy < 0)))
+						if (((y < panel_row_min + (hgt - 2) / 2) && (dy > 0)) ||
+							 ((y > panel_row_min + (hgt - 2) / 2) && (dy < 0)))
 						{
 							dy = 0;
 						}
 
 						/* Apply the motion */
-						if ((y >= panel_row_min + SCREEN_HGT) ||
-							(y < panel_row_min) ||
-							(x >= panel_col_min + SCREEN_WID) ||
-							(x < panel_col_min))
+						if ((y >= panel_row_min + hgt - 2) || (y < panel_row_min) ||
+						    (x >= panel_col_min + wid - 14) || (x < panel_col_min))
 						{
-							if (change_panel(dy, dx))
-								target_set_prepare(mode);
+							if (change_panel(dy, dx)) target_set_prepare(mode);
 						}
 
 						/* Slide into legality */
-						if (x >= cur_wid - 1)
-							x = cur_wid - 2;
-						else if (x <= 0)
-							x = 1;
+						if (x <= min_wid) x = min_wid + 1;
+						else if (x >= max_wid - 1) x = max_wid - 2;
 
 						/* Slide into legality */
-						if (y >= cur_hgt - 1)
-							y = cur_hgt - 2;
-						else if (y <= 0)
-							y = 1;
+						if (y <= min_hgt) y = min_hgt + 1;
+						else if (y >= max_hgt - 1) y = max_hgt - 2;
 					}
 				}
 
 				/* Use that grid */
 				m = i;
-#endif /* not 1 -- TNB */
 			}
 		}
 
 		/* Arbitrary grids */
 		else
 		{
-			/* Access */
-			c_ptr = &cave[y][x];
-
 			/* Default prompt */
 			strcpy(info, "q,t,p,m,+,-,<dir>");
 
@@ -3501,13 +3028,9 @@ bool target_set(int mode)
 				case '5':
 				case '0':
 				{
-#if 1 /* TNB */
-					target_new = -1;
-#else /* TNB */
-					target_who = -1;
-					target_row = y;
-					target_col = x;
-#endif /* TNB */
+					p_ptr->target_who = -1;
+					p_ptr->target_row = y;
+					p_ptr->target_col = x;
 					done = TRUE;
 					break;
 				}
@@ -3542,6 +3065,8 @@ bool target_set(int mode)
 
 					y = py;
 					x = px;
+					
+					/* Fall through */
 				}
 
 				case 'o':
@@ -3571,70 +3096,16 @@ bool target_set(int mode)
 
 					/* Nothing interesting */
 					if (bd == 999) flag = FALSE;
+
 					break;
 				}
-
-#if 1 /* TNB */
-				/* Hack -- Allow targetting by mouse */
-				case '@':
-				{
-					int ty, tx;
-					char ybuf[4] = "", xbuf[4] = "";
-
-					if (!get_string("y: ", ybuf, 3)) break;
-					if (!get_string("x: ", xbuf, 3)) break;
-					ty = atoi(ybuf);
-					tx = atoi(xbuf);
-
-					if (!in_bounds(ty, tx)) break;
-
-					target_new = -1;
-					y = ty;
-					x = tx;
-
-					done = TRUE;
-					break;
-				}
-#endif /* TNB */
-
-#ifdef PROJECT_HINT
-				/* Hack -- Allow targetting by mouse */
-				case '&':
-				{
-					int ty, tx;
-					char ybuf[4] = "", xbuf[4] = "";
-
-					if (!get_string("y: ", ybuf, 3)) break;
-					if (!get_string("x: ", xbuf, 3)) break;
-					ty = atoi(ybuf);
-					tx = atoi(xbuf);
-
-					if (!in_bounds(ty, tx)) break;
-
-					angtk_project_hint(4, 0, ty, tx, 0);
-					break;
-				}
-#endif /* PROJECT_HINT */
 
 				default:
 				{
-#ifdef KEYSTUFF_283	/* TNB */
-
-					/* Extract direction */
-					d = target_dir(query);
-
-					if (!d)
-						bell();
-
-#else /* KEYSTUFF_283 -- TNB */
-
 					/* Extract the action (if any) */
 					d = get_keymap_dir(query);
 
-					if (!d)
-						bell();
-
-#endif /* KEYSTUFF_283 -- TNB */
+					if (!d) bell();
 					break;
 				}
 			}
@@ -3649,64 +3120,44 @@ bool target_set(int mode)
 				x += dx;
 				y += dy;
 
-#if 1 /* TNB */
-				/* Slide into legality */
-				if (x >= cur_wid - 1)
-					x--;
-				else if (x <= 0)
-					x++;
-
-				/* Slide into legality */
-				if (y >= cur_hgt - 1)
-					y--;
-				else if (y <= 0)
-					y++;
-
-#ifdef PROJECT_HINT
-				angtk_project_hint(2, 0, y, x, 0);
-#endif /* PROJECT_HINT */
-
-#else /* not 1 -- TNB */
 				/* Do not move horizontally if unnecessary */
-				if (((x < panel_col_min + SCREEN_WID / 2) && (dx > 0)) ||
-					((x > panel_col_min + SCREEN_WID / 2) && (dx < 0)))
+				if (((x < panel_col_min + (wid - 14) / 2) && (dx > 0)) ||
+					 ((x > panel_col_min + (wid - 14) / 2) && (dx < 0)))
 				{
 					dx = 0;
 				}
 
 				/* Do not move vertically if unnecessary */
-				if (((y < panel_row_min + SCREEN_HGT / 2) && (dy > 0)) ||
-					((y > panel_row_min + SCREEN_HGT / 2) && (dy < 0)))
+				if (((y < panel_row_min + (hgt - 2) / 2) && (dy > 0)) ||
+					 ((y > panel_row_min + (hgt - 2) / 2) && (dy < 0)))
 				{
 					dy = 0;
 				}
 
 				/* Apply the motion */
-				if ((y >= panel_row_min + SCREEN_HGT) ||
-					(y < panel_row_min) ||
-					(x >= panel_col_min + SCREEN_WID) ||
-					(x < panel_col_min))
+				if ((y >= panel_row_min + hgt - 2) || (y < panel_row_min) ||
+					 (x >= panel_col_min + wid - 14) || (x < panel_col_min))
 				{
-					if (change_panel(dy, dx))
-						target_set_prepare(mode);
+					if (change_panel(dy, dx)) target_set_prepare(mode);
 				}
 
 				/* Slide into legality */
-				if (x >= cur_wid - 1)
-					x = cur_wid - 2;
-				else if (x <= 0)
-					x = 1;
+				if (x <= min_wid) x = min_wid + 1;
+				else if (x >= max_wid - 1) x = max_wid - 2;
 
 				/* Slide into legality */
-				if (y >= cur_hgt-1) y = cur_hgt- 2;
-				else if (y <= 0) y = 1;
-#endif /* not 1 -- TNB */
+				if (y <= min_hgt) y = min_hgt + 1;
+				else if (y >= max_hgt - 1) y = max_hgt - 2;
 			}
 		}
 	}
 
 	/* Forget */
 	temp_n = 0;
+
+	/* Hide graphical targeting cursor -- TNB */
+	inkey_flags = 0;
+	Bind_Cursor(KEYWORD_CURSOR_HIDE + 1, 0, 0);
 
 	/* Clear the top line */
 	prt("", 0, 0);
@@ -3726,25 +3177,8 @@ bool target_set(int mode)
 	/* Handle stuff */
 	handle_stuff();
 
-#if 1 /* TNB */
-	prompt_erase();
-	Bind_Cursor(KEYWORD_CURSOR_HIDE + 1, 0, 0);
-#ifdef PROJECT_HINT
-	angtk_project_hint(3, 0, 0, 0, 0);
-#endif /* PROJECT_HINT */
-	if (target_new >= 0)
-	{
-		target_set_monster(target_new);
-	}
-	else
-	{
-		target_set_location(y, x);
-	}
-#endif
-
 	/* Failure to set target */
-	if (!target_who)
-		return (FALSE);
+	if (!p_ptr->target_who) return (FALSE);
 
 	/* Success */
 	return (TRUE);
@@ -3764,59 +3198,36 @@ bool target_set(int mode)
  */
 bool get_aim_dir(int *dp)
 {
-	int dir;
+	int		dir;
 
-	char command;
+	char	command;
 
-	cptr p;
+	cptr	p;
 
 	/* Initialize */
 	*dp = 0;
 
 	/* Global direction */
-	dir = command_dir;
+	dir = p_ptr->command_dir;
 
 	/* Hack -- auto-target if requested */
-#if 1 /* TNB */
-	if (use_old_target && target_okay())
-	{
-		if (target_who < 0)
-		{
-			bool floor_target_los = TRUE; /* TODO: make this an option */
-			if (!floor_target_los ||
-				projectable(py, px, target_row, target_col))
-			{
-				dir = 5;
-			}
-		}
-		else
-			dir = 5;
-	}
-#else /* TNB */
-	if (use_old_target && target_okay())
-		dir = 5;
-#endif /* TNB */
+	if (use_old_target && !ironman_moria && target_okay()) dir = 5;
 
-#ifdef ALLOW_REPEAT /* TNB */
-
-	if (repeat_pull(&dir))
+	if (repeat_pull(dp))
 	{
+		/* Confusion? */
+
 		/* Verify */
-		if (dir == 5 && !target_okay())
-			dir = 0;
+		if (!(*dp == 5 && !target_okay()))
+		{
+			/* Store direction */
+			dir = *dp;
+		}
 	}
-
-#endif /* ALLOW_REPEAT */
 
 	/* Ask until satisfied */
 	while (!dir)
 	{
-#if 1 /* TNB */
-
-		bool okay;
-
-#endif /* TNB */
-
 		/* Choose a prompt */
 		if (!target_okay())
 		{
@@ -3824,35 +3235,18 @@ bool get_aim_dir(int *dp)
 		}
 		else
 		{
-			p =
-				"Direction ('5' for target, '*' to re-target, Escape to cancel)? ";
+			p = "Direction ('5' for target, '*' to re-target, Escape to cancel)? ";
 		}
 
-#if 1 /* TNB */
-
-		inkey_flags = (INKEY_DIR);
-
 		/* Get a command (or Cancel) */
-		okay = get_com(p, &command);
-
-		inkey_flags = 0;
-
-		/* Cancel */
-		if (!okay)
-			break;
-
-#else /* TNB */
-
-		/* Get a command (or Cancel) */
-		if (!get_com(p, &command))
-			break;
-
-#endif /* TNB */
+		inkey_flags = (INKEY_DIR); /* TNB */
+		if (!get_com(p, &command)) { inkey_flags = 0; break; }
+		inkey_flags = 0; /* TNB */
 
 		/* Convert various keys to "standard" keys */
 		switch (command)
 		{
-				/* Use current target */
+			/* Use current target */
 			case 'T':
 			case 't':
 			case '.':
@@ -3863,63 +3257,44 @@ bool get_aim_dir(int *dp)
 				break;
 			}
 
-				/* Set new target */
+			/* Set new target */
 			case '*':
 			{
-				if (target_set(TARGET_KILL | TARGET_HOST))
-					dir = 5;
-				if (dir == 5)
-					sound(SNDGRP_EVENT, SND_TARGET_SET, 0);	/* ALLOW_SOUND */
+				if (target_set(TARGET_KILL | TARGET_HOST)) dir = 5;
 				break;
 			}
 
 			default:
 			{
-#ifdef KEYSTUFF_283	/* TNB */
-
-				dir = target_dir(command);
-
-#else /* KEYSTUFF_283 -- TNB */
-
 				/* Extract the action (if any) */
 				dir = get_keymap_dir(command);
 
-#endif /* KEYSTUFF_283 -- TNB */
 				break;
 			}
 		}
 
 		/* Verify requested targets */
-		if ((dir == 5) && !target_okay())
-			dir = 0;
+		if ((dir == 5) && !target_okay()) dir = 0;
 
 		/* Error */
-		if (!dir)
-			bell();
+		if (!dir) bell();
 	}
 
-#ifdef ALLOW_SOUND /* TNB */
-	/* XXX Mega-Hack -- Allow commands to be careless */
-	if (!dir)
-		sound_cancel();
-#endif /* ALLOW_SOUND -- TNB */
-
 	/* No direction */
-	if (!dir)
-		return (FALSE);
+	if (!dir) return (FALSE);
 
 	/* Save the direction */
-	command_dir = dir;
+	p_ptr->command_dir = dir;
 
 	/* Check for confusion */
 	if (p_ptr->confused)
 	{
 		/* Random direction */
-		dir = ddd[rand_int(8)];
+		dir = ddd[randint0(8)];
 	}
 
 	/* Notice confusion */
-	if (command_dir != dir)
+	if (p_ptr->command_dir != dir)
 	{
 		/* Warn the user */
 		msg_print("You are confused.");
@@ -3928,12 +3303,7 @@ bool get_aim_dir(int *dp)
 	/* Save direction */
 	(*dp) = dir;
 
-#ifdef ALLOW_REPEAT /* TNB */
-
-	/* Save the non-confused direction the user entered */
-	repeat_push(command_dir);
-
-#endif /* ALLOW_REPEAT -- TNB */
+	repeat_push(p_ptr->command_dir);
 
 	/* A "valid" direction was entered */
 	return (TRUE);
@@ -3961,99 +3331,53 @@ bool get_rep_dir(int *dp)
 {
 	int dir;
 
+	if (repeat_pull(dp))
+	{
+		return (TRUE);
+	}
+
 	/* Initialize */
 	(*dp) = 0;
 
 	/* Global direction */
-	dir = command_dir;
-
-#ifdef ALLOW_REPEAT /* TNB */
-
-	if (repeat_pull(&dir))
-	{
-		/* nothing */
-	}
-
-#endif /* ALLOW_REPEAT -- TNB */
+	dir = p_ptr->command_dir;
 
 	/* Get a direction */
 	while (!dir)
 	{
 		char ch;
 
-#if 1 /* TNB */
-
-		bool okay;
-
-		inkey_flags = (INKEY_DIR);
-
 		/* Get a command (or Cancel) */
-		okay = get_com("Direction (Escape to cancel)? ", &ch);
-
-		inkey_flags = 0;
-
-		/* Cancel */
-		if (!okay)
-			break;
-
-#else /* TNB */
-
-		/* Get a command (or Cancel) */
-		if (!get_com("Direction (Escape to cancel)? ", &ch))
-			break;
-
-#endif /* TNB */
-
-#ifdef KEYSTUFF_283	/* TNB */
-
-		/* Convert keypress into a direction */
-		dir = target_dir(ch);
-
-		/* Oops */
-		if (!dir)
-			bell();
-
-#else /* KEYSTUFF_283 -- TNB */
+		inkey_flags = (INKEY_DIR); /* TNB */
+		if (!get_com("Direction (Escape to cancel)? ", &ch)) { inkey_flags = 0; break; }
+		inkey_flags = 0; /* TNB */
 
 		/* Look up the direction */
 		dir = get_keymap_dir(ch);
 
 		/* Oops */
-		if (!dir)
-			bell();
-
-#endif /* KEYSTUFF_283 -- TNB */
+		if (!dir) bell();
 	}
 
-	/* Prevent weirdness */
-/*	if (dir == 5) dir = 0; -- TNB */
-
-#ifdef ALLOW_SOUND /* TNB */
-	/* XXX Mega-Hack -- Allow commands to be careless */
-	if (!dir)
-		sound_cancel();
-#endif /* ALLOW_SOUND -- TNB */
-
 	/* Aborted */
-	if (!dir)
-		return (FALSE);
+	if (!dir) return (FALSE);
 
 	/* Save desired direction */
-	command_dir = dir;
+	p_ptr->command_dir = dir;
 
 	/* Apply "confusion" */
 	if (p_ptr->confused)
 	{
 		/* Standard confusion */
-		if (rand_int(100) < 75)
+		if (randint0(100) < 75)
 		{
 			/* Random direction */
-			dir = ddd[rand_int(8)];
+			dir = ddd[randint0(8)];
 		}
 	}
 
 	/* Notice confusion */
-	if (command_dir != dir)
+	if (p_ptr->command_dir != dir)
 	{
 		/* Warn the user */
 		msg_print("You are confused.");
@@ -4062,12 +3386,7 @@ bool get_rep_dir(int *dp)
 	/* Save direction */
 	(*dp) = dir;
 
-#ifdef ALLOW_REPEAT /* TNB */
-
-	/* Save the non-confused direction the user entered */
-	repeat_push(command_dir);
-
-#endif /* ALLOW_REPEAT -- TNB */
+	repeat_push(dir);
 
 	/* Success */
 	return (TRUE);
@@ -4082,40 +3401,30 @@ int get_chaos_patron(void)
 
 void gain_level_reward(int chosen_reward)
 {
+	int py = p_ptr->py;
+	int px = p_ptr->px;
+
 	object_type *q_ptr;
 	object_type forge;
-	char wrath_reason[32] = "";
-	int nasty_chance = 6;
-	int dummy = 0, dummy2 = 0;
-	int type, effect;
+	char        wrath_reason[32] = "";
+	int         nasty_chance = 6;
+	int         tval, sval;
+	int         type, effect;
+	int i;
 
 	int count = 0;
 
-	if (!chosen_reward)
-	{
-		if (multi_rew)
-			return;
-		else
-			multi_rew = TRUE;
-	}
+	if (p_ptr->lev == 13) nasty_chance = 2;
+	else if (!(p_ptr->lev % 13)) nasty_chance = 3;
+	else if (!(p_ptr->lev % 14)) nasty_chance = 12;
 
-
-	if (p_ptr->lev == 13)
-		nasty_chance = 2;
-	else if (!(p_ptr->lev % 13))
-		nasty_chance = 3;
-	else if (!(p_ptr->lev % 14))
-		nasty_chance = 12;
-
-	if (randint(nasty_chance) == 1)
-		type = randint(20);	/* Allow the 'nasty' effects */
+	if (one_in_(nasty_chance))
+		type = randint1(20); /* Allow the 'nasty' effects */
 	else
-		type = randint(15) + 5;	/* Or disallow them */
+		type = rand_range(5, 20); /* Or disallow them */
 
-	if (type < 1)
-		type = 1;
-	if (type > 20)
-		type = 20;
+	if (type < 1) type = 1;
+	if (type > 20) type = 20;
 	type--;
 
 
@@ -4124,11 +3433,11 @@ void gain_level_reward(int chosen_reward)
 
 	effect = chaos_rewards[p_ptr->chaos_patron][type];
 
-	if ((randint(6) == 1) && !chosen_reward)
+	if (one_in_(6) && !chosen_reward)
 	{
 		msg_format("%^s rewards you with a mutation!",
 			chaos_patrons[p_ptr->chaos_patron]);
-		(void) gain_random_mutation(0);
+		(void)gain_mutation(0);
 		return;
 	}
 
@@ -4147,8 +3456,7 @@ void gain_level_reward(int chosen_reward)
 			if (p_ptr->exp < PY_MAX_EXP)
 			{
 				s32b ee = (p_ptr->exp / 2) + 10;
-				if (ee > 100000L)
-					ee = 100000L;
+				if (ee > 100000L) ee = 100000L;
 				msg_print("You feel more experienced.");
 				gain_exp(ee);
 			}
@@ -4157,8 +3465,6 @@ void gain_level_reward(int chosen_reward)
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Thou didst not deserve that, slave.'");
-			sound(SNDGRP_EVENT, SND_EXPER_DRAIN, 0); /* ALLOW_SOUND */
-			msg_print("You feel your life draining away!");	/* TNB */
 			lose_exp(p_ptr->exp / 6);
 			break;
 		case REW_GOOD_OBJ:
@@ -4179,155 +3485,140 @@ void gain_level_reward(int chosen_reward)
 			msg_print("'Thy deed hath earned thee a worthy blade.'");
 			/* Get local object */
 			q_ptr = &forge;
-			dummy = TV_SWORD;
-			switch (randint(p_ptr->lev))
+			tval = TV_SWORD;
+			switch (randint1(p_ptr->lev))
 			{
-				case 0:
-				case 1:
-					dummy2 = SV_DAGGER;
+				case 0: case 1:
+					sval = SV_DAGGER;
 					break;
-				case 2:
-				case 3:
-					dummy2 = SV_MAIN_GAUCHE;
+				case 2: case 3:
+					sval = SV_MAIN_GAUCHE;
 					break;
 				case 4:
-					dummy2 = SV_TANTO;
+					sval = SV_TANTO;
 					break;
-				case 5:
-				case 6:
-					dummy2 = SV_RAPIER;
+				case 5: case 6:
+					sval = SV_RAPIER;
 					break;
-				case 7:
-				case 8:
-					dummy2 = SV_SMALL_SWORD;
+				case 7: case 8:
+					sval = SV_SMALL_SWORD;
 					break;
-				case 9:
-				case 10:
-					dummy2 = SV_BASILLARD;
+				case 9: case 10:
+					sval = SV_BASILLARD;
 					break;
-				case 11:
-				case 12:
-				case 13:
-					dummy2 = SV_SHORT_SWORD;
+				case 11: case 12: case 13:
+					sval = SV_SHORT_SWORD;
 					break;
-				case 14:
-				case 15:
-					dummy2 = SV_SABRE;
+				case 14: case 15:
+					sval = SV_SABRE;
 					break;
-				case 16:
-				case 17:
-					dummy2 = SV_CUTLASS;
+				case 16: case 17:
+					sval = SV_CUTLASS;
 					break;
 				case 18:
-					dummy2 = SV_WAKIZASHI;
+					sval = SV_WAKIZASHI;
 					break;
 				case 19:
-					dummy2 = SV_KHOPESH;
+					sval = SV_KHOPESH;
 					break;
 				case 20:
-					dummy2 = SV_TULWAR;
+					sval = SV_TULWAR;
 					break;
 				case 21:
-					dummy2 = SV_BROAD_SWORD;
+					sval = SV_BROAD_SWORD;
 					break;
-				case 22:
-				case 23:
-					dummy2 = SV_LONG_SWORD;
+				case 22: case 23:
+					sval = SV_LONG_SWORD;
 					break;
-				case 24:
-				case 25:
-					dummy2 = SV_SCIMITAR;
+				case 24: case 25:
+					sval = SV_SCIMITAR;
 					break;
 				case 26:
-					dummy2 = SV_NINJATO;
+					sval = SV_NINJATO;
 					break;
 				case 27:
-					dummy2 = SV_KATANA;
+					sval = SV_KATANA;
 					break;
-				case 28:
-				case 29:
-					dummy2 = SV_BASTARD_SWORD;
+				case 28: case 29:
+					sval = SV_BASTARD_SWORD;
 					break;
 				case 30:
-					dummy2 = SV_GREAT_SCIMITAR;
+					sval = SV_GREAT_SCIMITAR;
 					break;
 				case 31:
-					dummy2 = SV_CLAYMORE;
+					sval = SV_CLAYMORE;
 					break;
 				case 32:
-					dummy2 = SV_ESPADON;
+					sval = SV_ESPADON;
 					break;
 				case 33:
-					dummy2 = SV_TWO_HANDED_SWORD;
+					sval = SV_TWO_HANDED_SWORD;
 					break;
 				case 34:
-					dummy2 = SV_FLAMBERGE;
+					sval = SV_FLAMBERGE;
 					break;
 				case 35:
-					dummy2 = SV_NO_DACHI;
+					sval = SV_NO_DACHI;
 					break;
 				case 36:
-					dummy2 = SV_EXECUTIONERS_SWORD;
+					sval = SV_EXECUTIONERS_SWORD;
 					break;
 				case 37:
-					dummy2 = SV_ZWEIHANDER;
+					sval = SV_ZWEIHANDER;
 					break;
 				case 38:
-					dummy2 = SV_DIAMOND_EDGE;
+					sval = SV_DIAMOND_EDGE;
 					break;
 				default:
-					dummy2 = SV_BLADE_OF_CHAOS;
+					sval = SV_BLADE_OF_CHAOS;
 			}
 
-			object_prep(q_ptr, lookup_kind(dummy, dummy2));
-			q_ptr->to_h = 3 + randint(dun_level) % 10;
-			q_ptr->to_d = 3 + randint(dun_level) % 10;
-			random_resistance(q_ptr, FALSE, randint(34) + 4);
-			q_ptr->name2 = EGO_CHAOTIC;
-
-#ifdef USE_SCRIPT
-			q_ptr->python = object_create_callback(q_ptr);
-#endif /* USE_SCRIPT */
+			object_prep(q_ptr, lookup_kind(tval, sval));
+			
+			q_ptr->to_h = 3 + randint1(p_ptr->depth) % 10;
+			q_ptr->to_d = 3 + randint1(p_ptr->depth) % 10;
+			
+			(void) random_resistance(q_ptr, rand_range(5, 38), 0);
+			
+			add_ego_flags(q_ptr, EGO_CHAOTIC);
 
 			/* Drop it in the dungeon */
-			(void) drop_near(q_ptr, -1, py, px);
+			(void)drop_near(q_ptr, -1, py, px);
 			break;
 		case REW_GOOD_OBS:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Thy deed hath earned thee a worthy reward.'");
-			acquirement(py, px, randint(2) + 1, FALSE, FALSE);
+			acquirement(py, px, rand_range(2, 3), FALSE, FALSE);
 			break;
 		case REW_GREA_OBS:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
-			msg_print
-				("'Behold, mortal, how generously I reward thy loyalty.'");
-			acquirement(py, px, randint(2) + 1, TRUE, FALSE);
+			msg_print("'Behold, mortal, how generously I reward thy loyalty.'");
+			acquirement(py, px, rand_range(2, 3), TRUE, FALSE);
 			break;
 		case REW_TY_CURSE:
 		{
 			msg_format("The voice of %s thunders:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Thou art growing arrogant, mortal.'");
-			(void) activate_ty_curse(FALSE, &count);
+			(void)activate_ty_curse(FALSE, &count);
 			break;
 		}
 		case REW_SUMMON_M:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'My pets, destroy the arrogant mortal!'");
-			for (dummy = 0; dummy < randint(5) + 1; dummy++)
+			for (i = 0; i < rand_range(2, 6); i++)
 			{
-				(void) summon_specific(0, py, px, dun_level, 0, TRUE,
-					FALSE, FALSE);
+				(void)summon_specific(0, py, px, p_ptr->depth, 0, TRUE, FALSE, FALSE);
 			}
 			break;
 		case REW_H_SUMMON:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Thou needst worthier opponents!'");
-			activate_hi_summon();
+			(void)activate_hi_summon();
 			break;
 		case REW_DO_HAVOC:
 			msg_format("The voice of %s booms out:",
@@ -4339,30 +3630,28 @@ void gain_level_reward(int chosen_reward)
 			msg_format("The voice of %s rings out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Stay, mortal, and let me mold thee.'");
-			if ((randint(3) == 1) &&
-				!(chaos_stats[p_ptr->chaos_patron] < 0))
-				do_inc_stat(chaos_stats[p_ptr->chaos_patron]);
+			if (one_in_(3) && !(chaos_stats[p_ptr->chaos_patron] < 0))
+				(void)do_inc_stat(chaos_stats[p_ptr->chaos_patron]);
 			else
-				do_inc_stat(rand_int(6));
+				(void)do_inc_stat(randint0(A_MAX));
 			break;
 		case REW_LOSE_ABL:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'I grow tired of thee, mortal.'");
-			if ((randint(3) == 1) &&
-				!(chaos_stats[p_ptr->chaos_patron] < 0))
-				do_dec_stat(chaos_stats[p_ptr->chaos_patron]);
+			if (one_in_(3) && !(chaos_stats[p_ptr->chaos_patron] < 0))
+				(void)do_dec_stat(chaos_stats[p_ptr->chaos_patron]);
 			else
-				(void) do_dec_stat(rand_int(6));
+				(void)do_dec_stat(randint0(A_MAX));
 			break;
 		case REW_RUIN_ABL:
 			msg_format("The voice of %s thunders:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Thou needst a lesson in humility, mortal!'");
 			msg_print("You feel less powerful!");
-			for (dummy = 0; dummy < 6; dummy++)
+			for (i = 0; i < A_MAX; i++)
 			{
-				(void) dec_stat(dummy, 10 + randint(15), TRUE);
+				(void)dec_stat(i, rand_range(10, 25), TRUE);
 			}
 			break;
 		case REW_POLY_WND:
@@ -4374,71 +3663,69 @@ void gain_level_reward(int chosen_reward)
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Receive this modest gift from me!'");
-			for (dummy = 0; dummy < 6; dummy++)
+			for (i = 0; i < A_MAX; i++)
 			{
-				(void) do_inc_stat(dummy);
+				(void)do_inc_stat(i);
 			}
 			break;
 		case REW_HURT_LOT:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Suffer, pathetic fool!'");
-			fire_ball(GF_DISINTEGRATE, 0, p_ptr->lev * 4, 4);
+			(void)fire_ball(GF_DISINTEGRATE, 0, p_ptr->lev * 4, 4);
 			take_hit(p_ptr->lev * 4, wrath_reason);
 			break;
-		case REW_HEAL_FUL:
+	   case REW_HEAL_FUL:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Rise, my servant!'");
-			restore_level();
-			(void) set_poisoned(0);
-			(void) set_blind(0);
-			(void) set_confused(0);
-			(void) set_image(0);
-			(void) set_stun(0);
-			(void) set_cut(0);
-			hp_player(5000);
-			for (dummy = 0; dummy < 6; dummy++)
+			(void)restore_level();
+			(void)set_poisoned(0);
+			(void)set_blind(0);
+			(void)set_confused(0);
+			(void)set_image(0);
+			(void)set_stun(0);
+			(void)set_cut(0);
+			(void)hp_player(5000);
+			for (i = 0; i < A_MAX; i++)
 			{
-				(void) do_res_stat(dummy);
+				(void)do_res_stat(i);
 			}
 			break;
 		case REW_CURSE_WP:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Thou reliest too much on thy weapon.'");
-			(void) curse_weapon();
+			(void)curse_weapon();
 			break;
 		case REW_CURSE_AR:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Thou reliest too much on thine equipment.'");
-			(void) curse_armor();
+			(void)curse_armor();
 			break;
 		case REW_PISS_OFF:
 			msg_format("The voice of %s whispers:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Now thou shalt pay for annoying me.'");
-			switch (randint(4))
+			switch (randint1(4))
 			{
 				case 1:
 				{
-					(void) activate_ty_curse(FALSE, &count);
+					(void)activate_ty_curse(FALSE, &count);
 					break;
 				}
 				case 2:
-					activate_hi_summon();
+					(void)activate_hi_summon();
 					break;
 				case 3:
-					if (randint(2) == 1)
-						(void) curse_weapon();
-					else
-						(void) curse_armor();
+					if (one_in_(2)) (void)curse_weapon();
+					else (void)curse_armor();
 					break;
 				default:
-					for (dummy = 0; dummy < 6; dummy++)
+					for (i = 0; i < A_MAX; i++)
 					{
-						(void) dec_stat(dummy, 10 + randint(15), TRUE);
+						(void)dec_stat(i, rand_range(10, 25), TRUE);
 					}
 			}
 			break;
@@ -4450,18 +3737,16 @@ void gain_level_reward(int chosen_reward)
 
 			take_hit(p_ptr->lev * 4, wrath_reason);
 
-			for (dummy = 0; dummy < 6; dummy++)
+			for (i = 0; i < A_MAX; i++)
 			{
-				(void) dec_stat(dummy, 10 + randint(15), FALSE);
+				(void)dec_stat(i, rand_range(10, 25), FALSE);
 			}
 
-			activate_hi_summon();
-			(void) activate_ty_curse(FALSE, &count);
+			(void)activate_hi_summon();
+			(void)activate_ty_curse(FALSE, &count);
 
-			if (randint(2) == 1)
-				(void) curse_weapon();
-			if (randint(2) == 1)
-				(void) curse_armor();
+			if (one_in_(2)) (void)curse_weapon();
+			if (one_in_(2)) (void)curse_armor();
 
 			break;
 		}
@@ -4469,150 +3754,68 @@ void gain_level_reward(int chosen_reward)
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Death and destruction! This pleaseth me!'");
-			destroy_area(py, px, 25, TRUE);
+			(void)destroy_area(py, px, 25);
 			break;
 		case REW_GENOCIDE:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Let me relieve thee of thine oppressors!'");
-			(void) genocide(FALSE);
+			(void)genocide(FALSE);
 			break;
 		case REW_MASS_GEN:
 			msg_format("The voice of %s booms out:",
 				chaos_patrons[p_ptr->chaos_patron]);
 			msg_print("'Let me relieve thee of thine oppressors!'");
-			(void) mass_genocide(FALSE);
+			(void)mass_genocide(FALSE);
 			break;
 		case REW_DISPEL_C:
-			msg_format
-				("You can feel the power of %s assault your enemies!",
+			msg_format("You can feel the power of %s assault your enemies!",
 				chaos_patrons[p_ptr->chaos_patron]);
-			(void) dispel_monsters(p_ptr->lev * 4);
+			(void)dispel_monsters(p_ptr->lev * 4);
 			break;
 		case REW_IGNORE:
 			msg_format("%s ignores you.",
 				chaos_patrons[p_ptr->chaos_patron]);
 			break;
 		case REW_SER_DEMO:
-			msg_format("%s rewards you with a demonic servant!",
-				chaos_patrons[p_ptr->chaos_patron]);
-			if (!summon_specific(-1, py, px, dun_level, SUMMON_DEMON,
-					FALSE, TRUE, TRUE))
+			msg_format("%s rewards you with a demonic servant!", chaos_patrons[p_ptr->chaos_patron]);
+			if (!summon_specific(-1, py, px, p_ptr->depth, SUMMON_DEMON, FALSE, TRUE, TRUE))
 				msg_print("Nobody ever turns up...");
 			break;
 		case REW_SER_MONS:
-			msg_format("%s rewards you with a servant!",
-				chaos_patrons[p_ptr->chaos_patron]);
-			if (!summon_specific(-1, py, px, dun_level, SUMMON_NO_UNIQUES,
-					FALSE, TRUE, TRUE))
+			msg_format("%s rewards you with a servant!", chaos_patrons[p_ptr->chaos_patron]);
+			if (!summon_specific(-1, py, px, p_ptr->depth, SUMMON_NO_UNIQUES, FALSE, TRUE, TRUE))
 				msg_print("Nobody ever turns up...");
 			break;
 		case REW_SER_UNDE:
-			msg_format("%s rewards you with an undead servant!",
-				chaos_patrons[p_ptr->chaos_patron]);
-			if (!summon_specific(-1, py, px, dun_level, SUMMON_UNDEAD,
-					FALSE, TRUE, TRUE))
+			msg_format("%s rewards you with an undead servant!", chaos_patrons[p_ptr->chaos_patron]);
+			if (!summon_specific(-1, py, px, p_ptr->depth, SUMMON_UNDEAD, FALSE, TRUE, TRUE))
 				msg_print("Nobody ever turns up...");
 			break;
 		default:
 			msg_format("The voice of %s stammers:",
 				chaos_patrons[p_ptr->chaos_patron]);
-			msg_format
-				("'Uh... uh... the answer's %d/%d, what's the question?'",
-				type, effect);
+			msg_format("'Uh... uh... the answer's %d/%d, what's the question?'", type, effect);
 	}
 }
 
-#if 1 /* TNB */
 
 /*
  * old -- from PsiAngband.
  */
 bool tgt_pt(int *x, int *y)
 {
-	int oy = target_row, ox = target_col;
-	char ch = 0;
-	int d, y1, x1;
-	bool done = FALSE, success = FALSE;
+	int py = p_ptr->py;
+	int px = p_ptr->px;
 
-	x1 = px;
-	y1 = py;
-
-	msg_print("Select a point and press space.");
-
-	while (!done)
-	{
-		Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y1, x1);
-		Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y1, x1);
-
-		ch = inkey();
-		switch (ch)
-		{
-			case ESCAPE:
-				done = TRUE;
-				break;
-
-			case ' ':
-				success = TRUE;
-				done = TRUE;
-				break;
-
-			default:
-			{
-#ifdef KEYSTUFF_283	/* TNB */
-
-				d = target_dir(ch);
-
-#else /* KEYSTUFF_283 -- TNB */
-
-				d = keymap_dirs[ch & 127];
-
-#endif /* KEYSTUFF_283 -- TNB */
-
-				if (!d)
-					break;
-
-				x1 += ddx[d];
-				y1 += ddy[d];
-
-				/* Slide into legality */
-				if (x1 >= cur_wid - 1)
-					x1--;
-				else if (x1 <= 0)
-					x1++;
-
-				/* Slide into legality */
-				if (y1 >= cur_hgt - 1)
-					y1--;
-				else if (y1 <= 0)
-					y1++;
-
-				break;
-			}
-		}
-	}
-
-	target_row = oy, target_col = ox;
-
-	prompt_erase();
-	Bind_Cursor(KEYWORD_CURSOR_HIDE + 1, 0, 0);
-
-	(*y) = y1;
-	(*x) = x1;
-
-	return success;
-}
-
-#else /* TNB */
-
-/*
- * old -- from PsiAngband.
- */
-bool tgt_pt(int *x, int *y)
-{
 	char ch = 0;
 	int d, cu, cv;
 	bool success = FALSE;
+
+	int wid, hgt;
+
+	/* Get size */
+	Term_get_size(&wid, &hgt);
 
 	*x = px;
 	*y = py;
@@ -4629,34 +3832,28 @@ bool tgt_pt(int *x, int *y)
 		ch = inkey();
 		switch (ch)
 		{
-			case ESCAPE:
-				break;
-			case ' ':
-				success = TRUE;
-				break;
-			default:
-				/* Look up the direction */
-				d = get_keymap_dir(ch);
+		case ESCAPE:
+			break;
+		case ' ':
+			success = TRUE; break;
+		default:
+			/* Look up the direction */
+			d = get_keymap_dir(ch);
 
-				if (!d)
-					break;
+			if (!d) break;
 
-				*x += ddx[d];
-				*y += ddy[d];
+			*x += ddx[d];
+			*y += ddy[d];
 
-				/* Hack -- Verify x */
-				if ((*x >= cur_wid - 1) ||
-					(*x >= panel_col_min + SCREEN_WID)) (*x)--;
-				else if ((*x <= 0) || (*x <= panel_col_min))
-					(*x)++;
+			/* Hack -- Verify x */
+			if ((*x >= max_wid - 1) || (*x >= panel_col_min + wid - 14)) (*x)--;
+			else if ((*x <= min_wid) || (*x <= panel_col_min)) (*x)++;
 
-				/* Hack -- Verify y */
-				if ((*y >= cur_hgt - 1) ||
-					(*y >= panel_row_min + SCREEN_HGT)) (*y)--;
-				else if ((*y <= 0) || (*y <= panel_row_min))
-					(*y)++;
+			/* Hack -- Verify y */
+			if ((*y >= max_hgt - 1) || (*y >= panel_row_min + hgt - 2)) (*y)--;
+			else if ((*y <= min_hgt) || (*y <= panel_row_min)) (*y)++;
 
-				break;
+			break;
 		}
 	}
 
@@ -4666,13 +3863,12 @@ bool tgt_pt(int *x, int *y)
 	return success;
 }
 
-#endif /* TNB */
 
 bool get_hack_dir(int *dp)
 {
-	int dir;
-	cptr p;
-	char command;
+	int		dir;
+	cptr    p;
+	char    command;
 
 
 	/* Initialize */
@@ -4686,8 +3882,6 @@ bool get_hack_dir(int *dp)
 	/* Ask until satisfied */
 	while (!dir)
 	{
-		bool okay; /* TNB */
-
 		/* Choose a prompt */
 		if (!target_okay())
 		{
@@ -4695,26 +3889,18 @@ bool get_hack_dir(int *dp)
 		}
 		else
 		{
-			p =
-				"Direction ('5' for target, '*' to re-target, Escape to cancel)? ";
+			p = "Direction ('5' for target, '*' to re-target, Escape to cancel)? ";
 		}
 
-#if 1 /* TNB */
-		inkey_flags = (INKEY_DIR);
-		okay = get_com(p, &command);
-		inkey_flags = 0;
-		if (!okay)
-			break;
-#else /* TNB */
 		/* Get a command (or Cancel) */
-		if (!get_com(p, &command))
-			break;
-#endif /* TNB */
+		inkey_flags = (INKEY_DIR); /* TNB */
+		if (!get_com(p, &command)) { inkey_flags = 0; break; }
+		inkey_flags = 0; /* TNB */
 
 		/* Convert various keys to "standard" keys */
 		switch (command)
 		{
-				/* Use current target */
+			/* Use current target */
 			case 'T':
 			case 't':
 			case '.':
@@ -4725,60 +3911,45 @@ bool get_hack_dir(int *dp)
 				break;
 			}
 
-				/* Set new target */
+			/* Set new target */
 			case '*':
 			{
-				if (target_set(TARGET_KILL))
-					dir = 5;
-				if (dir == 5)
-					sound(SNDGRP_EVENT, SND_TARGET_SET, 0);	/* ALLOW_SOUND */
+				if (target_set(TARGET_KILL)) dir = 5;
 				break;
 			}
 
 			default:
 			{
-#ifdef KEYSTUFF_283	/* TNB */
-
-				/* Extract direction */
-				dir = target_dir(command);
-
-#else /* KEYSTUFF_283 -- TNB */
-
 				/* Look up the direction */
 				dir = get_keymap_dir(command);
-
-#endif /* KEYSTUFF_283 -- TNB */
 
 				break;
 			}
 		}
 
 		/* Verify requested targets */
-		if ((dir == 5) && !target_okay())
-			dir = 0;
+		if ((dir == 5) && !target_okay()) dir = 0;
 
 		/* Error */
-		if (!dir)
-			bell();
+		if (!dir) bell();
 	}
 
 	/* No direction */
-	if (!dir)
-		return (FALSE);
+	if (!dir) return (FALSE);
 
 	/* Save the direction */
-	command_dir = dir;
+	p_ptr->command_dir = dir;
 
 	/* Check for confusion */
 	if (p_ptr->confused)
 	{
 		/* XXX XXX XXX */
 		/* Random direction */
-		dir = ddd[rand_int(8)];
+		dir = ddd[randint0(8)];
 	}
 
 	/* Notice confusion */
-	if (command_dir != dir)
+	if (p_ptr->command_dir != dir)
 	{
 		/* Warn the user */
 		msg_print("You are confused.");
@@ -4790,4 +3961,3 @@ bool get_hack_dir(int *dp)
 	/* A "valid" direction was entered */
 	return (TRUE);
 }
-

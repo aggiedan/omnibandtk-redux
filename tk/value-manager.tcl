@@ -1097,8 +1097,7 @@ if {[variant ZANGBANDTK]} {
 		"Trump Book" "-tval TV_TRUMP_BOOK" \
 		"Arcane Book" "-tval TV_ARCANE_BOOK" \
 		"Figurine" "-tval TV_FIGURINE" \
-		"Statue" "-tval TV_STATUE" \
-		"Corpse" "-tval TV_CORPSE" \
+		"Statue" "-tval TV_STATUE"
 }
 lappend data \
 	"Spikes" "-tval TV_SPIKE" \

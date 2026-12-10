@@ -10,10 +10,10 @@ SET (common_SRCS
 SET (d src/)
 SET (variant_SRCS
     ${d}artifact.c ${d}avatar.c ${d}birth.c ${d}bldg.c ${d}cave.c ${d}cmd1.c ${d}cmd2.c ${d}cmd3.c ${d}cmd4.c ${d}cmd5.c 
-    ${d}cmd6.c ${d}dungeon.c ${d}effects.c ${d}files.c ${d}flavor.c ${d}generate.c ${d}grid.c ${d}init1.c ${d}init2.c ${d}load.c
+    ${d}cmd6.c ${d}dungeon.c ${d}effects.c ${d}fields.c ${d}files.c ${d}flavor.c ${d}generate.c ${d}grid.c ${d}init1.c ${d}init2.c ${d}load.c
     ${d}melee1.c ${d}melee2.c ${d}mind.c ${d}monster1.c ${d}monster2.c ${d}mspells1.c ${d}mspells2.c ${d}mutation.c ${d}notes.c ${d}obj_kind.c ${d}object1.c ${d}object2.c ${d}racial.c
-    ${d}rooms.c ${d}save.c ${d}scores.c ${d}script.c ${d}spells1.c ${d}spells2.c ${d}spells3.c ${d}store.c ${d}streams.c ${d}tables.c ${d}util.c ${d}variable.c 
-    ${d}wild.c ${d}wizard1.c ${d}wizard2.c ${d}xtra1.c ${d}xtra2.c ${d}z-form.c ${d}z-rand.c ${d}z-term.c 
+    ${d}rooms.c ${d}save.c ${d}scores.c ${d}script.c ${d}spells1.c ${d}spells2.c ${d}spells3.c ${d}store.c ${d}streams.c ${d}tables.c ${d}tnb-z262.c ${d}util.c ${d}variable.c 
+    ${d}wild1.c ${d}wild2.c ${d}wizard1.c ${d}wizard2.c ${d}xtra1.c ${d}xtra2.c ${d}z-form.c ${d}z-rand.c ${d}z-term.c 
     ${d}z-util.c ${d}z-virt.c
 )
 #SET_SOURCE_FILES_PROPERTIES (${libangtk_SRCS} PROPERTIES LOCATION src)

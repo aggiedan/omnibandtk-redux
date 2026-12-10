@@ -1,20 +1,17 @@
-/* CVS: Last edit by $Author: sfuerst $ on $Date: 2000/07/19 13:49:40 $ */
 /* File: init2.c */
 
 /* Purpose: Initialization (part 2) -BEN- */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
 
 
 #ifdef CHECK_MODIFICATION_TIME
 #ifdef MACINTOSH
-#include <stat.h>
+	#include <stat.h>
 #else
-#include <sys/types.h>
-#include <sys/stat.h>
+	#include <sys/types.h>
+	#include <sys/stat.h>
 #endif /* MACINTOSH */
 #endif /* CHECK_MODIFICATION_TIME */
 
@@ -81,6 +78,9 @@ void init_file_paths(char *path)
 {
 	char *tail;
 
+#ifdef PRIVATE_USER_PATH
+	char buf[1024];
+#endif /* PRIVATE_USER_PATH */
 
 	/*** Free everything ***/
 
@@ -96,6 +96,7 @@ void init_file_paths(char *path)
 	string_free(ANGBAND_DIR_FILE);
 	string_free(ANGBAND_DIR_HELP);
 	string_free(ANGBAND_DIR_INFO);
+	string_free(ANGBAND_DIR_PREF);
 	string_free(ANGBAND_DIR_SAVE);
 	string_free(ANGBAND_DIR_USER);
 	string_free(ANGBAND_DIR_XTRA);
@@ -123,6 +124,7 @@ void init_file_paths(char *path)
 	ANGBAND_DIR_FILE = string_make("");
 	ANGBAND_DIR_HELP = string_make("");
 	ANGBAND_DIR_INFO = string_make("");
+	ANGBAND_DIR_PREF = string_make("");
 	ANGBAND_DIR_SAVE = string_make("");
 	ANGBAND_DIR_USER = string_make("");
 	ANGBAND_DIR_XTRA = string_make("");
@@ -166,12 +168,28 @@ void init_file_paths(char *path)
 	ANGBAND_DIR_INFO = string_make(path);
 
 	/* Build a path name */
+	strcpy(tail, "pref");
+	ANGBAND_DIR_PREF = string_make(path);
+
+	/* Build a path name */
 	strcpy(tail, "save");
 	ANGBAND_DIR_SAVE = string_make(path);
+
+#ifdef PRIVATE_USER_PATH
+
+	/* Build the path to the user specific directory */
+	path_build(buf, 1024, PRIVATE_USER_PATH, VERSION_NAME);
+
+	/* Build a relative path name */
+	ANGBAND_DIR_USER = string_make(buf);
+
+#else /* PRIVATE_USER_PATH */
 
 	/* Build a path name */
 	strcpy(tail, "user");
 	ANGBAND_DIR_USER = string_make(path);
+
+#endif /* PRIVATE_USER_PATH */
 
 	/* Build a path name */
 	strcpy(tail, "xtra");
@@ -309,15 +327,15 @@ static errr init_f_info_raw(int fd)
 	header test;
 
 	/* Read and Verify the header */
-	if (fd_read(fd, (char *) (&test), sizeof(header)) ||
-		(test.v_major != f_head->v_major) ||
-		(test.v_minor != f_head->v_minor) ||
-		(test.v_patch != f_head->v_patch) ||
-		(test.v_extra != f_head->v_extra) ||
-		(test.info_num != f_head->info_num) ||
-		(test.info_len != f_head->info_len) ||
-		(test.head_size != f_head->head_size) ||
-		(test.info_size != f_head->info_size))
+	if (fd_read(fd, (char*)(&test), sizeof(header)) ||
+	    (test.v_major != f_head->v_major) ||
+	    (test.v_minor != f_head->v_minor) ||
+	    (test.v_patch != f_head->v_patch) ||
+	    (test.v_extra != f_head->v_extra) ||
+	    (test.info_num != f_head->info_num) ||
+	    (test.info_len != f_head->info_len) ||
+	    (test.head_size != f_head->head_size) ||
+	    (test.info_size != f_head->info_size))
 	{
 		/* Error */
 		return (-1);
@@ -332,14 +350,14 @@ static errr init_f_info_raw(int fd)
 	C_MAKE(f_info, f_head->info_num, feature_type);
 
 	/* Read the "f_info" array */
-	fd_read(fd, (char *) (f_info), f_head->info_size);
+	(void)fd_read(fd, (char*)(f_info), f_head->info_size);
 
 
 	/* Allocate the "f_name" array */
 	C_MAKE(f_name, f_head->name_size, char);
 
 	/* Read the "f_name" array */
-	fd_read(fd, (char *) (f_name), f_head->name_size);
+	(void)fd_read(fd, (char*)(f_name), f_head->name_size);
 
 
 #ifndef DELAY_LOAD_F_TEXT
@@ -348,7 +366,7 @@ static errr init_f_info_raw(int fd)
 	C_MAKE(f_text, f_head->text_size, char);
 
 	/* Read the "f_text" array */
-	fd_read(fd, (char *) (f_text), f_head->text_size);
+	(void)fd_read(fd, (char*)(f_text), f_head->text_size);
 
 #endif /* DELAY_LOAD_F_TEXT */
 
@@ -423,11 +441,10 @@ static errr init_f_info(void)
 			err = init_f_info_raw(fd);
 
 		/* Close it */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 
 		/* Success */
-		if (!err)
-			return (0);
+		if (!err) return (0);
 
 #if 0
 		/* Information */
@@ -460,8 +477,7 @@ static errr init_f_info(void)
 	fp = my_fopen(buf, "r");
 
 	/* Parse it */
-	if (!fp)
-		quit("Cannot open 'f_info.txt' file.");
+	if (!fp) quit("Cannot open 'f_info.txt' file.");
 
 	/* Parse the file */
 	err = init_f_info_txt(fp, buf);
@@ -475,29 +491,16 @@ static errr init_f_info(void)
 		cptr oops;
 
 		/* Error string */
-		oops = (((err > 0) &&
-			(err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
-
-#if 1 /* TNB */
+		oops = (((err > 0) && (err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
 
 		/* Oops */
-		quit_fmt("Error %d at line %d of 'f_info.txt'.\n"
-			"Record %d contains a '%s' error.\n" "Parsing '%s'.", err,
-			error_line, error_idx, oops, buf);
-
-#else /* TNB */
-
-		/* Oops */
-		msg_format("Error %d at line %d of 'f_info.txt'.", err,
-			error_line);
+		msg_format("Error %d at line %d of 'f_info.txt'.", err, error_line);
 		msg_format("Record %d contains a '%s' error.", error_idx, oops);
 		msg_format("Parsing '%s'.", buf);
 		msg_print(NULL);
 
 		/* Quit */
 		quit("Error in 'f_info.txt' file.");
-
-#endif /* TNB */
 	}
 
 
@@ -510,7 +513,7 @@ static errr init_f_info(void)
 	path_build(buf, 1024, ANGBAND_DIR_DATA, "f_info.raw");
 
 	/* Kill the old file */
-	(void) fd_kill(buf);
+	(void)fd_kill(buf);
 
 	/* Attempt to create the raw file */
 	fd = fd_make(buf, mode);
@@ -519,19 +522,19 @@ static errr init_f_info(void)
 	if (fd >= 0)
 	{
 		/* Dump it */
-		fd_write(fd, (char *) (f_head), f_head->head_size);
+		(void)fd_write(fd, (char*)(f_head), f_head->head_size);
 
 		/* Dump the "f_info" array */
-		fd_write(fd, (char *) (f_info), f_head->info_size);
+		(void)fd_write(fd, (char*)(f_info), f_head->info_size);
 
 		/* Dump the "f_name" array */
-		fd_write(fd, (char *) (f_name), f_head->name_size);
+		(void)fd_write(fd, (char*)(f_name), f_head->name_size);
 
 		/* Dump the "f_text" array */
-		fd_write(fd, (char *) (f_text), f_head->text_size);
+		(void)fd_write(fd, (char*)(f_text), f_head->text_size);
 
 		/* Close */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 	}
 
 
@@ -548,7 +551,7 @@ static errr init_f_info(void)
 	fake_name_size = 0;
 	fake_text_size = 0;
 
-#endif /* ALLOW_TEMPLATES */
+#endif	/* ALLOW_TEMPLATES */
 
 
 	/*** Load the binary image file ***/
@@ -560,18 +563,16 @@ static errr init_f_info(void)
 	fd = fd_open(buf, O_RDONLY);
 
 	/* Process existing "raw" file */
-	if (fd < 0)
-		quit("Cannot load 'f_info.raw' file.");
+	if (fd < 0) quit("Cannot load 'f_info.raw' file.");
 
 	/* Attempt to parse the "raw" file */
 	err = init_f_info_raw(fd);
 
 	/* Close it */
-	(void) fd_close(fd);
+	(void)fd_close(fd);
 
 	/* Error */
-	if (err)
-		quit("Cannot parse 'f_info.raw' file.");
+	if (err) quit("Cannot parse 'f_info.raw' file.");
 
 	/* Success */
 	return (0);
@@ -586,15 +587,15 @@ static errr init_k_info_raw(int fd)
 	header test;
 
 	/* Read and Verify the header */
-	if (fd_read(fd, (char *) (&test), sizeof(header)) ||
-		(test.v_major != k_head->v_major) ||
-		(test.v_minor != k_head->v_minor) ||
-		(test.v_patch != k_head->v_patch) ||
-		(test.v_extra != k_head->v_extra) ||
-		(test.info_num != k_head->info_num) ||
-		(test.info_len != k_head->info_len) ||
-		(test.head_size != k_head->head_size) ||
-		(test.info_size != k_head->info_size))
+	if (fd_read(fd, (char*)(&test), sizeof(header)) ||
+	    (test.v_major != k_head->v_major) ||
+	    (test.v_minor != k_head->v_minor) ||
+	    (test.v_patch != k_head->v_patch) ||
+	    (test.v_extra != k_head->v_extra) ||
+	    (test.info_num != k_head->info_num) ||
+	    (test.info_len != k_head->info_len) ||
+	    (test.head_size != k_head->head_size) ||
+	    (test.info_size != k_head->info_size))
 	{
 		/* Error */
 		return (-1);
@@ -608,14 +609,14 @@ static errr init_k_info_raw(int fd)
 	C_MAKE(k_info, k_head->info_num, object_kind);
 
 	/* Read the "k_info" array */
-	fd_read(fd, (char *) (k_info), k_head->info_size);
+	(void)fd_read(fd, (char*)(k_info), k_head->info_size);
 
 
 	/* Allocate the "k_name" array */
 	C_MAKE(k_name, k_head->name_size, char);
 
 	/* Read the "k_name" array */
-	fd_read(fd, (char *) (k_name), k_head->name_size);
+	(void)fd_read(fd, (char*)(k_name), k_head->name_size);
 
 
 #ifndef DELAY_LOAD_K_TEXT
@@ -624,7 +625,7 @@ static errr init_k_info_raw(int fd)
 	C_MAKE(k_text, k_head->text_size, char);
 
 	/* Read the "k_text" array */
-	fd_read(fd, (char *) (k_text), k_head->text_size);
+	(void)fd_read(fd, (char*)(k_text), k_head->text_size);
 
 #endif /* DELAY_LOAD_K_TEXT */
 
@@ -697,14 +698,13 @@ static errr init_k_info(void)
 			err = init_k_info_raw(fd);
 
 		/* Close it */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 
 		/* Success */
 		if (!err)
 		{
 #ifdef USE_SCRIPT
-			if (init_object_kind_list_callback())
-				return (0);
+			if (init_object_kind_list_callback()) return (0);
 #endif /* USE_SCRIPT */
 
 			return (0);
@@ -741,8 +741,7 @@ static errr init_k_info(void)
 	fp = my_fopen(buf, "r");
 
 	/* Parse it */
-	if (!fp)
-		quit("Cannot open 'k_info.txt' file.");
+	if (!fp) quit("Cannot open 'k_info.txt' file.");
 
 	/* Parse the file */
 	err = init_k_info_txt(fp, buf);
@@ -756,29 +755,16 @@ static errr init_k_info(void)
 		cptr oops;
 
 		/* Error string */
-		oops = (((err > 0) &&
-			(err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
-
-#if 1 /* TNB */
+		oops = (((err > 0) && (err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
 
 		/* Oops */
-		quit_fmt("Error %d at line %d of 'k_info.txt'.\n"
-			"Record %d contains a '%s' error.\n" "Parsing '%s'.", err,
-			error_line, error_idx, oops, buf);
-
-#else /* TNB */
-
-		/* Oops */
-		msg_format("Error %d at line %d of 'k_info.txt'.", err,
-			error_line);
+		msg_format("Error %d at line %d of 'k_info.txt'.", err, error_line);
 		msg_format("Record %d contains a '%s' error.", error_idx, oops);
 		msg_format("Parsing '%s'.", buf);
 		msg_print(NULL);
 
 		/* Quit */
 		quit("Error in 'k_info.txt' file.");
-
-#endif /* TNB */
 	}
 
 
@@ -791,7 +777,7 @@ static errr init_k_info(void)
 	path_build(buf, 1024, ANGBAND_DIR_DATA, "k_info.raw");
 
 	/* Kill the old file */
-	(void) fd_kill(buf);
+	(void)fd_kill(buf);
 
 	/* Attempt to create the raw file */
 	fd = fd_make(buf, mode);
@@ -800,19 +786,19 @@ static errr init_k_info(void)
 	if (fd >= 0)
 	{
 		/* Dump it */
-		fd_write(fd, (char *) (k_head), k_head->head_size);
+		(void)fd_write(fd, (char*)(k_head), k_head->head_size);
 
 		/* Dump the "k_info" array */
-		fd_write(fd, (char *) (k_info), k_head->info_size);
+		(void)fd_write(fd, (char*)(k_info), k_head->info_size);
 
 		/* Dump the "k_name" array */
-		fd_write(fd, (char *) (k_name), k_head->name_size);
+		(void)fd_write(fd, (char*)(k_name), k_head->name_size);
 
 		/* Dump the "k_text" array */
-		fd_write(fd, (char *) (k_text), k_head->text_size);
+		(void)fd_write(fd, (char*)(k_text), k_head->text_size);
 
 		/* Close */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 	}
 
 
@@ -829,7 +815,7 @@ static errr init_k_info(void)
 	fake_name_size = 0;
 	fake_text_size = 0;
 
-#endif /* ALLOW_TEMPLATES */
+#endif	/* ALLOW_TEMPLATES */
 
 
 	/*** Load the binary image file ***/
@@ -841,23 +827,20 @@ static errr init_k_info(void)
 	fd = fd_open(buf, O_RDONLY);
 
 	/* Process existing "raw" file */
-	if (fd < 0)
-		quit("Cannot load 'k_info.raw' file.");
+	if (fd < 0) quit("Cannot load 'k_info.raw' file.");
 
 	/* Attempt to parse the "raw" file */
 	err = init_k_info_raw(fd);
 
 	/* Close it */
-	(void) fd_close(fd);
+	(void)fd_close(fd);
 
 	/* Error */
-	if (err)
-		quit("Cannot parse 'k_info.raw' file.");
+	if (err) quit("Cannot parse 'k_info.raw' file.");
 
 
 #ifdef USE_SCRIPT
-	if (init_object_kind_list_callback())
-		return (0);
+	if (init_object_kind_list_callback()) return (0);
 #endif /* USE_SCRIPT */
 
 	/* Success */
@@ -874,15 +857,15 @@ static errr init_a_info_raw(int fd)
 	header test;
 
 	/* Read and Verify the header */
-	if (fd_read(fd, (char *) (&test), sizeof(header)) ||
-		(test.v_major != a_head->v_major) ||
-		(test.v_minor != a_head->v_minor) ||
-		(test.v_patch != a_head->v_patch) ||
-		(test.v_extra != a_head->v_extra) ||
-		(test.info_num != a_head->info_num) ||
-		(test.info_len != a_head->info_len) ||
-		(test.head_size != a_head->head_size) ||
-		(test.info_size != a_head->info_size))
+	if (fd_read(fd, (char*)(&test), sizeof(header)) ||
+	    (test.v_major != a_head->v_major) ||
+	    (test.v_minor != a_head->v_minor) ||
+	    (test.v_patch != a_head->v_patch) ||
+	    (test.v_extra != a_head->v_extra) ||
+	    (test.info_num != a_head->info_num) ||
+	    (test.info_len != a_head->info_len) ||
+	    (test.head_size != a_head->head_size) ||
+	    (test.info_size != a_head->info_size))
 	{
 		/* Error */
 		return (-1);
@@ -897,14 +880,14 @@ static errr init_a_info_raw(int fd)
 	C_MAKE(a_info, a_head->info_num, artifact_type);
 
 	/* Read the "a_info" array */
-	fd_read(fd, (char *) (a_info), a_head->info_size);
+	(void)fd_read(fd, (char*)(a_info), a_head->info_size);
 
 
 	/* Allocate the "a_name" array */
 	C_MAKE(a_name, a_head->name_size, char);
 
 	/* Read the "a_name" array */
-	fd_read(fd, (char *) (a_name), a_head->name_size);
+	(void)fd_read(fd, (char*)(a_name), a_head->name_size);
 
 
 #ifndef DELAY_LOAD_A_TEXT
@@ -913,7 +896,7 @@ static errr init_a_info_raw(int fd)
 	C_MAKE(a_text, a_head->text_size, char);
 
 	/* Read the "a_text" array */
-	fd_read(fd, (char *) (a_text), a_head->text_size);
+	(void)fd_read(fd, (char*)(a_text), a_head->text_size);
 
 #endif /* DELAY_LOAD_A_TEXT */
 
@@ -988,11 +971,10 @@ static errr init_a_info(void)
 			err = init_a_info_raw(fd);
 
 		/* Close it */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 
 		/* Success */
-		if (!err)
-			return (0);
+		if (!err) return (0);
 
 #if 0
 		/* Information */
@@ -1025,8 +1007,7 @@ static errr init_a_info(void)
 	fp = my_fopen(buf, "r");
 
 	/* Parse it */
-	if (!fp)
-		quit("Cannot open 'a_info.txt' file.");
+	if (!fp) quit("Cannot open 'a_info.txt' file.");
 
 	/* Parse the file */
 	err = init_a_info_txt(fp, buf);
@@ -1040,29 +1021,16 @@ static errr init_a_info(void)
 		cptr oops;
 
 		/* Error string */
-		oops = (((err > 0) &&
-			(err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
-
-#if 1 /* TNB */
+		oops = (((err > 0) && (err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
 
 		/* Oops */
-		quit_fmt("Error %d at line %d of 'a_info.txt'.\n"
-			"Record %d contains a '%s' error.\n" "Parsing '%s'.", err,
-			error_line, error_idx, oops, buf);
-
-#else /* TNB */
-
-		/* Oops */
-		msg_format("Error %d at line %d of 'a_info.txt'.", err,
-			error_line);
+		msg_format("Error %d at line %d of 'a_info.txt'.", err, error_line);
 		msg_format("Record %d contains a '%s' error.", error_idx, oops);
 		msg_format("Parsing '%s'.", buf);
 		msg_print(NULL);
 
 		/* Quit */
 		quit("Error in 'a_info.txt' file.");
-
-#endif /* TNB */
 	}
 
 
@@ -1075,7 +1043,7 @@ static errr init_a_info(void)
 	path_build(buf, 1024, ANGBAND_DIR_DATA, "a_info.raw");
 
 	/* Kill the old file */
-	(void) fd_kill(buf);
+	(void)fd_kill(buf);
 
 	/* Attempt to create the raw file */
 	fd = fd_make(buf, mode);
@@ -1084,19 +1052,19 @@ static errr init_a_info(void)
 	if (fd >= 0)
 	{
 		/* Dump it */
-		fd_write(fd, (char *) (a_head), a_head->head_size);
+		(void)fd_write(fd, (char*)(a_head), a_head->head_size);
 
 		/* Dump the "a_info" array */
-		fd_write(fd, (char *) (a_info), a_head->info_size);
+		(void)fd_write(fd, (char*)(a_info), a_head->info_size);
 
 		/* Dump the "a_name" array */
-		fd_write(fd, (char *) (a_name), a_head->name_size);
+		(void)fd_write(fd, (char*)(a_name), a_head->name_size);
 
 		/* Dump the "a_text" array */
-		fd_write(fd, (char *) (a_text), a_head->text_size);
+		(void)fd_write(fd, (char*)(a_text), a_head->text_size);
 
 		/* Close */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 	}
 
 
@@ -1113,7 +1081,7 @@ static errr init_a_info(void)
 	fake_name_size = 0;
 	fake_text_size = 0;
 
-#endif /* ALLOW_TEMPLATES */
+#endif	/* ALLOW_TEMPLATES */
 
 
 	/*** Load the binary image file ***/
@@ -1125,18 +1093,16 @@ static errr init_a_info(void)
 	fd = fd_open(buf, O_RDONLY);
 
 	/* Process existing "raw" file */
-	if (fd < 0)
-		quit("Cannot open 'a_info.raw' file.");
+	if (fd < 0) quit("Cannot open 'a_info.raw' file.");
 
 	/* Attempt to parse the "raw" file */
 	err = init_a_info_raw(fd);
 
 	/* Close it */
-	(void) fd_close(fd);
+	(void)fd_close(fd);
 
 	/* Error */
-	if (err)
-		quit("Cannot parse 'a_info.raw' file.");
+	if (err) quit("Cannot parse 'a_info.raw' file.");
 
 	/* Success */
 	return (0);
@@ -1152,15 +1118,15 @@ static errr init_e_info_raw(int fd)
 	header test;
 
 	/* Read and Verify the header */
-	if (fd_read(fd, (char *) (&test), sizeof(header)) ||
-		(test.v_major != e_head->v_major) ||
-		(test.v_minor != e_head->v_minor) ||
-		(test.v_patch != e_head->v_patch) ||
-		(test.v_extra != e_head->v_extra) ||
-		(test.info_num != e_head->info_num) ||
-		(test.info_len != e_head->info_len) ||
-		(test.head_size != e_head->head_size) ||
-		(test.info_size != e_head->info_size))
+	if (fd_read(fd, (char*)(&test), sizeof(header)) ||
+	    (test.v_major != e_head->v_major) ||
+	    (test.v_minor != e_head->v_minor) ||
+	    (test.v_patch != e_head->v_patch) ||
+	    (test.v_extra != e_head->v_extra) ||
+	    (test.info_num != e_head->info_num) ||
+	    (test.info_len != e_head->info_len) ||
+	    (test.head_size != e_head->head_size) ||
+	    (test.info_size != e_head->info_size))
 	{
 		/* Error */
 		return (-1);
@@ -1175,14 +1141,14 @@ static errr init_e_info_raw(int fd)
 	C_MAKE(e_info, e_head->info_num, ego_item_type);
 
 	/* Read the "e_info" array */
-	fd_read(fd, (char *) (e_info), e_head->info_size);
+	(void)fd_read(fd, (char*)(e_info), e_head->info_size);
 
 
 	/* Allocate the "e_name" array */
 	C_MAKE(e_name, e_head->name_size, char);
 
 	/* Read the "e_name" array */
-	fd_read(fd, (char *) (e_name), e_head->name_size);
+	(void)fd_read(fd, (char*)(e_name), e_head->name_size);
 
 
 #ifndef DELAY_LOAD_E_TEXT
@@ -1191,7 +1157,7 @@ static errr init_e_info_raw(int fd)
 	C_MAKE(e_text, e_head->text_size, char);
 
 	/* Read the "e_text" array */
-	fd_read(fd, (char *) (e_text), e_head->text_size);
+	(void)fd_read(fd, (char*)(e_text), e_head->text_size);
 
 #endif /* DELAY_LOAD_E_TEXT */
 
@@ -1268,11 +1234,10 @@ static errr init_e_info(void)
 			err = init_e_info_raw(fd);
 
 		/* Close it */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 
 		/* Success */
-		if (!err)
-			return (0);
+		if (!err) return (0);
 
 #if 0
 		/* Information */
@@ -1305,8 +1270,7 @@ static errr init_e_info(void)
 	fp = my_fopen(buf, "r");
 
 	/* Parse it */
-	if (!fp)
-		quit("Cannot open 'e_info.txt' file.");
+	if (!fp) quit("Cannot open 'e_info.txt' file.");
 
 	/* Parse the file */
 	err = init_e_info_txt(fp, buf);
@@ -1320,29 +1284,16 @@ static errr init_e_info(void)
 		cptr oops;
 
 		/* Error string */
-		oops = (((err > 0) &&
-			(err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
-
-#if 1 /* TNB */
+		oops = (((err > 0) && (err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
 
 		/* Oops */
-		quit_fmt("Error %d at line %d of 'e_info.txt'.\n"
-			"Record %d contains a '%s' error.\n" "Parsing '%s'.", err,
-			error_line, error_idx, oops, buf);
-
-#else /* TNB */
-
-		/* Oops */
-		msg_format("Error %d at line %d of 'e_info.txt'.", err,
-			error_line);
+		msg_format("Error %d at line %d of 'e_info.txt'.", err, error_line);
 		msg_format("Record %d contains a '%s' error.", error_idx, oops);
 		msg_format("Parsing '%s'.", buf);
 		msg_print(NULL);
 
 		/* Quit */
 		quit("Error in 'e_info.txt' file.");
-
-#endif /* TNB */
 	}
 
 
@@ -1355,7 +1306,7 @@ static errr init_e_info(void)
 	path_build(buf, 1024, ANGBAND_DIR_DATA, "e_info.raw");
 
 	/* Kill the old file */
-	(void) fd_kill(buf);
+	(void)fd_kill(buf);
 
 	/* Attempt to create the raw file */
 	fd = fd_make(buf, mode);
@@ -1364,19 +1315,19 @@ static errr init_e_info(void)
 	if (fd >= 0)
 	{
 		/* Dump it */
-		fd_write(fd, (char *) (e_head), e_head->head_size);
+		(void)fd_write(fd, (char*)(e_head), e_head->head_size);
 
 		/* Dump the "e_info" array */
-		fd_write(fd, (char *) (e_info), e_head->info_size);
+		(void)fd_write(fd, (char*)(e_info), e_head->info_size);
 
 		/* Dump the "e_name" array */
-		fd_write(fd, (char *) (e_name), e_head->name_size);
+		(void)fd_write(fd, (char*)(e_name), e_head->name_size);
 
 		/* Dump the "e_text" array */
-		fd_write(fd, (char *) (e_text), e_head->text_size);
+		(void)fd_write(fd, (char*)(e_text), e_head->text_size);
 
 		/* Close */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 	}
 
 
@@ -1393,7 +1344,7 @@ static errr init_e_info(void)
 	fake_name_size = 0;
 	fake_text_size = 0;
 
-#endif /* ALLOW_TEMPLATES */
+#endif	/* ALLOW_TEMPLATES */
 
 
 	/*** Load the binary image file ***/
@@ -1405,18 +1356,16 @@ static errr init_e_info(void)
 	fd = fd_open(buf, O_RDONLY);
 
 	/* Process existing "raw" file */
-	if (fd < 0)
-		quit("Cannot load 'e_info.raw' file.");
+	if (fd < 0) quit("Cannot load 'e_info.raw' file.");
 
 	/* Attempt to parse the "raw" file */
 	err = init_e_info_raw(fd);
 
 	/* Close it */
-	(void) fd_close(fd);
+	(void)fd_close(fd);
 
 	/* Error */
-	if (err)
-		quit("Cannot parse 'e_info.raw' file.");
+	if (err) quit("Cannot parse 'e_info.raw' file.");
 
 	/* Success */
 	return (0);
@@ -1432,15 +1381,15 @@ static errr init_r_info_raw(int fd)
 	header test;
 
 	/* Read and Verify the header */
-	if (fd_read(fd, (char *) (&test), sizeof(header)) ||
-		(test.v_major != r_head->v_major) ||
-		(test.v_minor != r_head->v_minor) ||
-		(test.v_patch != r_head->v_patch) ||
-		(test.v_extra != r_head->v_extra) ||
-		(test.info_num != r_head->info_num) ||
-		(test.info_len != r_head->info_len) ||
-		(test.head_size != r_head->head_size) ||
-		(test.info_size != r_head->info_size))
+	if (fd_read(fd, (char*)(&test), sizeof(header)) ||
+	    (test.v_major != r_head->v_major) ||
+	    (test.v_minor != r_head->v_minor) ||
+	    (test.v_patch != r_head->v_patch) ||
+	    (test.v_extra != r_head->v_extra) ||
+	    (test.info_num != r_head->info_num) ||
+	    (test.info_len != r_head->info_len) ||
+	    (test.head_size != r_head->head_size) ||
+	    (test.info_size != r_head->info_size))
 	{
 		/* Error */
 		return (-1);
@@ -1455,14 +1404,14 @@ static errr init_r_info_raw(int fd)
 	C_MAKE(r_info, r_head->info_num, monster_race);
 
 	/* Read the "r_info" array */
-	fd_read(fd, (char *) (r_info), r_head->info_size);
+	(void)fd_read(fd, (char*)(r_info), r_head->info_size);
 
 
 	/* Allocate the "r_name" array */
 	C_MAKE(r_name, r_head->name_size, char);
 
 	/* Read the "r_name" array */
-	fd_read(fd, (char *) (r_name), r_head->name_size);
+	(void)fd_read(fd, (char*)(r_name), r_head->name_size);
 
 
 #ifndef DELAY_LOAD_R_TEXT
@@ -1471,7 +1420,7 @@ static errr init_r_info_raw(int fd)
 	C_MAKE(r_text, r_head->text_size, char);
 
 	/* Read the "r_text" array */
-	fd_read(fd, (char *) (r_text), r_head->text_size);
+	(void)fd_read(fd, (char*)(r_text), r_head->text_size);
 
 #endif /* DELAY_LOAD_R_TEXT */
 
@@ -1545,11 +1494,10 @@ static errr init_r_info(void)
 			err = init_r_info_raw(fd);
 
 		/* Close it */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 
 		/* Success */
-		if (!err)
-			return (0);
+		if (!err) return (0);
 
 #if 0
 		/* Information */
@@ -1582,8 +1530,7 @@ static errr init_r_info(void)
 	fp = my_fopen(buf, "r");
 
 	/* Parse it */
-	if (!fp)
-		quit("Cannot open 'r_info.txt' file.");
+	if (!fp) quit("Cannot open 'r_info.txt' file.");
 
 	/* Parse the file */
 	err = init_r_info_txt(fp, buf);
@@ -1597,29 +1544,16 @@ static errr init_r_info(void)
 		cptr oops;
 
 		/* Error string */
-		oops = (((err > 0) &&
-			(err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
-
-#if 1 /* TNB */
+		oops = (((err > 0) && (err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
 
 		/* Oops */
-		quit_fmt("Error %d at line %d of 'r_info.txt'.\n"
-			"Record %d contains a '%s' error.\n" "Parsing '%s'.", err,
-			error_line, error_idx, oops, buf);
-
-#else /* TNB */
-
-		/* Oops */
-		msg_format("Error %d at line %d of 'r_info.txt'.", err,
-			error_line);
+		msg_format("Error %d at line %d of 'r_info.txt'.", err, error_line);
 		msg_format("Record %d contains a '%s' error.", error_idx, oops);
 		msg_format("Parsing '%s'.", buf);
 		msg_print(NULL);
 
 		/* Quit */
 		quit("Error in 'r_info.txt' file.");
-
-#endif /* TNB */
 	}
 
 
@@ -1632,7 +1566,7 @@ static errr init_r_info(void)
 	path_build(buf, 1024, ANGBAND_DIR_DATA, "r_info.raw");
 
 	/* Kill the old file */
-	(void) fd_kill(buf);
+	(void)fd_kill(buf);
 
 	/* Attempt to create the raw file */
 	fd = fd_make(buf, mode);
@@ -1641,19 +1575,19 @@ static errr init_r_info(void)
 	if (fd >= 0)
 	{
 		/* Dump it */
-		fd_write(fd, (char *) (r_head), r_head->head_size);
+		(void)fd_write(fd, (char*)(r_head), r_head->head_size);
 
 		/* Dump the "r_info" array */
-		fd_write(fd, (char *) (r_info), r_head->info_size);
+		(void)fd_write(fd, (char*)(r_info), r_head->info_size);
 
 		/* Dump the "r_name" array */
-		fd_write(fd, (char *) (r_name), r_head->name_size);
+		(void)fd_write(fd, (char*)(r_name), r_head->name_size);
 
 		/* Dump the "r_text" array */
-		fd_write(fd, (char *) (r_text), r_head->text_size);
+		(void)fd_write(fd, (char*)(r_text), r_head->text_size);
 
 		/* Close */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 	}
 
 
@@ -1670,7 +1604,7 @@ static errr init_r_info(void)
 	fake_name_size = 0;
 	fake_text_size = 0;
 
-#endif /* ALLOW_TEMPLATES */
+#endif	/* ALLOW_TEMPLATES */
 
 
 	/*** Load the binary image file ***/
@@ -1682,18 +1616,16 @@ static errr init_r_info(void)
 	fd = fd_open(buf, O_RDONLY);
 
 	/* Process existing "raw" file */
-	if (fd < 0)
-		quit("Cannot load 'r_info.raw' file.");
+	if (fd < 0) quit("Cannot load 'r_info.raw' file.");
 
 	/* Attempt to parse the "raw" file */
 	err = init_r_info_raw(fd);
 
 	/* Close it */
-	(void) fd_close(fd);
+	(void)fd_close(fd);
 
 	/* Error */
-	if (err)
-		quit("Cannot parse 'r_info.raw' file.");
+	if (err) quit("Cannot parse 'r_info.raw' file.");
 
 	/* Success */
 	return (0);
@@ -1709,15 +1641,15 @@ static errr init_v_info_raw(int fd)
 	header test;
 
 	/* Read and Verify the header */
-	if (fd_read(fd, (char *) (&test), sizeof(header)) ||
-		(test.v_major != v_head->v_major) ||
-		(test.v_minor != v_head->v_minor) ||
-		(test.v_patch != v_head->v_patch) ||
-		(test.v_extra != v_head->v_extra) ||
-		(test.info_num != v_head->info_num) ||
-		(test.info_len != v_head->info_len) ||
-		(test.head_size != v_head->head_size) ||
-		(test.info_size != v_head->info_size))
+	if (fd_read(fd, (char*)(&test), sizeof(header)) ||
+	    (test.v_major != v_head->v_major) ||
+	    (test.v_minor != v_head->v_minor) ||
+	    (test.v_patch != v_head->v_patch) ||
+	    (test.v_extra != v_head->v_extra) ||
+	    (test.info_num != v_head->info_num) ||
+	    (test.info_len != v_head->info_len) ||
+	    (test.head_size != v_head->head_size) ||
+	    (test.info_size != v_head->info_size))
 	{
 		/* Error */
 		return (-1);
@@ -1732,14 +1664,14 @@ static errr init_v_info_raw(int fd)
 	C_MAKE(v_info, v_head->info_num, vault_type);
 
 	/* Read the "v_info" array */
-	fd_read(fd, (char *) (v_info), v_head->info_size);
+	(void)fd_read(fd, (char*)(v_info), v_head->info_size);
 
 
 	/* Allocate the "v_name" array */
 	C_MAKE(v_name, v_head->name_size, char);
 
 	/* Read the "v_name" array */
-	fd_read(fd, (char *) (v_name), v_head->name_size);
+	(void)fd_read(fd, (char*)(v_name), v_head->name_size);
 
 
 #ifndef DELAY_LOAD_V_TEXT
@@ -1748,7 +1680,7 @@ static errr init_v_info_raw(int fd)
 	C_MAKE(v_text, v_head->text_size, char);
 
 	/* Read the "v_text" array */
-	fd_read(fd, (char *) (v_text), v_head->text_size);
+	(void)fd_read(fd, (char*)(v_text), v_head->text_size);
 
 #endif /* DELAY_LOAD_V_TEXT */
 
@@ -1769,7 +1701,7 @@ errr init_v_info(void)
 
 	int mode = 0644;
 
-	errr err;
+	errr err = 0;
 
 	FILE *fp;
 
@@ -1821,11 +1753,10 @@ errr init_v_info(void)
 			err = init_v_info_raw(fd);
 
 		/* Close it */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 
 		/* Success */
-		if (!err)
-			return (0);
+		if (!err) return (0);
 
 #if 0
 		/* Information */
@@ -1858,8 +1789,7 @@ errr init_v_info(void)
 	fp = my_fopen(buf, "r");
 
 	/* Parse it */
-	if (!fp)
-		quit("Cannot open 'v_info.txt' file.");
+	if (!fp) quit("Cannot open 'v_info.txt' file.");
 
 	/* Parse the file */
 	err = init_v_info_txt(fp, buf, TRUE);
@@ -1873,29 +1803,16 @@ errr init_v_info(void)
 		cptr oops;
 
 		/* Error string */
-		oops = (((err > 0) &&
-			(err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
-
-#if 1 /* TNB */
+		oops = (((err > 0) && (err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
 
 		/* Oops */
-		quit_fmt("Error %d at line %d of 'v_info.txt'.\n"
-			"Record %d contains a '%s' error.\n" "Parsing '%s'.", err,
-			error_line, error_idx, oops, buf);
-
-#else /* TNB */
-
-		/* Oops */
-		msg_format("Error %d at line %d of 'v_info.txt'.", err,
-			error_line);
+		msg_format("Error %d at line %d of 'v_info.txt'.", err, error_line);
 		msg_format("Record %d contains a '%s' error.", error_idx, oops);
 		msg_format("Parsing '%s'.", buf);
 		msg_print(NULL);
 
 		/* Quit */
 		quit("Error in 'v_info.txt' file.");
-
-#endif /* TNb */
 	}
 
 
@@ -1908,7 +1825,7 @@ errr init_v_info(void)
 	path_build(buf, 1024, ANGBAND_DIR_DATA, "v_info.raw");
 
 	/* Kill the old file */
-	(void) fd_kill(buf);
+	(void)fd_kill(buf);
 
 	/* Attempt to create the raw file */
 	fd = fd_make(buf, mode);
@@ -1917,19 +1834,19 @@ errr init_v_info(void)
 	if (fd >= 0)
 	{
 		/* Dump it */
-		fd_write(fd, (char *) (v_head), v_head->head_size);
+		(void)fd_write(fd, (char*)(v_head), v_head->head_size);
 
 		/* Dump the "v_info" array */
-		fd_write(fd, (char *) (v_info), v_head->info_size);
+		(void)fd_write(fd, (char*)(v_info), v_head->info_size);
 
 		/* Dump the "v_name" array */
-		fd_write(fd, (char *) (v_name), v_head->name_size);
+		(void)fd_write(fd, (char*)(v_name), v_head->name_size);
 
 		/* Dump the "v_text" array */
-		fd_write(fd, (char *) (v_text), v_head->text_size);
+		(void)fd_write(fd, (char*)(v_text), v_head->text_size);
 
 		/* Close */
-		(void) fd_close(fd);
+		(void)fd_close(fd);
 	}
 
 
@@ -1958,540 +1875,136 @@ errr init_v_info(void)
 	fd = fd_open(buf, O_RDONLY);
 
 	/* Process existing "raw" file */
-	if (fd < 0)
-		quit("Cannot load 'v_info.raw' file.");
+	if (fd < 0) quit("Cannot load 'v_info.raw' file.");
 
 	/* Attempt to parse the "raw" file */
 	err = init_v_info_raw(fd);
 
 	/* Close it */
-	(void) fd_close(fd);
+	(void)fd_close(fd);
 
 	/* Error */
-	if (err)
-		quit("Cannot parse 'v_info.raw' file.");
+	if (err) quit("Cannot parse 'v_info.raw' file.");
 
 	/* Success */
 	return (0);
 }
 
+/*
+ * Initialize the "wild_choice_tree" array and the
+ * "wild_gen_data" array.
+ *
+ */
+errr init_w_info(void)
+{
+	errr err;
+
+	FILE *fp;
+
+	/* General buffer */
+	char buf[1024];
 
 
-/*** Initialize others ***/
+	/* Later must add in raw file support later. */
+	C_MAKE(wild_choice_tree, max_w_node, wild_choice_tree_type);
+	C_MAKE(wild_gen_data, max_w_block, wild_gen_data_type);
+	C_MAKE(wild_temp_dist, max_wild_size, byte);
+
+	/*** Load the ascii template file ***/
+
+	/* Build the filename */
+	path_build(buf, 1024, ANGBAND_DIR_EDIT, "w_info.txt");
+
+	/* Open the file */
+	fp = my_fopen(buf, "r");
+
+	/* Parse it */
+	if (!fp) quit("Cannot open 'w_info.txt' file.");
+
+	/* Parse the file */
+	err = init_w_info_txt(fp, buf);
+
+	/* Close it */
+	my_fclose(fp);
+
+	/* Errors */
+	if (err)
+	{
+		cptr oops;
+
+		/* Error string */
+		oops = (((err > 0) && (err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
+
+		/* Oops */
+		msg_format("Error %d at line %d of 'w_info.txt'.", err, error_line);
+		msg_format("Record %d contains a '%s' error.", error_idx, oops);
+		msg_format("Parsing '%s'.", buf);
+		msg_print(NULL);
+
+		/* Quit */
+		quit("Error in 'w_info.txt' file.");
+	}
+
+	/* Success */
+	return (0);
+}
 
 /*
- * Hack -- Objects sold in the stores -- by tval/sval pair.
+ * Initialize the field data structures
  */
-static byte store_table[MAX_STORES][STORE_CHOICES][2] = {
+errr init_t_info(void)
+{
+	errr err;
+
+	FILE *fp;
+
+	/* General buffer */
+	char buf[1024];
+
+	/* Later must add in python support. */
+	C_MAKE(t_info, max_t_idx, field_thaum);
+	C_MAKE(fld_list, max_fld_idx, field_type);
+	
+
+	/*** Load the ascii template file ***/
+
+	/* Build the filename */
+	path_build(buf, 1024, ANGBAND_DIR_EDIT, "t_info.txt");
+
+	/* Open the file */
+	fp = my_fopen(buf, "r");
+
+	/* Parse it */
+	if (!fp) quit("Cannot open 't_info.txt' file.");
+
+	/* Parse the file */
+	err = init_t_info_txt(fp, buf);
+
+	/* Close it */
+	my_fclose(fp);
+
+	/* Errors */
+	if (err)
 	{
-			/* General Store */
+		cptr oops;
 
-			{TV_FOOD, SV_FOOD_RATION},
-			{TV_FOOD, SV_FOOD_RATION},
-			{TV_FOOD, SV_FOOD_RATION},
-			{TV_FOOD, SV_FOOD_RATION},
+		/* Error string */
+		oops = (((err > 0) && (err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
 
-			{TV_FOOD, SV_FOOD_RATION},
-			{TV_FOOD, SV_FOOD_BISCUIT},
-			{TV_FOOD, SV_FOOD_JERKY},
-			{TV_FOOD, SV_FOOD_JERKY},
+		/* Oops */
+		msg_format("Error %d at line %d of 't_info.txt'.", err, error_line);
+		msg_format("Record %d contains a '%s' error.", error_idx, oops);
+		msg_format("Parsing '%s'.", buf);
+		msg_print(NULL);
 
-			{TV_FOOD, SV_FOOD_PINT_OF_WINE},
-			{TV_FOOD, SV_FOOD_PINT_OF_ALE},
-			{TV_LITE, SV_LITE_TORCH},
-			{TV_LITE, SV_LITE_TORCH},
+		/* Quit */
+		quit("Error in 't_info.txt' file.");
+	}
 
-			{TV_LITE, SV_LITE_TORCH},
-			{TV_LITE, SV_LITE_TORCH},
-			{TV_LITE, SV_LITE_LANTERN},
-			{TV_LITE, SV_LITE_LANTERN},
+	/* Success */
+	return (0);
+}
 
-			{TV_FLASK, 0},
-			{TV_FLASK, 0},
-			{TV_FLASK, 0},
-			{TV_FLASK, 0},
-
-			{TV_FLASK, 0},
-			{TV_FLASK, 0},
-			{TV_SPIKE, 0},
-			{TV_SPIKE, 0},
-
-			{TV_SHOT, SV_AMMO_NORMAL},
-			{TV_ARROW, SV_AMMO_LIGHT},
-			{TV_BOLT, SV_AMMO_LIGHT},
-			{TV_DIGGING, SV_SHOVEL},
-
-			{TV_DIGGING, SV_PICK},
-			{TV_CLOAK, SV_CLOAK},
-			{TV_CLOAK, SV_CLOAK},
-			{TV_CLOAK, SV_FUR_CLOAK},
-
-			{TV_FOOD, SV_FOOD_RATION},
-			{TV_FOOD, SV_FOOD_RATION},
-			{TV_FOOD, SV_FOOD_RATION},
-			{TV_FOOD, SV_FOOD_RATION},
-
-			{TV_LITE, SV_LITE_TORCH},
-			{TV_LITE, SV_LITE_TORCH},
-			{TV_LITE, SV_LITE_LANTERN},
-			{TV_LITE, SV_LITE_LANTERN},
-
-			{TV_FLASK, 0},
-			{TV_FLASK, 0},
-			{TV_FLASK, 0},
-
-			{TV_FIGURINE, 0},
-
-			{TV_SHOT, SV_AMMO_LIGHT},
-			{TV_ARROW, SV_AMMO_LIGHT},
-			{TV_BOLT, SV_AMMO_LIGHT},
-			{TV_DIGGING, SV_SHOVEL}
-		},
-
-	{
-			/* Armoury */
-
-			{TV_BOOTS, SV_PAIR_OF_SOFT_LEATHER_BOOTS},
-			{TV_BOOTS, SV_PAIR_OF_SOFT_LEATHER_BOOTS},
-			{TV_BOOTS, SV_PAIR_OF_HARD_LEATHER_BOOTS},
-			{TV_BOOTS, SV_PAIR_OF_HARD_LEATHER_BOOTS},
-
-			{TV_HELM, SV_HARD_LEATHER_CAP},
-			{TV_HELM, SV_HARD_LEATHER_CAP},
-			{TV_HELM, SV_METAL_CAP},
-			{TV_HELM, SV_IRON_HELM},
-
-			{TV_SOFT_ARMOR, SV_ROBE},
-			{TV_SOFT_ARMOR, SV_ROBE},
-			{TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR},
-			{TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR},
-
-			{TV_SOFT_ARMOR, SV_HARD_LEATHER_ARMOR},
-			{TV_SOFT_ARMOR, SV_HARD_LEATHER_ARMOR},
-			{TV_SOFT_ARMOR, SV_HARD_STUDDED_LEATHER},
-			{TV_SOFT_ARMOR, SV_HARD_STUDDED_LEATHER},
-
-			{TV_SOFT_ARMOR, SV_RHINO_HIDE_ARMOR},
-			{TV_SOFT_ARMOR, SV_LEATHER_SCALE_MAIL},
-			{TV_HARD_ARMOR, SV_METAL_SCALE_MAIL},
-			{TV_HARD_ARMOR, SV_CHAIN_MAIL},
-
-			{TV_HARD_ARMOR, SV_DOUBLE_RING_MAIL},
-			{TV_HARD_ARMOR, SV_AUGMENTED_CHAIN_MAIL},
-			{TV_HARD_ARMOR, SV_BAR_CHAIN_MAIL},
-			{TV_HARD_ARMOR, SV_DOUBLE_CHAIN_MAIL},
-
-			{TV_HARD_ARMOR, SV_METAL_BRIGANDINE_ARMOUR},
-			{TV_HARD_ARMOR, SV_SPLINT_MAIL},
-			{TV_GLOVES, SV_SET_OF_LEATHER_GLOVES},
-			{TV_GLOVES, SV_SET_OF_LEATHER_GLOVES},
-
-			{TV_GLOVES, SV_SET_OF_GAUNTLETS},
-			{TV_SHIELD, SV_SMALL_LEATHER_SHIELD},
-			{TV_SHIELD, SV_LARGE_LEATHER_SHIELD},
-			{TV_SHIELD, SV_SMALL_METAL_SHIELD},
-
-			{TV_BOOTS, SV_PAIR_OF_HARD_LEATHER_BOOTS},
-			{TV_BOOTS, SV_PAIR_OF_HARD_LEATHER_BOOTS},
-			{TV_HELM, SV_HARD_LEATHER_CAP},
-			{TV_HELM, SV_HARD_LEATHER_CAP},
-
-			{TV_SOFT_ARMOR, SV_ROBE},
-			{TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR},
-			{TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR},
-			{TV_SOFT_ARMOR, SV_HARD_LEATHER_ARMOR},
-
-			{TV_SOFT_ARMOR, SV_LEATHER_JACK},
-			{TV_HARD_ARMOR, SV_METAL_SCALE_MAIL},
-			{TV_HARD_ARMOR, SV_CHAIN_MAIL},
-			{TV_HARD_ARMOR, SV_CHAIN_MAIL},
-
-			{TV_GLOVES, SV_SET_OF_LEATHER_GLOVES},
-			{TV_GLOVES, SV_SET_OF_GAUNTLETS},
-			{TV_SHIELD, SV_SMALL_LEATHER_SHIELD},
-			{TV_SHIELD, SV_SMALL_LEATHER_SHIELD}
-		},
-
-	{
-			/* Weaponsmith */
-
-			{TV_SWORD, SV_DAGGER},
-			{TV_SWORD, SV_MAIN_GAUCHE},
-			{TV_SWORD, SV_RAPIER},
-			{TV_SWORD, SV_SMALL_SWORD},
-
-			{TV_SWORD, SV_SHORT_SWORD},
-			{TV_SWORD, SV_SABRE},
-			{TV_SWORD, SV_CUTLASS},
-			{TV_SWORD, SV_TULWAR},
-
-			{TV_SWORD, SV_BROAD_SWORD},
-			{TV_SWORD, SV_LONG_SWORD},
-			{TV_SWORD, SV_SCIMITAR},
-			{TV_SWORD, SV_KATANA},
-
-			{TV_SWORD, SV_BASTARD_SWORD},
-			{TV_POLEARM, SV_SPEAR},
-			{TV_POLEARM, SV_AWL_PIKE},
-			{TV_POLEARM, SV_TRIDENT},
-
-			{TV_POLEARM, SV_PIKE},
-			{TV_POLEARM, SV_BEAKED_AXE},
-			{TV_POLEARM, SV_BROAD_AXE},
-			{TV_POLEARM, SV_LANCE},
-
-			{TV_POLEARM, SV_BATTLE_AXE},
-			{TV_POLEARM, SV_HATCHET},
-			{TV_BOW, SV_SLING},
-			{TV_BOW, SV_SHORT_BOW},
-
-			{TV_BOW, SV_LONG_BOW},
-			{TV_BOW, SV_LIGHT_XBOW},
-			{TV_SHOT, SV_AMMO_NORMAL},
-			{TV_SHOT, SV_AMMO_NORMAL},
-
-			{TV_ARROW, SV_AMMO_LIGHT},
-			{TV_ARROW, SV_AMMO_LIGHT},
-			{TV_BOLT, SV_AMMO_LIGHT},
-			{TV_BOLT, SV_AMMO_LIGHT},
-
-			{TV_BOW, SV_LONG_BOW},
-			{TV_BOW, SV_LIGHT_XBOW},
-			{TV_ARROW, SV_AMMO_LIGHT},
-			{TV_ARROW, SV_AMMO_LIGHT},
-
-			{TV_BOLT, SV_AMMO_LIGHT},
-			{TV_BOLT, SV_AMMO_LIGHT},
-			{TV_BOW, SV_SHORT_BOW},
-			{TV_SWORD, SV_DAGGER},
-
-			{TV_SWORD, SV_TANTO},
-			{TV_SWORD, SV_RAPIER},
-			{TV_SWORD, SV_SMALL_SWORD},
-			{TV_SWORD, SV_SHORT_SWORD},
-
-			{TV_HAFTED, SV_WHIP},
-			{TV_SWORD, SV_BROAD_SWORD},
-			{TV_SWORD, SV_LONG_SWORD},
-			{TV_SWORD, SV_SCIMITAR}
-		},
-
-	{
-			/* Temple */
-
-			{TV_HAFTED, SV_NUNCHAKU},
-			{TV_HAFTED, SV_QUARTERSTAFF},
-			{TV_HAFTED, SV_MACE},
-			{TV_HAFTED, SV_BO_STAFF},
-
-			{TV_HAFTED, SV_WAR_HAMMER},
-			{TV_HAFTED, SV_WAR_HAMMER},
-			{TV_HAFTED, SV_MORNING_STAR},
-			{TV_HAFTED, SV_FLAIL},
-
-			{TV_HAFTED, SV_LEAD_FILLED_MACE},
-			{TV_SCROLL, SV_SCROLL_REMOVE_CURSE},
-			{TV_SCROLL, SV_SCROLL_BLESSING},
-			{TV_SCROLL, SV_SCROLL_HOLY_CHANT},
-
-			{TV_POTION, SV_POTION_HEROISM},
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-
-			{TV_POTION, SV_POTION_CURE_LIGHT},
-			{TV_POTION, SV_POTION_CURE_SERIOUS},
-			{TV_POTION, SV_POTION_CURE_SERIOUS},
-			{TV_POTION, SV_POTION_CURE_CRITICAL},
-
-			{TV_POTION, SV_POTION_CURE_CRITICAL},
-			{TV_POTION, SV_POTION_RESTORE_EXP},
-			{TV_POTION, SV_POTION_RESTORE_EXP},
-			{TV_POTION, SV_POTION_RESTORE_EXP},
-
-			{TV_LIFE_BOOK, 0},
-			{TV_LIFE_BOOK, 0},
-			{TV_LIFE_BOOK, 0},
-			{TV_LIFE_BOOK, 0},
-
-			{TV_LIFE_BOOK, 1},
-			{TV_LIFE_BOOK, 1},
-			{TV_LIFE_BOOK, 1},
-			{TV_LIFE_BOOK, 1},
-
-			{TV_HAFTED, SV_WHIP},
-			{TV_HAFTED, SV_MACE},
-			{TV_HAFTED, SV_BALL_AND_CHAIN},
-			{TV_HAFTED, SV_WAR_HAMMER},
-
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-			{TV_POTION, SV_POTION_CURE_CRITICAL},
-
-			{TV_POTION, SV_POTION_CURE_CRITICAL},
-			{TV_POTION, SV_POTION_RESTORE_EXP},
-
-			{TV_FIGURINE, 0},
-			{TV_STATUE, SV_ANY},
-
-			{TV_SCROLL, SV_SCROLL_REMOVE_CURSE},
-			{TV_SCROLL, SV_SCROLL_REMOVE_CURSE},
-			{TV_SCROLL, SV_SCROLL_STAR_REMOVE_CURSE},
-			{TV_SCROLL, SV_SCROLL_STAR_REMOVE_CURSE}
-		},
-
-	{
-			/* Alchemy shop */
-
-			{TV_SCROLL, SV_SCROLL_ENCHANT_WEAPON_TO_HIT},
-			{TV_SCROLL, SV_SCROLL_ENCHANT_WEAPON_TO_DAM},
-			{TV_SCROLL, SV_SCROLL_ENCHANT_ARMOR},
-			{TV_SCROLL, SV_SCROLL_IDENTIFY},
-
-			{TV_SCROLL, SV_SCROLL_IDENTIFY},
-			{TV_SCROLL, SV_SCROLL_IDENTIFY},
-			{TV_SCROLL, SV_SCROLL_IDENTIFY},
-			{TV_SCROLL, SV_SCROLL_LIGHT},
-
-			{TV_SCROLL, SV_SCROLL_PHASE_DOOR},
-			{TV_SCROLL, SV_SCROLL_PHASE_DOOR},
-			{TV_SCROLL, SV_SCROLL_TELEPORT},
-			{TV_SCROLL, SV_SCROLL_MONSTER_CONFUSION},
-
-			{TV_SCROLL, SV_SCROLL_MAPPING},
-			{TV_SCROLL, SV_SCROLL_DETECT_GOLD},
-			{TV_SCROLL, SV_SCROLL_DETECT_ITEM},
-			{TV_SCROLL, SV_SCROLL_DETECT_TRAP},
-
-			{TV_SCROLL, SV_SCROLL_DETECT_INVIS},
-			{TV_SCROLL, SV_SCROLL_RECHARGING},
-			{TV_SCROLL, SV_SCROLL_SATISFY_HUNGER},
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-			{TV_SCROLL, SV_SCROLL_WORD_OF_RECALL},
-			{TV_SCROLL, SV_SCROLL_TELEPORT},
-
-			{TV_SCROLL, SV_SCROLL_TELEPORT},
-			{TV_POTION, SV_POTION_RES_STR},
-			{TV_POTION, SV_POTION_RES_INT},
-			{TV_POTION, SV_POTION_RES_WIS},
-
-			{TV_POTION, SV_POTION_RES_DEX},
-			{TV_POTION, SV_POTION_RES_CON},
-			{TV_POTION, SV_POTION_RES_CHR},
-			{TV_SCROLL, SV_SCROLL_IDENTIFY},
-
-			{TV_SCROLL, SV_SCROLL_IDENTIFY},
-			{TV_SCROLL, SV_SCROLL_STAR_IDENTIFY}, /* Yep, occasionally! */
-			{TV_SCROLL, SV_SCROLL_STAR_IDENTIFY},
-			{TV_SCROLL, SV_SCROLL_LIGHT},
-
-			{TV_POTION, SV_POTION_RES_STR},
-			{TV_POTION, SV_POTION_RES_INT},
-			{TV_POTION, SV_POTION_RES_WIS},
-			{TV_POTION, SV_POTION_RES_DEX},
-
-			{TV_POTION, SV_POTION_RES_CON},
-			{TV_POTION, SV_POTION_RES_CHR},
-			{TV_SCROLL, SV_SCROLL_ENCHANT_ARMOR},
-			{TV_SCROLL, SV_SCROLL_ENCHANT_ARMOR},
-
-			{TV_SCROLL, SV_SCROLL_RECHARGING},
-			{TV_SCROLL, SV_SCROLL_SATISFY_HUNGER},
-			{TV_SCROLL, SV_SCROLL_SATISFY_HUNGER},
-			{TV_SCROLL, SV_SCROLL_SATISFY_HUNGER}
-
-		},
-
-	{
-			/* Magic-User store */
-
-			{TV_RING, SV_RING_PROTECTION},
-			{TV_RING, SV_RING_FEATHER_FALL},
-			{TV_RING, SV_RING_PROTECTION},
-			{TV_RING, SV_RING_RESIST_FIRE},
-
-			{TV_RING, SV_RING_RESIST_COLD},
-			{TV_AMULET, SV_AMULET_CHARISMA},
-			{TV_AMULET, SV_AMULET_SLOW_DIGEST},
-			{TV_AMULET, SV_AMULET_RESIST_ACID},
-
-			{TV_AMULET, SV_AMULET_SEARCHING},
-			{TV_WAND, SV_WAND_SLOW_MONSTER},
-			{TV_WAND, SV_WAND_CONFUSE_MONSTER},
-			{TV_WAND, SV_WAND_SLEEP_MONSTER},
-
-			{TV_WAND, SV_WAND_MAGIC_MISSILE},
-			{TV_WAND, SV_WAND_STINKING_CLOUD},
-			{TV_WAND, SV_WAND_WONDER},
-			{TV_WAND, SV_WAND_DISARMING},
-
-			{TV_STAFF, SV_STAFF_LITE},
-			{TV_STAFF, SV_STAFF_MAPPING},
-			{TV_STAFF, SV_STAFF_DETECT_TRAP},
-			{TV_STAFF, SV_STAFF_DETECT_DOOR},
-
-			{TV_STAFF, SV_STAFF_DETECT_GOLD},
-			{TV_STAFF, SV_STAFF_DETECT_ITEM},
-			{TV_STAFF, SV_STAFF_DETECT_INVIS},
-			{TV_STAFF, SV_STAFF_DETECT_EVIL},
-
-			{TV_STAFF, SV_STAFF_TELEPORTATION},
-			{TV_STAFF, SV_STAFF_TELEPORTATION},
-			{TV_STAFF, SV_STAFF_TELEPORTATION},
-			{TV_STAFF, SV_STAFF_TELEPORTATION},
-
-			{TV_STAFF, SV_STAFF_IDENTIFY},
-			{TV_STAFF, SV_STAFF_IDENTIFY},
-			{TV_STAFF, SV_STAFF_IDENTIFY},
-
-			{TV_STAFF, SV_STAFF_IDENTIFY},
-			{TV_STAFF, SV_STAFF_REMOVE_CURSE},
-			{TV_STAFF, SV_STAFF_CURE_LIGHT},
-			{TV_STAFF, SV_STAFF_PROBING},
-
-			{TV_FIGURINE, 0},
-
-			{TV_SORCERY_BOOK, 0},
-			{TV_SORCERY_BOOK, 0},
-			{TV_SORCERY_BOOK, 1},
-			{TV_SORCERY_BOOK, 1},
-
-			{TV_ARCANE_BOOK, 0},
-			{TV_ARCANE_BOOK, 0},
-			{TV_ARCANE_BOOK, 1},
-			{TV_ARCANE_BOOK, 1},
-
-			{TV_ARCANE_BOOK, 2},
-			{TV_ARCANE_BOOK, 2},
-			{TV_ARCANE_BOOK, 3},
-			{TV_ARCANE_BOOK, 3},
-
-		},
-
-	{
-			/* Black Market (unused) */
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0}
-		},
-
-	{
-			/* Home (unused) */
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0},
-			{0, 0}
-		},
-
-	{
-			/* Bookstore */
-			{TV_SORCERY_BOOK, 0},
-			{TV_SORCERY_BOOK, 0},
-			{TV_SORCERY_BOOK, 1},
-			{TV_SORCERY_BOOK, 1},
-
-			{TV_NATURE_BOOK, 0},
-			{TV_NATURE_BOOK, 0},
-			{TV_NATURE_BOOK, 1},
-			{TV_NATURE_BOOK, 1},
-
-			{TV_CHAOS_BOOK, 0},
-			{TV_CHAOS_BOOK, 0},
-			{TV_CHAOS_BOOK, 1},
-			{TV_CHAOS_BOOK, 1},
-
-			{TV_DEATH_BOOK, 0},
-			{TV_DEATH_BOOK, 0},
-			{TV_DEATH_BOOK, 1},
-			{TV_DEATH_BOOK, 1},
-
-			{TV_TRUMP_BOOK, 0},	/* +16 */
-			{TV_TRUMP_BOOK, 0},
-			{TV_TRUMP_BOOK, 1},
-			{TV_TRUMP_BOOK, 1},
-
-			{TV_ARCANE_BOOK, 0},
-			{TV_ARCANE_BOOK, 0},
-			{TV_ARCANE_BOOK, 1},
-			{TV_ARCANE_BOOK, 1},
-
-			{TV_ARCANE_BOOK, 2},
-			{TV_ARCANE_BOOK, 2},
-			{TV_ARCANE_BOOK, 3},
-			{TV_ARCANE_BOOK, 3},
-
-			{TV_LIFE_BOOK, 0},
-			{TV_LIFE_BOOK, 0},
-			{TV_LIFE_BOOK, 0},
-			{TV_LIFE_BOOK, 0},
-
-			{TV_LIFE_BOOK, 1},
-			{TV_LIFE_BOOK, 1},
-			{TV_LIFE_BOOK, 1},
-			{TV_LIFE_BOOK, 1},
-		}
-};
 
 
 /*
@@ -2500,125 +2013,9 @@ static byte store_table[MAX_STORES][STORE_CHOICES][2] = {
 static errr init_misc(void)
 {
 	/* Initialize the values */
-	process_dungeon_file("misc.txt", 0, 0, 0, 0);
+	(void)process_dungeon_file("misc.txt", INIT_NORMAL);
 
 	return 0;
-}
-
-
-/*
- * Initialize town array
- */
-static errr init_towns(void)
-{
-	int i, j, k;
-
-	/*** Prepare the Towns ***/
-
-	/* Allocate the towns */
-	C_MAKE(town, max_towns, town_type);
-
-	for (i = 1; i < max_towns; i++)
-	{
-		/*** Prepare the Stores ***/
-
-		/* Allocate the stores */
-		C_MAKE(town[i].store, MAX_STORES, store_type);
-
-		/* Fill in each store */
-		for (j = 0; j < MAX_STORES; j++)
-		{
-			/* Access the store */
-			store_type *st_ptr = &town[i].store[j];
-
-			/* Assume full stock */
-			st_ptr->stock_size = STORE_INVEN_MAX;
-
-			/* Allocate the stock */
-			C_MAKE(st_ptr->stock, st_ptr->stock_size, object_type);
-
-			/* No table for the black market or home */
-			if ((j == STORE_BLACK) || (j == STORE_HOME))
-				continue;
-
-			/* Assume full table */
-			st_ptr->table_size = STORE_CHOICES;
-
-			/* Allocate the stock */
-			C_MAKE(st_ptr->table, st_ptr->table_size, s16b);
-
-			/* Scan the choices */
-			for (k = 0; k < STORE_CHOICES; k++)
-			{
-				int k_idx;
-
-				/* Extract the tval/sval codes */
-				int tv = store_table[j][k][0];
-				int sv = store_table[j][k][1];
-
-				/* Look for it */
-				for (k_idx = 1; k_idx < max_k_idx; k_idx++)
-				{
-					object_kind *k_ptr = &k_info[k_idx];
-
-					/* Found a match */
-					if ((k_ptr->tval == tv) && (k_ptr->sval == sv))
-						break;
-				}
-
-				/* Catch errors */
-				if (k_idx == max_k_idx)
-					continue;
-
-				/* Add that item index to the table */
-				st_ptr->table[st_ptr->table_num++] = k_idx;
-			}
-		}
-	}
-
-	return 0;
-}
-
-/*
- * Initialize buildings
- */
-errr init_buildings(void)
-{
-	int i, j;
-
-	for (i = 0; i < MAX_BLDG; i++)
-	{
-		building[i].name[0] = '\0';
-		building[i].owner_name[0] = '\0';
-		building[i].owner_race[0] = '\0';
-
-		for (j = 0; j < 6; j++)
-		{
-			building[i].act_names[j][0] = '\0';
-			building[i].member_costs[j] = 0;
-			building[i].other_costs[j] = 0;
-			building[i].letters[j] = 0;
-			building[i].actions[j] = 0;
-			building[i].action_restr[j] = 0;
-		}
-
-		for (j = 0; j < MAX_CLASS; j++)
-		{
-			building[i].member_class[j] = 0;
-		}
-
-		for (j = 0; j < MAX_RACES; j++)
-		{
-			building[i].member_race[j] = 0;
-		}
-
-		for (j = 0; j < MAX_REALM + 1; j++)
-		{
-			building[i].member_realm[j] = 0;
-		}
-	}
-
-	return (0);
 }
 
 
@@ -2649,7 +2046,7 @@ static errr init_quests(void)
  */
 static errr init_other(void)
 {
-	int i, n;
+	int i, j, n;
 
 
 	/*** Prepare the "dungeon" information ***/
@@ -2668,6 +2065,52 @@ static errr init_other(void)
 		C_MAKE(cave[i], MAX_WID, cave_type);
 	}
 
+	/* Allocate temporary wilderness block */
+	for (i = 0; i < WILD_BLOCK_SIZE + 1; i++)
+	{
+		/* Allocate one row of the temp_block */
+		C_MAKE(temp_block[i], WILD_BLOCK_SIZE + 1, u16b);
+	}
+
+	/* Allocate cache of wilderness blocks */
+	for (i = 0; i < WILD_BLOCKS; i++)
+	{
+		/* Allocate block */
+		C_MAKE(wild_cache[i], WILD_BLOCK_SIZE, cave_type*);
+
+		/* Allocate rows of a block */
+		for (j = 0; j < WILD_BLOCK_SIZE; j++)
+		{
+			C_MAKE(wild_cache[i][j], WILD_BLOCK_SIZE, cave_type);
+		}
+	}
+
+	/*
+	 * The grid around the player is allocated in variable.c
+	 * since it doesn't take much memory.
+	 */
+
+	/* Allocate the wilderness itself */
+	C_MAKE(wild, max_wild_size, wild_type*);
+
+	for (i = 0; i < max_wild_size; i++)
+	{
+		/* Allocate one row of the wilderness */
+		C_MAKE(wild[i], max_wild_size, wild_type);
+	}
+
+	/*** Make store stock cache ***/
+	C_MAKE(store_cache, STORE_CACHE_AMNT, store_type*);
+
+	/* Allocate the towns */
+	C_MAKE(town, max_towns, town_type);
+	
+	
+	/*** Prepare "vinfo" array ***/
+
+	/* Used by "update_view()" */
+	(void)vinfo_init();
+
 
 	/*** Prepare the various "bizarre" arrays ***/
 
@@ -2681,13 +2124,15 @@ static errr init_other(void)
 
 	/* Quark variables */
 	C_MAKE(quark__str, QUARK_MAX, cptr);
+	C_MAKE(quark__use, QUARK_MAX, u16b);
 
-	/* Message variables */
-	C_MAKE(message__ptr, MESSAGE_MAX, u16b);
-	C_MAKE(message__buf, MESSAGE_BUF, char);
+	
+	/* Prepare the "message" package */
+	message_init();
 
-	/* Hack -- No messages yet */
-	message__tail = MESSAGE_BUF;
+
+	/* Clear the spell colour strings */
+	(void)C_WIPE(gf_color, MAX_GF, cptr);
 
 
 	/*** Prepare the Player inventory ***/
@@ -2696,55 +2141,21 @@ static errr init_other(void)
 	C_MAKE(inventory, INVEN_TOTAL, object_type);
 
 
-	/*** Pre-allocate the basic "auto-inscriptions" ***/
-
-	/* The "basic" feelings */
-	(void) quark_add("cursed");
-	(void) quark_add("broken");
-	(void) quark_add("average");
-	(void) quark_add("good");
-
-	/* The "extra" feelings */
-	(void) quark_add("excellent");
-	(void) quark_add("worthless");
-	(void) quark_add("special");
-	(void) quark_add("terrible");
-
-	/* Some extra strings */
-	(void) quark_add("uncursed");
-	(void) quark_add("on sale");
-
-
 	/*** Prepare the options ***/
-
-	/* Scan the options */
-	for (i = 0; option_info[i].o_desc; i++)
+	init_options(OPT_FLAG_BIRTH | OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
+	
+	
+	/* Analyze the options */
+	for (i = 0; i < OPT_MAX; i++)
 	{
-		int os = option_info[i].o_set;
-		int ob = option_info[i].o_bit;
-
-		/* Set the "default" options */
-		if (option_info[i].o_var)
+		if (option_info[i].o_text)
 		{
 			/* Accept */
-			option_mask[os] |= (1L << ob);
-
-			/* Set */
-			if (option_info[i].o_norm)
-			{
-				/* Set */
-				option_flag[os] |= (1L << ob);
-			}
-
-			/* Clear */
-			else
-			{
-				/* Clear */
-				option_flag[os] &= ~(1L << ob);
-			}
+			option_mask[i / 32] |= (1L << (i % 32));
 		}
 	}
 
+	
 	/* Analyze the windows */
 	for (n = 0; n < 8; n++)
 	{
@@ -2764,7 +2175,7 @@ static errr init_other(void)
 	/*** Pre-allocate space for the "format()" buffer ***/
 
 	/* Hack -- Just call the "format()" function */
-	(void) format("%s (%s).", "Ben Harrison", MAINTAINER);
+	(void)format("%s (%s).", "Robert Ruehlmann", MAINTAINER);
 
 
 	/* Success */
@@ -2781,59 +2192,6 @@ static errr init_alloc(void)
 	int i;
 	monster_race *r_ptr;
 
-#ifdef SORT_R_INFO
-
-	tag_type *elements;
-
-	/* Allocate the "r_info" array */
-	C_MAKE(elements, max_r_idx, tag_type);
-
-	/* Scan the monsters */
-	for (i = 1; i < max_r_idx; i++)
-	{
-		elements[i].tag = r_info[i].level;
-		elements[i].pointer = (void *) i;
-	}
-
-	tag_sort(elements, max_r_idx);
-
-	/*** Initialize monster allocation info ***/
-
-	/* Size of "alloc_race_table" */
-	alloc_race_size = max_r_idx;
-
-	/* Allocate the alloc_race_table */
-	C_MAKE(alloc_race_table, alloc_race_size, alloc_entry);
-
-	/* Scan the monsters */
-	for (i = 1; i < max_r_idx; i++)
-	{
-		/* Get the i'th race */
-		r_ptr = &r_info[(int) elements[i].pointer];
-
-		/* Count valid pairs */
-		if (r_ptr->rarity)
-		{
-			int p, x;
-
-			/* Extract the base level */
-			x = r_ptr->level;
-
-			/* Extract the base probability */
-			p = (100 / r_ptr->rarity);
-
-			/* Load the entry */
-			alloc_race_table[i].index = (int) elements[i].pointer;
-			alloc_race_table[i].level = x;
-			alloc_race_table[i].prob1 = p;
-			alloc_race_table[i].prob2 = p;
-			alloc_race_table[i].prob3 = p;
-		}
-	}
-
-#else /* SORT_R_INFO */
-
-	int j;
 	alloc_entry *table;
 	s16b num[MAX_DEPTH];
 	s16b aux[MAX_DEPTH];
@@ -2841,10 +2199,10 @@ static errr init_alloc(void)
 	/*** Analyze monster allocation info ***/
 
 	/* Clear the "aux" array */
-	C_WIPE(&aux, MAX_DEPTH, s16b);
+	(void)C_WIPE(&aux, MAX_DEPTH, s16b);
 
 	/* Clear the "num" array */
-	C_WIPE(&num, MAX_DEPTH, s16b);
+	(void)C_WIPE(&num, MAX_DEPTH, s16b);
 
 	/* Size of "alloc_race_table" */
 	alloc_race_size = 0;
@@ -2870,12 +2228,11 @@ static errr init_alloc(void)
 	for (i = 1; i < MAX_DEPTH; i++)
 	{
 		/* Group by level */
-		num[i] += num[i - 1];
+		num[i] += num[i-1];
 	}
 
 	/* Paranoia */
-	if (!num[0])
-		quit("No town monsters!");
+	if (!num[0]) quit("No town monsters!");
 
 
 	/*** Initialize monster allocation info ***/
@@ -2904,7 +2261,7 @@ static errr init_alloc(void)
 			p = (100 / r_ptr->rarity);
 
 			/* Skip entries preceding our locale */
-			y = (x > 0) ? num[x - 1] : 0;
+			y = (x > 0) ? num[x-1] : 0;
 
 			/* Skip previous entries at this locale */
 			z = y + aux[x];
@@ -2921,16 +2278,8 @@ static errr init_alloc(void)
 		}
 	}
 
-#endif /* SORT_R_INFO */
-
-#if 0
-
-	write_r_info_txt();
-
-#endif
-
-	/* Init the "alloc_kind_table" */
-	(void) init_object_alloc();
+	/* Init "alloc_kind_table" and "alloc_ego_table" */
+	(void)init_object_alloc();
 
 	/* Success */
 	return (0);
@@ -3055,7 +2404,7 @@ void init_angband(void)
 	}
 
 	/* Close it */
-	(void) fd_close(fd);
+	(void)fd_close(fd);
 
 
 	/*** Display the "news" file ***/
@@ -3120,89 +2469,61 @@ void init_angband(void)
 	}
 
 	/* Close it */
-	(void) fd_close(fd);
+	(void)fd_close(fd);
 
 
 	/*** Initialize some arrays ***/
 
 	/* Initialize misc. values */
-	note("[Initializing values... (misc)]");
 	angtk_eval("angband_startup", "init_misc", NULL); /* TNB */
-	if (init_misc())
-		quit("Cannot initialize misc. values");
+	note("[Initializing values... (misc)]");
+	if (init_misc()) quit("Cannot initialize misc. values");
 
 #ifdef USE_SCRIPT
-	note("[Initializing scripts... ]");
 	angtk_eval("angband_startup", "init_script", NULL); /* TNB */
-	if (init_script())
-		quit("Cannot initialize scripts");
+	note("[Initializing scripts... ]");
+	if (init_script()) quit("Cannot initialize scripts");
 #endif /* USE_SCRIPT */
 
 	/* Initialize feature info */
-	note("[Initializing arrays... (features)]");
 	angtk_eval("angband_startup", "init_f_info", NULL); /* TNB */
-	if (init_f_info())
-		quit("Cannot initialize features");
+	note("[Initializing arrays... (features)]");
+	if (init_f_info()) quit("Cannot initialize features");
 
 	/* Initialize object info */
-	note("[Initializing arrays... (objects)]");
 	angtk_eval("angband_startup", "init_k_info", NULL); /* TNB */
-	if (init_k_info())
-		quit("Cannot initialize objects");
+	note("[Initializing arrays... (objects)]");
+	if (init_k_info()) quit("Cannot initialize objects");
 
 	/* Initialize artifact info */
-	note("[Initializing arrays... (artifacts)]");
 	angtk_eval("angband_startup", "init_a_info", NULL); /* TNB */
-	if (init_a_info())
-		quit("Cannot initialize artifacts");
+	note("[Initializing arrays... (artifacts)]");
+	if (init_a_info()) quit("Cannot initialize artifacts");
 
 	/* Initialize ego-item info */
-	note("[Initializing arrays... (ego-items)]");
 	angtk_eval("angband_startup", "init_e_info", NULL); /* TNB */
-	if (init_e_info())
-		quit("Cannot initialize ego-items");
+	note("[Initializing arrays... (ego-items)]");
+	if (init_e_info()) quit("Cannot initialize ego-items");
 
 	/* Initialize monster info */
-	note("[Initializing arrays... (monsters)]");
 	angtk_eval("angband_startup", "init_r_info", NULL); /* TNB */
-	if (init_r_info())
-		quit("Cannot initialize monsters");
-
-	/* Initialize wilderness array */
-	note("[Initializing arrays... (wilderness)]");
-	angtk_eval("angband_startup", "init_wilderness", NULL); /* TNB */
-	if (init_wilderness())
-		quit("Cannot initialize wilderness");
-
-	/* Initialize town array */
-	note("[Initializing arrays... (towns)]");
-	angtk_eval("angband_startup", "init_towns", NULL);	/* TNB */
-	if (init_towns())
-		quit("Cannot initialize towns");
-
-	/* Initialize building array */
-	note("[Initializing arrays... (buildings)]");
-	angtk_eval("angband_startup", "init_buildings", NULL);	/* TNB */
-	if (init_buildings())
-		quit("Cannot initialize buildings");
+	note("[Initializing arrays... (monsters)]");
+	if (init_r_info()) quit("Cannot initialize monsters");
 
 	/* Initialize quest array */
-	note("[Initializing arrays... (quests)]");
 	angtk_eval("angband_startup", "init_quests", NULL); /* TNB */
-	if (init_quests())
-		quit("Cannot initialize quests");
+	note("[Initializing arrays... (quests)]");
+	if (init_quests()) quit("Cannot initialize quests");
 
 	/* Initialize some other arrays */
+	angtk_eval("angband_startup", "init_other", NULL); /* TNB */
 	note("[Initializing arrays... (other)]");
-	angtk_eval("angband_startup", "init_other", NULL);	/* TNB */
-	if (init_other())
-		quit("Cannot initialize other stuff");
+	if (init_other()) quit("Cannot initialize other stuff");
 
 	/* Initialize some other arrays */
+	angtk_eval("angband_startup", "init_alloc", NULL); /* TNB */
 	note("[Initializing arrays... (alloc)]");
-	angtk_eval("angband_startup", "init_alloc", NULL);	/* TNB */
-	if (init_alloc())
-		quit("Cannot initialize alloc stuff");
+	if (init_alloc()) quit("Cannot initialize alloc stuff");
 
 
 	/*** Load default user pref files ***/
@@ -3214,27 +2535,29 @@ void init_angband(void)
 	strcpy(buf, "pref.prf");
 
 	/* Process that file */
-	process_pref_file(buf);
+	(void)process_pref_file(buf);
 
 	/* Access the "user" pref file */
 	sprintf(buf, "user.prf");
 
 	/* Process that file */
-	process_pref_file(buf);
+	(void)process_pref_file(buf);
 
-#if 0 /* TNB */
 	/* Access the "basic" system pref file */
 	sprintf(buf, "pref-%s.prf", ANGBAND_SYS);
 
 	/* Process that file */
-	process_pref_file(buf);
+	(void)process_pref_file(buf);
 
 	/* Access the "user" system pref file */
 	sprintf(buf, "user-%s.prf", ANGBAND_SYS);
 
 	/* Process that file */
-	process_pref_file(buf);
-#endif /* TNB */
+	(void)process_pref_file(buf);
+
+	/* Initialise the fake monochrome flag */
+	fake_monochrome = (!use_graphics || streq(ANGBAND_SYS, "ibm")) ? TRUE:FALSE;
+	
 	/* Done */
 	note("[Initialization complete]");
 }

@@ -103,3 +103,67 @@ Variant-specific overrides (like `savefile-z.c` / `wor-z.c` for ZAngband, or `mo
 3. Add a new compile definition (e.g. `NEWVARIANTTK`) in `variant/<NewVariantTk>/CMakeLists.txt`, register it in `variant/CMakeLists.txt` and root `CMakeLists.txt`'s `FOREACH (_variant ...)` install loop.
 4. Wire the 9 `Bind_*` and 28 `angtk_*` hooks into the engine's `cave.c`, `xtra1.c`, `xtra2.c`, `dungeon.c`, `store.c`, `util.c`, `object1.c`, `spells*.c`, `generate.c`, `load.c`, `save.c`.
 5. Add variant-specific struct/flag adapters in `src/common/` (or dedicated `*-<short>.c` files) and tile/icon config mappings under `variant/<NewVariantTk>/tk/config/`.
+
+---
+
+## 6. Mandatory TNB Hook Verification Checklist (Lessons Learned)
+
+When replacing variant C files with newer upstream source, compilation alone is **not** enough—missing `/* TNB */` hooks fail silently at runtime (frozen menus, blank prompts, un-updated tiles, disabled toolbar buttons). Always verify every item below before playtesting:
+
+### A. Input, Prompts & Event Loop (`z-term.c`, `util.c`, `object1.c`, `xtra2.c`)
+- **`z-term.c:Term_inkey()`**: Must fire `Bind_Generic(EVENT_TERM, KEYWORD_TERM_INKEY + 1)` when `wait` is true and `Term->key_head == Term->key_tail`. Without `<Term-inkey>`, Store toolbar buttons (**Buy/Sell/Leave**), Inventory sync, and deferred UI refreshes stay permanently disabled.
+- **`util.c`**:
+  - `request_command()` → wrap `inkey()` with `inkey_flags = (INKEY_CMD)`.
+  - `msg_flush()` → `prompt_append(" -more-")`, `inkey_flags = (INKEY_MORE)`, `prompt_erase()`.
+  - `msg_print_color()` / `msg_print()` → mirror messages to `prompt_print()` / `prompt_append()` with `g_prompt_attr` so individual messages appear in the main window bar.
+  - `prt()` → mirror row 0 (`row == 0 && col == 0`) to `prompt_print()` / `prompt_erase()`.
+  - `get_string()` / `askfor_aux()` → `prompt_open()`, `prompt_update()`, `prompt_erase()` so typed input (haggling, quantities, inscriptions) is visible.
+  - `get_check_aux()` / `get_quantity()` / `store.c:get_haggle()` → `Bind_Ask(KEYWORD_ASK_YES_NO + 1, ...)`, `Bind_Ask(KEYWORD_ASK_QUANTITY + 1, 0, max, ...)`, and `Bind_Ask(KEYWORD_ASK_HAGGLE + 1, price, 0, ...)` so the Tk Yes/No, Quantity, and Haggle popups appear when using keyboard commands.
+- **`object1.c`**: `get_item()` must set `INKEY_ITEM`, `Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, ...)`, `prompt_print`/`prompt_erase`, and `show_inven()` / `show_equip()` / `show_floor()` must call `angband_display <inven|equip|floor> show` (and `hide` when `command_see` clears).
+- **`xtra2.c` & `cave.c`**: `target_set()`, `move_cursor_relative()`, `get_aim_dir()`, `get_rep_dir()` must wire `INKEY_TARGET`, `INKEY_DIR`, and `Bind_Cursor(KEYWORD_CURSOR_SHOW/HIDE)`.
+- **`dungeon.c`**: Running/resting/repeating interrupt check must wrap `inkey()` with `inkey_flags = (INKEY_DISTURB)`.
+
+### B. Modal Tk Windows (`cmd3.c`, `cmd4.c`, `cmd5.c`, `files.c`, `cave.c`, `store.c`, `mind.c`, `racial.c`, `scores.c`)
+Every command that opens an ASCII screen in upstream Angband/Zangband will freeze the Tk menu bar unless redirected to `angband_display`:
+- `cmd3.c`: `do_cmd_inven()` → `inven show 1`, `do_cmd_equip()` → `equip show 1`.
+- `cmd4.c`: `do_cmd_options()` → `options show/hide` (+ `init_options(flags)` if used), `do_cmd_messages()` → `message show/hide`, `do_cmd_message_one()` → `prompt_format` + `sound_message_play(0)`, `do_cmd_knowledge()` → `knowledge show/hide`, `do_cmd_checkquest()` → `knowledge show quest / hide`, `do_cmd_redraw()` → `PU_MAP_INFO`.
+- `files.c`: `do_cmd_character()` → `player show/hide`, `do_cmd_help()` / `show_file()` → `help show/hide`, `close_game()` → honor `exit_skip_save` (`^Ey`), skip blocking ASCII prompts, show `tomb` + `highscore`, and call `angband_close_game`.
+- `cave.c`: `do_cmd_view_map()` → `map show/hide`.
+- `store.c`: Populate `storedata` (`shopping`, `store_num`, `st_ptr`, `ot_ptr`), wire `angband_display store show/hide`, set `INKEY_ITEM_STORE` in `get_stock()`, pass full stock range `0..stock_num-1`, wire `angband_store` haggle callbacks (`haggle_open`, `price_owner`, `price_character`, `haggle_close`), and fire `EVENT_PY` (`KEYWORD_PY_GOLD`) when gold changes.
+- `cmd5.c`, `mind.c`, `racial.c`, `scores.c`: `book`, `pets`, `mindcraft`, `power`, and `kingly` `angband_display` hooks.
+
+### C. Map, Lighting, Fields & Level Transitions (`xtra1.c`, `dungeon.c`, `cave.c`, `cmd1.c`)
+- **`xtra1.c:update_stuff()`**: Must handle `PU_MAP_INFO` → `angtk_cave_changed()`.
+- **`xtra1.c:window_stuff()`**: Must fire `EVENT_TRACK` (`PW_INVEN`, `PW_EQUIP`, `PW_MONSTER`, `PW_OBJECT`, `PW_MESSAGE`).
+- **`dungeon.c:dungeon()`**: On every level entry, reset `g_grid[y][x].dark = GRID_LITE_DARK`, update `g_daytime`, set `PU_MAP_INFO`, and wipe/recenter widgets (`angtk_wild_moved()` + `Bind_Position(...)`). Also update `g_daytime` and `PU_MAP_INFO` at dawn/dusk.
+- **`cave.c`**: `cave_set_feat()` (and any field-removal routine like `delete_field_ptr()`) must call `angtk_feat_changed()` + `lite_spot()` so doors/traps/stairs update icons immediately. `map_area()`, `wiz_lite()`, `wiz_dark()` must set `PU_MAP_INFO`.
+- **Lighting & torchlight (`icon1.c`, `cave.c`)**: Ensure `angtk_view_floor()` / `angtk_view_wall()` are called (either from `cave.c:update_view()` or `icon1.c:get_grid_info()`) so `g_grid[y][x].dark` distinguishes `GRID_LITE_TORCH`, `GRID_LITE_NORMAL`, and `GRID_LITE_DARK`.
+- **Scrolling wilderness / offset coordinates**: If the engine uses `min_hgt`/`min_wid`, convert to viewport-relative `(y - min_hgt, x - min_wid)` for `Bind_Position()` and `g_torchlite` distance in `icon1.c:get_display_info()`, and to world `(y + min_hgt, x + min_wid)` in `angtk_examine()`.
+
+### D. Sound ABI, Options, Savefiles & Tile Configs
+- **1-arg vs 3-arg `sound()`**: `src/common/sound.h` (via `tnb.h`) `#undef`s `sound` and declares 3-arg `sound(group, index, mode)`. Any variant `.c` file that `#include "tnb.h"` and calls 1-arg `sound(SOUND_*)` **must** redirect it to a 1-arg adapter (e.g., `#define sound(num) z262_sound(num)`) or it will crash with stack corruption (`0xC0000005`). Also ensure `sound_flush()` is called each turn/flush.
+- **Options audit**: Cross-check every setting listed in `tk/options.tcl` for the variant against `option_info[]` / `src/common/setting.c`. Register live C option variables and compatibility bools for removed options (avoiding duplicates with `tk/value-manager.tcl` such as `show_flavors`).
+- **Removed `TV_*` object tvals (`interp1.c`, `tk/value-manager.tcl`)**: Never map a removed `TV_*` compatibility entry to `0` in `g_tval[]` (it overwrites `0 → "TV_NONE"` in `g_tval_const` and breaks empty equipment slots); use an unused sentinel (e.g. `255`) and remove dead tval entries from `groups,k_info` in `tk/value-manager.tcl`.
+- **Savefile browser (`src/common/savefile-*.c`)**: Whenever a variant bumps its savefile version, diff `rd_extra()` byte-for-byte against the engine's `load.c` (a 4-byte shift such as removing `seed_town` corrupts `is_dead` and `turn`), and delete the cached `variant/<Name>/tk/config/savefile` file so `NSChooseGame` re-scans existing saves.
+- **Tile & map configs**: Audit every new/renumbered `FEAT_*` across `variant/<Name>/tk/config/*-assign`, `feature`, and `config-map`, plus new player races in `tk/config/adamNN-common` and `dg32-common`.
+
+### E. Automated Hook Audit Command (PowerShell)
+Run this after merging upstream C files to immediately spot any file that lost `/* TNB */` hooks compared to the previous committed version:
+
+```powershell
+$patterns = @('Bind_','angtk_','INKEY_','prompt_','EVENT_','sound_flush','angband_display','angband_store','angband_close','g_daytime')
+$oldFiles = git ls-tree -r --name-only HEAD -- variant/<VariantTk>/src/ | Where-Object { $_ -like '*.c' }
+foreach ($f in $oldFiles) {
+    $base = Split-Path $f -Leaf
+    $curPath = "variant\<VariantTk>\src\$base"
+    if (-not (Test-Path $curPath)) { continue }
+    $oldTxt = (git show "HEAD:$f") -join "`n"
+    $curTxt = Get-Content $curPath -Raw
+    $missing = foreach ($p in $patterns) {
+        $oc = ([regex]::Matches($oldTxt, [regex]::Escape($p))).Count
+        $cc = ([regex]::Matches($curTxt, [regex]::Escape($p))).Count
+        if ($oc -gt 0 -and $cc -eq 0) { "$p(old=$oc)" }
+    }
+    if ($missing) { Write-Output "$base : $($missing -join ', ')" }
+}
+```

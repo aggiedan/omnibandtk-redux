@@ -218,7 +218,7 @@ static int SettingProc_hitpoint_warn(SettingParam *param)
 #define cheat_variable(i) op_ptr->opt[OPT_CHEAT+i]
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
-#define cheat_variable(i) (*cheat_info[i].o_var)
+#define cheat_variable(i) p_ptr->options[i]
 #endif /* ZANGBANDTK */
 
 /* Setting callback for cheating options */
@@ -250,8 +250,7 @@ static int SettingProc_cheat(SettingParam *param)
 			}
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
-			noscore |= (cheat_info[index].o_set * 256 +
-				cheat_info[index].o_bit);
+			if (value) p_ptr->noscore |= 0x00FF;
 #endif /* ZANGBANDTK */
 			Bind_Setting(param->setting->detail, value);
 			break;
@@ -264,7 +263,7 @@ static int SettingProc_cheat(SettingParam *param)
 #define option_variable(i) op_ptr->opt[i]
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
-#define option_variable(i) (*option_info[i].o_var)
+#define option_variable(i) option_info[i].o_val
 #endif /* ZANGBANDTK */
 
 /* Setting callback for regular boolean options */
@@ -289,6 +288,10 @@ int SettingProc_opt(SettingParam *param)
 				return TCL_ERROR;
 			}
 			option_variable(index) = value;
+#if defined(ZANGBANDTK)
+			init_options((byte)(OPT_FLAG_SERVER | OPT_FLAG_PLAYER |
+				(character_generated ? 0 : OPT_FLAG_BIRTH)));
+#endif /* ZANGBANDTK */
 			Bind_Setting(param->setting->detail, value);
 			break;
 	}
@@ -449,8 +452,7 @@ objcmd_setting(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CON
 
 SettingGroupToken g_setting = NULL; /* The global setting info. */
 
-#if defined(ZANGBANDTK)
-
+#if 0 /* Zangband 2.6.2 uses flat p_ptr->options[] */
 static void verify_option_table(void)
 {
 	u32b flag[8] = {0L};
@@ -493,9 +495,9 @@ void settings_init(void)
 	SettingType setting;
 	int i;
 
-#if defined(ZANGBANDTK)
+#if 0 /* Zangband 2.6.2 */
 	verify_option_table();
-#endif /* ZANGBANDTK */
+#endif
 
 	/* Allocate the game settings master */
 	g_setting = Setting_Init(g_interp);
@@ -509,7 +511,7 @@ void settings_init(void)
 		setting.desc = option_desc[i];
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
-	for (i = 0; option_info[i].o_desc; i++)
+	for (i = 0; i < OPT_MAX && option_info[i].o_desc; i++)
 	{
 		setting.name = option_info[i].o_text;
 		setting.desc = option_info[i].o_desc;
@@ -563,17 +565,68 @@ void settings_init(void)
 #endif /* OANGBANDTK */
 
 #if defined(ZANGBANDTK)
-	setting.name = "autosave_l";
-	setting.desc = "Autosave when entering new levels";
-	setting.proc = SettingProc_bool;
-	setting.data = (void *) &autosave_l;
-	Setting_Add(g_setting, &setting);
-
-	setting.name = "autosave_t";
-	setting.desc = "Timed autosave";
-	setting.proc = SettingProc_bool;
-	setting.data = (void *) &autosave_t;
-	Setting_Add(g_setting, &setting);
+	{
+		static struct { cptr name; cptr desc; void *var; } z262_real_vars[] = {
+			{ "autosave_l", "Autosave when entering new levels", (void *) &autosave_l },
+			{ "autosave_t", "Timed autosave", (void *) &autosave_t },
+			{ "cheat_peek", "Peek into object creation", (void *) &cheat_peek },
+			{ "cheat_hear", "Peek into monster creation", (void *) &cheat_hear },
+			{ "cheat_room", "Peek into dungeon creation", (void *) &cheat_room },
+			{ "cheat_xtra", "Peek into something else", (void *) &cheat_xtra },
+			{ "cheat_know", "Know complete monster info", (void *) &cheat_know },
+			{ "cheat_live", "Allow player to avoid death", (void *) &cheat_live },
+			{ "pickup_similar", "Pick up items similar to those in pack", (void *) &pickup_similar },
+			{ "verify_mana", "Verify mana before casting", (void *) &verify_mana },
+			{ NULL, NULL, NULL }
+		};
+		static struct { cptr name; cptr desc; bool val; } z262_compat[] = {
+			{ "lite_town", "Use 'lite' town without wilderness", FALSE },
+			{ "always_small_levels", "Always create unusually small dungeon levels", FALSE },
+			{ "show_choices", "Show choices in certain sub-windows", FALSE },
+			{ "floor_query_flag", "Prompt for floor items", FALSE },
+			{ "use_metric", "Use metric weights", FALSE },
+			{ "verify_destroy", "Verify destruction of objects", TRUE },
+			{ "verify_destroy_junk", "Verify destruction of junk", FALSE },
+			{ "wilderness_mode", "Use wilderness mode", TRUE },
+			{ "alert_hitpoint", "Alert user to critical hitpoints", FALSE },
+			{ "disturb_pets", "Disturb when visible pets move", FALSE },
+			{ "easy_alter", "Open/disarm/tunnel by walking into grid", TRUE },
+			{ "easy_sense", "Automatically sense objects", TRUE },
+			{ "flow_by_smell", "Monsters follow player scent", FALSE },
+			{ "flow_by_sound", "Monsters follow player sound", FALSE },
+			{ "pillar_tunnels", "Create tunnels with pillars", FALSE },
+			{ "remember_recall", "Remember deepest dungeon depth", TRUE },
+			{ "show_details", "Show detailed object descriptions", TRUE },
+			{ "smart_cheat", "Monsters exploit player weaknesses", FALSE },
+			{ "smart_learn", "Monsters learn from their mistakes", FALSE },
+			{ "testing_carry", "Allow monsters to carry objects", TRUE },
+			{ "view_reduce_lite", "Reduce lite-radius when running", FALSE },
+			{ "view_reduce_view", "Reduce view-radius in town", FALSE },
+			{ NULL, NULL, FALSE }
+		};
+		int j, dummy_idx;
+		for (j = 0; z262_real_vars[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) z262_real_vars[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = z262_real_vars[j].name;
+			setting.desc = z262_real_vars[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = z262_real_vars[j].var;
+			Setting_Add(g_setting, &setting);
+		}
+		for (j = 0; z262_compat[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) z262_compat[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = z262_compat[j].name;
+			setting.desc = z262_compat[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) &z262_compat[j].val;
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
+	}
 
 	setting.name = "autosave_freq";
 	setting.desc = "Timed autosave frequency";
@@ -582,16 +635,13 @@ void settings_init(void)
 	Setting_Add(g_setting, &setting);
 #endif /* ZANGBANDTK */
 
+#if !defined(ZANGBANDTK)
 	for (i = 0; i < CHEAT_MAX; i++)
 	{
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 		setting.name = option_text[OPT_CHEAT+i];
 		setting.desc = option_desc[OPT_CHEAT+i];
 #endif /* ANGBANDTK KANGBANDTK, OANGBANDTK */
-#if defined(ZANGBANDTK)
-		setting.name = cheat_info[i].o_text;
-		setting.desc = cheat_info[i].o_desc;
-#endif /* ZANGBANDTK */
 		setting.proc = SettingProc_cheat;
 		setting.data = (void *) i;
 
@@ -600,6 +650,7 @@ void settings_init(void)
 
 		Setting_Add(g_setting, &setting);
 	}
+#endif /* !ZANGBANDTK */
 
 	/*
 	 * Create a list of setting keywords for use with bind.c stuff.

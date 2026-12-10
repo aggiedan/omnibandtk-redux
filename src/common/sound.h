@@ -208,6 +208,7 @@ extern void sound_init(void);
 extern void sound_exit(void);
 
 extern void sound_done(int chan);
+#undef sound
 extern void sound(int group, int index, int mode);
 #if 0
 extern void sound_play_aux(SoundData snd_data, SoundId snd_id, int chan);

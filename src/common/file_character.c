@@ -793,13 +793,10 @@ errr file_character(cptr name, bool full)
 	fprintf(fff, "\n Autoscum:           %s", ironman_autoscum ? "ALWAYS" : (auto_scum ? "ON" : "OFF"));
 	fprintf(fff, "\n Small Levels:       %s",
 		ironman_small_levels ? "ALWAYS" :
-		always_small_levels ? "ON" :
 		small_levels ? "ENABLED" :
 		"OFF");
 	if (vanilla_town)
 		fprintf(fff, "\n Vanilla Town:       ON");
-	else if (lite_town)
-		fprintf(fff, "\n Lite Town:          ON");
 	if (ironman_shops)
 		fprintf(fff, "\n No Shops:           ON");
 	if (ironman_downward)
@@ -811,10 +808,10 @@ errr file_character(cptr name, bool full)
 	fprintf(fff, "\n Hard Quests:        %s", ironman_hard_quests ? "ON" : "OFF");
 	fprintf(fff, "\n Num. Random Quests: %d", number_of_quests());
 	fprintf(fff, "\n Nightmare Mode:     %s", ironman_nightmare ? "ON" : "OFF");
-	fprintf(fff, "\n Recall Depth:       Level %d (%d')\n", p_ptr->max_dlv,
-		50 * p_ptr->max_dlv);
+	fprintf(fff, "\n Recall Depth:       Level %d (%d')\n", p_ptr->max_depth,
+		50 * p_ptr->max_depth);
 
-	if (noscore)
+	if (p_ptr->noscore)
 		fprintf(fff, "\n You have done something illegal.");
 
 	if (stupid_monsters)
@@ -984,13 +981,10 @@ errr file_character(cptr name, bool full)
 
 #if defined(ZANGBANDTK)
 
-	/* Init the wilderness */
-	process_dungeon_file("w_info.txt", 0, 0, max_wild_y, max_wild_x);
-
 	/* Print all homes in the different towns */
 	for (j = 1; j < max_towns; j++)
 	{
-		store_type *st_ptr = &town[j].store[STORE_HOME];
+		store_type *st_ptr = &town[j].store[BUILD_STORE_HOME];
 		
 		/* Ignore empty Home */
 		if (!st_ptr->stock_num) continue;

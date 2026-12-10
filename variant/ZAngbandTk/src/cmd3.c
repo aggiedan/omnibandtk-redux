@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: rr9 $ on $Date: 2000/05/18 17:28:53 $ */
 /* File: cmd3.c */
 
 /* Purpose: Inventory commands */
@@ -12,71 +11,22 @@
  */
 
 #include "angband.h"
-
-
 #include "tnb.h" /* TNB */
+#define sound(num) z262_sound(num) /* TNB */
 
 
-#if 1 /* TNB */
-
-/*
- * Display inventory
- */
-void do_cmd_inven(void)
-{
-	/* Note that we are in "inventory" mode */
-	command_wrk = FALSE;
-
-#ifdef ALLOW_EASY_FLOOR
-
-	/* Note that we are in "inventory" mode */
-	if (easy_floor)
-		command_wrk = (USE_INVEN);
-
-#endif /* ALLOW_EASY_FLOOR */
-
-	angtk_eval("angband_display", "inven", "show", "1", NULL);
-}
-
-/*
- * Display equipment
- */
-void do_cmd_equip(void)
-{
-	/* Note that we are in "equipment" mode */
-	command_wrk = TRUE;
-
-#ifdef ALLOW_EASY_FLOOR
-
-	/* Note that we are in "equipment" mode */
-	if (easy_floor)
-		command_wrk = (USE_EQUIP);
-
-#endif /* ALLOW_EASY_FLOOR  */
-
-	angtk_eval("angband_display", "equip", "show", "1", NULL);
-}
-
-#else /* not 1 -- TNB */
 
 /*
  * Display inventory
  */
 void do_cmd_inven(void)
 {
+	angtk_eval("angband_display", "inven", "show", "1", NULL); /* TNB */
+	return;
 	char out_val[160];
 
-
 	/* Note that we are in "inventory" mode */
-	command_wrk = FALSE;
-
-#ifdef ALLOW_EASY_FLOOR
-
-	/* Note that we are in "inventory" mode */
-	if (easy_floor)
-		command_wrk = (USE_INVEN);
-
-#endif /* ALLOW_EASY_FLOOR */
+	p_ptr->command_wrk = (USE_INVEN);
 
 	/* Save screen */
 	screen_save();
@@ -90,35 +40,32 @@ void do_cmd_inven(void)
 	/* Hack -- hide empty slots */
 	item_tester_full = FALSE;
 
-	sprintf(out_val,
-		"Inventory: carrying %d.%d pounds (%d%% of capacity). Command: ",
-		p_ptr->total_weight / 10, p_ptr->total_weight % 10,
-		(p_ptr->total_weight * 100) /
-		((adj_str_wgt[p_ptr->stat_ind[A_STR]] * 100) / 2));
+	sprintf(out_val, "Inventory: carrying %d.%d pounds (%d%% of capacity). Command: ",
+	    p_ptr->total_weight / 10, p_ptr->total_weight % 10,
+	    (p_ptr->total_weight * 100) / ((adj_str_wgt[p_ptr->stat_ind[A_STR]] * 100) / 2));
 
 	/* Get a command */
 	prt(out_val, 0, 0);
 
 	/* Get a new command */
-	command_new = inkey();
+	p_ptr->command_new = inkey();
 
 	/* Load screen */
 	screen_load();
 
 
 	/* Process "Escape" */
-	if (command_new == ESCAPE)
+	if (p_ptr->command_new == ESCAPE)
 	{
 		/* Reset stuff */
-		command_new = 0;
-		command_gap = 50;
+		p_ptr->command_new = 0;
 	}
 
 	/* Process normal keys */
 	else
 	{
 		/* Hack -- Use "display" mode */
-		command_see = TRUE;
+		p_ptr->command_see = TRUE;
 	}
 }
 
@@ -128,19 +75,12 @@ void do_cmd_inven(void)
  */
 void do_cmd_equip(void)
 {
+	angtk_eval("angband_display", "equip", "show", "1", NULL); /* TNB */
+	return;
 	char out_val[160];
 
-
 	/* Note that we are in "equipment" mode */
-	command_wrk = TRUE;
-
-#ifdef ALLOW_EASY_FLOOR
-
-	/* Note that we are in "equipment" mode */
-	if (easy_floor)
-		command_wrk = (USE_EQUIP);
-
-#endif /* ALLOW_EASY_FLOOR  */
+	p_ptr->command_wrk = (USE_EQUIP);
 
 	/* Save the screen */
 	screen_save();
@@ -155,51 +95,32 @@ void do_cmd_equip(void)
 	item_tester_full = FALSE;
 
 	/* Build a prompt */
-	sprintf(out_val,
-		"Equipment: carrying %d.%d pounds (%d%% of capacity). Command: ",
-		p_ptr->total_weight / 10, p_ptr->total_weight % 10,
-		(p_ptr->total_weight * 100) /
-		((adj_str_wgt[p_ptr->stat_ind[A_STR]] * 100) / 2));
+	sprintf(out_val, "Equipment: carrying %d.%d pounds (%d%% of capacity). Command: ",
+	    p_ptr->total_weight / 10, p_ptr->total_weight % 10,
+	    (p_ptr->total_weight * 100) / ((adj_str_wgt[p_ptr->stat_ind[A_STR]] * 100) / 2));
 
 	/* Get a command */
 	prt(out_val, 0, 0);
 
 	/* Get a new command */
-	command_new = inkey();
+	p_ptr->command_new = inkey();
 
 	/* Restore the screen */
 	screen_load();
 
 
 	/* Process "Escape" */
-	if (command_new == ESCAPE)
+	if (p_ptr->command_new == ESCAPE)
 	{
 		/* Reset stuff */
-		command_new = 0;
-		command_gap = 50;
+		p_ptr->command_new = 0;
 	}
-
 	/* Process normal keys */
 	else
 	{
 		/* Enter "display" mode */
-		command_see = TRUE;
+		p_ptr->command_see = TRUE;
 	}
-}
-
-#endif /* TNB */
-
-/*
- * The "wearable" tester
- */
-static bool item_tester_hook_wear(object_type * o_ptr)
-{
-	/* Check for a usable slot */
-	if (wield_slot(o_ptr) >= INVEN_WIELD)
-		return (TRUE);
-
-	/* Assume not wearable */
-	return (FALSE);
 }
 
 
@@ -208,7 +129,7 @@ static bool item_tester_hook_wear(object_type * o_ptr)
  */
 void do_cmd_wield(void)
 {
-	int i, item, slot;
+	int item, slot;
 
 	object_type forge;
 	object_type *q_ptr;
@@ -217,7 +138,7 @@ void do_cmd_wield(void)
 
 	cptr act;
 
-	char o_name[O_NAME_MAX];
+	char o_name[80];
 
 	cptr q, s;
 
@@ -227,9 +148,7 @@ void do_cmd_wield(void)
 	/* Get an item */
 	q = "Wear/Wield which item? ";
 	s = "You have nothing you can wear or wield.";
-	inkey_options = "confirm_wear"; /* TNB */
-	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -247,23 +166,6 @@ void do_cmd_wield(void)
 	/* Check the slot */
 	slot = wield_slot(o_ptr);
 
-#if 1 /* EASY_RING -- TNB */
-
-	if ((o_ptr->tval == TV_RING) && inventory[INVEN_LEFT].k_idx &&
-		inventory[INVEN_RIGHT].k_idx)
-	{
-		/* Restrict the choices */
-		item_tester_tval = TV_RING;
-
-		/* Choose a ring from the equipment only */
-		q = "Replace which ring? ";
-		s = "Oops.";
-		if (!get_item(&slot, q, s, (USE_EQUIP)))
-			return;
-	}
-
-#endif /* EASY_RING -- TNB */
-
 	/* Prevent wielding into a cursed slot */
 	if (cursed_p(&inventory[slot]))
 	{
@@ -271,21 +173,15 @@ void do_cmd_wield(void)
 		object_desc(o_name, &inventory[slot], FALSE, 0);
 
 		/* Message */
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-		sound(SNDGRP_EVENT, SND_IDENT_WORTHLESS, 0); /* ALLOW_SOUND */
-		msg_format("The %s you are %s appears to be cursed.", o_name,
-			describe_use(slot));
+		msg_format("The %s you are %s appears to be cursed.",
+		           o_name, describe_use(slot));
 
 		/* Cancel the command */
 		return;
 	}
 
-	if (cursed_p(o_ptr) && wear_confirm &&
-#ifdef ALLOW_EASY_SENSE	/* TNB */
-		(object_known_p(o_ptr) || sensed_p(o_ptr)))
-#else /* ALLOW_EASY_SENSE -- TNB */
-		(object_known_p(o_ptr) || (o_ptr->ident & IDENT_SENSE)))
-#endif /* ALLOW_EASY_SENSE -- TNB */
+	if (cursed_p(o_ptr) && confirm_wear &&
+	    (object_known_p(o_ptr) || (o_ptr->ident & IDENT_SENSE)))
 	{
 		char dummy[512];
 
@@ -294,27 +190,12 @@ void do_cmd_wield(void)
 
 		sprintf(dummy, "Really use the %s {cursed}? ", o_name);
 
-		inkey_options = "confirm_wear"; /* TNB */
 		if (!get_check(dummy))
 			return;
 	}
 
-	/* Check if completed a quest */
-	for (i = 0; i < max_quests; i++)
-	{
-		if ((quest[i].type == QUEST_TYPE_FIND_ARTIFACT) &&
-			(quest[i].status == QUEST_STATUS_TAKEN) &&
-			(quest[i].k_idx == o_ptr->name1))
-		{
-			quest[i].status = QUEST_STATUS_COMPLETED;
-			sound(SNDGRP_EVENT, SND_QUEST_DONE, 0);	/* ALLOW_SOUND */
-			msg_print("You completed your quest!");
-			msg_print(NULL);
-		}
-	}
-
 	/* Take a turn */
-	energy_use = 100;
+	p_ptr->energy_use = 100;
 
 	/* Get local object */
 	q_ptr = &forge;
@@ -346,7 +227,7 @@ void do_cmd_wield(void)
 	if (o_ptr->k_idx)
 	{
 		/* Take off existing item */
-		(void) inven_takeoff(slot, 255);
+		(void)inven_takeoff(slot, 255);
 	}
 
 	/* Wear the new stuff */
@@ -362,7 +243,7 @@ void do_cmd_wield(void)
 	p_ptr->total_weight += q_ptr->weight;
 
 	/* Increment the equip counter by hand */
-	equip_cnt++;
+	p_ptr->equip_cnt++;
 
 	/* Where is the item now */
 	if (slot == INVEN_WIELD)
@@ -386,14 +267,12 @@ void do_cmd_wield(void)
 	object_desc(o_name, o_ptr, TRUE, 3);
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_PACK_WEAR, 0); /* ALLOW_SOUND */
 	msg_format("%s %s (%c).", act, o_name, index_to_label(slot));
 
 	/* Cursed! */
 	if (cursed_p(o_ptr))
 	{
 		/* Warn the player */
-		sound(SNDGRP_EVENT, SND_IDENT_WORTHLESS, 0); /* ALLOW_SOUND */
 		msg_print("Oops! It feels deathly cold!");
 
 		chg_virtue(V_HARMONY, -1);
@@ -433,8 +312,7 @@ void do_cmd_takeoff(void)
 	/* Get an item */
 	q = "Take off which item? ";
 	s = "You are not wearing anything to take off.";
-	if (!get_item(&item, q, s, (USE_EQUIP)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -453,31 +331,7 @@ void do_cmd_takeoff(void)
 	if (cursed_p(o_ptr))
 	{
 		/* Oops */
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-		sound(SNDGRP_EVENT, SND_IDENT_WORTHLESS, 0); /* ALLOW_SOUND */
 		msg_print("Hmmm, it seems to be cursed.");
-
-#if 1 /* TNB */
-
-#ifdef ALLOW_EASY_SENSE
-
-		/* The object was sensed */
-		if (o_ptr->ident & (IDENT_SENSE))
-		{
-			/* Look for the automatic inscription */
-			if (o_ptr->feeling == FEEL_UNKNOWN)
-			{
-				/* Forget the insription */
-				o_ptr->feeling = FEEL_NONE;
-			}
-		}
-
-#endif /* ALLOW_EASY_SENSE */
-
-		/* Note the curse */
-		o_ptr->ident |= (IDENT_SENSE);
-
-#endif /* TNB */
 
 		/* Nope */
 		return;
@@ -485,10 +339,10 @@ void do_cmd_takeoff(void)
 
 
 	/* Take a partial turn */
-	energy_use = 50;
+	p_ptr->energy_use = 50;
 
 	/* Take off the item */
-	(void) inven_takeoff(item, 255);
+	(void)inven_takeoff(item, 255);
 
 	p_ptr->redraw |= (PR_EQUIPPY);
 }
@@ -508,8 +362,7 @@ void do_cmd_drop(void)
 	/* Get an item */
 	q = "Drop which item? ";
 	s = "You have nothing to drop.";
-	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -528,31 +381,7 @@ void do_cmd_drop(void)
 	if ((item >= INVEN_WIELD) && cursed_p(o_ptr))
 	{
 		/* Oops */
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
-		sound(SNDGRP_EVENT, SND_IDENT_WORTHLESS, 0); /* ALLOW_SOUND */
 		msg_print("Hmmm, it seems to be cursed.");
-
-#if 1 /* TNB */
-
-#ifdef ALLOW_EASY_SENSE
-
-		/* The object was sensed */
-		if (o_ptr->ident & (IDENT_SENSE))
-		{
-			/* Look for the automatic inscription */
-			if (o_ptr->feeling == FEEL_UNKNOWN)
-			{
-				/* Forget the insription */
-				o_ptr->feeling = FEEL_NONE;
-			}
-		}
-
-#endif /* ALLOW_EASY_SENSE */
-
-		/* Note the curse */
-		o_ptr->ident |= (IDENT_SENSE);
-
-#endif /* TNB */
 
 		/* Nope */
 		return;
@@ -566,13 +395,12 @@ void do_cmd_drop(void)
 		amt = get_quantity(NULL, o_ptr->number);
 
 		/* Allow user abort */
-		if (amt <= 0)
-			return;
+		if (amt <= 0) return;
 	}
 
 
 	/* Take a partial turn */
-	energy_use = 50;
+	p_ptr->energy_use = 50;
 
 	/* Drop (some of) the item */
 	inven_drop(item, amt);
@@ -580,16 +408,15 @@ void do_cmd_drop(void)
 	p_ptr->redraw |= (PR_EQUIPPY);
 }
 
-#if 1 /* TNB */
-bool high_level_book(object_type * o_ptr)
-#else /* TNB */
-static bool high_level_book(object_type * o_ptr)
-#endif /* TNB */
+
+static bool high_level_book(const object_type *o_ptr)
 {
-	if ((o_ptr->tval == TV_LIFE_BOOK) || (o_ptr->tval == TV_SORCERY_BOOK)
-		|| (o_ptr->tval == TV_NATURE_BOOK) ||
-		(o_ptr->tval == TV_CHAOS_BOOK) || (o_ptr->tval == TV_DEATH_BOOK) ||
-		(o_ptr->tval == TV_TRUMP_BOOK))
+	if ((o_ptr->tval == TV_LIFE_BOOK) ||
+	    (o_ptr->tval == TV_SORCERY_BOOK) ||
+	    (o_ptr->tval == TV_NATURE_BOOK) ||
+	    (o_ptr->tval == TV_CHAOS_BOOK) ||
+	    (o_ptr->tval == TV_DEATH_BOOK) ||
+	    (o_ptr->tval == TV_TRUMP_BOOK))
 	{
 		if (o_ptr->sval > 1)
 			return TRUE;
@@ -601,122 +428,43 @@ static bool high_level_book(object_type * o_ptr)
 }
 
 
-/*
- * Destroy an item
- */
-void do_cmd_destroy(void)
+bool destroy_item_aux(object_type *o_ptr, int amt)
 {
-	int item, amt = 1;
-	int old_number;
-
-	bool force = FALSE;
-
-	object_type *o_ptr;
-
-	char o_name[O_NAME_MAX];
-
-	char out_val[160];
-
-	cptr q, s;
-
-	/* Hack -- force destruction */
-	if (command_arg > 0)
-		force = TRUE;
-
-
-	/* Get an item */
-	q = "Destroy which item? ";
-	s = "You have nothing to destroy.";
-	inkey_options = "auto_destroy"; /* TNB */
-	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR)))
-		return;
-
-	/* Get the item (in the pack) */
-	if (item >= 0)
-	{
-		o_ptr = &inventory[item];
-	}
-
-	/* Get the item (on the floor) */
-	else
-	{
-		o_ptr = &o_list[0 - item];
-	}
-
-
-	/* See how many items */
-	if (o_ptr->number > 1)
-	{
-		/* Get a quantity */
-		amt = get_quantity(NULL, o_ptr->number);
-
-		/* Allow user abort */
-		if (amt <= 0)
-			return;
-	}
-
-
-	/* Describe the object */
-	old_number = o_ptr->number;
-	o_ptr->number = amt;
+	char o_name[80];
+	
+	bool gain_expr = FALSE;
+	
 	object_desc(o_name, o_ptr, TRUE, 3);
-	o_ptr->number = old_number;
-
-	/* Verify unless quantity given */
-	if (!force)
-	{
-#if 1 /* TNB */
-		if (!(auto_destroy && ((object_value(o_ptr) < 1) ||
-			(o_ptr->tval == TV_CHEST && o_ptr->pval == 0)
-#ifdef TNB_SQUELCH
-			|| object_squelch_p(o_ptr)
-#endif /* TNB_SQUELCH */
-			)))
-#else /* TNB */
-		if (!(auto_destroy && (object_value(o_ptr) < 1)))
-#endif /* TNB */
-		{
-			/* Make a verification */
-			sprintf(out_val, "Really destroy %s? ", o_name);
-			inkey_options = "auto_destroy"; /* TNB */
-			if (!get_check(out_val))
-				return;
-		}
-	}
-
+	
 #ifdef USE_SCRIPT
 
-	if (destroy_object_callback(o_ptr, amt))
-		return;
+	if (destroy_object_callback(o_ptr, amt)) return (FALSE);
 
 #endif /* USE_SCRIPT */
 
-	/* Take a turn */
-	energy_use = 100;
-
+	
 	/* Can the player destroy the object? */
 	if (!can_player_destroy_object(o_ptr))
 	{
-		/* Don't take a turn */
-		energy_use = 0;
-
 		/* Message */
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 		msg_format("You cannot destroy %s.", o_name);
 
 		/* Done */
-		return;
+		return (FALSE);
 	}
+	
+	/* Take a turn */
+	p_ptr->energy_use += 100;
+	
+	/* Describe the object (with {terrible/special}) */
+	object_desc(o_name, o_ptr, TRUE, 3);
 
 	/* Message */
-	sound(SNDGRP_EVENT, (item >= 0) ? SND_PACK_DESTROY : SND_OBJECT_DESTROYED, 0); /* ALLOW_SOUND */
 	msg_format("You destroy %s.", o_name);
-/*	sound(SOUND_DESTITEM); ALLOW_SOUND */
+	sound(SOUND_DESTITEM);
 
 	if (high_level_book(o_ptr))
 	{
-		bool gain_expr = FALSE;
-
 		if (p_ptr->pclass == CLASS_WARRIOR)
 		{
 			gain_expr = TRUE;
@@ -725,25 +473,20 @@ void do_cmd_destroy(void)
 		{
 			if (p_ptr->realm1 == REALM_LIFE)
 			{
-				if (o_ptr->tval != TV_LIFE_BOOK)
-					gain_expr = TRUE;
+				if (o_ptr->tval != TV_LIFE_BOOK) gain_expr = TRUE;
 			}
 			else
 			{
-				if (o_ptr->tval == TV_LIFE_BOOK)
-					gain_expr = TRUE;
+				if (o_ptr->tval == TV_LIFE_BOOK) gain_expr = TRUE;
 			}
 		}
 
 		if (gain_expr && (p_ptr->exp < PY_MAX_EXP))
 		{
 			s32b tester_exp = p_ptr->max_exp / 20;
-			if (tester_exp > 10000)
-				tester_exp = 10000;
-			if (o_ptr->sval < 3)
-				tester_exp /= 4;
-			if (tester_exp < 1)
-				tester_exp = 1;
+			if (tester_exp > 10000) tester_exp = 10000;
+			if (o_ptr->sval < 3) tester_exp /= 4;
+			if (tester_exp < 1) tester_exp = 1;
 
 			msg_print("You feel more experienced.");
 			gain_exp(tester_exp * amt);
@@ -772,6 +515,85 @@ void do_cmd_destroy(void)
 
 	if (o_ptr->to_a != 0 || o_ptr->to_d != 0 || o_ptr->to_h != 0)
 		chg_virtue(V_HARMONY, 1);
+	
+	/* We destroyed the item(s) */
+	return (TRUE);
+}
+
+
+/*
+ * Destroy an item
+ */
+void do_cmd_destroy(void)
+{
+	int			item, amt = 1;
+	int			old_number;
+
+	bool		force = FALSE;
+
+	object_type		*o_ptr;
+
+	char		o_name[80];
+
+	char		out_val[160];
+
+	cptr q, s;
+
+	/* Hack -- force destruction */
+	if (p_ptr->command_arg > 0) force = TRUE;
+
+
+	/* Get an item */
+	q = "Destroy which item? ";
+	s = "You have nothing to destroy.";
+	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR))) return;
+
+	/* Get the item (in the pack) */
+	if (item >= 0)
+	{
+		o_ptr = &inventory[item];
+	}
+
+	/* Get the item (on the floor) */
+	else
+	{
+		o_ptr = &o_list[0 - item];
+	}
+
+
+	/* See how many items */
+	if (o_ptr->number > 1)
+	{
+		/* Get a quantity */
+		amt = get_quantity(NULL, o_ptr->number);
+
+		/* Allow user abort */
+		if (amt <= 0) return;
+	}
+
+
+	/* Describe the object */
+	old_number = o_ptr->number;
+	o_ptr->number = amt;
+	object_desc(o_name, o_ptr, TRUE, 3);
+	o_ptr->number = old_number;
+
+	/* Verify unless quantity given */
+	if (!force)
+	{
+		if (!(auto_destroy && (object_value(o_ptr) < 1)))
+		{
+			/* Make a verification */
+			sprintf(out_val, "Really destroy %s? ", o_name);
+			if (!get_check(out_val)) return;
+		}
+	}
+
+	/* No energy used yet */
+	p_ptr->energy_use = 0;
+
+	/* Physically try to destroy the item(s) */
+	if (!destroy_item_aux(o_ptr, amt)) return;
 
 	/* Reduce the charges of rods/wands */
 	reduce_charges(o_ptr, amt);
@@ -799,19 +621,18 @@ void do_cmd_destroy(void)
  */
 void do_cmd_observe(void)
 {
-	int item;
+	int			item;
 
-	object_type *o_ptr;
+	object_type		*o_ptr;
 
-	char o_name[O_NAME_MAX];
+	char		o_name[80];
 
 	cptr q, s;
 
 	/* Get an item */
 	q = "Examine which item? ";
 	s = "You have nothing to examine.";
-	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -841,8 +662,7 @@ void do_cmd_observe(void)
 	msg_format("Examining %s...", o_name);
 
 	/* Describe it fully */
-	if (!identify_fully_aux(o_ptr))
-		msg_print("You see nothing special.");
+	if (!identify_fully_aux(o_ptr)) msg_print("You see nothing special.");
 }
 
 
@@ -853,7 +673,7 @@ void do_cmd_observe(void)
  */
 void do_cmd_uninscribe(void)
 {
-	int item;
+	int   item;
 
 	object_type *o_ptr;
 
@@ -862,8 +682,7 @@ void do_cmd_uninscribe(void)
 	/* Get an item */
 	q = "Un-inscribe which item? ";
 	s = "You have nothing to un-inscribe.";
-	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -903,21 +722,20 @@ void do_cmd_uninscribe(void)
  */
 void do_cmd_inscribe(void)
 {
-	int item;
+	int			item;
 
-	object_type *o_ptr;
+	object_type		*o_ptr;
 
-	char o_name[O_NAME_MAX];
+	char		o_name[80];
 
-	char out_val[80];
+	char		out_val[80];
 
 	cptr q, s;
 
 	/* Get an item */
 	q = "Inscribe which item? ";
 	s = "You have nothing to inscribe.";
-	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_EQUIP | USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -949,7 +767,7 @@ void do_cmd_inscribe(void)
 	}
 
 	/* Get a new inscription (possibly empty) */
-	if (get_string("Inscription: ", out_val, 79))
+	if (get_string("Inscription: ", out_val, 80))
 	{
 		/* Save the inscription */
 		o_ptr->inscription = quark_add(out_val);
@@ -967,16 +785,15 @@ void do_cmd_inscribe(void)
 /*
  * An "item_tester_hook" for refilling lanterns
  */
-static bool item_tester_refill_lantern(object_type * o_ptr)
+static bool item_tester_refill_lantern(const object_type *o_ptr)
 {
 	/* Flasks of oil are okay */
-	if (o_ptr->tval == TV_FLASK)
-		return (TRUE);
+	if (o_ptr->tval == TV_FLASK) return (TRUE);
 
 	/* Laterns are okay */
-	if ((o_ptr->tval == TV_LITE) && (o_ptr->sval == SV_LITE_LANTERN) &&
-		(o_ptr->pval > 0))
-		return (TRUE);
+	if ((o_ptr->tval == TV_LITE) &&
+	    (o_ptr->sval == SV_LITE_LANTERN) &&
+	    (o_ptr->timeout > 0)) return (TRUE);
 
 	/* Assume not okay */
 	return (FALSE);
@@ -1002,8 +819,7 @@ static void do_cmd_refill_lamp(void)
 	/* Get an item */
 	q = "Refill with which source of oil? ";
 	s = "You have no sources of oil.";
-	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -1019,38 +835,36 @@ static void do_cmd_refill_lamp(void)
 
 
 	/* Take a partial turn */
-	energy_use = 50;
+	p_ptr->energy_use = 50;
 
 	/* Access the lantern */
 	j_ptr = &inventory[INVEN_LITE];
 
 	/* Refuel */
-	j_ptr->pval += o_ptr->pval;
-
+	if (o_ptr->tval == TV_FLASK)
+	{
+		/* Flasks use the pval to store the fuel */
+		j_ptr->timeout += o_ptr->pval;
+	}
+	else
+	{
+		/* Lanterns use the timeout to store the fuel */ 
+		j_ptr->timeout += o_ptr->timeout;
+	}
+	
 	/* Message */
-	sound(SNDGRP_EVENT, SND_USE_FUEL, 0); /* ALLOW_SOUND */
 	msg_print("You fuel your lamp.");
 
 	/* Comment */
-	if (j_ptr->pval >= FUEL_LAMP)
+	if (j_ptr->timeout >= FUEL_LAMP)
 	{
-		j_ptr->pval = FUEL_LAMP;
+		j_ptr->timeout = FUEL_LAMP;
 		msg_print("Your lamp is full.");
 	}
 
-#if 1 /* TNB */
-
-	/* Lantern */
-	if (o_ptr->sval == SV_LITE_LANTERN)
+	/* Decrease the item (from the pack) */
+	if (o_ptr->tval == TV_FLASK)
 	{
-		/* No more fuel */
-		o_ptr->pval = 0;
-	}
-
-	/* Torch */
-	else
-	{
-		/* Decrease the item (from the pack) */
 		if (item >= 0)
 		{
 			inven_item_increase(item, -1);
@@ -1066,40 +880,35 @@ static void do_cmd_refill_lamp(void)
 			floor_item_optimize(0 - item);
 		}
 	}
-
-#else /* not 1 -- TNB */
-
-	/* Decrease the item (from the pack) */
-	if (item >= 0)
-	{
-		inven_item_increase(item, -1);
-		inven_item_describe(item);
-		inven_item_optimize(item);
-	}
-
-	/* Decrease the item (from the floor) */
 	else
 	{
-		floor_item_increase(0 - item, -1);
-		floor_item_describe(0 - item);
-		floor_item_optimize(0 - item);
+		/* The lantern is empty */
+		o_ptr->timeout = 0;
+		
+		/* Optimise pack space */
+		if (item >=0)
+		{
+			/* Combine the pack */
+			p_ptr->notice |= (PN_COMBINE | PN_REORDER);
+		}
 	}
-
-#endif /* not 1 -- TNB */
 
 	/* Recalculate torch */
 	p_ptr->update |= (PU_TORCH);
+
+	/* Window stuff */
+	p_ptr->window |= (PW_INVEN | PW_EQUIP);
 }
 
 
 /*
  * An "item_tester_hook" for refilling torches
  */
-static bool item_tester_refill_torch(object_type * o_ptr)
+static bool item_tester_refill_torch(const object_type *o_ptr)
 {
 	/* Torches are okay */
-	if ((o_ptr->tval == TV_LITE) && (o_ptr->sval == SV_LITE_TORCH))
-		return (TRUE);
+	if ((o_ptr->tval == TV_LITE) &&
+	    (o_ptr->sval == SV_LITE_TORCH)) return (TRUE);
 
 	/* Assume not okay */
 	return (FALSE);
@@ -1125,8 +934,7 @@ static void do_cmd_refill_torch(void)
 	/* Get an item */
 	q = "Refuel with which torch? ";
 	s = "You have no extra torches.";
-	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR)))
-		return;
+	if (!get_item(&item, q, s, (USE_INVEN | USE_FLOOR))) return;
 
 	/* Get the item (in the pack) */
 	if (item >= 0)
@@ -1142,22 +950,21 @@ static void do_cmd_refill_torch(void)
 
 
 	/* Take a partial turn */
-	energy_use = 50;
+	p_ptr->energy_use = 50;
 
 	/* Access the primary torch */
 	j_ptr = &inventory[INVEN_LITE];
 
 	/* Refuel */
-	j_ptr->pval += o_ptr->pval + 5;
+	j_ptr->timeout += o_ptr->timeout + 5;
 
 	/* Message */
-	sound(SNDGRP_EVENT, SND_USE_FUEL, 0); /* ALLOW_SOUND */
 	msg_print("You combine the torches.");
 
 	/* Over-fuel message */
-	if (j_ptr->pval >= FUEL_TORCH)
+	if (j_ptr->timeout >= FUEL_TORCH)
 	{
-		j_ptr->pval = FUEL_TORCH;
+		j_ptr->timeout = FUEL_TORCH;
 		msg_print("Your torch is fully fueled.");
 	}
 
@@ -1201,7 +1008,6 @@ void do_cmd_refill(void)
 	/* It is nothing */
 	if (o_ptr->tval != TV_LITE)
 	{
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 		msg_print("You are not wielding a light.");
 	}
 
@@ -1220,7 +1026,6 @@ void do_cmd_refill(void)
 	/* No torch to refill */
 	else
 	{
-		sound(SNDGRP_EVENT, SND_ACTION_FAILED, 0); /* ALLOW_SOUND */
 		msg_print("Your light cannot be refilled.");
 	}
 }
@@ -1234,7 +1039,6 @@ void do_cmd_target(void)
 	/* Target set */
 	if (target_set(TARGET_KILL))
 	{
-		sound(SNDGRP_EVENT, SND_TARGET_SET, 0);	/* ALLOW_SOUND */
 		msg_print("Target Selected.");
 	}
 
@@ -1266,61 +1070,18 @@ void do_cmd_look(void)
  */
 void do_cmd_locate(void)
 {
-#if 1 /* TNB */
-
-	int dir;
-
-	/* Ask until done */
-	while (1)
-	{
-		/* Assume no direction */
-		dir = 0;
-
-		/* Get a direction */
-		while (!dir)
-		{
-			char command;
-
-			/* Get a command (or Cancel) */
-			if (!get_com("Look in which direction? [q,p,<dir>]", &command))
-				break;
-
-			/* Quit */
-			if (command == 'q')
-				break;
-
-			/* Jump to player */
-			if (command == 'p')
-			{
-				dir = -1;
-				break;
-			}
-
-			/* Extract direction */
-			dir = get_keymap_dir(command);
-
-			/* Error */
-			if (!dir)
-				bell();
-		}
-
-		/* No direction */
-		if (!dir)
-			break;
-
-		angtk_locate(dir);
-	}
-
-	angtk_locate(-1);
-
-#else /* not 1 -- TNB */
-
 	int dir, y1, x1, y2, x2;
-
+	int wid, hgt;
 	char tmp_val[80];
-
 	char out_val[160];
 
+
+	/* Get size */
+	Term_get_size(&wid, &hgt);
+	
+	/* Offset */
+	wid -= COL_MAP + 1;
+	hgt -= ROW_MAP + 1;
 
 	/* Start at current panel */
 	y2 = y1 = panel_row_min;
@@ -1337,15 +1098,15 @@ void do_cmd_locate(void)
 		else
 		{
 			sprintf(tmp_val, "%s%s of",
-				((y2 < y1) ? " North" : (y2 > y1) ? " South" : ""),
-				((x2 < x1) ? " West" : (x2 > x1) ? " East" : ""));
+			        ((y2 < y1) ? " North" : (y2 > y1) ? " South" : ""),
+			        ((x2 < x1) ? " West" : (x2 > x1) ? " East" : ""));
 		}
 
 		/* Prepare to ask which way to look */
 		sprintf(out_val,
-			"Map sector [%d(%02d),%d(%02d)], which is%s your sector.  Direction?",
-			y2 / (SCREEN_HGT / 2), y2 % (SCREEN_HGT / 2),
-			x2 / (SCREEN_WID / 2), x2 % (SCREEN_WID / 2), tmp_val);
+		        "Map sector [%d(%02d),%d(%02d)], which is%s your sector.  Direction?",
+		        y2 / (hgt / 2), y2 % (hgt / 2),
+		        x2 / (wid / 2), x2 % (wid / 2), tmp_val);
 
 		/* Assume no direction */
 		dir = 0;
@@ -1356,20 +1117,17 @@ void do_cmd_locate(void)
 			char command;
 
 			/* Get a command (or Cancel) */
-			if (!get_com(out_val, &command))
-				break;
+			if (!get_com(out_val, &command)) break;
 
 			/* Extract the action (if any) */
 			dir = get_keymap_dir(command);
 
 			/* Error */
-			if (!dir)
-				bell();
+			if (!dir) bell();
 		}
 
 		/* No direction */
-		if (!dir)
-			break;
+		if (!dir) break;
 
 		/* Apply the motion */
 		if (change_panel(ddy[dir], ddx[dir]))
@@ -1394,127 +1152,22 @@ void do_cmd_locate(void)
 
 	/* Handle stuff */
 	handle_stuff();
-
-#endif /* not 1 -- TNB */
 }
 
 
-
-
-#if 1 /* TNB */
-
-/*
- * Identify a character, allow recall of monsters
- *
- * Several "special" responses recall "mulitple" monsters:
- *   ^A (all monsters)
- *   ^U (all unique monsters)
- *   ^N (all non-unique monsters)
- *
- * The responses may be sorted in several ways, see below.
- *
- * Note that the player ghosts are ignored. XXX XXX XXX
- */
-void do_cmd_query_symbol(void)
-{
-	msg_print("do_cmd_query_symbol() is not implemented!");
-}
-
-/*
- *  research_mon
- *  -KMW-
- */
-bool research_mon(void)
-{
-	bool okay;
-	char buf[20] = "";
-	int m, r_idx;
-	monster_race *r_ptr;
-
-	/* Get an r_info[] index from the user */
-	angtk_eval("angband_display", "choosemonster", "show", "-r_idx",
-		"-unique", NULL);
-	okay = get_string("Choose a monster race to research: ", buf, 5);
-	angtk_eval("angband_display", "choosemonster", "hide", NULL);
-
-	/* User cancelled */
-	if (!okay)
-		return (FALSE);
-
-	/* Convert */
-	r_idx = atoi(buf);
-
-	/* Invalid */
-	if ((r_idx <= 0) || (r_idx >= max_r_idx))
-		return (FALSE);
-
-	/* Access the monster race */
-	r_ptr = &r_info[r_idx];
-
-	/* Hack -- Maximal info */
-	r_ptr->r_ignore = MAX_UCHAR;
-
-	/* Observe "maximal" attacks */
-	for (m = 0; m < 4; m++)
-	{
-		/* Examine "actual" blows */
-		if (r_ptr->blow[m].effect || r_ptr->blow[m].method)
-		{
-			/* Hack -- maximal observations */
-			r_ptr->r_blows[m] = MAX_UCHAR;
-		}
-	}
-
-	/* Hack -- maximal drops */
-	r_ptr->r_drop_gold = r_ptr->r_drop_item =
-		(((r_ptr->flags1 & (RF1_DROP_4D2)) ? 8 : 0) +
-		((r_ptr->flags1 & (RF1_DROP_3D2)) ? 6 : 0) +
-		((r_ptr->flags1 & (RF1_DROP_2D2)) ? 4 : 0) +
-		((r_ptr->flags1 & (RF1_DROP_1D2)) ? 2 : 0) +
-		((r_ptr->flags1 & (RF1_DROP_90)) ? 1 : 0) +
-		((r_ptr->flags1 & (RF1_DROP_60)) ? 1 : 0));
-
-	/* Hack -- but only "valid" drops */
-	if (r_ptr->flags1 & (RF1_ONLY_GOLD))
-		r_ptr->r_drop_item = 0;
-	if (r_ptr->flags1 & (RF1_ONLY_ITEM))
-		r_ptr->r_drop_gold = 0;
-
-	/* Hack -- observe many spells */
-	r_ptr->r_cast_inate = MAX_UCHAR;
-	r_ptr->r_cast_spell = MAX_UCHAR;
-
-	/* Hack -- know all the flags */
-	r_ptr->r_flags1 = r_ptr->flags1;
-	r_ptr->r_flags2 = r_ptr->flags2;
-	r_ptr->r_flags3 = r_ptr->flags3;
-	r_ptr->r_flags4 = r_ptr->flags4;
-	r_ptr->r_flags5 = r_ptr->flags5;
-	r_ptr->r_flags6 = r_ptr->flags6;
-
-	/* Display monster memory */
-	angtk_eval("angband_display", "displayinfo", "show", "monster",
-		format("%d", r_idx), NULL);
-	any_more(NULL);
-	angtk_eval("angband_display", "displayinfo", "hide", NULL);
-
-	/* Success */
-	return (TRUE);
-}
-
-#else /* not 1 -- TNB */
 
 /*
  * The table of "symbol info" -- each entry is a string of the form
  * "X:desc" where "X" is the trigger, and "desc" is the "info".
  */
-static cptr ident_info[] = {
+static cptr ident_info[] =
+{
 	" :A dark grid",
 	"!:A potion (or oil)",
 	"\":An amulet (or necklace)",
 	"#:A wall (or secret door)",
 	"$:Treasure (gold or gems)",
-	"%:A vein (magma or quartz)",
+	"%:Trees",
 	"&:A chest",
 	"':An open door",
 	"(:Soft armor",
@@ -1535,8 +1188,8 @@ static cptr ident_info[] = {
 	"7:Entrance to Black Market",
 	"8:Entrance to your home",
 	"9:Entrance to the bookstore",
-	"::Rubble",
-	";:A glyph of warding / explosive rune",
+	"::Rubble / Rock",
+	";:Swamp / Rune",
 	"<:An up staircase",
 	"=:A ring",
 	">:A down staircase",
@@ -1585,7 +1238,7 @@ static cptr ident_info[] = {
 	"i:Icky Thing",
 	"j:Jelly",
 	"k:Kobold",
-	"l:Louse",
+	"l:Aquatic monster",
 	"m:Mold",
 	"n:Naga",
 	"o:Orc",
@@ -1603,11 +1256,10 @@ static cptr ident_info[] = {
 	"{:A missile (arrow/bolt/shot)",
 	"|:An edged weapon (sword/dagger/etc)",
 	"}:A launcher (bow/crossbow/sling)",
-	"~:Aquatic monster (or miscellaneous item)",
+	"~:Fluid terrain (or miscellaneous item)",
 	NULL
 };
 
-#endif /* not 1 -- TNB */
 
 
 /*
@@ -1616,11 +1268,11 @@ static cptr ident_info[] = {
  * We use "u" to point to array of monster indexes,
  * and "v" to select the type of sorting to perform on "u".
  */
-bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
+bool ang_sort_comp_hook(const vptr u, const vptr v, int a, int b)
 {
-	u16b *who = (u16b *) (u);
+	u16b *who = (u16b*)(u);
 
-	u16b *why = (u16b *) (v);
+	u16b *why = (u16b*)(v);
 
 	int w1 = who[a];
 	int w2 = who[b];
@@ -1636,10 +1288,8 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
 		z2 = r_info[w2].r_pkills;
 
 		/* Compare player kills */
-		if (z1 < z2)
-			return (TRUE);
-		if (z1 > z2)
-			return (FALSE);
+		if (z1 < z2) return (TRUE);
+		if (z1 > z2) return (FALSE);
 	}
 
 
@@ -1651,10 +1301,8 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
 		z2 = r_info[w2].r_tkills;
 
 		/* Compare total kills */
-		if (z1 < z2)
-			return (TRUE);
-		if (z1 > z2)
-			return (FALSE);
+		if (z1 < z2) return (TRUE);
+		if (z1 > z2) return (FALSE);
 	}
 
 
@@ -1666,10 +1314,8 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
 		z2 = r_info[w2].level;
 
 		/* Compare levels */
-		if (z1 < z2)
-			return (TRUE);
-		if (z1 > z2)
-			return (FALSE);
+		if (z1 < z2) return (TRUE);
+		if (z1 > z2) return (FALSE);
 	}
 
 
@@ -1681,10 +1327,8 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
 		z2 = r_info[w2].mexp;
 
 		/* Compare experience */
-		if (z1 < z2)
-			return (TRUE);
-		if (z1 > z2)
-			return (FALSE);
+		if (z1 < z2) return (TRUE);
+		if (z1 > z2) return (FALSE);
 	}
 
 
@@ -1699,29 +1343,32 @@ bool ang_sort_comp_hook(vptr u, vptr v, int a, int b)
  * We use "u" to point to array of monster indexes,
  * and "v" to select the type of sorting to perform.
  */
-void ang_sort_swap_hook(vptr u, vptr v, int a, int b)
+void ang_sort_swap_hook(const vptr u, const vptr v, int a, int b)
 {
-	u16b *who = (u16b *) (u);
+	u16b *who = (u16b*)(u);
 
 	u16b holder;
 
+	/* Hack - ignore v */
+	(void) v;
+	
 	/* Swap */
 	holder = who[a];
 	who[a] = who[b];
 	who[b] = holder;
 }
 
-#if 0 /* TNB */
+
 
 /*
  * Hack -- Display the "name" and "attr/chars" of a monster race
  */
 static void roff_top(int r_idx)
 {
-	monster_race *r_ptr = &r_info[r_idx];
+	monster_race	*r_ptr = &r_info[r_idx];
 
-	byte a1, a2;
-	char c1, c2;
+	byte		a1, a2;
+	char		c1, c2;
 
 
 	/* Access the chars */
@@ -1733,10 +1380,8 @@ static void roff_top(int r_idx)
 	a2 = r_ptr->x_attr;
 
 	/* Hack -- fake monochrome */
-	if (!use_color)
-		a1 = TERM_WHITE;
-	if (!use_color)
-		a2 = TERM_WHITE;
+	if (!use_color || ironman_moria) a1 = TERM_WHITE;
+	if (!use_color || ironman_moria) a2 = TERM_WHITE;
 
 
 	/* Clear the top line */
@@ -1773,6 +1418,7 @@ static void roff_top(int r_idx)
  *   ^A (all monsters)
  *   ^U (all unique monsters)
  *   ^N (all non-unique monsters)
+ *   ^M (case insensitive name search)
  *
  * The responses may be sorted in several ways, see below.
  *
@@ -1780,29 +1426,29 @@ static void roff_top(int r_idx)
  */
 void do_cmd_query_symbol(void)
 {
-	int i, n, r_idx;
-	char sym, query;
-	char buf[128];
+	int		i, n, r_idx;
+	char	sym, query;
+	char	buf[128];
 
-	bool all = FALSE;
-	bool uniq = FALSE;
-	bool norm = FALSE;
+	bool	all = FALSE;
+	bool	uniq = FALSE;
+	bool	norm = FALSE;
 
-	bool recall = FALSE;
+	bool	recall = FALSE;
 
-	u16b why = 0;
-	u16b *who;
+	u16b	why = 0;
+	u16b	*who;
 
+	char    temp1[80] = "\0";
+	char    temp2[80] = "\0";
 
 	/* Get a character, or abort */
-	if (!get_com("Enter character to be identified: ", &sym))
-		return;
+	if (!get_com("Enter character to be identified, or (Ctrl-A, Ctrl-U, Ctrl-N, Ctrl-M):", &sym)) return;
 
 	/* Find that character info, and describe it */
 	for (i = 0; ident_info[i]; ++i)
 	{
-		if (sym == ident_info[i][0])
-			break;
+		if (sym == ident_info[i][0]) break;
 	}
 
 	/* Describe */
@@ -1820,6 +1466,12 @@ void do_cmd_query_symbol(void)
 	{
 		all = norm = TRUE;
 		strcpy(buf, "Non-unique monster list.");
+	}
+	else if (sym == KTRL('M'))
+	{
+		all = TRUE;
+		if (!get_string("Name:",temp1, 70)) temp1[0] = 0;
+		else sprintf(buf, "Monsters with a name \"%s\"", temp1);
 	}
 	else if (ident_info[i])
 	{
@@ -1842,22 +1494,38 @@ void do_cmd_query_symbol(void)
 		monster_race *r_ptr = &r_info[i];
 
 		/* Nothing to recall */
-		if (!cheat_know && !r_ptr->r_sights)
-			continue;
+		if (!cheat_know && !r_ptr->r_sights) continue;
 
 		/* Require non-unique monsters if needed */
-		if (norm && (r_ptr->flags1 & (RF1_UNIQUE)))
-			continue;
+		if (norm && (r_ptr->flags1 & (RF1_UNIQUE))) continue;
 
 		/* Require unique monsters if needed */
-		if (uniq && !(r_ptr->flags1 & (RF1_UNIQUE)))
-			continue;
+		if (uniq && !(r_ptr->flags1 & (RF1_UNIQUE))) continue;
+
+		/* Collect monsters with a name temp1 */
+		if (temp1[0])
+		{
+			int xx;
+
+			for (xx = 0; temp1[xx] && (xx < 80); xx++)
+			{
+				if (isupper(temp1[xx])) temp1[xx] = tolower(temp1[xx]);
+			}
+			strcpy(temp2, r_name + r_ptr->name);
+
+			for (xx = 0; temp2[xx] && (xx < 80); xx++)
+			{
+				if (isupper(temp2[xx])) temp2[xx] = tolower(temp2[xx]);
+			}
+
+			if (strstr(temp2, temp1)) who[n++] = i;
+		}
 
 		/* Collect "appropriate" monsters */
-		if (all || (r_ptr->d_char == sym))
-			who[n++] = i;
+		else if (all || (r_ptr->d_char == sym)) who[n++] = i;
 	}
 
+	/* Nothing to recall */
 	if (!n)
 	{
 		/* XXX XXX Free the "who" array */
@@ -1899,6 +1567,7 @@ void do_cmd_query_symbol(void)
 
 		return;
 	}
+
 
 	/* Sort if needed */
 	if (why == 4)
@@ -1960,16 +1629,14 @@ void do_cmd_query_symbol(void)
 			}
 
 			/* Normal commands */
-			if (query != 'r')
-				break;
+			if (query != 'r') break;
 
 			/* Toggle recall */
 			recall = !recall;
 		}
 
 		/* Stop scanning */
-		if (query == ESCAPE)
-			break;
+		if (query == ESCAPE) break;
 
 		/* Move to "prev" monster */
 		if (query == '-')
@@ -1977,8 +1644,7 @@ void do_cmd_query_symbol(void)
 			if (++i == n)
 			{
 				i = 0;
-				if (!expand_list)
-					break;
+				if (!expand_list) break;
 			}
 		}
 
@@ -1988,8 +1654,7 @@ void do_cmd_query_symbol(void)
 			if (i-- == 0)
 			{
 				i = n - 1;
-				if (!expand_list)
-					break;
+				if (!expand_list) break;
 			}
 		}
 	}
@@ -2024,7 +1689,7 @@ bool research_mon(void)
 
 	monster_race *r2_ptr;
 
-	u16b *who;
+	u16b	*who;
 
 	oldcheat = cheat_know;
 
@@ -2047,8 +1712,7 @@ bool research_mon(void)
 	/* Find that character info, and describe it */
 	for (i = 0; ident_info[i]; ++i)
 	{
-		if (sym == ident_info[i][0])
-			break;
+		if (sym == ident_info[i][0]) break;
 	}
 
 	if (ident_info[i])
@@ -2072,8 +1736,7 @@ bool research_mon(void)
 		cheat_know = TRUE;
 
 		/* Collect "appropriate" monsters */
-		if (r_ptr->d_char == sym)
-			who[n++] = i;
+		if (r_ptr->d_char == sym) who[n++] = i;
 	}
 
 	/* Nothing to recall */
@@ -2118,7 +1781,7 @@ bool research_mon(void)
 		r_idx = who[i];
 
 		/* Save this monster ID */
-		monster_race_track(r_idx);
+		p_ptr->monster_race_idx = r_idx;
 
 		/* Hack -- Handle stuff */
 		handle_stuff();
@@ -2151,16 +1814,14 @@ bool research_mon(void)
 			query = inkey();
 
 			/* Normal commands */
-			if (query != 'r')
-				break;
+			if (query != 'r') break;
 
 			/* Toggle recall */
 			recall = !recall;
 		}
 
 		/* Stop scanning */
-		if (query == ESCAPE)
-			break;
+		if (query == ESCAPE) break;
 
 		/* Move to "prev" monster */
 		if (query == '-')
@@ -2168,8 +1829,7 @@ bool research_mon(void)
 			if (++i == n)
 			{
 				i = 0;
-				if (!expand_list)
-					break;
+				if (!expand_list) break;
 			}
 		}
 
@@ -2179,15 +1839,14 @@ bool research_mon(void)
 			if (i-- == 0)
 			{
 				i = n - 1;
-				if (!expand_list)
-					break;
+				if (!expand_list) break;
 			}
 		}
 	}
 
 
 	/* Re-display the identity */
-	/* prt(buf, 5, 5); */
+	/* prt(buf, 5, 5);*/
 
 	cheat_know = oldcheat;
 
@@ -2200,4 +1859,3 @@ bool research_mon(void)
 	return (!notpicked);
 }
 
-#endif /* TNB */

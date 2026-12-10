@@ -1,4 +1,3 @@
-/* CVS: Last edit by $Author: rr9 $ on $Date: 2000/08/08 11:07:25 $ */
 /* File: defines.h */
 
 /* Purpose: global constants and macro definitions */
@@ -23,14 +22,20 @@
  * be defined in this file, but which may be related to definitions here.
  * This is of course bad programming practice, but nobody is perfect...
  *
- * For example, there are MANY things that depend on the screen being
- * 80x24, with the top line used for messages, the bottom line being
- * used for status, and exactly 22 lines used to show the dungeon.
- * Just because your screen can hold 46 lines does not mean that the
- * game will work if you try to use 44 lines to show the dungeon.
- *
  * You have been warned.
  */
+
+
+/*
+ * Name of the version/variant
+ */
+#define VERSION_NAME "ZAngband"
+
+
+/*
+ * Current version string
+ */
+#define VERSION_STRING	"2.6.2"
 
 
 /*
@@ -40,7 +45,7 @@
 #define VERSION_MINOR   8
 #define VERSION_PATCH   1
 
-#define SAVEFILE_VERSION 5
+#define SAVEFILE_VERSION 26
 
 /* Added for ZAngband */
 #ifdef USE_SCRIPT
@@ -51,18 +56,19 @@
 #else /* USE_SCRIPT */
 #define FAKE_VERSION   0
 #define FAKE_VER_MAJOR 2
-#define FAKE_VER_MINOR 4
-#define FAKE_VER_PATCH 0
+#define FAKE_VER_MINOR 6
+#define FAKE_VER_PATCH 2
 #endif /* USE_SCRIPT */
 
 #define ANGBAND_2_8_1
 #define ZANGBAND
+#define ZANGBAND_BIGSCREEN
+#define ZANGBAND_WILDERNESS
 
 /*
  * This value is not currently used
  */
 #define VERSION_EXTRA   0
-
 
 /*
  * Number of grids in each block (vertically)
@@ -76,45 +82,32 @@
  */
 #define BLOCK_WID	11
 
-
 /*
- * Number of grids in each panel (vertically)
- * Must be a multiple of BLOCK_HGT
- */
-#define PANEL_HGT	11
-
-/*
- * Number of grids in each panel (horizontally)
- * Must be a multiple of BLOCK_WID
- */
-#define PANEL_WID	33
-
-
-/*
- * Number of grids used to display the dungeon (vertically).
- * Must be a multiple of 11, probably hard-coded to 22.
- */
-#define SCREEN_HGT      22
-
-/*
- * Number of grids used to display the dungeon (horizontally).
- * Must be a multiple of 33, probably hard-coded to 66.
- */
-#define SCREEN_WID      66
-
-
-/*
- * Maximum dungeon height in grids, must be a multiple of SCREEN_HGT,
- * probably hard-coded to SCREEN_HGT * 3.
+ * Maximum dungeon height in grids.
  */
 #define MAX_HGT         66
 
 /*
- * Maximum dungeon width in grids, must be a multiple of SCREEN_WID,
- * probably hard-coded to SCREEN_WID * 3.
+ * Maximum dungeon width in grids.
  */
 #define MAX_WID         198
 
+
+/*
+ * Defines used by the wilderness data structures
+ */
+
+/* size of blocks - hard coded. */
+#define WILD_BLOCK_SIZE	16
+
+/* size of local wilderness grid in blocks - hard coded. */
+#define WILD_GRID_SIZE	9
+
+/* number of wilderness blocks in cache */
+#define WILD_BLOCKS	(WILD_GRID_SIZE * WILD_GRID_SIZE)
+
+/* Hack XXX  Start of the sea types = 2^16 - 65*/
+#define WILD_SEA	65471
 
 /*
  * Quest constants
@@ -128,65 +121,206 @@
 #define QUEST_OBERON         8
 #define QUEST_SERPENT        9
 
-/*
- * Arena constants
- */
-#define MAX_ARENA_MONS		29 /* -KMW- */
+
+
+/* Number of gates in the city */
+#define MAX_GATES				4
+
+/* Maximum length of town name + '/0' */
+#define T_NAME_LEN	18
+
+/* Building types */
+#define BT_GENERAL		0
+#define BT_STORE		1
+#define BT_BUILD		2
 
 
 /*
- * Total number of stores (see "store.c", etc)
+ * Total number of stores in vanilla town (see "store.c", etc)
  */
 #define MAX_STORES      9
 
-/*
- * Number of buildings
- */
-#define MAX_BLDG		32
 
 /*
- * Total number of stores (see "store.c", etc)
+ * Total number of stores with stock (see "store.c", etc)
  */
-#define MAX_STORES_PER_TOWN 12
-#define MAX_STORE_TYPES      9
+#define STORE_CACHE_AMNT 100
 
-#define STORE_GENERAL   0
-#define STORE_ARMOURY   1
-#define STORE_WEAPON    2
-#define STORE_TEMPLE    3
-#define STORE_ALCHEMIST 4
-#define STORE_MAGIC     5
-#define STORE_BLACK     6
-#define STORE_HOME      7
-#define STORE_BOOK      8
-
-
-#define BUILDING_NON_MEMBER 0
-#define BUILDING_MEMBER     1
-#define BUILDING_OWNER      2
 
 /*
  * Total number of owners per store (see "store.c", etc)
  */
-#define MAX_OWNERS      32
+#define MAX_OWNERS			32
+
+
+/*
+ * Total number of buildings (see "bldg.c", etc)
+ */
+#define MAX_BLDG			10
+
+/* List of building types */
+#define	BUILD_STORE_GENERAL		0
+#define BUILD_STORE_ARMOURY		1
+#define BUILD_STORE_WEAPON		2
+#define BUILD_STORE_TEMPLE		3
+#define BUILD_STORE_ALCHEMIST	4
+#define BUILD_STORE_MAGIC		5
+#define BUILD_STORE_BLACK		6
+#define BUILD_STORE_HOME		7
+#define BUILD_STORE_BOOK		8
+#define BUILD_STAIRS			9
+#define BUILD_WEAPONMASTER		10
+#define BUILD_RECHARGE			11
+#define BUILD_PLUS_WEAPON		12
+#define BUILD_PLUS_ARMOUR		13
+#define BUILD_MUTATE			14
+#define BUILD_NONE				15
+#define BUILD_BLANK				16
+#define BUILD_MAP				17
+#define BUILD_WEAPON1			18
+#define BUILD_WEAPON2			19
+#define BUILD_WEAPON3			20
+#define BUILD_WEAPON4			21
+#define BUILD_WEAPON5			22
+#define BUILD_ARMOUR1			23
+#define BUILD_ARMOUR2			24
+#define BUILD_ARMOUR3			25
+#define BUILD_ARMOUR4			26
+#define BUILD_ARMOUR5			27
+#define BUILD_SWORD0			28
+#define BUILD_SWORD1			29
+#define BUILD_SWORD2			30
+#define BUILD_SWORD3			31
+#define BUILD_SWORD4			32
+#define BUILD_SWORD5			33
+#define BUILD_SHIELD0			34
+#define BUILD_SHIELD1			35
+#define BUILD_SHIELD2			36
+#define BUILD_SHIELD3			37
+#define BUILD_SHIELD4			38
+#define BUILD_SHIELD5			39
+#define BUILD_AXE0				40
+#define BUILD_AXE1				41
+#define BUILD_AXE2				42
+#define BUILD_AXE3				43
+#define BUILD_AXE4				44
+#define BUILD_AXE5				45
+#define BUILD_AMMO0				46
+#define BUILD_AMMO1				47
+#define BUILD_AMMO2				48
+#define BUILD_FLET0				49
+#define BUILD_FLET1				50
+#define BUILD_FLET2				51
+#define BUILD_FLET3				52
+#define BUILD_WARHALL0			53
+#define BUILD_WARHALL1			54
+#define BUILD_WARHALL2			55
+#define BUILD_WARHALL3			56
+#define BUILD_WARHALL4			57
+#define BUILD_WARHALL5			58
+#define BUILD_CLOTH0			59
+#define BUILD_CLOTH1			60
+#define BUILD_HARMOUR0			61
+#define BUILD_HARMOUR1			62
+#define BUILD_HARMOUR2			63
+#define BUILD_HARMOUR3			64
+#define BUILD_HARMOUR4			65
+#define BUILD_HARMOUR5			66
+#define BUILD_HAT0				67
+#define BUILD_HAT1				68
+#define BUILD_HAT2				69
+#define BUILD_HAT3				70
+#define BUILD_JEWEL0			71
+#define BUILD_JEWEL1			72
+#define BUILD_JEWEL2			73
+#define BUILD_JEWEL3			74
+#define BUILD_JEWEL4			75
+#define BUILD_STATUE0			76
+#define BUILD_STATUE1			77
+#define BUILD_FIGUR0			78
+#define BUILD_FIGUR1			79
+#define BUILD_POTION0			80
+#define BUILD_POTION1			81
+#define BUILD_POTION2			82
+#define BUILD_POTION3			83
+#define BUILD_POTION4			84
+#define BUILD_SCROLL0			85
+#define BUILD_SCROLL1			86
+#define BUILD_SCROLL2			87
+#define BUILD_SCROLL3			88
+#define BUILD_SCROLL4			89
+#define BUILD_MAGIC0			90
+#define BUILD_MAGIC1			91
+#define BUILD_MAGIC2			92
+#define BUILD_MAGIC3			93
+#define BUILD_MAGIC4			94
+#define BUILD_BOOK1				95
+#define BUILD_TEMPLE1			96
+#define BUILD_TEMPLE2			97
+#define BUILD_TEMPLE3			98
+#define BUILD_SUPPLIES0			99
+#define BUILD_SUPPLIES1			100
+#define BUILD_BLACK1			101
+#define BUILD_BLACK2			102
+#define BUILD_ALCHEMY1			103
+#define BUILD_ALCHEMY2			104
+#define BUILD_JUNK				105
+#define BUILD_FOOD				106
+#define BUILD_LIBRARY			107
+#define BUILD_CASINO			108
+#define BUILD_INN				109
+#define BUILD_HEALER			110
+
+/* Maximum number of "building" types in a city */
+#define MAX_CITY_BUILD			111
+
+
+/*
+ * Total number of owners per building (see "bldg.c", etc)
+ */
+#define MAX_B_OWN			5
+
+
+/*
+ * Store constants
+ */
+#define STORE_INVEN_MAX 24		/* Max number of discrete objs in inven */
+
+#define STORE_TURNOVER  9		/* Normal shop turnover, per day */
+#define STORE_MIN_KEEP1 6		/* Min slots to "always" keep full */
+#define STORE_MAX_KEEP1 18		/* Max slots to "always" keep full */
+#define STORE_MIN_KEEP2 3		/* Min slots to "always" keep full */
+#define STORE_MAX_KEEP2 9		/* Max slots to "always" keep full */
+#define STORE_SHUFFLE   21		/* 1/Chance (per day) of an owner changing */
+#define STORE_TURNS     1000	/* Number of turns between turnovers */
+
+/* Store extra flags */
+#define ST_REST_BLESSED		0x01	/* Blessed items */
+#define ST_REST_GOOD		0x02	/* Good items only */
+#define ST_REST_GREAT		0x04	/* Great items only */
+#define ST_HALF_INVEN		0x08	/* One page of inventory */
+#define ST_GREED			0x10	/* Double prices */
+#define ST_ULTRA_GREED		0x20	/* Quadruple prices */
+
+
 
 /*
  * Maximum number of player "sex" types (see "table.c", etc)
  */
-#define MAX_SEXES            2
+#define MAX_SEXES           2
 
 /*
  * Maximum number of player "class" types (see "table.c", etc)
  */
-#define MAX_CLASS            11
+#define MAX_CLASS           11
 
 /* The number of "patrons" available (for Chaos Warriors) */
 #define MAX_PATRON          16
 
 /* Number of entries in the sanity-blast descriptions */
-#define MAX_SAN_HORROR 20
-#define MAX_SAN_FUNNY 22
-#define MAX_SAN_COMMENT 5
+#define MAX_SAN_HORROR		20
+#define MAX_SAN_FUNNY		22
+#define MAX_SAN_COMMENT		5
 
 /* Chaos Warrior: Reward types: */
 #define REW_POLY_SLF    1
@@ -227,13 +361,16 @@
 #define REW_SER_MONS    36
 
 /* Chaos mutations */
+#define MUT_SETS_MAX	 3
+#define MUT_PER_SET		32
+
 
 /* "Activatable" mutations must be in MUT1_* */
 #define MUT1_SPIT_ACID                  0x00000001L
 #define MUT1_BR_FIRE                    0x00000002L
 #define MUT1_HYPN_GAZE                  0x00000004L
 #define MUT1_TELEKINES                  0x00000008L
-#define MUT1_VTELEPORT                  0x00000010L	/* Voluntary teleport */
+#define MUT1_VTELEPORT                  0x00000010L /* Voluntary teleport */
 #define MUT1_MIND_BLST                  0x00000020L
 #define MUT1_RADIATION                  0x00000040L
 #define MUT1_VAMPIRISM                  0x00000080L
@@ -265,7 +402,7 @@
 /* Randomly activating mutations must be MUT2_* */
 #define MUT2_BERS_RAGE                  0x00000001L
 #define MUT2_COWARDICE                  0x00000002L
-#define MUT2_RTELEPORT                  0x00000004L	/* Random teleport, instability */
+#define MUT2_RTELEPORT                  0x00000004L /* Random teleport */
 #define MUT2_ALCOHOL                    0x00000008L
 #define MUT2_HALLU                      0x00000010L
 #define MUT2_FLATULENT                  0x00000020L
@@ -333,22 +470,34 @@
 #define MUT3_MOTION                     0x40000000L
 #define MUT3_GOOD_LUCK                  0x80000000L
 
+/*
+ * The racial powers
+ */
+#define MAX_RACE_POWERS		28
+
 
 /* Monk martial arts... */
-# define MAX_MA 17
-# define MA_KNEE 1
-# define MA_SLOW 2
+# define MAX_MA			17
+# define MA_KNEE		1
+# define MA_SLOW		2
 
-/* Mindcraft */
-#define MAX_MINDCRAFT_POWERS  12
+/* Mindcrafter */
+#define MINDCRAFT_NEURAL_BLAST           0
+#define MINDCRAFT_PRECOGNITION           1
+#define MINDCRAFT_MINOR_DISPLACEMENT     2
+#define MINDCRAFT_MAJOR_DISPLACEMENT     3
+#define MINDCRAFT_DOMINATION             4
+#define MINDCRAFT_PULVERISE              5
+#define MINDCRAFT_CHARACTER_ARMOUR       6
+#define MINDCRAFT_PSYCHOMETRY            7
+#define MINDCRAFT_MIND_WAVE              8
+#define MINDCRAFT_ADRENALINE_CHANNELING  9
+#define MINDCRAFT_PSYCHIC_DRAIN         10
+#define MINDCRAFT_TELEKINETIC_WAVE      11
+#define MINDCRAFT_MAX                   12
 
 /* Hallucination stuff */
-#define MAX_SILLY_ATTACK 28
-
-/* A hack for cave.c */
-#define BMP_FIRST_PC_CLASS 164
-#define BMP_FIRST_PC_RACE 128
-
+#define MAX_SILLY_ATTACK		28
 
 /*
  * Size of memory reserved for initialization of some arrays
@@ -371,36 +520,40 @@
  */
 #define MAX_DEPTH       128
 
-
-/*
- * Maximum size of the "lite" array (see "cave.c")
- * Note that the "lite radius" will NEVER exceed 5, and even if the "lite"
- * was rectangular, we would never require more than 128 entries in the array.
- */
-#define LITE_MAX 128
-
 /*
  * Maximum size of the "view" array (see "cave.c")
  * Note that the "view radius" will NEVER exceed 20, and even if the "view"
  * was octagonal, we would never require more than 1520 entries in the array.
  */
-#define VIEW_MAX 1536
+#define VIEW_MAX		1536
 
 /*
  * Maximum size of the "temp" array (see "cave.c")
- * We must be as large as "VIEW_MAX" and "LITE_MAX" for proper functioning
- * of "update_view()" and "update_lite()".  We must also be as large as the
+ * We must be as large as "VIEW_MAX" for proper functioning
+ * of "update_view()".  We must also be as large as the
  * largest illuminatable room, but no room is larger than 800 grids.  We
  * must also be large enough to allow "good enough" use as a circular queue,
- * to calculate monster flow, but note that the flow code is "paranoid".
+ * to calculate monster flow.  The larger size is due to use as a circular
+ * queue for the fractal caves patch fill routine.
  */
-#define TEMP_MAX 4096
+#define TEMP_MAX		2000
 
+/*
+ * Maximum number of squares lit by monsters.
+ * (Note that squares far away from the player do not need to be stored.)
+ */
+#define LITE_MAX		2500
+
+
+/*
+ * Maximum number of monsters that can be exploding at once.
+ */
+#define DEATH_MAX 100
 
 /*
  * Number of keymap modes
  */
-#define KEYMAP_MODES	2
+#define KEYMAP_MODES		2
 
 /*
  * Mode for original keyset commands
@@ -414,26 +567,33 @@
 
 
 /*
- * OPTION: Maximum number of macros (see "io.c")
+ * OPTION: Maximum number of macros (see "utils.c")
  * Default: assume at most 256 macros are used
  */
 #define MACRO_MAX       256
 
 /*
- * OPTION: Maximum number of "quarks" (see "io.c")
+ * OPTION: Maximum number of "quarks" (see "utils.c")
  * Default: assume at most 512 different inscriptions are used
  */
 #define QUARK_MAX       768
 /* Was 512... 256 quarks added for random artifacts */
 
 /*
- * OPTION: Maximum number of messages to remember (see "io.c")
+ * Number of times to pass through quark list while compacting.
+ * QUARK_COMPACT * QUARK_MAX must be less than MAX_SHORT
+ */
+#define QUARK_COMPACT	3
+
+
+/*
+ * OPTION: Maximum number of messages to remember (see "utils.c")
  * Default: assume maximal memorization of 2048 total messages
  */
 #define MESSAGE_MAX     2048
 
 /*
- * OPTION: Maximum space for the message text buffer (see "io.c")
+ * OPTION: Maximum space for the message text buffer (see "utils.c")
  * Default: assume that each of the 2048 messages is repeated an
  * average of three times, and has an average length of 48
  */
@@ -452,29 +612,16 @@
 
 
 /*
- * Store constants
- */
-#define STORE_INVEN_MAX 24 /* Max number of discrete objs in inven */
-#define STORE_CHOICES   48 /* Number of items to choose stock from */
-#define STORE_OBJ_LEVEL 5 /* Magic Level for normal stores */
-#define STORE_TURNOVER  9 /* Normal shop turnover, per day */
-#define STORE_MIN_KEEP  6 /* Min slots to "always" keep full */
-#define STORE_MAX_KEEP  18 /* Max slots to "always" keep full */
-#define STORE_SHUFFLE   21 /* 1/Chance (per day) of an owner changing */
-#define STORE_TURNS             1000 /* Number of turns between turnovers */
-
-
-/*
  * Misc constants
  */
-#define TOWN_DAWN               10000 /* Number of turns from dawn to dawn XXX */
-#define BREAK_GLYPH             550	/* Rune of protection resistance */
-#define BREAK_MINOR_GLYPH       99 /* For explosive runes */
-#define BTH_PLUS_ADJ    1 /* Adjust BTH per plus-to-hit */
-#define MON_MULT_ADJ    8 /* High value slows multiplication */
-#define MON_SUMMON_ADJ  2 /* Adjust level of summoned creatures */
-#define MON_DRAIN_LIFE  2 /* Percent of player exp drained per hit */
-#define USE_DEVICE      3 /* x> Harder devices x< Easier devices     */
+#define TOWN_DAWN               10000   /* Number of turns from dawn to dawn XXX */
+#define BREAK_GLYPH             550     /* Rune of protection resistance */
+#define BREAK_MINOR_GLYPH       99      /* For explosive runes */
+#define BTH_PLUS_ADJ    		1       /* Adjust BTH per plus-to-hit */
+#define MON_MULT_ADJ    		8       /* High value slows multiplication */
+#define MON_SUMMON_ADJ  		2       /* Adjust level of summoned creatures */
+#define MON_DRAIN_LIFE  		2		/* Percent of player exp drained per hit */
+#define USE_DEVICE      		3       /* x> Harder devices x< Easier devices */
 
 
 /* "Biases" for random artifact gen */
@@ -512,7 +659,7 @@
 #define PET_SEEK_AND_DESTROY		4
 #define PET_ALLOW_SPACE				5
 #define PET_STAY_AWAY				6
-#define PET_OPEN_DOORS           7
+#define PET_OPEN_DOORS				7
 #define PET_TAKE_ITEMS				8
 
 /*
@@ -527,18 +674,25 @@
 
 
 /*
- * There is a 1/20 (5%) chance of inflating the requested object_level
+ * There is a 1/50 (2%) chance of inflating the requested object_level
  * during the creation of an object (see "get_obj_num()" in "object.c").
  * Lower values yield better objects more often.
  */
-#define GREAT_OBJ       20
+#define GREAT_OBJ       50
+
+
+/*
+ * There is a 1/10 (10%) chance of inflating the level requested in
+ * making an ego item
+ */
+#define EGO_INFLATE		10
 
 /*
  * There is a 1/50 (2%) chance of inflating the requested monster_level
  * during the creation of a monsters (see "get_mon_num()" in "monster.c").
  * Lower values yield harder monsters more often.
  */
-#define NASTY_MON       50 /* 1/chance of inflated monster level */
+#define NASTY_MON       50
 
 /* 1/x chance of hurting even if invulnerable! */
 #define PENETRATE_INVULNERABILITY 13
@@ -548,16 +702,22 @@
 /*
  * Refueling constants
  */
-#define FUEL_TORCH      5000 /* Maximum amount of fuel in a torch */
-#define FUEL_LAMP       15000 /* Maximum amount of fuel in a lantern */
+#define FUEL_TORCH      5000    /* Maximum amount of fuel in a torch */
+#define FUEL_LAMP       15000   /* Maximum amount of fuel in a lantern */
 
 
 /*
  * More maximum values
  */
-#define MAX_SIGHT       20 /* Maximum view distance */
-#define MAX_RANGE       18 /* Maximum range (spells, etc) */
+#define MAX_DETECT		30		/* Maximum detection range */
+#define MAX_SIGHT       20      /* Maximum view distance */
+#define MAX_RANGE       18      /* Maximum range (spells, etc) < MAX_SIGHT */
 
+
+/*
+ * Maximum flow depth when using "MONSTER_FLOW"
+ */
+#define MONSTER_FLOW_DEPTH 32
 
 
 /*
@@ -569,16 +729,6 @@
  * Normal levels get at least 14 monsters
  */
 #define MIN_M_ALLOC_LEVEL       14
-
-/*
- * The town starts out with 4 residents during the day
- */
-#define MIN_M_ALLOC_TD          4
-
-/*
- * The town starts out with 8 residents during the night
- */
-#define MIN_M_ALLOC_TN          8
 
 
 /*
@@ -593,28 +743,28 @@
 /*
  * Player constants
  */
-#define PY_MAX_EXP      99999999L /* Maximum exp */
-#define PY_MAX_GOLD     999999999L /* Maximum gold */
-#define PY_MAX_LEVEL    50 /* Maximum level */
+#define PY_MAX_EXP      99999999L       /* Maximum exp */
+#define PY_MAX_GOLD     999999999L      /* Maximum gold */
+#define PY_MAX_LEVEL    50              /* Maximum level */
 
 /*
  * Player "food" crucial values
  */
-#define PY_FOOD_MAX             15000 /* Food value (Bloated) */
-#define PY_FOOD_FULL    10000 /* Food value (Normal) */
-#define PY_FOOD_ALERT   2000 /* Food value (Hungry) */
-#define PY_FOOD_WEAK    1000 /* Food value (Weak) */
-#define PY_FOOD_FAINT   500	/* Food value (Fainting) */
-#define PY_FOOD_STARVE  100	/* Food value (Starving) */
+#define PY_FOOD_MAX  	15000   /* Food value (Bloated) */
+#define PY_FOOD_FULL    10000   /* Food value (Normal) */
+#define PY_FOOD_ALERT   2000    /* Food value (Hungry) */
+#define PY_FOOD_WEAK    1000    /* Food value (Weak) */
+#define PY_FOOD_FAINT   500		/* Food value (Fainting) */
+#define PY_FOOD_STARVE  100		/* Food value (Starving) */
 
 /*
  * Player regeneration constants
  */
-#define PY_REGEN_NORMAL         197	/* Regen factor*2^16 when full */
-#define PY_REGEN_WEAK           98 /* Regen factor*2^16 when weak */
-#define PY_REGEN_FAINT          33 /* Regen factor*2^16 when fainting */
-#define PY_REGEN_HPBASE         1442 /* Min amount hp regen*2^16 */
-#define PY_REGEN_MNBASE         524	/* Min amount mana regen*2^16 */
+#define PY_REGEN_NORMAL         197             /* Regen factor*2^16 when full */
+#define PY_REGEN_WEAK           98              /* Regen factor*2^16 when weak */
+#define PY_REGEN_FAINT          33              /* Regen factor*2^16 when fainting */
+#define PY_REGEN_HPBASE         1442		    /* Min amount hp regen*2^16 */
+#define PY_REGEN_MNBASE         524             /* Min amount mana regen*2^16 */
 
 /*
  * Possible realms that can be chosen;
@@ -663,6 +813,12 @@
 /*
  * Indexes used for various "equipment" slots (hard-coded by savefiles, etc).
  */
+
+/* Hack XXX XXX XXX these three are used by the ego item code. */
+#define INVEN_CROWN		21
+#define INVEN_DIG		22
+#define INVEN_AMMO		23
+
 #define INVEN_WIELD     24
 #define INVEN_BOW       25
 #define INVEN_LEFT      26
@@ -685,7 +841,7 @@
 /*
  * A "stack" of items is limited to less than 100 items (hard-coded).
  */
-#define MAX_STACK_SIZE                  100
+#define MAX_STACK_SIZE		100
 
 
 
@@ -745,11 +901,12 @@
 #define RACE_SPECTRE            27
 #define RACE_SPRITE             28
 #define RACE_BEASTMAN           29
+#define RACE_GHOUL              30
 
 /*
  * Maximum number of player "race" types (see "table.c", etc)
  */
-#define MAX_RACES               30
+#define MAX_RACES               31
 
 
 /*
@@ -771,93 +928,84 @@
 
 /*
  * Some screen locations for various display routines
- * Currently, row 8 and 15 are the only "blank" rows.
- * That leaves a "border" around the "stat" values.
  */
 
 #define ROW_RACE                1
-#define COL_RACE                0 /* <race name> */
+#define COL_RACE                0       /* <race name> */
 
 #define ROW_CLASS               2
-#define COL_CLASS               0 /* <class name> */
+#define COL_CLASS               0       /* <class name> */
 
 #define ROW_TITLE               3
-#define COL_TITLE               0 /* <title> or <mode> */
+#define COL_TITLE               0       /* <title> or <mode> */
 
 #define ROW_LEVEL               4
-#define COL_LEVEL               0 /* "LEVEL xxxxxx" */
+#define COL_LEVEL               0       /* "LEVEL xxxxxx" */
 
 #define ROW_EXP                 5
-#define COL_EXP                 0 /* "EXP xxxxxxxx" */
+#define COL_EXP                 0       /* "EXP xxxxxxxx" */
 
 #define ROW_GOLD                6
-#define COL_GOLD                0 /* "AU xxxxxxxxx" */
+#define COL_GOLD                0       /* "AU xxxxxxxxx" */
 
 #define ROW_EQUIPPY             7
-#define COL_EQUIPPY             0 /* equippy chars */
+#define COL_EQUIPPY             0       /* equippy chars */
 
 #define ROW_STAT                8
-#define COL_STAT                0 /* "xxx   xxxxxx" */
-
-#define ROW_AC                  15
-#define COL_AC                  0 /* "Cur AC xxxxx" */
-
-#define ROW_MAXHP               16
-#define COL_MAXHP               0 /* "Max HP xxxxx" */
-
-#define ROW_CURHP               17
-#define COL_CURHP               0 /* "Cur HP xxxxx" */
-
-#define ROW_MAXSP               18
-#define COL_MAXSP               0 /* "Max SP xxxxx" */
-
-#define ROW_CURSP               19
-#define COL_CURSP               0 /* "Cur SP xxxxx" */
-
-#define ROW_INFO                20
-#define COL_INFO                0 /* "xxxxxxxxxxxx" */
-
-#define ROW_MAP						0
-#define COL_MAP                  12
-
-#define ROW_CUT                 21
-#define COL_CUT                 0 /* <cut> */
-
-#define ROW_STUN                22
-#define COL_STUN                0 /* <stun> */
-
-#define ROW_HUNGRY              23
-#define COL_HUNGRY              0 /* "Weak" / "Hungry" / "Full" / "Gorged" */
-
-#define ROW_BLIND               23
-#define COL_BLIND               7 /* "Blind" */
-
-#define ROW_CONFUSED    23
-#define COL_CONFUSED    13 /* "Confused" */
-
-#define ROW_AFRAID              23
-#define COL_AFRAID              22 /* "Afraid" */
-
-#define ROW_POISONED    23
-#define COL_POISONED    29 /* "Poisoned" */
-
-#define ROW_STATE               23
-#define COL_STATE               38 /* <state> */
-
-#define ROW_SPEED               23
-#define COL_SPEED               49 /* "Slow (-NN)" or "Fast (+NN)" */
-
-#define ROW_STUDY               23
-#define COL_STUDY               64 /* "Study" */
-
-#define ROW_DEPTH               23
-#define COL_DEPTH               70 /* "Lev NNN" / "NNNN ft" */
-
+#define COL_STAT                0       /* "xxx   xxxxxx" */
 
 #define ROW_STATBAR             14
-#define COL_STATBAR             0 /* "Status bar" */
+#define COL_STATBAR             0       /* "Status bar" */
 
-#define MAX_EFFECTS		30 /* Max #of player timed effects */
+#define ROW_AC                  15
+#define COL_AC                  0       /* "Cur AC xxxxx" */
+
+#define ROW_MAXHP               16
+#define COL_MAXHP               0       /* "Max HP xxxxx" */
+
+#define ROW_CURHP               17
+#define COL_CURHP               0       /* "Cur HP xxxxx" */
+
+#define ROW_MAXSP               18
+#define COL_MAXSP               0       /* "Max SP xxxxx" */
+
+#define ROW_CURSP               19
+#define COL_CURSP               0       /* "Cur SP xxxxx" */
+
+#define ROW_INFO                20
+#define COL_INFO                0       /* "xxxxxxxxxxxx" */
+
+#define ROW_CUT                 21
+#define COL_CUT                 0       /* <cut> */
+
+#define ROW_STUN                22
+#define COL_STUN                0       /* <stun> */
+
+#define ROW_MAP					1
+#define COL_MAP                 13		/* The map of the dungeon */
+
+
+#define COL_HUNGRY              0       /* "Weak" / "Hungry" / "Full" / "Gorged" */
+
+#define COL_BLIND               7       /* "Blind" */
+
+#define COL_CONFUSED    		13      /* "Confused" */
+
+#define COL_AFRAID              22      /* "Afraid" */
+
+#define COL_POISONED		    29      /* "Poisoned" */
+
+#define COL_STATE               38      /* <state> */
+
+#define COL_SPEED               45      /* "Slow (-NN)" or "Fast (+NN)" */
+
+#define COL_STUDY               56      /* "Study" */
+
+#define COL_DEPTH               62      /* "Lev NNN" / "NNNN ft" / town name */
+
+
+
+#define MAX_EFFECTS				30	/* Max #of player timed effects*/
 
 
 /*** Terrain Feature Indexes (see "lib/edit/f_info.txt") ***/
@@ -867,42 +1015,33 @@
 
 /* Various */
 #define FEAT_FLOOR              0x01
-#define FEAT_INVIS              0x02
-#define FEAT_GLYPH              0x03
+/* #define FEAT_INVIS              0x02 Now is a field */
+/* #define FEAT_GLYPH              0x03 Now is a field */
 #define FEAT_OPEN               0x04
 #define FEAT_BROKEN             0x05
 #define FEAT_LESS               0x06
 #define FEAT_MORE               0x07
 
-/* Quest features -KMW- */
-#define FEAT_QUEST_ENTER		0x08
-#define FEAT_QUEST_EXIT			0x09
-#define FEAT_QUEST_DOWN			0x0A
-#define FEAT_QUEST_UP			0x0B
+/* Quest features are gone - use "fields" from now on if required. */
 
-/* Feature 0x0C - 0x0F unused */
+/* Passable floors */
 
-/* Traps */
-#define FEAT_TRAP_TRAPDOOR      0x10
-#define FEAT_TRAP_PIT           0x11
-#define FEAT_TRAP_SPIKED_PIT    0x12
-#define FEAT_TRAP_POISON_PIT    0x13
-#define FEAT_TRAP_TY_CURSE      0x14
-#define FEAT_TRAP_TELEPORT      0x15
-#define FEAT_TRAP_FIRE          0x16
-#define FEAT_TRAP_ACID          0x17
-#define FEAT_TRAP_SLOW          0x18
-#define FEAT_TRAP_LOSE_STR      0x19
-#define FEAT_TRAP_LOSE_DEX      0x1A
-#define FEAT_TRAP_LOSE_CON      0x1B
-#define FEAT_TRAP_BLIND         0x1C
-#define FEAT_TRAP_CONFUSE       0x1D
-#define FEAT_TRAP_POISON        0x1E
-#define FEAT_TRAP_SLEEP         0x1F
+#define FEAT_SAND			0x08
+#define FEAT_SALT			0x09
+#define FEAT_WET_MUD		0x0A
+#define FEAT_DRY_MUD		0x0B
+#define FEAT_FLOOR_TILE		0x0C
+#define FEAT_FLOOR_WOOD		0x0D
+#define FEAT_PEBBLES		0x0E
+#define FEAT_SOLID_LAVA		0x0F
 
-/* Doors */
-#define FEAT_DOOR_HEAD          0x20
-#define FEAT_DOOR_TAIL          0x2F
+/* Gap where the traps were */
+
+/* Closed Door */
+#define FEAT_CLOSED				0x20
+#define FEAT_PILLAR         	0x21
+
+/* A big gap for expansion */
 
 /* Extra */
 #define FEAT_SECRET             0x30
@@ -926,8 +1065,7 @@
 #define FEAT_PERM_OUTER         0x3E
 #define FEAT_PERM_SOLID         0x3F
 
-/* Glyph */
-#define FEAT_MINOR_GLYPH        0x40
+/* Gap where Glyph was */
 
 /* Pattern */
 #define FEAT_PATTERN_START      0x41
@@ -940,55 +1078,209 @@
 #define FEAT_PATTERN_XTRA1      0x48
 #define FEAT_PATTERN_XTRA2      0x49
 
-/* Shops */
-#define FEAT_SHOP_HEAD          0x4A
-#define FEAT_SHOP_TAIL          0x52
-
 /* Terrains */
 #define FEAT_DEEP_WATER         0x53
 #define FEAT_SHAL_WATER         0x54
 #define FEAT_DEEP_LAVA          0x55
 #define FEAT_SHAL_LAVA          0x56
-#define FEAT_DARK_PIT           0x57
+
+/* Gap */
+
 #define FEAT_DIRT               0x58
 #define FEAT_GRASS              0x59
 
-#define FEAT_TRAP_TRAPS         0x5A
+/* Gap */
 
-#define FEAT_WALL_INVIS			  0x5B
+#define FEAT_OCEAN_WATER	0x5C
+#define FEAT_DEEP_ACID		0x5D
+#define FEAT_SHAL_ACID		0x5E
+#define FEAT_TREE_WATER		0x5F
 
-/* Feature 0x5A - 0x5F unused */
+/* Terrain semi-transparent*/
+#define FEAT_TREES          0x60
+#define FEAT_MOUNTAIN       0x61
+#define FEAT_SNOW_MOUNTAIN	0x62
+#define FEAT_BOULDER		0x63
+#define FEAT_PINE_TREE		0x64
+#define FEAT_SNOW_TREE		0x65
+#define FEAT_OBELISK		0x66
 
-/* Terrain */
-#define FEAT_TREES              0x60
-#define FEAT_MOUNTAIN           0x61
+/* Gap */
 
-/* Feature 0x62 - 0x7F unused */
+/* Impassible terrains */
+#define FEAT_FENCE		    0x70
+#define FEAT_WELL		    0x71
+#define FEAT_FOUNTAIN       0x72
+#define FEAT_JUNGLE		    0x73
 
-/* Buildings */
-#define FEAT_BLDG_HEAD          0x80
-#define FEAT_BLDG_TAIL          0x9F
+/* Gap */
+
+/* Slow "floor" terrains */
+#define FEAT_BUSH		    0x80
+#define FEAT_DEAD_BUSH		0x81
+#define FEAT_GRASS_LONG		0x82
+#define FEAT_ROCK_GEN		0x83
+#define FEAT_ROCK_SNOW		0x84
+#define FEAT_TREE_GEN		0x85
+#define FEAT_TREE_SNOW		0x86
+#define FEAT_SNOW		    0x87
+#define FEAT_DEEP_SWAMP		0x88
+#define FEAT_SHAL_SWAMP		0x89
 
 
+/*** Wilderness Info flags - (see "wild.c") ***/
 
-/*
- * Wilderness terrains
- */
-#define TERRAIN_EDGE             0 /* Edge of the World */
-#define TERRAIN_TOWN             1 /* Town */
-#define TERRAIN_DEEP_WATER       2 /* Deep water */
-#define TERRAIN_SHALLOW_WATER    3 /* Shallow water */
-#define TERRAIN_SWAMP            4 /* Swamp */
-#define TERRAIN_DIRT             5 /* Dirt */
-#define TERRAIN_GRASS            6 /* Grass */
-#define TERRAIN_TREES            7 /* Trees */
-#define TERRAIN_DESERT           8 /* Desert */
-#define TERRAIN_SHALLOW_LAVA     9 /* Shallow lava */
-#define TERRAIN_DEEP_LAVA       10 /* Deep lava */
-#define TERRAIN_MOUNTAIN        11 /* Mountain */
+#define WILD_INFO_TRACK		0x01
+#define WILD_INFO_ROAD		0x02
+#define WILD_INFO_WATER		0x04
+#define WILD_INFO_LAVA		0x08
+#define WILD_INFO_OBJECT	0x10
+#define WILD_INFO_SEEN		0x20
+#define WILD_INFO_ACID		0x40
+#define WILD_INFO_DUMMY2	0x80
 
-#define MAX_WILDERNESS          12 /* Maximum wilderness index */
-
+/*** Field Thaumatergical types - (see "fields.c" and t_info.txt) ***/
+#define FT_WALL_INVIS			0x0001
+#define FT_GLYPH_WARDING		0x0002
+#define FT_GLYPH_EXPLODE		0x0003
+#define FT_CORPSE				0x0004
+#define FT_SKELETON				0x0005
+#define FT_TRAP_DOOR			0x0006
+#define FT_TRAP_PIT				0x0007
+#define FT_TRAP_SPIKE_PIT		0x0008
+#define FT_TRAP_POISON_PIT		0x0009
+#define FT_TRAP_CURSE			0x000A
+#define FT_TRAP_TELEPORT		0x000B
+#define FT_TRAP_ELEMENT			0x000C
+#define FT_TRAP_BA_ELEMENT		0x000D
+#define FT_TRAP_GAS				0x000E
+#define FT_TRAP_TRAPS			0x000F
+#define FT_TRAP_TEMP_STAT		0x0010
+#define FT_TRAP_PERM_STAT		0x0011
+#define FT_TRAP_LOSE_XP			0x0012
+#define FT_TRAP_DISENCHANT		0x0013
+#define FT_TRAP_DROP_ITEM		0x0014
+#define FT_TRAP_MUTATE			0x0015
+#define FT_TRAP_NEW_LIFE		0x0016
+#define FT_TRAP_NO_LITE			0x0017
+#define FT_TRAP_HUNGER			0x0018
+#define FT_TRAP_NO_GOLD			0x0019
+#define FT_TRAP_HASTE_MON		0x001A
+#define FT_TRAP_RAISE_MON		0x001B
+#define FT_TRAP_DRAIN_MAGIC		0x001C
+#define FT_TRAP_AGGRAVATE		0x001D
+#define FT_TRAP_SUMMON			0x001E
+#define FT_TRAP_LOSE_MEMORY		0x001F
+#define FT_LOCK_DOOR			0x0020
+#define FT_JAM_DOOR				0x0021
+#define FT_STORE_GENERAL		0x0022
+#define FT_STORE_ARMOURY		0x0023
+#define FT_STORE_WEAPON			0x0024
+#define FT_STORE_TEMPLE			0x0025
+#define FT_STORE_ALCHEMIST		0x0026
+#define FT_STORE_MAGIC			0x0027
+#define FT_STORE_BLACK			0x0028
+#define FT_STORE_HOME			0x0029
+#define FT_STORE_BOOK			0x002A
+#define FT_BUILD_WEAPON			0x002B
+#define FT_BUILD_RECHARGE		0x002C
+#define FT_BUILD_PLUS_WEAPON	0x002D
+#define FT_BUILD_PLUS_ARMOUR	0x002E
+#define FT_BUILD_MUTATE			0x002F
+#define FT_BUILD_MAP			0x0030
+#define FT_STORE_WEAPON1		0x0031
+#define FT_STORE_WEAPON2		0x0032
+#define FT_STORE_WEAPON3		0x0033
+#define FT_STORE_WEAPON4		0x0034
+#define FT_STORE_WEAPON5		0x0035
+#define FT_STORE_ARMOUR1		0x0036
+#define FT_STORE_ARMOUR2		0x0037
+#define FT_STORE_ARMOUR3		0x0038
+#define FT_STORE_ARMOUR4		0x0039
+#define FT_STORE_ARMOUR5		0x003A
+#define FT_STORE_SWORD0			0x003B
+#define FT_STORE_SWORD1			0x003C
+#define FT_STORE_SWORD2			0x003D
+#define FT_STORE_SWORD3			0x003E
+#define FT_STORE_SWORD4			0x003F
+#define FT_STORE_SWORD5			0x0040
+#define FT_STORE_SHIELD0		0x0041
+#define FT_STORE_SHIELD1		0x0042
+#define FT_STORE_SHIELD2		0x0043
+#define FT_STORE_SHIELD3		0x0044
+#define FT_STORE_SHIELD4		0x0045
+#define FT_STORE_SHIELD5		0x0046
+#define FT_STORE_AXE0			0x0047
+#define FT_STORE_AXE1			0x0048
+#define FT_STORE_AXE2			0x0049
+#define FT_STORE_AXE3			0x004A
+#define FT_STORE_AXE4			0x004B
+#define FT_STORE_AXE5			0x004C
+#define FT_STORE_AMMO0			0x004D
+#define FT_STORE_AMMO1			0x004E
+#define FT_STORE_AMMO2			0x004F
+#define FT_STORE_FLET0			0x0050
+#define FT_STORE_FLET1			0x0051
+#define FT_STORE_FLET2			0x0052
+#define FT_STORE_FLET3			0x0053
+#define FT_STORE_WARHALL0		0x0054
+#define FT_STORE_WARHALL1		0x0055
+#define FT_STORE_WARHALL2		0x0056
+#define FT_STORE_WARHALL3		0x0057
+#define FT_STORE_WARHALL4		0x0058
+#define FT_STORE_WARHALL5		0x0059
+#define FT_STORE_CLOTH0			0x005A
+#define FT_STORE_CLOTH1			0x005B
+#define FT_STORE_HARMOUR0		0x005C
+#define FT_STORE_HARMOUR1		0x005D
+#define FT_STORE_HARMOUR2		0x005E
+#define FT_STORE_HARMOUR3		0x005F
+#define FT_STORE_HARMOUR4		0x0060
+#define FT_STORE_HARMOUR5		0x0061
+#define FT_STORE_HAT0			0x0062
+#define FT_STORE_HAT1			0x0063
+#define FT_STORE_HAT2			0x0064
+#define FT_STORE_HAT3			0x0065
+#define FT_STORE_JEWEL0			0x0066
+#define FT_STORE_JEWEL1			0x0067
+#define FT_STORE_JEWEL2			0x0068
+#define FT_STORE_JEWEL3			0x0069
+#define FT_STORE_JEWEL4			0x006A
+#define FT_STORE_STATUE0		0x006B
+#define FT_STORE_STATUE1		0x006C
+#define FT_STORE_FIGUR0			0x006D
+#define FT_STORE_FIGUR1			0x006E
+#define FT_STORE_POTION0		0x006F
+#define FT_STORE_POTION1		0x0070
+#define FT_STORE_POTION2		0x0071
+#define FT_STORE_POTION3		0x0072
+#define FT_STORE_POTION4		0x0073
+#define FT_STORE_SCROLL0		0x0074
+#define FT_STORE_SCROLL1		0x0075
+#define FT_STORE_SCROLL2		0x0076
+#define FT_STORE_SCROLL3		0x0077
+#define FT_STORE_SCROLL4		0x0078
+#define FT_STORE_MAGIC0			0x0079
+#define FT_STORE_MAGIC1			0x007A
+#define FT_STORE_MAGIC2			0x007B
+#define FT_STORE_MAGIC3			0x007C
+#define FT_STORE_MAGIC4			0x007D
+#define FT_STORE_BOOK1			0x007E
+#define FT_STORE_TEMPLE1		0x007F
+#define FT_STORE_TEMPLE2		0x0080
+#define FT_STORE_TEMPLE3		0x0081
+#define FT_STORE_SUPPLIES0		0x0082
+#define FT_STORE_SUPPLIES1		0x0083
+#define FT_STORE_BLACK1			0x0084
+#define FT_STORE_BLACK2			0x0085
+#define FT_STORE_ALCHEMY1		0x0086
+#define FT_STORE_ALCHEMY2		0x0087
+#define FT_STORE_JUNK			0x0088
+#define FT_STORE_FOOD			0x0089
+#define FT_BUILD_LIBRARY		0x008A
+#define FT_BUILD_CASINO			0x008B
+#define FT_BUILD_INN			0x008C
+#define FT_BUILD_HEALER			0x008D
 
 
 /*** Artifact indexes (see "lib/edit/a_info.txt") ***/
@@ -1250,10 +1542,10 @@
 #define EGO_KILL_ANIMAL         88
 #define EGO_KILL_EVIL           89
 #define EGO_KILL_UNDEAD         90
-#define EGO_KILL_DEMON          83
-#define EGO_KILL_ORC            84
-#define EGO_KILL_TROLL          85
-#define EGO_KILL_GIANT          86
+#define EGO_KILL_DEMON          91
+#define EGO_KILL_ORC            92
+#define EGO_KILL_TROLL          93
+#define EGO_KILL_GIANT          94
 #define EGO_KILL_DRAGON         95
 #define EGO_VAMPIRIC            96
 /* xxx */
@@ -1292,6 +1584,7 @@
 #define EGO_BACKBITING          125
 #define EGO_SHATTERED           126
 #define EGO_BLASTED             127
+
 
 /* Activation effects for random artifacts */
 #define ACT_SUNLIGHT            1
@@ -1356,7 +1649,8 @@
 #define ACT_XTRA_SPEED          96
 #define ACT_WRAITH              97
 #define ACT_INVULN              98
-/* 99 - 110 unused */
+#define ACT_TELEPORT_1			99
+/* 100 - 110 unused */
 #define ACT_LIGHT               111
 #define ACT_MAP_LIGHT           112
 #define ACT_DETECT_ALL          113
@@ -1371,9 +1665,10 @@
 #define ACT_RECHARGE            122
 #define ACT_ALCHEMY             123
 #define ACT_DIM_DOOR            124
-#define ACT_TELEPORT            125
+#define ACT_TELEPORT_2          125
 #define ACT_RECALL              126
-/* 127 -> unused */
+/* 127 unused */
+/* 128 - 255 Artifact activations */
 
 /*** Object "tval" and "sval" codes ***/
 
@@ -1384,42 +1679,39 @@
  * This value is the primary means by which items are sorted in the
  * player inventory, followed by "sval" and "cost".
  *
- * Note that a "BOW" with tval = 19 and sval S = 10*N+P takes a missile
- * weapon with tval = 16+N, and does (xP) damage when so combined.  This
- * fact is not actually used in the source, but it kind of interesting.
- *
  * Note that as of 2.7.8, the "item flags" apply to all items, though
  * only armor and weapons and a few other items use any of these flags.
  */
 
-#define TV_SKELETON      1 /* Skeletons ('s'), not specified */
-#define TV_BOTTLE        2 /* Empty bottles ('!') */
-#define TV_JUNK          3 /* Sticks, Pottery, etc ('~') */
-#define TV_SPIKE         5 /* Spikes ('~') */
-#define TV_CHEST         7 /* Chests ('~') */
-#define TV_FIGURINE      8 /* Magical figurines */
-#define TV_STATUE        9 /* Statue, what a silly object... */
-#define TV_CORPSE       10 /* Corpses and Skeletons, specific */
-#define TV_SHOT         16 /* Ammo for slings */
-#define TV_ARROW        17 /* Ammo for bows */
-#define TV_BOLT         18 /* Ammo for x-bows */
-#define TV_BOW          19 /* Slings/Bows/Xbows */
-#define TV_DIGGING      20 /* Shovels/Picks */
-#define TV_HAFTED       21 /* Priest Weapons */
-#define TV_POLEARM      22 /* Axes and Pikes */
-#define TV_SWORD        23 /* Edged Weapons */
-#define TV_BOOTS        30 /* Boots */
-#define TV_GLOVES       31 /* Gloves */
-#define TV_HELM         32 /* Helms */
-#define TV_CROWN        33 /* Crowns */
-#define TV_SHIELD       34 /* Shields */
-#define TV_CLOAK        35 /* Cloaks */
-#define TV_SOFT_ARMOR   36 /* Soft Armor */
-#define TV_HARD_ARMOR   37 /* Hard Armor */
-#define TV_DRAG_ARMOR   38 /* Dragon Scale Mail */
-#define TV_LITE         39 /* Lites (including Specials) */
-#define TV_AMULET       40 /* Amulets (including Specials) */
-#define TV_RING         45 /* Rings (including Specials) */
+#define TV_ANY			 0		/* Used for matching all objects */
+#define TV_SKELETON      1      /* Skeletons ('~') */
+#define TV_BOTTLE        2      /* Empty bottles ('!') */
+#define TV_JUNK          3      /* Sticks, Pottery, etc ('~') */
+#define TV_SPIKE         5      /* Spikes ('~') */
+#define TV_CHEST         7      /* Chests ('&') */
+#define TV_FIGURINE      8      /* Magical figurines */
+#define TV_STATUE        9      /* Statue */
+/*#define TV_CORPSE       10  */    /* Corpses are now fields */
+#define TV_SHOT         16      /* Ammo for slings */
+#define TV_ARROW        17      /* Ammo for bows */
+#define TV_BOLT         18      /* Ammo for x-bows */
+#define TV_BOW          19      /* Slings/Bows/Xbows */
+#define TV_DIGGING      20      /* Shovels/Picks */
+#define TV_HAFTED       21      /* Priest Weapons */
+#define TV_POLEARM      22      /* Axes and Pikes */
+#define TV_SWORD        23      /* Edged Weapons */
+#define TV_BOOTS        30      /* Boots */
+#define TV_GLOVES       31      /* Gloves */
+#define TV_HELM         32      /* Helms */
+#define TV_CROWN        33      /* Crowns */
+#define TV_SHIELD       34      /* Shields */
+#define TV_CLOAK        35      /* Cloaks */
+#define TV_SOFT_ARMOR   36      /* Soft Armor */
+#define TV_HARD_ARMOR   37      /* Hard Armor */
+#define TV_DRAG_ARMOR   38      /* Dragon Scale Mail */
+#define TV_LITE         39      /* Lites (including Specials) */
+#define TV_AMULET       40      /* Amulets (including Specials) */
+#define TV_RING         45      /* Rings (including Specials) */
 #define TV_STAFF        55
 #define TV_WAND         65
 #define TV_ROD          66
@@ -1434,7 +1726,10 @@
 #define TV_DEATH_BOOK   94
 #define TV_TRUMP_BOOK   95
 #define TV_ARCANE_BOOK  96
-#define TV_GOLD         100	/* Gold can only be picked up by players */
+#define TV_GOLD         100     /* Gold can only be picked up by players */
+
+#define TV_BOOKS_MIN    TV_LIFE_BOOK  /* First tval of spellbooks */
+#define TV_BOOKS_MAX    TV_ARCANE_BOOK  /* Last tval of spellbooks */
 
 /* Any subvalue */
 #define SV_ANY 					255
@@ -1454,21 +1749,17 @@
 #define SV_MITHRIL_STATUE		8
 #define SV_ORNATE_STATUE		9
 
-/* The "sval" codes for TV_CORPSE */
-#define SV_SKELETON 				0
-#define SV_CORPSE					1
-
 /* The "sval" codes for TV_SHOT/TV_ARROW/TV_BOLT */
-#define SV_AMMO_LIGHT                    0 /* pebbles, flight arrows */
-#define SV_AMMO_NORMAL                   1 /* shots, arrows, bolts */
-#define SV_AMMO_HEAVY                    2 /* sheaf + seeker arrows and bolts, mithril shots */
+#define SV_AMMO_LIGHT                    0	/* pebbles, flight arrows */
+#define SV_AMMO_NORMAL                   1	/* shots, arrows, bolts */
+#define SV_AMMO_HEAVY                    2	/* sheaf + seeker arrows and bolts, mithril shots */
 
 /* The "sval" codes for TV_BOW (note information in "sval") */
-#define SV_SLING                         2 /* (x2) */
-#define SV_SHORT_BOW                    12 /* (x2) */
-#define SV_LONG_BOW                     13 /* (x3 or x2) */
-#define SV_LIGHT_XBOW                   23 /* (x4) */
-#define SV_HEAVY_XBOW                   24 /* (x5) */
+#define SV_SLING                         2	/* (x2) */
+#define SV_SHORT_BOW                    12	/* (x2) */
+#define SV_LONG_BOW                     13	/* (x3 or x2) */
+#define SV_LIGHT_XBOW                   23	/* (x4) */
+#define SV_HEAVY_XBOW                   24	/* (x5) */
 
 /* The "sval" codes for TV_DIGGING */
 #define SV_SHOVEL                        1
@@ -1479,83 +1770,89 @@
 #define SV_DWARVEN_PICK                  6
 #define SV_MATTOCK                       7
 
+/* 
+ * Do not put the damage dice of the weapons or the AC of armour here.
+ * The values rapidly diverge from what is in k_info.txt
+ * as they are tweaked.
+ */
+
 /* The "sval" values for TV_HAFTED */
-#define SV_CLUB                          1 /* 1d4  */
-#define SV_WHIP                          2 /* 1d6  */
-#define SV_QUARTERSTAFF                  3 /* 1d9  */
-#define SV_NUNCHAKU                      4 /* 2d3  */
-#define SV_MACE                          5 /* 2d4  */
-#define SV_BALL_AND_CHAIN                6 /* 2d4  */
-#define SV_JO_STAFF                      7 /* 1d7  */
-#define SV_WAR_HAMMER                    8 /* 3d3  */
-#define SV_THREE_PIECE_ROD              11 /* 3d3  */
-#define SV_MORNING_STAR                 12 /* 2d6  */
-#define SV_FLAIL                        13 /* 2d6  */
-#define SV_BO_STAFF                     14 /* 1d11 */
-#define SV_LEAD_FILLED_MACE             15 /* 3d4  */
-#define SV_TETSUBO                      16 /* 2d7  */
-#define SV_TWO_HANDED_FLAIL             18 /* 3d6  */
-#define SV_GREAT_HAMMER                 19 /* 4d6  */
-#define SV_MACE_OF_DISRUPTION           20 /* 5d8  */
-#define SV_GROND                        50 /* 3d4  */
+#define SV_CLUB                          1
+#define SV_WHIP                          2
+#define SV_QUARTERSTAFF                  3
+#define SV_NUNCHAKU                      4
+#define SV_MACE                          5
+#define SV_BALL_AND_CHAIN                6
+#define SV_JO_STAFF                      7
+#define SV_WAR_HAMMER                    8
+#define SV_THREE_PIECE_ROD              11
+#define SV_MORNING_STAR                 12
+#define SV_FLAIL                        13
+#define SV_BO_STAFF                     14
+#define SV_LEAD_FILLED_MACE             15
+#define SV_TETSUBO                      16
+#define SV_TWO_HANDED_FLAIL             18
+#define SV_GREAT_HAMMER                 19
+#define SV_MACE_OF_DISRUPTION           20
+#define SV_GROND                        50
 
 /* The "sval" values for TV_POLEARM */
-#define SV_HATCHET                       1 /* 1d5 */
-#define SV_SPEAR                         2 /* 1d6 */
-#define SV_SICKLE                        3 /* 2d3 */
-#define SV_AWL_PIKE                      4 /* 1d8 */
-#define SV_TRIDENT                       5 /* 1d9 */
-#define SV_FAUCHARD                      6 /* 1d10 */
-#define SV_BROAD_SPEAR                   7 /* 1d9 */
-#define SV_PIKE                          8 /* 2d5 */
-#define SV_NAGINATA                      9 /* 2d6 */
-#define SV_BEAKED_AXE                   10 /* 2d6 */
-#define SV_BROAD_AXE                    11 /* 2d6 */
-#define SV_LUCERNE_HAMMER               12 /* 2d5  */
-#define SV_GLAIVE                       13 /* 2d6 */
-#define SV_LAJATANG                     14 /* 2d7 */
-#define SV_HALBERD                      15 /* 3d4 */
-#define SV_GUISARME                     16 /* 2d5 */
-#define SV_SCYTHE                       17 /* 5d3 */
-#define SV_LANCE                        20 /* 2d8 */
-#define SV_BATTLE_AXE                   22 /* 2d8 */
-#define SV_GREAT_AXE                    25 /* 4d4 */
-#define SV_TRIFURCATE_SPEAR             26 /* 2d9 */
-#define SV_LOCHABER_AXE                 28 /* 3d8 */
-#define SV_HEAVY_LANCE                  29 /* 4d8 */
-#define SV_SCYTHE_OF_SLICING            30 /* 8d4 */
+#define SV_HATCHET                       1
+#define SV_SPEAR                         2
+#define SV_SICKLE                        3
+#define SV_AWL_PIKE                      4
+#define SV_TRIDENT                       5
+#define SV_FAUCHARD                      6
+#define SV_BROAD_SPEAR                   7
+#define SV_PIKE                          8
+#define SV_NAGINATA                      9
+#define SV_BEAKED_AXE                   10
+#define SV_BROAD_AXE                    11
+#define SV_LUCERNE_HAMMER               12
+#define SV_GLAIVE                       13
+#define SV_LAJATANG                     14
+#define SV_HALBERD                      15
+#define SV_GUISARME                     16
+#define SV_SCYTHE                       17
+#define SV_LANCE                        20
+#define SV_BATTLE_AXE                   22
+#define SV_GREAT_AXE                    25
+#define SV_TRIFURCATE_SPEAR             26
+#define SV_LOCHABER_AXE                 28
+#define SV_HEAVY_LANCE                  29
+#define SV_SCYTHE_OF_SLICING            30
 
 /* The "sval" codes for TV_SWORD */
-#define SV_BROKEN_DAGGER                 1 /* 1d1 */
-#define SV_BROKEN_SWORD                  2 /* 1d2 */
-#define SV_DAGGER                        4 /* 1d4 */
-#define SV_MAIN_GAUCHE                   5 /* 1d5 */
-#define SV_TANTO                         6 /* 1d5 */
-#define SV_RAPIER                        7 /* 1d6 */
-#define SV_SMALL_SWORD                   8 /* 1d6 */
-#define SV_BASILLARD                     9 /* 1d8 */
-#define SV_SHORT_SWORD                  10 /* 1d7 */
-#define SV_SABRE                        11 /* 1d7 */
-#define SV_CUTLASS                      12 /* 1d7 */
-#define SV_WAKIZASHI                    13 /* 2d4 */
-#define SV_KHOPESH                      14 /* 2d4 */
-#define SV_TULWAR                       15 /* 2d4 */
-#define SV_BROAD_SWORD                  16 /* 2d5 */
-#define SV_LONG_SWORD                   17 /* 2d5 */
-#define SV_SCIMITAR                     18 /* 2d5 */
-#define SV_NINJATO                      19 /* 1d9 */
-#define SV_KATANA                       20 /* 3d4 */
-#define SV_BASTARD_SWORD                21 /* 3d4 */
-#define SV_GREAT_SCIMITAR               22 /* 4d5 */
-#define SV_CLAYMORE                     23 /* 2d8 */
-#define SV_ESPADON                      24 /* 2d9 */
-#define SV_TWO_HANDED_SWORD             25 /* 3d6 */
-#define SV_FLAMBERGE                    26 /* 3d7 */
-#define SV_NO_DACHI                     27 /* 5d4 */
-#define SV_EXECUTIONERS_SWORD           28 /* 4d5 */
-#define SV_ZWEIHANDER                   29 /* 4d6 */
-#define SV_BLADE_OF_CHAOS               30 /* 6d5 */
-#define SV_DIAMOND_EDGE                 31 /* 7d5 */
+#define SV_BROKEN_DAGGER                 1
+#define SV_BROKEN_SWORD                  2
+#define SV_DAGGER                        4
+#define SV_MAIN_GAUCHE                   5
+#define SV_TANTO                         6
+#define SV_RAPIER                        7
+#define SV_SMALL_SWORD                   8
+#define SV_BASILLARD                     9
+#define SV_SHORT_SWORD                  10
+#define SV_SABRE                        11
+#define SV_CUTLASS                      12
+#define SV_WAKIZASHI                    13
+#define SV_KHOPESH                      14
+#define SV_TULWAR                       15
+#define SV_BROAD_SWORD                  16
+#define SV_LONG_SWORD                   17
+#define SV_SCIMITAR                     18
+#define SV_NINJATO                      19
+#define SV_KATANA                       20
+#define SV_BASTARD_SWORD                21
+#define SV_GREAT_SCIMITAR               22
+#define SV_CLAYMORE                     23
+#define SV_ESPADON                      24
+#define SV_TWO_HANDED_SWORD             25
+#define SV_FLAMBERGE                    26
+#define SV_NO_DACHI                     27
+#define SV_EXECUTIONERS_SWORD           28
+#define SV_ZWEIHANDER                   29
+#define SV_BLADE_OF_CHAOS               30
+#define SV_DIAMOND_EDGE                 31
 
 /* The "sval" codes for TV_SHIELD */
 #define SV_SMALL_LEATHER_SHIELD          2
@@ -1568,11 +1865,11 @@
 /* The "sval" codes for TV_HELM */
 #define SV_HARD_LEATHER_CAP              2
 #define SV_METAL_CAP                     3
-#define SV_JINGASA                       4 /* 4 */
+#define SV_JINGASA                       4
 #define SV_IRON_HELM                     5
 #define SV_STEEL_HELM                    6
 #define SV_DRAGON_HELM                   7
-#define SV_KABUTO                        8 /* 7 */
+#define SV_KABUTO                        8
 #define SV_IRON_CROWN                   10
 #define SV_GOLDEN_CROWN                 11
 #define SV_JEWELED_CROWN                12
@@ -1598,39 +1895,39 @@
 #define SV_T_SHIRT                       0
 #define SV_FILTHY_RAG                    1
 #define SV_ROBE                          2
-#define SV_PAPER_ARMOR                   3 /* 4 */
+#define SV_PAPER_ARMOR                   3
 #define SV_SOFT_LEATHER_ARMOR            4
 #define SV_SOFT_STUDDED_LEATHER          5
 #define SV_HARD_LEATHER_ARMOR            6
 #define SV_HARD_STUDDED_LEATHER          7
 #define SV_RHINO_HIDE_ARMOR              8
-#define SV_CORD_ARMOR                    9 /*  6 */
-#define SV_PADDED_ARMOR                 10 /*  4 */
+#define SV_CORD_ARMOR                    9
+#define SV_PADDED_ARMOR                 10
 #define SV_LEATHER_SCALE_MAIL           11
 #define SV_LEATHER_JACK                 12
-#define SV_STONE_AND_HIDE_ARMOR         15 /* 15 */
+#define SV_STONE_AND_HIDE_ARMOR         15
 
 /* The "sval" codes for TV_HARD_ARMOR */
-#define SV_RUSTY_CHAIN_MAIL              1 /* 14- */
-#define SV_RING_MAIL                     2 /* 12  */
-#define SV_METAL_SCALE_MAIL              3 /* 13  */
-#define SV_CHAIN_MAIL                    4 /* 14  */
-#define SV_DOUBLE_RING_MAIL              5 /* 15  */
-#define SV_AUGMENTED_CHAIN_MAIL          6 /* 16  */
-#define SV_DOUBLE_CHAIN_MAIL             7 /* 16  */
-#define SV_BAR_CHAIN_MAIL                8 /* 18  */
-#define SV_METAL_BRIGANDINE_ARMOUR       9 /* 19  */
-#define SV_SPLINT_MAIL                  10 /* 19  */
-#define SV_DO_MARU                      11 /* 20  */
-#define SV_PARTIAL_PLATE_ARMOUR         12 /* 22  */
-#define SV_METAL_LAMELLAR_ARMOUR        13 /* 23  */
-#define SV_HARAMAKIDO                   14 /* 17  */
-#define SV_FULL_PLATE_ARMOUR            15 /* 25  */
-#define SV_O_YOROI                      16 /* 24  */
-#define SV_RIBBED_PLATE_ARMOUR          18 /* 28  */
-#define SV_MITHRIL_CHAIN_MAIL           20 /* 28+ */
-#define SV_MITHRIL_PLATE_MAIL           25 /* 35+ */
-#define SV_ADAMANTITE_PLATE_MAIL        30 /* 40+ */
+#define SV_RUSTY_CHAIN_MAIL              1
+#define SV_RING_MAIL                     2
+#define SV_METAL_SCALE_MAIL              3
+#define SV_CHAIN_MAIL                    4
+#define SV_DOUBLE_RING_MAIL              5
+#define SV_AUGMENTED_CHAIN_MAIL          6
+#define SV_DOUBLE_CHAIN_MAIL             7
+#define SV_BAR_CHAIN_MAIL                8
+#define SV_METAL_BRIGANDINE_ARMOUR       9
+#define SV_SPLINT_MAIL                  10
+#define SV_DO_MARU                      11
+#define SV_PARTIAL_PLATE_ARMOUR         12
+#define SV_METAL_LAMELLAR_ARMOUR        13
+#define SV_HARAMAKIDO                   14
+#define SV_FULL_PLATE_ARMOUR            15
+#define SV_O_YOROI                      16
+#define SV_RIBBED_PLATE_ARMOUR          18
+#define SV_MITHRIL_CHAIN_MAIL           20
+#define SV_MITHRIL_PLATE_MAIL           25
+#define SV_ADAMANTITE_PLATE_MAIL        30
 
 /* The "sval" codes for TV_DRAG_ARMOR */
 #define SV_DRAGON_BLACK                  1
@@ -1910,7 +2207,7 @@
 #define SV_POTION_RESIST_HEAT           30
 #define SV_POTION_RESIST_COLD           31
 #define SV_POTION_HEROISM               32
-#define SV_POTION_BESERK_STRENGTH       33
+#define SV_POTION_BERSERK_STRENGTH      33
 #define SV_POTION_CURE_LIGHT            34
 #define SV_POTION_CURE_SERIOUS          35
 #define SV_POTION_CURE_CRITICAL         36
@@ -1994,8 +2291,17 @@
 #define SV_BOOK_MIN_GOOD    2
 
 
-#define OBJ_GOLD_LIST   480	/* First "gold" entry */
-#define MAX_GOLD        18 /* Number of "gold" entries */
+#define OBJ_GOLD_LIST   480     /* First "gold" entry */
+#define MAX_GOLD        18      /* Number of "gold" entries */
+
+/*
+ * Object creation flags
+ * These are the values passable to apply_magic
+ */
+#define OC_NONE			0x00
+#define OC_NORMAL		0x01
+#define OC_FORCE_BAD	0x02
+#define OC_FORCE_GOOD	0x04
 
 
 /*** General flag values ***/
@@ -2004,16 +2310,17 @@
 /*
  * Special cave grid flags
  */
-#define CAVE_MARK       0x01 /* memorized feature */
-#define CAVE_GLOW       0x02 /* self-illuminating */
-#define CAVE_ICKY       0x04 /* part of a vault */
-#define CAVE_ROOM       0x08 /* part of a room */
-#define CAVE_LITE       0x10 /* lite flag  */
-#define CAVE_VIEW       0x20 /* view flag */
-#define CAVE_TEMP       0x40 /* temp flag */
-#define CAVE_XTRA       0x80 /* misc flag */
+#define CAVE_MARK       0x01    /* memorized feature */
+#define CAVE_GLOW       0x02    /* self-illuminating */
+#define CAVE_ICKY       0x04    /* part of a vault */
+#define CAVE_ROOM       0x08    /* part of a room */
+#define CAVE_LITE       0x10    /* lite flag */
+#define CAVE_VIEW       0x20    /* view flag */
+#define CAVE_TEMP       0x40    /* temp flag */
+#define CAVE_XTRA       0x80    /* misc flag */
 
-
+/* Hack - reuse CAVE_ROOM */
+#define CAVE_MNLT		0x08	/* Illuminated by monster */
 
 /*
  * Bit flags for the "project()" function
@@ -2027,6 +2334,7 @@
  *   KILL: Affect each monster in the "blast area" in some way
  *   HIDE: Hack -- disable "visual" feedback from projection
  *   FRND: Stop if hit a friendly monster / player.
+ *	 MFLD: Make fields using GF_XXX value as type. (unused as of yet)
  */
 #define PROJECT_JUMP    0x0001
 #define PROJECT_BEAM    0x0002
@@ -2037,6 +2345,8 @@
 #define PROJECT_KILL    0x0040
 #define PROJECT_HIDE    0x0080
 #define PROJECT_FRND	0x0100
+#define PROJECT_MFLD	0x0200
+
 /*
  * Bit flags for the "enchant()" function
  */
@@ -2046,19 +2356,20 @@
 #define ENCH_FORCE      0x08 /* Force enchantment */
 
 /*
- * Bit flags for the "target_set" function XXX XXX XXX
+ * Bit flags for the "target_set" function
  *
- *	KILL: Target monsters
- *	LOOK: Describe grid fully
- *  XTRA: Currently unused flag
- *  GRID: Select from all grids
- *	HOST: Select hostile creatures only.
+ *      KILL: Target monsters
+ *      LOOK: Describe grid fully
+ *      XTRA: Currently unused flag
+ *      GRID: Select from all grids
+ *		HOST: Select hostile creatures only.
  */
-#define TARGET_KILL		0x01
-#define TARGET_LOOK		0x02
-#define TARGET_XTRA		0x04
-#define TARGET_GRID		0x08
-#define TARGET_HOST		0x10
+#define TARGET_KILL             0x01
+#define TARGET_LOOK             0x02
+#define TARGET_XTRA             0x04
+#define TARGET_GRID             0x08
+#define TARGET_HOST				0x10
+
 
 /*
  * Some bit-flags for the "smart" field
@@ -2084,7 +2395,7 @@
 #define SM_OPP_FIRE             0x00040000
 #define SM_OPP_COLD             0x00080000
 #define SM_OPP_POIS             0x00100000
-#define SM_OPP_XXX1             0x00200000 /* (unused) */
+#define SM_MIMIC                0x00200000 /* XXX Unknown Mimic */
 #define SM_CLONED               0x00400000 /* XXX Cloned */
 #define SM_PET                  0x00800000 /* XXX Pet */
 #define SM_IMM_ACID             0x01000000
@@ -2100,74 +2411,73 @@
 /*
  * Bit flags for the "get_item" function
  */
-#define USE_EQUIP	0x01 /* Allow equip items */
-#define USE_INVEN	0x02 /* Allow inven items */
-#define USE_FLOOR	0x04 /* Allow floor items */
+#define USE_EQUIP	0x01	/* Allow equip items */
+#define USE_INVEN	0x02	/* Allow inven items */
+#define USE_FLOOR	0x04	/* Allow floor items */
 
 
 /*
  * Bit flags for the "p_ptr->notice" variable
  */
-#define PN_COMBINE      0x00000001L	/* Combine the pack */
-#define PN_REORDER      0x00000002L	/* Reorder the pack */
+#define PN_COMBINE      0x00000001L     /* Combine the pack */
+#define PN_REORDER      0x00000002L     /* Reorder the pack */
 /* xxx (many) */
 
 
 /*
  * Bit flags for the "p_ptr->update" variable
  */
-#define PU_BONUS        0x00000001L	/* Calculate bonuses */
-#define PU_TORCH        0x00000002L	/* Calculate torch radius */
+#define PU_BONUS        0x00000001L     /* Calculate bonuses */
+#define PU_TORCH        0x00000002L     /* Calculate torch radius */
 /* xxx (many) */
-#define PU_HP           0x00000010L	/* Calculate chp and mhp */
-#define PU_MANA         0x00000020L	/* Calculate csp and msp */
-#define PU_SPELLS       0x00000040L	/* Calculate spells */
+#define PU_HP           0x00000010L     /* Calculate chp and mhp */
+#define PU_MANA         0x00000020L     /* Calculate csp and msp */
+#define PU_SPELLS       0x00000040L     /* Calculate spells */
 /* xxx (many) */
 /* xxx (many) */
-#define PU_UN_VIEW      0x00010000L	/* Forget view */
-#define PU_UN_LITE      0x00020000L	/* Forget lite */
+#define PU_UN_VIEW      0x00010000L     /* Forget view */
 /* xxx (many) */
-#define PU_VIEW         0x00100000L	/* Update view */
-#define PU_LITE         0x00200000L	/* Update lite */
+#define PU_VIEW         0x00100000L     /* Update view */
+#define PU_MON_LITE		0x00200000L		/* Monster illumination */
 /* xxx */
-#define PU_MONSTERS     0x01000000L	/* Update monsters */
-#define PU_DISTANCE     0x02000000L	/* Update distances */
+#define PU_MONSTERS     0x01000000L     /* Update monsters */
+#define PU_DISTANCE     0x02000000L     /* Update distances */
 /* xxx */
-#define PU_FLOW         0x10000000L	/* Update flow */
+#define PU_FLOW         0x10000000L     /* Update flow */
 /* xxx (many) */
 
 
 /*
  * Bit flags for the "p_ptr->redraw" variable
  */
-#define PR_MISC         0x00000001L	/* Display Race/Class */
-#define PR_TITLE        0x00000002L	/* Display Title */
-#define PR_LEV          0x00000004L	/* Display Level */
-#define PR_EXP          0x00000008L	/* Display Experience */
-#define PR_STATS        0x00000010L	/* Display Stats */
-#define PR_ARMOR        0x00000020L	/* Display Armor */
-#define PR_HP           0x00000040L	/* Display Hitpoints */
-#define PR_MANA         0x00000080L	/* Display Mana */
-#define PR_GOLD         0x00000100L	/* Display Gold */
-#define PR_DEPTH        0x00000200L	/* Display Depth */
-#define PR_EQUIPPY      0x00000400L	/* Display equippy chars */
-#define PR_HEALTH       0x00000800L	/* Display Health Bar */
-#define PR_CUT          0x00001000L	/* Display Extra (Cut) */
-#define PR_STUN         0x00002000L	/* Display Extra (Stun) */
-#define PR_HUNGER       0x00004000L	/* Display Extra (Hunger) */
-#define PR_STATUS       0x00008000L	/* Display Status Bar */
-#define PR_BLIND        0x00010000L	/* Display Extra (Blind) */
-#define PR_CONFUSED     0x00020000L	/* Display Extra (Confused) */
-#define PR_AFRAID       0x00040000L	/* Display Extra (Afraid) */
-#define PR_POISONED     0x00080000L	/* Display Extra (Poisoned) */
-#define PR_STATE        0x00100000L	/* Display Extra (State) */
-#define PR_SPEED        0x00200000L	/* Display Extra (Speed) */
-#define PR_STUDY        0x00400000L	/* Display Extra (Study) */
+#define PR_MISC         0x00000001L     /* Display Race/Class */
+#define PR_TITLE        0x00000002L     /* Display Title */
+#define PR_LEV          0x00000004L     /* Display Level */
+#define PR_EXP          0x00000008L     /* Display Experience */
+#define PR_STATS        0x00000010L     /* Display Stats */
+#define PR_ARMOR        0x00000020L     /* Display Armor */
+#define PR_HP           0x00000040L     /* Display Hitpoints */
+#define PR_MANA         0x00000080L     /* Display Mana */
+#define PR_GOLD         0x00000100L     /* Display Gold */
+#define PR_DEPTH        0x00000200L     /* Display Depth */
+#define PR_EQUIPPY      0x00000400L     /* Display equippy chars */
+#define PR_HEALTH       0x00000800L     /* Display Health Bar */
+#define PR_CUT          0x00001000L     /* Display Extra (Cut) */
+#define PR_STUN         0x00002000L     /* Display Extra (Stun) */
+#define PR_HUNGER       0x00004000L     /* Display Extra (Hunger) */
+#define PR_STATUS       0x00008000L     /* Display Status Bar */
+#define PR_BLIND        0x00010000L     /* Display Extra (Blind) */
+#define PR_CONFUSED     0x00020000L     /* Display Extra (Confused) */
+#define PR_AFRAID       0x00040000L     /* Display Extra (Afraid) */
+#define PR_POISONED     0x00080000L     /* Display Extra (Poisoned) */
+#define PR_STATE        0x00100000L     /* Display Extra (State) */
+#define PR_SPEED        0x00200000L     /* Display Extra (Speed) */
+#define PR_STUDY        0x00400000L     /* Display Extra (Study) */
 /* xxx */
-#define PR_EXTRA        0x01000000L	/* Display Extra Info */
-#define PR_BASIC        0x02000000L	/* Display Basic Info */
-#define PR_MAP          0x04000000L	/* Display Map */
-#define PR_WIPE         0x08000000L	/* Hack -- Total Redraw */
+#define PR_EXTRA        0x01000000L     /* Display Extra Info */
+#define PR_BASIC        0x02000000L     /* Display Basic Info */
+#define PR_MAP          0x04000000L     /* Display Map */
+#define PR_WIPE         0x08000000L     /* Hack -- Total Redraw */
 /* xxx */
 /* xxx */
 /* xxx */
@@ -2176,22 +2486,22 @@
 /*
  * Bit flags for the "p_ptr->window" variable (etc)
  */
-#define PW_INVEN        0x00000001L	/* Display inven/equip */
-#define PW_EQUIP        0x00000002L	/* Display equip/inven */
-#define PW_SPELL        0x00000004L	/* Display spell list */
-#define PW_PLAYER       0x00000008L	/* Display character */
+#define PW_INVEN        0x00000001L     /* Display inven/equip */
+#define PW_EQUIP        0x00000002L     /* Display equip/inven */
+#define PW_SPELL        0x00000004L     /* Display spell list */
+#define PW_PLAYER       0x00000008L     /* Display character */
 /* xxx */
 /* xxx */
-#define PW_MESSAGE      0x00000040L	/* Display messages */
-#define PW_OVERHEAD     0x00000080L	/* Display overhead view */
-#define PW_MONSTER      0x00000100L	/* Display monster recall */
-#define PW_OBJECT       0x00000200L	/* Display object recall */
-#define PW_DUNGEON      0x00000400L	/* Display dungeon view */
-#define PW_SNAPSHOT     0x00000800L	/* Display snap-shot */
-/* xxx */
-/* xxx */
-#define PW_BORG_1       0x00004000L	/* Display borg messages */
-#define PW_BORG_2       0x00008000L	/* Display borg status */
+#define PW_MESSAGE      0x00000040L     /* Display messages */
+#define PW_OVERHEAD     0x00000080L     /* Display overhead view */
+#define PW_MONSTER      0x00000100L     /* Display monster recall */
+#define PW_OBJECT       0x00000200L     /* Display object recall */
+#define PW_DUNGEON      0x00000400L     /* Display dungeon view */
+#define PW_SNAPSHOT     0x00000800L     /* Display snap-shot */
+#define PW_VISIBLE		0x00001000L		/* Display monster visible list */
+#define PW_SCRIPT       0x00002000L     /* Display script messages */
+#define PW_BORG_1       0x00004000L     /* Display borg messages */
+#define PW_BORG_2       0x00008000L     /* Display borg status */
 
 
 
@@ -2255,7 +2565,6 @@
 #define GF_SOUND        21
 #define GF_CONFUSION    22
 #define GF_FORCE        23
-#undef GF_INERTIA
 #define GF_INERTIA      24
 #define GF_MANA         26
 #define GF_METEOR       27
@@ -2273,13 +2582,14 @@
 #define GF_MAKE_DOOR    46
 #define GF_MAKE_TRAP    47
 #define GF_OLD_CLONE    51
-#define GF_OLD_POLY             52
-#define GF_OLD_HEAL             53
+#define GF_OLD_POLY     52
+#define GF_OLD_HEAL     53
 #define GF_OLD_SPEED    54
-#define GF_OLD_SLOW             55
-#define GF_OLD_CONF             56
+#define GF_OLD_SLOW     55
+#define GF_OLD_CONF		56
 #define GF_OLD_SLEEP    57
-#define GF_OLD_DRAIN    58
+#define GF_OLD_DRAIN	58
+#define GF_NEW_DRAIN	59
 #define GF_AWAY_UNDEAD  61
 #define GF_AWAY_EVIL    62
 #define GF_AWAY_ALL     63
@@ -2288,8 +2598,8 @@
 #define GF_TURN_ALL     66
 #define GF_DISP_UNDEAD  67
 #define GF_DISP_EVIL    68
-#define GF_DISP_ALL 69
-#define GF_DISP_DEMON   70 /* New types for Zangband begin here... */
+#define GF_DISP_ALL 	69
+#define GF_DISP_DEMON   70      /* New types for Zangband begin here... */
 #define GF_DISP_LIVING  71
 #define GF_ROCKET       72
 #define GF_NUKE         73
@@ -2304,14 +2614,13 @@
 #define GF_CHARM        82
 #define GF_CONTROL_UNDEAD   83
 #define GF_CONTROL_ANIMAL   84
-#define GF_PSI         85
-#define GF_PSI_DRAIN   86
+#define GF_PSI			85
+#define GF_PSI_DRAIN	86
 #define GF_TELEKINESIS  87
 #define GF_JAM_DOOR     88
 #define GF_DOMINATION   89
 #define GF_DISP_GOOD    90
-
-#define MAX_GF				91
+#define MAX_GF			91
 
 /*
  * Some things which induce learning
@@ -2334,16 +2643,7 @@
 #define DRS_SHARD       16
 #define DRS_FREE        30
 #define DRS_MANA        31
-#define DRS_REFLECT     32
-
-
-
-/*
- * Hack -- first "normal" artifact in the artifact list.  All of
- * the artifacts with indexes from 1 to 15 are "special" (lights,
- * rings, amulets), and the ones from 16 to 127 are "normal".
- */
-#define ART_MIN_NORMAL          16
+#define DRS_REFLECT		32
 
 /*
  * Game generated inscription indices. These are stored in the object,
@@ -2360,16 +2660,19 @@
 #define FEEL_GOOD              7
 #define FEEL_EXCELLENT         8
 #define FEEL_SPECIAL           9
+#define FEEL_BAD			   10
+#define FEEL_DUBIOUS		   11
+#define FEEL_TAINTED		   12
 
 #ifdef ALLOW_EASY_SENSE /* TNB */
-#define FEEL_UNKNOWN           10
-#define FEEL_MAX               10
+#define FEEL_UNKNOWN           13
+#define FEEL_MAX               14
 #else /* not ALLOW_EASY_SENSE */
-#define FEEL_MAX               9
+#define FEEL_MAX               13
 #endif /* not ALLOW_EASY_SENSE */
 
 /*
- * Hack -- special "xtra" object powers
+ * Hack -- special "xtra" object powers for ego items and some artifacts
  */
 
 /* Sustain one stat */
@@ -2380,6 +2683,7 @@
 
 /* Special ability */
 #define EGO_XTRA_ABILITY        3
+
 
 /*** Object flag values ***/
 
@@ -2399,28 +2703,28 @@
 /*
  * Special Object Flags
  */
-#define IDENT_SENSE     0x01 /* Item has been "sensed" */
-#define IDENT_FIXED     0x02 /* Item has been "haggled" */
-#define IDENT_EMPTY     0x04 /* Item charges are known */
-#define IDENT_KNOWN     0x08 /* Item abilities are known */
-#define IDENT_STOREB    0x10 /* Item is storebought !!!! */
-#define IDENT_MENTAL    0x20 /* Item information is known */
-#define IDENT_CURSED    0x40 /* Item is temporarily cursed */
-#define IDENT_BROKEN    0x80 /* Item is permanently worthless */
+#define IDENT_SENSE     0x01    /* Item has been "sensed" */
+#define IDENT_FIXED     0x02    /* Item has been "haggled" */
+#define IDENT_EMPTY     0x04    /* Item charges are known */
+#define IDENT_KNOWN     0x08    /* Item abilities are known */
+#define IDENT_STOREB    0x10    /* Item is storebought !!!! */
+#define IDENT_MENTAL    0x20    /* Item information is known */
+#define IDENT_CURSED    0x40    /* Item is temporarily cursed */
+#define IDENT_BROKEN    0x80    /* Item is permanently worthless */
 
 
 
 /*
  * Special Monster Flags (all temporary)
  */
-#define MFLAG_VIEW      0x01 /* Monster is in line of sight */
-#define MFLAG_TEMP      0x02 /* Monster is marked for project_hack() */
-#define MFLAG_XXX2      0x04 /* (unused) */
-#define MFLAG_XXX3      0x08 /* (unused) */
-#define MFLAG_BORN      0x10 /* Monster is still being born */
-#define MFLAG_NICE      0x20 /* Monster is still being nice */
-#define MFLAG_SHOW      0x40 /* Monster is recently memorized */
-#define MFLAG_MARK      0x80 /* Monster is currently memorized */
+#define MFLAG_VIEW      0x01    /* Monster is in line of sight */
+#define MFLAG_TEMP      0x02    /* Monster is marked for project_hack() */
+#define MFLAG_XXX2      0x04    /* (unused) */
+#define MFLAG_XXX3      0x08    /* (unused) */
+#define MFLAG_BORN      0x10    /* Monster is still being born */
+#define MFLAG_NICE      0x20    /* Monster is still being nice */
+#define MFLAG_SHOW      0x40    /* Monster is recently memorized */
+#define MFLAG_MARK      0x80    /* Monster is currently memorized */
 
 
 
@@ -2446,20 +2750,20 @@
  * powerful as actually granting resistance/immunity to the wearer.
  */
 
-#define TR1_STR                 0x00000001L	/* STR += "pval" */
-#define TR1_INT                 0x00000002L	/* INT += "pval" */
-#define TR1_WIS                 0x00000004L	/* WIS += "pval" */
-#define TR1_DEX                 0x00000008L	/* DEX += "pval" */
-#define TR1_CON                 0x00000010L	/* CON += "pval" */
-#define TR1_CHR                 0x00000020L	/* CHR += "pval" */
-#define TR1_XXX1                0x00000040L	/* Later */
-#define TR1_XXX2                0x00000080L	/* Later */
-#define TR1_STEALTH             0x00000100L	/* Stealth += "pval" */
-#define TR1_SEARCH              0x00000200L	/* Search += "pval" */
-#define TR1_INFRA               0x00000400L	/* Infra += "pval" */
-#define TR1_TUNNEL              0x00000800L	/* Tunnel += "pval" */
-#define TR1_SPEED               0x00001000L	/* Speed += "pval" */
-#define TR1_BLOWS               0x00002000L	/* Blows += "pval" */
+#define TR1_STR                 0x00000001L     /* STR += "pval" */
+#define TR1_INT                 0x00000002L     /* INT += "pval" */
+#define TR1_WIS                 0x00000004L     /* WIS += "pval" */
+#define TR1_DEX                 0x00000008L     /* DEX += "pval" */
+#define TR1_CON                 0x00000010L     /* CON += "pval" */
+#define TR1_CHR                 0x00000020L     /* CHR += "pval" */
+#define TR1_XXX1                0x00000040L     /* Later */
+#define TR1_XXX2                0x00000080L     /* Later */
+#define TR1_STEALTH             0x00000100L     /* Stealth += "pval" */
+#define TR1_SEARCH              0x00000200L     /* Search += "pval" */
+#define TR1_INFRA               0x00000400L     /* Infra += "pval" */
+#define TR1_TUNNEL              0x00000800L     /* Tunnel += "pval" */
+#define TR1_SPEED               0x00001000L     /* Speed += "pval" */
+#define TR1_BLOWS               0x00002000L     /* Blows += "pval" */
 #define TR1_CHAOTIC             0x00004000L
 #define TR1_VAMPIRIC            0x00008000L
 #define TR1_SLAY_ANIMAL         0x00010000L
@@ -2470,9 +2774,9 @@
 #define TR1_SLAY_TROLL          0x00200000L
 #define TR1_SLAY_GIANT          0x00400000L
 #define TR1_SLAY_DRAGON         0x00800000L
-#define TR1_KILL_DRAGON         0x01000000L	/* Execute Dragon */
-#define TR1_VORPAL              0x02000000L	/* Later */
-#define TR1_IMPACT              0x04000000L	/* Cause Earthquakes */
+#define TR1_KILL_DRAGON         0x01000000L     /* Execute Dragon */
+#define TR1_VORPAL              0x02000000L     /* Later */
+#define TR1_IMPACT              0x04000000L     /* Cause Earthquakes */
 #define TR1_BRAND_POIS          0x08000000L
 #define TR1_BRAND_ACID          0x10000000L
 #define TR1_BRAND_ELEC          0x20000000L
@@ -2485,22 +2789,22 @@
 #define TR2_SUST_DEX            0x00000008L
 #define TR2_SUST_CON            0x00000010L
 #define TR2_SUST_CHR            0x00000020L
-#define TR2_XXX1                0x00000040L	/* Later */
-#define TR2_XXX2                0x00000080L	/* Later */
+#define TR2_XXX1                0x00000040L     /* Later */
+#define TR2_XXX2                0x00000080L     /* Later */
 #define TR2_IM_ACID             0x00000100L
 #define TR2_IM_ELEC             0x00000200L
 #define TR2_IM_FIRE             0x00000400L
 #define TR2_IM_COLD             0x00000800L
-#define TR2_THROW               0x00001000L	/* Throwing items */
-#define TR2_REFLECT             0x00002000L	/* Reflect 'bolts' */
-#define TR2_FREE_ACT            0x00004000L	/* Free Action */
-#define TR2_HOLD_LIFE           0x00008000L	/* Hold Life */
+#define TR2_THROW               0x00001000L     /* Throwing items */
+#define TR2_REFLECT             0x00002000L     /* Reflect 'bolts' */
+#define TR2_FREE_ACT            0x00004000L     /* Free Action */
+#define TR2_HOLD_LIFE           0x00008000L     /* Hold Life */
 #define TR2_RES_ACID            0x00010000L
 #define TR2_RES_ELEC            0x00020000L
 #define TR2_RES_FIRE            0x00040000L
 #define TR2_RES_COLD            0x00080000L
 #define TR2_RES_POIS            0x00100000L
-#define TR2_RES_FEAR            0x00200000L	/* Added for Zangband */
+#define TR2_RES_FEAR            0x00200000L     /* Added for Zangband */
 #define TR2_RES_LITE            0x00400000L
 #define TR2_RES_DARK            0x00800000L
 #define TR2_RES_BLIND           0x01000000L
@@ -2513,50 +2817,68 @@
 #define TR2_RES_DISEN           0x80000000L
 
 
-#define TR3_SH_FIRE             0x00000001L	/* Immolation (Fire) */
-#define TR3_SH_ELEC             0x00000002L	/* Electric Sheath */
-#define TR3_QUESTITEM           0x00000004L	/* quest level item -KMW- */
-#define TR3_XXX4                0x00000008L	/* Later */
-#define TR3_NO_TELE             0x00000010L	/* Anti-teleportation */
-#define TR3_NO_MAGIC            0x00000020L	/* Anti-magic */
-#define TR3_WRAITH              0x00000040L	/* Wraithform */
-#define TR3_TY_CURSE            0x00000080L	/* The Ancient Curse */
-#define TR3_EASY_KNOW           0x00000100L	/* Aware -> Known */
-#define TR3_HIDE_TYPE           0x00000200L	/* Hide "pval" description */
-#define TR3_SHOW_MODS           0x00000400L	/* Always show Tohit/Todam */
-#define TR3_INSTA_ART           0x00000800L	/* Item must be an artifact */
-#define TR3_FEATHER             0x00001000L	/* Feather Falling */
-#define TR3_LITE                0x00002000L	/* Permanent Light */
-#define TR3_SEE_INVIS           0x00004000L	/* See Invisible */
-#define TR3_TELEPATHY           0x00008000L	/* Telepathy */
-#define TR3_SLOW_DIGEST         0x00010000L	/* Item slows down digestion */
-#define TR3_REGEN               0x00020000L	/* Item induces regeneration */
-#define TR3_XTRA_MIGHT          0x00040000L	/* Bows get extra multiplier */
-#define TR3_XTRA_SHOTS          0x00080000L	/* Bows get extra shots */
-#define TR3_IGNORE_ACID         0x00100000L	/* Item ignores Acid Damage */
-#define TR3_IGNORE_ELEC         0x00200000L	/* Item ignores Elec Damage */
-#define TR3_IGNORE_FIRE         0x00400000L	/* Item ignores Fire Damage */
-#define TR3_IGNORE_COLD         0x00800000L	/* Item ignores Cold Damage */
-#define TR3_ACTIVATE            0x01000000L	/* Item can be activated */
-#define TR3_DRAIN_EXP           0x02000000L	/* Item drains Experience */
-#define TR3_TELEPORT            0x04000000L	/* Item teleports player */
-#define TR3_AGGRAVATE           0x08000000L	/* Item aggravates monsters */
-#define TR3_BLESSED             0x10000000L	/* Item is Blessed */
-#define TR3_CURSED              0x20000000L	/* Item is Cursed */
-#define TR3_HEAVY_CURSE         0x40000000L	/* Item is Heavily Cursed */
-#define TR3_PERMA_CURSE         0x80000000L	/* Item is Perma Cursed */
+#define TR3_SH_FIRE             0x00000001L     /* Immolation (Fire) */
+#define TR3_SH_ELEC             0x00000002L     /* Electric Sheath */
+#define TR3_QUESTITEM           0x00000004L     /* quest level item -KMW- */
+#define TR3_XXX4                0x00000008L     /* Later */
+#define TR3_NO_TELE             0x00000010L     /* Anti-teleportation */
+#define TR3_NO_MAGIC            0x00000020L     /* Anti-magic */
+#define TR3_XXX7                0x00000040L     /* Later */
+#define TR3_TY_CURSE            0x00000080L     /* The Ancient Curse */
+#define TR3_EASY_KNOW           0x00000100L     /* Aware -> Known */
+#define TR3_HIDE_TYPE           0x00000200L     /* Hide "pval" description */
+#define TR3_SHOW_MODS           0x00000400L     /* Always show Tohit/Todam */
+#define TR3_INSTA_ART           0x00000800L     /* Item must be an artifact */
+#define TR3_FEATHER             0x00001000L     /* Feather Falling */
+#define TR3_LITE                0x00002000L     /* Permanent Light */
+#define TR3_SEE_INVIS           0x00004000L     /* See Invisible */
+#define TR3_TELEPATHY           0x00008000L     /* Telepathy */
+#define TR3_SLOW_DIGEST         0x00010000L     /* Item slows down digestion */
+#define TR3_REGEN               0x00020000L     /* Item induces regeneration */
+#define TR3_XTRA_MIGHT          0x00040000L     /* Bows get extra multiplier */
+#define TR3_XTRA_SHOTS          0x00080000L     /* Bows get extra shots */
+#define TR3_IGNORE_ACID         0x00100000L     /* Item ignores Acid Damage */
+#define TR3_IGNORE_ELEC         0x00200000L     /* Item ignores Elec Damage */
+#define TR3_IGNORE_FIRE         0x00400000L     /* Item ignores Fire Damage */
+#define TR3_IGNORE_COLD         0x00800000L     /* Item ignores Cold Damage */
+#define TR3_ACTIVATE            0x01000000L     /* Item can be activated */
+#define TR3_DRAIN_EXP           0x02000000L     /* Item drains Experience */
+#define TR3_TELEPORT            0x04000000L     /* Item teleports player */
+#define TR3_AGGRAVATE           0x08000000L     /* Item aggravates monsters */
+#define TR3_BLESSED             0x10000000L     /* Item is Blessed */
+#define TR3_CURSED              0x20000000L     /* Item is Cursed */
+#define TR3_HEAVY_CURSE         0x40000000L     /* Item is Heavily Cursed */
+#define TR3_PERMA_CURSE         0x80000000L     /* Item is Perma Cursed */
 
 
 /*
  * Hack -- flag set 1 -- mask for "pval-dependant" flags.
  * Note that all "pval" dependant flags must be in "flags1".
  */
-#define TR1_PVAL_MASK   \
+#define TR1_PVAL_MASK \
 	(TR1_STR | TR1_INT | TR1_WIS | TR1_DEX | \
      TR1_CON | TR1_CHR | \
 	 TR1_STEALTH | TR1_SEARCH | TR1_INFRA | TR1_TUNNEL | \
      TR1_SPEED | TR1_BLOWS)
 
+
+/*
+ * Hack - Flags that were not part of Moria.
+ */
+#define TR1_MORIA_MASK \
+	(~(TR1_CHAOTIC | TR1_VAMPIRIC | TR1_VORPAL | \
+	 TR1_BRAND_POIS | TR1_BRAND_ACID | TR1_BRAND_ELEC | \
+	 TR1_BRAND_FIRE | TR1_BRAND_COLD))
+
+#define TR2_MORIA_MASK \
+	(~(TR2_REFLECT | TR2_RES_POIS | TR2_RES_FEAR | TR2_RES_LITE | \
+	 TR2_RES_DARK | TR2_RES_CONF | TR2_RES_SOUND | \
+	 TR2_RES_SHARDS | TR2_RES_NETHER | TR2_RES_NEXUS | \
+	 TR2_RES_CHAOS | TR2_RES_DISEN))
+
+#define TR3_MORIA_MASK \
+	(~(TR3_SH_FIRE | TR3_SH_ELEC | TR3_NO_TELE | TR3_NO_MAGIC | \
+	 TR3_TY_CURSE | TR3_LITE))
 
 
 /*** Monster blow constants ***/
@@ -2633,66 +2955,66 @@
 /*
  * New monster race bit flags
  */
-#define RF1_UNIQUE              0x00000001 /* Unique Monster */
-#define RF1_QUESTOR             0x00000002 /* Quest Monster */
-#define RF1_MALE                0x00000004 /* Male gender */
-#define RF1_FEMALE              0x00000008 /* Female gender */
-#define RF1_CHAR_CLEAR          0x00000010 /* Absorbs symbol */
-#define RF1_CHAR_MULTI          0x00000020 /* Changes symbol */
-#define RF1_ATTR_CLEAR          0x00000040 /* Absorbs color */
-#define RF1_ATTR_MULTI          0x00000080 /* Changes color */
-#define RF1_FORCE_DEPTH         0x00000100 /* Start at "correct" depth */
-#define RF1_FORCE_MAXHP         0x00000200 /* Start with max hitpoints */
-#define RF1_FORCE_SLEEP         0x00000400 /* Start out sleeping */
-#define RF1_FORCE_EXTRA         0x00000800 /* Start out something */
-#define RF1_FRIEND              0x00001000 /* Arrive with a friend */
-#define RF1_FRIENDS             0x00002000 /* Arrive with some friends */
-#define RF1_ESCORT              0x00004000 /* Arrive with an escort */
-#define RF1_ESCORTS             0x00008000 /* Arrive with some escorts */
-#define RF1_NEVER_BLOW          0x00010000 /* Never make physical blow */
-#define RF1_NEVER_MOVE          0x00020000 /* Never make physical move */
-#define RF1_RAND_25             0x00040000 /* Moves randomly (25%) */
-#define RF1_RAND_50             0x00080000 /* Moves randomly (50%) */
-#define RF1_ONLY_GOLD           0x00100000 /* Drop only gold */
-#define RF1_ONLY_ITEM           0x00200000 /* Drop only items */
-#define RF1_DROP_60             0x00400000 /* Drop an item/gold (60%) */
-#define RF1_DROP_90             0x00800000 /* Drop an item/gold (90%) */
-#define RF1_DROP_1D2            0x01000000 /* Drop 1d2 items/gold */
-#define RF1_DROP_2D2            0x02000000 /* Drop 2d2 items/gold */
-#define RF1_DROP_3D2            0x04000000 /* Drop 3d2 items/gold */
-#define RF1_DROP_4D2            0x08000000 /* Drop 4d2 items/gold */
-#define RF1_DROP_GOOD           0x10000000 /* Drop good items */
-#define RF1_DROP_GREAT          0x20000000 /* Drop great items */
-#define RF1_DROP_USEFUL         0x40000000 /* Drop "useful" items */
-#define RF1_DROP_CHOSEN         0x80000000 /* Drop "chosen" items */
+#define RF1_UNIQUE              0x00000001  /* Unique Monster */
+#define RF1_QUESTOR             0x00000002  /* Quest Monster */
+#define RF1_MALE                0x00000004  /* Male gender */
+#define RF1_FEMALE              0x00000008  /* Female gender */
+#define RF1_CHAR_CLEAR          0x00000010  /* Absorbs symbol */
+#define RF1_CHAR_MIMIC          0x00000020  /* Changes symbol */
+#define RF1_ATTR_CLEAR          0x00000040  /* Absorbs color */
+#define RF1_ATTR_MULTI          0x00000080  /* Changes color */
+#define RF1_FORCE_DEPTH         0x00000100  /* Start at "correct" depth */
+#define RF1_FORCE_MAXHP         0x00000200  /* Start with max hitpoints */
+#define RF1_FORCE_SLEEP         0x00000400  /* Start out sleeping */
+#define RF1_FORCE_EXTRA         0x00000800  /* Start out something */
+#define RF1_XXX_1               0x00001000  /* Unused */
+#define RF1_FRIENDS             0x00002000  /* Arrive with some friends */
+#define RF1_ESCORT              0x00004000  /* Arrive with an escort */
+#define RF1_ESCORTS             0x00008000  /* Arrive with some escorts */
+#define RF1_NEVER_BLOW          0x00010000  /* Never make physical blow */
+#define RF1_NEVER_MOVE          0x00020000  /* Never make physical move */
+#define RF1_RAND_25             0x00040000  /* Moves randomly (25%) */
+#define RF1_RAND_50             0x00080000  /* Moves randomly (50%) */
+#define RF1_ONLY_GOLD           0x00100000  /* Drop only gold */
+#define RF1_ONLY_ITEM           0x00200000  /* Drop only items */
+#define RF1_DROP_60             0x00400000  /* Drop an item/gold (60%) */
+#define RF1_DROP_90             0x00800000  /* Drop an item/gold (90%) */
+#define RF1_DROP_1D2            0x01000000  /* Drop 1d2 items/gold */
+#define RF1_DROP_2D2            0x02000000  /* Drop 2d2 items/gold */
+#define RF1_DROP_3D2            0x04000000  /* Drop 3d2 items/gold */
+#define RF1_DROP_4D2            0x08000000  /* Drop 4d2 items/gold */
+#define RF1_DROP_GOOD           0x10000000  /* Drop good items */
+#define RF1_DROP_GREAT          0x20000000  /* Drop great items */
+#define RF1_DROP_USEFUL         0x40000000  /* Drop "useful" items */
+#define RF1_DROP_CHOSEN         0x80000000  /* Drop "chosen" items */
 
 /*
  * New monster race bit flags
  */
-#define RF2_STUPID          0x00000001 /* Monster is stupid */
-#define RF2_SMART           0x00000002 /* Monster is smart */
-#define RF2_CAN_SPEAK       0x00000004 /* TY: can speak */
-#define RF2_REFLECTING      0x00000008 /* Reflects bolts */
-#define RF2_INVISIBLE       0x00000010 /* Monster avoids vision */
-#define RF2_COLD_BLOOD      0x00000020 /* Monster avoids infra */
-#define RF2_EMPTY_MIND      0x00000040 /* Monster avoids telepathy */
-#define RF2_WEIRD_MIND      0x00000080 /* Monster avoids telepathy? */
-#define RF2_MULTIPLY        0x00000100 /* Monster reproduces */
-#define RF2_REGENERATE      0x00000200 /* Monster regenerates */
-#define RF2_SHAPECHANGER    0x00000400 /* TY: shapechanger */
-#define RF2_ATTR_ANY        0x00000800 /* TY: Attr_any */
-#define RF2_POWERFUL        0x00001000 /* Monster has strong breath */
-#define RF2_ELDRITCH_HORROR 0x00002000 /* Sanity-blasting horror    */
-#define RF2_AURA_FIRE       0x00004000 /* Burns in melee */
-#define RF2_AURA_ELEC       0x00008000 /* Shocks in melee */
-#define RF2_OPEN_DOOR       0x00010000 /* Monster can open doors */
-#define RF2_BASH_DOOR       0x00020000 /* Monster can bash doors */
-#define RF2_PASS_WALL       0x00040000 /* Monster can pass walls */
-#define RF2_KILL_WALL       0x00080000 /* Monster can destroy walls */
-#define RF2_MOVE_BODY       0x00100000 /* Monster can move monsters */
-#define RF2_KILL_BODY       0x00200000 /* Monster can kill monsters */
-#define RF2_TAKE_ITEM       0x00400000 /* Monster can pick up items */
-#define RF2_KILL_ITEM       0x00800000 /* Monster can crush items */
+#define RF2_STUPID          0x00000001  /* Monster is stupid */
+#define RF2_SMART           0x00000002  /* Monster is smart */
+#define RF2_CAN_SPEAK       0x00000004  /* TY: can speak */
+#define RF2_REFLECTING      0x00000008  /* Reflects bolts */
+#define RF2_INVISIBLE       0x00000010  /* Monster avoids vision */
+#define RF2_COLD_BLOOD      0x00000020  /* Monster avoids infra */
+#define RF2_EMPTY_MIND      0x00000040  /* Monster avoids telepathy */
+#define RF2_WEIRD_MIND      0x00000080  /* Monster avoids telepathy? */
+#define RF2_MULTIPLY        0x00000100  /* Monster reproduces */
+#define RF2_REGENERATE      0x00000200  /* Monster regenerates */
+#define RF2_SHAPECHANGER    0x00000400  /* TY: shapechanger */
+#define RF2_ATTR_ANY        0x00000800  /* TY: Attr_any */
+#define RF2_POWERFUL        0x00001000  /* Monster has strong breath */
+#define RF2_XXX_1			0x00002000
+#define RF2_AURA_FIRE       0x00004000  /* Burns in melee */
+#define RF2_AURA_ELEC       0x00008000  /* Shocks in melee */
+#define RF2_OPEN_DOOR       0x00010000  /* Monster can open doors */
+#define RF2_BASH_DOOR       0x00020000  /* Monster can bash doors */
+#define RF2_PASS_WALL       0x00040000  /* Monster can pass walls */
+#define RF2_KILL_WALL       0x00080000  /* Monster can destroy walls */
+#define RF2_MOVE_BODY       0x00100000  /* Monster can move monsters */
+#define RF2_KILL_BODY       0x00200000  /* Monster can kill monsters */
+#define RF2_TAKE_ITEM       0x00400000  /* Monster can pick up items */
+#define RF2_KILL_ITEM       0x00800000  /* Monster can crush items */
 #define RF2_BRAIN_1         0x01000000
 #define RF2_BRAIN_2         0x02000000
 #define RF2_BRAIN_3         0x04000000
@@ -2700,176 +3022,206 @@
 #define RF2_BRAIN_5         0x10000000
 #define RF2_BRAIN_6         0x20000000
 #define RF2_BRAIN_7         0x40000000
-#define RF2_QUANTUM         0x80000000 /* Monster has quantum behavior */
+#define RF2_QUANTUM         0x80000000  /* Monster has quantum behavior */
 
 /*
  * New monster race bit flags
  */
-#define RF3_ORC             0x00000001 /* Orc */
-#define RF3_TROLL           0x00000002 /* Troll */
-#define RF3_GIANT           0x00000004 /* Giant */
-#define RF3_DRAGON          0x00000008 /* Dragon */
-#define RF3_DEMON           0x00000010 /* Demon */
-#define RF3_UNDEAD          0x00000020 /* Undead */
-#define RF3_EVIL            0x00000040 /* Evil */
-#define RF3_ANIMAL          0x00000080 /* Animal */
-#define RF3_AMBERITE        0x00000100 /* TY: Amberite */
-#define RF3_GOOD            0x00000200 /* Good */
-#define RF3_AURA_COLD       0x00000400 /* Freezes in melee */
-#define RF3_NONLIVING       0x00000800 /* TY: Non-Living (?) */
-#define RF3_HURT_LITE       0x00001000 /* Hurt by lite */
-#define RF3_HURT_ROCK       0x00002000 /* Hurt by rock remover */
-#define RF3_HURT_FIRE       0x00004000 /* Hurt badly by fire */
-#define RF3_HURT_COLD       0x00008000 /* Hurt badly by cold */
-#define RF3_IM_ACID         0x00010000 /* Resist acid a lot */
-#define RF3_IM_ELEC         0x00020000 /* Resist elec a lot */
-#define RF3_IM_FIRE         0x00040000 /* Resist fire a lot */
-#define RF3_IM_COLD         0x00080000 /* Resist cold a lot */
-#define RF3_IM_POIS         0x00100000 /* Resist poison a lot */
-#define RF3_RES_TELE        0x00200000 /* Resist teleportation */
-#define RF3_RES_NETH        0x00400000 /* Resist nether a lot */
-#define RF3_RES_WATE        0x00800000 /* Resist water */
-#define RF3_RES_PLAS        0x01000000 /* Resist plasma */
-#define RF3_RES_NEXU        0x02000000 /* Resist nexus */
-#define RF3_RES_DISE        0x04000000 /* Resist disenchantment */
-#define RF3_UNIQUE_7        0x08000000 /* Is a "Nazgul" unique */
-#define RF3_NO_FEAR         0x10000000 /* Cannot be scared */
-#define RF3_NO_STUN         0x20000000 /* Cannot be stunned */
-#define RF3_NO_CONF         0x40000000 /* Cannot be confused */
-#define RF3_NO_SLEEP        0x80000000 /* Cannot be slept */
+#define RF3_ORC             0x00000001  /* Orc */
+#define RF3_TROLL           0x00000002  /* Troll */
+#define RF3_GIANT           0x00000004  /* Giant */
+#define RF3_DRAGON          0x00000008  /* Dragon */
+#define RF3_DEMON           0x00000010  /* Demon */
+#define RF3_UNDEAD          0x00000020  /* Undead */
+#define RF3_EVIL            0x00000040  /* Evil */
+#define RF3_ANIMAL          0x00000080  /* Animal */
+#define RF3_AMBERITE        0x00000100  /* TY: Amberite */
+#define RF3_GOOD            0x00000200  /* Good */
+#define RF3_AURA_COLD       0x00000400  /* Freezes in melee */
+#define RF3_NONLIVING       0x00000800  /* TY: Non-Living (?) */
+#define RF3_HURT_LITE       0x00001000  /* Hurt by lite */
+#define RF3_HURT_ROCK       0x00002000  /* Hurt by rock remover */
+#define RF3_HURT_FIRE       0x00004000  /* Hurt badly by fire */
+#define RF3_HURT_COLD       0x00008000  /* Hurt badly by cold */
+#define RF3_IM_ACID         0x00010000  /* Resist acid a lot */
+#define RF3_IM_ELEC         0x00020000  /* Resist elec a lot */
+#define RF3_IM_FIRE         0x00040000  /* Resist fire a lot */
+#define RF3_IM_COLD         0x00080000  /* Resist cold a lot */
+#define RF3_IM_POIS         0x00100000  /* Resist poison a lot */
+#define RF3_RES_TELE        0x00200000  /* Resist teleportation */
+#define RF3_RES_NETH        0x00400000  /* Resist nether a lot */
+#define RF3_RES_WATE        0x00800000  /* Resist water */
+#define RF3_RES_PLAS        0x01000000  /* Resist plasma */
+#define RF3_RES_NEXU        0x02000000  /* Resist nexus */
+#define RF3_RES_DISE        0x04000000  /* Resist disenchantment */
+#define RF3_UNIQUE_7        0x08000000  /* Is a "Nazgul" unique */
+#define RF3_NO_FEAR         0x10000000  /* Cannot be scared */
+#define RF3_NO_STUN         0x20000000  /* Cannot be stunned */
+#define RF3_NO_CONF         0x40000000  /* Cannot be confused */
+#define RF3_NO_SLEEP        0x80000000  /* Cannot be slept */
 
 /*
  * New monster race bit flags
  */
-#define RF4_SHRIEK          0x00000001 /* Shriek for help */
-#define RF4_XXX2            0x00000002 /* (?) */
-#define RF4_XXX3            0x00000004 /* (?) */
-#define RF4_ROCKET          0x00000008 /* TY: Rocket */
-#define RF4_ARROW_1         0x00000010 /* Fire an arrow (light) */
-#define RF4_ARROW_2         0x00000020 /* Fire an arrow (heavy) */
-#define RF4_ARROW_3         0x00000040 /* Fire missiles (light) */
-#define RF4_ARROW_4         0x00000080 /* Fire missiles (heavy) */
-#define RF4_BR_ACID         0x00000100 /* Breathe Acid */
-#define RF4_BR_ELEC         0x00000200 /* Breathe Elec */
-#define RF4_BR_FIRE         0x00000400 /* Breathe Fire */
-#define RF4_BR_COLD         0x00000800 /* Breathe Cold */
-#define RF4_BR_POIS         0x00001000 /* Breathe Poison */
-#define RF4_BR_NETH         0x00002000 /* Breathe Nether */
-#define RF4_BR_LITE         0x00004000 /* Breathe Lite */
-#define RF4_BR_DARK         0x00008000 /* Breathe Dark */
-#define RF4_BR_CONF         0x00010000 /* Breathe Confusion */
-#define RF4_BR_SOUN         0x00020000 /* Breathe Sound */
-#define RF4_BR_CHAO         0x00040000 /* Breathe Chaos */
-#define RF4_BR_DISE         0x00080000 /* Breathe Disenchant */
-#define RF4_BR_NEXU         0x00100000 /* Breathe Nexus */
-#define RF4_BR_TIME         0x00200000 /* Breathe Time */
-#define RF4_BR_INER         0x00400000 /* Breathe Inertia */
-#define RF4_BR_GRAV         0x00800000 /* Breathe Gravity */
-#define RF4_BR_SHAR         0x01000000 /* Breathe Shards */
-#define RF4_BR_PLAS         0x02000000 /* Breathe Plasma */
-#define RF4_BR_WALL         0x04000000 /* Breathe Force */
-#define RF4_BR_MANA         0x08000000 /* Breathe Mana */
-#define RF4_BA_NUKE         0x10000000 /* TY: Nuke Ball */
-#define RF4_BR_NUKE         0x20000000 /* TY: Toxic Breath */
-#define RF4_BA_CHAO         0x40000000 /* TY: Logrus Ball */
-#define RF4_BR_DISI         0x80000000 /* Breathe Disintegration */
+#define RF4_SHRIEK          0x00000001  /* Shriek for help */
+#define RF4_ELDRITCH_HORROR 0x00000002  /* Sanity-blasting horror */
+#define RF4_XXX3            0x00000004  /* (?) */
+#define RF4_ROCKET          0x00000008  /* TY: Rocket */
+#define RF4_ARROW_1         0x00000010  /* Fire an arrow (light) */
+#define RF4_ARROW_2         0x00000020  /* Fire an arrow (heavy) */
+#define RF4_ARROW_3         0x00000040  /* Fire missiles (light) */
+#define RF4_ARROW_4         0x00000080  /* Fire missiles (heavy) */
+#define RF4_BR_ACID         0x00000100  /* Breathe Acid */
+#define RF4_BR_ELEC         0x00000200  /* Breathe Elec */
+#define RF4_BR_FIRE         0x00000400  /* Breathe Fire */
+#define RF4_BR_COLD         0x00000800  /* Breathe Cold */
+#define RF4_BR_POIS         0x00001000  /* Breathe Poison */
+#define RF4_BR_NETH         0x00002000  /* Breathe Nether */
+#define RF4_BR_LITE         0x00004000  /* Breathe Lite */
+#define RF4_BR_DARK         0x00008000  /* Breathe Dark */
+#define RF4_BR_CONF         0x00010000  /* Breathe Confusion */
+#define RF4_BR_SOUN         0x00020000  /* Breathe Sound */
+#define RF4_BR_CHAO         0x00040000  /* Breathe Chaos */
+#define RF4_BR_DISE         0x00080000  /* Breathe Disenchant */
+#define RF4_BR_NEXU         0x00100000  /* Breathe Nexus */
+#define RF4_BR_TIME         0x00200000  /* Breathe Time */
+#define RF4_BR_INER         0x00400000  /* Breathe Inertia */
+#define RF4_BR_GRAV         0x00800000  /* Breathe Gravity */
+#define RF4_BR_SHAR         0x01000000  /* Breathe Shards */
+#define RF4_BR_PLAS         0x02000000  /* Breathe Plasma */
+#define RF4_BR_WALL         0x04000000  /* Breathe Force */
+#define RF4_BR_MANA         0x08000000  /* Breathe Mana */
+#define RF4_BA_NUKE         0x10000000  /* TY: Nuke Ball */
+#define RF4_BR_NUKE         0x20000000  /* TY: Toxic Breath */
+#define RF4_BA_CHAO         0x40000000  /* TY: Logrus Ball */
+#define RF4_BR_DISI         0x80000000  /* Breathe Disintegration */
 
 /*
  * New monster race bit flags
  */
-#define RF5_BA_ACID         0x00000001 /* Acid Ball */
-#define RF5_BA_ELEC         0x00000002 /* Elec Ball */
-#define RF5_BA_FIRE         0x00000004 /* Fire Ball */
-#define RF5_BA_COLD         0x00000008 /* Cold Ball */
-#define RF5_BA_POIS         0x00000010 /* Poison Ball */
-#define RF5_BA_NETH         0x00000020 /* Nether Ball */
-#define RF5_BA_WATE         0x00000040 /* Water Ball */
-#define RF5_BA_MANA         0x00000080 /* Mana Storm */
-#define RF5_BA_DARK         0x00000100 /* Darkness Storm */
-#define RF5_DRAIN_MANA      0x00000200 /* Drain Mana */
-#define RF5_MIND_BLAST      0x00000400 /* Blast Mind */
-#define RF5_BRAIN_SMASH     0x00000800 /* Smash Brain */
-#define RF5_CAUSE_1         0x00001000 /* Cause Light Wound */
-#define RF5_CAUSE_2         0x00002000 /* Cause Serious Wound */
-#define RF5_CAUSE_3         0x00004000 /* Cause Critical Wound */
-#define RF5_CAUSE_4         0x00008000 /* Cause Mortal Wound */
-#define RF5_BO_ACID         0x00010000 /* Acid Bolt */
-#define RF5_BO_ELEC         0x00020000 /* Elec Bolt (unused) */
-#define RF5_BO_FIRE         0x00040000 /* Fire Bolt */
-#define RF5_BO_COLD         0x00080000 /* Cold Bolt */
-#define RF5_BO_POIS         0x00100000 /* Poison Bolt (unused) */
-#define RF5_BO_NETH         0x00200000 /* Nether Bolt */
-#define RF5_BO_WATE         0x00400000 /* Water Bolt */
-#define RF5_BO_MANA         0x00800000 /* Mana Bolt */
-#define RF5_BO_PLAS         0x01000000 /* Plasma Bolt */
-#define RF5_BO_ICEE         0x02000000 /* Ice Bolt */
-#define RF5_MISSILE         0x04000000 /* Magic Missile */
-#define RF5_SCARE           0x08000000 /* Frighten Player */
-#define RF5_BLIND           0x10000000 /* Blind Player */
-#define RF5_CONF            0x20000000 /* Confuse Player */
-#define RF5_SLOW            0x40000000 /* Slow Player */
-#define RF5_HOLD            0x80000000 /* Paralyze Player */
+#define RF5_BA_ACID         0x00000001  /* Acid Ball */
+#define RF5_BA_ELEC         0x00000002  /* Elec Ball */
+#define RF5_BA_FIRE         0x00000004  /* Fire Ball */
+#define RF5_BA_COLD         0x00000008  /* Cold Ball */
+#define RF5_BA_POIS         0x00000010  /* Poison Ball */
+#define RF5_BA_NETH         0x00000020  /* Nether Ball */
+#define RF5_BA_WATE         0x00000040  /* Water Ball */
+#define RF5_BA_MANA         0x00000080  /* Mana Storm */
+#define RF5_BA_DARK         0x00000100  /* Darkness Storm */
+#define RF5_DRAIN_MANA      0x00000200  /* Drain Mana */
+#define RF5_MIND_BLAST      0x00000400  /* Blast Mind */
+#define RF5_BRAIN_SMASH     0x00000800  /* Smash Brain */
+#define RF5_CAUSE_1         0x00001000  /* Cause Light Wound */
+#define RF5_CAUSE_2         0x00002000  /* Cause Serious Wound */
+#define RF5_CAUSE_3         0x00004000  /* Cause Critical Wound */
+#define RF5_CAUSE_4         0x00008000  /* Cause Mortal Wound */
+#define RF5_BO_ACID         0x00010000  /* Acid Bolt */
+#define RF5_BO_ELEC         0x00020000  /* Elec Bolt (unused) */
+#define RF5_BO_FIRE         0x00040000  /* Fire Bolt */
+#define RF5_BO_COLD         0x00080000  /* Cold Bolt */
+#define RF5_BO_POIS         0x00100000  /* Poison Bolt (unused) */
+#define RF5_BO_NETH         0x00200000  /* Nether Bolt */
+#define RF5_BO_WATE         0x00400000  /* Water Bolt */
+#define RF5_BO_MANA         0x00800000  /* Mana Bolt */
+#define RF5_BO_PLAS         0x01000000  /* Plasma Bolt */
+#define RF5_BO_ICEE         0x02000000  /* Ice Bolt */
+#define RF5_MISSILE         0x04000000  /* Magic Missile */
+#define RF5_SCARE           0x08000000  /* Frighten Player */
+#define RF5_BLIND           0x10000000  /* Blind Player */
+#define RF5_CONF            0x20000000  /* Confuse Player */
+#define RF5_SLOW            0x40000000  /* Slow Player */
+#define RF5_HOLD            0x80000000  /* Paralyze Player */
 
 /*
  * New monster race bit flags
  */
-#define RF6_HASTE           0x00000001 /* Speed self */
-#define RF6_HAND_DOOM       0x00000002 /* Hand of Doom */
-#define RF6_HEAL            0x00000004 /* Heal self */
-#define RF6_INVULNER        0x00000008 /* INVULNERABILITY! */
-#define RF6_BLINK           0x00000010 /* Teleport Short */
-#define RF6_TPORT           0x00000020 /* Teleport Long */
-#define RF6_XXX3            0x00000040 /* Move to Player (?) */
-#define RF6_XXX4            0x00000080 /* Move to Monster (?) */
-#define RF6_TELE_TO         0x00000100 /* Move player to monster */
-#define RF6_TELE_AWAY       0x00000200 /* Move player far away */
-#define RF6_TELE_LEVEL      0x00000400 /* Move player vertically */
-#define RF6_XXX5            0x00000800 /* Move player (?) */
-#define RF6_DARKNESS        0x00001000 /* Create Darkness */
-#define RF6_TRAPS           0x00002000 /* Create Traps */
-#define RF6_FORGET          0x00004000 /* Cause amnesia */
-#define RF6_RAISE_DEAD      0x00008000 /* Raise Dead */
-#define RF6_S_KIN           0x00010000 /* Summon "kin" */
-#define RF6_S_CYBER         0x00020000 /* Summon Cyberdemons! */
-#define RF6_S_MONSTER       0x00040000 /* Summon Monster */
-#define RF6_S_MONSTERS      0x00080000 /* Summon Monsters */
-#define RF6_S_ANT           0x00100000 /* Summon Ants */
-#define RF6_S_SPIDER        0x00200000 /* Summon Spiders */
-#define RF6_S_HOUND         0x00400000 /* Summon Hounds */
-#define RF6_S_HYDRA         0x00800000 /* Summon Hydras */
-#define RF6_S_ANGEL         0x01000000 /* Summon Angel */
-#define RF6_S_DEMON         0x02000000 /* Summon Demon */
-#define RF6_S_UNDEAD        0x04000000 /* Summon Undead */
-#define RF6_S_DRAGON        0x08000000 /* Summon Dragon */
-#define RF6_S_HI_UNDEAD     0x10000000 /* Summon Greater Undead */
-#define RF6_S_HI_DRAGON     0x20000000 /* Summon Ancient Dragon */
-#define RF6_S_AMBERITES     0x40000000 /* Summon Amberites */
-#define RF6_S_UNIQUE        0x80000000 /* Summon Unique Monster */
+#define RF6_HASTE           0x00000001  /* Speed self */
+#define RF6_HAND_DOOM       0x00000002  /* Hand of Doom */
+#define RF6_HEAL            0x00000004  /* Heal self */
+#define RF6_INVULNER        0x00000008  /* INVULNERABILITY! */
+#define RF6_BLINK           0x00000010  /* Teleport Short */
+#define RF6_TPORT           0x00000020  /* Teleport Long */
+#define RF6_XXX3            0x00000040  /* Move to Player (?) */
+#define RF6_XXX4            0x00000080  /* Move to Monster (?) */
+#define RF6_TELE_TO         0x00000100  /* Move player to monster */
+#define RF6_TELE_AWAY       0x00000200  /* Move player far away */
+#define RF6_TELE_LEVEL      0x00000400  /* Move player vertically */
+#define RF6_XXX5            0x00000800  /* Move player (?) */
+#define RF6_DARKNESS        0x00001000  /* Create Darkness */
+#define RF6_TRAPS           0x00002000  /* Create Traps */
+#define RF6_FORGET          0x00004000  /* Cause amnesia */
+#define RF6_RAISE_DEAD      0x00008000  /* Raise Dead */
+#define RF6_S_KIN           0x00010000  /* Summon "kin" */
+#define RF6_S_CYBER         0x00020000  /* Summon Cyberdemons! */
+#define RF6_S_MONSTER       0x00040000  /* Summon Monster */
+#define RF6_S_MONSTERS      0x00080000  /* Summon Monsters */
+#define RF6_S_ANT           0x00100000  /* Summon Ants */
+#define RF6_S_SPIDER        0x00200000  /* Summon Spiders */
+#define RF6_S_HOUND         0x00400000  /* Summon Hounds */
+#define RF6_S_HYDRA         0x00800000  /* Summon Hydras */
+#define RF6_S_ANGEL         0x01000000  /* Summon Angel */
+#define RF6_S_DEMON         0x02000000  /* Summon Demon */
+#define RF6_S_UNDEAD        0x04000000  /* Summon Undead */
+#define RF6_S_DRAGON        0x08000000  /* Summon Dragon */
+#define RF6_S_HI_UNDEAD     0x10000000  /* Summon Greater Undead */
+#define RF6_S_HI_DRAGON     0x20000000  /* Summon Ancient Dragon */
+#define RF6_S_AMBERITES     0x40000000  /* Summon Amberites */
+#define RF6_S_UNIQUE        0x80000000  /* Summon Unique Monster */
 
 /*
  * New monster race bit flags
  */
-#define RF7_AQUATIC             0x00000001 /* Aquatic monster */
-#define RF7_CAN_SWIM            0x00000002 /* Monster can swim */
-#define RF7_CAN_FLY             0x00000004 /* Monster can fly */
-#define RF7_FRIENDLY            0x00000008 /* Monster is friendly */
-
+#define RF7_AQUATIC			0x00000001  /* Aquatic monster */
+#define RF7_CAN_SWIM		0x00000002  /* Monster can swim */
+#define RF7_CAN_FLY			0x00000004  /* Monster can fly */
+#define RF7_FRIENDLY		0x00000008  /* Monster is friendly */
+#define RF7_SILLY			0x00000010  /* Monster is "silly" */
+#define RF7_LITE_1			0x00000020	/* Monster carries a small lite */
+#define RF7_LITE_2			0x00000040	/* Monster carries a large lite */
 
 /*
- * Monster race flags
+ * Monster race wilderness flags
  */
-#define RF8_DUNGEON             0x00000001
-#define RF8_WILD_TOWN           0x00000002
-#define RF8_XXX8X02             0x00000004
-#define RF8_WILD_SHORE          0x00000008
-#define RF8_WILD_OCEAN          0x00000010
-#define RF8_WILD_WASTE          0x00000020
-#define RF8_WILD_WOOD           0x00000040
-#define RF8_WILD_VOLCANO        0x00000080
-#define RF8_XXX8X08             0x00000100
-#define RF8_WILD_MOUNTAIN       0x00000200
-#define RF8_WILD_GRASS          0x00000400
-#define RF8_WILD_TOO            0x80000000
+#define RF8_WILD_FOREST1        0x00000001
+#define RF8_WILD_FOREST2        0x00000002
+#define RF8_WILD_MOUNT1         0x00000004
+#define RF8_WILD_MOUNT2         0x00000008
+#define RF8_WILD_WASTE1         0x00000010
+#define RF8_WILD_WASTE2         0x00000020
+#define RF8_WILD_SWAMP1         0x00000040
+#define RF8_WILD_SWAMP2         0x00000080
+#define RF8_NOT_FOREST1         0x00000100
+#define RF8_NOT_FOREST2         0x00000200
+#define RF8_NOT_MOUNT1          0x00000400
+#define RF8_NOT_MOUNT2          0x00000800
+#define RF8_NOT_WASTE1          0x00001000
+#define RF8_NOT_WASTE2          0x00002000
+#define RF8_NOT_SWAMP1          0x00004000
+#define RF8_NOT_SWAMP2          0x00008000
+#define RF8_WILD_SHORE          0x00010000
+#define RF8_WILD_OCEAN          0x00020000
+#define RF8_WILD_GRASS          0x00040000
+#define RF8_WILD_TOWN           0x00080000
+#define RF8_DUNGEON_01          0x00100000
+#define RF8_DUNGEON_02          0x00200000
+#define RF8_DUNGEON_03          0x00400000
+#define RF8_DUNGEON_04          0x00800000
+#define RF8_DUNGEON_05          0x01000000
+#define RF8_DUNGEON_06          0x02000000
+#define RF8_DUNGEON_07          0x04000000
+#define RF8_DUNGEON_08          0x08000000
+#define RF8_DUNGEON_09          0x10000000
+#define RF8_DUNGEON_10          0x20000000
+#define RF8_DUNGEON_11          0x40000000
+#define RF8_DUNGEON_12          0x80000000
+
+/*
+ * Useful flag combinations
+ */
+
+#define RF8_DUNGEON             0xFFF00000
+#define RF8_WILD                0x000700FF
+
 
 /*
  * Monster drop info
@@ -2890,7 +3242,7 @@
 
 #define RF6_INT_MASK \
    (RF6_BLINK | RF6_TPORT | RF6_TELE_LEVEL | RF6_TELE_AWAY | \
-    RF6_HEAL | RF6_INVULNER | RF6_HASTE | RF6_TRAPS | \
+    RF6_HEAL | RF6_INVULNER | RF6_HASTE | RF6_TRAPS | RF6_RAISE_DEAD | \
     RF6_S_KIN | RF6_S_CYBER | RF6_S_MONSTER | RF6_S_MONSTERS | \
     RF6_S_ANT | RF6_S_SPIDER | RF6_S_HOUND | RF6_S_HYDRA | \
     RF6_S_ANGEL | RF6_S_DRAGON | RF6_S_UNDEAD | RF6_S_DEMON | \
@@ -3001,7 +3353,7 @@
  * Annoying spells
  */
 #define RF4_ANNOY_MASK \
-	(RF4_SHRIEK)
+	(RF4_SHRIEK | RF4_ELDRITCH_HORROR)
 
 #define RF5_ANNOY_MASK \
 	(RF5_DRAIN_MANA | RF5_MIND_BLAST | RF5_BRAIN_SMASH | \
@@ -3009,7 +3361,7 @@
 	RF5_SCARE | RF5_BLIND | RF5_CONF | RF5_SLOW | RF5_HOLD)
 
 #define RF6_ANNOY_MASK \
-	(RF6_TELE_TO | RF6_DARKNESS | RF6_TRAPS | RF6_FORGET)
+	(RF6_TELE_TO | RF6_DARKNESS | RF6_TRAPS | RF6_FORGET | RF6_RAISE_DEAD)
 
 
 /*
@@ -3053,18 +3405,316 @@
  * Innate spell-like effects
  */
 #define RF4_INNATE_MASK \
-	(RF4_SHRIEK | RF4_ARROW_1 | RF4_ARROW_2 | RF4_ARROW_3 | RF4_ARROW_4 | \
-	 RF4_BR_ACID | RF4_BR_ELEC | RF4_BR_FIRE | RF4_BR_COLD | RF4_BR_POIS | \
-	 RF4_BR_NETH | RF4_BR_LITE | RF4_BR_DARK | RF4_BR_CONF | RF4_BR_SOUN | \
-	 RF4_BR_CHAO | RF4_BR_DISE | RF4_BR_NEXU | RF4_BR_TIME | RF4_BR_INER | \
-	 RF4_BR_GRAV | RF4_BR_SHAR | RF4_BR_PLAS | RF4_BR_WALL | RF4_BR_MANA | \
-	 RF4_BR_NUKE | RF4_BR_DISI)
+	(RF4_SHRIEK | RF4_ELDRITCH_HORROR | RF4_ARROW_1 | RF4_ARROW_2 | \
+	 RF4_ARROW_3 | RF4_ARROW_4 | RF4_BR_ACID | RF4_BR_ELEC | RF4_BR_FIRE | \
+	 RF4_BR_COLD | RF4_BR_POIS | RF4_BR_NETH | RF4_BR_LITE | RF4_BR_DARK | \
+	 RF4_BR_CONF | RF4_BR_SOUN | RF4_BR_CHAO | RF4_BR_DISE | RF4_BR_NEXU | \
+	 RF4_BR_TIME | RF4_BR_INER | RF4_BR_GRAV | RF4_BR_SHAR | RF4_BR_PLAS | \
+	 RF4_BR_WALL | RF4_BR_MANA | RF4_BR_NUKE | RF4_BR_DISI)
 
 #define RF5_INNATE_MASK \
 	(0L)
 
 #define RF6_INNATE_MASK \
 	(0L)
+
+/*** Option Definitions ***/
+
+/*
+ * Option indexes (offsets)
+ *
+ * These values are hard-coded by savefiles (and various pieces of code).
+ */
+
+#define OPT_MAX					256
+#define OPT_PLAYER				192
+#define OPT_BIRTH				32
+#define OPT_SERVER				32
+
+#define OPT_FLAG_BIRTH			0x01
+#define OPT_FLAG_SERVER			0x02
+#define OPT_FLAG_PLAYER			0x04
+
+/* Option set 0 */
+
+#define rogue_like_commands		p_ptr->options[0]
+#define quick_messages			p_ptr->options[1]
+#define other_query_flag		p_ptr->options[2]
+#define carry_query_flag		p_ptr->options[3]
+#define use_old_target			p_ptr->options[4]
+#define always_pickup			p_ptr->options[5]
+#define always_repeat			p_ptr->options[6]
+#define depth_in_feet			p_ptr->options[7]
+#define stack_force_notes		p_ptr->options[8]
+#define stack_force_costs		p_ptr->options[9]
+#define show_labels				p_ptr->options[10]
+#define show_weights			p_ptr->options[11]
+#define view_monster_grids		p_ptr->options[12]
+#define toggle_xp				p_ptr->options[13]
+#define ring_bell				p_ptr->options[14]
+#define use_color				p_ptr->options[15]
+#define find_ignore_stairs		p_ptr->options[16]
+#define find_ignore_doors		p_ptr->options[17]
+#define find_cut				p_ptr->options[18]
+#define find_examine			p_ptr->options[19]
+#define disturb_move			p_ptr->options[20]
+#define disturb_near			p_ptr->options[21]
+#define disturb_panel			p_ptr->options[22]
+#define disturb_state			p_ptr->options[23]
+#define disturb_minor			p_ptr->options[24]
+#define disturb_other			p_ptr->options[25]
+#define disturb_traps			p_ptr->options[26]
+#define alert_failure			p_ptr->options[27]
+#define last_words				p_ptr->options[28]
+#define speak_unique			p_ptr->options[29]
+#define small_levels			svr_ptr->options[0]
+#define empty_levels			svr_ptr->options[1]
+
+/* Option set 1 */
+
+#define auto_haggle				p_ptr->options[30]
+#define	auto_scum				svr_ptr->options[2]
+#define stack_allow_items		svr_ptr->options[3]
+#define stack_allow_wands		svr_ptr->options[4]
+#define expand_look				svr_ptr->options[5]
+#define expand_list				svr_ptr->options[6]
+#define view_perma_grids		p_ptr->options[31]
+#define view_torch_grids		p_ptr->options[32]
+#define dungeon_align			svr_ptr->options[7]
+#define dungeon_stair			svr_ptr->options[8]
+/* {TRUE,  0, NULL,					"Number 42" }, svr_ptr->options[9] */
+/* {TRUE,  0, NULL,					"Number 43" }, svr_ptr->options[10] */
+/* {TRUE,  0, NULL,					"Number 44" }, svr_ptr->options[11] */
+/* {TRUE,  0, NULL,					"Number 45" }, svr_ptr->options[12] */
+#define smart_packs				svr_ptr->options[13]
+/* {TRUE,  0, NULL,					"Number 47" }, svr_ptr->options[14] */
+/* {TRUE,  0, NULL,					"Number 48" }, p_ptr->options[33] */
+/* {TRUE,  0, NULL,					"Number 49" }, p_ptr->options[34] */
+#define avoid_abort				p_ptr->options[35]
+#define avoid_other				p_ptr->options[36]
+#define flush_failure			p_ptr->options[37]
+#define flush_disturb			p_ptr->options[38]
+#define flush_command			p_ptr->options[39]
+#define fresh_before			p_ptr->options[40]
+#define fresh_after				p_ptr->options[41]
+#define fresh_message			p_ptr->options[42]
+#define compress_savefile		p_ptr->options[43]
+#define hilite_player			p_ptr->options[44]
+#define view_yellow_lite		p_ptr->options[45]
+#define	view_bright_lite		p_ptr->options[46]
+#define view_granite_lite		p_ptr->options[47]
+#define	view_special_lite		p_ptr->options[48]
+
+/* Option Set 2 */
+
+/* {TRUE,  0, NULL,					"Number 64" }, p_ptr->options[49] */
+/* {TRUE,  0, NULL,					"Number 65" }, p_ptr->options[50] */
+/* {TRUE,  0, NULL,					"Number 66" }, p_ptr->options[51] */
+/* {TRUE,  0, NULL,					"Number 67" }, p_ptr->options[52] */
+/* {TRUE,  0, NULL,					"Number 68" }, p_ptr->options[53] */
+/* {TRUE,  0, NULL,					"Number 69" }, p_ptr->options[54] */
+/* {TRUE,  0, NULL,					"Number 70" }, p_ptr->options[55] */
+/* {TRUE,  0, NULL,					"Number 71" }, p_ptr->options[56] */
+/* {TRUE,  0, NULL,					"Number 72" }, p_ptr->options[57] */
+/* {TRUE,  0, NULL,					"Number 73" }, p_ptr->options[58] */
+/* {TRUE,  0, NULL,					"Number 74" }, p_ptr->options[59] */
+/* {TRUE,  0, NULL,					"Number 75" }, p_ptr->options[60] */
+/* {TRUE,  0, NULL,					"Number 76" }, p_ptr->options[61] */
+/* {TRUE,  0, NULL,					"Number 77" }, p_ptr->options[62] */
+/* {TRUE,  0, NULL,					"Number 78" }, p_ptr->options[63] */
+/* {TRUE,  0, NULL,					"Number 79" }, p_ptr->options[64] */
+/* {TRUE,  0, NULL,					"Number 80" }, p_ptr->options[65] */
+/* {TRUE,  0, NULL,					"Number 81" }, p_ptr->options[66] */
+/* {TRUE,  0, NULL,					"Number 82" }, p_ptr->options[67] */
+/* {TRUE,  0, NULL,					"Number 83" }, p_ptr->options[68] */
+/* {TRUE,  0, NULL,					"Number 84" }, p_ptr->options[69] */
+/* {TRUE,  0, NULL,					"Number 85" }, p_ptr->options[70] */
+/* {TRUE,  0, NULL,					"Number 86" }, p_ptr->options[71] */
+/* {TRUE,  0, NULL,					"Number 87" }, p_ptr->options[72] */
+/* {TRUE,  0, NULL,					"Number 88" }, p_ptr->options[73] */
+/* {TRUE,  0, NULL,					"Number 89" }, p_ptr->options[74] */
+/* {TRUE,  0, NULL,					"Number 90" }, p_ptr->options[75] */
+/* {TRUE,  0, NULL,					"Number 91" }, p_ptr->options[76] */
+/* {TRUE,  0, NULL,					"Number 92" }, p_ptr->options[77] */
+/* {TRUE,  0, NULL,					"Number 93" }, p_ptr->options[78] */
+/* {TRUE,  0, NULL,					"Number 94" }, p_ptr->options[79] */
+/* {TRUE,  0, NULL,					"Number 95" }, p_ptr->options[80] */
+
+/* Option Set 3 */
+
+/* {TRUE,  0, NULL,					"Number 96" }, p_ptr->options[81] */
+/* {TRUE,  0, NULL,					"Number 97" }, p_ptr->options[82] */
+/* {TRUE,  0, NULL,					"Number 98" }, p_ptr->options[83] */
+/* {TRUE,  0, NULL,					"Number 99" }, p_ptr->options[84] */
+/* {TRUE,  0, NULL,					"Number 100" }, p_ptr->options[85] */
+/* {TRUE,  0, NULL,					"Number 101" }, p_ptr->options[86] */
+/* {TRUE,  0, NULL,					"Number 102" }, p_ptr->options[87] */
+/* {TRUE,  0, NULL,					"Number 103" }, p_ptr->options[88] */
+/* {TRUE,  0, NULL,					"Number 104" }, p_ptr->options[89] */
+/* {TRUE,  0, NULL,					"Number 105" }, p_ptr->options[90] */
+/* {TRUE,  0, NULL,					"Number 106" }, p_ptr->options[91] */
+/* {TRUE,  0, NULL,					"Number 107" }, p_ptr->options[92] */
+/* {TRUE,  0, NULL,					"Number 108" }, p_ptr->options[93] */
+/* {TRUE,  0, NULL,					"Number 109" }, p_ptr->options[94] */
+/* {TRUE,  0, NULL,					"Number 110" }, p_ptr->options[95] */
+/* {TRUE,  0, NULL,					"Number 111" }, p_ptr->options[96] */
+/* {TRUE,  0, NULL,					"Number 112" }, p_ptr->options[97] */
+/* {TRUE,  0, NULL,					"Number 113" }, p_ptr->options[98] */
+/* {TRUE,  0, NULL,					"Number 114" }, p_ptr->options[99] */
+/* {TRUE,  0, NULL,					"Number 115" }, p_ptr->options[100] */
+/* {TRUE,  0, NULL,					"Number 116" }, p_ptr->options[101] */
+/* {TRUE,  0, NULL,					"Number 117" }, p_ptr->options[102] */
+/* {TRUE,  0, NULL,					"Number 118" }, p_ptr->options[103] */
+/* {TRUE,  0, NULL,					"Number 119" }, p_ptr->options[104] */
+/* {TRUE,  0, NULL,					"Number 120" }, p_ptr->options[105] */
+/* {TRUE,  0, NULL,					"Number 121" }, p_ptr->options[106] */
+/* {TRUE,  0, NULL,					"Number 122" }, p_ptr->options[107 */
+/* {TRUE,  0, NULL,					"Number 123" }, p_ptr->options[108] */
+/* {TRUE,  0, NULL,					"Number 124" }, p_ptr->options[109] */
+/* {TRUE,  0, NULL,					"Number 125" }, p_ptr->options[110] */
+/* {TRUE,  0, NULL,					"Number 126" }, p_ptr->options[111] */
+/* {TRUE,  0, NULL,					"Number 127" }, p_ptr->options[112] */
+
+/* Option Set 4 */
+
+/* {TRUE,  0, NULL,					"Number 128" },p_ptr->options[113] */
+/* {TRUE,  0, NULL,					"Number 129" },p_ptr->options[114] */
+/* {TRUE,  0, NULL,					"Number 130" },p_ptr->options[115] */
+/* {TRUE,  0, NULL,					"Number 131" },p_ptr->options[116] */
+/* {TRUE,  0, NULL,					"Number 132" },p_ptr->options[117] */
+/* {TRUE,  0, NULL,					"Number 133" },p_ptr->options[118] */
+/* {TRUE,  0, NULL,					"Number 134" },p_ptr->options[119] */
+/* {TRUE,  0, NULL,					"Number 135" },p_ptr->options[120] */
+/* {TRUE,  0, NULL,					"Number 136" },p_ptr->options[121] */
+/* {TRUE,  0, NULL,					"Number 137" },p_ptr->options[122] */
+/* {TRUE,  0, NULL,					"Number 138" },p_ptr->options[123] */
+/* {TRUE,  0, NULL,					"Number 139" },p_ptr->options[124] */
+/* {TRUE,  0, NULL,					"Number 140" },p_ptr->options[125] */
+/* {TRUE,  0, NULL,					"Number 141" },p_ptr->options[126] */
+/* {TRUE,  0, NULL,					"Number 142" },p_ptr->options[127] */
+/* {TRUE,  0, NULL,					"Number 143" },p_ptr->options[128] */
+/* {TRUE,  0, NULL,					"Number 144" },p_ptr->options[129] */
+/* {TRUE,  0, NULL,					"Number 145" },p_ptr->options[130] */
+/* {TRUE,  0, NULL,					"Number 146" },p_ptr->options[131] */
+/* {TRUE,  0, NULL,					"Number 147" },p_ptr->options[132] */
+/* {TRUE,  0, NULL,					"Number 148" },p_ptr->options[133] */
+/* {TRUE,  0, NULL,					"Number 149" },p_ptr->options[134] */
+/* {TRUE,  0, NULL,					"Number 150" },p_ptr->options[135] */
+/* {TRUE,  0, NULL,					"Number 151" },p_ptr->options[136] */
+/* {TRUE,  0, NULL,					"Number 152" },p_ptr->options[137] */
+/* {TRUE,  0, NULL,					"Number 153" },p_ptr->options[138] */
+/* {TRUE,  0, NULL,					"Number 154" },p_ptr->options[139] */
+/* {TRUE,  0, NULL,					"Number 155" },p_ptr->options[140] */
+/* {TRUE,  0, NULL,					"Number 156" },p_ptr->options[141] */
+/* {TRUE,  0, NULL,					"Number 157" },p_ptr->options[142] */
+/* {TRUE,  0, NULL,					"Number 158" },p_ptr->options[143] */
+/* {TRUE,  0, NULL,					"Number 159" },p_ptr->options[144] */
+
+/* Option Set 5 */
+
+/* {TRUE,  0, NULL,					"Number 160" }, p_ptr->options[145] */
+#define	plain_descriptions		p_ptr->options[146]
+#define stupid_monsters			p_ptr->birth[0]
+#define auto_destroy			p_ptr->options[147]
+#define confirm_wear			p_ptr->options[148]
+#define confirm_stairs			p_ptr->options[149]
+#define easy_open				p_ptr->options[150]
+#define easy_disarm				p_ptr->options[151]
+#define easy_floor				p_ptr->options[152]
+#define use_command				p_ptr->options[153]
+#define center_player			p_ptr->options[154]
+#define avoid_center			p_ptr->options[155]
+/* {TRUE,  0, NULL,					"Number 172" }, p_ptr->options[156] */
+/* {TRUE,  0, NULL,					"Number 173" }, p_ptr->options[157] */
+/* {TRUE,  0, NULL,					"Number 174" }, p_ptr->options[158] */
+/* {TRUE,  0, NULL,					"Number 175" }, p_ptr->options[159] */
+/* {TRUE,  0, NULL,					"Number 176" }, p_ptr->options[160] */
+/* {TRUE,  0, NULL,					"Number 177" }, p_ptr->options[161] */
+/* {TRUE,  0, NULL,					"Number 178" }, p_ptr->options[162] */
+/* {TRUE,  0, NULL,					"Number 179" }, p_ptr->options[163] */
+/* {TRUE,  0, NULL,					"Number 180" }, p_ptr->options[164] */
+/* {TRUE,  0, NULL,					"Number 181" }, p_ptr->options[165] */
+/* {TRUE,  0, NULL,					"Number 182" }, p_ptr->options[166] */
+/* {TRUE,  0, NULL,					"Number 183" }, p_ptr->options[167] */
+/* {TRUE,  0, NULL,					"Number 184" }, p_ptr->options[168] */
+/* {TRUE,  0, NULL,					"Number 185" }, p_ptr->options[169] */
+/* {TRUE,  0, NULL,					"Number 186" }, p_ptr->options[170] */
+/* {TRUE,  0, NULL,					"Number 187" }, p_ptr->options[171] */
+/* {TRUE,  0, NULL,					"Number 188" }, p_ptr->options[172] */
+/* {TRUE,  0, NULL,					"Number 189" }, p_ptr->options[173] */
+/* {TRUE,  0, NULL,					"Number 190" }, p_ptr->options[174] */
+/* {TRUE,  0, NULL,					"Number 191" }, p_ptr->options[175] */
+
+/* Option Set 6 */
+
+#define vanilla_town			p_ptr->birth[1]
+/* {TRUE,  0, NULL,					"Number 193" }, p_ptr->options[176] */
+#define ironman_shops			p_ptr->birth[2]
+#define ironman_small_levels	p_ptr->birth[3]
+#define ironman_downward		p_ptr->birth[4]
+#define ironman_autoscum		p_ptr->birth[5]
+#define ironman_hard_quests		p_ptr->birth[6]
+#define ironman_los				p_ptr->birth[7]
+#define ironman_empty_levels	p_ptr->birth[8]
+#define terrain_streams			p_ptr->birth[9]
+#define ironman_moria			p_ptr->birth[10]
+#define munchkin_death			p_ptr->birth[11]
+#define ironman_rooms			p_ptr->birth[12]
+#define maximize_mode			p_ptr->birth[13]
+#define preserve_mode			p_ptr->birth[14]
+#define autoroller				p_ptr->birth[15]
+#define point_based				p_ptr->birth[16]
+#define silly_monsters			p_ptr->birth[17]
+#define ironman_nightmare		p_ptr->birth[18]
+/* {TRUE,  0, NULL,					"Number 211" }, p_ptr->birth[19] */
+/* {TRUE,  0, NULL,					"Number 212" }, p_ptr->birth[20] */
+/* {TRUE,  0, NULL,					"Number 213" }, p_ptr->birth[21] */
+/* {TRUE,  0, NULL,					"Number 214" }, p_ptr->birth[22] */
+/* {TRUE,  0, NULL,					"Number 215" }, p_ptr->birth[23] */
+/* {TRUE,  0, NULL,					"Number 216" }, p_ptr->birth[24] */
+/* {TRUE,  0, NULL,					"Number 217" }, p_ptr->birth[25] */
+/* {TRUE,  0, NULL,					"Number 218" }, p_ptr->birth[26] */
+/* {TRUE,  0, NULL,					"Number 219" }, p_ptr->birth[27] */
+/* {TRUE,  0, NULL,					"Number 220" }, p_ptr->birth[28] */
+/* {TRUE,  0, NULL,					"Number 221" }, p_ptr->birth[29] */
+/* {TRUE,  0, NULL,					"Number 222" }, p_ptr->birth[30] */
+/* {TRUE,  0, NULL,					"Number 223" }, p_ptr->birth[31] */
+
+/* Option Set 7 */
+
+/* {TRUE,  0, NULL,					"Number 224" },svr_ptr->options[15] */
+#define monster_light			svr_ptr->options[16]
+/* "Turn on muliplayer client - server code" , svr_ptr->options[17] */
+/* {TRUE,  0, NULL,					"Number 227" },svr_ptr->options[18] */
+/* {TRUE,  0, NULL,					"Number 228" },svr_ptr->options[19] */
+/* {TRUE,  0, NULL,					"Number 229" },svr_ptr->options[20] */
+/* {TRUE,  0, NULL,					"Number 230" },svr_ptr->options[21] */
+/* {TRUE,  0, NULL,					"Number 231" },svr_ptr->options[22] */
+/* {TRUE,  0, NULL,					"Number 232" },svr_ptr->options[23] */
+/* {TRUE,  0, NULL,					"Number 233" },svr_ptr->options[24] */
+/* {TRUE,  0, NULL,					"Number 234" },svr_ptr->options[25] */
+/* {TRUE,  0, NULL,					"Number 235" },svr_ptr->options[26] */
+/* {TRUE,  0, NULL,					"Number 236" },svr_ptr->options[27] */
+/* {TRUE,  0, NULL,					"Number 237" },svr_ptr->options[28] */
+/* {TRUE,  0, NULL,					"Number 238" },svr_ptr->options[29] */
+/* {TRUE,  0, NULL,					"Number 239" },p_ptr->options[177] */
+/* {TRUE,  0, NULL,					"Number 240" },p_ptr->options[178] */
+/* {TRUE,  0, NULL,					"Number 241" },p_ptr->options[179] */
+/* {TRUE,  0, NULL,					"Number 242" },p_ptr->options[180] */
+/* {TRUE,  0, NULL,					"Number 243" },p_ptr->options[181] */
+/* {TRUE,  0, NULL,					"Number 244" },p_ptr->options[182] */
+/* {TRUE,  0, NULL,					"Number 245" },p_ptr->options[183] */
+/* {TRUE,  0, NULL,					"Number 246" },p_ptr->options[184] */
+/* {TRUE,  0, NULL,					"Number 247" },p_ptr->options[185] */
+/* {TRUE,  0, NULL,					"Number 248" },p_ptr->options[186] */
+/* {TRUE,  0, NULL,					"Number 249" },p_ptr->options[187] */
+/* {TRUE,  0, NULL,					"Number 250" },p_ptr->options[188] */
+#define auto_notes				p_ptr->options[189]
+#define take_notes				p_ptr->options[190]
+/* {TRUE,  0, NULL,					"Number 253" }, p_ptr->options[191] */
+#define testing_stack			svr_ptr->options[30]
+/* {TRUE,  0, NULL,					"Number 255" }, svr_ptr->options[31] */
+
 
 
 /*** Macro Definitions ***/
@@ -3171,18 +3821,11 @@
 
 
 
-
 /*
- * Artifacts use the "name1" field
- */
-#define artifact_p(T) \
-	((T)->name1 ? TRUE : FALSE)
-
-/*
- * Ego-Items use the "name2" field
+ * Ego-Items are named, but are not INSTA_ART.
  */
 #define ego_item_p(T) \
-	((T)->name2 ? TRUE : FALSE)
+	((((T)->xtra_name) && (!((T)->flags3 & TR3_INSTA_ART))) ? TRUE : FALSE)
 
 
 /*
@@ -3199,72 +3842,25 @@
 
 
 /*
- * Convert an "attr"/"char" pair into a "pict" (P)
- */
-#define PICT(A,C) \
-	((((u16b)(A)) << 8) | ((byte)(C)))
-
-/*
- * Convert a "pict" (P) into an "attr" (A)
- */
-#define PICT_A(P) \
-	((byte)((P) >> 8))
-
-/*
- * Convert a "pict" (P) into an "char" (C)
- */
-#define PICT_C(P) \
-	((char)((byte)(P)))
-
-
-/*
- * Convert a "location" (Y,X) into a "grid" (G)
- */
-#define GRID(Y,X) \
-	(256 * (Y) + (X))
-
-/*
- * Convert a "grid" (G) into a "location" (Y)
- */
-#define GRID_Y(G) \
-	((int)((G) / 256U))
-
-/*
- * Convert a "grid" (G) into a "location" (X)
- */
-#define GRID_X(G) \
-	((int)((G) % 256U))
-
-
-/*
- * Determines if a map location is fully inside the outer walls
- */
-#define in_bounds(Y,X) \
-   (((Y) > 0) && ((X) > 0) && ((Y) < cur_hgt-1) && ((X) < cur_wid-1))
-
-/*
- * Determines if a map location is on or inside the outer walls
- */
-#define in_bounds2(Y,X) \
-   (((Y) >= 0) && ((X) >= 0) && ((Y) < cur_hgt) && ((X) < cur_wid))
-
-/*
- * Determines if a map location is on or inside the outer walls
- * (unsigned version)
- */
-#define in_bounds2u(Y,X) \
-   (((Y) < cur_hgt) && ((X) < cur_wid))
-
-/*
  * Determines if a map location is currently "on screen" -RAK-
- * Note that "panel_contains(Y,X)" always implies "in_bounds2(Y,X)".
  */
 #define panel_contains(Y,X) \
   (((Y) >= panel_row_min) && ((Y) <= panel_row_max) && \
    ((X) >= panel_col_min) && ((X) <= panel_col_max))
 
+/*
+ * Determine is a map location is fully inside the outer walls.
+ */
+#define in_bounds(Y,X) \
+	(((Y) > min_hgt) && ((X) > min_wid)\
+	 && ((Y) < max_hgt - 1) && ((X) < max_wid - 1))
 
-
+/*
+ * Determine is a map location is on or inside the outer walls.
+ */
+#define in_bounds2(Y,X) \
+	(((Y) >= min_hgt) && ((X) >= min_wid)\
+	 && ((Y) < max_hgt) && ((X) < max_wid))
 /*
  * Determine if a "legal" grid is a "floor" grid
  *
@@ -3277,32 +3873,37 @@
  * Add in the fact that some new terrain (water & lava) do NOT block sight
  * -KMW-
  */
-#define cave_floor_bold(Y,X) \
-	(!(cave[Y][X].feat & 0x20))
+#define cave_floor_grid(C) \
+    (!((C)->feat & 0x20))
+
+/*
+ * True half the time for trees. (Block line of sight half the time.)
+ */
+#define cave_half_grid(C) \
+    ((((C)->feat & 0x60) == 0x60) && (quick_rand()))
 
 
 /*
- * Used to see if square is transparent.
- * Trees now block sight only half the time.
+ * Grid will block LOS.
  */
-#define cave_half_bold(Y,X) \
-	((cave[Y][X].feat == FEAT_TREES) && (quick_rand()))
+
+#define cave_los_grid(C) \
+   ((cave_floor_grid(C)) || (cave_half_grid(C)))
 
 /*
- * Determine if a "legal" grid is a "clean" floor grid
- *
- * Line 1 -- forbid non-floors
- * Line 2 -- forbid deep water -KMW-
- * Line 3 -- forbid deep lava -KMW-
- * Line 4 -- forbid normal objects
+ * Grid based version of "cave_clean_bold()"
  */
-#define cave_clean_bold(Y,X) \
-	(((cave[Y][X].feat == FEAT_FLOOR) || \
-	  (cave[Y][X].feat == FEAT_SHAL_WATER) || \
-	  (cave[Y][X].feat == FEAT_SHAL_LAVA) || \
-	  (cave[Y][X].feat == FEAT_GRASS) || \
-	  (cave[Y][X].feat == FEAT_DIRT)) && \
-	  (cave[Y][X].o_idx == 0))
+#define cave_clean_grid(C) \
+    ((((C)->feat == FEAT_FLOOR) || \
+	  ((C)->feat == FEAT_SHAL_WATER) || \
+	  ((C)->feat == FEAT_SHAL_LAVA) || \
+	  ((C)->feat == FEAT_SHAL_ACID) || \
+	  ((C)->feat == FEAT_GRASS) || \
+	  ((C)->feat == FEAT_SNOW) || \
+	  (((C)->feat & 0xF8) == 0x08) || \
+	  (((C)->feat & 0x80) == 0x80) || \
+	  ((C)->feat == FEAT_DIRT)) && \
+	  ((C)->o_idx == 0))
 
 /*
  * Determine if a "legal" grid is a "gen" floor grid
@@ -3314,81 +3915,14 @@
  *  This function describes grids that can hold any object.
  *  Note: The *_SHAL_* possibilities are removed.
  */
-#define cave_gen_bold(Y,X) \
-	(((cave[Y][X].feat == FEAT_FLOOR) || \
-	  (cave[Y][X].feat == FEAT_GRASS) || \
-	  (cave[Y][X].feat == FEAT_DIRT)) && \
-	  (cave[Y][X].o_idx == 0))
-
-
-/*
- * Determine if a "legal" grid is an "empty" floor grid
- *
- * Line 1 -- forbid doors, rubble, seams, walls
- * Line 2 -- forbid normal monsters
- * Line 3 -- forbid the player
- */
-#define cave_empty_bold(Y,X) \
-    (cave_floor_bold(Y,X) && \
-     !(cave[Y][X].m_idx) && \
-     !(((Y) == py) && ((X) == px)))
-
-
-/*
- * Determine if a "legal" grid is an "naked" floor grid
- *
- * Line 1 -- forbid non-floors, non-shallow water & lava -KMW-
- * Line 4 -- forbid normal objects
- * Line 5 -- forbid player/monsters
- */
-#define cave_naked_bold(Y,X) \
-	(((cave[Y][X].feat == FEAT_FLOOR) || \
-	  (cave[Y][X].feat == FEAT_SHAL_WATER) || \
-	  (cave[Y][X].feat == FEAT_SHAL_LAVA) || \
-	  (cave[Y][X].feat == FEAT_GRASS) || \
-	  (cave[Y][X].feat == FEAT_DIRT)) && \
-	  (cave[Y][X].o_idx == 0) && \
-	  (cave[Y][X].m_idx == 0))
-
-
-
-/*
- * Determine if a "legal" grid is "permanent"
- *
- * Line 1   -- perma-walls
- * Line 2-3 -- stairs
- * Line 4-5 -- building doors -KMW-
- * Line 6-7 -- shop doors
- */
-#define cave_perma_bold(Y,X) \
-	((cave[Y][X].feat >= FEAT_PERM_EXTRA) || \
-	((cave[Y][X].feat == FEAT_LESS) || \
-	 (cave[Y][X].feat == FEAT_MORE)) || \
-	((cave[Y][X].feat >= FEAT_BLDG_HEAD) && \
-	 (cave[Y][X].feat <= FEAT_BLDG_TAIL)) || \
-	((cave[Y][X].feat >= FEAT_SHOP_HEAD) && \
-	 (cave[Y][X].feat <= FEAT_SHOP_TAIL)))
-
-
-/*
- * Grid based version of "cave_floor_bold()"
- */
-#define cave_floor_grid(C) \
-    (!((C)->feat & 0x20))
-
-/*
- * True half the time for trees. (Block line of sight half the time.)
- */
-#define cave_half_grid(C) \
-    (((C)->feat == FEAT_TREES) && (quick_rand()))
-
-
-/*
- * Grid based version of "cave_clean_bold()"
- */
-#define cave_clean_grid(C) \
-    (((C)->feat == FEAT_FLOOR) && \
-     (!(C)->o_idx))
+#define cave_gen_grid(C) \
+	((((C)->feat == FEAT_FLOOR) || \
+	  ((C)->feat == FEAT_GRASS) || \
+	  ((C)->feat == FEAT_SNOW) || \
+	  (((C)->feat & 0xF8) == 0x08) || \
+	  (((C)->feat & 0x80) == 0x80) || \
+	  ((C)->feat == FEAT_DIRT)) && \
+	  ((C)->o_idx == 0))
 
 /*
  * Grid based version of "cave_empty_bold()"
@@ -3396,16 +3930,23 @@
 #define cave_empty_grid(C) \
     (cave_floor_grid(C) && \
      !((C)->m_idx) && \
-     !((C) == &cave[py][px]))
+     !((C) == area(p_ptr->py, p_ptr->px)))
 
 /*
- * Grid based version of "cave_empty_bold()"
+ * Grid based version of "cave_naked_bold()"
  */
 #define cave_naked_grid(C) \
-    (((C)->feat == FEAT_FLOOR) && \
-     !((C)->o_idx) && \
-     !((C)->m_idx) && \
-     !((C) == &cave[py][px]))
+    ((((C)->feat == FEAT_FLOOR) || \
+	  ((C)->feat == FEAT_SHAL_WATER) || \
+	  ((C)->feat == FEAT_SHAL_LAVA) || \
+	  ((C)->feat == FEAT_SHAL_ACID) || \
+	  ((C)->feat == FEAT_SNOW) || \
+	  (((C)->feat & 0xF8) == 0x08) || \
+	  ((C)->feat == FEAT_GRASS) || \
+	  ((C)->feat == FEAT_DIRT)) && \
+	  ((C)->o_idx == 0) && \
+	  ((C)->m_idx == 0) && \
+	  ((C)->fld_idx == 0))
 
 
 /*
@@ -3413,19 +3954,12 @@
  */
 #define cave_perma_grid(C) \
 	((((C)->feat >= FEAT_PERM_EXTRA) && \
-	  ((C)->feat <= FEAT_PERM_SOLID)) || \
-	  ((C)->feat == FEAT_LESS) || \
-	  ((C)->feat == FEAT_MORE) || \
-	  ((C)->feat == FEAT_MOUNTAIN) || \
-	 (((C)->feat >= FEAT_QUEST_ENTER) && \
-	  ((C)->feat <= FEAT_QUEST_UP)) || \
+	((C)->feat <= FEAT_PERM_SOLID)) || \
+	(((C)->feat == FEAT_LESS) || \
+	 ((C)->feat == FEAT_MORE)) || \
+	(((C)->feat & 0x70) == 0x70) || \
 	 (((C)->feat >= FEAT_PATTERN_START) && \
-	  ((C)->feat <= FEAT_PATTERN_XTRA2)) || \
-	 (((C)->feat >= FEAT_SHOP_HEAD) && \
-	  ((C)->feat <= FEAT_SHOP_TAIL)) || \
-	 (((C)->feat >= FEAT_BLDG_HEAD) && \
-	  ((C)->feat <= FEAT_BLDG_TAIL)))
-
+	  ((C)->feat <= FEAT_PATTERN_XTRA2)))
 
 
 /*
@@ -3433,8 +3967,8 @@
  *
  * Note the use of comparison to zero to force a "boolean" result
  */
-#define player_has_los_bold(Y,X) \
-    ((cave[Y][X].info & (CAVE_VIEW)) != 0)
+#define player_has_los_grid(C) \
+    (((C)->info & (CAVE_VIEW)) != 0)
 
 
 /*
@@ -3478,24 +4012,23 @@ extern int PlayerUID;
  * The "(R,G,B)" codes are given in "fourths" of the "maximal" value,
  * and should "gamma corrected" on most (non-Macintosh) machines.
  */
-#define TERM_DARK                0  /* 'd' */ /* 0,0,0 */
-#define TERM_WHITE               1  /* 'w' */ /* 4,4,4 */
-#define TERM_SLATE               2  /* 's' */ /* 2,2,2 */
-#define TERM_ORANGE              3  /* 'o' */ /* 4,2,0 */
-#define TERM_RED                 4  /* 'r' */ /* 3,0,0 */
-#define TERM_GREEN               5  /* 'g' */ /* 0,2,1 */
-#define TERM_BLUE                6  /* 'b' */ /* 0,0,4 */
-#define TERM_UMBER               7  /* 'u' */ /* 2,1,0 */
-#define TERM_L_DARK              8  /* 'D' */ /* 1,1,1 */
-#define TERM_L_WHITE             9  /* 'W' */ /* 3,3,3 */
-#define TERM_VIOLET             10  /* 'v' */ /* 4,0,4 */
-#define TERM_YELLOW             11  /* 'y' */ /* 4,4,0 */
-#define TERM_L_RED              12  /* 'R' */ /* 4,0,0 */
-#define TERM_L_GREEN            13  /* 'G' */ /* 0,4,0 */
-#define TERM_L_BLUE             14  /* 'B' */ /* 0,4,4 */
-#define TERM_L_UMBER            15  /* 'U' */ /* 3,2,1 */
+#define TERM_DARK                0  /* 'd' */   /* 0,0,0 */
+#define TERM_WHITE               1  /* 'w' */   /* 4,4,4 */
+#define TERM_SLATE               2  /* 's' */   /* 2,2,2 */
+#define TERM_ORANGE              3  /* 'o' */   /* 4,2,0 */
+#define TERM_RED                 4  /* 'r' */   /* 3,0,0 */
+#define TERM_GREEN               5  /* 'g' */   /* 0,2,1 */
+#define TERM_BLUE                6  /* 'b' */   /* 0,0,4 */
+#define TERM_UMBER               7  /* 'u' */   /* 2,1,0 */
+#define TERM_L_DARK              8  /* 'D' */   /* 1,1,1 */
+#define TERM_L_WHITE             9  /* 'W' */   /* 3,3,3 */
+#define TERM_VIOLET             10  /* 'v' */   /* 4,0,4 */
+#define TERM_YELLOW             11  /* 'y' */   /* 4,4,0 */
+#define TERM_L_RED              12  /* 'R' */   /* 4,0,0 */
+#define TERM_L_GREEN            13  /* 'G' */   /* 0,4,0 */
+#define TERM_L_BLUE             14  /* 'B' */   /* 0,4,4 */
+#define TERM_L_UMBER            15  /* 'U' */   /* 3,2,1 */
 
-#ifndef ALLOW_SOUND	/* TNB */
 
 /*** Sound constants ***/
 
@@ -3542,7 +4075,7 @@ extern int PlayerUID;
 #define SOUND_BITE      35 /* A monster bites you */
 #define SOUND_CLAW      36 /* A monster claws you */
 #define SOUND_M_SPELL   37 /* A monster casts a miscellaneous spell */
-#define SOUND_SUMMON    38 /* A monster casts a summoning spell  */
+#define SOUND_SUMMON    38 /* A monster casts a summoning spell */
 #define SOUND_BREATH    39 /* A monster breathes */
 #define SOUND_BALL      40 /* A monster casts a ball / bolt spell */
 #define SOUND_M_HEAL    41 /* A monster heals itself somehow */
@@ -3554,7 +4087,7 @@ extern int PlayerUID;
 #define SOUND_SLIME     47 /* A monster drools/spits/etc on you */
 #define SOUND_WAIL      48 /* A monster wails */
 #define SOUND_WINNER    49 /* Just won the game! */
-#define SOUND_FIRE      50 /* An item was burned  */
+#define SOUND_FIRE      50 /* An item was burned */
 #define SOUND_ACID      51 /* An item was destroyed by acid */
 #define SOUND_ELEC      52 /* An item was destroyed by electricity */
 #define SOUND_COLD      53 /* An item was shattered */
@@ -3576,10 +4109,8 @@ extern int PlayerUID;
 #define SOUND_MAX 65
 
 
-#endif /* ALLOW_SOUND -- TNB */
-
-#define V_COMPASSION	    1
-#define V_HONOUR	    2
+#define V_COMPASSION	1
+#define V_HONOUR		2
 #define V_JUSTICE	    3
 #define V_SACRIFICE	    4
 #define V_KNOWLEDGE	    5
@@ -3592,12 +4123,12 @@ extern int PlayerUID;
 #define V_VITALITY	   12
 #define V_UNLIFE	   13
 #define V_PATIENCE	   14
-#define V_TEMPERANCE	   15
+#define V_TEMPERANCE   15
 #define V_DILIGENCE	   16
 #define V_VALOUR	   17
 #define V_INDIVIDUALISM    18
 
-#define MAX_VIRTUE 18
+#define MAX_VIRTUE		18
 
 /*
  * Number of virtues the player can have
@@ -3606,6 +4137,7 @@ extern int PlayerUID;
  */
 #define MAX_PLAYER_VIRTUES 8
 
+
 /*
  * Hack -- attempt to reduce various values
  */
@@ -3613,7 +4145,7 @@ extern int PlayerUID;
 # undef MACRO_MAX
 # define MACRO_MAX      128
 # undef QUARK_MAX
-# define QUARK_MAX      128
+# define QUARK_MAX      256
 # undef MESSAGE_MAX
 # define MESSAGE_MAX    128
 # undef MESSAGE_BUF
@@ -3622,19 +4154,10 @@ extern int PlayerUID;
 
 
 /*
- * Road flags
- */
-#define ROAD_NORTH	1
-#define ROAD_SOUTH	2
-#define ROAD_EAST	4
-#define ROAD_WEST	8
-
-
-/*
  * Buildings actions
  */
 #define BACT_NOTHING                 0
-#define BACT_RESEARCH_ITEM		     1
+#define BACT_RESEARCH_ITEM			 1
 #define BACT_TOWN_HISTORY            2
 #define BACT_RACE_LEGENDS            3
 #define BACT_GREET_KING              4
@@ -3696,18 +4219,17 @@ extern int PlayerUID;
 /*
  * Initialization flags
  */
+#define INIT_NORMAL				0x00
 #define INIT_SHOW_TEXT          0x01
 #define INIT_ASSIGN             0x02
-#define INIT_CREATE_DUNGEON     0x04
-#define INIT_ONLY_FEATURES      0x08
-#define INIT_ONLY_BUILDINGS     0x10
+
 
 /*
  * Quest flags
  */
-#define QUEST_FLAG_SILENT  0x01	/* no messages fro completion */
-#define QUEST_FLAG_PRESET  0x02	/* quest is outside the main dungeon */
-#define QUEST_FLAG_ONCE    0x04	/* quest is marked finished after leaving */
+#define QUEST_FLAG_SILENT  0x01 /* no messages for completion */
+#define QUEST_FLAG_PRESET  0x02 /* quest is outside the main dungeon */
+#define QUEST_FLAG_ONCE    0x04 /* quest is marked finished after leaving */
 
 /*
  * Available graphic modes
@@ -3729,13 +4251,13 @@ extern int PlayerUID;
 /*
  * Modes for the tokenizer
  */
-#define TOKENIZE_CHECKQUOTE 0x01 /* Special handling of single quotes */
+#define TOKENIZE_CHECKQUOTE 0x01  /* Special handling of single quotes */
 
 /*
  * Parse errors
  */
 #define PARSE_ERROR_GENERIC                  1
-#define PARSE_ERROR_ABSOLETE_FILE            2
+#define PARSE_ERROR_OBSOLETE_FILE            2
 #define PARSE_ERROR_MISSING_RECORD_HEADER    3
 #define PARSE_ERROR_NON_SEQUENTIAL_RECORDS   4
 #define PARSE_ERROR_INVALID_FLAG             5
@@ -3745,21 +4267,78 @@ extern int PlayerUID;
 #define PARSE_ERROR_TOO_FEW_ARGUMENTS        9
 #define PARSE_ERROR_MAX                     10
 
-
 /*
  * Automatic note taking types
  */
-#define NOTE_BIRTH          1
-#define NOTE_WINNER         2
-#define NOTE_SAVE_GAME      3
-#define NOTE_ENTER_DUNGEON  4
+#define NOTE_BIRTH		1
+#define NOTE_WINNER		2
+#define NOTE_SAVE_GAME		3
+#define NOTE_ENTER_DUNGEON	4
+
+/*
+ * Field information flags
+ */
+#define FIELD_INFO_TEMP		0x0001	/* Temporary field - use counter */
+#define FIELD_INFO_FEAT		0x0002	/* Terrain feature based field */
+#define FIELD_INFO_VIS		0x0004	/* Has attr / char */
+#define FIELD_INFO_MARK		0x0008	/* Known */
+#define FIELD_INFO_TRANS	0x0010	/* Tile uses 16x16 transparency effects */
+#define FIELD_INFO_NO_LOOK	0x0020	/* Do not describe when looked at */
+#define FIELD_INFO_NFT_LOOK	0x0040  /* Do not describe feat when looked at */
+#define FIELD_INFO_MERGE	0x0080  /* Merge counter with similar fields */ 
+#define FIELD_INFO_NO_ENTER	0x0100  /* Grid blocks player entry */
+#define FIELD_INFO_NO_MAGIC	0x0200  /* Grid blocks magic */
+#define FIELD_INFO_NO_OBJCT	0x0400  /* Grid cannot hold objects */
+#define FIELD_INFO_PERM		0x0800	/* Grid is not affected by disintegrate */
+#define FIELD_INFO_IGNORE	0x1000	/* Grid is below the object layer */
+#define FIELD_INFO_DUMMY12	0x2000
+#define FIELD_INFO_DUMMY13	0x4000
+#define FIELD_INFO_DUMMY14  0x8000
+
+#define FTYPE_NOTHING	0
+#define FTYPE_TRAP		1
+#define FTYPE_DOOR		2
+#define FTYPE_BUILD		3
+#define FTYPE_FEAT		4
+#define FTYPE_QUEST		5
+#define FTYPE_FIELD		6
+#define FTYPE_CORPSE	7
+#define FTYPE_MISC		8
+
+/*
+ * Field Actions
+ */
+#define FIELD_ACT_INIT			0	/* Initialise the field data */
+#define FIELD_ACT_LOAD			1	/* Loading Initialisation */
+#define FIELD_ACT_PLAYER_ENTER	2	/* Player walks onto square */
+#define FIELD_ACT_PLAYER_ON		3	/* Player is on square */
+#define FIELD_ACT_PLAYER_LEAVE	4	/* Player leaves square */
+#define FIELD_ACT_MONSTER_ENTER	5	/* Monster walks onto square */
+#define FIELD_ACT_MONSTER_ON	6	/* Monster is on square */
+#define FIELD_ACT_MONSTER_LEAVE	7	/* Monster leaves square */
+#define FIELD_ACT_OBJECT_DROP	8	/* Object lands on square */
+#define FIELD_ACT_OBJECT_ON		9	/* Object is on square */
+#define FIELD_ACT_INTERACT		10  /* Type-specific interation */
+#define FIELD_ACT_MAGIC_TARGET	11	/* Targeting this square */
+#define FIELD_ACT_LOOK			12	/* Hook for name of field when looking */
+#define FIELD_ACT_EXIT			13	/* Field is destroyed */
+#define FIELD_ACT_MONSTER_AI	14	/* Monster AI hook */
+#define FIELD_ACT_SPECIAL		15	/* Special, type specific action */
+#define FIELD_ACT_INTERACT_TEST	16	/* Test for type of player interaction */
+#define FIELD_ACT_MON_ENTER_TEST 17 /* Monster attempts to enter grid */
+#define FIELD_ACT_STORE_ACT1	18	/* Store / building prelimiary action */
+#define FIELD_ACT_STORE_ACT2	19	/* Store / building final action */
+
+#define FIELD_ACTION_MAX		20
+
+
 
 /*
  * Player displays
  */
-#define DISPLAY_PLAYER_STANDARD		0 /* standard display */
-#define DISPLAY_PLAYER_HISTORY		1 /* standard display with history */
-#define DISPLAY_PLAYER_SUMMARY		2 /* summary of various things */
+#define DISPLAY_PLAYER_STANDARD		0	/* standard display */
+#define DISPLAY_PLAYER_HISTORY		1	/* standard display with history */
+#define DISPLAY_PLAYER_SUMMARY		2	/* summary of various things */
 
 #define DISPLAY_PLAYER_MAX		3
 
@@ -3779,3 +4358,5 @@ extern int PlayerUID;
 #define SQUELCH_EXCELLENT 4
 #define SQUELCH_ALL 5
 #endif /* TNB_SQUELCH */
+
+
