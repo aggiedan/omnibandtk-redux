@@ -44,12 +44,18 @@ the viewport tracks the player smoothly, and updated
 <code>scan_floor()</code> and <code>player_can_see_bold()</code>.
 </li>
 <li>
-Wired <code>angtk_feat_changed()</code> into <code>place_field()</code> and
-<code>make_lockjam_door()</code> (<code>fields.c</code>) so newly discovered
-locked/jammed secret doors and placed fields immediately update their main-map
-icon as well as the minimap, wired Tk spell and fired/thrown projectile
-animations (<code>spells1.c</code>, <code>cmd2.c</code>), and added global
-hover-to-scroll mouse wheel support across all scrollable UI panes.
+Wired <code>angtk_feat_changed()</code> / <code>cave_set_feat()</code> into
+<code>place_field()</code>, <code>make_lockjam_door()</code>,
+<code>GF_KILL_DOOR</code>, and <code>field_action_door_gf</code>
+(<code>fields.c</code>, <code>spells1.c</code>) plus <code>PU_MAP_INFO</code>
+in <code>destroy_area()</code>/<code>earthquake()</code> (<code>spells2.c</code>)
+so discovered secret doors, destroyed doors, and altered terrain immediately
+update their main-map icon as well as the minimap; wired Tk spell and
+fired/thrown projectile animations (<code>spells1.c</code>, <code>cmd2.c</code>);
+wired live <code>FD</code> food-bar updates in <code>set_food()</code>
+(<code>effects.c</code>); added the missing <code>Ghoul</code> race description
+to the birth screen and in-game help; and added global hover-to-scroll mouse
+wheel support across all scrollable UI panes.
 </li>
 <li>
 Mapped Zangband 2.6.2's field-based stores, buildings, locked doors, glyphs,

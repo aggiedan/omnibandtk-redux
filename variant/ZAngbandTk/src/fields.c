@@ -3453,7 +3453,7 @@ bool field_action_door_gf(field_type *f_ptr, vptr input)
 		c_ptr->info &= ~(CAVE_MARK);
 		
 		/* Destroy the feature */
-		c_ptr->feat = FEAT_FLOOR;
+		cave_set_feat(f_ptr->fy, f_ptr->fx, FEAT_FLOOR); /* TNB */
 		
 		/* Update some things */
 		p_ptr->update |= (PU_VIEW | PU_FLOW | PU_MONSTERS | PU_MON_LITE);
@@ -3476,7 +3476,7 @@ bool field_action_door_gf(field_type *f_ptr, vptr input)
 		c_ptr->info &= ~(CAVE_MARK);
 		
 		/* Destroy the feature */
-		c_ptr->feat = FEAT_FLOOR;
+		cave_set_feat(f_ptr->fy, f_ptr->fx, FEAT_FLOOR); /* TNB */
 		
 		/* Update some things */
 		p_ptr->update |= (PU_VIEW | PU_FLOW | PU_MONSTERS | PU_MON_LITE);

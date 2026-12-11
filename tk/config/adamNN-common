@@ -122,7 +122,7 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 
 	# Add OAngband-specific races
 	if {[variant OANGBANDTK]} {
-		lappend raceList Maia Shadow_Fairy Ent
+		lappend raceList Maia Shadow_Fairy Ent Beorning
 	}
 
 	# Add ZAngband-specific races
@@ -148,6 +148,7 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapRace(Maia) High-Elf
 		set mapRace(Shadow_Fairy) Elf
 		set mapRace(Ent) Half-Troll
+		set mapRace(Beorning) Human
 	}
 
 	# Map ZAngband races which don't have graphics

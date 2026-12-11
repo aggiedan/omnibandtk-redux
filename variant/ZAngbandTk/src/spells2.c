@@ -11,6 +11,8 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* TNB */
+#define sound(val) z262_sound(val)
 
 
 /*
@@ -2335,7 +2337,7 @@ bool destroy_area(int y1, int x1, int r)
 	p_ptr->update |= (PU_VIEW | PU_FLOW | PU_MON_LITE);
 
 	/* Update the monsters */
-	p_ptr->update |= (PU_MONSTERS);
+	p_ptr->update |= (PU_MONSTERS | PU_MAP_INFO); /* TNB */
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
@@ -2813,6 +2815,7 @@ bool earthquake(int cy, int cx, int r)
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
+	p_ptr->update |= (PU_MAP_INFO); /* TNB */
 
 	/* Window stuff */
 	p_ptr->window |= (PW_OVERHEAD | PW_DUNGEON);

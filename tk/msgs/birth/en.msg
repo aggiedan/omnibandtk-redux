@@ -164,10 +164,36 @@ unseen, and resist light effects just like regular elves."
 }
 
 if {[variant KANGBANDTK]} {
-::msgcat::mcset $loc D_Kobold ""
-::msgcat::mcset $loc D_Maia ""
-::msgcat::mcset $loc D_Ent ""
-::msgcat::mcset $loc D_Wraith ""
+::msgcat::mcset $loc D_Kobold\
+"Kobolds are small, hardy subterranean creatures with keen\
+infravision and a natural resistance to poison.  Though weaker in\
+physical strength and intellect, they possess nimble dexterity,\
+sturdy constitution, and strong stealth, searching, and archery\
+skills.  They can play as Warriors, Priests, Rogues, or Druids."
+
+::msgcat::mcset $loc D_Maia\
+"Maiar are immortal angelic spirits who have taken mortal form\
+to walk the world.  They surpass nearly every other race in all\
+attributes and skills, naturally regenerate health, and require\
+little food to sustain themselves.  Though their vast experience\
+makes gaining levels slower, they can master any class."
+
+::msgcat::mcset $loc D_Ent\
+"Ents are ancient, tree-like shepherds of the forest.  Towering,\
+strong, wise, and tough, they make formidable melee combatants and\
+devout nature casters, though their ponderous bulk leaves them\
+clumsy at disarming, searching, and archery.  Ents are especially\
+vulnerable to fire, and can play as Warriors, Priests, Rangers, or\
+Druids."
+
+::msgcat::mcset $loc D_Wraith\
+"Wraiths are incorporeal undead spirits of formidable intellect,\
+wisdom, and deadly combat prowess.  Their ghostly nature allows\
+them to pass through solid walls, see invisible creatures, and\
+resist cold and poison.  However, they are physically frail,\
+vulnerable to bright light, constantly aggravate nearby monsters,\
+and advance in levels slowly.  They can play as Warriors, Mages,\
+Rogues, or Illusionists."
 }
 
 if {[variant OANGBANDTK]} {
@@ -211,6 +237,20 @@ suppleness of their sapling youth, trading dexterity for increased\
 strength and constitution.  Members of this wise race can never gain\
 feather fall by any means, but will slowly acquire the ability needed\
 to tear rock apart with their weaponless hands."
+
+::msgcat::mcset $loc D_Beorning\
+"These hardy woodsfolk, though of human origin, have developed a deep\
+affinity with nature.  Many of the Beornings have learned the secret\
+languages of animals and some have learned to transform themselves\
+into the forms of great bears.  They have respectable dungeon survival\
+skills and are comfortable with all manner of weapons, but they are\
+mediocre with magical devices.  They are at a slight disadvantage in\
+charisma and intelligence, but they have better wisdom and\
+constitution than other humans.  When needed, they can take the form\
+of an increasingly powerful bear (use the ']' command), making them\
+more effective in combat and weaker in magic and archery.  Beornings\
+are best known as warriors, rangers, and druids, though they make\
+fine rogues and priests as well."
 
 # OANGBANDTK
 }
@@ -538,6 +578,17 @@ created, they receive a random mutation. After that,\
 every time they advance a level they have a little chance\
 of gaining yet another mutation."
 
+::msgcat::mcset $loc D_Ghoul\
+"This race of undead preys upon the dead and dying. Ghouls\
+can learn to sense living creatures around them and, having\
+killed them, can feast upon their corpses gaining\
+nourishment. As an undead being, Ghouls naturally resist\
+the effects of cold, poison and life-draining attacks. As\
+they grow stronger the effects of darkness and nether upon\
+them decrease. In addition, the Ghoul's touch may paralyze\
+some opponents. Ghouls make adequate fighters and poor\
+spell casters."
+
 # ZANGBANDTK
 }
 
@@ -622,8 +673,20 @@ are Strength and Charisma."
 }
 
 if {[variant KANGBANDTK]} {
-::msgcat::mcset $loc D_Illusionist ""
-::msgcat::mcset $loc D_Druid ""
+::msgcat::mcset $loc D_Illusionist\
+"An Illusionist is a subtle arcane spellcaster who relies on\
+deception, shadow, and mind-affecting magic rather than brute\
+force.  Like a Mage, an Illusionist depends on Intelligence,\
+excels with magical devices, and is encumbered by heavy armor or\
+ordinary gloves, but chooses freely from the specialized books of\
+Illusion magic."
+
+::msgcat::mcset $loc D_Druid\
+"A Druid is a wise guardian of the natural world who channels\
+elemental, healing, and wilderness prayers through Wisdom.  Like\
+Priests, Druids possess strong saving throws and are penalized for\
+wielding edged weapons unless they are blessed, while bringing\
+stronger combat and ranged skills alongside nature magic."
 }
 
 if {[variant OANGBANDTK]} {

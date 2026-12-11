@@ -273,7 +273,7 @@ static bool project_f(int who, int r, int y, int x, int dam, int typ)
 				}
 
 				/* Now is floor */
-				c_ptr->feat = FEAT_FLOOR;
+				cave_set_feat(y, x, FEAT_FLOOR); /* TNB */
 						
 				/* Forget the door */
 				c_ptr->info &= ~(CAVE_MARK);

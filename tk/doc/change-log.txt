@@ -2997,3 +2997,41 @@ Wired Tk spell bolt/beam/ball and fired/thrown projectile animations
 (angtk_effect_spell, angtk_effect_ammo, angtk_effect_object, angtk_effect_clear)
 into ZAngbandTk (spells1.c, cmd2.c) and OAngbandTk (spells1.c, attack.c).
 .stop
+
+.date 2026
+.type fix
+.variant ZAngbandTk
+Replaced direct c_ptr->feat assignments in GF_KILL_DOOR (spells1.c) and
+field_action_door_gf (fields.c) with cave_set_feat(), and added PU_MAP_INFO
+to destroy_area() and earthquake() (spells2.c), so Trap/Door Destruction and
+terrain spells update the main map immediately.
+.stop
+
+.date 2026
+.type fix
+Wired Bind_Generic(EVENT_PY, KEYWORD_PY_FOOD + 1) into set_food() in
+ZAngbandTk (effects.c) and OAngbandTk (xtra2.c) so the FD food bar updates
+live when eating, digesting, or using Vampire Drain Life.
+.stop
+
+.date 2026
+.type fix
+.variant ZAngbandTk
+Added the missing Ghoul race description to the birth screen
+(tk/msgs/birth/en.msg) and in-game help (lib/help/charattr.txt).
+.stop
+
+.date 2026
+.type fix
+.variant OAngbandTk
+Added the birth description (tk/msgs/birth/en.msg) and character icon mappings
+(adamNN-common, dg32-common) for Oangband 1.1.0's new Beorning race.
+.stop
+
+.date 2026
+.type fix
+.variant KAngbandTk
+Populated the previously blank birth-screen descriptions for Kobold, Maia,
+Ent, Wraith, Illusionist, and Druid in tk/msgs/birth/en.msg based on
+Kangband 2.9.3r1's p_race.txt and p_class.txt mechanics.
+.stop

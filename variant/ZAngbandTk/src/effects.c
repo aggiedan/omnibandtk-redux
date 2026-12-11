@@ -11,6 +11,8 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* TNB */
+#define sound(val) z262_sound(val)
 
 /*
  * Set "p_ptr->blind", notice observable changes
@@ -1873,6 +1875,8 @@ bool set_food(int v)
 
 	/* Use the value */
 	p_ptr->food = v;
+
+	Bind_Generic(EVENT_PY, KEYWORD_PY_FOOD + 1); /* TNB */
 
 	/* Nothing to notice */
 	if (!notice) return (FALSE);
