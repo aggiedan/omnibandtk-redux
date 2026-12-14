@@ -159,7 +159,7 @@
 
 # Version stamp (required)
 
-V:0.6.0
+V:0.6.1
 
 
 ##### Non-race (contains the "player" picture) #####
@@ -3121,7 +3121,7 @@ S:1_IN_4 |
 S:BR_ELEC
 O:Pokemon
 D:Electric Pokemon.  Often refered to as an "Electric Mouse", this roundish 
-D:yellow rodent pokémon specailizes in electric attacks.  Often shy but can 
+D:yellow rodent pokÃ©mon specailizes in electric attacks.  Often shy but can 
 D:sometimes have an electric personality. When several of them gather together 
 D:they can cause lightning storms.
 

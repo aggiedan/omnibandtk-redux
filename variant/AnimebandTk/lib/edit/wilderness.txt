@@ -64,7 +64,7 @@
 
 # Version stamp (required)
 
-V:0.6.0
+V:0.6.1
 
 #N:0:Town
 #X:0:0:1

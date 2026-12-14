@@ -9,6 +9,7 @@ param(
     [Parameter(Position = 0)]
     [string]$Variant,
     [switch]$All,
+    [switch]$CleanRaw,
     [int]$WaitSeconds = 3,
     [int]$TimeoutSeconds = 15
 )
@@ -47,10 +48,22 @@ try {
 
     foreach ($v in $Variants) {
         if (Test-Path $ErrFile) { Remove-Item $ErrFile -Force }
+        $EditDir = Join-Path $InstallDir "variant\$v\lib\edit"
+        $DataDir = Join-Path $InstallDir "variant\$v\lib\data"
+        if ($CleanRaw -and (Test-Path $DataDir)) {
+            Get-ChildItem $DataDir -Filter "*.raw" -ErrorAction SilentlyContinue | Remove-Item -Force
+        }
         Set-Content -Path $VariantCfg -Value $v -NoNewline
 
         $p = Start-Process -FilePath $Exe -WorkingDirectory $InstallDir -PassThru
         $done = $p.WaitForExit($TimeoutSeconds * 1000)
+
+        $rawCount = if (Test-Path $DataDir) {
+            (Get-ChildItem $DataDir -Filter "*.raw" -ErrorAction SilentlyContinue | Measure-Object).Count
+        } else { 0 }
+        $hasLimitsTxt = Test-Path (Join-Path $EditDir "limits.txt")
+        $hasLimitsRaw = Test-Path (Join-Path $DataDir "limits.raw")
+        $rawMissing = (Test-Path $EditDir) -and (($rawCount -lt 5) -or ($hasLimitsTxt -and -not $hasLimitsRaw))
 
         if (-not $done) {
             $p.Kill()
@@ -62,8 +75,11 @@ try {
         } elseif (Test-Path $ErrFile) {
             Write-Output "FAIL  $v  (errors.txt present)"
             $Failed++
+        } elseif ($rawMissing) {
+            Write-Output "FAIL  $v  (init_angband incomplete: only $rawCount .raw files in lib/data)"
+            $Failed++
         } else {
-            Write-Output "PASS  $v  (EXIT=0, no errors.txt)"
+            Write-Output "PASS  $v  (EXIT=0, no errors.txt, $rawCount .raw files)"
         }
 
         if (Test-Path $ErrFile) {

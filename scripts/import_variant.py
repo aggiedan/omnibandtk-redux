@@ -53,7 +53,7 @@ HOOK_TARGETS = {
         r"void generate_cave\b",
     ],
     "init2.c": [
-        r"void init_angband\b",
+        r"void display_parse_error\b", r"void init_angband\b",
     ],
     "object1.c": [
         r"void flavor_init\b", r"bool get_item\b",
@@ -220,7 +220,7 @@ def print_report(name: str, ref_dir: Path, base_name: str, version: str):
 
     print(f"\n=== PORTING REPORT: {name} ({version}) vs {base_name} ===")
 
-    # 1. Version check
+    # 1. Version check (defines.h + lib/edit/*.txt V: headers vs version.txt)
     ver = extract_defines(ref_def, "VERSION_")
     maj = ver.get("VERSION_MAJOR", "?")
     mn = ver.get("VERSION_MINOR", "?")
@@ -229,6 +229,21 @@ def print_report(name: str, ref_dir: Path, base_name: str, version: str):
     want = version.split("r")[0]
     warn = "  <-- MISMATCH! Update defines.h!" if vstr != want else "  (matches version.txt)"
     print(f"Version in defines.h : {vstr} (VERSION_STRING={ver.get('VERSION_STRING', '?')}){warn}")
+
+    edit_dir_v = ref_dir / "lib" / "edit"
+    if edit_dir_v.exists():
+        v_stamps = {}
+        for ef in sorted(edit_dir_v.glob("*.txt")):
+            for ln in read_text(ef).splitlines():
+                if ln.startswith("V:"):
+                    v_stamps.setdefault(ln[2:].strip(), []).append(ef.name)
+                    break
+        if v_stamps:
+            summary = ", ".join(f"V:{k} ({len(v)} files)" for k, v in sorted(v_stamps.items()))
+            ewarn = ""
+            if any(k != want for k in v_stamps):
+                ewarn = f"  <-- MISMATCH! Update V: headers in variant/{name}/lib/edit/*.txt to V:{want}!"
+            print(f"Version in lib/edit  : {summary}{ewarn}")
 
     # 2. Key dimensions
     for key in ("DUNGEON_HGT", "DUNGEON_WID", "MAX_STORES", "MAX_CLASS", "MAX_RACES"):

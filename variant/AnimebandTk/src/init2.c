@@ -381,14 +381,10 @@ static void display_parse_error(cptr filename, errr err, cptr buf)
 	/* Error string */
 	oops = (((err > 0) && (err < PARSE_ERROR_MAX)) ? err_str[err] : "unknown");
 
-	/* Oops */
-	msg_format("Error at line %d of '%s'.", error_line, filename);
-	msg_format("Record %d contains a '%s' error.", error_idx, oops);
-	msg_format("Parsing '%s'.", buf);
-	message_flush();
-
-	/* Quit */
-	quit_fmt("Error in '%s.txt' file.", filename);
+	/* Quit directly with full details (calling msg_format/message_flush
+	 * before the Tk main window is mapped blocks waiting for a keypress). */
+	quit_fmt("Error in '%s.txt' file at line %d (record %d, '%s'): %s",
+	         filename, error_line, error_idx, oops, buf);
 }
 
 #endif /* ALLOW_TEMPLATES */
