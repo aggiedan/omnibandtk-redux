@@ -1121,6 +1121,61 @@ if {[variant OANGBANDTK]} {
 ::msgcat::mcset $loc WOODEN "Feather falling disabled</li><li>Take 1/3 extra damage from fire</li><li>Powerful digging with hands</li><li>Strength and constitution increased a point at levels 26, 41 and 46</li><li>Dexterity decreased a point at levels 26, 41 and 46"
 }
 
+if {[variant ANIMEBANDTK]} {
+::msgcat::mcset $loc D_Nedian\
+"Nedians are an ancient, technologically gifted humanoid race with sharp\
+minds and keen magical aptitude. They excel as spellcasters and device users\
+while maintaining solid agility."
+::msgcat::mcset $loc D_Saiya-jin\
+"Saiya-jins are a proud warrior race born for battle. Possessing immense\
+strength and constitution, they grow ever stronger through combat and make\
+fearsome Warriors, Chi Warriors, and Sentai."
+::msgcat::mcset $loc D_Juraian\
+"Juraians are noble, long-lived beings of royal lineage with high stats\
+across the board and strong resistance to corruption. Their power comes with\
+a steeper experience penalty."
+::msgcat::mcset $loc D_Android\
+"Androids are artificial constructs built with reinforced frames and\
+precision targeting systems. Resilient against poison and physical trauma,\
+they excel in combat and technology."
+::msgcat::mcset $loc D_Ctarl-Ctarl\
+"Ctarl-Ctarls are fierce, beast-blooded spacefaring warriors known for raw\
+physical power, speed, and ferocious melee prowess."
+::msgcat::mcset $loc D_Hententmon\
+"Hententmons are bizarre, tentacled anime monsters with strange resistances\
+and unconventional strengths in the dungeon."
+::msgcat::mcset $loc D_Sanjiyan\
+"Sanjiyans are mystical three-eyed immortals gifted with potent magical\
+abilities, high intelligence and wisdom, and supernatural endurance."
+::msgcat::mcset $loc "D_Sky Dragon"\
+"Sky Dragons are mighty draconic beings with towering strength, tough scales,\
+and innate elemental power, balanced by slower experience gain."
+::msgcat::mcset $loc D_Remnant\
+"Remnants are elusive, otherworldly beings with sharp wits, stealth, and\
+strong affinity for arcane devices and spells."
+::msgcat::mcset $loc D_Moogle\
+"Moogles are small, nimble, and lucky creatures with high dexterity, stealth,\
+and disarming skill, making them natural Rogues and spellcasters, kupo!"
+::msgcat::mcset $loc D_Sentai\
+"Sentai are costumed heroes of justice who fight evil with heroic melee\
+techniques, teamwork spirit, and signature finishing moves."
+::msgcat::mcset $loc D_Cosplayer\
+"Cosplayers draw power from anime costumes and outfits, adapting their\
+abilities and resistances to whatever role they dress for."
+::msgcat::mcset $loc D_Student\
+"Students study specialized schoolbooks and campus techniques, combining\
+versatile utility magic with resourceful survival skills."
+::msgcat::mcset $loc "D_Magic Knight"\
+"Magic Knights blend martial swordsmanship with elemental combat spells,\
+standing toe-to-toe with monsters while wielding arcane might."
+::msgcat::mcset $loc "D_Chi Warrior"\
+"Chi Warriors channel inner ki energy into devastating unarmed strikes,\
+energy blasts, and heightened physical reflexes."
+::msgcat::mcset $loc D_Ninja\
+"Ninjas are masters of stealth, shuriken throwing, and shadow techniques,\
+striking swiftly from the darkness."
+}
+
 # Misc prompts in the character info window
 ::msgcat::mcset $loc prompt-name "Enter a name for your character:"
 ::msgcat::mcset $loc prompt-finish "Type 's' to restart, Escape to accept"

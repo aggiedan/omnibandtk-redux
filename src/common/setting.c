@@ -567,6 +567,32 @@ void settings_init(void)
 	setting.data = (void *) &allow_animation;
 	Setting_Add(g_setting, &setting);
 
+#if defined(ANIMEBANDTK)
+	{
+		static struct { cptr name; cptr desc; bool val; } anime_compat[] = {
+			{ "pickup_similar", "Pick up items similar to those in pack", FALSE },
+			{ "verify_mana", "Verify mana before casting", TRUE },
+			{ "remember_recall", "Remember deepest dungeon depth", TRUE },
+			{ "easy_sense", "Automatically sense objects", TRUE },
+			{ "easy_ring", "Easy ring wearing", TRUE },
+			{ "verify_destroy_junk", "Verify destruction of junk", FALSE },
+			{ NULL, NULL, FALSE }
+		};
+		int j, dummy_idx;
+		for (j = 0; anime_compat[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) anime_compat[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = anime_compat[j].name;
+			setting.desc = anime_compat[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) &anime_compat[j].val;
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
+	}
+#endif /* ANIMEBANDTK */
+
 #if defined(OANGBANDTK)
 	setting.name = "autosave";
 	setting.desc = "Timed autosave";

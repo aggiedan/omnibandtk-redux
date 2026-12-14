@@ -299,7 +299,11 @@ long angtk_roff(int r_idx, char *buffer)
 	if (l_ptr->LF(tkills))
 	{
 		/* Know "race" flags */
+#if defined(ANIMEBANDTK)
+		if (r_ptr->flags3 & (RF3_SENTAI)) flags3 |= (RF3_SENTAI);
+#else
 		if (r_ptr->flags3 & (RF3_ORC)) flags3 |= (RF3_ORC);
+#endif
 		if (r_ptr->flags3 & (RF3_TROLL)) flags3 |= (RF3_TROLL);
 		if (r_ptr->flags3 & (RF3_GIANT)) flags3 |= (RF3_GIANT);
 		if (r_ptr->flags3 & (RF3_DRAGON)) flags3 |= (RF3_DRAGON);
@@ -676,7 +680,11 @@ long angtk_roff(int r_idx, char *buffer)
 		else if (flags3 & (RF3_DEMON)) roff2(" demon");
 		else if (flags3 & (RF3_GIANT)) roff2(" giant");
 		else if (flags3 & (RF3_TROLL)) roff2(" troll");
+#if defined(ANIMEBANDTK)
+		else if (flags3 & (RF3_SENTAI)) roff2(" sentai");
+#else
 		else if (flags3 & (RF3_ORC)) roff2(" orc");
+#endif
 #if defined(ZANGBANDTK)
         else if (flags3 & (RF3_AMBERITE)) roff2(" Amberite");
         else if (flags2 & (RF2_QUANTUM)) roff2(" quantum creature");
@@ -824,7 +832,9 @@ long angtk_roff(int r_idx, char *buffer)
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 	if (flags4 & (RF4_XXX3))		vp[vn++] = "do something";
 #endif /* */
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANIMEBANDTK)
+	if (flags4 & (RF4_BULLET))		vp[vn++] = "fire a gun";
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	if (flags4 & (RF4_XXX4))		vp[vn++] = "do something";
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
@@ -888,7 +898,12 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags4 & (RF4_BR_PLAS))		vp[vn++] = "plasma";
 	if (flags4 & (RF4_BR_WALL))		vp[vn++] = "force";
 	if (flags4 & (RF4_BR_MANA))		vp[vn++] = "mana";
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANIMEBANDTK)
+	if (flags4 & (RF4_BR_RADI))		vp[vn++] = "radiation";
+	if (flags4 & (RF4_XXX6))		vp[vn++] = "something";
+	if (flags4 & (RF4_XXX7))		vp[vn++] = "something";
+	if (flags4 & (RF4_XXX8))		vp[vn++] = "something";
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	if (flags4 & (RF4_XXX5))		vp[vn++] = "something";
 	if (flags4 & (RF4_XXX6))		vp[vn++] = "something";
 	if (flags4 & (RF4_XXX7))		vp[vn++] = "something";
@@ -988,7 +1003,11 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags6 & (RF6_TELE_TO))		vp[vn++] = "teleport to";
 	if (flags6 & (RF6_TELE_AWAY))		vp[vn++] = "teleport away";
 	if (flags6 & (RF6_TELE_LEVEL))	vp[vn++] = "teleport level";
+#if defined(ANIMEBANDTK)
+	if (flags6 & (RF6_DIVINE_COMEDY))	vp[vn++] = "invoke a Divine Comedy";
+#else
 	if (flags6 & (RF6_XXX5))		vp[vn++] = "do something";
+#endif
 	if (flags6 & (RF6_DARKNESS))		vp[vn++] = "create darkness";
 	if (flags6 & (RF6_TRAPS))		vp[vn++] = "create traps";
 	if (flags6 & (RF6_FORGET))		vp[vn++] = "cause amnesia";
@@ -1008,7 +1027,11 @@ long angtk_roff(int r_idx, char *buffer)
 #if defined(ZANGBANDTK)
     if (flags6 & (RF6_S_KIN))  vp[vn++] = "summon aid";
 #endif /* ZANGBANDTK */
+#if defined(ANIMEBANDTK)
+	if (flags6 & (RF6_S_GOON))		vp[vn++] = "summon goons";
+#else
 	if (flags6 & (RF6_S_ANT))		vp[vn++] = "summon ants";
+#endif
 	if (flags6 & (RF6_S_SPIDER))		vp[vn++] = "summon spiders";
 	if (flags6 & (RF6_S_HOUND))		vp[vn++] = "summon hounds";
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
@@ -1561,7 +1584,9 @@ long angtk_roff(int r_idx, char *buffer)
 			case RBM_CRAWL:	p = "crawl on you"; break;
 			case RBM_DROOL:	p = "drool on you"; break;
 			case RBM_SPIT:	p = "spit"; break;
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANIMEBANDTK)
+			case RBM_MOLEST:	p = "molest"; break;
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			case RBM_XXX3:	break;
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)

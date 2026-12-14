@@ -11,6 +11,7 @@
  */
 
 #include <tcl.h>
+#define TNB_SOUND_C
 #include "angband.h"
 #include "tnb.h"
 #include "interp.h"

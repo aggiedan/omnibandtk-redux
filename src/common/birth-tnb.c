@@ -2305,6 +2305,45 @@ static void player_outfit(void)
 	(void)inven_carry(i_ptr);
 
 	/* Hack -- Give the player three useful objects */
+#if defined(ANIMEBANDTK)
+	{
+		const start_item *e_ptr;
+		/* Give player some sake */
+		i_ptr = &object_type_body;
+		object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_BOTTLE_OF_SAKE));
+		i_ptr->number = (byte)rand_range(1, 3);
+		object_aware(i_ptr);
+		object_known(i_ptr);
+		(void)inven_carry(i_ptr);
+
+		/* Magic Knight starts wielding a Magic Knight Sword */
+		if (p_ptr->pclass == C_MAGIC_KNIGHT)
+		{
+			i_ptr = &object_type_body;
+			object_prep(i_ptr, lookup_kind(TV_SWORD, SV_MAGIC_KNIGHT_SWORD));
+			i_ptr->number = 1;
+			i_ptr->pval = 1;
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			object_copy(&inventory[INVEN_WIELD], i_ptr);
+		}
+
+		for (i = 0; i < MAX_START_ITEMS; i++)
+		{
+			int k_idx;
+			e_ptr = &(cp_ptr->start_items[i]);
+			if (e_ptr->tval <= 0) continue;
+			k_idx = lookup_kind(e_ptr->tval, e_ptr->sval);
+			if (!k_idx) continue;
+			i_ptr = &object_type_body;
+			object_prep(i_ptr, k_idx);
+			i_ptr->number = (byte)rand_range(e_ptr->min, e_ptr->max);
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			(void)inven_carry(i_ptr);
+		}
+	}
+#else
 	for (i = 0; i < 3; i++)
 	{
 		/* Look up standard equipment */
@@ -2320,6 +2359,7 @@ static void player_outfit(void)
 		object_known(i_ptr);
 		(void)inven_carry(i_ptr);
 	}
+#endif /* ANIMEBANDTK */
 
 #if defined(OANGBANDTK)
 	/* Hack - Rangers start off with some arrows. -LM- */

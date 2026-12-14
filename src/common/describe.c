@@ -567,7 +567,13 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 	if (f1 & (TR1_KILL_DRAGON | TR1_SLAY_DRAGON)) 	vp[vn++] = "dragons";
 #endif /* */
+#if defined(ANIMEBANDTK)
+	if (f1 & TR1_SLAY_SENTAI) 	vp[vn++] = "sentai";
+	if (f1 & TR1_SLAY_JELLY) 	vp[vn++] = "jellies";
+	if (f1 & TR1_SLAY_MECHA) 	vp[vn++] = "mecha";
+#else
 	if (f1 & TR1_SLAY_ORC)   	vp[vn++] = "orcs";
+#endif
 	if (f1 & TR1_SLAY_TROLL) 	vp[vn++] = "trolls";
 	if (f1 & TR1_SLAY_GIANT) 	vp[vn++] = "giants";
 	if (f1 & TR1_SLAY_DEMON) 	vp[vn++] = "demons";

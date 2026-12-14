@@ -66,6 +66,30 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		}
 	}
 
+	# Map Animeband races and classes which don't have graphics
+	if {[variant ANIMEBANDTK]} {
+		switch -- $playerRace {
+			Nedian {set playerRace Elf}
+			Saiya-jin {set playerRace Dunadan}
+			Juraian {set playerRace High-Elf}
+			Android {set playerRace Dwarf}
+			Ctarl-Ctarl {set playerRace Half-Orc}
+			Hententmon {set playerRace Half-Troll}
+			Sanjiyan {set playerRace Half-Elf}
+			"Sky Dragon" {set playerRace Half-Troll}
+			Remnant {set playerRace Gnome}
+			Moogle {set playerRace Hobbit}
+		}
+		switch -- $playerClass {
+			Sentai {set playerClass Warrior}
+			Cosplayer {set playerClass Rogue}
+			Student {set playerClass Mage}
+			"Magic Knight" {set playerClass Paladin}
+			"Chi Warrior" {set playerClass Warrior}
+			Ninja {set playerClass Rogue}
+		}
+	}
+
 	if {[catch {
 
 		# Check each line of the file

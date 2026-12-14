@@ -5,6 +5,12 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased] — 2026
 
+### AnimebandTk 0.6.1r1 (New Variant)
+- **New Variant Port (Animeband 0.6.1 by Ernest Huang, archived via Nick McConnell's `AngbandPlus`):**
+  - Added `variant/AnimebandTk/` (`animeband_library`, `version.txt` = `0.6.1r1`), based on Animeband 0.6.1's Angband 2.9.3-derived engine with 11 races, 10 classes, 11 stores (including Vending Machine, Ramen Stand, and Grocery Store), mecha/costume/shuriken/doujinshi/student-book item types, and anime-themed quests and town features.
+  - Wired core OmnibandTk hooks (`cave.c`, `dungeon.c`, `files.c`, `generate.c`, `init1.c`, `object1.c`, `spells1.c`, `store.c`, `util.c`, `variable.c`, `xtra1.c`, `xtra2.c`, `z-term.c`, and `tnb-anime.c`) and added `ANIMEBANDTK` support across `src/common/` (`describe.c`, `interp1.c`, `interp2.c`, `mon_memory.c`, `r_info.c`, `setting.c`, `sound.h`).
+  - Added all 9 Animeband item TVALs to `tk/value-manager.tcl`, mapped all Animeband races and classes to character icons in `tk/config/adamNN-common` and `tk/config/dg32-common` (with ASCII fallback for unmapped monsters/objects/features), and added birth-screen descriptions for all Animeband races and classes in `tk/msgs/birth/en.msg`.
+
 ### OAngbandTk 1.1.0r1
 - **Engine Upgrade (Oangband 0.5.1 → 1.1.0):**
   - Upgraded `variant/OAngbandTk/` to the final upstream release, **Oangband 1.1.0** (Leon Marrick & Bahman Rabii), replacing `melee1.c`/`melee2.c` with `monattk.c`/`monmove.c` and adding `tnb-o110.c`.

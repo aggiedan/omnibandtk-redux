@@ -28,12 +28,12 @@ proc IconCfg::LoadCommon {} {
 	}
 
 	# Assign ascii-type icons to everything because not everything has an icon.
-	if {[variant OANGBANDTK ZANGBANDTK]} {
+	if {[variant ANIMEBANDTK OANGBANDTK ZANGBANDTK]} {
 
 		NSConfig::SourceOne ascii-common 1
 		LoadCommon
 
-	# OANGBANDTK, ZANGBANDTK
+	# ANIMEBANDTK, OANGBANDTK, ZANGBANDTK
 	}
 
 	# Hack
@@ -90,6 +90,16 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapClass(Assassin) Rogue
 		set mapClass(Necromancer) Mage
 		set mapClass(Druid) Priest
+	}
+
+	# Map Animeband classes which don't have graphics
+	if {[variant ANIMEBANDTK]} {
+		set mapClass(Sentai) Warrior
+		set mapClass(Cosplayer) Rogue
+		set mapClass(Student) Mage
+		set mapClass(Magic\ Knight) Paladin
+		set mapClass(Chi\ Warrior) Warrior
+		set mapClass(Ninja) Rogue
 	}
 
 	if {$::DEBUG} {
@@ -154,6 +164,20 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 	# Map ZAngband races which don't have graphics
 	if {[variant ZANGBANDTK]} {
 		set mapRace(Ghoul) Zombie
+	}
+
+	# Map Animeband races which don't have graphics
+	if {[variant ANIMEBANDTK]} {
+		set mapRace(Nedian) Elf
+		set mapRace(Saiya-jin) Dunadan
+		set mapRace(Juraian) High-Elf
+		set mapRace(Android) Dwarf
+		set mapRace(Ctarl-Ctarl) Half-Orc
+		set mapRace(Hententmon) Half-Troll
+		set mapRace(Sanjiyan) Half-Elf
+		set mapRace(Sky_Dragon) Half-Troll
+		set mapRace(Remnant) Gnome
+		set mapRace(Moogle) Hobbit
 	}
 	
 	if {$::DEBUG} {

@@ -201,6 +201,17 @@ if 1 {
 		Manage TV_MAGIC_BOOK [Get TERM_L_RED]
 		Manage TV_PRAYER_BOOK [Get TERM_L_GREEN]
 	}
+	if {[variant ANIMEBANDTK]} {
+		Manage TV_SHURIKEN [Get TERM_L_UMBER]
+		Manage TV_COSTUME [Get TERM_VIOLET]
+		Manage TV_STUDENT_BOOK [Get TERM_L_BLUE]
+		Manage TV_MECHA [Get TERM_L_WHITE]
+		Manage TV_QUEST_ITEM [Get TERM_YELLOW]
+		Manage TV_PARCHMENT [Get TERM_L_UMBER]
+		Manage TV_DOUJINSHI [Get TERM_L_RED]
+		Manage TV_LARGE_SCROLL [Get TERM_WHITE]
+		Manage TV_TEMP_MECHA [Get TERM_SLATE]
+	}
 	if {[variant KANGBANDTK]} {
 		Manage TV_ILLUSION_BOOK [Get TERM_L_BLUE]
 		Manage TV_MAGIC_BOOK [Get TERM_L_RED]
@@ -1076,6 +1087,17 @@ if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
 	lappend data \
 		"Prayer Book" "-tval TV_PRAYER_BOOK" \
 		"Magic Book" "-tval TV_MAGIC_BOOK" 
+}
+if {[variant ANIMEBANDTK]} {
+	lappend data \
+		"Student Book" "-tval TV_STUDENT_BOOK" \
+		"Shuriken" "-tval TV_SHURIKEN" \
+		"Costume" "-tval TV_COSTUME" \
+		"Mecha" "-tval TV_MECHA -tval TV_TEMP_MECHA" \
+		"Doujinshi" "-tval TV_DOUJINSHI" \
+		"Large Scroll" "-tval TV_LARGE_SCROLL" \
+		"Parchment" "-tval TV_PARCHMENT" \
+		"Quest Item" "-tval TV_QUEST_ITEM"
 }
 if {[variant KANGBANDTK]} {
 	lappend data \

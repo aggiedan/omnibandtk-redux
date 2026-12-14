@@ -27,6 +27,7 @@ The C and Tcl/Tk source files written by Tim Baker (`OmnibandTk/`, `AngbandTk/`,
 > Copyright © Ken Wigle, Mark Howson, and John I'anson-Holton (Kangband 2.8.3–2.9.3r1; archived via Nick McConnell's `AngbandPlus`)  
 > Copyright © 1998–1999 Leon Marrick (Oangband 0.1.0–0.4.0)  
 > Copyright © 2000–2006 Bahman Rabii and contributors including Christer J. Nyfalt (Oangband 0.5.0–1.1.0; archived at `github.com/oangband/Oangband`)  
+> Copyright © 2003 Ernest Huang (Animeband 0.5.0–0.6.1; archived via Nick McConnell's `AngbandPlus`)  
 > Copyright © Andrew White (APWBorg)  
 >
 > This software may be copied and distributed for educational, research, and not for profit purposes provided that this copyright and statement are included in all such copies. Other copyrights may also apply.

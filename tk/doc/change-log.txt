@@ -3043,3 +3043,12 @@ alongside ZAngbandTk (2.6.2r1) by guarding 2.6.2-only code in src/common/
 with ZANGBAND_262, and updated tk/boot.tcl to show each variant's version.txt
 in the Choose Variant launcher.
 .stop
+
+.date 2026
+.type feature
+.variant AnimebandTk
+Added AnimebandTk 0.6.1r1 (Ernest Huang's Animeband 0.6.1, archived via
+Nick McConnell's AngbandPlus) as a new playable variant, including core TNB
+engine hooks, ANIMEBANDTK TVAL/flag/option adapters, character icon mappings,
+and birth-screen race/class descriptions.
+.stop

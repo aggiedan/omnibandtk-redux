@@ -2026,7 +2026,9 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 
 		case IDX_VARIANT: /* variant */
 			/* Try char *g_variant = "ANGBANDTK" */
-#if defined(ANGBANDTK)
+#if defined(ANIMEBANDTK)
+			StaticResult(interp, "ANIMEBANDTK");
+#elif defined(ANGBANDTK)
 			StaticResult(interp, "ANGBANDTK");
 #endif /* ANGBANDTK */
 #if defined(KANGBANDTK)
@@ -2690,7 +2692,7 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			{
 #if defined(ZANGBAND_262)
 				predict_score_tnb(&the_score);
-#elif defined(OANGBANDTK)
+#elif defined(OANGBANDTK) || defined(ANIMEBANDTK)
 				WIPE(&the_score, high_score);
 #else
 				predict_score(&the_score);

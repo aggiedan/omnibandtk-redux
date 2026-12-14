@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""
+OmnibandTk Variant Importer & Analyzer
+
+Scaffolds a new variant directory under variant/<Name>/ from a reference source
+tree and prints a compact, token-efficient porting report comparing the new
+variant against its base template (AngbandTk or ZAngbandTk).
+
+Examples:
+    # Analyze only (no files written):
+    python scripts/import_variant.py --name EyAngbandTk --ref reference/eyangband-0.5.2 --base AngbandTk --version 0.5.2r1 --analyze-only
+
+    # Scaffold variant/EyAngbandTk/ and print porting report:
+    python scripts/import_variant.py --name EyAngbandTk --ref reference/eyangband-0.5.2 --base AngbandTk --version 0.5.2r1
+"""
+
+import argparse
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+SKIP_SRC_PREFIXES = ("main-",)
+SKIP_SRC_EXACT = {
+    "main.c", "readdib.c", "readdib.h", "maid-x11.c", "chuukei.c",
+    "birth.c",  # replaced by src/common/birth-tnb.c
+}
+
+HOOK_TARGETS = {
+    "cave.c": [
+        r"void note_spot\b", r"void lite_spot\b", r"void do_cmd_view_map\b",
+        r"void forget_view\b", r"void update_view\b", r"void map_area\b",
+        r"void wiz_lite\b", r"void wiz_dark\b", r"void town_illuminate\b",
+        r"void cave_set_feat\b",
+    ],
+    "util.c": [
+        r"message__next\b", r"void msg_flush\b", r"void msg_print\b",
+        r"void c_prt\b", r"bool askfor_aux\b", r"bool get_string\b",
+        r"s16b get_quantity\b", r"bool get_check\b", r"void request_command\b",
+        r"void sound\b",
+    ],
+    "dungeon.c": [
+        r"void dungeon\b", r"void play_game\b",
+    ],
+    "files.c": [
+        r"errr file_character\b", r"void do_cmd_help\b",
+        r"void close_game\b", r"errr predict_score\b",
+    ],
+    "generate.c": [
+        r"void generate_cave\b",
+    ],
+    "init2.c": [
+        r"void init_angband\b",
+    ],
+    "object1.c": [
+        r"void flavor_init\b", r"bool get_item\b",
+    ],
+    "store.c": [
+        r"void do_cmd_store\b", r"store_will_buy\b",
+    ],
+    "xtra1.c": [
+        r"void update_stuff\b", r"void redraw_stuff\b", r"void window_stuff\b",
+    ],
+    "xtra2.c": [
+        r"bool set_food\b", r"void verify_panel\b", r"look_mon_desc\b",
+    ],
+    "z-term.c": [
+        r"errr Term_fresh\b", r"errr Term_set_cursor\b", r"errr Term_clear\b",
+        r"errr Term_inkey\b",
+    ],
+}
+
+
+def read_text(path: Path) -> str:
+    return path.read_text(encoding="latin-1", errors="replace")
+
+
+def extract_defines(defines_path: Path, prefix: str) -> dict:
+    out = {}
+    if not defines_path.exists():
+        return out
+    pat = re.compile(rf"^\s*#\s*define\s+({prefix}[A-Za-z0-9_]*)\s+(.+?)(?:/\*.*)?$")
+    for line in read_text(defines_path).splitlines():
+        m = pat.match(line)
+        if m:
+            out[m.group(1)] = m.group(2).strip()
+    return out
+
+
+def extract_edit_names(edit_file: Path) -> list:
+    if not edit_file.exists():
+        return []
+    names = []
+    for line in read_text(edit_file).splitlines():
+        if line.startswith("N:"):
+            parts = line.split(":")
+            if len(parts) >= 3 and parts[2].strip():
+                names.append(parts[2].strip())
+    return names
+
+
+def scaffold_variant(name: str, ref_dir: Path, base_name: str, version: str, macro: str):
+    dst = ROOT / "variant" / name
+    base_dir = ROOT / "variant" / base_name
+    if dst.exists():
+        print(f"ERROR: {dst} already exists. Remove it first or pass --analyze-only.", file=sys.stderr)
+        sys.exit(1)
+
+    (dst / "src").mkdir(parents=True, exist_ok=True)
+    shutil.copytree(base_dir / "tk", dst / "tk")
+    shutil.copytree(ref_dir / "lib", dst / "lib")
+
+    # Remove upstream Makefiles inside lib/
+    for mk in (dst / "lib").rglob("Makefile*"):
+        mk.unlink()
+
+    c_files = []
+    ref_src = ref_dir / "src"
+    for f in sorted(ref_src.iterdir()):
+        if not f.is_file() or f.suffix not in (".c", ".h"):
+            continue
+        if f.name in SKIP_SRC_EXACT or any(f.name.startswith(p) for p in SKIP_SRC_PREFIXES):
+            continue
+        shutil.copy2(f, dst / "src" / f.name)
+        if f.suffix == ".c":
+            c_files.append(f.name)
+
+    (dst / "version.txt").write_text(version, encoding="ascii")
+
+    # Generate clean CMakeLists.txt
+    base_macro = "ZANGBANDTK" if "ZAngband" in base_name else "ANGBANDTK"
+    target_name = re.sub(r"[^a-z0-9_]", "", name.lower()) + "_library"
+    src_lines = []
+    row = []
+    for cf in c_files:
+        row.append(f"${{d}}{cf}")
+        if len(row) == 6:
+            src_lines.append("    " + " ".join(row))
+            row = []
+    if row:
+        src_lines.append("    " + " ".join(row))
+
+    common_extra = "savefile-z.c" if base_macro == "ZANGBANDTK" else "savefile.c"
+    wor_extra = "wor-z.c" if base_macro == "ZANGBANDTK" else "wor.c"
+
+    cmake_txt = f"""SET (d ${{OmnibandTk_SOURCE_DIR}}/src/common/)
+SET (common_SRCS
+    ${{d}}bind.c ${{d}}birth-tnb.c ${{d}}canv-widget.c ${{d}}const.c ${{d}}debug.c
+    ${{d}}describe.c ${{d}}file_character.c ${{d}}icon1.c ${{d}}icon2.c ${{d}}interp1.c
+    ${{d}}interp2.c ${{d}}map.c ${{d}}mon_memory.c ${{d}}plat.c ${{d}}r_info.c ${{d}}{common_extra} ${{d}}setting.c ${{d}}sound.c ${{d}}struct.c
+    ${{d}}town.c ${{d}}util-tnb.c ${{d}}widget.c ${{d}}widget-iso.c ${{d}}{wor_extra} ${{d}}treectrl.c
+)
+
+SET (d src/)
+SET (variant_SRCS
+{chr(10).join(src_lines)}
+)
+
+SET_PROPERTY (
+    DIRECTORY
+    PROPERTY COMPILE_DEFINITIONS
+     ${{PLATFORM}}
+     {base_macro}
+     {macro}
+     ${{SDL_CFLAGS}}
+     ${{TREECTRL_CFLAGS}}
+)
+
+IF (CMAKE_HOST_UNIX)
+\tADD_DEFINITIONS (${{TCL_DEFS}})
+ENDIF (CMAKE_HOST_UNIX)
+
+INCLUDE_DIRECTORIES (
+    src
+    ${{COMMONTK}}/src/common
+    ${{COMMONTK}}/src/common-dll
+    ${{COMMONTK}}/src/misc
+    ${{TREECTRL_HDRS}}
+    ${{DBWIN_HDRS}}
+)
+
+ADD_LIBRARY ({target_name}
+    SHARED
+    ${{OmnibandTk_SOURCE_DIR}}/src/common/main-tnb.c
+    ${{common_SRCS}}
+    ${{variant_SRCS}}
+)
+SET_TARGET_PROPERTIES ({target_name}
+\tPROPERTIES
+\tOUTPUT_NAME angband
+\tPREFIX ""
+)
+
+TARGET_LINK_LIBRARIES ({target_name}
+    common
+    misc
+    ${{TCL_LIBRARY}}
+    ${{TK_LIBRARY}}
+    ${{DBWIN_LIB}}
+    comdlg32
+)
+
+INSTALL (
+\tTARGETS {target_name}
+\tRUNTIME DESTINATION variant/{name}
+)
+"""
+    (dst / "CMakeLists.txt").write_text(cmake_txt, encoding="utf-8")
+    print(f"Scaffolded {dst} ({len(c_files)} .c files, target={target_name}, macros={base_macro}+{macro})")
+
+
+def print_report(name: str, ref_dir: Path, base_name: str, version: str):
+    ref_src = ref_dir / "src"
+    base_src = ROOT / "variant" / base_name / "src"
+    ref_def = ref_src / "defines.h"
+    base_def = base_src / "defines.h"
+
+    print(f"\n=== PORTING REPORT: {name} ({version}) vs {base_name} ===")
+
+    # 1. Version check
+    ver = extract_defines(ref_def, "VERSION_")
+    maj = ver.get("VERSION_MAJOR", "?")
+    mn = ver.get("VERSION_MINOR", "?")
+    pat = ver.get("VERSION_PATCH", "?")
+    vstr = f"{maj}.{mn}.{pat}"
+    want = version.split("r")[0]
+    warn = "  <-- MISMATCH! Update defines.h!" if vstr != want else "  (matches version.txt)"
+    print(f"Version in defines.h : {vstr} (VERSION_STRING={ver.get('VERSION_STRING', '?')}){warn}")
+
+    # 2. Key dimensions
+    for key in ("DUNGEON_HGT", "DUNGEON_WID", "MAX_STORES", "MAX_CLASS", "MAX_RACES"):
+        d = extract_defines(ref_def, key)
+        if key in d:
+            print(f"  {key} = {d[key]}")
+
+    # 3. Diff key macro families
+    for prefix in ("TV_", "RF3_", "RF4_", "RF6_", "TR1_SLAY_", "RBM_"):
+        r_map = extract_defines(ref_def, prefix)
+        b_map = extract_defines(base_def, prefix)
+        added = sorted(set(r_map) - set(b_map))
+        removed = sorted(set(b_map) - set(r_map))
+        if added or removed:
+            print(f"\n[{prefix}*] +{len(added)} / -{len(removed)}")
+            if added:
+                print("  ADDED  :", ", ".join(added[:25]) + (" ..." if len(added) > 25 else ""))
+            if removed:
+                print("  REMOVED:", ", ".join(removed[:25]) + (" ..." if len(removed) > 25 else ""))
+
+    # 4. Features > 0x3F
+    r_feat = extract_defines(ref_def, "FEAT_")
+    b_feat = extract_defines(base_def, "FEAT_")
+    added_feat = sorted(set(r_feat) - set(b_feat))
+    if added_feat:
+        print(f"\n[FEAT_*] +{len(added_feat)} new features:", ", ".join(added_feat[:20]) + (" ..." if len(added_feat) > 20 else ""))
+
+    # 5. Edit files, Races & Classes
+    edit_dir = ref_dir / "lib" / "edit"
+    if edit_dir.exists():
+        edits = sorted(f.name for f in edit_dir.iterdir() if f.suffix == ".txt")
+        print(f"\n[lib/edit] ({len(edits)}): {', '.join(edits)}")
+        races = extract_edit_names(edit_dir / "p_race.txt")
+        classes = extract_edit_names(edit_dir / "p_class.txt")
+        if races:
+            print(f"  Races ({len(races)}): {', '.join(races)}")
+        if classes:
+            print(f"  Classes ({len(classes)}): {', '.join(classes)}")
+
+    # 6. Hook locations in ref_src
+    print("\n[TNB Hook Line Numbers in src/]")
+    for fname, pats in HOOK_TARGETS.items():
+        fpath = ref_src / fname
+        if not fpath.exists():
+            print(f"  {fname}: MISSING")
+            continue
+        lines = read_text(fpath).splitlines()
+        hits = []
+        for p in pats:
+            rx = re.compile(p)
+            for idx, ln in enumerate(lines, 1):
+                if rx.search(ln):
+                    label = p.replace(r"\b", "").split()[-1]
+                    hits.append(f"{label}:{idx}")
+                    break
+        print(f"  {fname:12s} -> {', '.join(hits)}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Scaffold and analyze a new OmnibandTk variant.")
+    ap.add_argument("--name", required=True, help="Target variant folder name, e.g. EyAngbandTk")
+    ap.add_argument("--ref", required=True, help="Reference source directory, e.g. reference/eyangband-0.5.2")
+    ap.add_argument("--base", default="AngbandTk", help="Base variant template (AngbandTk or ZAngbandTk)")
+    ap.add_argument("--version", required=True, help="Version string for version.txt, e.g. 0.5.2r1")
+    ap.add_argument("--macro", help="Compile macro (default: uppercase of --name, e.g. EYANGBANDTK)")
+    ap.add_argument("--analyze-only", action="store_true", help="Print porting report without creating files")
+    args = ap.parse_args()
+
+    ref_dir = (ROOT / args.ref).resolve()
+    if not (ref_dir / "src").exists():
+        print(f"ERROR: {ref_dir / 'src'} not found", file=sys.stderr)
+        sys.exit(1)
+
+    macro = args.macro or re.sub(r"[^A-Z0-9]", "", args.name.upper())
+    if not args.analyze_only:
+        scaffold_variant(args.name, ref_dir, args.base, args.version, macro)
+    print_report(args.name, ref_dir, args.base, args.version)
+
+
+if __name__ == "__main__":
+    main()

@@ -10,6 +10,7 @@
  * included in all such copies.
  */
 
+#define TNB_SOUND_C
 #include <tcl.h>
 #include "angband.h"
 #include "tnb.h"

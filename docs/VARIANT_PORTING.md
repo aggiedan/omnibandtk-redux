@@ -1,5 +1,8 @@
 # OmnibandTk Variant Porting Guide
 
+> **Before starting a new variant port:** Read [`docs/PORTING_WORKFLOW_REMINDERS.md`](PORTING_WORKFLOW_REMINDERS.md) first!
+> If you are starting a new variant import in an already-long conversation, **remind the user to start a fresh chat (or run `/compact`)** to save 60–75% of tokens, and always begin with `python scripts/import_variant.py` + single-target builds + `.\scripts\smoke_test.ps1`.
+
 *Derived from comparing raw upstream ZAngband 2.4.0 (`reference/zangband-2.4.0/src/`) against `variant/ZAngbandTk/src/` (`2.4.0r6`) and auditing `src/common/`.*
 
 ---
@@ -98,11 +101,18 @@ Variant-specific overrides (like `savefile-z.c` / `wor-z.c` for ZAngband, or `mo
 
 ### Adding a Brand-New Variant
 
-1. Copy `variant/AngbandTk/` (for Vanilla-like engines) or `variant/ZAngbandTk/` (for wilderness/realm/quest engines) to `variant/<NewVariantTk>/`.
-2. Drop the new variant's C engine into `variant/<NewVariantTk>/src/` (removing `main.c` and all `main-*.c`).
-3. Add a new compile definition (e.g. `NEWVARIANTTK`) in `variant/<NewVariantTk>/CMakeLists.txt`, register it in `variant/CMakeLists.txt` and root `CMakeLists.txt`'s `FOREACH (_variant ...)` install loop.
-4. Wire the 9 `Bind_*` and 28 `angtk_*` hooks into the engine's `cave.c`, `xtra1.c`, `xtra2.c`, `dungeon.c`, `store.c`, `util.c`, `object1.c`, `spells*.c`, `generate.c`, `load.c`, `save.c`.
-5. Add variant-specific struct/flag adapters in `src/common/` (or dedicated `*-<short>.c` files) and tile/icon config mappings under `variant/<NewVariantTk>/tk/config/`.
+1. Run [`scripts/import_variant.py`](../scripts/import_variant.py) to scaffold `variant/<NewVariantTk>/` (`src/`, `lib/`, `tk/`, `CMakeLists.txt`, `version.txt`) and print a single compact report of version mismatches, macro diffs (`TV_*`, `RF*`, `TR1_*`, `RBM_*`, `FEAT_*`), races/classes, and TNB hook line numbers:
+   ```powershell
+   python scripts/import_variant.py --name <NewVariantTk> --ref reference/<folder> --base <AngbandTk|ZAngbandTk> --version <ver>r1
+   ```
+2. Register `variant/<NewVariantTk>` in `variant/CMakeLists.txt` and root `CMakeLists.txt`'s `FOREACH (_variant ...)` install loop.
+3. Wire the 9 `Bind_*` and 28 `angtk_*` hooks into the engine's `cave.c`, `xtra1.c`, `xtra2.c`, `dungeon.c`, `files.c`, `generate.c`, `init2.c`, `store.c`, `util.c`, `object1.c`, `spells*.c`, `z-term.c`, and `tnb-<short>.c`.
+4. Add variant-specific struct/flag/option adapters in `src/common/` (inheriting `ANGBANDTK` or `ZANGBANDTK` plus `-D<NEWVARIANTTK>`), and update `tk/init-startup.tcl`, `tk/value-manager.tcl`, `tk/config/adamNN-common`, `tk/config/dg32-common`, and `tk/msgs/birth/en.msg`.
+5. Iterate with `--target <target>_library` and verify startup via [`scripts/smoke_test.ps1`](../scripts/smoke_test.ps1):
+   ```powershell
+   .\scripts\smoke_test.ps1 <NewVariantTk>
+   ```
+6. Once passing, run one full `cmake --build --preset mingw32` + `cmake --install build-out` and `.\scripts\smoke_test.ps1 -All`.
 
 ---
 
@@ -149,7 +159,17 @@ Every command that opens an ASCII screen in upstream Angband/Zangband will freez
 - **Savefile browser (`src/common/savefile-*.c`)**: Whenever a variant bumps its savefile version, diff `rd_extra()` byte-for-byte against the engine's `load.c` (a 4-byte shift such as removing `seed_town` corrupts `is_dead` and `turn`), and delete the cached `variant/<Name>/tk/config/savefile` file so `NSChooseGame` re-scans existing saves.
 - **Tile & map configs**: Audit every new/renumbered `FEAT_*` across `variant/<Name>/tk/config/*-assign`, `feature`, and `config-map`, plus new player races in `tk/config/adamNN-common` and `dg32-common`.
 
-### E. Automated Hook Audit Command (PowerShell)
+### E. New Variant & Multi-Version Porting Checklist
+When adding a **brand-new variant** (especially one derived from Vanilla 2.9.3 like `AnimebandTk`) or running **multiple versions of the same variant side-by-side** (like `ZAngbandTk` + `ZAngbandTk-2.4.0`):
+- **`version.txt` vs. `defines.h`:** `tk/init-startup.tcl` strictly verifies `[angband game version]` against `variant/<Name>/version.txt`. If upstream left an older `VERSION_MAJOR`/`MINOR`/`PATCH` in `defines.h` (e.g. Animeband 0.6.1 shipping with `0.6.0a2`), update `defines.h` to match `version.txt`.
+- **Variant name & `[variant ...]` inheritance (`tk/init-startup.tcl`, `src/common/interp2.c`):** Return the new variant's macro string in `interp2.c:IDX_VARIANT`, add it to `variantList` in `tk/init-startup.tcl:variant`, and if it inherits `ANGBANDTK` behavior, add an explicit `if {[variant NEWVARIANTTK]}` block *after* `ANGBANDTK` in `NSInitStartup::InitStartup` to set `Angband(name)` and `Angband(copy)` (otherwise startup/birth screens show `AngbandTk`).
+- **Startup progress & map unlock (`init2.c`, `dungeon.c`):** Wire `angtk_eval("angband_startup", "init_*", NULL)` in `init2.c`, `angtk_eval("angband_load", ...)` in `dungeon.c:play_game()`, and `angtk_widget_lock(FALSE)` / `angtk_widget_lock(TRUE)` around `dungeon()`. Missing these leaves the startup window stuck on `"Initializing arrays..."` and the game widgets locked.
+- **Starting equipment (`src/common/birth-tnb.c:player_outfit()`):** Any variant with extra classes or `p_class.txt` `start_items[]` must guard `player_outfit()` with `#if defined(NEWVARIANTTK)` rather than indexing the 6-class Vanilla `player_init[]` table.
+- **New `TV_*` item tvals (`src/common/interp1.c`, `tk/value-manager.tcl`):** Every new `TV_*` added to `g_tval[]` **must** also be registered with `Manage TV_*` and `groups,k_info` in `tk/value-manager.tcl`, or `NSValueManager::InitModule` aborts startup with `forgot to Manage TV_*`.
+- **Races, classes, and ASCII tile fallback (`tk/config/adamNN-common`, `dg32-common`, `tk/msgs/birth/en.msg`):** Map every new race and class in both `adamNN-common` and `dg32-common`, include the variant in `adamNN-common`'s `ascii-common` fallback check so unmapped monsters/objects/features render cleanly, and add `D_<Race>` / `D_<Class>` descriptions to `tk/msgs/birth/en.msg`.
+- **Side-by-side multi-version pattern:** Keep shared code in `src/common/` by defining a version macro (e.g., `ZANGBAND_262`) only in the newer variant's `CMakeLists.txt`, giving each version its own `variant/<Name>/` folder and unique CMake library target with `OUTPUT_NAME angband`. `tk/boot.tcl` automatically discovers all `variant/*/angband.dll` folders and displays each one's `version.txt` in the Choose Variant picker.
+
+### F. Automated Hook Audit Command (PowerShell)
 Run this after merging upstream C files to immediately spot any file that lost `/* TNB */` hooks compared to the previous committed version:
 
 ```powershell

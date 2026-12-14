@@ -53,7 +53,7 @@
 *All 7 reference variant source trees below were archived from **Nick McConnell's [`AngbandPlus`](https://github.com/NickMcConnell/AngbandPlus)** repository (individual variant authors, changelogs, and original licenses will be credited in `LICENSE.md`, `README.md`, and in-game docs as each variant is integrated):*
 
 - [ ] **Steamband `0.4.1`** (`reference/steamband-0.4.1/`, [`AngbandPlus/tree/Steamband`](https://github.com/NickMcConnell/AngbandPlus/tree/Steamband)) — Victorian steampunk skills/theme
-- [ ] **Animeband `0.6.1`** (`reference/animeband-0.6.1/`, [`AngbandPlus/tree/Animeband`](https://github.com/NickMcConnell/AngbandPlus/tree/Animeband)) — anime-themed Zangband derivative
+- [x] **Animeband `0.6.1`** (`variant/AnimebandTk/`, from [`AngbandPlus/tree/Animeband`](https://github.com/NickMcConnell/AngbandPlus/tree/Animeband)) — anime-themed Angband 2.9.3 derivative (initial port building & launching; ready for playtesting)
 - [ ] **EyAngband `0.5.2`** (`reference/eyangband-0.5.2/`, [`AngbandPlus/tree/EyAngband`](https://github.com/NickMcConnell/AngbandPlus/tree/EyAngband)) — revamped magic, traps, and races
 - [ ] **Sangband `1.0.2`** (`reference/sangband-1.0.2/`, [`AngbandPlus/tree/Sangband`](https://github.com/NickMcConnell/AngbandPlus/tree/Sangband)) — skill-based Angband (final release)
 - [ ] **D11Angband `1.1.0`** (`reference/d11angband-1.1.0/`, [`AngbandPlus/tree/D11Angband`](https://github.com/NickMcConnell/AngbandPlus/tree/D11Angband)) — classic Angband derivative
