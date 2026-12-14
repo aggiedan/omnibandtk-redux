@@ -1122,58 +1122,75 @@ if {[variant OANGBANDTK]} {
 }
 
 if {[variant ANIMEBANDTK]} {
+::msgcat::mcset $loc Sky*Dragon "Sky Dragon"
+::msgcat::mcset $loc Magic*Knight "Magic Knight"
+::msgcat::mcset $loc Chi*Warrior "Chi Warrior"
+
+::msgcat::mcset $loc D_Human\
+"Humans in anime are traditionally weak creatures, and all other races are\
+compared to them. Humans can choose any class, are average at everything,\
+and gain levels faster than any other race. When provoked, however, humans\
+can become nigh invincible."
 ::msgcat::mcset $loc D_Nedian\
-"Nedians are an ancient, technologically gifted humanoid race with sharp\
-minds and keen magical aptitude. They excel as spellcasters and device users\
-while maintaining solid agility."
+"Nedians are pretty folk who look somewhat like elves. They are healers by\
+nature, possessing intrinsic healing powers to aid themselves or others,\
+while still making very decent warriors."
 ::msgcat::mcset $loc D_Saiya-jin\
-"Saiya-jins are a proud warrior race born for battle. Possessing immense\
-strength and constitution, they grow ever stronger through combat and make\
-fearsome Warriors, Chi Warriors, and Sentai."
+"Saiya-jins are a proud warrior race born for battle, with incredible\
+strength, resilience, and combat prowess. Because they constantly shout\
+challenges and cause explosions while fighting, their stealth is miserable.\
+Their strength is sustained."
 ::msgcat::mcset $loc D_Juraian\
-"Juraians are noble, long-lived beings of royal lineage with high stats\
-across the board and strong resistance to corruption. Their power comes with\
-a steeper experience penalty."
+"Juraians are noble, somewhat arrogant intellectuals from the planet Jurai.\
+Smarter and wiser than humans (though not quite as strong), they excel at\
+magic and can channel their ki into a protective aura. Their intelligence\
+and wisdom are sustained."
 ::msgcat::mcset $loc D_Android\
-"Androids are artificial constructs built with reinforced frames and\
-precision targeting systems. Resilient against poison and physical trauma,\
-they excel in combat and technology."
+"Androids are brutishly strong artificial humanoids who calculate with high\
+speed and precision. Their mechanical control grants intrinsic Free Action,\
+and when cornered they carry devastating self-destruct weaponry."
 ::msgcat::mcset $loc D_Ctarl-Ctarl\
-"Ctarl-Ctarls are fierce, beast-blooded spacefaring warriors known for raw\
-physical power, speed, and ferocious melee prowess."
+"Ctarl-Ctarls are fierce half-cat, half-human spacefaring warriors. Light,\
+nimble, and agile, they make excellent rogues and melee fighters, have\
+sustained dexterity, and can unleash a furious flurry of claw strikes."
 ::msgcat::mcset $loc D_Hententmon\
-"Hententmons are bizarre, tentacled anime monsters with strange resistances\
-and unconventional strengths in the dungeon."
+"Hententmons are bizarre, tentacled anime monsters with high strength and\
+dexterity, low charisma, innate resistance to darkness, and surprising\
+stealth."
 ::msgcat::mcset $loc D_Sanjiyan\
-"Sanjiyans are mystical three-eyed immortals gifted with potent magical\
-abilities, high intelligence and wisdom, and supernatural endurance."
-::msgcat::mcset $loc "D_Sky Dragon"\
-"Sky Dragons are mighty draconic beings with towering strength, tough scales,\
-and innate elemental power, balanced by slower experience gain."
+"Sanjiyans are three-eyed elder immortals who excel as scholars, mages, and\
+priests. Weakened in humanoid form with lower saving throws and disarming,\
+they can still unleash demonic fury when needed and can never be blinded."
+::msgcat::mcset $loc D_Sky*Dragon\
+"Sky Dragons are hardy, powerful defenders of the Earth who battle the Land\
+Dragons. They can see invisible creatures, have sustained constitution, and\
+can form magical Kekkais to shift battle into an alternate dimension, though\
+they advance in levels slowly."
 ::msgcat::mcset $loc D_Remnant\
-"Remnants are elusive, otherworldly beings with sharp wits, stealth, and\
-strong affinity for arcane devices and spells."
+"Remnants are guardians of the Earth who repel demons from other dimensions.\
+Though they require more experience to advance, they see invisible creatures,\
+resist light, and wield unpredictable powers."
 ::msgcat::mcset $loc D_Moogle\
-"Moogles are small, nimble, and lucky creatures with high dexterity, stealth,\
-and disarming skill, making them natural Rogues and spellcasters, kupo!"
-::msgcat::mcset $loc D_Sentai\
-"Sentai are costumed heroes of justice who fight evil with heroic melee\
-techniques, teamwork spirit, and signature finishing moves."
-::msgcat::mcset $loc D_Cosplayer\
-"Cosplayers draw power from anime costumes and outfits, adapting their\
-abilities and resistances to whatever role they dress for."
+"Moogles are small, peace-loving creatures from the Final Fantasy world with\
+high dexterity, stealth, and searching skill. Resistant to poison, they can\
+dance with unexpected results when cornered, kupo!"
+
 ::msgcat::mcset $loc D_Student\
-"Students study specialized schoolbooks and campus techniques, combining\
-versatile utility magic with resourceful survival skills."
-::msgcat::mcset $loc "D_Magic Knight"\
-"Magic Knights blend martial swordsmanship with elemental combat spells,\
-standing toe-to-toe with monsters while wielding arcane might."
-::msgcat::mcset $loc "D_Chi Warrior"\
-"Chi Warriors channel inner ki energy into devastating unarmed strikes,\
-energy blasts, and heightened physical reflexes."
+"A Student is a magical class that starts weak in combat and general skills\
+but grows tremendously powerful later on. Using Charisma-based mana,\
+Students can transform into magical heroes and are adept at piloting mechas."
+::msgcat::mcset $loc D_Magic*Knight\
+"A Magic Knight blends warrior and student, bound to an evolving sword\
+branded by their fighting style. They gain three intrinsic powers tied to\
+their style, cast Intelligence-based spells, and are adept at piloting mechas."
+::msgcat::mcset $loc D_Chi*Warrior\
+"Chi Warriors are martial artists who fight with bare hands and inner ki\
+instead of weapons or shields. They learn techniques from parchments and can\
+swap their active techniques to fit the situation."
 ::msgcat::mcset $loc D_Ninja\
-"Ninjas are masters of stealth, shuriken throwing, and shadow techniques,\
-striking swiftly from the darkness."
+"Ninjas are masters of stealth, illusion, and combat jutsus. Traveling light\
+with a small 12-slot pouch, they rely on Constitution and swift strikes from\
+the shadows."
 }
 
 # Misc prompts in the character info window

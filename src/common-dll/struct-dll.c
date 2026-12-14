@@ -818,17 +818,22 @@ int Struct_Flags(Tcl_Interp *interp, StructType *typePtr, int elemIndex,
 	/* Access the field data */
 	data = (unsigned char *) elem + fieldPtr->fOffset;
 
+	int maxBits = 0;
+
 	/* Verify the field type */
 	switch (fieldPtr->type)
 	{
 		case FLD_FLAGS8:
 			flags = *(unsigned char *) data;
+			maxBits = 8;
 			break;
 		case FLD_FLAGS16:
 			flags = *(unsigned short *) data;
+			maxBits = 16;
 			break;
 		case FLD_FLAGS32:
 			flags = *(unsigned long *) data;
+			maxBits = 32;
 			break;
 
 		default:
@@ -856,9 +861,9 @@ int Struct_Flags(Tcl_Interp *interp, StructType *typePtr, int elemIndex,
 	/* Create an empty list object */
 	listObjPtr = Tcl_NewListObj(0, NULL);
 
-	for (i = 0; fieldNames[i]; i++)
+	for (i = 0; i < maxBits && fieldNames[i]; i++)
 	{
-		if (flags & (1L << i))
+		if (flags & (1UL << i))
 		{
 			Tcl_ListObjAppendElement(interp, listObjPtr,
 				Tcl_NewStringObj(fieldNames[i], -1));

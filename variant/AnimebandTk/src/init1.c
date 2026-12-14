@@ -157,7 +157,8 @@ cptr r_info_flags1[] =
 	"DROP_GOOD",
 	"DROP_GREAT",
 	"DROP_USEFUL",
-	"DROP_CHOSEN"
+	"DROP_CHOSEN",
+	NULL /* TNB */
 };
 
 /*
@@ -196,7 +197,8 @@ cptr r_info_flags2[] =
 	"BRAIN_5",
 	"BRAIN_6",
 	"BRAIN_7",
-	"BRAIN_8"
+	"BRAIN_8",
+	NULL /* TNB */
 };
 
 /*
@@ -235,7 +237,8 @@ cptr r_info_flags3[] =
 	"NO_FEAR",
 	"NO_STUN",
 	"NO_CONF",
-	"NO_SLEEP"
+	"NO_SLEEP",
+	NULL /* TNB */
 };
 
 /*
@@ -274,7 +277,8 @@ cptr r_info_flags4[] =
 	"BR_RADI",
 	"XXX6X4",
 	"XXX7X4",
-	"XXX8X4"
+	"XXX8X4",
+	NULL /* TNB */
 };
 
 /*
@@ -313,7 +317,8 @@ cptr r_info_flags5[] =
 	"BLIND",
 	"CONF",
 	"SLOW",
-	"HOLD"
+	"HOLD",
+	NULL /* TNB */
 };
 
 /*
@@ -352,7 +357,8 @@ cptr r_info_flags6[] =
 	"S_HI_UNDEAD",
 	"S_HI_DRAGON",
 	"S_WRAITH",
-	"S_UNIQUE"
+	"S_UNIQUE",
+	NULL /* TNB */
 };
 
 
@@ -390,6 +396,7 @@ static cptr r_info_flags7[] =
 	"XXX29X7",
 	"XXX30X7",
 	"XXX31X7",
+	NULL /* TNB */
 };
 
 static cptr r_info_flags8[] =
@@ -426,6 +433,7 @@ static cptr r_info_flags8[] =
 	"XXX29X8",
 	"XXX30X8",
 	"XXX31X8",
+	NULL /* TNB */
 };
 
 
@@ -465,7 +473,8 @@ cptr k_info_flags1[] =
 	"BRAND_ACID",
 	"BRAND_ELEC",
 	"BRAND_FIRE",
-	"BRAND_COLD"
+	"BRAND_COLD",
+	NULL /* TNB */
 };
 
 /*
@@ -504,7 +513,8 @@ cptr k_info_flags2[] =
 	"RES_NEXUS",
 	"RES_NETHR",
 	"RES_CHAOS",
-	"RES_DISEN"
+	"RES_DISEN",
+	NULL /* TNB */
 };
 
 /*
@@ -543,7 +553,8 @@ cptr k_info_flags3[] =
 	"XXX7",
 	"LIGHT_CURSE",
 	"HEAVY_CURSE",
-	"PERMA_CURSE"
+	"PERMA_CURSE",
+	NULL /* TNB */
 };
 
 
@@ -639,7 +650,8 @@ static cptr c_info_flags[] =
 	"XXX29",
 	"XXX30",
 	"XXX31",
-	"XXX32"
+	"XXX32",
+	NULL /* TNB */
 };
 
 

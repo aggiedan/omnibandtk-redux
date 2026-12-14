@@ -74,6 +74,17 @@ set loc en
 ::msgcat::mcset $loc HEAVY_CURSE "Heavily Cursed"
 ::msgcat::mcset $loc PERMA_CURSE "Permanently Cursed"
 
+if {[variant ANIMEBANDTK]} {
+::msgcat::mcset $loc SLAY_SENTAI "Slay Sentai"
+::msgcat::mcset $loc SLAY_JELLY "Slay Jelly"
+::msgcat::mcset $loc SLAY_MECHA "Slay Mecha"
+::msgcat::mcset $loc BRAND_POIS "Poison Brand"
+::msgcat::mcset $loc SUMMON "Summons Monsters"
+::msgcat::mcset $loc NO_EAT "Inedible"
+::msgcat::mcset $loc DUST "Dusts Foes"
+::msgcat::mcset $loc COOKABLE "Cookable"
+}
+
 if {[variant ZANGBANDTK]} {
 # Flags spelled differently
 ::msgcat::mcset $loc RES_CONF "Resist Confusion"
