@@ -593,8 +593,10 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	{
 		/* Describe the "quality" */
 		if (flags2 & (RF2_SMART)) roff_lappend("type", "intelligent");
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
         if (flags4 & (RF4_ELDRITCH_HORROR)) roff_lappend("type", "sanity-blasting");
+#elif defined(ZANGBANDTK)
+        if (flags2 & (RF2_ELDRITCH_HORROR)) roff_lappend("type", "sanity-blasting");
 #endif /* ZANGBANDTK */
 		if (flags3 & (RF3_ANIMAL)) roff_lappend("type", "animal");
 		if (flags3 & (RF3_EVIL)) roff_lappend("type", "evil");

@@ -132,7 +132,7 @@ static t_field struct_cave_type[] = {
 static t_field struct_feature_type[] = {
 {FIELD_DESC(name, feature_type), NAME_TEXT_TYPE, EDIT_NO},
 {FIELD_DESC(text, feature_type), NAME_TEXT_TYPE, EDIT_NO},
-#if !defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
 {FIELD_DESC(mimic, feature_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(extra, feature_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(unused, feature_type), FLD_INT16, EDIT_NO},
@@ -400,7 +400,7 @@ static t_field struct_object_type[] = {
 { FIELD_DESC(discount, object_type), FLD_INT8U, EDIT_YES, 0, 100 },
 { FIELD_DESC(number, object_type), FLD_INT8U, EDIT_YES, 0, UCHAR_MAX },
 { FIELD_DESC(weight, object_type), FLD_INT16, EDIT_YES, SHRT_MIN, SHRT_MAX },
-#if !defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
 { FIELD_DESC(name1, object_type), FLD_INT8U, EDIT_NO },
 { FIELD_DESC(name2, object_type), FLD_INT8U, EDIT_NO },
 { FIELD_DESC(xtra1, object_type), FLD_INT8U, EDIT_NO },
@@ -450,11 +450,9 @@ static t_field struct_player_type[] =
 { FIELD_DESC(py, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(px, player_type), FLD_INT16, EDIT_NO},
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(KANGBANDTK) || defined(ZANGBANDTK)
-#if !defined(ZANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
 { FIELD_DESC(oldpy, player_type), FLD_INT16, EDIT_YES, 1, DUNGEON_HGT - 1},
 { FIELD_DESC(oldpx, player_type), FLD_INT16, EDIT_YES, 1, DUNGEON_WID - 1},
-#endif
 #endif /* KANGBANDTK */
 
 { FIELD_DESC(psex, player_type), FLD_INT8U, EDIT_NO},
@@ -509,6 +507,10 @@ static t_field struct_player_type[] =
 #if defined(ZANGBANDTK)
 { FIELD_DESC(lev, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(town_num, player_type), FLD_INT16, EDIT_NO},
+#if !defined(ZANGBAND_262)
+{ FIELD_DESC(arena_number, player_type), FLD_INT16, EDIT_NO},
+{ FIELD_DESC(inside_arena, player_type), FLD_INT16, EDIT_NO},
+#endif
 { FIELD_DESC(inside_quest, player_type), FLD_INT16, EDIT_NO},
 
 { FIELD_DESC(wilderness_x, player_type), FLD_INT32, EDIT_YES, 0, 9},
@@ -524,8 +526,13 @@ static t_field struct_player_type[] =
 { FIELD_DESC(csp_frac, player_type), FLD_INT16U, EDIT_NO},
 
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 { FIELD_DESC(max_lev, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(max_depth, player_type), FLD_INT16, EDIT_NO},
+#else
+{ FIELD_DESC(max_plv, player_type), FLD_INT16, EDIT_NO},
+{ FIELD_DESC(max_dlv, player_type), FLD_INT16, EDIT_NO},
+#endif
 #endif /* ZANGBANDTK */
 
 { FIELD_DESC(stat_max, player_type), FLD_CALLBACK, EDIT_CALLBACK, FIELD_SIZE(stat_max, player_type), 0, struct_get_player_type_stat},
@@ -690,7 +697,7 @@ static t_field struct_player_type[] =
 
 { FIELD_DESC(new_spells, player_type), FLD_INT16, EDIT_NO},
 
-#if !defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
 { FIELD_DESC(old_spells, player_type), FLD_INT16, EDIT_NO},
 
 { FIELD_DESC(old_cumber_armor, player_type), FLD_BOOL, EDIT_YES},
@@ -703,7 +710,7 @@ static t_field struct_player_type[] =
 { FIELD_DESC(old_view, player_type), FLD_INT16, EDIT_NO},
 
 { FIELD_DESC(old_food_aux, player_type), FLD_INT16, EDIT_NO},
-#endif /* !ZANGBANDTK */
+#endif /* !ZANGBAND_262 */
 
 { FIELD_DESC(cumber_armor, player_type), FLD_BOOL, EDIT_YES},
 { FIELD_DESC(cumber_glove, player_type), FLD_BOOL, EDIT_YES},
@@ -751,7 +758,11 @@ static t_field struct_player_type[] =
 { FIELD_DESC(resist_fear, player_type), FLD_BOOL, EDIT_YES},
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 { FIELD_DESC(resist_confu, player_type), FLD_BOOL, EDIT_YES},
+#else
+{ FIELD_DESC(resist_conf, player_type), FLD_BOOL, EDIT_YES},
+#endif
 { FIELD_DESC(resist_sound, player_type), FLD_BOOL, EDIT_YES},
 #endif /* ZANGBANDTK */
 #if !defined(OANGBANDTK)
@@ -776,7 +787,11 @@ static t_field struct_player_type[] =
 { FIELD_DESC(resist_shard, player_type), FLD_BOOL, EDIT_YES},
 { FIELD_DESC(resist_nexus, player_type), FLD_BOOL, EDIT_YES},
 { FIELD_DESC(resist_blind, player_type), FLD_BOOL, EDIT_YES},
+#if defined(ZANGBAND_262)
 { FIELD_DESC(resist_nethr, player_type), FLD_BOOL, EDIT_YES},
+#else
+{ FIELD_DESC(resist_neth, player_type), FLD_BOOL, EDIT_YES},
+#endif
 { FIELD_DESC(resist_fear, player_type), FLD_BOOL, EDIT_YES},
 
 { FIELD_DESC(reflect, player_type), FLD_BOOL, EDIT_YES},
@@ -875,8 +890,13 @@ static t_field struct_player_type[] =
 { FIELD_DESC(num_blow, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(num_fire, player_type), FLD_INT16, EDIT_NO},
 
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
+{ FIELD_DESC(tval_xtra, player_type), FLD_INT8U, EDIT_NO},
+{ FIELD_DESC(tval_ammo, player_type), FLD_INT8U, EDIT_CALLBACK, 0, 0, struct_get_ARRAY_tval},
+#else
 { FIELD_DESC(ammo_mult, player_type), FLD_INT8U, EDIT_NO},
 { FIELD_DESC(ammo_tval, player_type), FLD_INT8U, EDIT_CALLBACK, 0, 0, struct_get_ARRAY_tval},
+#endif
 
 { FIELD_DESC(pspeed, player_type), FLD_INT16, EDIT_NO},
 
@@ -891,7 +911,14 @@ static t_field struct_player_type[] =
 { FIELD_DESC(pet_follow_distance, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(pet_open_doors, player_type), FLD_INT8U, EDIT_NO},
 { FIELD_DESC(pet_pickup_items, player_type), FLD_INT8U, EDIT_NO},
+#if !defined(ZANGBAND_262)
+{ FIELD_DESC(exit_bldg, player_type), FLD_INT8U, EDIT_NO},
+{ FIELD_DESC(leftbldg, player_type), FLD_INT8U, EDIT_NO},
+#endif
 { FIELD_DESC(leaving, player_type), FLD_BOOL, EDIT_NO},
+#if !defined(ZANGBAND_262)
+{ FIELD_DESC(leaving_dungeon, player_type), FLD_BOOL, EDIT_NO},
+#endif
 #endif /* ZANGBANDTK */
 
 { NULL, 0, 0, 0, 0, 0, 0, NULL }
@@ -1147,7 +1174,7 @@ static t_field struct_quest_type[] = {
 
 #endif /* KANGBANDTK */
 
-#if defined(KANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
 
 static t_field struct_building_type[] = {
 { FIELD_DESC(name, building_type), FLD_STRING, EDIT_NO},
@@ -1156,7 +1183,7 @@ static t_field struct_building_type[] = {
 { NULL, 0, 0, 0, 0, 0, 0, NULL }
 };
 
-#endif /* KANGBANDTK */
+#endif /* KANGBANDTK || ZANGBAND 2.4.0 */
 
 #if defined(KANGBANDTK) || defined(ZANGBANDTK)
 
@@ -1187,7 +1214,7 @@ static Tcl_Obj *struct_get_quest_type_name(Tcl_Interp *interp, t_field *info,
 		p_ptr->inside_quest = q_idx;
 
 		/* Get the quest text */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 		process_dungeon_file("q_info.txt", INIT_SHOW_TEXT);
 #else
 		init_flags = INIT_SHOW_TEXT;
@@ -2238,7 +2265,7 @@ int struct_info_monster_type(Tcl_Interp *interp, StructType *typePtr,
 
 		case 3: /* look_mon_desc */
 		{
-#if defined(ZANGBANDTK) || defined(OANGBANDTK)
+#if defined(ZANGBAND_262) || defined(OANGBANDTK)
 			resultObjPtr = ExtToUtf_NewStringObj(look_mon_desc(m_idx), -1);
 #else
 			char m_desc[80];
@@ -2358,7 +2385,7 @@ int struct_info_quest_type(Tcl_Interp *interp, StructType *typePtr,
 			p_ptr->inside_quest = q_idx;
 
 			/* Get the quest text */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 			process_dungeon_file("q_info.txt", INIT_SHOW_TEXT);
 #else
 			init_flags = INIT_SHOW_TEXT;
@@ -2515,7 +2542,7 @@ void struct_init(void)
 	type.matchProc = NULL;
 	Struct_AddType(g_interp, &type);
 
-#if defined(KANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
 	type.name = "building_type";
 	type.elem = (unsigned char *) building;
 	type.elem_size = sizeof(building_type);
@@ -2525,7 +2552,7 @@ void struct_init(void)
 	type.findProc = NULL;
 	type.matchProc = NULL;
 	Struct_AddType(g_interp, &type);
-#endif /* KANGBANDTK */
+#endif /* KANGBANDTK || ZANGBAND 2.4.0 */
 
 #if defined(KANGBANDTK) || defined(ZANGBANDTK)
 

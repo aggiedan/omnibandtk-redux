@@ -138,7 +138,7 @@ static ConstType s_const_init[] = {
 	CONST_INT(FEAT_BROKEN),
 	CONST_INT(FEAT_LESS),
 	CONST_INT(FEAT_MORE),
-#if !defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
 	CONST_INT(FEAT_DOOR_HEAD),
 #else
 	{"FEAT_DOOR_HEAD", CONST_TYPE_INT, (ClientData) FEAT_OPEN},
@@ -149,7 +149,7 @@ static ConstType s_const_init[] = {
 	CONST_INT(FEAT_QUARTZ_K),
 	CONST_INT(FEAT_WALL_EXTRA),
 	CONST_INT(FEAT_PERM_EXTRA),
-#if !defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
 	CONST_INT(FEAT_SHOP_HEAD),
 	CONST_INT(FEAT_SHOP_TAIL),
 	{"FEAT_HOME", CONST_TYPE_INT, (ClientData) (FEAT_SHOP_HEAD + STORE_HOME)},
@@ -162,7 +162,7 @@ static ConstType s_const_init[] = {
 #if defined(KANGBANDTK) || defined(ZANGBANDTK)
 	CONST_INT(FEAT_TREES),
 	CONST_INT(FEAT_GRASS),
-#if defined(KANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
 	CONST_INT(FEAT_QUEST_ENTER),
 	CONST_INT(FEAT_QUEST_EXIT),
 	CONST_INT(FEAT_QUEST_DOWN),

@@ -43,12 +43,25 @@ proc Boot::Boot {} {
 	set glob [glob -nocomplain -types d -directory [file join $Priv(root) variant] *]
 	set glob [lsort -dictionary $glob]
 	set Priv(variant,name) {}
+	set Priv(variant,label) {}
 	set Priv(variant,shlib) {}
 	foreach path $glob {
 		set shlib [file join $path angband[info sharedlibextension]]
 		if {[file exists $shlib]} {
-			lappend Priv(variant,name) [file tail $path]
+			set name [file tail $path]
+			lappend Priv(variant,name) $name
 			lappend Priv(variant,shlib) $shlib
+			set label $name
+			set vfile [file join $path version.txt]
+			if {[file exists $vfile]} {
+				set chan [open $vfile]
+				set ver [string trim [gets $chan]]
+				close $chan
+				if {$ver ne ""} {
+					set label "$name ($ver)"
+				}
+			}
+			lappend Priv(variant,label) $label
 		}
 	}
 
@@ -231,7 +244,7 @@ proc Boot::ChooseVariant {} {
 	listbox $frame.listbox -width 35 -height 6 \
 		-yscrollcommand "$frame.yscroll set" \
 		-borderwidth 0 -highlightthickness 0 -background White \
-		-listvariable ::Boot::Priv(variant,name)
+		-listvariable ::Boot::Priv(variant,label)
 	scrollbar $frame.yscroll -orient vertical -command "$frame.listbox yview"
 	pack $frame.listbox $frame.yscroll -side left -fill y
 

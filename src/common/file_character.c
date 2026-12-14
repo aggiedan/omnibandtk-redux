@@ -816,10 +816,10 @@ errr file_character(cptr name, bool full)
 	fprintf(fff, "\n Hard Quests:        %s", ironman_hard_quests ? "ON" : "OFF");
 	fprintf(fff, "\n Num. Random Quests: %d", number_of_quests());
 	fprintf(fff, "\n Nightmare Mode:     %s", ironman_nightmare ? "ON" : "OFF");
-	fprintf(fff, "\n Recall Depth:       Level %d (%d')\n", p_ptr->max_depth,
-		50 * p_ptr->max_depth);
+	fprintf(fff, "\n Recall Depth:       Level %d (%d')\n", p_ptr_max_depth,
+		50 * p_ptr_max_depth);
 
-	if (p_ptr->noscore)
+	if (p_ptr_noscore)
 		fprintf(fff, "\n You have done something illegal.");
 
 	if (stupid_monsters)
@@ -992,7 +992,7 @@ errr file_character(cptr name, bool full)
 	/* Print all homes in the different towns */
 	for (j = 1; j < max_towns; j++)
 	{
-		store_type *st_ptr = &town[j].store[BUILD_STORE_HOME];
+		store_type *st_ptr = &town[j].store[STORE_HOME];
 		
 		/* Ignore empty Home */
 		if (!st_ptr->stock_num) continue;

@@ -969,7 +969,11 @@ static errr rd_savefile_new_aux(void)
 		rd_s32b(&wild_y_size);
 
 		/* Incompatible save files */
+#if defined(ZANGBAND_262)
 		if ((wild_x_size > max_wild_size) || (wild_y_size > max_wild_size))
+#else
+		if ((wild_x_size > max_wild_x) || (wild_y_size > max_wild_y))
+#endif
 		{
 			dbwin("Wilderness is too big (%u/%u)!\n", wild_x_size, wild_y_size);
 			return (23);

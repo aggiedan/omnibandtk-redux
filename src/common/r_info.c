@@ -659,8 +659,10 @@ long angtk_roff(int r_idx, char *buffer)
 		}
 
 		/* Describe the "quality" */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
         if (flags4 & (RF4_ELDRITCH_HORROR)) roff2(" sanity-blasting");
+#elif defined(ZANGBANDTK)
+        if (flags2 & (RF2_ELDRITCH_HORROR)) roff2(" sanity-blasting");
 #endif /* ZANGBANDTK */
 		if (flags3 & (RF3_ANIMAL)) roff2(" natural");
 		if (flags3 & (RF3_EVIL)) roff2(" evil");

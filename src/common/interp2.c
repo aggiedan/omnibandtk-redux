@@ -204,7 +204,7 @@ objcmd_building(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CO
 
 #endif /* KANGBANDTK */
 
-#if defined(KANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
 
 /* This is an information block set in building.c */
 _buildingdata g_buildingdata = {0};
@@ -675,7 +675,7 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 
 			/* Get the feature index */
 			feat = cave_feat(y, x);
-#if !defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
 			feat = f_info[feat].mimic;
 #endif
 #if defined(KANGBANDTK)
@@ -685,10 +685,22 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			}
 #endif /* KANGBANDTK */
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 			if (SetArrayValueLong(varName, "special", tnb_area(y, x)->fld_idx) != TCL_OK)
 			{
 				return TCL_ERROR;
 			}
+#else
+			if (SetArrayValueLong(varName, "special", cave[y][x].special) != TCL_OK)
+			{
+				return TCL_ERROR;
+			}
+			/* XXX Hack -- Get the "mimic" index */
+			if (cave[y][x].mimic)
+			{
+				feat = cave[y][x].mimic;
+			}
+#endif
 #endif /* ZANGBANDTK */
 
 			if (SetArrayValueLong(varName, "f_idx", feat) != TCL_OK)
@@ -2111,7 +2123,7 @@ static bool highscore_tester_race(high_score *the_score)
  * show_highclass - selectively list highscores based on class
  * -KMW-
  */
-#if defined(KANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
 void show_highclass(int building)
 {
 	char *title;
@@ -2255,7 +2267,7 @@ static bool highscore_tester_race(high_score * the_score)
  * show_highclass - selectively list highscores based on class
  * -KMW-
  */
-#if defined(KANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
 void show_highclass(int building)
 {
 	char *title = "Unknown building number!";
@@ -2676,7 +2688,7 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			}
 			if (highscore_predict || (objC == 4))
 			{
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 				predict_score_tnb(&the_score);
 #elif defined(OANGBANDTK)
 				WIPE(&the_score, high_score);
@@ -3984,7 +3996,7 @@ objcmd_macro(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			}
 
 			/* Create an empty (normal) macro */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 			macro_add(buf, "");
 #else
 			macro_add(buf, "", FALSE);
@@ -4243,7 +4255,11 @@ objcmd_mindcraft(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 	{
 		case IDX_GET: /* get */
 			listObjPtr = Tcl_NewListObj(0, NULL);
+#if defined(ZANGBAND_262)
 			for (i = 0; i < MINDCRAFT_MAX; i++)
+#else
+			for (i = 0; i < MAX_MINDCRAFT_POWERS; i++)
+#endif
 			{
 				pow_ptr = &mindcraft_powers[i];
 /*				if (pow_ptr->min_lev > p_ptr->lev) break; */
@@ -4264,7 +4280,11 @@ objcmd_mindcraft(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			{
 				return TCL_ERROR;
 			}
+#if defined(ZANGBAND_262)
 			if (i < 0 || i >= MINDCRAFT_MAX)
+#else
+			if (i < 0 || i >= MAX_MINDCRAFT_POWERS)
+#endif
 			{
 				return TCL_ERROR;
 			}

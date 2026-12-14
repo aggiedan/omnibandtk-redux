@@ -212,7 +212,7 @@ static int object_useable_chance(object_type *o_ptr)
 #endif
 
 	/* Hack -- use artifact level instead */
-#if !defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
 	if (artifact_p(o_ptr))
 		lev = a_info[o_ptr->name1].level;
 #endif
@@ -880,7 +880,7 @@ bool make_fake_artifact(object_type *o_ptr, int name1)
 	object_prep(o_ptr, i);
 
 	/* Save the name */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 	o_ptr->flags1 = a_ptr->flags1;
 	o_ptr->flags2 = a_ptr->flags2;
 	o_ptr->flags3 = a_ptr->flags3 | TR3_INSTA_ART;

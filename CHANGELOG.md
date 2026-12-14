@@ -13,6 +13,11 @@ In-game changelogs are also available under **Help → Changes** in each variant
   - Re-wired and audited all OmnibandTk UI, modal window, store, haggling, spellbook, targeting, spell/projectile animation (`spells1.c`, `attack.c`), live food bar (`set_food` → `KEYWORD_PY_FOOD`), torchlight/map-update, sound (`o110_sound_bridge`), and clean-exit hooks across the Oangband 1.1.0 source files.
   - Updated `tk/options.tcl` (`fast_flow` removed, `carry_query_flag`/`floor_query_flag` → `query_floor`), `variant/OAngbandTk/tk/config/feature` (monster trap features `80..95`), and character icons/birth description for the new `Beorning` race (`tk/msgs/birth/en.msg`, `tk/config/adamNN-common`, `tk/config/dg32-common`), and updated in-game changelog (`variant/OAngbandTk/tk/doc/changes.html`).
 
+### ZAngbandTk-2.4.0 (2.4.0r6 — Side-by-Side Classic Version)
+- Restored the classic **ZAngbandTk 2.4.0r6** as a side-by-side selectable variant (`variant/ZAngbandTk-2.4.0/`, CMake target `zangband240_library`) alongside **ZAngbandTk 2.6.2r1**.
+- Guarded Zangband 2.6.2-only code paths across `src/common/` with `#if defined(ZANGBAND_262)` so both ZAngband versions share the same common frontend layer cleanly with zero duplicated files.
+- Updated the Choose Variant launcher (`tk/boot.tcl`) to read each variant's `version.txt` and display version numbers in the picker (e.g., `ZAngbandTk (2.6.2r1)` and `ZAngbandTk-2.4.0 (2.4.0r6)`).
+
 ### ZAngbandTk 2.6.2r1
 - **Engine Upgrade (Zangband 2.4.0 → 2.6.2):**
   - Ported Zangband 2.6.2 (`fields.c`, `wild.h`, `wild1.c`, `wild2.c`), introducing the fields engine, fractal scrolling wilderness generator, and the new `Ghoul` race.

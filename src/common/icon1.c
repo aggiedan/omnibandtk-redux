@@ -303,13 +303,18 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 	/* Feature */
 	feat = cave_feat(y, x);
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 	{
 		extern int tnb_field_feat(int ry, int rx);
 		int ffeat = tnb_field_feat(y, x);
 		if (ffeat) feat = ffeat;
 	}
 #else
+#if defined(ZANGBANDTK)
+	/* Apply "mimic" field */
+	if (cave[y][x].mimic)
+		feat = cave[y][x].mimic;
+#endif /* ZANGBANDTK */
 	/* Apply mimic field */
 	feat = f_info[feat].mimic;
 #endif
@@ -369,12 +374,12 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 	{
 		/* Memorized (or currently seen in Zangband 2.6.2) grids */
 		if ((info & (CAVE_MARK))
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 		    || (((info & (CAVE_LITE)) ||
 		         ((info & (CAVE_GLOW)) &&
 		          (info & (CAVE_VIEW)))) &&
 		        !p_ptr->blind)
-#endif /* ZANGBANDTK */
+#endif /* ZANGBAND_262 */
 		   )
 		{
 			/* Remember the feature index */
@@ -444,7 +449,7 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 		}
 	}
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 	/* Update Tk lighting level from Zangband 2.6.2 CAVE_LITE / CAVE_VIEW / CAVE_GLOW */
 	{
 		int torch = (info & (CAVE_LITE | CAVE_MNLT)) ? 1 : 0;
@@ -457,7 +462,7 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 			angtk_view_wall(y, x, info, torch);
 		}
 	}
-#endif /* ZANGBANDTK */
+#endif /* ZANGBAND_262 */
 }
 
 /*
@@ -767,7 +772,7 @@ void get_display_info(int y, int x, t_display *displayPtr)
 		if (dark == GRID_LITE_TORCH)
 		{
 			/* Calculate distance from py,px */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 			dark = MAX(ABS(x - (p_ptr_px - min_wid)), ABS(y - (p_ptr_py - min_hgt))) - 1;
 #else
 			dark = MAX(ABS(x - p_ptr_px), ABS(y - p_ptr_py)) - 1;
@@ -902,7 +907,12 @@ bool is_wall(int y, int x)
 {
 	int f_idx = cave_feat(y, x);
 
-#if !defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
+	/* Apply "mimic" field */
+	if (cave[y][x].mimic)
+		f_idx = cave[y][x].mimic;
+#endif
+#if !defined(ZANGBAND_262)
 	/* Apply mimic field */
 	f_idx = f_info[f_idx].mimic;
 #endif
@@ -920,14 +930,19 @@ bool is_door(int y, int x)
 {
 	int f_idx = cave_feat(y, x);
 
-#if !defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
+	/* Apply "mimic" field */
+	if (cave[y][x].mimic)
+		f_idx = cave[y][x].mimic;
+#endif
+#if !defined(ZANGBAND_262)
 	/* Apply mimic field */
 	f_idx = f_info[f_idx].mimic;
 #endif
 
 	if (f_idx == FEAT_OPEN || f_idx == FEAT_BROKEN)
 		return TRUE;
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 	if (field_is_type(&tnb_area(y, x)->fld_idx, FTYPE_DOOR))
 		return TRUE;
 #else
@@ -1309,7 +1324,7 @@ void angtk_cave_changed(void)
 	}
 }
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 void angtk_wild_moved(void)
 {
 	DoubleLink *link;
@@ -1325,7 +1340,7 @@ void angtk_wild_moved(void)
 		}
 	}
 }
-#endif /* ZANGBANDTK */
+#endif /* ZANGBAND_262 */
 
 /*
  * Updates knowledge about a grid, including shape.
@@ -1448,13 +1463,18 @@ void set_grid_assign(int y, int x)
 	/* Paranoia */
 	if (g_icon_map[ICON_LAYER_1][0] == NULL) return;
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 	{
 		extern int tnb_field_feat(int ry, int rx);
 		int ffeat = tnb_field_feat(y, x);
 		if (ffeat) feat = ffeat;
 	}
 #else
+#if defined(ZANGBANDTK)
+	/* Apply "mimic" field */
+	if (cave[y][x].mimic)
+		feat = cave[y][x].mimic;
+#endif /* ZANGBANDTK */
 	/* Apply mimic field */
 	feat = f_info[feat].mimic;
 #endif

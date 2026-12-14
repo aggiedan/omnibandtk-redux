@@ -3035,3 +3035,11 @@ Populated the previously blank birth-screen descriptions for Kobold, Maia,
 Ent, Wraith, Illusionist, and Druid in tk/msgs/birth/en.msg based on
 Kangband 2.9.3r1's p_race.txt and p_class.txt mechanics.
 .stop
+
+.date 2026
+.type feature
+Restored ZAngbandTk-2.4.0 (2.4.0r6) as a side-by-side selectable variant
+alongside ZAngbandTk (2.6.2r1) by guarding 2.6.2-only code in src/common/
+with ZANGBAND_262, and updated tk/boot.tcl to show each variant's version.txt
+in the Choose Variant launcher.
+.stop

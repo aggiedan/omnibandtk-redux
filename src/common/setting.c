@@ -218,7 +218,11 @@ static int SettingProc_hitpoint_warn(SettingParam *param)
 #define cheat_variable(i) op_ptr->opt[OPT_CHEAT+i]
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 #define cheat_variable(i) p_ptr->options[i]
+#else
+#define cheat_variable(i) (*cheat_info[i].o_var)
+#endif
 #endif /* ZANGBANDTK */
 
 /* Setting callback for cheating options */
@@ -250,7 +254,12 @@ static int SettingProc_cheat(SettingParam *param)
 			}
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 			if (value) p_ptr->noscore |= 0x00FF;
+#else
+			noscore |= (cheat_info[index].o_set * 256 +
+				cheat_info[index].o_bit);
+#endif
 #endif /* ZANGBANDTK */
 			Bind_Setting(param->setting->detail, value);
 			break;
@@ -263,7 +272,11 @@ static int SettingProc_cheat(SettingParam *param)
 #define option_variable(i) op_ptr->opt[i]
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 #define option_variable(i) option_info[i].o_val
+#else
+#define option_variable(i) (*option_info[i].o_var)
+#endif
 #endif /* ZANGBANDTK */
 
 /* Setting callback for regular boolean options */
@@ -288,10 +301,10 @@ int SettingProc_opt(SettingParam *param)
 				return TCL_ERROR;
 			}
 			option_variable(index) = value;
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 			init_options((byte)(OPT_FLAG_SERVER | OPT_FLAG_PLAYER |
 				(character_generated ? 0 : OPT_FLAG_BIRTH)));
-#endif /* ZANGBANDTK */
+#endif /* ZANGBAND_262 */
 			Bind_Setting(param->setting->detail, value);
 			break;
 	}
@@ -452,7 +465,7 @@ objcmd_setting(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CON
 
 SettingGroupToken g_setting = NULL; /* The global setting info. */
 
-#if 0 /* Zangband 2.6.2 uses flat p_ptr->options[] */
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
 static void verify_option_table(void)
 {
 	u32b flag[8] = {0L};
@@ -495,7 +508,7 @@ void settings_init(void)
 	SettingType setting;
 	int i;
 
-#if 0 /* Zangband 2.6.2 */
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
 	verify_option_table();
 #endif
 
@@ -511,7 +524,11 @@ void settings_init(void)
 		setting.desc = option_desc[i];
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 	for (i = 0; i < OPT_MAX && option_info[i].o_desc; i++)
+#else
+	for (i = 0; option_info[i].o_desc; i++)
+#endif
 	{
 		setting.name = option_info[i].o_text;
 		setting.desc = option_info[i].o_desc;
@@ -589,6 +606,7 @@ void settings_init(void)
 #endif /* OANGBANDTK */
 
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 	{
 		static struct { cptr name; cptr desc; void *var; } z262_real_vars[] = {
 			{ "autosave_l", "Autosave when entering new levels", (void *) &autosave_l },
@@ -651,6 +669,19 @@ void settings_init(void)
 		}
 		Tcl_ResetResult(g_interp);
 	}
+#else
+	setting.name = "autosave_l";
+	setting.desc = "Autosave when entering new levels";
+	setting.proc = SettingProc_bool;
+	setting.data = (void *) &autosave_l;
+	Setting_Add(g_setting, &setting);
+
+	setting.name = "autosave_t";
+	setting.desc = "Timed autosave";
+	setting.proc = SettingProc_bool;
+	setting.data = (void *) &autosave_t;
+	Setting_Add(g_setting, &setting);
+#endif /* ZANGBAND_262 */
 
 	setting.name = "autosave_freq";
 	setting.desc = "Timed autosave frequency";
@@ -659,13 +690,17 @@ void settings_init(void)
 	Setting_Add(g_setting, &setting);
 #endif /* ZANGBANDTK */
 
-#if !defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
 	for (i = 0; i < CHEAT_MAX; i++)
 	{
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 		setting.name = option_text[OPT_CHEAT+i];
 		setting.desc = option_desc[OPT_CHEAT+i];
 #endif /* ANGBANDTK KANGBANDTK, OANGBANDTK */
+#if defined(ZANGBANDTK)
+		setting.name = cheat_info[i].o_text;
+		setting.desc = cheat_info[i].o_desc;
+#endif /* ZANGBANDTK */
 		setting.proc = SettingProc_cheat;
 		setting.data = (void *) i;
 
@@ -674,7 +709,7 @@ void settings_init(void)
 
 		Setting_Add(g_setting, &setting);
 	}
-#endif /* !ZANGBANDTK */
+#endif /* !ZANGBAND_262 */
 
 	/*
 	 * Create a list of setting keywords for use with bind.c stuff.

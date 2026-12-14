@@ -89,7 +89,11 @@ t_tval g_tval[] = {
 #if defined(ZANGBANDTK)
 	TVAL_DESC(TV_FIGURINE),
 	TVAL_DESC(TV_STATUE),
+#if defined(ZANGBAND_262)
 	{"TV_CORPSE", 255},
+#else
+	TVAL_DESC(TV_CORPSE),
+#endif
 #endif
 	TVAL_DESC(TV_SHOT),
 	TVAL_DESC(TV_ARROW),
@@ -562,7 +566,7 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 		j_ptr = &inventory[i];
 
 		/* This is the artifact */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 		if (j_ptr->k_idx && j_ptr->xtra_name &&
 			streq(quark_str(j_ptr->xtra_name), a_name + a_info[a_idx].name))
 #else
@@ -584,7 +588,7 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 		j_ptr = &o_list[i];
 
 		/* This is the artifact */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 		if (j_ptr->k_idx && j_ptr->xtra_name &&
 			streq(quark_str(j_ptr->xtra_name), a_name + a_info[a_idx].name))
 #else
@@ -630,8 +634,12 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 			j_ptr = &st_ptr->stock[j];
 
 			/* This is the artifact */
+#if defined(ZANGBAND_262)
 			if (j_ptr->k_idx && j_ptr->xtra_name &&
 				streq(quark_str(j_ptr->xtra_name), a_name + a_info[a_idx].name))
+#else
+			if (j_ptr->k_idx && (j_ptr->name1 == a_idx))
+#endif
 			{
 				/* Return a copy of the object */
 				*o_ptr = *j_ptr;
@@ -2131,7 +2139,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			/* When is this allowed? */
 			if (inkey_flags == 0)
 			{
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 				disturb(FALSE);
 #else
 				disturb(0, 0);
@@ -2166,16 +2174,23 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			{
 				return TCL_ERROR;
 			}
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if !defined(ZANGBAND_262)
 			for (i = 0; i < CHEAT_MAX; i++)
 			{
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 				if (SetArrayValueLong(t, (char *) option_text[OPT_CHEAT+i],
 					(op_ptr->opt[OPT_SCORE+i] != 0)) != TCL_OK)
 				{
+#endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
+#if defined(ZANGBANDTK)
+				if (SetArrayValueLong(t, (char *) cheat_info[i].o_text,
+					(noscore & (cheat_info[i].o_set * 256 + cheat_info[i].o_bit)) != 0) != TCL_OK)
+				{
+#endif /* ZANGBANDTK */
 					return TCL_ERROR;
 				}
 			}
-#endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
+#endif /* !ZANGBAND_262 */
 			break;
 
 		case IDX_NEW_SPELLS: /* new_spells */
@@ -2368,7 +2383,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_INSIDE_ARENA: /* inside_arena */
+#if defined(ZANGBAND_262)
 			BooleanResult(interp, FALSE);
+#else
+			BooleanResult(interp, p_ptr->inside_arena);
+#endif
 			break;
 
 		case IDX_INSIDE_QUEST: /* inside_quest */
@@ -3802,16 +3821,28 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			if (tval == p_ptr->realm2 + (TV_LIFE_BOOK - 1))
 			{
 				realm = p_ptr->realm2;
+#if defined(ZANGBAND_262)
 				forgotten = p_ptr->spell_forgotten2;
 				learned = p_ptr->spell_learned2;
 				worked = p_ptr->spell_worked2;
+#else
+				forgotten = spell_forgotten2;
+				learned = spell_learned2;
+				worked = spell_worked2;
+#endif
 			}
 			else
 			{
 				realm = p_ptr->realm1;
+#if defined(ZANGBAND_262)
 				forgotten = p_ptr->spell_forgotten1;
 				learned = p_ptr->spell_learned1;
 				worked = p_ptr->spell_worked1;
+#else
+				forgotten = spell_forgotten1;
+				learned = spell_learned1;
+				worked = spell_worked1;
+#endif
 			}
 
 			/* Scan arguments for options */
@@ -3981,16 +4012,28 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			if (tval == p_ptr->realm2 + (TV_LIFE_BOOK - 1))
 			{
 				realm = p_ptr->realm2;
+#if defined(ZANGBAND_262)
 				forgotten = p_ptr->spell_forgotten2;
 				learned = p_ptr->spell_learned2;
 				worked = p_ptr->spell_worked2;
+#else
+				forgotten = spell_forgotten2;
+				learned = spell_learned2;
+				worked = spell_worked2;
+#endif
 			}
 			else
 			{
 				realm = p_ptr->realm1;
+#if defined(ZANGBAND_262)
 				forgotten = p_ptr->spell_forgotten1;
 				learned = p_ptr->spell_learned1;
 				worked = p_ptr->spell_worked1;
+#else
+				forgotten = spell_forgotten1;
+				learned = spell_learned1;
+				worked = spell_worked1;
+#endif
 			}
 
 			/* Find the first spell in the book */
@@ -4276,6 +4319,14 @@ objcmd_home(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			ExtToUtf_SetResult(interp, "Home");
 #endif
 #if defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
+			/* Hack -- The town names are not set until this is done... */
+			if (town[1].name[0] == '\0')
+			{
+				/* Not sure if this is safe */
+				process_dungeon_file("w_info.txt", 0, 0, max_wild_y, max_wild_x);
+			}
+#endif
 			ExtToUtf_SetResult(interp, town[town_idx].name);
 #endif
 			break;
@@ -4535,7 +4586,7 @@ objcmd_store(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			break;
 
 		case IDX_STORENAME: /* storename */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 			t = (storedata.store_num == STORE_HOME) ? "Your Home" : "Store";
 #else
 			t = (char *) (f_name + f_info[FEAT_SHOP_HEAD + storedata.store_num].name);
@@ -5023,6 +5074,9 @@ static CommandInit commandInit[] = {
 		{1, "building", 0, 0, (char *) NULL, objcmd_building, (ClientData) 0},
 #endif /* KANGBANDTK */
 #if defined(ZANGBANDTK)
+#if !defined(ZANGBAND_262)
+		{1, "building", 0, 0, (char *) NULL, objcmd_building, (ClientData) 0},
+#endif
 		{1, "mindcraft", 0, 0, (char *) NULL, objcmd_mindcraft, (ClientData) 0},
 		{1, "power", 0, 0, (char *) NULL, objcmd_power, (ClientData) 0},
 #endif /* ZANGBANDTK */
@@ -5400,8 +5454,13 @@ dbwin("g_grid_xtra_init is FALSE\n");
 		g_cave_wid = (p_ptr_depth == 0) ? OLD_SCREEN_WID : DUNGEON_WID;
 #endif /* */
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 		g_cave_hgt = max_hgt - min_hgt;
 		g_cave_wid = max_wid - min_wid;
+#else
+		g_cave_hgt = cur_hgt;
+		g_cave_wid = cur_wid;
+#endif
 #endif /* */
 	}
 
@@ -5509,7 +5568,7 @@ void angtk_examine(int y, int x, char *out_val)
 			monster_desc(m_name, m_ptr, 0x08);
 
 			/* Describe */
-#if defined(ZANGBANDTK) || defined(OANGBANDTK)
+#if defined(ZANGBAND_262) || defined(OANGBANDTK)
 			strcpy(m_desc, look_mon_desc(cave_m_idx(y, x)));
 #else
 			look_mon_desc(m_desc, cave_m_idx(y, x));
@@ -5532,10 +5591,10 @@ void angtk_examine(int y, int x, char *out_val)
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 		floor_num = scan_floor(floor_list, 23, y, x, 0x02);
 #endif
-#if defined(OANGBANDTK)
+#if defined(OANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
 		(void) scan_floor(floor_list, &floor_num, y, x, 0x02);
 #endif
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 		(void) scan_floor(floor_list, &floor_num, y + min_hgt, x + min_wid, 0x02);
 #endif
 
@@ -5655,7 +5714,14 @@ void angtk_examine(int y, int x, char *out_val)
 	/* Get feature */
 	feat = cave_feat(y, x);
 
-#if !defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
+	if (cave[y][x].mimic)
+	{
+		feat = cave[y][x].mimic;
+	}
+#endif
+
+#if !defined(ZANGBAND_262)
 	/* Feature (apply "mimic") */
 	feat = f_info[feat].mimic;
 #endif
@@ -5666,7 +5732,7 @@ void angtk_examine(int y, int x, char *out_val)
 		/* Forget feature */
 		feat = FEAT_NONE;
 	}
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 	else
 	{
 		extern cptr tnb_field_name(int ry, int rx);
@@ -5681,7 +5747,7 @@ void angtk_examine(int y, int x, char *out_val)
 #endif
 
 	/* Terrain feature if needed */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 	if (boring || (feat != FEAT_FLOOR))
 #else
 	if (boring || (feat > FEAT_INVIS))
@@ -5703,6 +5769,14 @@ void angtk_examine(int y, int x, char *out_val)
 		}
 #endif /* KANGBANDTK */
 
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
+		/* Hack -- special handling for building doors */
+		if ((feat >= FEAT_BLDG_HEAD) && (feat <= FEAT_BLDG_TAIL))
+		{
+			name = building[feat - FEAT_BLDG_HEAD].name;
+		}
+#endif /* ZANGBAND 2.4.0 */
+
 		/* Hack -- handle unknown grids */
 		if (feat == FEAT_NONE) return;
 
@@ -5714,21 +5788,27 @@ void angtk_examine(int y, int x, char *out_val)
 		if (*s2 && (feat >= FEAT_DOOR_HEAD)) s2 = "in ";
 #endif /* */
 #if defined(ZANGBANDTK)
+#if defined(ZANGBAND_262)
 		if (*s2 && ((feat >= FEAT_PATTERN_START) &&
 					(feat <= FEAT_PATTERN_XTRA2))) s2 = "on ";
+#else
+		if (*s2 && ((feat >= FEAT_MINOR_GLYPH) &&
+					(feat <= FEAT_PATTERN_XTRA2))) s2 = "on ";
+		else if (*s2 && (feat >= FEAT_DOOR_HEAD)) s2 = "in ";
+#endif
 #endif /* ZANGBANDTK */
 
 		/* Pick proper indefinite article */
 		s3 = (is_a_vowel(name[0])) ? "an " : "a ";
 
-#if defined(KANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
 		/* Hack -- special introduction for store & building doors -KMW- */
 		if (((feat >= FEAT_SHOP_HEAD) && (feat <= FEAT_SHOP_TAIL)) ||
 			((feat >= FEAT_BLDG_HEAD) & (feat <= FEAT_BLDG_TAIL)))
 		{
 			s3 = "the entrance to the ";
 		}
-#endif /* KANGBANDTK */
+#endif /* KANGBANDTK, ZANGBAND 2.4.0 */
 #if defined(ANGBANDTK) || defined(OANGBANDTK)
 		/* Hack -- special introduction for store doors */
 		if ((feat >= FEAT_SHOP_HEAD) && (feat <= FEAT_SHOP_TAIL))
@@ -5775,6 +5855,45 @@ void angtk_examine(int y, int x, char *out_val)
 		{
 			s3 = "";
 		}
+#if !defined(ZANGBAND_262)
+		if (feat == FEAT_QUEST_ENTER)
+		{
+			int q_idx = cave[y][x].special;
+
+			/* Access the quest */
+			quest_type *q_ptr = &quest[q_idx];
+
+			/* Perhaps initialize the quest name */
+			if (!q_ptr->name[0])
+			{
+				int i, old_quest;
+
+				/* Clear the text */
+				for (i = 0; i < 10; i++)
+				{
+					quest_text[i][0] = '\0';
+				}
+
+				quest_text_line = 0;
+
+				/* Set the quest number temporarily */
+				old_quest = p_ptr->inside_quest;
+				p_ptr->inside_quest = q_idx;
+
+				/* Get the quest text */
+				init_flags = INIT_SHOW_TEXT;
+				process_dungeon_file("q_info.txt", 0, 0, 0, 0);
+
+				/* Reset the old quest number */
+				p_ptr->inside_quest = old_quest;
+			}
+
+			/* Build an expanded feature description */
+			(void) sprintf(tmp_val, "%s (%s)", name, q_ptr->name);
+
+			name = tmp_val;
+		}
+#endif /* !ZANGBAND_262 */
 #endif /* ZANGBANDTK */
 
 		/* Display a message */
@@ -6214,12 +6333,48 @@ bool player_test_feature(int y, int x, int mode)
 	if ((p_ptr->wraith_form) || (p_ptr->pass_wall))
 		pass_wall = TRUE;
 
+#if !defined(ZANGBAND_262)
+	/* Apply mimic field */
+	if (cave[y][x].mimic) feat = cave[y][x].mimic;
+#endif
+
 	/* Print a message if asked */
 	if (mode & 0x01) message = TRUE;
 
 	/* Examine the feature */
 	switch (feat)
 	{
+#if !defined(ZANGBAND_262)
+		case FEAT_DOOR_HEAD:
+		case 0x21: case 0x22: case 0x23: case 0x24:
+		case 0x25: case 0x26: case 0x27: case 0x28:
+		case 0x29: case 0x2A: case 0x2B: case 0x2C:
+		case 0x2D: case 0x2E:
+		case FEAT_DOOR_TAIL:
+			if (pass_wall) return (TRUE);
+			if (!known)
+			{
+				msg = "You feel a closed door blocking your way";
+				note = TRUE;
+			}
+			else
+				msg = "There is a door in the way!";
+#ifdef ALLOW_EASY_ALTER
+
+			if (known && easy_alter)
+			{
+				/* Jammed door */
+				if (feat >= FEAT_DOOR_HEAD + 0x08)
+				{
+					msg = "The door appears to be stuck.";
+				}
+				else
+					return (TRUE);
+			}
+
+#endif /* ALLOW_EASY_ALTER */
+			break;
+#endif /* !ZANGBAND_262 */
 		case FEAT_RUBBLE:
 			if (pass_wall) return (TRUE);
 			if (!known)
@@ -6337,6 +6492,19 @@ bool player_test_feature(int y, int x, int mode)
 				msg = "The heat of the lava is too intense to cross!";
 #endif
 			break;
+
+#if !defined(ZANGBAND_262)
+		case FEAT_DARK_PIT:
+			if (p_ptr->ffall) return (TRUE);
+			if (!known)
+			{
+				msg = "You feel a chasm blocking your way.";
+				note = TRUE;
+			}
+			else
+				msg = "You can't cross the chasm.";
+			break;
+#endif /* !ZANGBAND_262 */
 
 		default:
 			return (TRUE);
