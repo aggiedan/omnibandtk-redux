@@ -1010,6 +1010,10 @@ static void get_extra(void)
 #endif /* ZANGBANDTK */
 
 #if defined(CTHANGBANDTK)
+	{
+		extern void cth_init_starting_skills(int race);
+		cth_init_starting_skills(p_ptr->prace);
+	}
 	p_ptr->expfact = rp_ptr->r_exp;
 	p_ptr->hitdie = rp_ptr->r_mhp;
 #else
