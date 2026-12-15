@@ -469,7 +469,12 @@ proc ConfigMap::Init {} {
 			"broken door" -
 			"door" -
 			"jammed door" -
-			"locked door" {
+			"locked door" -
+			"town gate" -
+			"Bookstore" -
+			"Inn" -
+			"Hall of Records" -
+			"Pawnbrokers" {
 				symbol assign feature $f_idx sym.door
 			}
 			"*up level" -
@@ -495,6 +500,8 @@ proc ConfigMap::Init {} {
 			"sand" -
 			"*mud" -
 			"pebbles" -
+			"path" -
+			"path border" -
 			"*dirt" {
 				symbol assign feature $f_idx sym.dirt
 			}
@@ -513,6 +520,7 @@ proc ConfigMap::Init {} {
 			}
 			"*deep water" -
 			"*deep acid" -
+			"sea" -
 			"water" {
 				symbol assign feature $f_idx sym.water.deep
 			}
@@ -527,6 +535,7 @@ proc ConfigMap::Init {} {
 				symbol assign feature $f_idx sym.fog
 			}
 			"mountain*" -
+			"border" -
 			"*rock face" {
 				symbol assign feature $f_idx sym.mountain
 			}
@@ -544,6 +553,7 @@ proc ConfigMap::Init {} {
 			"quartz vein" {
 				symbol assign feature $f_idx sym.quartz
 			}
+			"building wall" -
 			"permanent wall" {
 				symbol assign feature $f_idx sym.permanent
 			}

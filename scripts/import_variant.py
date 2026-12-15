@@ -461,6 +461,13 @@ def audit_hooks(name: str) -> int:
                     if bad:
                         assign_warnings.append(f"{p.name}: {len(bad)} '{kind}' entries >= {lim} (max {max(bad)})")
 
+    # Guard against #ifdef TNB being used when TNB is not defined in CMakeLists.txt
+    cmake_path = ROOT / "variant" / name / "CMakeLists.txt"
+    cmake_txt = cmake_path.read_text(encoding="utf-8", errors="replace") if cmake_path.exists() else ""
+    uses_ifdef_tnb = any(re.search(r"#\s*ifdef\s+TNB\b", txt) for txt in cache.values())
+    if uses_ifdef_tnb and not re.search(r"\bTNB\b", re.sub(r"[\w/-]+tnb[\w.-]*", "", cmake_txt, flags=re.I)):
+        missing.append(("Build", "CMakeLists.txt", "TNB macro must be defined when #ifdef TNB is used", "TNB"))
+
     print(f"Hooks wired: {passed}/{len(HOOK_CHECKS)}")
     if missing:
         print("\nMISSING HOOKS:")
