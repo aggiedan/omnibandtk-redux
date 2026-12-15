@@ -184,7 +184,7 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 	if {[variant CTHANGBANDTK]} {
 		set mapRace(Broo) Beastman
 		set mapRace(Great-One) Amberite
-		set mapRace(Mind-Flayer) Mind\ Flayer
+		set mapRace(Mind-Flayer) Mindflayer
 	}
 
 	# Map Animeband races which don't have graphics
