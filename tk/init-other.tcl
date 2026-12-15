@@ -1289,7 +1289,7 @@ dbwin "AmbientTimer\n"
 		}
 		if {[variant ZANGBANDTK]} {
 			angband sound play2 event town_$day 0x00
-			if {![struct set player_type 0 town_num]} {
+			if {![variant CTHANGBANDTK] && ![struct set player_type 0 town_num]} {
 				angband sound play2 event wild_$day 0x00
 			}
 			angband sound flush
@@ -1459,7 +1459,7 @@ proc PlayRandomSong {} {
 		set where quest
 	} elseif {![angband player depth]} {
 		set where town
-if {[variant ZANGBANDTK]} {
+if {[variant ZANGBANDTK] && ![variant CTHANGBANDTK]} {
 		if {![struct set player_type 0 town_num]} {
 			set where wild
 		}
