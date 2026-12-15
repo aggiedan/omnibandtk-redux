@@ -1590,9 +1590,12 @@ proc InitBatFile {} {
 
 	switch -- [angband game variant] {
 		ANGBANDTK { set name ang }
+		ANIMEBANDTK { set name anime }
+		CTHANGBANDTK { set name cth }
 		KANGBANDTK { set name kang }
 		OANGBANDTK { set name oang }
 		ZANGBANDTK { set name zang }
+		default { set name [string tolower [file tail [Path]]] }
 	}
 	set variant [file tail [Path]]
 
