@@ -212,7 +212,54 @@ INSTALL (
     print(f"Scaffolded {dst} ({len(c_files)} .c files, target={target_name}, macros={base_macro}+{macro})")
 
 
-def print_report(name: str, ref_dir: Path, base_name: str, version: str):
+def extract_table_names(tables_c: Path, array_name: str) -> list:
+    if not tables_c.exists():
+        return []
+    lines = read_text(tables_c).splitlines()
+    start = None
+    for i, ln in enumerate(lines):
+        if re.search(rf"\b{array_name}\s*\[", ln):
+            start = i + 1
+            break
+    if start is None:
+        return []
+    names = []
+    for ln in lines[start:]:
+        if re.match(r"^\s*\};", ln):
+            break
+        m = re.match(r'^\s*\{?\s*"([^"]+)"', ln)
+        if m:
+            names.append(m.group(1).strip())
+    return names
+
+
+def check_birth_msgs(races: list, classes: list, base_macro: str, macro: str):
+    msg_path = ROOT / "tk" / "msgs" / "birth" / "en.msg"
+    if not msg_path.exists():
+        return
+    active = set()
+    in_block = ""
+    for ln in read_text(msg_path).splitlines():
+        m = re.match(r"^\s*if\s*\{\[variant\s+([^\]]+)\]\}\s*\{", ln)
+        if m:
+            in_block = m.group(1)
+            continue
+        if in_block and re.match(r"^\s*\}\s*$", ln):
+            in_block = ""
+            continue
+        if not in_block or base_macro in in_block or macro in in_block:
+            km = re.search(r"mcset\s+\$loc\s+(D_[^\s\\]+)", ln)
+            if km:
+                active.add(km.group(1))
+    miss_r = [r for r in races if ("D_" + r.replace(" ", "*")) not in active]
+    miss_c = [c for c in classes if ("D_" + c.replace(" ", "*")) not in active]
+    if miss_r:
+        print(f"  MISSING tk/msgs/birth/en.msg (races, {len(miss_r)}): {', '.join(miss_r)}")
+    if miss_c:
+        print(f"  MISSING tk/msgs/birth/en.msg (classes, {len(miss_c)}): {', '.join(miss_c)}")
+
+
+def print_report(name: str, ref_dir: Path, base_name: str, version: str, macro: str):
     ref_src = ref_dir / "src"
     base_src = ROOT / "variant" / base_name / "src"
     ref_def = ref_src / "defines.h"
@@ -276,12 +323,19 @@ def print_report(name: str, ref_dir: Path, base_name: str, version: str):
     if edit_dir.exists():
         edits = sorted(f.name for f in edit_dir.iterdir() if f.suffix == ".txt")
         print(f"\n[lib/edit] ({len(edits)}): {', '.join(edits)}")
-        races = extract_edit_names(edit_dir / "p_race.txt")
-        classes = extract_edit_names(edit_dir / "p_class.txt")
+        races = extract_edit_names(edit_dir / "p_race.txt") or extract_table_names(ref_src / "tables.c", "race_info")
+        classes = (
+            extract_edit_names(edit_dir / "p_class.txt")
+            or extract_table_names(ref_src / "tables.c", "class_info")
+            or extract_table_names(ref_src / "tables.c", "template_info")
+        )
         if races:
             print(f"  Races ({len(races)}): {', '.join(races)}")
         if classes:
             print(f"  Classes ({len(classes)}): {', '.join(classes)}")
+        base_macro = "ZANGBANDTK" if "ZAngband" in base_name else "ANGBANDTK"
+        if races or classes:
+            check_birth_msgs(races, classes, base_macro, macro)
 
     # 6. Hook locations in ref_src
     print("\n[TNB Hook Line Numbers in src/]")
@@ -320,7 +374,7 @@ def main():
     macro = args.macro or re.sub(r"[^A-Z0-9]", "", args.name.upper())
     if not args.analyze_only:
         scaffold_variant(args.name, ref_dir, args.base, args.version, macro)
-    print_report(args.name, ref_dir, args.base, args.version)
+    print_report(args.name, ref_dir, args.base, args.version, macro)
 
 
 if __name__ == "__main__":

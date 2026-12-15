@@ -1222,6 +1222,9 @@ conditioning and combat endurance."
 ::msgcat::mcset $loc D_Zen-Monk\
 "Zen-Monks balance unarmed martial arts with inner chi, spiritual focus,\
 and mental resilience."
+::msgcat::mcset $loc D_Assassin\
+"Assassins are stealthy killers skilled with light blades, traps, poisons,\
+and deadly ambush strikes from the shadows."
 ::msgcat::mcset $loc D_Shaman\
 "Shamans commune with the spirits of the world, binding pacts to call upon\
 spirit favors for healing, protection, and elemental wrath."
