@@ -98,12 +98,6 @@ int racial_chance(s16b min_level, int use_stat, int difficulty)
 	return 100;
 }
 
-s32b store_cost(object_type *o_ptr, int flag)
-{
-	(void) flag;
-	return object_value(o_ptr);
-}
-
 int objcmd_floor(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
 	(void) clientData; (void) objc; (void) objv;

@@ -4698,6 +4698,43 @@ int get_which_store(void)
  * Note that *all* spells in the book are listed
  *
  */
+/*
+ * Return a formatted store price string for TNB's store UI.
+ */
+char *store_cost(object_type *o_ptr)
+{
+	s32b x;
+
+	/* No cost in home */
+	if (storedata.store_num == STORE_HOME)
+	{
+		return "0";
+	}
+
+	/* Display a "fixed" cost */
+	else if (o_ptr->ident & (IDENT_FIXED))
+	{
+		x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
+		return format("%ld F", (long) x);
+	}
+
+	/* Display a "taxed" cost */
+	else if (auto_haggle)
+	{
+		x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
+		if (!noneedtobargain(x))
+			x += x / 10;
+		return format("%ld", (long) x);
+	}
+
+	/* Display a "haggle" cost */
+	else
+	{
+		x = price_item(o_ptr, ot_ptr->max_inflate, FALSE);
+		return format("%ld", (long) x);
+	}
+}
+
 void do_store_browse( object_type *o_ptr)
 {
 	int		sval;
