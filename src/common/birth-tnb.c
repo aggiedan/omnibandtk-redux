@@ -2347,6 +2347,68 @@ static void player_outfit(void)
 	object_aware(q_ptr);
 	object_known(q_ptr);
 	(void) inven_carry(q_ptr, FALSE);
+
+	/* Give spellcasters a starting spellbook matching their arcane skill */
+	if (skill_set[SKILL_MANA].value > 0)
+	{
+		int book_tv = 0;
+		if (skill_set[SKILL_SORCERY].value > 0) book_tv = TV_SORCERY_BOOK;
+		else if (skill_set[SKILL_THAUMATURGY].value > 0) book_tv = TV_THAUMATURGY_BOOK;
+		else if (skill_set[SKILL_CONJURATION].value > 0) book_tv = TV_CONJURATION_BOOK;
+		else if (skill_set[SKILL_NECROMANCY].value > 0) book_tv = TV_NECROMANCY_BOOK;
+		if (book_tv)
+		{
+			object_prep(q_ptr, lookup_kind(book_tv, 0));
+			q_ptr->number = 1;
+			object_aware(q_ptr);
+			object_known(q_ptr);
+			(void) inven_carry(q_ptr, FALSE);
+		}
+	}
+
+	/* Give the player their template's 3 standard starting items */
+	{
+		static const byte cth_player_init[MAX_TEMPLATE][3][2] = {
+			{ { TV_RING, SV_RING_RES_FEAR }, { TV_SWORD, SV_CUTLASS }, { TV_CHARM, 0 } },
+			{ { TV_POTION, SV_POTION_SPEED }, { TV_SWORD, SV_RAPIER }, { TV_SOFT_ARMOR, SV_HARD_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_FREE_ACTION }, { TV_SWORD, SV_BROAD_SWORD }, { TV_SHIELD, SV_SMALL_METAL_SHIELD } },
+			{ { TV_RING, SV_RING_SUSTAIN_DEX }, { TV_SCROLL, SV_SCROLL_MONSTER_CONFUSION }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_SUSTAIN_WIS }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR }, { TV_SCROLL, SV_SCROLL_MONSTER_CONFUSION } },
+			{ { TV_RING, SV_RING_RESIST_POIS }, { TV_SWORD, SV_DAGGER }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_BOW, SV_LONG_BOW }, { TV_ARROW, SV_AMMO_NORMAL }, { TV_SOFT_ARMOR, SV_HARD_LEATHER_ARMOR } },
+			{ { TV_HAFTED, SV_QUARTERSTAFF }, { TV_POTION, SV_POTION_HEALING }, { TV_SCROLL, SV_SCROLL_PROTECTION_FROM_EVIL } },
+			{ { TV_RING, SV_RING_SUSTAIN_WIS }, { TV_SWORD, SV_SHORT_SWORD }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_SUSTAIN_INT }, { TV_POTION, SV_POTION_RESTORE_MANA }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_SUSTAIN_INT }, { TV_SWORD, SV_SMALL_SWORD }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_SUSTAIN_INT }, { TV_POTION, SV_POTION_RESTORE_MANA }, { TV_RING, SV_RING_SUSTAIN_WIS } },
+			{ { TV_SWORD, SV_DAGGER }, { TV_BOOTS, SV_PAIR_OF_HARD_LEATHER_BOOTS }, { TV_CLOAK, SV_CLOAK } }
+		};
+		int idx;
+		for (idx = 0; idx < 3; idx++)
+		{
+			int tv = cth_player_init[p_ptr->ptemplate][idx][0];
+			int sv = cth_player_init[p_ptr->ptemplate][idx][1];
+			int k_idx;
+			if (!tv) continue;
+			if (tv == TV_RING && sv == SV_RING_RES_FEAR && p_ptr->prace == RACE_BARBARIAN)
+				sv = SV_RING_SUSTAIN_STR;
+			k_idx = lookup_kind(tv, sv);
+			if (!k_idx) continue;
+			object_prep(q_ptr, k_idx);
+			if (tv == TV_ARROW)
+				q_ptr->number = (byte) rand_range(15, 45);
+			else
+				q_ptr->number = 1;
+			if (tv == TV_CHARM)
+				q_ptr->pval = 0;
+			if (tv == TV_SWORD && p_ptr->ptemplate == TPL_ASSASSIN)
+				q_ptr->name2 = EGO_BRAND_POIS;
+			q_ptr->ident |= IDENT_STOREB;
+			object_aware(q_ptr);
+			object_known(q_ptr);
+			(void) inven_carry(q_ptr, FALSE);
+		}
+	}
 	return;
 #endif /* CTHANGBANDTK */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
