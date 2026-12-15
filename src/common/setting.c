@@ -646,7 +646,6 @@ void settings_init(void)
 			{ "verify_special", "Verify special commands", NULL, TRUE },
 			{ "alert_hitpoint", "Alert user to critical hitpoints", NULL, FALSE },
 			{ "show_details", "Show detailed object descriptions", NULL, TRUE },
-			{ "show_flavors", "Show flavors in object descriptions", NULL, TRUE },
 			{ "allow_quantity", "Allow quantity prompts", NULL, TRUE },
 			{ "run_cut_corners", "Cut corners while running", NULL, TRUE },
 			{ "run_ignore_doors", "Ignore doors while running", NULL, TRUE },
