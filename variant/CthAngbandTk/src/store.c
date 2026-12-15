@@ -3483,6 +3483,20 @@ static void store_process_command(void)
 				break;
 		   }
 
+		/* Allow 'G' to study in a Bookstore (in addition to 'r') */
+		case 'G':
+		{
+			if (cur_store_type == STORE_LIBRARY)
+			{
+				do_cmd_study();
+			}
+			else
+			{
+				msg_print("That command does not work in this store.");
+			}
+			break;
+		}
+
 		/* perform 'special' for store */
 	   case 'r':
 		   {
@@ -3667,6 +3681,7 @@ static void store_process_command(void)
 				   }
 			   case STORE_LIBRARY:
 				   {
+					   command_cmd = 'G';
 					   do_cmd_study();
 						break;
 					}

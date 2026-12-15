@@ -3982,6 +3982,13 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			sval = k_info[k_idx].sval;
 
 			/* Get the realm */
+#if defined(CTHANGBANDTK)
+			realm = (tval - TV_SORCERY_BOOK) + 1;
+			if (realm < 1 || realm > 4) realm = 1;
+			forgotten = spell_forgotten[realm - 1];
+			learned = spell_learned[realm - 1];
+			worked = spell_worked[realm - 1];
+#else
 			if (tval == p_ptr->realm2 + (TV_LIFE_BOOK - 1))
 			{
 				realm = p_ptr->realm2;
@@ -4008,6 +4015,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 				worked = spell_worked1;
 #endif
 			}
+#endif /* CTHANGBANDTK */
 
 			/* Scan arguments for options */
 			for (i = 3; i < objC; )
@@ -4173,6 +4181,13 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			sval = k_info[k_idx].sval;
 
 			/* Get the realm */
+#if defined(CTHANGBANDTK)
+			realm = (tval - TV_SORCERY_BOOK) + 1;
+			if (realm < 1 || realm > 4) realm = 1;
+			forgotten = spell_forgotten[realm - 1];
+			learned = spell_learned[realm - 1];
+			worked = spell_worked[realm - 1];
+#else
 			if (tval == p_ptr->realm2 + (TV_LIFE_BOOK - 1))
 			{
 				realm = p_ptr->realm2;
@@ -4199,6 +4214,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 				worked = spell_worked1;
 #endif
 			}
+#endif /* CTHANGBANDTK */
 
 			/* Find the first spell in the book */
 			first = -1;

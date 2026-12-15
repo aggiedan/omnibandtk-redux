@@ -281,6 +281,12 @@ proc NSStore2::InitWindow {oop} {
 		-menucommand "NSStore2::Win98MenuCmd_Sell $oop"]
 [NSToolbar::GetTool $toolId $id2] configure -hovermenu yes -onlymenu yes -menuhidecmd "NSStore2::PopupHide $oop"
 
+	if {[variant CTHANGBANDTK]} {
+		NSToolbar::AddTool $toolId \
+			-command "DoCommandIfAllowed r" -label [mc "Service"] -showlabel yes \
+			-showimage no -heightlabel 16
+	}
+
 	set id3 [NSToolbar::AddTool $toolId \
 		-command "DoCommandIfAllowed \033" -label [mc "Leave"] -showlabel yes \
 		-showimage no -heightlabel 16]

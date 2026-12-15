@@ -115,6 +115,12 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known, int school_no)
 	strnfmt(out_val, 78, "(%^ss %c-%c, *=List, ESC=exit) %^s which %s? ",
 		p, I2A(0), I2A(num - 1), prompt, p);
 
+#ifdef TNB
+	inkey_book = lookup_kind(TV_SORCERY_BOOK + school_no, sval);
+	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, inkey_book, TRUE);
+	inkey_flags = (INKEY_SPELL);
+#endif /* TNB */
+
 	/* Get a spell from the user */
 	while (!flag && get_com(out_val, &choice))
 	{
@@ -127,11 +133,16 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known, int school_no)
 				/* Show list */
 				redraw = TRUE;
 
+#ifdef TNB
+				angtk_eval("angband_display", "book", "show",
+					format("%d", inkey_book), NULL);
+#else /* TNB */
 				/* Save the screen */
 				Term_save();
 
 				/* Display a list of spells */
 				print_spells(spells, num, 1, 20, school_no);
+#endif /* TNB */
 			}
 
 			/* Hide the list */
@@ -140,8 +151,12 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known, int school_no)
 				/* Hide list */
 				redraw = FALSE;
 
+#ifdef TNB
+				angtk_eval("angband_display", "book", "hide", NULL);
+#else /* TNB */
 				/* Restore the screen */
 				Term_load();
+#endif /* TNB */
 			}
 
 			/* Redo asking */
@@ -198,8 +213,14 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known, int school_no)
 	}
 
 
+#ifdef TNB
+	inkey_flags = 0;
+	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
+	if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
+#else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();
+#endif /* TNB */
 
 
 	/* Show choices */
@@ -474,8 +495,14 @@ int get_cantrip(int *sn, int sval)
 	}
 
 
+#ifdef TNB
+	inkey_flags = 0;
+	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
+	if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
+#else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();
+#endif /* TNB */
 
 
 	/* Show choices */
@@ -739,8 +766,14 @@ static int get_favour(int *sn, int spirit,int sphere)
 	}
 
 
+#ifdef TNB
+	inkey_flags = 0;
+	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
+	if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
+#else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();
+#endif /* TNB */
 
 
 	/* Show choices */
@@ -1008,8 +1041,14 @@ int get_spirit(int *sn, cptr prompt, bool call)
 	}
 
 
+#ifdef TNB
+	inkey_flags = 0;
+	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
+	if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
+#else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();
+#endif /* TNB */
 
 
 	/* Show choices */
@@ -1264,6 +1303,12 @@ void do_cmd_browse(int item)
 	}
 
 
+#ifdef TNB
+	inkey_book = o_ptr->k_idx;
+	angtk_eval("angband_display", "book", "show", format("%d", inkey_book), NULL);
+	(void) inkey();
+	angtk_eval("angband_display", "book", "hide", NULL);
+#else /* TNB */
 	/* Save the screen */
 	Term_save();
 
@@ -1281,6 +1326,7 @@ void do_cmd_browse(int item)
 
 	/* Restore the screen */
 	Term_load();
+#endif /* TNB */
 }
 
 
@@ -4332,8 +4378,14 @@ static int get_mindcraft_power(int *sn)
 	}
 
 
+#ifdef TNB
+	inkey_flags = 0;
+	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
+	if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
+#else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();
+#endif /* TNB */
 
 
 	/* Show choices */
