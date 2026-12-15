@@ -1193,6 +1193,49 @@ with a small 12-slot pouch, they rely on Constitution and swift strikes from\
 the shadows."
 }
 
+if {[variant CTHANGBANDTK]} {
+::msgcat::mcset $loc D_Broo\
+"Broo are chaos-tainted beastmen with monstrous resilience and a penchant for\
+random mutations. They resist sound and confusion, and gain chaotic mutations\
+as they grow stronger."
+::msgcat::mcset $loc D_Great-One\
+"Great Ones are the immortal, godlike beings of the Dreamlands, possessing\
+extraordinary stats, rapid regeneration, and sustained constitution, though\
+they advance very slowly."
+::msgcat::mcset $loc D_Mind-Flayer\
+"Mind Flayers are slimy humanoids with octopus-like tentacles around their\
+mouths. They are weak in combat, but possess great intelligence and wisdom,\
+sustained mental stats, telepathy, and strong psionic potential."
+::msgcat::mcset $loc D_Adventurer\
+"Adventurers are balanced generalists with modest starting skills across\
+melee, archery, stealth, devices, and hedge magic, free to specialize in any\
+direction as they explore."
+::msgcat::mcset $loc D_Swashbuckler\
+"Swashbucklers are agile, charismatic bladesmen who excel at piercing weapons,\
+dodging, and quick strikes."
+::msgcat::mcset $loc D_Gladiator\
+"Gladiators are hardened arena fighters trained in heavy melee weapons,\
+toughness, and brute combat prowess."
+::msgcat::mcset $loc D_Warrior-Monk\
+"Warrior-Monks combine disciplined unarmed martial arts with physical\
+conditioning and combat endurance."
+::msgcat::mcset $loc D_Zen-Monk\
+"Zen-Monks balance unarmed martial arts with inner chi, spiritual focus,\
+and mental resilience."
+::msgcat::mcset $loc D_Shaman\
+"Shamans commune with the spirits of the world, binding pacts to call upon\
+spirit favors for healing, protection, and elemental wrath."
+::msgcat::mcset $loc D_Warlock\
+"Warlocks blend martial skill with dark hermetic magic, specializing in\
+necromancy and destructive sorcery."
+::msgcat::mcset $loc D_Powerweaver\
+"Powerweavers are versatile battle-mages who weave together hermetic spells,\
+charms, and combat skills."
+::msgcat::mcset $loc D_Tourist\
+"Tourists start with minimal combat or magical training and rely on wit,\
+luck, and whatever gear they can find to survive the Dreamlands."
+}
+
 # Misc prompts in the character info window
 ::msgcat::mcset $loc prompt-name "Enter a name for your character:"
 ::msgcat::mcset $loc prompt-finish "Type 's' to restart, Escape to accept"

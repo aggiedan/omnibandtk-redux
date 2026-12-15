@@ -821,7 +821,8 @@ proc NSBirth::ZGetRaceAttributes {race} {
 			lappend flags {REGEN 15}
 			# FIXME: also slow digestion for Warrior class
 		}
-		"Amberite" {
+		"Amberite" -
+		"Great-One" {
 			lappend flags {SUST_CON 0}
 			lappend flags {REGEN 0}
 		}
@@ -939,9 +940,16 @@ proc NSBirth::ZGetRaceAttributes {race} {
 			lappend flags {FEATHER 0}
 			lappend flags {SPEED 10}
 		}
-		"Beastman" {
+		"Beastman" -
+		"Broo" {
 			lappend flags {RES_SOUND 0}
 			lappend flags {RES_CONF 0}
+		}
+		"Mind-Flayer" {
+			lappend flags {SUST_INT 0}
+			lappend flags {SUST_WIS 0}
+			lappend flags {SEE_INVIS 15}
+			lappend flags {ESP 30}
 		}
 	}
 	return $flags
