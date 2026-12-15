@@ -612,6 +612,19 @@ void flavor_init(void)
 		rod_col[i] = wand_col[i];
 	}
 
+	{ /* TNB */
+		int n = 0, max[7];
+		byte *attr[7];
+		max[n] = MAX_AMULETS; attr[n++] = amulet_col;
+		max[n] = MAX_SHROOM;  attr[n++] = food_col;
+		max[n] = MAX_COLORS;  attr[n++] = potion_col;
+		max[n] = MAX_ROCKS;   attr[n++] = ring_col;
+		max[n] = MAX_METALS;  attr[n++] = rod_col;
+		max[n] = MAX_WOODS;   attr[n++] = staff_col;
+		max[n] = MAX_METALS;  attr[n++] = wand_col;
+		angtk_flavor_init(max, attr);
+	} /* TNB */
+
 
 	/* Rings have "ring colors" */
 	for (i = 0; i < MAX_ROCKS; i++)
@@ -623,6 +636,7 @@ void flavor_init(void)
 		temp_col = ring_col[i];
 		ring_col[i] = ring_col[j];
 		ring_col[j] = temp_col;
+		angtk_flavor_swap(FLAVOR_RING, i, j); /* TNB */
 	}
 
 	/* Amulets have "amulet colors" */
@@ -635,6 +649,7 @@ void flavor_init(void)
 		temp_col = amulet_col[i];
 		amulet_col[i] = amulet_col[j];
 		amulet_col[j] = temp_col;
+		angtk_flavor_swap(FLAVOR_AMULET, i, j); /* TNB */
 	}
 
 	/* Staffs */
@@ -647,6 +662,7 @@ void flavor_init(void)
 		temp_col = staff_col[i];
 		staff_col[i] = staff_col[j];
 		staff_col[j] = temp_col;
+		angtk_flavor_swap(FLAVOR_STAFF, i, j); /* TNB */
 	}
 
 	/* Wands */
@@ -659,6 +675,7 @@ void flavor_init(void)
 		temp_col = wand_col[i];
 		wand_col[i] = wand_col[j];
 		wand_col[j] = temp_col;
+		angtk_flavor_swap(FLAVOR_WAND, i, j); /* TNB */
 	}
 
 	/* Rods */
@@ -671,6 +688,7 @@ void flavor_init(void)
 		temp_col = rod_col[i];
 		rod_col[i] = rod_col[j];
 		rod_col[j] = temp_col;
+		angtk_flavor_swap(FLAVOR_ROD, i, j); /* TNB */
 	}
 
 	/* Foods (Mushrooms) */
@@ -683,6 +701,7 @@ void flavor_init(void)
 		temp_col = food_col[i];
 		food_col[i] = food_col[j];
 		food_col[j] = temp_col;
+		angtk_flavor_swap(FLAVOR_MUSHROOM, i, j); /* TNB */
 	}
 
 	/* Potions */
@@ -695,6 +714,7 @@ void flavor_init(void)
 		temp_col = potion_col[i];
 		potion_col[i] = potion_col[j];
 		potion_col[j] = temp_col;
+		angtk_flavor_swap(FLAVOR_POTION, i, j); /* TNB */
 	}
 
 	/* Scrolls (random titles, always white) */
