@@ -1059,14 +1059,14 @@ t_field struct_player_race[] = {
 #endif
 {FIELD_DESC(r_adj, player_race), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
 #if defined(CTHANGBANDTK)
-{FIELD_DESC(disarm_bonus, player_race), FLD_INT8U, EDIT_NO},
-{FIELD_DESC(device_bonus, player_race), FLD_INT8U, EDIT_NO},
-{FIELD_DESC(save_bonus, player_race), FLD_INT8U, EDIT_NO},
-{FIELD_DESC(stealth_bonus, player_race), FLD_INT8U, EDIT_NO},
-{FIELD_DESC(search_bonus, player_race), FLD_INT8U, EDIT_NO},
-{FIELD_DESC(perception_bonus, player_race), FLD_INT8U, EDIT_NO},
-{FIELD_DESC(melee_bonus, player_race), FLD_INT8U, EDIT_NO},
-{FIELD_DESC(missile_bonus, player_race), FLD_INT8U, EDIT_NO},
+{"r_dis", _FIELD_OFFSET(disarm_bonus, player_race), FIELD_SIZE(disarm_bonus, player_race), FLD_INT8U, EDIT_NO},
+{"r_dev", _FIELD_OFFSET(device_bonus, player_race), FIELD_SIZE(device_bonus, player_race), FLD_INT8U, EDIT_NO},
+{"r_sav", _FIELD_OFFSET(save_bonus, player_race), FIELD_SIZE(save_bonus, player_race), FLD_INT8U, EDIT_NO},
+{"r_stl", _FIELD_OFFSET(stealth_bonus, player_race), FIELD_SIZE(stealth_bonus, player_race), FLD_INT8U, EDIT_NO},
+{"r_srh", _FIELD_OFFSET(search_bonus, player_race), FIELD_SIZE(search_bonus, player_race), FLD_INT8U, EDIT_NO},
+{"r_fos", _FIELD_OFFSET(perception_bonus, player_race), FIELD_SIZE(perception_bonus, player_race), FLD_INT8U, EDIT_NO},
+{"r_thn", _FIELD_OFFSET(melee_bonus, player_race), FIELD_SIZE(melee_bonus, player_race), FLD_INT8U, EDIT_NO},
+{"r_thb", _FIELD_OFFSET(missile_bonus, player_race), FIELD_SIZE(missile_bonus, player_race), FLD_INT8U, EDIT_NO},
 #else
 {FIELD_DESC(r_dis, player_race), FLD_INT16, EDIT_NO},
 {FIELD_DESC(r_dev, player_race), FLD_INT16, EDIT_NO},

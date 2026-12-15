@@ -191,6 +191,45 @@ bool target_set_monster(int m_idx)
 	return TRUE;
 }
 
+void cth_init_starting_skills(int race)
+{
+	int i;
+	player_race *r_ptr = &race_info[race];
+
+	for (i = 0; i < MAX_SKILLS; i++)
+	{
+		skill_set[i].value = 0;
+		skill_set[i].max_value = 0;
+		skill_set[i].experience = 0;
+		skill_set[i].base = 0;
+		skill_set[i].ceiling = 100;
+	}
+
+	/* Baseline skills so HP/combat/magic are valid */
+	skill_set[SKILL_TOUGH].value = 2;
+	skill_set[SKILL_CLOSE].value = 15 + r_ptr->melee_bonus;
+	skill_set[SKILL_STAB].value = 15 + r_ptr->melee_bonus;
+	skill_set[SKILL_SLASH].value = 15 + r_ptr->melee_bonus;
+	skill_set[SKILL_CRUSH].value = 15 + r_ptr->melee_bonus;
+	skill_set[SKILL_MISSILE].value = 15 + r_ptr->missile_bonus;
+	skill_set[SKILL_DISARM].value = 10 + r_ptr->disarm_bonus;
+	skill_set[SKILL_DEVICE].value = 10 + r_ptr->device_bonus;
+	skill_set[SKILL_SAVE].value = 15 + r_ptr->save_bonus;
+	skill_set[SKILL_STEALTH].value = 10 + r_ptr->stealth_bonus;
+	skill_set[SKILL_SEARCH].value = 10 + r_ptr->search_bonus;
+	skill_set[SKILL_PERCEPTION].value = 10 + r_ptr->perception_bonus;
+	skill_set[SKILL_MANA].value = 5;
+	skill_set[SKILL_CHI].value = 5;
+
+	for (i = 0; i < MAX_SKILLS; i++)
+	{
+		if (skill_set[i].value > skill_set[i].ceiling)
+			skill_set[i].value = skill_set[i].ceiling;
+		skill_set[i].max_value = skill_set[i].value;
+		skill_set[i].base = skill_set[i].value;
+	}
+}
+
 void create_random_name(int race, char *name)
 {
 	static cptr syl1[] = { "Az", "Cth", "Nyar", "Shub", "Yog", "Dag", "Hast", "Rly", "Kad", "Ulth" };

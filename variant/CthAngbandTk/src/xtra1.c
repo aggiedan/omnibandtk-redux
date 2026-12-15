@@ -3364,6 +3364,12 @@ void update_stuff(void)
 		calc_bonuses();
 	}
 
+	if (p_ptr->update & (PU_MAP_INFO)) /* TNB */
+	{
+		p_ptr->update &= ~(PU_MAP_INFO);
+		angtk_cave_changed();
+	}
+
 	if (p_ptr->update & (PU_TORCH))
 	{
 		p_ptr->update &= ~(PU_TORCH);

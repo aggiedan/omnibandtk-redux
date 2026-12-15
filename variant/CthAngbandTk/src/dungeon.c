@@ -3328,7 +3328,14 @@ static void dungeon(void)
 	window_stuff();
 
 	/* Update stuff */
-	p_ptr->update |= (PU_VIEW | PU_LITE | PU_FLOW | PU_DISTANCE);
+	p_ptr->update |= (PU_VIEW | PU_LITE | PU_FLOW | PU_DISTANCE | PU_MAP_INFO); /* TNB */
+	{
+		int y, x;
+		for (y = 0; y < cur_hgt; y++)
+			for (x = 0; x < cur_wid; x++)
+				g_grid[y][x].dark = GRID_LITE_DARK;
+		g_daytime = !dun_level && ((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2));
+	} /* TNB */
 
 	/* Update stuff */
 	update_stuff();
@@ -3357,12 +3364,17 @@ static void dungeon(void)
 	/* Window stuff */
 	window_stuff();
 
+	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_ENTER + 1); /* TNB */
+	Bind_Position(0, py, px, py, px); /* TNB */
+
 	/* Refresh */
 	Term_fresh();
 
 
 	/* Hack -- notice death or departure */
 	if (!alive || death || new_level_flag) return;
+
+	angtk_widget_lock(FALSE); /* TNB */
 
 	/* Notice a Quest Level */
 	if (is_quest(dun_level)) quest_discovery();
@@ -3481,6 +3493,9 @@ static void dungeon(void)
 			}
 		}
 	}
+
+	angtk_widget_lock(TRUE); /* TNB */
+	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_LEAVE + 1); /* TNB */
 }
 
 
@@ -3545,10 +3560,9 @@ void play_game(bool new_game)
 	 *
 	 */
 
-#ifdef WINDOWS
 	if (!new_game)
 	{
-#endif /* WINDOWS */
+		angtk_eval("angband_load", "init", NULL); /* TNB */
 
 		/* Attempt to load */
 		if (!load_player())
@@ -3556,10 +3570,7 @@ void play_game(bool new_game)
 			/* Oops */
 			quit("broken savefile");
 		}
-
-#ifdef WINDOWS
 	}
-#endif /* WINDOWS */
 
 	/* Nothing loaded */
 	if (!character_loaded)
@@ -3868,11 +3879,17 @@ void play_game(bool new_game)
 
 
 	/* Generate a dungeon level if needed */
-	if (!character_dungeon) generate_cave();
+	if (!character_dungeon)
+	{
+		angtk_eval("angband_load", "note", "Generating cave...", NULL); /* TNB */
+		generate_cave();
+		angtk_cave_generated(); /* TNB */
+	}
 
 
 	/* Character is now "complete" */
 	character_generated = TRUE;
+	angtk_character_generated(); /* TNB */
 
 
 	/* Hack -- Character is no longer "icky" */

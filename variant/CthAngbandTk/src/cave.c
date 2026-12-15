@@ -428,7 +428,7 @@ static cptr image_monster_hack = \
 "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 static cptr image_monster_hack_ibm = \
-"ÉÑÖÜáàâäçéèêëíïñôöõúùûü°€®©Øƒ¾„¥µ…½æ«Ã‹Œ¹×ðÞþý·’“ÂËÈÊÍÎÏÌÓÔ•ÒÚÛÙž–—¯˜™š¸›œ";
+"Ã‰Ã‘Ã–ÃœÃ¡Ã Ã¢Ã¤Ã§Ã©Ã¨ÃªÃ«Ã­Ã¯Ã±Ã´Ã¶ÃµÃºÃ¹Ã»Ã¼Â°Â€Â®Â©ÂÃ˜ÂƒÂ¾Â„Â¥ÂµÂÂ…Â½Ã¦Â«ÃƒÂ‹ÂŒÂ¹Ã—ÂÃ°ÃžÃ¾Ã½Â·Â’Â“Ã‚Ã‹ÃˆÃŠÃÃŽÃÃŒÃ“Ã”Â•Ã’ÃšÃ›Ã™ÂžÂ–Â—Â¯Â˜Â™ÂšÂ¸Â›Âœ";
 
 
 /*
@@ -473,7 +473,7 @@ static cptr image_object_hack = \
 "?/|\\\"!$()_-=[]{},~";
 
 static cptr image_object_hack_ibm = \
-"ÄÅìîó§¶´‚Æ†ªº‡¿¡¬ˆŸ»Š ÀÕ‘²ŽÁ";
+"Ã„Ã…Ã¬Ã®Ã³Â§Â¶Â´Â‚Ã†Â†ÂªÂºÂ‡Â¿Â¡Â¬ÂˆÂŸÂ»ÂŠÂ Ã€Ã•Â‘Â²ÂŽÃ";
 
 /*
  * Mega-Hack -- Hallucinatory object
@@ -1304,6 +1304,7 @@ void note_spot(int y, int x)
  */
 void lite_spot(int y, int x)
 {
+	angtk_lite_spot(y, x); /* TNB */
 	/* Redraw if on screen */
 	if (panel_contains(y, x))
 	{
@@ -3405,6 +3406,7 @@ void cave_set_feat(int y, int x, int feat)
 
 	/* Change the feature */
 	c_ptr->feat = feat;
+	angtk_feat_changed(y, x); /* TNB */
 
 	/* Notice */
 	note_spot(y, x);

@@ -233,7 +233,9 @@ proc NSBirth::NSBirth {oop} {
 	if {[variant KANGBANDTK]} {
 		set screenList [list Gender Race Class Plot AutoRoll Points]
 	}
-	if {[variant ZANGBANDTK]} {
+	if {[variant CTHANGBANDTK]} {
+		set screenList [list Gender Race Class AutoRoll Points]
+	} elseif {[variant ZANGBANDTK]} {
 		set screenList [list Gender Race Class Realm1 Realm2 AutoRoll Points]
 	}
 
@@ -1097,6 +1099,7 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 			}
 			append string </table>
 
+			if {![variant CTHANGBANDTK]} {
 			foreach skill {sav stl thn thb dis dev fos srh} {
 				set min($skill) 100
 				set max($skill) 0
@@ -1128,6 +1131,7 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 				append string </tr>
 			}
 			append string </table>
+			}
 		}
 	}
 

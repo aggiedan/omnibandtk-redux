@@ -1828,7 +1828,9 @@ static void player_wipe(void)
 #endif
 	}
 
-#if !defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK)
+	/* Quests initialized by Cthangband quest.c */
+#else
 	/* Wipe the quests */
 	for (i = 0; i < max_quests; i++)
 	{
@@ -2313,8 +2315,15 @@ static const byte player_init[MAX_CLASS][3][2] =
 static void player_outfit(void)
 {
 #if defined(CTHANGBANDTK)
+	extern void cth_init_starting_skills(int race);
 	object_type forge;
 	object_type *q_ptr = &forge;
+
+	cth_init_starting_skills(p_ptr->prace);
+	cur_town = 0;
+	cur_dungeon = 0;
+	wildx = town_defs[0].x;
+	wildy = town_defs[0].y;
 
 	/* Give the player some food */
 	object_prep(q_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
