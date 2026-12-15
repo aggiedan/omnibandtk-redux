@@ -2137,7 +2137,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 				(char *) PLAYER_TITLE());
 #elif defined(CTHANGBANDTK)
-				(char *) template_info[p_ptr->ptemplate].title);
+				(char *) (cheat_wzrd ? "[=-WIZARD-=]" : (total_winner ? "***WINNER***" : "")));
 #else
 				(char *) player_title[p_ptr->pclass][(p_ptr->lev-1)/5]);
 #endif
