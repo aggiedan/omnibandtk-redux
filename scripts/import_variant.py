@@ -372,6 +372,7 @@ HOOK_CHECKS = [
     ("Map/Camera", "xtra1.c", r"EVENT_PY", "Live HUD stat/status events"),
     ("Map/Camera", "xtra1.c", r"EVENT_STAT", "Live HUD ability stat events"),
     ("Map/Camera", "xtra1.c", r"KEYWORD_STATUS_STUDY", "Live status bar badges (Study/Blind/Speed/etc.)"),
+    ("Map/Camera", "xtra1.c", r"angtk_update_health_bar", "Live player health bar above icon"),
     ("Map/Camera", "xtra1.c", r"Bind_Track", "Monster health/race/object tracking"),
     ("Map/Camera", "cave.c", r'"map",\s*"show"', "Overhead map viewer (M)"),
     ("Map/Camera", "cave.c", r"PU_MAP_INFO", "Map redraw on map_area/wiz_lite"),

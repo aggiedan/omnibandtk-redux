@@ -399,7 +399,9 @@ static void prt_ac(void)
 static void prt_hp(void)
 {
 #ifdef TNB
+	extern void angtk_update_health_bar(void);
 	Bind_Generic(EVENT_PY, KEYWORD_PY_HP + 1);
+	angtk_update_health_bar();
 	return;
 #endif /* TNB */
 	char tmp[32];
