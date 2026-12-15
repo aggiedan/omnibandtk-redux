@@ -2722,6 +2722,15 @@ void player_birth(void)
 	for (j = 0; j < MAX_STORES_TOTAL; j++)
 	{
 		store_init(j);
+
+		/* Ignore unused, home, hall, and pawnbrokers */
+		if ((store[j].type != 99) &&
+			(store[j].type != STORE_HOME) &&
+			(store[j].type != STORE_HALL) &&
+			(store[j].type != STORE_PAWN))
+		{
+			for (i = 0; i < 10; i++) store_maint(j);
+		}
 	}
 #elif defined(ZANGBAND_262)
 	/* Wilderness and towns are initialized by play_game() after player_birth() */
