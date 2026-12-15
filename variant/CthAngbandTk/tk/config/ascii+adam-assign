@@ -232,44 +232,6 @@ One 567 2 0 0
 
 Group object
 
-Group ball
-Effect arrow 6 567
-Effect missile 6 567
-Effect mana 6 566
-Effect light_weak 6 558
-Effect dark_weak 6 559
-Effect water 6 556
-Effect plasma 6 563
-Effect meteor 6 552
-Effect ice 6 553
-Effect gravity 6 561
-Effect inertia 6 561
-Effect force 6 561
-Effect time 6 561
-Effect acid 6 556
-Effect electricity 6 554
-Effect fire 6 552
-Effect cold 6 553
-Effect poison 6 555
-Effect light 6 558
-Effect dark 6 559
-Effect confusion 6 565
-Effect sound 6 561
-Effect shard 6 560
-Effect nexus 6 564
-Effect nether 6 559
-Effect chaos 6 562
-Effect disenchant 6 557
-Effect rocket 6 560
-Effect nuke 6 569
-Effect death_ray 6 570
-Effect holy_fire 6 558
-Effect hell_fire 6 570
-Effect disintegrate 6 568
-Effect psi 6 567
-Effect psi_drain 6 567
-Effect telekenesis 6 567
-Effect domination 6 567
 
 Group bolt
 Effect arrow 6 540
