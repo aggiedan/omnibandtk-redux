@@ -1308,6 +1308,9 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
  */
 static void validate_bg(void)
 {
+#if defined(CTHANGBANDTK)
+	return;
+#else
 	int i, race;
 
 	int race_chart[100 /* MAX_P_IDX */];
@@ -1373,6 +1376,7 @@ static void validate_bg(void)
 		/* Validate the chart recursively */
 		validate_bg_aux(chart, chart_checked, buf);
 	}
+#endif /* !CTHANGBANDTK */
 }
 
 
