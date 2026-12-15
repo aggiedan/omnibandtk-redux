@@ -2789,6 +2789,22 @@ static void process_command(void)
 
 #endif
 
+#ifdef TNB
+			/* Quit without save */
+		case KTRL('E'):
+		{
+			if (get_check("Quit without save? "))
+			{
+				/* Stop playing */
+				alive = FALSE;
+
+				/* Don't save upon exit */
+				exit_skip_save = TRUE;
+			}
+			break;
+		}
+#endif /* TNB */
+
 			/* Save and quit */
 		case KTRL('X'):
 		{

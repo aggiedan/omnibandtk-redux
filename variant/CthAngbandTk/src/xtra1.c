@@ -912,6 +912,10 @@ static void prt_stun(void)
  */
 static void health_redraw(void)
 {
+#ifdef TNB
+	Bind_Track(KEYWORD_TRACK_HEALTH + 1, health_who, 0, 0);
+	return;
+#endif /* TNB */
 
 #ifdef DRS_SHOW_HEALTH_BAR
 
@@ -3714,12 +3718,12 @@ void window_stuff(void)
 	if (p_ptr->window & (PW_MONSTER))
 	{
 		p_ptr->window &= ~(PW_MONSTER);
-		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_RACE + 1);
+		Bind_Track(KEYWORD_TRACK_RACE + 1, monster_race_idx, 0, 0);
 	}
 	if (p_ptr->window & (PW_OBJECT))
 	{
 		p_ptr->window &= ~(PW_OBJECT);
-		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_OBJECT + 1);
+		Bind_Track(KEYWORD_TRACK_OBJECT + 1, object_kind_idx, 0, 0);
 	}
 	if (p_ptr->window & (PW_MESSAGE))
 	{
@@ -3757,12 +3761,12 @@ void window_stuff(void)
 	if (p_ptr->window & (PW_MONSTER))
 	{
 		p_ptr->window &= ~(PW_MONSTER);
-		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_RACE + 1);
+		Bind_Track(KEYWORD_TRACK_RACE + 1, monster_race_idx, 0, 0);
 	}
 	if (p_ptr->window & (PW_OBJECT))
 	{
 		p_ptr->window &= ~(PW_OBJECT);
-		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_OBJECT + 1);
+		Bind_Track(KEYWORD_TRACK_OBJECT + 1, object_kind_idx, 0, 0);
 	}
 	if (p_ptr->window & (PW_MESSAGE))
 	{
