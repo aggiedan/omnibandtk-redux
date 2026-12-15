@@ -2312,7 +2312,9 @@ proc NSBirth::BirthHack {oop} {
 	if {[variant KANGBANDTK]} {
 		set screenList [list Gender Race Class Plot Options AutoRoll RollOne]
 	}
-	if {[variant ZANGBANDTK]} {
+	if {[variant CTHANGBANDTK]} {
+		set screenList [list Gender Race Class Options AutoRoll RollOne]
+	} elseif {[variant ZANGBANDTK]} {
 		set screenList [list Gender Race Class Realm1 Realm2 Options AutoRoll RollOne]
 	}
 
@@ -2538,7 +2540,30 @@ proc NSBirth::Next {oop} {
 	# OANGBANDTK
 	}
 
-	if {[variant ZANGBANDTK]} {
+	if {[variant CTHANGBANDTK]} {
+		switch [Info $oop screen] {
+
+			Gender {set nextScreen Race}
+			Race {set nextScreen Class}
+			Class {
+				# Note: pointbased > autoroll
+				if {[Info $oop pointbased]} {
+					set nextScreen Points
+				} elseif {[Info $oop autoroll]} {
+					set nextScreen AutoRoll
+				} else {
+					set nextScreen RollOne
+				}
+			}
+			AutoRoll {
+				if {[ValidateAutoStats $oop]} {
+					set nextScreen RollOne
+				}
+			}
+			Points {set nextScreen RollOne}
+			RollOne {}
+		}
+	} elseif {[variant ZANGBANDTK]} {
 		switch [Info $oop screen] {
 
 			Gender {set nextScreen Race}
@@ -2650,7 +2675,17 @@ proc NSBirth::Back {oop} {
 	# For RollOne "set Priv(back,RollOne) AutoRoll" and in InitScreen_AutoRoll()
 	# just return "1" to bypass the AutoRoll screen if autoroll is FALSE.
 
-	if {[variant ZANGBANDTK]} {
+	if {[variant CTHANGBANDTK]} {
+
+		switch [Info $oop screen] {
+
+			Race {set prevScreen Gender}
+			Class {set prevScreen Race}
+			AutoRoll {set prevScreen Class}
+			Points {set prevScreen Class}
+			RollOne {set prevScreen AutoRoll}
+		}
+	} elseif {[variant ZANGBANDTK]} {
 
 		switch [Info $oop screen] {
 
