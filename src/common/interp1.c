@@ -1657,6 +1657,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #if defined(ZANGBANDTK)
 		"mutations", "pets", "realm1", "realm2", "patron",
 		"inside_arena", "inside_quest", "virtues",
+#if defined(CTHANGBANDTK)
+		"skills",
+#endif /* CTHANGBANDTK */
 #endif /* ZANGBANDTK */
 		NULL};
 	enum {IDX_ABILITY, IDX_AGE, IDX_ARMOR_CLASS,
@@ -1679,6 +1682,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #if defined(ZANGBANDTK)
 		IDX_MUTATIONS, IDX_PETS, IDX_REALM1, IDX_REALM2, IDX_PATRON,
 		IDX_INSIDE_ARENA, IDX_INSIDE_QUEST, IDX_VIRTUES
+#if defined(CTHANGBANDTK)
+		, IDX_SKILLS
+#endif /* CTHANGBANDTK */
 #endif /* ZANGBANDTK */
 		} option;
 	int index;
@@ -2505,6 +2511,28 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		case IDX_VIRTUES: /* virtues */
 			Tcl_SetObjResult(interp, DumpVirtues());
 			break;
+
+#if defined(CTHANGBANDTK)
+		case IDX_SKILLS: /* skills */
+		{
+			Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+			for (i = 0; i < MAX_SKILLS; i++)
+			{
+				Tcl_Obj *entry = Tcl_NewListObj(0, NULL);
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewStringObj(skill_set[i].name, -1));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj(skill_set[i].value));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj(skill_set[i].max_value));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj(skill_set[i].ceiling));
+				Tcl_ListObjAppendElement(interp, res, entry);
+			}
+			Tcl_SetObjResult(interp, res);
+			break;
+		}
+#endif /* CTHANGBANDTK */
 
 #endif /* ZANGBANDTK */
 	}

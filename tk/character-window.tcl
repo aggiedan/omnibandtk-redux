@@ -39,6 +39,9 @@ proc NSCharacterWindow::InitModule {} {
 	set Priv(hook) {}
 	lappend Priv(hook) info
 	lappend Priv(hook) flag
+	if {[variant CTHANGBANDTK]} {
+		lappend Priv(hook) skills
+	}
 	if {[variant ZANGBANDTK]} {
 		lappend Priv(hook) mutation
 		lappend Priv(hook) virtue
@@ -640,6 +643,112 @@ proc NSCharacterWindow::hook_flag {oop message args} {
 	}
 
 	return
+}
+
+if {[variant CTHANGBANDTK]} {
+
+proc NSCharacterWindow::hook_skills {oop message args} {
+
+	switch -- $message {
+		init {
+			set frame [lindex $args 0].frameSkills
+			frame $frame -borderwidth 0 -background Black
+			set c $frame.canvas
+			canvas $c -background Black -highlightthickness 0 -borderwidth 0 \
+				-yscrollcommand "$frame.yscroll set"
+			scrollbar $frame.yscroll -orient vertical -command "$c yview"
+
+			grid rowconfig $frame 0 -weight 1 -minsize 0
+			grid columnconfig $frame 0 -weight 1 -minsize 0
+			grid columnconfig $frame 1 -weight 0 -minsize 0
+			grid $c -row 0 -column 0 -sticky news
+			grid $frame.yscroll -row 0 -column 1 -sticky ns
+
+			Info $oop hook,skills,canvas $c
+			return $frame
+		}
+		display {
+			set c [Info $oop hook,skills,canvas]
+			$c delete all
+			set font [Value font,knowledge]
+			set skills [angband player skills]
+			set total [llength $skills]
+			set half [expr {($total + 1) / 2}]
+			set rowH 24
+			set padX 14
+			set padY 12
+			set nameW 145
+			set barW 125
+			set barH 12
+			set pctW 58
+			set colW [expr {$nameW + $barW + $pctW + 24}]
+
+			set idx 0
+			foreach entry $skills {
+				lassign $entry name val maxVal ceil
+				if {$ceil <= 0} { set ceil 100 }
+				set col [expr {$idx / $half}]
+				set row [expr {$idx % $half}]
+				set x0 [expr {$padX + $col * $colW}]
+				set y0 [expr {$padY + $row * $rowH}]
+				set yc [expr {$y0 + $rowH / 2}]
+
+				# Skill name
+				set nameColor [expr {$val > 0 ? "White" : "#777777"}]
+				$c create text $x0 $yc -anchor w -text $name \
+					-font $font -fill $nameColor
+
+				# Bar background track
+				set bx0 [expr {$x0 + $nameW}]
+				set by0 [expr {$yc - $barH / 2}]
+				set bx1 [expr {$bx0 + $barW}]
+				set by1 [expr {$by0 + $barH}]
+				$c create rectangle $bx0 $by0 $bx1 $by1 \
+					-fill "#1c1c1c" -outline "#555555"
+
+				# Filled bar
+				set ratio [expr {double($val) / double($ceil)}]
+				if {$ratio > 1.0} { set ratio 1.0 }
+				if {$ratio < 0.0} { set ratio 0.0 }
+				set fillW [expr {int(round($ratio * ($barW - 2)))}]
+				if {$fillW > 0} {
+					if {$val < $maxVal} {
+						set barColor "#ff9900"
+					} elseif {$val >= $ceil} {
+						set barColor "#ffd700"
+					} elseif {$val >= 50} {
+						set barColor "#33bbff"
+					} else {
+						set barColor "#33cc66"
+					}
+					$c create rectangle [expr {$bx0 + 1}] [expr {$by0 + 1}] \
+						[expr {$bx0 + 1 + $fillW}] [expr {$by1 - 1}] \
+						-fill $barColor -outline ""
+				}
+
+				# Percentage label
+				if {$val < $maxVal} {
+					set pctTxt "${val}/${maxVal}%"
+					set pctColor "#ffaa00"
+				} else {
+					set pctTxt [format "%3d%%" $val]
+					set pctColor [expr {$val > 0 ? "#aaffaa" : "#666666"}]
+				}
+				$c create text [expr {$bx1 + 8}] $yc -anchor w -text $pctTxt \
+					-font $font -fill $pctColor
+
+				incr idx
+			}
+
+			set totalW [expr {$padX * 2 + 2 * $colW}]
+			set totalH [expr {$padY * 2 + $half * $rowH}]
+			$c configure -scrollregion [list 0 0 $totalW $totalH]
+		}
+	}
+
+	return
+}
+
 }
 
 if {[variant ZANGBANDTK]} {
