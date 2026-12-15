@@ -3035,6 +3035,7 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 #if defined(CTHANGBANDTK)
 	p_ptr->ptemplate = class;
 	cp_ptr = &template_info[p_ptr->ptemplate];
+	mp_ptr = &magic_info;
 	birth_ptr->stage = BIRTH_GENERATE;
 #else
 	p_ptr->pclass = class;
