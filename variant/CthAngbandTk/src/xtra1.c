@@ -261,6 +261,10 @@ static void prt_field(cptr info, int row, int col)
  */
 static void prt_stat(int stat)
 {
+#ifdef TNB
+	Bind_Generic(EVENT_STAT, stat + 1);
+	return;
+#endif /* TNB */
 	char tmp[32];
 
 	/* Display "injured" stat */
@@ -291,6 +295,10 @@ static void prt_stat(int stat)
  */
 static void prt_gold(void)
 {
+#ifdef TNB
+	Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1);
+	return;
+#endif /* TNB */
 	char tmp[32];
 
 	put_str("AU ", ROW_GOLD, COL_GOLD);
@@ -373,6 +381,10 @@ void prt_time(void)
  */
 static void prt_ac(void)
 {
+#ifdef TNB
+	Bind_Generic(EVENT_PY, KEYWORD_PY_AC + 1);
+	return;
+#endif /* TNB */
 	char tmp[32];
 
 	put_str("AC:", ROW_AC, COL_AC);
@@ -386,6 +398,10 @@ static void prt_ac(void)
  */
 static void prt_hp(void)
 {
+#ifdef TNB
+	Bind_Generic(EVENT_PY, KEYWORD_PY_HP + 1);
+	return;
+#endif /* TNB */
 	char tmp[32];
 	char tmp2[5];
 	char blank_line[] = "            ";
@@ -417,6 +433,10 @@ static void prt_hp(void)
  */
 static void prt_sp(void)
 {
+#ifdef TNB
+	Bind_Generic(EVENT_PY, KEYWORD_PY_SP + 1);
+	return;
+#endif /* TNB */
 	char tmp[32];
 	char tmp2[5];
 	byte color;
@@ -522,6 +542,10 @@ static void prt_spirit(void)
  */
 static void prt_depth(void)
 {
+#ifdef TNB
+	Bind_Generic(EVENT_PY, KEYWORD_PY_DEPTH + 1);
+	return;
+#endif /* TNB */
 	char depths[32];
 
 	if (dun_level==0)
@@ -567,6 +591,10 @@ static void prt_depth(void)
  */
 static void prt_hunger(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_HUNGER + 1);
+	return;
+#endif /* TNB */
 	/* Fainting / Starving */
 	if (p_ptr->food < PY_FOOD_FAINT)
 	{
@@ -610,6 +638,10 @@ static void prt_hunger(void)
  */
 static void prt_blind(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_BLIND + 1);
+	return;
+#endif /* TNB */
 	if (p_ptr->blind)
 	{
 		c_put_str(TERM_ORANGE, "Blind", ROW_BLIND, COL_BLIND);
@@ -626,6 +658,10 @@ static void prt_blind(void)
  */
 static void prt_confused(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_CONFUSED + 1);
+	return;
+#endif /* TNB */
 	if (p_ptr->confused)
 	{
 		c_put_str(TERM_ORANGE, "Confused", ROW_CONFUSED, COL_CONFUSED);
@@ -642,6 +678,10 @@ static void prt_confused(void)
  */
 static void prt_afraid(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_AFRAID + 1);
+	return;
+#endif /* TNB */
 	if (p_ptr->afraid)
 	{
 		c_put_str(TERM_ORANGE, "Afraid", ROW_AFRAID, COL_AFRAID);
@@ -658,6 +698,10 @@ static void prt_afraid(void)
  */
 static void prt_poisoned(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_POISONED + 1);
+	return;
+#endif /* TNB */
 	if (p_ptr->poisoned)
 	{
 		c_put_str(TERM_ORANGE, "Poisoned", ROW_POISONED, COL_POISONED);
@@ -678,6 +722,10 @@ static void prt_poisoned(void)
  */
 static void prt_state(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_STATE + 1);
+	return;
+#endif /* TNB */
 	byte attr = TERM_WHITE;
 
 	char text[16];
@@ -790,6 +838,10 @@ static void prt_state(void)
  */
 static void prt_speed(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_SPEED + 1);
+	return;
+#endif /* TNB */
 	int i = p_ptr->pspeed;
 
 	byte attr = TERM_WHITE;
@@ -819,6 +871,10 @@ static void prt_speed(void)
 
 static void prt_study(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_STUDY + 1);
+	return;
+#endif /* TNB */
 	if (p_ptr->new_spells)
 	{
 		put_str("Study", ROW_STUDY, COL_STUDY);
@@ -832,6 +888,10 @@ static void prt_study(void)
 
 static void prt_cut(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_CUT + 1);
+	return;
+#endif /* TNB */
 	int c = p_ptr->cut;
 
 	if (c > 1000)
@@ -872,6 +932,10 @@ static void prt_cut(void)
 
 static void prt_stun(void)
 {
+#ifdef TNB
+	Bind_Status(KEYWORD_STATUS_STUN + 1);
+	return;
+#endif /* TNB */
 	int s = p_ptr->stun;
 
 	if (s > 100)
