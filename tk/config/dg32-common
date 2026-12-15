@@ -67,6 +67,27 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 	}
 
 	# Map Animeband races and classes which don't have graphics
+	if {[variant CTHANGBANDTK]} {
+		set mapClass(Adventurer) Warrior
+		set mapClass(Swashbuckler) Rogue
+		set mapClass(Gladiator) Warrior
+		set mapClass(Warrior-Monk) Monk
+		set mapClass(Zen-Monk) Monk
+		set mapClass(Assassin) Rogue
+		set mapClass(Shaman) Priest
+		set mapClass(Warlock) Chaos-Warrior
+		set mapClass(Powerweaver) Warrior-Mage
+		set mapClass(Tourist) Rogue
+	}
+
+	if {[variant CTHANGBANDTK]} {
+		switch -- $playerRace {
+			Broo {set playerRace Beastman}
+			Great-One {set playerRace Amberite}
+			Mind-Flayer {set playerRace "Mind Flayer"}
+		}
+	}
+
 	if {[variant ANIMEBANDTK]} {
 		switch -- $playerRace {
 			Nedian {set playerRace Elf}

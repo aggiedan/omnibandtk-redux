@@ -92,6 +92,20 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapClass(Druid) Priest
 	}
 
+	# Map CthAngband classes which don't have graphics
+	if {[variant CTHANGBANDTK]} {
+		set mapClass(Adventurer) Warrior
+		set mapClass(Swashbuckler) Rogue
+		set mapClass(Gladiator) Warrior
+		set mapClass(Warrior-Monk) Monk
+		set mapClass(Zen-Monk) Monk
+		set mapClass(Assassin) Rogue
+		set mapClass(Shaman) Priest
+		set mapClass(Warlock) Chaos-Warrior
+		set mapClass(Powerweaver) Warrior-Mage
+		set mapClass(Tourist) Rogue
+	}
+
 	# Map Animeband classes which don't have graphics
 	if {[variant ANIMEBANDTK]} {
 		set mapClass(Sentai) Warrior
@@ -164,6 +178,13 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 	# Map ZAngband races which don't have graphics
 	if {[variant ZANGBANDTK]} {
 		set mapRace(Ghoul) Zombie
+	}
+
+	# Map CthAngband races which don't have graphics
+	if {[variant CTHANGBANDTK]} {
+		set mapRace(Broo) Beastman
+		set mapRace(Great-One) Amberite
+		set mapRace(Mind-Flayer) Mind\ Flayer
 	}
 
 	# Map Animeband races which don't have graphics
