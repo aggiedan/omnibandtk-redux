@@ -56,7 +56,7 @@ proc NSBirthOptions::InitModule {} {
 
 	set Priv(page) {}
 	lappend Priv(page) Birth
-	if {[variant ZANGBANDTK]} {
+	if {[variant ZANGBANDTK] && ![variant CTHANGBANDTK]} {
 		lappend Priv(page) Ironman
 		lappend Priv(page) Quests
 		lappend Priv(page) Wilderness
