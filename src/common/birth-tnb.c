@@ -2362,6 +2362,7 @@ static void player_outfit(void)
 	cur_dungeon = 0;
 	wildx = town_defs[0].x;
 	wildy = town_defs[0].y;
+	p_ptr->ritual = MAX_TOWNS + 1;
 
 	/* Give the player some food */
 	object_prep(q_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
