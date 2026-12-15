@@ -5625,7 +5625,12 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 			if (player_has_los_bold(y9, x9) && panel_contains(y9, x9))
 			{
 #ifdef TNB
-				int t = bolt_char(y, x, y9, x9);
+				int t;
+				if (x == x9) t = 1;
+				else if (y == y9) t = 2;
+				else if ((y9 - y) == (x - x9)) t = 3;
+				else if ((y9 - y) == (x9 - x)) t = 4;
+				else t = 1;
 				(void) angtk_effect_spell(y9, x9, typ, t);
 				Term_fresh();
 				visual = TRUE;
