@@ -57,7 +57,7 @@
 - [ ] **EyAngband `0.5.2`** (`reference/eyangband-0.5.2/`, [`AngbandPlus/tree/EyAngband`](https://github.com/NickMcConnell/AngbandPlus/tree/EyAngband)) — revamped magic, traps, and races
 - [ ] **Sangband `1.0.2`** (`reference/sangband-1.0.2/`, [`AngbandPlus/tree/Sangband`](https://github.com/NickMcConnell/AngbandPlus/tree/Sangband)) — skill-based Angband (final release)
 - [ ] **D11Angband `1.1.0`** (`reference/d11angband-1.1.0/`, [`AngbandPlus/tree/D11Angband`](https://github.com/NickMcConnell/AngbandPlus/tree/D11Angband)) — classic Angband derivative
-- [ ] **CthAngband `4.1.0`** (`reference/cthangband-4.1.0/`, [`AngbandPlus/tree/CthAngband`](https://github.com/NickMcConnell/AngbandPlus/tree/CthAngband)) — Lovecraftian Zangband/Angband variant
+- [x] **CthAngband `4.1.0`** (`variant/CthAngbandTk/`, from [`AngbandPlus/tree/CthAngband`](https://github.com/NickMcConnell/AngbandPlus/tree/CthAngband)) — Lovecraftian skill-based variant (ported with all 27 skills, 13 templates, birth magic-school picker, Skills progress-bar tab, remapped icons across all 8 tilesets, and full TNB hook parity)
 - [ ] **Gumband `2.3.2`** (`reference/gumband-2.3.2/`, [`AngbandPlus/tree/Gumband`](https://github.com/NickMcConnell/AngbandPlus/tree/Gumband)) — classic Zangband-era variant
 - [ ] Build headless Tcl smoke/regression checks across all variants (data compilation, options audit, birth, basic play)
 - [ ] Extended playtesting, icon/tileset mapping, and bugfixing across the full collection → tag `v0.5.0-beta`

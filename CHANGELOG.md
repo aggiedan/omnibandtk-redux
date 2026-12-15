@@ -5,6 +5,15 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased] — 2026
 
+### CthAngbandTk 4.1.0r1 (New Variant)
+- **New Variant Port (CthAngband 4.1.0 by Dean Anderson, archived via Nick McConnell's `AngbandPlus`):**
+  - Added `variant/CthAngbandTk/` (`cthangbandtk_library`, `version.txt` = `4.1.0r1`), bringing CthAngband's Lovecraftian skill-based engine (27 skills, 13 starting templates, 30 races including `Broo`, `Great-One`, and `Mind-Flayer`, 4 arcane spellbook schools, 8 multi-store towns, and 6 belt pouch slots) into OmnibandTk Redux.
+  - Wired all 48+ TNB UI, modal dialog, store, inventory/equipment, targeting, status badge (`Study`, `Hunger`, `Blind`, `Confused`, `Afraid`, `Poisoned`, `State`, `Speed`, `Cut`, `Stun`), live player health bar (`angtk_update_health_bar`), spell/projectile animation, sound (`cth_sound_bridge`), savefile header (`angtk_savefile_info`), and clean-exit hooks across `cave.c`, `cmd2.c`, `cmd3.c`, `cmd4.c`, `dungeon.c`, `files.c`, `init2.c`, `object1.c`, `spells1.c`, `store.c`, `util.c`, `xtra1.c`, `xtra2.c`, `z-term.c`, and `tnb-cth.c`.
+  - Ported all 13 template starting skill sets, starting equipment, and interactive birth-wizard magic school selection (`Sorcery`, `Thaumaturgy`, `Conjuration`, `Necromancy` — 1 choice for Warlock, 2 for Mage and Powerweaver) with matching starting spellbooks.
+  - Added a dedicated **Skills** tab with 0–100% color-coded progress bars in the Character Window (`C`, `tk/character-window.tcl`), exposed via `angband player skills`, and hid the unused `ADV` / `Adv Exp` indicator for `CTHANGBANDTK`.
+  - Remapped all CthAngband terrain features (`tree`, `bush`, `water`, `sea`, `path`, `border`, `town gate`, and all 12 shops), all 576 monsters, and all 471 objects across all 8 tilesets (`*-assign`), `tk/config/config-map` (mini-map buildings/terrain), `tk/config/dg32.cfg`, `tk/config/adamNN-common`, `tk/config/dg32-common`, and `tk/msgs/birth/en.msg`.
+  - Added `--audit-hooks` (48+ hook checks, `#ifdef TNB` macro guard, and `*-assign`/`feature` bounds validation) and variant-scoped birth message checks to `scripts/import_variant.py`, documented in `docs/VARIANT_PORTING.md`.
+
 ### AnimebandTk 0.6.1r1 (New Variant)
 - **New Variant Port (Animeband 0.6.1 by Ernest Huang, archived via Nick McConnell's `AngbandPlus`):**
   - Added `variant/AnimebandTk/` (`animeband_library`, `version.txt` = `0.6.1r1`), based on Animeband 0.6.1's Angband 2.9.3-derived engine with 11 races, 10 classes, 11 stores (including Vending Machine, Ramen Stand, and Grocery Store), mecha/costume/shuriken/doujinshi/student-book item types, and anime-themed quests and town features.

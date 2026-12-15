@@ -3052,3 +3052,11 @@ Nick McConnell's AngbandPlus) as a new playable variant, including core TNB
 engine hooks, ANIMEBANDTK TVAL/flag/option adapters, character icon mappings,
 and birth-screen race/class descriptions.
 .stop
+
+.date Tue Dec 15 16:40:00 -0600 2026
+.type feature
+Ported CthAngband 4.1.0 (variant/CthAngbandTk/, version 4.1.0r1) with full TNB
+UI/dialog/store/targeting/status/health-bar/animation hooks, interactive magic
+school selection during birth, a 27-skill progress-bar tab in the Character
+Window, and remapped feature/monster/object icons across all 8 tilesets.
+.stop
