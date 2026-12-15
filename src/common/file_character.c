@@ -92,7 +92,11 @@ NULL
 
 /*01234567890123456789012345678901234567890123456789012345678901234567890123456789*/
 static char *s_layout[] = {
+#if defined(CTHANGBANDTK)
+ "  [CthAngbandTk %vers Character Dump]                                           ",
+#else
  "  [ZAngbandTk %vers Character Dump]                                             ",
+#endif
  "                                                                                ",
  " Name     %name           Age      %age          Self  RB  CB  EB   Best        ",
  " Sex      %sex            Height   %hgt   %nstr   %s1 %s2 %s3 %s4    %s5    %s6 ",
@@ -553,7 +557,7 @@ errr file_character(cptr name, bool full)
 	replace_sym("title", PLAYER_TITLE(), FALSE);
 #elif defined(CTHANGBANDTK)
 	replace_sym("class", template_info[p_ptr->ptemplate].title, FALSE);
-	replace_sym("title", template_info[p_ptr->ptemplate].title, FALSE);
+	replace_sym("title", cheat_wzrd ? "[=-WIZARD-=]" : (total_winner ? "***WINNER***" : ""), FALSE);
 #else
 	replace_sym("class", cp_ptr->title, FALSE);
 	replace_sym("title", player_title[p_ptr->pclass][(p_ptr->lev-1)/5], FALSE);
@@ -732,6 +736,10 @@ errr file_character(cptr name, bool full)
 
 	blows_per_round(&blows, &muta_att);
 	replace_sym("blow", format(muta_att ? "%d+%d" : "%d", blows, muta_att), TRUE);
+#elif defined(CTHANGBANDTK)
+	replace_sym("fskl", format("%+d", (int) tohit), TRUE);
+	replace_sym("fded", format("%+d", (int) todam), TRUE);
+	replace_sym("blow", format("%d", (int) p_ptr->num_blow), TRUE);
 #endif
 
 	/* Shoot */
@@ -760,6 +768,10 @@ errr file_character(cptr name, bool full)
 
 	shots_per_round(&shots, &shots_frac);
 	replace_sym("shot", format("%d.%d", shots, shots_frac), TRUE);
+#elif defined(CTHANGBANDTK)
+	replace_sym("sskl", format("%+d", (int) tohit), TRUE);
+	replace_sym("sded", format("%+d", (int) todam), TRUE);
+	replace_sym("shot", format("%d", (int) p_ptr->num_fire), TRUE);
 #endif
 
 	replace_sym("blows", format("%d/turn", (int) p_ptr->num_blow), TRUE);
@@ -903,7 +915,7 @@ errr file_character(cptr name, bool full)
 		{
 			o_ptr = &inventory[i];
 #if defined(ZANGBANDTK)
-			if (p_ptr_is_dead)
+			if (p_ptr_is_dead && o_ptr->k_idx)
 			{
 				object_copy(&o_body, o_ptr);
 				o_ptr = &o_body;
@@ -942,7 +954,7 @@ errr file_character(cptr name, bool full)
 			o_ptr = &inventory[i];
 			if (!inventory[i].k_idx) break;
 #if defined(ZANGBANDTK)
-			if (p_ptr_is_dead)
+			if (p_ptr_is_dead && o_ptr->k_idx)
 			{
 				object_copy(&o_body, o_ptr);
 				o_ptr = &o_body;
