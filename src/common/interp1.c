@@ -3342,6 +3342,13 @@ static int GetBookFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, int *bookNum)
 
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 
+#if defined(CTHANGBANDTK)
+#define fake_spell_flags spell_flags
+#define SPELL_MIN_LEVEL(s_ptr) ((s_ptr)->minskill)
+#else
+#define SPELL_MIN_LEVEL(s_ptr) ((s_ptr)->slevel)
+#endif
+
 int
 objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
@@ -3541,7 +3548,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 					s_ptr = &mp_ptr->info[spell];
 
 					/* Skip illegible spells */
-					if (s_ptr->slevel >= 99) continue;
+					if (SPELL_MIN_LEVEL(s_ptr) >= 99) continue;
 
 					/* Return only known spells */
 					if (request_known)
@@ -3892,6 +3899,13 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 #if defined(ZANGBANDTK)
 
+#if defined(CTHANGBANDTK)
+#define fake_spell_flags spell_flags
+#define SPELL_MIN_LEVEL(s_ptr) ((s_ptr)->minskill)
+#else
+#define SPELL_MIN_LEVEL(s_ptr) ((s_ptr)->slevel)
+#endif
+
 int
 objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
@@ -3945,10 +3959,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 	}
 
 	/* The character is not a magic user */
-#if defined(CTHANGBANDTK)
-	StaticResult(interp, "use Cthangband cast menu");
-	return TCL_ERROR;
-#else
+#if !defined(CTHANGBANDTK)
 	if (!p_ptr->realm1 && !p_ptr->realm2)
 	{
 		/* Set the error */
@@ -3957,6 +3968,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 		/* Failure */
 		return TCL_ERROR;
 	}
+#endif /* !CTHANGBANDTK */
 
 	switch (option)
 	{
@@ -4099,7 +4111,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 					s_ptr = &mp_ptr->info[realm-1][spell];
 
 					/* Skip illegible spells */
-					if (s_ptr->slevel >= 99) continue;
+					if (SPELL_MIN_LEVEL(s_ptr) >= 99) continue;
 
 					/* Return only known spells */
 					if (request_known)
@@ -4124,6 +4136,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 					/* Return only spells we have enough mana to cast.
 					 * If verify_mana is TRUE, we can always try to cast. */
+#if !defined(CTHANGBANDTK)
 					if (request_vmana && match_vmana)
 					{
 						bool known = (learned & (1L << spell)) != 0;
@@ -4132,6 +4145,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 							continue;
 						}
 					}
+#endif
 
 					/* Append this spellindex to the list */
 					Tcl_ListObjAppendElement(interp, listObjPtr,
@@ -4246,7 +4260,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 				s_ptr = &mp_ptr->info[realm-1][spell];
 
 				/* Skip illegible spells */
-				if (s_ptr->slevel >= 99)
+				if (SPELL_MIN_LEVEL(s_ptr) >= 99)
 				{
 					/* REPORT */
 					return TCL_ERROR;
@@ -4262,7 +4276,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 				{
 					return TCL_ERROR;
 				}
-				if (SetArrayValueLong(t, "level", s_ptr->slevel) != TCL_OK)
+				if (SetArrayValueLong(t, "level", SPELL_MIN_LEVEL(s_ptr)) != TCL_OK)
 				{
 					return TCL_ERROR;
 				}
@@ -4314,7 +4328,6 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 	/* Success */
 	return TCL_OK;
-#endif /* !CTHANGBANDTK */
 }
 
 #endif /* ZANGBANDTK */

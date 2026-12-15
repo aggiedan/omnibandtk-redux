@@ -98,6 +98,13 @@ int racial_chance(s16b min_level, int use_stat, int difficulty)
 	return 100;
 }
 
+void spell_info(char *p, int spell, int realm)
+{
+	(void) spell;
+	(void) realm;
+	p[0] = '\0';
+}
+
 int objcmd_floor(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
 	(void) clientData; (void) objc; (void) objv;
