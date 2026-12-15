@@ -4205,6 +4205,23 @@ void do_cmd_store(void)
 	ot_ptr = &owners[cur_store_num][st_ptr->owner];
 
 #ifdef TNB
+	/* Auto-stock normal shops that are empty (e.g. from earlier savefiles) */
+	if ((st_ptr->stock_num == 0) &&
+		(cur_store_type != 99) &&
+		(cur_store_type != STORE_HOME) &&
+		(cur_store_type != STORE_HALL) &&
+		(cur_store_type != STORE_PAWN) &&
+		(cur_store_type == STORE_BLACK || st_ptr->table_num > 0))
+	{
+		int k;
+		for (k = 0; k < 10; k++) store_maint(cur_store_num);
+		/* Restore active store pointers after store_maint */
+		cur_store_num = which;
+		st_ptr = &store[cur_store_num];
+		cur_store_type = st_ptr->type;
+		ot_ptr = &owners[cur_store_num][st_ptr->owner];
+	}
+
 	storedata.shopping = TRUE;
 	storedata.store_num = cur_store_type;
 	storedata.st_ptr = st_ptr;
