@@ -654,10 +654,40 @@ static hist_type h_info[] =
 };
 
 #if defined(CTHANGBANDTK)
+extern int cth_birth_realm1;
+extern int cth_birth_realm2;
+
 static int get_realms(int realms[MAX_REALM + 1])
 {
-	realms[0] = 0;
-	return 1;
+	int count = 0;
+	int i;
+
+	realms[count++] = 0; /* None */
+
+	if (birth_ptr->stage == BIRTH_REALM_1)
+	{
+		if (p_ptr->ptemplate == TPL_WARLOCK ||
+		    p_ptr->ptemplate == TPL_MAGE ||
+		    p_ptr->ptemplate == TPL_POWERWEAVER)
+		{
+			for (i = 1; i <= 4; i++)
+				realms[count++] = i;
+		}
+	}
+	else if (birth_ptr->stage == BIRTH_REALM_2)
+	{
+		if (p_ptr->ptemplate == TPL_MAGE ||
+		    p_ptr->ptemplate == TPL_POWERWEAVER)
+		{
+			for (i = 1; i <= 4; i++)
+			{
+				if (i != cth_birth_realm1)
+					realms[count++] = i;
+			}
+		}
+	}
+
+	return count;
 }
 #else
 static int get_realms(int realms[MAX_REALM + 1])
@@ -2968,7 +2998,11 @@ static void birth_init(void)
 
 #elif defined(CTHANGBANDTK)
 		birth_ptr->realm_name[0] = "None";
-		birth_ptr->realm_name[1] = NULL;
+		birth_ptr->realm_name[1] = "Sorcery";
+		birth_ptr->realm_name[2] = "Thaumaturgy";
+		birth_ptr->realm_name[3] = "Conjuration";
+		birth_ptr->realm_name[4] = "Necromancy";
+		birth_ptr->realm_name[5] = NULL;
 #endif /* ZANGBANDTK */
 	}
 }
@@ -3107,7 +3141,7 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 	p_ptr->ptemplate = class;
 	cp_ptr = &template_info[p_ptr->ptemplate];
 	mp_ptr = &magic_info;
-	birth_ptr->stage = BIRTH_GENERATE;
+	birth_ptr->stage = BIRTH_REALM_1;
 #else
 	p_ptr->pclass = class;
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
@@ -3957,7 +3991,9 @@ objcmd_birth_realm1(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj
 		return TCL_ERROR;
 	}
 
-#if !defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK)
+	cth_birth_realm1 = realm;
+#else
 	p_ptr->realm1 = realm;
 #endif
 
@@ -4006,7 +4042,9 @@ objcmd_birth_realm2(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj
 		return TCL_ERROR;
 	}
 
-#if !defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK)
+	cth_birth_realm2 = realm;
+#else
 	p_ptr->realm2 = realm;
 #endif
 

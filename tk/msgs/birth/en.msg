@@ -977,6 +977,29 @@ which you can enchant your items or turn unwanted items to\
 gold.  However, Sorcery has one weakness: it has no spells \
 to deal direct damage to your enemies."
 
+if {[variant CTHANGBANDTK]} {
+::msgcat::mcset $loc Sorcery Sorcery
+::msgcat::mcset $loc Thaumaturgy Thaumaturgy
+::msgcat::mcset $loc Conjuration Conjuration
+::msgcat::mcset $loc Necromancy Necromancy
+
+::msgcat::mcset $loc D_Thaumaturgy\
+"Thaumaturgy is the school of raw destructive and elemental power.\
+ Thaumaturges channel fire, frost, lightning, acid, and pure chaos\
+ to blast enemies apart, making it the premier offensive magic school\
+ in CthAngband."
+
+::msgcat::mcset $loc D_Conjuration\
+"Conjuration focuses on teleportation, summoning, and manipulating\
+ space and creatures. Conjurers can blink out of danger, phase across\
+ levels, summon allies, and banish foes."
+
+::msgcat::mcset $loc D_Necromancy\
+"Necromancy deals with dark forces, life-draining, fear, poison,\
+ and the undead. Necromancers sap the vitality of living foes,\
+ command dark powers, and wield deadly shadow magic."
+}
+
 ::msgcat::mcset $loc D_Arcane\
 "Even more than Sorcery, Arcane magic is a general purpose\
 realm of magic. It attempts to encompass all 'useful' spells from\

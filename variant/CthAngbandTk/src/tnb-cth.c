@@ -185,6 +185,9 @@ bool target_set_monster(int m_idx)
 	return TRUE;
 }
 
+int cth_birth_realm1 = 0;
+int cth_birth_realm2 = 0;
+
 void cth_init_starting_skills(int race)
 {
 	int i;
@@ -337,7 +340,9 @@ void cth_init_starting_skills(int race)
 		case TPL_MAGE:
 		{
 			int book_skills[4] = { SKILL_SORCERY, SKILL_THAUMATURGY, SKILL_CONJURATION, SKILL_NECROMANCY };
-			int s1 = rand_int(4), s2 = (s1 + 1 + rand_int(3)) % 4;
+			int s1 = (cth_birth_realm1 >= 1 && cth_birth_realm1 <= 4) ? (cth_birth_realm1 - 1) : rand_int(4);
+			int s2 = (cth_birth_realm2 >= 1 && cth_birth_realm2 <= 4 && (cth_birth_realm2 - 1) != s1)
+				? (cth_birth_realm2 - 1) : ((s1 + 1 + rand_int(3)) % 4);
 			skill_set[SKILL_DEVICE].value += 25;
 			skill_set[SKILL_DISARM].value += 5;
 			skill_set[SKILL_CLOSE].value += 10;
@@ -357,7 +362,7 @@ void cth_init_starting_skills(int race)
 		case TPL_WARLOCK:
 		{
 			int book_skills[4] = { SKILL_SORCERY, SKILL_THAUMATURGY, SKILL_CONJURATION, SKILL_NECROMANCY };
-			int s1 = rand_int(4);
+			int s1 = (cth_birth_realm1 >= 1 && cth_birth_realm1 <= 4) ? (cth_birth_realm1 - 1) : rand_int(4);
 			skill_set[SKILL_TOUGH].value += 1;
 			skill_set[SKILL_DEVICE].value += 10;
 			skill_set[SKILL_DISARM].value += 5;
@@ -377,7 +382,9 @@ void cth_init_starting_skills(int race)
 		case TPL_POWERWEAVER:
 		{
 			int book_skills[4] = { SKILL_SORCERY, SKILL_THAUMATURGY, SKILL_CONJURATION, SKILL_NECROMANCY };
-			int s1 = rand_int(4), s2 = (s1 + 1 + rand_int(3)) % 4;
+			int s1 = (cth_birth_realm1 >= 1 && cth_birth_realm1 <= 4) ? (cth_birth_realm1 - 1) : rand_int(4);
+			int s2 = (cth_birth_realm2 >= 1 && cth_birth_realm2 <= 4 && (cth_birth_realm2 - 1) != s1)
+				? (cth_birth_realm2 - 1) : ((s1 + 1 + rand_int(3)) % 4);
 			skill_set[SKILL_DEVICE].value += 15;
 			skill_set[SKILL_DISARM].value += 5;
 			skill_set[SKILL_CLOSE].value += 5;
