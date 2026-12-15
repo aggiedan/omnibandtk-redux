@@ -3365,7 +3365,7 @@ static void dungeon(void)
 	window_stuff();
 
 	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_ENTER + 1); /* TNB */
-	Bind_Position(0, py, px, py, px); /* TNB */
+	Bind_Position(0, 0, 0, py, px); /* TNB */
 
 	/* Refresh */
 	Term_fresh();
@@ -3423,6 +3423,15 @@ static void dungeon(void)
 
 		/* Hack -- Hilite the player */
 		move_cursor_relative(py, px);
+		{ /* TNB -- keep map centered on player every turn */
+			static int d_py = -1, d_px = -1;
+			if (py != d_py || px != d_px)
+			{
+				d_py = py;
+				d_px = px;
+				Bind_Position(0, 0, 0, py, px);
+			}
+		}
 
 		/* Optional fresh */
 		if (fresh_after) Term_fresh();
@@ -3450,6 +3459,15 @@ static void dungeon(void)
 
 		/* Hack -- Hilite the player */
 		move_cursor_relative(py, px);
+		{ /* TNB -- keep map centered on player every turn */
+			static int d_py = -1, d_px = -1;
+			if (py != d_py || px != d_px)
+			{
+				d_py = py;
+				d_px = px;
+				Bind_Position(0, 0, 0, py, px);
+			}
+		}
 
 		/* Optional fresh */
 		if (fresh_after) Term_fresh();
@@ -3475,6 +3493,15 @@ static void dungeon(void)
 
 		/* Hack -- Hilite the player */
 		move_cursor_relative(py, px);
+		{ /* TNB -- keep map centered on player every turn */
+			static int d_py = -1, d_px = -1;
+			if (py != d_py || px != d_px)
+			{
+				d_py = py;
+				d_px = px;
+				Bind_Position(0, 0, 0, py, px);
+			}
+		}
 
 		/* Optional fresh */
 		if (fresh_after) Term_fresh();

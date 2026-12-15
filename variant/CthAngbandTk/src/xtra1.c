@@ -3637,6 +3637,53 @@ void redraw_stuff(void)
 		p_ptr->redraw &= ~(PR_STUDY);
 		prt_study();
 	}
+
+	{ /* TNB -- live position, stats, and status bar updates */
+		static int last_py = -1, last_px = -1;
+		static int last_chp = -1, last_mhp = -1, last_csp = -1, last_msp = -1;
+		static int last_ac = -1, last_toa = -1, last_depth = -1;
+		static s32b last_au = -1, last_exp = -1;
+
+		if (py != last_py || px != last_px)
+		{
+			last_py = py;
+			last_px = px;
+			Bind_Position(0, 0, 0, py, px);
+		}
+		if (p_ptr->chp != last_chp || p_ptr->mhp != last_mhp)
+		{
+			last_chp = p_ptr->chp;
+			last_mhp = p_ptr->mhp;
+			Bind_Generic(EVENT_PY, KEYWORD_PY_HP + 1);
+		}
+		if (p_ptr->csp != last_csp || p_ptr->msp != last_msp)
+		{
+			last_csp = p_ptr->csp;
+			last_msp = p_ptr->msp;
+			Bind_Generic(EVENT_PY, KEYWORD_PY_SP + 1);
+		}
+		if (p_ptr->dis_ac != last_ac || p_ptr->dis_to_a != last_toa)
+		{
+			last_ac = p_ptr->dis_ac;
+			last_toa = p_ptr->dis_to_a;
+			Bind_Generic(EVENT_PY, KEYWORD_PY_AC + 1);
+		}
+		if (p_ptr->au != last_au)
+		{
+			last_au = p_ptr->au;
+			Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1);
+		}
+		if (p_ptr->exp != last_exp)
+		{
+			last_exp = p_ptr->exp;
+			Bind_Generic(EVENT_PY, KEYWORD_PY_EXP + 1);
+		}
+		if (dun_level != last_depth)
+		{
+			last_depth = dun_level;
+			Bind_Generic(EVENT_PY, KEYWORD_PY_DEPTH + 1);
+		}
+	} /* TNB */
 }
 
 
@@ -3653,6 +3700,36 @@ void window_stuff(void)
 	/* Nothing to do */
 	if (!p_ptr->window) return;
 
+#if 1 /* TNB */
+	if (p_ptr->window & (PW_EQUIP))
+	{
+		p_ptr->window &= ~(PW_EQUIP);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_EQUIPMENT + 1);
+	}
+	if (p_ptr->window & (PW_INVEN))
+	{
+		p_ptr->window &= ~(PW_INVEN);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_INVENTORY + 1);
+	}
+	if (p_ptr->window & (PW_MONSTER))
+	{
+		p_ptr->window &= ~(PW_MONSTER);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_RACE + 1);
+	}
+	if (p_ptr->window & (PW_OBJECT))
+	{
+		p_ptr->window &= ~(PW_OBJECT);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_OBJECT + 1);
+	}
+	if (p_ptr->window & (PW_MESSAGE))
+	{
+		p_ptr->window &= ~(PW_MESSAGE);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_MESSAGE + 1);
+	}
+	p_ptr->window = 0;
+	return;
+#endif /* TNB */
+
 	/* Scan windows */
 	for (j = 0; j < 8; j++)
 	{
@@ -3665,6 +3742,36 @@ void window_stuff(void)
 
 	/* Nothing to do */
 	if (!p_ptr->window) return;
+
+#if 1 /* TNB */
+	if (p_ptr->window & (PW_EQUIP))
+	{
+		p_ptr->window &= ~(PW_EQUIP);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_EQUIPMENT + 1);
+	}
+	if (p_ptr->window & (PW_INVEN))
+	{
+		p_ptr->window &= ~(PW_INVEN);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_INVENTORY + 1);
+	}
+	if (p_ptr->window & (PW_MONSTER))
+	{
+		p_ptr->window &= ~(PW_MONSTER);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_RACE + 1);
+	}
+	if (p_ptr->window & (PW_OBJECT))
+	{
+		p_ptr->window &= ~(PW_OBJECT);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_OBJECT + 1);
+	}
+	if (p_ptr->window & (PW_MESSAGE))
+	{
+		p_ptr->window &= ~(PW_MESSAGE);
+		Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_MESSAGE + 1);
+	}
+	p_ptr->window = 0;
+	return;
+#endif /* TNB */
 
 
 	/* Display inventory */
@@ -3738,6 +3845,17 @@ void handle_stuff(void)
 
 	/* Window stuff */
 	if (p_ptr->window) window_stuff();
+
+	/* TNB -- always track player position even if p_ptr->redraw == 0 */
+	{
+		static int h_py = -1, h_px = -1;
+		if (py != h_py || px != h_px)
+		{
+			h_py = py;
+			h_px = px;
+			Bind_Position(0, 0, 0, py, px);
+		}
+	}
 }
 
 

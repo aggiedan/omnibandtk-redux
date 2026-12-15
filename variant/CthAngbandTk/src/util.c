@@ -2255,7 +2255,9 @@ static void msg_flush(int x)
 
 	/* Pause for response */
 	Term_putstr(x, 0, -1, a, "-more-");
+	prompt_append(" -more-"); /* TNB */
 
+	inkey_flags = (INKEY_MORE); /* TNB */
 	/* Get an acceptable keypress */
 	while (1)
 	{
@@ -2265,9 +2267,11 @@ static void msg_flush(int x)
 		if ((cmd == '\n') || (cmd == '\r')) break;
 		bell();
 	}
+	inkey_flags = 0; /* TNB */
 
 	/* Clear the line */
 	Term_erase(0, 0, 255);
+	prompt_erase(); /* TNB */
 }
 
 
@@ -2369,6 +2373,8 @@ void msg_print(cptr msg)
 
 		/* Display part of the message */
 		Term_putstr(0, 0, split, TERM_WHITE, t);
+		g_prompt_attr = TERM_WHITE; /* TNB */
+		prompt_print(t); /* TNB */
 
 		/* Flush it */
 		msg_flush(split + 1);
@@ -2389,6 +2395,16 @@ void msg_print(cptr msg)
 
 	/* Display the tail of the message */
 	Term_putstr(p, 0, n, TERM_WHITE, t);
+	g_prompt_attr = TERM_WHITE; /* TNB */
+	if (p)
+	{
+		prompt_append(" ");
+		prompt_append(t);
+	}
+	else
+	{
+		prompt_print(t);
+	} /* TNB */
 
 	/* Memorize the tail */
 	/* if (character_generated) message_add(t); */
@@ -2465,6 +2481,13 @@ void c_prt(byte attr, cptr str, int row, int col)
 {
 	/* Hack -- fake monochrome */
 	if (!use_color) attr = TERM_WHITE;
+
+	if ((row == 0) && (col == 0)) /* TNB */
+	{
+		g_prompt_attr = attr;
+		if (str && str[0]) prompt_print((char *) str);
+		else prompt_erase();
+	}
 
 	/* Clear line, position cursor */
 	Term_erase(col, row, 255);
@@ -2744,12 +2767,14 @@ bool get_string(cptr prompt, char *buf, int len)
 
 	/* Display prompt */
 	prt(prompt, 0, 0);
+	prompt_open((char *) prompt); /* TNB */
 
 	/* Ask the user for a string */
 	res = askfor_aux(buf, len);
 
 	/* Clear prompt */
 	prt("", 0, 0);
+	prompt_erase(); /* TNB */
 
 	/* Result */
 	return (res);
@@ -2777,6 +2802,7 @@ bool get_check(cptr prompt)
 
 	/* Prompt for it */
 	prt(buf, 0, 0);
+	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, 1); /* TNB */
 
 	/* Get an acceptable answer */
 	while (TRUE)
@@ -2787,6 +2813,7 @@ bool get_check(cptr prompt)
 		if (strchr("YyNn", i)) break;
 		bell();
 	}
+	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, 0); /* TNB */
 
 	/* Erase the prompt */
 	prt("", 0, 0);
@@ -3018,9 +3045,11 @@ void request_command(bool shopping)
 
 			/* Activate "command mode" */
 			inkey_flag = TRUE;
+			inkey_flags = (INKEY_CMD); /* TNB */
 
 			/* Get a command */
 			cmd = inkey();
+			inkey_flags = 0; /* TNB */
 		}
 
 		/* Clear top line */
