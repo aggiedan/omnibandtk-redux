@@ -565,6 +565,7 @@ extern void get_name(void);
 extern void do_cmd_suicide(void);
 extern void do_cmd_save_game(void);
 extern long total_points(void);
+extern int highscore_fd; /* TNB */
 extern void display_scores(int from, int to);
 extern void close_game(void);
 extern void exit_game_panic(void);

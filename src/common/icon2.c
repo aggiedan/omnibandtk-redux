@@ -1201,7 +1201,11 @@ GF_NETHER, /* EFFECT_SPELL_NETHER, */
 GF_CHAOS, /* EFFECT_SPELL_CHAOS, */
 GF_DISENCHANT, /* EFFECT_SPELL_DISENCHANT, */
 #if defined(ZANGBANDTK)
+#if defined(CTHANGBANDTK)
+GF_SHARDS, /* EFFECT_SPELL_ROCKET, */
+#else
 GF_ROCKET, /* EFFECT_SPELL_ROCKET, */
+#endif
 GF_NUKE, /* EFFECT_SPELL_NUKE, */
 GF_DEATH_RAY, /* EFFECT_SPELL_DEATH_RAY, */
 GF_HOLY_FIRE, /* EFFECT_SPELL_HOLY_FIRE, */
@@ -1252,7 +1256,7 @@ int objcmd_effect_color(ClientData clientData, Tcl_Interp *interp, int objc,
 	}
 	else
 		a = TERM_WHITE;
-#elif defined(ZANGBANDTK)
+#elif defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	s = quark_str(gf_color[gf]);
 	if (s)
 	{

@@ -1,9 +1,207 @@
 /* File: tnb-cth.c */
 /* Purpose: OmnibandTk adapter glue for Cthangband 4.1.0 */
 
+#include <tcl.h>
 #define TNB_SOUND_C
 #include "angband.h"
 #include "tnb.h"
+
+bool easy_floor = FALSE;
+bool point_based = FALSE;
+
+cptr keyword_term_color[16] = {
+	"TERM_DARK", "TERM_WHITE", "TERM_SLATE", "TERM_ORANGE",
+	"TERM_RED", "TERM_GREEN", "TERM_BLUE", "TERM_UMBER",
+	"TERM_L_DARK", "TERM_L_WHITE", "TERM_VIOLET", "TERM_YELLOW",
+	"TERM_L_RED", "TERM_L_GREEN", "TERM_L_BLUE", "TERM_L_UMBER"
+};
+
+extern cptr r_info_flags1[];
+extern cptr r_info_flags2[];
+extern cptr r_info_flags3[];
+extern cptr r_info_flags4[];
+extern cptr r_info_flags5[];
+extern cptr r_info_flags6[];
+
+char **r_info_flags[10] = {
+	NULL,
+	(char **) r_info_flags1,
+	(char **) r_info_flags2,
+	(char **) r_info_flags3,
+	(char **) r_info_flags4,
+	(char **) r_info_flags5,
+	(char **) r_info_flags6
+};
+int r_info_flags_max = 6;
+
+bool sense_chance(int *mage, int *warrior)
+{
+	*mage = 0;
+	*warrior = 0;
+	return FALSE;
+}
+
+void k_info_reset(void)
+{
+	int i;
+	for (i = 1; i < MAX_K_IDX; i++)
+	{
+		object_kind *k_ptr = &k_info[i];
+		k_ptr->tried = FALSE;
+		k_ptr->aware = FALSE;
+	}
+}
+
+void get_virtues(void)
+{
+}
+
+bool create_named_art(int a_idx, int y, int x)
+{
+	object_type forge;
+	object_type *q_ptr = &forge;
+	artifact_type *a_ptr = &a_info[a_idx];
+	int k_idx;
+
+	if (!a_ptr->name) return FALSE;
+	k_idx = lookup_kind(a_ptr->tval, a_ptr->sval);
+	if (!k_idx) return FALSE;
+	object_prep(q_ptr, k_idx);
+	q_ptr->name1 = a_idx;
+	q_ptr->pval = a_ptr->pval;
+	q_ptr->ac = a_ptr->ac;
+	q_ptr->dd = a_ptr->dd;
+	q_ptr->ds = a_ptr->ds;
+	q_ptr->to_a = a_ptr->to_a;
+	q_ptr->to_h = a_ptr->to_h;
+	q_ptr->to_d = a_ptr->to_d;
+	q_ptr->weight = a_ptr->weight;
+	drop_near(q_ptr, -1, y, x);
+	return TRUE;
+}
+
+s16b get_object_level(const object_type *o_ptr)
+{
+	return k_info[o_ptr->k_idx].level;
+}
+
+bool is_pet(monster_type *m_ptr)
+{
+	return ((m_ptr->smart & SM_ALLY) != 0);
+}
+
+int racial_chance(s16b min_level, int use_stat, int difficulty)
+{
+	(void) min_level;
+	(void) use_stat;
+	(void) difficulty;
+	return 100;
+}
+
+s32b store_cost(object_type *o_ptr, int flag)
+{
+	(void) flag;
+	return object_value(o_ptr);
+}
+
+int objcmd_floor(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
+{
+	(void) clientData; (void) objc; (void) objv;
+	Tcl_SetObjResult(interp, Tcl_NewListObj(0, NULL));
+	return TCL_OK;
+}
+
+int objcmd_building(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
+{
+	(void) clientData; (void) objc; (void) objv;
+	Tcl_SetObjResult(interp, Tcl_NewListObj(0, NULL));
+	return TCL_OK;
+}
+
+void town_illuminate(bool daytime)
+{
+	int y, x;
+	for (y = 0; y < cur_hgt; y++)
+	{
+		for (x = 0; x < cur_wid; x++)
+		{
+			if (daytime)
+			{
+				cave[y][x].info |= (CAVE_GLOW);
+				if (view_perma_grids) cave[y][x].info |= (CAVE_MARK);
+			}
+			else if (cave[y][x].feat == FEAT_FLOOR)
+			{
+				cave[y][x].info &= ~(CAVE_GLOW);
+			}
+		}
+	}
+	p_ptr->update |= (PU_UN_VIEW | PU_VIEW | PU_UN_LITE | PU_LITE | PU_MAP_INFO);
+}
+
+bool item_tester_hook_cast(object_type *o_ptr)
+{
+	return (o_ptr->tval == TV_SORCERY_BOOK ||
+		o_ptr->tval == TV_CONJURATION_BOOK ||
+		o_ptr->tval == TV_NECROMANCY_BOOK ||
+		o_ptr->tval == TV_THAUMATURGY_BOOK);
+}
+
+bool item_tester_hook_study(object_type *o_ptr)
+{
+	return item_tester_hook_cast(o_ptr);
+}
+
+void macro_delete(int n)
+{
+	int i;
+	if (n < 0 || n >= macro__num) return;
+	string_free(macro__pat[n]);
+	string_free(macro__act[n]);
+	for (i = n; i < macro__num - 1; i++)
+	{
+		macro__pat[i] = macro__pat[i + 1];
+		macro__act[i] = macro__act[i + 1];
+	}
+	macro__num--;
+}
+
+void player_place(int y, int x)
+{
+	py = y;
+	px = x;
+	cave[y][x].m_idx = -1;
+}
+
+bool target_set_location(int y, int x)
+{
+	if (!in_bounds2(y, x)) return FALSE;
+	target_who = -1;
+	target_row = y;
+	target_col = x;
+	return TRUE;
+}
+
+bool target_set_monster(int m_idx)
+{
+	if (m_idx <= 0 || m_idx >= m_max) return FALSE;
+	target_who = m_idx;
+	target_row = m_list[m_idx].fy;
+	target_col = m_list[m_idx].fx;
+	return TRUE;
+}
+
+void create_random_name(int race, char *name)
+{
+	static cptr syl1[] = { "Az", "Cth", "Nyar", "Shub", "Yog", "Dag", "Hast", "Rly", "Kad", "Ulth" };
+	static cptr syl2[] = { "a", "o", "u", "ul", "og", "ath", "or", "en", "ig", "ur" };
+	static cptr syl3[] = { "th", "gh", "n", "r", "s", "l", "k", "m", "x", "g" };
+	(void) race;
+	if (!name) return;
+	strcpy(name, syl1[rand_int(10)]);
+	strcat(name, syl2[rand_int(10)]);
+	strcat(name, syl3[rand_int(10)]);
+}
 
 /*
  * Map Cthangband's 1-argument SOUND_* events onto OmnibandTk's

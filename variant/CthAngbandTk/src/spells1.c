@@ -584,7 +584,7 @@ static byte mh_attr(int max)
 /*
  * Return a color to use for the bolt/ball spells in ascii mode
  */
-static byte spell_color(int type)
+byte spell_color(int type)
 {
 	/* Hack -- fake monochrome */
 	if (!use_color) return (TERM_WHITE);

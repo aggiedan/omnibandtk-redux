@@ -413,7 +413,7 @@ void do_cmd_messages(void)
 /*
  * Cheating options
  */
-static option_type cheat_info[CHEAT_MAX] =
+option_type cheat_info[CHEAT_MAX] =
 {
 	{ &cheat_peek,		FALSE,	255,	0x01, 0x00,
 	"cheat_peek",		"Peek into object creation" },
@@ -1174,7 +1174,7 @@ void do_cmd_pref(void)
 /*
  * Hack -- append all current macros to the given file
  */
-static errr macro_dump(cptr fname)
+errr macro_dump(cptr fname)
 {
 	int i;
 

@@ -15,6 +15,20 @@
 #include "angband.h"
 #include "tnb.h"
 
+#if defined(CTHANGBANDTK)
+errr rd_tnb(void)
+{
+	return 0;
+}
+
+errr angtk_savefile_info(char *filename, char *varName)
+{
+	(void) filename;
+	(void) varName;
+	return 1;
+}
+#else /* !CTHANGBANDTK */
+
 static byte s_vers_major;			/* Savefile's "version_major" */
 static byte s_vers_minor;			/* Savefile's "version_minor" */
 static byte s_vers_patch;			/* Savefile's "version_patch" */
@@ -1248,5 +1262,7 @@ errr angtk_savefile_info(char *filename, char *varName)
 	/* Result */
 	return (err);
 }
+
+#endif /* !CTHANGBANDTK */
 
 #endif /* ZANGBANDTK */

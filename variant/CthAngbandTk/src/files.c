@@ -1119,7 +1119,7 @@ static byte likert_color = TERM_WHITE;
 /*
  * Returns a "rating" of x depending on y
  */
-static cptr likert(int x, int y)
+cptr likert(int x, int y)
 {
 	static char dummy[20] = "";
 
@@ -1312,7 +1312,7 @@ static void display_player_various(void)
 /*
  * Obtain the "flags" for the player as if he was an item
  */
-static void player_flags(u32b *f1, u32b *f2, u32b *f3)
+void player_flags(u32b *f1, u32b *f2, u32b *f3)
 {
 	/* Clear */
 	(*f1) = (*f2) = (*f3) = 0L;
@@ -2598,7 +2598,7 @@ void dump_final_messages(FILE * OutFile)
  * XXX XXX XXX Allow the "full" flag to dump additional info,
  * and trigger its usage from various places in the code.
  */
-errr file_character(cptr name, bool full)
+static errr cth_file_character(cptr name, bool full)
 {
 	int			i, x, y;
 
@@ -3974,6 +3974,7 @@ static void show_info(void)
  * Note that "string comparisons" are thus valid on "pts".
  */
 
+#if 0 /* TNB -- moved to types.h */
 typedef struct high_score high_score;
 
 struct high_score
@@ -4003,19 +4004,20 @@ struct high_score
 
 	char how[32];		/* Method of death (string) */
 };
+#endif /* TNB */
 
 
 
 /*
  * The "highscore" file descriptor, if available.
  */
-static int highscore_fd = -1;
+int highscore_fd = -1;
 
 
 /*
  * Seek score 'i' in the highscore file
  */
-static int highscore_seek(int i)
+int highscore_seek(int i)
 {
 	/* Seek for the requested record */
 	return (fd_seek(highscore_fd, (huge)(i) * sizeof(high_score)));
@@ -4025,7 +4027,7 @@ static int highscore_seek(int i)
 /*
  * Read one score from the highscore file
  */
-static errr highscore_read(high_score *score)
+errr highscore_read(high_score *score)
 {
 	/* Read the record, note failure */
 	return (fd_read(highscore_fd, (char*)(score), sizeof(high_score)));
@@ -4593,7 +4595,7 @@ static errr top_twenty(void)
 /*
  * Predict the players location, and display it.
  */
-static errr predict_score(void)
+errr predict_score(void)
 {
 	int          i,j,best;
 

@@ -951,7 +951,7 @@ static bool is_blessed(object_type *o_ptr)
  *
  * Note that a shop-keeper must refuse to buy "worthless" items
  */
-static bool store_will_buy(object_type *o_ptr)
+bool store_will_buy(object_type *o_ptr)
 {
 	/* Hack -- The Home is simple */
 	if (cur_store_type == STORE_HOME) return (TRUE);

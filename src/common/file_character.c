@@ -533,10 +533,9 @@ errr file_character(cptr name, bool full)
 	line[i] = NULL;
 	s_buffer = line;
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(CTHANGBANDTK)
 	(void) sprintf(version, "%d.%d.%d", VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
-#endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK)
+#elif defined(ZANGBANDTK)
 	(void) sprintf(version, "%d.%d.%d", FAKE_VER_MAJOR, FAKE_VER_MINOR, FAKE_VER_PATCH);
 #endif /* ZANGBANDTK */
 	replace_sym("vers", version, FALSE);
@@ -552,6 +551,9 @@ errr file_character(cptr name, bool full)
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 	replace_sym("class", CLASS_NAME(p_ptr->pclass), FALSE);
 	replace_sym("title", PLAYER_TITLE(), FALSE);
+#elif defined(CTHANGBANDTK)
+	replace_sym("class", template_info[p_ptr->ptemplate].title, FALSE);
+	replace_sym("title", template_info[p_ptr->ptemplate].title, FALSE);
 #else
 	replace_sym("class", cp_ptr->title, FALSE);
 	replace_sym("title", player_title[p_ptr->pclass][(p_ptr->lev-1)/5], FALSE);
@@ -561,9 +563,15 @@ errr file_character(cptr name, bool full)
 	replace_sym("sp", format("%d/%d", p_ptr->csp, p_ptr->msp), FALSE);
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
+#if defined(CTHANGBANDTK)
+	replace_sym("realm1", "None", FALSE);
+	replace_sym("realm2", "None", FALSE);
+	replace_sym("patron", "None", FALSE);
+#else
 	replace_sym("realm1", realm_names[p_ptr->realm1], FALSE);
 	replace_sym("realm2", realm_names[p_ptr->realm2], FALSE);
 	replace_sym("patron", chaos_patrons[p_ptr->chaos_patron], FALSE);
+#endif
 	replace_sym("hp", format("%d/%d", p_ptr->chp, p_ptr->mhp), TRUE);
 	replace_sym("sp", format("%d/%d", p_ptr->csp, p_ptr->msp), TRUE);
 #endif /* ZANGBANDTK */
@@ -664,6 +672,16 @@ errr file_character(cptr name, bool full)
 		}
 	}
 
+#if defined(CTHANGBANDTK)
+	replace_sym("lev", format("%d", (int) cth_player_level()), TRUE);
+	replace_sym("exp", format("%d", (int) p_ptr->exp), TRUE);
+	replace_sym("mexp", format("%d", (int) p_ptr->exp), TRUE);
+	replace_sym("adv", "********", TRUE);
+
+	replace_sym("au", format("%d", (int) p_ptr->au), TRUE);
+	replace_sym("burden", format("%d.%d lbs", total_weight / 10,
+		total_weight % 10), TRUE);
+#else
 	replace_sym("lev", format("%d", (int) p_ptr->lev), TRUE);
 	replace_sym("exp", format("%d", (int) p_ptr->exp), TRUE);
 	replace_sym("mexp", format("%d", (int) p_ptr->max_exp), TRUE);
@@ -681,6 +699,7 @@ errr file_character(cptr name, bool full)
 	replace_sym("au", format("%d", (int) p_ptr->au), TRUE);
 	replace_sym("burden", format("%d.%d lbs", p_ptr->total_weight / 10,
 		p_ptr->total_weight % 10), TRUE);
+#endif
 
 	replace_sym("armor", format("[%d,%+d]", (int) p_ptr->dis_ac,
 		(int) p_ptr->dis_to_a), TRUE);
@@ -695,7 +714,7 @@ errr file_character(cptr name, bool full)
 	if (object_known_p(o_ptr)) todam += o_ptr->to_d;
 	replace_sym("melee", format("(%+d,%+d)", tohit, todam), TRUE);
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	replace_sym("fskl", format("%d", (int) tohit), TRUE);
 	if (todam > 0)
 	{
@@ -723,7 +742,7 @@ errr file_character(cptr name, bool full)
 	if (object_known_p(o_ptr)) todam += o_ptr->to_d;
 	replace_sym("shoot", format("(%+d,%+d)", tohit, todam), TRUE);
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	replace_sym("sskl", format("%d", (int) tohit), TRUE);
 	if (todam > 0)
 	{
@@ -796,7 +815,7 @@ errr file_character(cptr name, bool full)
 		fprintf(fff, "%s\n", p);
 	}
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	fprintf(fff, "\n\n  [Miscellaneous information]\n");
 	fprintf(fff, "\n Autoscum:           %s", ironman_autoscum ? "ALWAYS" : (auto_scum ? "ON" : "OFF"));
 	fprintf(fff, "\n Small Levels:       %s",
@@ -987,7 +1006,7 @@ errr file_character(cptr name, bool full)
 
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 
 	/* Print all homes in the different towns */
 	for (j = 1; j < max_towns; j++)

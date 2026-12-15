@@ -1169,7 +1169,7 @@ static void spoiler_print_art(obj_desc_list *art_ptr)
 /*
  * Hack -- Create a "forged" artifact
  */
-static bool make_fake_artifact(object_type *o_ptr, int name1)
+static bool wiz_make_fake_artifact(object_type *o_ptr, int name1)
 {
 	int i;
 
@@ -1266,7 +1266,7 @@ static void spoil_artifact(cptr fname)
 			object_wipe(q_ptr);
 
 			/* Attempt to "forge" the artifact */
-			if (!make_fake_artifact(q_ptr, j)) continue;
+			if (!wiz_make_fake_artifact(q_ptr, j)) continue;
 
 			/* Analyze the artifact */
 			object_analyze(q_ptr, &artifact);

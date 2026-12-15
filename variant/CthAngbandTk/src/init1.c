@@ -59,7 +59,7 @@ extern u32b fake_text_size;
 /*
  * Monster Blow Methods
  */
-static cptr r_info_blow_method[] =
+cptr r_info_blow_method[] =
 {
 	"",
 	"HIT",
@@ -131,7 +131,7 @@ static cptr r_info_blow_effect[] =
 /*
  * Monster race flags
  */
-static cptr r_info_flags1[] =
+cptr r_info_flags1[] =
 {
 	"UNIQUE",
 	"GUARDIAN",
@@ -170,7 +170,7 @@ static cptr r_info_flags1[] =
 /*
  * Monster race flags
  */
-static cptr r_info_flags2[] =
+cptr r_info_flags2[] =
 {
 	"STUPID",
 	"SMART",
@@ -209,7 +209,7 @@ static cptr r_info_flags2[] =
 /*
  * Monster race flags
  */
-static cptr r_info_flags3[] =
+cptr r_info_flags3[] =
 {
 	"ORC",
 	"TROLL",
@@ -248,7 +248,7 @@ static cptr r_info_flags3[] =
 /*
  * Monster race flags
  */
-static cptr r_info_flags4[] =
+cptr r_info_flags4[] =
 {
 	"SHRIEK",
 	"XXX2X4",
@@ -287,7 +287,7 @@ static cptr r_info_flags4[] =
 /*
  * Monster race flags
  */
-static cptr r_info_flags5[] =
+cptr r_info_flags5[] =
 {
 	"BA_ACID",
 	"BA_ELEC",
@@ -326,7 +326,7 @@ static cptr r_info_flags5[] =
 /*
  * Monster race flags
  */
-static cptr r_info_flags6[] =
+cptr r_info_flags6[] =
 {
 	"HASTE",
     "DREAD_CURSE",
@@ -366,7 +366,7 @@ static cptr r_info_flags6[] =
 /*
  * Object flags
  */
-static cptr k_info_flags1[] =
+cptr k_info_flags1[] =
 {
 	"STR",
 	"INT",
@@ -405,7 +405,7 @@ static cptr k_info_flags1[] =
 /*
  * Object flags
  */
-static cptr k_info_flags2[] =
+cptr k_info_flags2[] =
 {
 	"SUST_STR",
 	"SUST_INT",
@@ -444,7 +444,7 @@ static cptr k_info_flags2[] =
 /*
  * Object flags
  */
-static cptr k_info_flags3[] =
+cptr k_info_flags3[] =
 {
     "SH_FIRE",
     "SH_ELEC",

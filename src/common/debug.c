@@ -223,10 +223,9 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 			}
 			o_ptr = &object_type_body;
 			object_prep(o_ptr, k_idx);
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK) || defined(CTHANGBANDTK)
 			apply_magic(o_ptr, p_ptr_depth, FALSE, FALSE, FALSE);
-#endif /* */
-#if defined(ZANGBAND_262)
+#elif defined(ZANGBAND_262)
 			apply_magic(o_ptr, p_ptr_depth, 0, OC_NORMAL);
 #elif defined(ZANGBANDTK)
 			apply_magic(o_ptr, p_ptr_depth, FALSE, FALSE, FALSE, FALSE);
@@ -355,10 +354,9 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 #if defined(ANGBANDTK) || defined(OANGBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group)) return TCL_ERROR;
 #endif /* ANGBANDTK, OANGBANDTK */
-#if defined(KANGBANDTK)
+#if defined(KANGBANDTK) || defined(CTHANGBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group, pet)) return TCL_ERROR;
-#endif /* KANGBANDTK */
-#if defined(ZANGBANDTK)
+#elif defined(ZANGBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group, friend, pet)) return TCL_ERROR;
 #endif /* ZANGBANDTK */
 			break;

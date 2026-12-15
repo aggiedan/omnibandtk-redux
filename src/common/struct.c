@@ -137,10 +137,17 @@ static t_field struct_feature_type[] = {
 {FIELD_DESC(extra, feature_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(unused, feature_type), FLD_INT16, EDIT_NO},
 #endif
+#if defined(CTHANGBANDTK)
+{FIELD_DESC(f_attr, feature_type), FLD_INT8U, EDIT_NO},
+{FIELD_DESC(f_char, feature_type), FLD_CHAR, EDIT_NO},
+{FIELD_DESC(z_attr, feature_type), FLD_INT8U, EDIT_NO},
+{FIELD_DESC(z_char, feature_type), FLD_CHAR, EDIT_NO},
+#else
 {FIELD_DESC(d_attr, feature_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(d_char, feature_type), FLD_CHAR, EDIT_NO},
 {FIELD_DESC(x_attr, feature_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(x_char, feature_type), FLD_CHAR, EDIT_NO},
+#endif
 {NULL, 0, 0, 0, 0, 0, 0, NULL}
 };
 
@@ -180,7 +187,7 @@ static t_field struct_monster_race[] = {
 { FIELD_DESC(flags4, monster_race), FLD_FLAGS32, EDIT_NO, 0, 0, r_info_flags4 },
 { FIELD_DESC(flags5, monster_race), FLD_FLAGS32, EDIT_NO, 0, 0, r_info_flags5 },
 { FIELD_DESC(flags6, monster_race), FLD_FLAGS32, EDIT_NO, 0, 0, r_info_flags6 },
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 { FIELD_DESC(flags7, monster_race), FLD_FLAGS32, EDIT_NO, 0, 0, r_info_flags7 },
 { FIELD_DESC(flags8, monster_race), FLD_FLAGS32, EDIT_NO, 0, 0, r_info_flags8 },
 { FIELD_DESC(flags9, monster_race), FLD_FLAGS32, EDIT_NO, 0, 0, r_info_flags9 },
@@ -224,7 +231,9 @@ static t_field struct_monster_race[] = {
 { FIELD_DESC(r_flags4, monster_race), FLD_FLAGS32, EDIT_NO },
 { FIELD_DESC(r_flags5, monster_race), FLD_FLAGS32, EDIT_NO },
 { FIELD_DESC(r_flags6, monster_race), FLD_FLAGS32, EDIT_NO },
+#if !defined(CTHANGBANDTK)
 { FIELD_DESC(r_flags7, monster_race), FLD_FLAGS32, EDIT_NO },
+#endif
 #endif /* ZANGBANDTK */
 
 { NULL, 0, 0, 0, 0, 0, 0, NULL }
@@ -321,7 +330,7 @@ static t_field struct_monster_type[] = {
 
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 { FIELD_DESC(invulner, monster_type), FLD_INT8U, EDIT_YES, 0, UCHAR_MAX},
 #endif
 
@@ -377,7 +386,11 @@ t_field struct_object_kind[] = {
 {FIELD_DESC(d_char, object_kind), FLD_CHAR, EDIT_NO},
 {FIELD_DESC(x_attr, object_kind), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(x_char, object_kind), FLD_CHAR, EDIT_NO},
+#if defined(CTHANGBANDTK)
+{FIELD_DESC(has_flavor, object_kind), FLD_BOOL, EDIT_NO},
+#else
 {FIELD_DESC(flavor, object_kind), FLD_INT8U, EDIT_NO},
+#endif
 #if !defined(ANGBANDTK) && !defined(KANGBANDTK)
 {FIELD_DESC(easy_know, object_kind), FLD_BOOL, EDIT_NO},
 #endif
@@ -450,18 +463,22 @@ static t_field struct_player_type[] =
 { FIELD_DESC(py, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(px, player_type), FLD_INT16, EDIT_NO},
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK))
 { FIELD_DESC(oldpy, player_type), FLD_INT16, EDIT_YES, 1, DUNGEON_HGT - 1},
 { FIELD_DESC(oldpx, player_type), FLD_INT16, EDIT_YES, 1, DUNGEON_WID - 1},
 #endif /* KANGBANDTK */
 
 { FIELD_DESC(psex, player_type), FLD_INT8U, EDIT_NO},
 { FIELD_DESC(prace, player_type), FLD_INT8U, EDIT_NO},
+#if defined(CTHANGBANDTK)
+{ FIELD_DESC(ptemplate, player_type), FLD_INT8U, EDIT_NO},
+#else
 { FIELD_DESC(pclass, player_type), FLD_INT8U, EDIT_NO},
 #if defined(ZANGBANDTK)
 { FIELD_DESC(realm1, player_type), FLD_INT8U, EDIT_NO},
 { FIELD_DESC(realm2, player_type), FLD_INT8U, EDIT_NO},
 #endif /* ZANGBANDTK */
+#endif /* CTHANGBANDTK */
 
 { FIELD_DESC(hitdie, player_type), FLD_INT8U, EDIT_NO},
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
@@ -489,7 +506,9 @@ static t_field struct_player_type[] =
 { FIELD_DESC(lev, player_type), FLD_INT16, EDIT_NO},
 #endif /* ANGBANDTK, KANGBANDTK */
 
+#if !defined(CTHANGBANDTK)
 { FIELD_DESC(max_exp, player_type), FLD_INT32, EDIT_YES, 0, PY_MAX_EXP},
+#endif
 { FIELD_DESC(exp, player_type), FLD_INT32, EDIT_YES, 0, PY_MAX_EXP},
 { FIELD_DESC(exp_frac, player_type), FLD_INT16U, EDIT_NO},
 
@@ -504,7 +523,7 @@ static t_field struct_player_type[] =
 /* Missing: rewards - cqitemc */
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 { FIELD_DESC(lev, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(town_num, player_type), FLD_INT16, EDIT_NO},
 #if !defined(ZANGBAND_262)
@@ -525,7 +544,7 @@ static t_field struct_player_type[] =
 { FIELD_DESC(csp, player_type), FLD_INT16, EDIT_YES, 0, SHRT_MAX},
 { FIELD_DESC(csp_frac, player_type), FLD_INT16U, EDIT_NO},
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 #if defined(ZANGBAND_262)
 { FIELD_DESC(max_lev, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(max_depth, player_type), FLD_INT16, EDIT_NO},
@@ -598,14 +617,18 @@ static t_field struct_player_type[] =
 
 { FIELD_DESC(food, player_type), FLD_INT16, EDIT_YES, 0, PY_FOOD_MAX},
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 { FIELD_DESC(total_weight, player_type), FLD_INT16, EDIT_NO},
 #endif /* */
 
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 { FIELD_DESC(confusing, player_type), FLD_BOOL, EDIT_YES},
 #endif
+#if defined(CTHANGBANDTK)
+{ FIELD_DESC(sneaking, player_type), FLD_INT8U, EDIT_YES},
+#else
 { FIELD_DESC(searching, player_type), FLD_BOOL, EDIT_YES},
+#endif
 
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 { FIELD_DESC(spell_learned1, player_type), FLD_FLAGS32, EDIT_NO},
@@ -687,7 +710,7 @@ static t_field struct_player_type[] =
 { FIELD_DESC(command_new, player_type), FLD_INT16, EDIT_NO},
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 { FIELD_DESC(health_who, player_type), FLD_INT16, EDIT_NO},
 
 { FIELD_DESC(monster_race_idx, player_type), FLD_INT16, EDIT_NO},
@@ -716,7 +739,9 @@ static t_field struct_player_type[] =
 { FIELD_DESC(cumber_glove, player_type), FLD_BOOL, EDIT_YES},
 { FIELD_DESC(heavy_wield, player_type), FLD_BOOL, EDIT_YES},
 { FIELD_DESC(heavy_shoot, player_type), FLD_BOOL, EDIT_YES},
+#if !defined(CTHANGBANDTK)
 { FIELD_DESC(icky_wield, player_type), FLD_BOOL, EDIT_YES},
+#endif
 
 { FIELD_DESC(cur_lite, player_type), FLD_INT16, EDIT_NO},
 
@@ -907,7 +932,7 @@ static t_field struct_player_type[] =
 { FIELD_DESC(pet_pickup_items, player_type), FLD_INT8U, EDIT_NO},
 #endif
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 { FIELD_DESC(pet_follow_distance, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(pet_open_doors, player_type), FLD_INT8U, EDIT_NO},
 { FIELD_DESC(pet_pickup_items, player_type), FLD_INT8U, EDIT_NO},
@@ -943,6 +968,10 @@ static Tcl_Obj *struct_get_player_RC_X_adj(Tcl_Interp *interp, t_field *info,
 
 static t_field struct_player_class[] =
 {
+#if defined(CTHANGBANDTK)
+{ FIELD_DESC(title, player_template), FLD_STRINGPTR, EDIT_NO},
+{ FIELD_DESC(c_adj, player_template), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
+#else
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 { FIELD_DESC(name, player_class), FLD_INT32U, EDIT_NO},
 #else
@@ -987,10 +1016,12 @@ static t_field struct_player_class[] =
 #if defined(ZANGBANDTK)
 { FIELD_DESC(pet_upkeep_div, player_class), FLD_INT8U, EDIT_NO},
 #endif /* ZANGBANDTK */
+#endif /* CTHANGBANDTK */
 
 { NULL, 0, 0, 0, 0, 0, 0, NULL }
 };
 
+#if !defined(CTHANGBANDTK)
 static Tcl_Obj *struct_get_player_race_choice(Tcl_Interp *interp, t_field *info,
 	unsigned char *elem, int elemIndex)
 {
@@ -1012,6 +1043,7 @@ static Tcl_Obj *struct_get_player_race_choice(Tcl_Interp *interp, t_field *info,
 
 	return Tcl_NewStringObj(buf, n);
 }
+#endif
 
 #if defined(OANGBANDTK)
 extern cptr p_info_flags_sp[];
@@ -1026,6 +1058,16 @@ t_field struct_player_race[] = {
 {FIELD_DESC(title, player_race), FLD_STRINGPTR, EDIT_NO},
 #endif
 {FIELD_DESC(r_adj, player_race), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
+#if defined(CTHANGBANDTK)
+{FIELD_DESC(disarm_bonus, player_race), FLD_INT8U, EDIT_NO},
+{FIELD_DESC(device_bonus, player_race), FLD_INT8U, EDIT_NO},
+{FIELD_DESC(save_bonus, player_race), FLD_INT8U, EDIT_NO},
+{FIELD_DESC(stealth_bonus, player_race), FLD_INT8U, EDIT_NO},
+{FIELD_DESC(search_bonus, player_race), FLD_INT8U, EDIT_NO},
+{FIELD_DESC(perception_bonus, player_race), FLD_INT8U, EDIT_NO},
+{FIELD_DESC(melee_bonus, player_race), FLD_INT8U, EDIT_NO},
+{FIELD_DESC(missile_bonus, player_race), FLD_INT8U, EDIT_NO},
+#else
 {FIELD_DESC(r_dis, player_race), FLD_INT16, EDIT_NO},
 {FIELD_DESC(r_dev, player_race), FLD_INT16, EDIT_NO},
 {FIELD_DESC(r_sav, player_race), FLD_INT16, EDIT_NO},
@@ -1034,6 +1076,7 @@ t_field struct_player_race[] = {
 {FIELD_DESC(r_fos, player_race), FLD_INT16, EDIT_NO},
 {FIELD_DESC(r_thn, player_race), FLD_INT16, EDIT_NO},
 {FIELD_DESC(r_thb, player_race), FLD_INT16, EDIT_NO},
+#endif
 #if defined(OANGBANDTK)
 {FIELD_DESC(rx_dis, player_race), FLD_INT16, EDIT_NO},
 {FIELD_DESC(rx_dev, player_race), FLD_INT16, EDIT_NO},
@@ -1071,7 +1114,7 @@ t_field struct_player_race[] = {
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 {FIELD_DESC(choice, player_race), FLD_INT8U, EDIT_CALLBACK, 0, 0, struct_get_player_race_choice},
 #endif
-#if defined(OANGBANDTK) || defined(ZANGBANDTK)
+#if defined(OANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
 {FIELD_DESC(choice, player_race), FLD_INT16U, EDIT_CALLBACK, 0, 0, struct_get_player_race_choice},
 #endif
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
@@ -1085,7 +1128,7 @@ t_field struct_player_race[] = {
 {NULL, 0, 0, 0, 0, 0, 0, NULL}
 };
 
-#if defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
 
 #define QUEST_TYPE_NONE 0
 
@@ -1174,7 +1217,7 @@ static t_field struct_quest_type[] = {
 
 #endif /* KANGBANDTK */
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK))
 
 static t_field struct_building_type[] = {
 { FIELD_DESC(name, building_type), FLD_STRING, EDIT_NO},
@@ -1185,7 +1228,7 @@ static t_field struct_building_type[] = {
 
 #endif /* KANGBANDTK || ZANGBAND 2.4.0 */
 
-#if defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
 
 #define q_list quest
 
@@ -1656,8 +1699,13 @@ int struct_match_object_kind(Tcl_Interp *interp, StructType *typePtr,
 		/* Hack -- skip insta-artifacts */
 		if (k_ptr->flags3 & (TR3_INSTA_ART))
 			return 1;
+#if defined(CTHANGBANDTK)
+		if ((k_ptr->has_flavor && k_ptr->aware) != data->match_known)
+			return 1;
+#else
 		if ((k_ptr->flavor && k_ptr->aware) != data->match_known)
 			return 1;
+#endif
 	}
 	if (data->request_tval)
 	{
@@ -2137,7 +2185,7 @@ int struct_info_monster_race(Tcl_Interp *interp, StructType *typePtr,
 			if (r_ptr->flags2 & RF2_FRIENDLY)
 				fake_monster.is_friendly = TRUE;
 #endif /* KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 			if (r_ptr->flags7 & RF7_FRIENDLY)
 				fake_monster.smart |= SM_FRIENDLY;
 #endif /* ZANGBANDTK */
@@ -2265,7 +2313,7 @@ int struct_info_monster_type(Tcl_Interp *interp, StructType *typePtr,
 
 		case 3: /* look_mon_desc */
 		{
-#if defined(ZANGBAND_262) || defined(OANGBANDTK)
+#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK)
 			resultObjPtr = ExtToUtf_NewStringObj(look_mon_desc(m_idx), -1);
 #else
 			char m_desc[80];
@@ -2344,7 +2392,7 @@ int struct_info_quest_type(Tcl_Interp *interp, StructType *typePtr,
 #define MAX_QUESTS MAX_Q_IDX
 #endif
 
-#if defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
 
 /* option ?arg ...? */
 int struct_info_quest_type(Tcl_Interp *interp, StructType *typePtr,
@@ -2511,6 +2559,10 @@ void struct_init(void)
 	type.elem = (unsigned char *) c_info;
 	type.elem_size = sizeof(player_class);
 	type.max = z_info->c_max;
+#elif defined(CTHANGBANDTK)
+	type.elem = (unsigned char *) template_info;
+	type.elem_size = sizeof(player_template);
+	type.max = MAX_TEMPLATE;
 #else
 	type.elem = (unsigned char *) class_info;
 	type.elem_size = sizeof(player_class);
@@ -2542,7 +2594,7 @@ void struct_init(void)
 	type.matchProc = NULL;
 	Struct_AddType(g_interp, &type);
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK))
 	type.name = "building_type";
 	type.elem = (unsigned char *) building;
 	type.elem_size = sizeof(building_type);
@@ -2554,7 +2606,7 @@ void struct_init(void)
 	Struct_AddType(g_interp, &type);
 #endif /* KANGBANDTK || ZANGBAND 2.4.0 */
 
-#if defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
 
 	type.name = "quest_type";
 	type.elem = (unsigned char *) q_list;
