@@ -28,6 +28,8 @@ The C and Tcl/Tk source files written by Tim Baker (`OmnibandTk/`, `AngbandTk/`,
 > Copyright © 1998–1999 Leon Marrick (Oangband 0.1.0–0.4.0)  
 > Copyright © 2000–2006 Bahman Rabii and contributors including Christer J. Nyfalt (Oangband 0.5.0–1.1.0; archived at `github.com/oangband/Oangband`)  
 > Copyright © 2003 Ernest Huang and contributors including Tybwyn, Luc French, Sloppy, AdamH, and Kusunose Toru (Animeband 0.5.0–0.6.1; archived via Nick McConnell's `AngbandPlus`)  
+> Copyright © 1998–2001 Dean Anderson, David Thornley, and contributors (Cthangband 4.1.0–5.0.0; 5.0.0 source archived via **ArchiveRL — the classic roguelike archive by akeley**)  
+> Copyright © Drangband authors (Drangband 2.9.9; reference source archived via **ArchiveRL — the classic roguelike archive by akeley**)  
 > Copyright © Andrew White (APWBorg)  
 >
 > This software may be copied and distributed for educational, research, and not for profit purposes provided that this copyright and statement are included in all such copies. Other copyrights may also apply.

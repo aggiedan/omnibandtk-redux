@@ -32,4 +32,6 @@ Use this template when opening a new chat:
 | **Sangband `1.0.2`** | `reference/sangband-1.0.2` | `AngbandTk` |
 | **Steamband `0.4.1`** | `reference/steamband-0.4.1` | `AngbandTk` |
 | **Gumband `2.3.2`** | `reference/gumband-2.3.2` | `ZAngbandTk` (or `ZAngbandTk-2.4.0`) |
-| **CthAngband `4.1.0`** | `reference/cthangband-4.1.0` | `ZAngbandTk` (or `ZAngbandTk-2.4.0`) |
+| **CthAngband `4.1.0`** | `reference/cthangband-4.1.0` | `ZAngbandTk-2.4.0` |
+| **CthAngband `5.0.0`** *(via ArchiveRL by akeley)* | `reference/cthangband-5.0.0` | `CthAngbandTk` / `ZAngbandTk-2.4.0` |
+| **Drangband `2.9.9`** *(via ArchiveRL by akeley)* | `reference/drangband-2.9.9` | `AngbandTk` |
