@@ -23,9 +23,43 @@ errr rd_tnb(void)
 
 errr angtk_savefile_info(char *filename, char *varName)
 {
-	(void) filename;
-	(void) varName;
-	return 1;
+	FILE *fp;
+	byte hdr[4];
+	const char *base, *p;
+
+	fp = my_fopen(filename, "rb");
+	if (!fp) return 1;
+
+	if (fread(hdr, 1, 4, fp) != 4)
+	{
+		my_fclose(fp);
+		return 1;
+	}
+	my_fclose(fp);
+
+	/* Basic sanity check on version header (CthAngband 4.x) */
+	if (hdr[0] < 2 || hdr[0] > 9) return 1;
+
+	/* Extract basename as display name */
+	base = filename;
+	for (p = filename; *p; p++)
+	{
+		if (*p == '/' || *p == '\\') base = p + 1;
+	}
+
+	ExtToUtf_SetArrayValueString(varName, "version",
+		format("%d.%d.%d", hdr[0], hdr[1], hdr[2]));
+	ExtToUtf_SetArrayValueString(varName, "name", (char *) base);
+	SetArrayValueLong(varName, "lev", 1);
+	SetArrayValueLong(varName, "depth", 0);
+	SetArrayValueLong(varName, "max_depth", 0);
+	ExtToUtf_SetArrayValueString(varName, "class", "");
+	ExtToUtf_SetArrayValueString(varName, "race", "");
+	SetArrayValueLong(varName, "turn", 0);
+	SetArrayValueLong(varName, "is_dead", 0);
+	ExtToUtf_SetArrayValueString(varName, "died_from", "");
+
+	return 0;
 }
 #else /* !CTHANGBANDTK */
 
