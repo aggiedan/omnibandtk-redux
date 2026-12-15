@@ -30,8 +30,8 @@ One 6 3 3
 Feat none 6
 One 7 3 2
 Feat none 7
-One 8 3 2
-Feat none 8
+One 8 2 4 33
+Feat icon 8
 One 9 3 3
 Feat none 9
 One 10 3 2
@@ -180,12 +180,12 @@ One 81 2 4 31
 Feat none 81
 One 82 2 4 32
 Feat none 82
-One 83 2 4 51
-Feat icon 83
-One 84 2 4 48
-Feat icon 84
-One 85 2 4 62
-Feat icon 85
+One 83 2 4 32
+Feat none 83
+One 84 2 4 27
+Feat none 84
+One 85 2 4 30
+Feat none 85
 One 86 2 4 59
 Feat icon 86
 One 87 2 4 65
@@ -206,20 +206,20 @@ One 94 2 2 0
 Feat none 94
 One 95 2 2 0
 Feat none 95
-One 96 2 4 39
-Feat icon 96
-One 97 2 4 55
-Feat none 97
-One 98 2 2 0
-Feat none 98
-One 99 2 2 0
-Feat none 99
-One 100 2 2 0
+One 96 0 1
+Feat icon 1
+One 97 2 4 48
+Feat icon 97
+One 98 2 4 39
+Feat icon 98
+One 99 2 4 56
+Feat icon 99
+One 100 2 4 55
 Feat none 100
-One 101 2 2 0
-Feat none 101
-One 102 2 2 0
-Feat none 102
+One 101 2 4 51
+Feat icon 101
+One 102 2 4 33
+Feat icon 102
 
 Group monster
 One 144 2 1 0

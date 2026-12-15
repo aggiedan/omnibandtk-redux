@@ -1699,6 +1699,12 @@ char inkey(void)
 		Term_flush();
 	}
 
+#ifdef TNB
+	/* Do this after flushing -- TNB */
+	if (inkey_flags)
+		Bind_Generic(EVENT_INKEY, inkey_flags);
+#endif /* TNB */
+
 
 	/* Access cursor state */
 	(void)Term_get_cursor(&v);
@@ -2847,8 +2853,17 @@ bool get_check(cptr prompt)
  */
 bool get_com(cptr prompt, char *command)
 {
+#ifdef TNB
+	/* If -more- happens, we lose inkey_flags! */
+	int old_flags = inkey_flags;
+#endif /* TNB */
+
 	/* Paranoia XXX XXX XXX */
 	msg_print(NULL);
+
+#ifdef TNB
+	inkey_flags = old_flags;
+#endif /* TNB */
 
 	/* Display a prompt */
 	prt(prompt, 0, 0);
@@ -3054,6 +3069,9 @@ void request_command(bool shopping)
 	/* Get command */
 	while (1)
 	{
+#ifdef TNB
+		bool skip_keymap = FALSE;
+#endif /* TNB */
 		/* Hack -- auto-commands */
 		if (command_new)
 		{
@@ -3186,8 +3204,13 @@ void request_command(bool shopping)
 			/* Get a real command */
 			(void)get_com("Command: ", &cmd);
 
+#ifdef TNB
+			/* Hack -- bypass keymaps (don't use inkey_next, which ^ clears) */
+			skip_keymap = TRUE;
+#else /* TNB */
 			/* Hack -- bypass keymaps */
 			if (!inkey_next) inkey_next = "";
+#endif /* TNB */
 		}
 
 
@@ -3203,7 +3226,11 @@ void request_command(bool shopping)
 		act = keymap_act[mode][(byte)(cmd)];
 
 		/* Apply keymap if not inside a keymap already */
+#ifdef TNB
+		if (act && !skip_keymap && !inkey_next)
+#else /* TNB */
 		if (act && !inkey_next)
+#endif /* TNB */
 		{
 			/* Install the keymap (limited buffer size) */
 			strnfmt(request_command_buffer, 256, "%s", act);

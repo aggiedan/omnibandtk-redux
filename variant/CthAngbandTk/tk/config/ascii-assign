@@ -71,7 +71,7 @@ One 6 2 4 8
 Feat none 6
 One 7 2 4 9
 Feat none 7
-One 8 2 14 3
+One 8 2 10 2
 Feat none 8
 One 9 2 14 2
 Feat none 9
@@ -221,11 +221,11 @@ One 81 2 14 0
 Feat none 81
 One 82 2 6 2
 Feat none 82
-One 83 2 9 0
+One 83 2 6 2
 Feat none 83
-One 84 2 17 0
+One 84 2 8 1
 Feat none 84
-One 85 2 7 0
+One 85 2 11 2
 Feat none 85
 One 86 2 18 0
 Feat none 86
@@ -247,19 +247,19 @@ One 94 2 2 0
 Feat none 94
 One 95 2 2 0
 Feat none 95
-One 96 2 16 0
+One 96 2 18 1
 Feat none 96
-One 97 2 18 4
+One 97 2 17 0
 Feat none 97
-One 98 2 2 0
+One 98 2 16 0
 Feat none 98
-One 99 2 2 0
+One 99 2 8 0
 Feat none 99
-One 100 2 2 0
+One 100 2 18 4
 Feat none 100
-One 101 2 2 0
+One 101 2 9 0
 Feat none 101
-One 102 2 2 0
+One 102 2 10 2
 Feat none 102
 
 Group monster

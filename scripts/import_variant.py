@@ -374,6 +374,8 @@ HOOK_CHECKS = [
     ("Map/Camera", "cave.c", r'"map",\s*"show"', "Overhead map viewer (M)"),
     ("Map/Camera", "cave.c", r"PU_MAP_INFO", "Map redraw on map_area/wiz_lite"),
     ("Input/Prompts", "util.c", r"INKEY_CMD", "Command key flag in request_command"),
+    ("Input/Prompts", "util.c", r"EVENT_INKEY", "Fire EVENT_INKEY in inkey()"),
+    ("Input/Prompts", "util.c", r"skip_keymap", "Bypass keymaps for \\^ commands"),
     ("Input/Prompts", "util.c", r"INKEY_MORE", "More-prompt flag in msg_print"),
     ("Input/Prompts", "util.c", r"prompt_print", "Prompt bar text display"),
     ("Input/Prompts", "util.c", r"prompt_update", "Live text input in askfor_aux"),

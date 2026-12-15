@@ -66,8 +66,8 @@ One 6 2 26 15
 Feat tint 6
 One 7 2 26 16
 Feat tint 7
-One 8 2 26 16
-Feat tint 8
+One 8 2 27 27
+Feat icon 8
 One 9 2 26 15
 Feat tint 9
 One 10 2 26 16
@@ -216,12 +216,12 @@ One 81 2 29 23
 Feat none 81
 One 82 2 29 9
 Feat none 82
-One 83 3 4
+One 83 2 29 9
 Feat none 83
-One 84 3 3
+One 84 2 29 6
 Feat none 84
-One 85 2 27 36
-Feat icon 85
+One 85 2 29 27
+Feat none 85
 One 86 2 27 33
 Feat icon 86
 One 87 2 27 52
@@ -242,20 +242,20 @@ One 94 2 2 0
 Feat none 94
 One 95 2 2 0
 Feat none 95
-One 96 2 26 24
-Feat icon 96
-One 97 2 27 81
-Feat icon 97
-One 98 2 2 0
-Feat none 98
-One 99 2 2 0
-Feat none 99
-One 100 2 2 0
-Feat none 100
-One 101 2 2 0
+One 96 2 26 7
+Feat tint 96
+One 97 3 3
+Feat none 97
+One 98 2 26 24
+Feat icon 98
+One 99 2 27 9
+Feat icon 99
+One 100 2 27 81
+Feat icon 100
+One 101 3 4
 Feat none 101
-One 102 2 2 0
-Feat none 102
+One 102 2 27 27
+Feat icon 102
 
 Group monster
 One 1 2 14 0
