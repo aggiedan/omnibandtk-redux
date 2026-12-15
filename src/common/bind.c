@@ -524,6 +524,9 @@ static void ExpandPy(QE_ExpandArgs *args)
 			switch (args->which)
 			{
 				case 'a': /* advance */
+#if defined(CTHANGBANDTK)
+					expadv = 999999999;
+#else
 					if (p_ptr->lev >= PY_MAX_LEVEL)
 					{
 						expadv = 999999999;
@@ -536,6 +539,7 @@ static void ExpandPy(QE_ExpandArgs *args)
 						expadv = (s32b)(player_exp[p_ptr->lev - 1] * p_ptr->expfact / 100L);
 #endif
 					}
+#endif
 					QE_ExpandNumber(expadv, args->result);
 					return;
 
@@ -544,7 +548,11 @@ static void ExpandPy(QE_ExpandArgs *args)
 					return;
 
 				case 'm': /* max_exp */
+#if defined(CTHANGBANDTK)
+					QE_ExpandNumber(p_ptr->exp, args->result);
+#else
 					QE_ExpandNumber(p_ptr->max_exp, args->result);
+#endif
 					return;
 			}
 			chars = "acm";
@@ -554,7 +562,11 @@ static void ExpandPy(QE_ExpandArgs *args)
 			switch (args->which)
 			{
 				case 'c': /* lev */
+#if defined(CTHANGBANDTK)
+					QE_ExpandNumber(cth_player_level(), args->result);
+#else
 					QE_ExpandNumber(p_ptr->lev, args->result);
+#endif
 					return;
 
 				case 'm': /* max_lev */
@@ -594,6 +606,8 @@ static void ExpandPy(QE_ExpandArgs *args)
 				case 'c': /* title */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 					ExtToUtf_ExpandString((char *) PLAYER_TITLE(), args->result);
+#elif defined(CTHANGBANDTK)
+					ExtToUtf_ExpandString((char *) template_info[p_ptr->ptemplate].title, args->result);
 #else
 					ExtToUtf_ExpandString((char *) player_title[p_ptr->pclass][(p_ptr->lev-1)/5], args->result);
 #endif

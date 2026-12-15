@@ -283,7 +283,9 @@ long angtk_roff(int r_idx, char *buffer)
 
 	/* Assume some "obvious" flags */
 	if (r_ptr->flags1 & (RF1_UNIQUE)) flags1 |= (RF1_UNIQUE);
+#if !defined(CTHANGBANDTK)
 	if (r_ptr->flags1 & (RF1_QUESTOR)) flags1 |= (RF1_QUESTOR);
+#endif
 	if (r_ptr->flags1 & (RF1_MALE)) flags1 |= (RF1_MALE);
 	if (r_ptr->flags1 & (RF1_FEMALE)) flags1 |= (RF1_FEMALE);
 
@@ -314,13 +316,17 @@ long angtk_roff(int r_idx, char *buffer)
 
 #if defined(ZANGBANDTK)
 		if (r_ptr->flags3 & (RF3_GOOD)) flags3 |= (RF3_GOOD);
+#if !defined(CTHANGBANDTK)
 		if (r_ptr->flags3 & (RF3_AMBERITE)) flags3 |= (RF3_AMBERITE);
 
 		if (r_ptr->flags2 & (RF2_QUANTUM)) flags2 |= (RF2_QUANTUM);
+#endif
 #endif /* */
 
 		/* Know "forced" flags */
+#if !defined(CTHANGBANDTK)
 		if (r_ptr->flags1 & (RF1_FORCE_DEPTH)) flags1 |= (RF1_FORCE_DEPTH);
+#endif
 		if (r_ptr->flags1 & (RF1_FORCE_MAXHP)) flags1 |= (RF1_FORCE_MAXHP);
 	}
 
@@ -685,12 +691,19 @@ long angtk_roff(int r_idx, char *buffer)
 #else
 		else if (flags3 & (RF3_ORC)) roff2(" orc");
 #endif
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
         else if (flags3 & (RF3_AMBERITE)) roff2(" Amberite");
         else if (flags2 & (RF2_QUANTUM)) roff2(" quantum creature");
 #endif /* ZANGBANDTK */
 		else roff2(" creature");
 
+#if defined(CTHANGBANDTK)
+		{
+		int plev = cth_player_level();
+		i = (long)r_ptr->mexp * r_ptr->level / plev;
+		j = ((((long)r_ptr->mexp * r_ptr->level % plev) *
+		      (long)1000 / plev + 5) / 10);
+#else
 		/* calculate the integer exp part */
 		i = (long)r_ptr->mexp * r_ptr->level / p_ptr->lev;
 
@@ -698,6 +711,7 @@ long angtk_roff(int r_idx, char *buffer)
 		/* must use long arithmetic to avoid overflow  */
 		j = ((((long)r_ptr->mexp * r_ptr->level % p_ptr->lev) *
 		      (long)1000 / p_ptr->lev + 5) / 10);
+#endif
 
 		/* Mention the experience */
 		roff2fmt(
@@ -707,6 +721,16 @@ long angtk_roff(int r_idx, char *buffer)
 
 		/* Take account of annoying English */
 		p = "th";
+#if defined(CTHANGBANDTK)
+		i = plev % 10;
+		if ((plev / 10) == 1) /* nothing */;
+		else if (i == 1) p = "st";
+		else if (i == 2) p = "nd";
+		else if (i == 3) p = "rd";
+		q = "";
+		i = plev;
+		}
+#else
 		i = p_ptr->lev % 10;
 		if ((p_ptr->lev / 10) == 1) /* nothing */;
 		else if (i == 1) p = "st";
@@ -716,6 +740,7 @@ long angtk_roff(int r_idx, char *buffer)
 		/* Take account of "leading vowels" in numbers */
 		q = "";
 		i = p_ptr->lev;
+#endif
 		if ((i == 8) || (i == 11) || (i == 18)) q = "n";
 
 		/* Mention the dependance on the player's level */
@@ -779,18 +804,22 @@ long angtk_roff(int r_idx, char *buffer)
     {
         roff2fmt("%^s is surrounded by flames and electricity.  ", wd_he[msex]);
     }
+#if !defined(CTHANGBANDTK)
 	else if ((flags3 & (RF3_AURA_COLD)) && (flags2 & (RF2_AURA_ELEC)))
 	{
 		roff2fmt("%^s is surrounded by ice and electricity.  ", wd_he[msex]);
 	}
+#endif
     else if (flags2 & (RF2_AURA_FIRE))
     {
         roff2fmt("%^s is surrounded by flames.  ", wd_he[msex]);
     }
+#if !defined(CTHANGBANDTK)
 	else if (flags3 & (RF3_AURA_COLD))
 	{
 		roff2fmt("%^s is surrounded by ice.  ", wd_he[msex]);
 	}
+#endif
     else if (flags2 & (RF2_AURA_ELEC))
     {
         roff2fmt("%^s is surrounded by electricity.  ", wd_he[msex]);
@@ -837,7 +866,7 @@ long angtk_roff(int r_idx, char *buffer)
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	if (flags4 & (RF4_XXX4))		vp[vn++] = "do something";
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
     if (flags4 & (RF4_ROCKET))		vp[vn++] = "shoot a rocket";
 #endif /* ZANGBANDTK */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
@@ -953,7 +982,9 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags5 & (RF5_BA_DARK))		vp[vn++] = "invoke darkness storms";
 #if defined(ZANGBANDTK)
     if (flags4 & (RF4_BA_CHAO))  vp[vn++] = "invoke raw Logrus";
+#if !defined(CTHANGBANDTK)
     if (flags6 & (RF6_HAND_DOOM))  vp[vn++] = "invoke the Hand of Doom";
+#endif
 #endif /* ZANGBANDTK */
 	if (flags5 & (RF5_DRAIN_MANA))	vp[vn++] = "drain mana";
 	if (flags5 & (RF5_MIND_BLAST))	vp[vn++] = "cause mind blasting";
@@ -994,7 +1025,9 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags6 & (RF6_XXX2))		vp[vn++] = "do something";
 #endif
 #if defined(ZANGBANDTK)
+#if !defined(CTHANGBANDTK)
 	if (flags6 & (RF6_INVULNER))	vp[vn++] = "make invulnerable";
+#endif
 #endif
 	if (flags6 & (RF6_BLINK))		vp[vn++] = "blink-self";
 	if (flags6 & (RF6_TPORT))		vp[vn++] = "teleport-self";
@@ -1019,7 +1052,7 @@ long angtk_roff(int r_idx, char *buffer)
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 	if (flags6 & (RF6_S_KIN))		vp[vn++] = "summon similar monsters";
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	if (flags6 & (RF6_RAISE_DEAD))      vp[vn++] = "raise dead";
 #endif /* ZANGBANDTK */
 	if (flags6 & (RF6_S_MONSTER))		vp[vn++] = "summon a monster";
@@ -1041,7 +1074,7 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags6 & (RF6_XXX9))		vp[vn++] = "do something";
 	if (flags6 & (RF6_XXX10))		vp[vn++] = "do something";
 #endif /* */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
 	if (flags6 & (RF6_S_ANGEL))		vp[vn++] = "summon an angel";
 #endif
 	if (flags6 & (RF6_S_DEMON))		vp[vn++] = "summon a demon";
@@ -1056,7 +1089,7 @@ long angtk_roff(int r_idx, char *buffer)
 #if defined(KANGBANDTK)
 	if (flags6 & (RF6_S_WRAITH))		vp[vn++] = "summon Ring Wraiths";
 #endif /* KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
     if (flags6 & (RF6_S_CYBER)) vp[vn++] = "summon Cyberdemons";
     if (flags6 & (RF6_S_AMBERITES))  vp[vn++] = "summon Lords of Amber";
 #endif /* ZANGBANDTK */
@@ -1589,13 +1622,17 @@ long angtk_roff(int r_idx, char *buffer)
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			case RBM_XXX3:	break;
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 			case RBM_EXPLODE:	p = "explode"; break;
 #endif /* ZANGBANDTK */
 			case RBM_GAZE:	p = "gaze"; break;
 			case RBM_WAIL:	p = "wail"; break;
 			case RBM_SPORE:	p = "release spores"; break;
+#if defined(CTHANGBANDTK)
+			case RBM_WORSHIP:	p = "worship"; break;
+#else
 			case RBM_XXX4:	break;
+#endif
 			case RBM_BEG:	p = "beg"; break;
 			case RBM_INSULT:	p = "insult"; break;
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
@@ -1661,7 +1698,7 @@ long angtk_roff(int r_idx, char *buffer)
 			case RBE_EXP_40:	q = "lower experience"; break;
 			case RBE_EXP_80:	q = "lower experience"; break;
 #endif /* */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 			case RBE_DISEASE:	q = "disease"; break;
 			case RBE_TIME: q = "time"; break;
 			case RBE_EXP_VAMP: q = "drain life force"; break;
@@ -1735,16 +1772,21 @@ long angtk_roff(int r_idx, char *buffer)
 	/* Notice "Quest" monsters */
 	if (flags1 & (RF1_QUESTOR))
 #endif /* */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	/*
 	 * Notice "Quest" monsters, but only if you
 	 * already encountered the monster.
 	 */
 	if ((flags1 & RF1_QUESTOR) && (l_ptr->LF(sights)))
-#endif /* */
 	{
 		roff2("You feel an intense desire to kill this monster...  ");
 	}
+#elif !defined(ZANGBANDTK)
+	if (flags1 & RF1_QUESTOR)
+	{
+		roff2("You feel an intense desire to kill this monster...  ");
+	}
+#endif /* */
 
 	/* Cheat -- know everything */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)

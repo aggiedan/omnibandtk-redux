@@ -819,7 +819,8 @@ proc NSBirth::ZGetRaceAttributes {race} {
 			lappend flags {REGEN 15}
 			# FIXME: also slow digestion for Warrior class
 		}
-		"Amberite" {
+		"Amberite" -
+		"Great-One" {
 			lappend flags {SUST_CON 0}
 			lappend flags {REGEN 0}
 		}
@@ -937,9 +938,16 @@ proc NSBirth::ZGetRaceAttributes {race} {
 			lappend flags {FEATHER 0}
 			lappend flags {SPEED 10}
 		}
-		"Beastman" {
+		"Beastman" -
+		"Broo" {
 			lappend flags {RES_SOUND 0}
 			lappend flags {RES_CONF 0}
+		}
+		"Mind-Flayer" {
+			lappend flags {SUST_INT 0}
+			lappend flags {SUST_WIS 0}
+			lappend flags {SEE_INVIS 15}
+			lappend flags {ESP 30}
 		}
 	}
 	return $flags
@@ -1076,11 +1084,13 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 			}
 			append string </ul>
 
+			if {![variant CTHANGBANDTK]} {
 			append string <h3>[mc "Recommended Classes"]</h3>
 			foreach choice [struct set player_race $r choice] {
 				set class [lindex [angband info class_name] $choice]
 				regsub -all " " $class * d_class
 				append string [mc $d_class]<br>
+			}
 			}
 		}
 
@@ -1097,6 +1107,7 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 			}
 			append string </table>
 
+			if {![variant CTHANGBANDTK]} {
 			foreach skill {sav stl thn thb dis dev fos srh} {
 				set min($skill) 100
 				set max($skill) 0
@@ -1128,6 +1139,7 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 				append string </tr>
 			}
 			append string </table>
+			}
 		}
 	}
 
@@ -1325,7 +1337,11 @@ proc NSBirth::InitScreen_Class {oop} {
 # Get class choices for player race
 set race [Info $oop race]
 set r [lsearch -exact [angband info race_name] $race]
-set choice [struct set player_race $r choice]
+if {[variant CTHANGBANDTK]} {
+	set choice {0 1 2 3 4 5 6 7 8 9 10 11 12}
+} else {
+	set choice [struct set player_race $r choice]
+}
 
 	set classList [lsort -dictionary [angband info class_name]]
 	foreach class $classList {
@@ -2656,7 +2672,7 @@ proc NSBirth::Back {oop} {
 			Realm2 {set prevScreen Realm1}
 			AutoRoll {set prevScreen Realm2}
 			Points {set prevScreen Realm2}
-			RollOne {prevScreen AutoRoll}
+			RollOne {set prevScreen AutoRoll}
 		}
 	# ZANGBANDTK
 	}

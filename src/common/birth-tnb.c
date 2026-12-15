@@ -653,6 +653,43 @@ static hist_type h_info[] =
 	{"You have ", 100, 134, 120, 50},
 };
 
+#if defined(CTHANGBANDTK)
+extern int cth_birth_realm1;
+extern int cth_birth_realm2;
+
+static int get_realms(int realms[MAX_REALM + 1])
+{
+	int count = 0;
+	int i;
+
+	realms[count++] = 0; /* None */
+
+	if (birth_ptr->stage == BIRTH_REALM_1)
+	{
+		if (p_ptr->ptemplate == TPL_WARLOCK ||
+		    p_ptr->ptemplate == TPL_MAGE ||
+		    p_ptr->ptemplate == TPL_POWERWEAVER)
+		{
+			for (i = 1; i <= 4; i++)
+				realms[count++] = i;
+		}
+	}
+	else if (birth_ptr->stage == BIRTH_REALM_2)
+	{
+		if (p_ptr->ptemplate == TPL_MAGE ||
+		    p_ptr->ptemplate == TPL_POWERWEAVER)
+		{
+			for (i = 1; i <= 4; i++)
+			{
+				if (i != cth_birth_realm1)
+					realms[count++] = i;
+			}
+		}
+	}
+
+	return count;
+}
+#else
 static int get_realms(int realms[MAX_REALM + 1])
 {
     int i, pclas = p_ptr->pclass;
@@ -699,6 +736,7 @@ static int get_realms(int realms[MAX_REALM + 1])
 	/* Return number of allowable realms */
 	return count;
 }
+#endif /* !CTHANGBANDTK */
 
 #endif /* ZANGBANDTK */
 
@@ -1001,6 +1039,14 @@ static void get_extra(void)
 #endif
 #endif /* ZANGBANDTK */
 
+#if defined(CTHANGBANDTK)
+	{
+		extern void cth_init_starting_skills(int race);
+		cth_init_starting_skills(p_ptr->prace);
+	}
+	p_ptr->expfact = rp_ptr->r_exp;
+	p_ptr->hitdie = rp_ptr->r_mhp;
+#else
 	/* Level one */
 	p_ptr_max_lev = p_ptr->lev = 1;
 
@@ -1032,6 +1078,7 @@ static void get_extra(void)
 
 	/* Hitdice */
 	p_ptr->hitdie = rp_ptr->r_mhp + cp_ptr->c_mhp;
+#endif /* CTHANGBANDTK */
 
 	/* Initial hitpoints */
 	p_ptr->mhp = p_ptr->hitdie;
@@ -1084,11 +1131,13 @@ static void get_extra(void)
 			j = randint(rp_ptr->r_mhp);
 			p_ptr_player_hp[i] = p_ptr_player_hp[i - 1] + j;
 
+#if !defined(CTHANGBANDTK)
 			/* If class hit dice is non zero - add it on */
 			if (cp_ptr->c_mhp)
 			{
 				p_ptr_player_hp[i] += randint(cp_ptr->c_mhp);
 			}
+#endif
 #endif
 		}
 
@@ -1293,6 +1342,9 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
  */
 static void validate_bg(void)
 {
+#if defined(CTHANGBANDTK)
+	return;
+#else
 	int i, race;
 
 	int race_chart[100 /* MAX_P_IDX */];
@@ -1311,7 +1363,9 @@ static void validate_bg(void)
 #endif
 
 #if defined(ZANGBANDTK)
+#if !defined(CTHANGBANDTK)
 	race_chart[RACE_AMBERITE] = 67;
+#endif
 	race_chart[RACE_HUMAN] = 1;
 	race_chart[RACE_BARBARIAN] = 1;
 	race_chart[RACE_HALF_ELF] = 4;
@@ -1340,7 +1394,9 @@ static void validate_bg(void)
 	race_chart[RACE_VAMPIRE] = 113;
 	race_chart[RACE_SPECTRE] = 118;
 	race_chart[RACE_SPRITE] = 124;
+#if !defined(CTHANGBANDTK)
 	race_chart[RACE_BEASTMAN] = 129;
+#endif
 #endif /* ZANGBANDTK */
 
 	/* Check each race */
@@ -1354,6 +1410,7 @@ static void validate_bg(void)
 		/* Validate the chart recursively */
 		validate_bg_aux(chart, chart_checked, buf);
 	}
+#endif /* !CTHANGBANDTK */
 }
 
 
@@ -1413,11 +1470,13 @@ static void get_history(void)
 	/* Starting place */
 	switch (p_ptr->prace)
 	{
+#if !defined(CTHANGBANDTK)
 		case RACE_AMBERITE:
 			{
 				chart = 67;
 				break;
 			}
+#endif
 		case RACE_HUMAN:
 		case RACE_BARBARIAN:
 			{
@@ -1550,11 +1609,13 @@ static void get_history(void)
 				chart = 124;
 				break;
 			}
+#if !defined(CTHANGBANDTK)
 		case RACE_BEASTMAN:
 			{
 				chart = 129;
 				break;
 			}
+#endif
 
 		default:
 			{
@@ -1805,6 +1866,9 @@ static void player_wipe(void)
 #endif
 	}
 
+#if defined(CTHANGBANDTK)
+	/* Quests initialized by Cthangband quest.c */
+#else
 	/* Wipe the quests */
 	for (i = 0; i < max_quests; i++)
 	{
@@ -1816,6 +1880,7 @@ static void player_wipe(void)
 		quest[i].level = 0;
 		quest[i].r_idx = 0;
 	}
+#endif
 
 	/* No items */
 #if defined(ZANGBAND_262)
@@ -1959,7 +2024,7 @@ static void player_wipe(void)
 		/* Hack -- Reset the max counter */
 		if (r_ptr->flags1 & RF1_UNIQUE)
 			r_ptr->max_num = 1;
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 		if (r_ptr->flags3 & RF3_UNIQUE_7)
 			r_ptr->max_num = 7;
 #endif /* ZANGBANDTK */
@@ -1991,7 +2056,13 @@ static void player_wipe(void)
 
 #if defined(ZANGBANDTK)
 	/* Wipe the spells */
-#if defined(ZANGBAND_262)
+#if defined(CTHANGBANDTK)
+	memset(spell_learned, 0, sizeof(spell_learned));
+	memset(spell_worked, 0, sizeof(spell_worked));
+	memset(spell_forgotten, 0, sizeof(spell_forgotten));
+	for (i = 0; i < 64; i++)
+		spell_order[i] = 99;
+#elif defined(ZANGBAND_262)
 	p_ptr->spell_learned1 = p_ptr->spell_learned2 = 0L;
 	p_ptr->spell_worked1 = p_ptr->spell_worked2 = 0L;
 	p_ptr->spell_forgotten1 = p_ptr->spell_forgotten2 = 0L;
@@ -2005,8 +2076,10 @@ static void player_wipe(void)
 		spell_order[i] = 99;
 #endif
 
+#if !defined(CTHANGBANDTK)
 	/* Clean the mutation count */
 	mutant_regenerate_mod = 100;
+#endif
 
 	/* Clear "cheat" options */
 	cheat_peek = FALSE;
@@ -2035,14 +2108,17 @@ static void player_wipe(void)
 	noscore = 0;
 #endif
 
+#if !defined(CTHANGBANDTK)
 	/* Default pet command settings */
 	p_ptr->pet_follow_distance = PET_FOLLOW_DIST;
 	p_ptr->pet_open_doors = FALSE;
 	p_ptr->pet_pickup_items = FALSE;
+#endif
 
 #endif /* ZANGBANDTK */
 }
 
+#if !defined(CTHANGBANDTK)
 /*
  * Each player starts out with a few items, given as tval/sval pairs.
  * In addition, he always has some food and a few torches.
@@ -2267,6 +2343,8 @@ static const byte player_init[MAX_CLASS][3][2] =
 #endif /* ZANGBANDTK */
 };
 
+#endif /* !CTHANGBANDTK */
+
 /*
  * Init players with some belongings
  *
@@ -2274,6 +2352,95 @@ static const byte player_init[MAX_CLASS][3][2] =
  */
 static void player_outfit(void)
 {
+#if defined(CTHANGBANDTK)
+	extern void cth_init_starting_skills(int race);
+	object_type forge;
+	object_type *q_ptr = &forge;
+
+	cth_init_starting_skills(p_ptr->prace);
+	cur_town = 0;
+	cur_dungeon = 0;
+	wildx = town_defs[0].x;
+	wildy = town_defs[0].y;
+
+	/* Give the player some food */
+	object_prep(q_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
+	q_ptr->number = (byte) rand_range(3, 7);
+	object_aware(q_ptr);
+	object_known(q_ptr);
+	(void) inven_carry(q_ptr, FALSE);
+
+	/* Give the player some torches */
+	object_prep(q_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
+	q_ptr->number = (byte) rand_range(3, 7);
+	q_ptr->pval = rand_range(3, 7) * 500;
+	object_aware(q_ptr);
+	object_known(q_ptr);
+	(void) inven_carry(q_ptr, FALSE);
+
+	/* Give spellcasters a starting spellbook matching their arcane skill */
+	if (skill_set[SKILL_MANA].value > 0)
+	{
+		int book_tv = 0;
+		if (skill_set[SKILL_SORCERY].value > 0) book_tv = TV_SORCERY_BOOK;
+		else if (skill_set[SKILL_THAUMATURGY].value > 0) book_tv = TV_THAUMATURGY_BOOK;
+		else if (skill_set[SKILL_CONJURATION].value > 0) book_tv = TV_CONJURATION_BOOK;
+		else if (skill_set[SKILL_NECROMANCY].value > 0) book_tv = TV_NECROMANCY_BOOK;
+		if (book_tv)
+		{
+			object_prep(q_ptr, lookup_kind(book_tv, 0));
+			q_ptr->number = 1;
+			object_aware(q_ptr);
+			object_known(q_ptr);
+			(void) inven_carry(q_ptr, FALSE);
+		}
+	}
+
+	/* Give the player their template's 3 standard starting items */
+	{
+		static const byte cth_player_init[MAX_TEMPLATE][3][2] = {
+			{ { TV_RING, SV_RING_RES_FEAR }, { TV_SWORD, SV_CUTLASS }, { TV_CHARM, 0 } },
+			{ { TV_POTION, SV_POTION_SPEED }, { TV_SWORD, SV_RAPIER }, { TV_SOFT_ARMOR, SV_HARD_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_FREE_ACTION }, { TV_SWORD, SV_BROAD_SWORD }, { TV_SHIELD, SV_SMALL_METAL_SHIELD } },
+			{ { TV_RING, SV_RING_SUSTAIN_DEX }, { TV_SCROLL, SV_SCROLL_MONSTER_CONFUSION }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_SUSTAIN_WIS }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR }, { TV_SCROLL, SV_SCROLL_MONSTER_CONFUSION } },
+			{ { TV_RING, SV_RING_RESIST_POIS }, { TV_SWORD, SV_DAGGER }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_BOW, SV_LONG_BOW }, { TV_ARROW, SV_AMMO_NORMAL }, { TV_SOFT_ARMOR, SV_HARD_LEATHER_ARMOR } },
+			{ { TV_HAFTED, SV_QUARTERSTAFF }, { TV_POTION, SV_POTION_HEALING }, { TV_SCROLL, SV_SCROLL_PROTECTION_FROM_EVIL } },
+			{ { TV_RING, SV_RING_SUSTAIN_WIS }, { TV_SWORD, SV_SHORT_SWORD }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_SUSTAIN_INT }, { TV_POTION, SV_POTION_RESTORE_MANA }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_SUSTAIN_INT }, { TV_SWORD, SV_SMALL_SWORD }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+			{ { TV_RING, SV_RING_SUSTAIN_INT }, { TV_POTION, SV_POTION_RESTORE_MANA }, { TV_RING, SV_RING_SUSTAIN_WIS } },
+			{ { TV_SWORD, SV_DAGGER }, { TV_BOOTS, SV_PAIR_OF_HARD_LEATHER_BOOTS }, { TV_CLOAK, SV_CLOAK } }
+		};
+		int idx;
+		for (idx = 0; idx < 3; idx++)
+		{
+			int tv = cth_player_init[p_ptr->ptemplate][idx][0];
+			int sv = cth_player_init[p_ptr->ptemplate][idx][1];
+			int k_idx;
+			if (!tv) continue;
+			if (tv == TV_RING && sv == SV_RING_RES_FEAR && p_ptr->prace == RACE_BARBARIAN)
+				sv = SV_RING_SUSTAIN_STR;
+			k_idx = lookup_kind(tv, sv);
+			if (!k_idx) continue;
+			object_prep(q_ptr, k_idx);
+			if (tv == TV_ARROW)
+				q_ptr->number = (byte) rand_range(15, 45);
+			else
+				q_ptr->number = 1;
+			if (tv == TV_CHARM)
+				q_ptr->pval = 0;
+			if (tv == TV_SWORD && p_ptr->ptemplate == TPL_ASSASSIN)
+				q_ptr->name2 = EGO_BRAND_POIS;
+			q_ptr->ident |= IDENT_STOREB;
+			object_aware(q_ptr);
+			object_known(q_ptr);
+			(void) inven_carry(q_ptr, FALSE);
+		}
+	}
+	return;
+#endif /* CTHANGBANDTK */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 
 	int i, tv, sv;
@@ -2375,7 +2542,7 @@ static void player_outfit(void)
 
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 
 	int i, tv, sv;
 
@@ -2564,7 +2731,7 @@ void player_birth(void)
 	initialize_random_artifacts();
 #endif /* */
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	/* Create a note file if that option is set */
 	if (take_notes)
 	{
@@ -2643,7 +2810,21 @@ void player_birth(void)
 #endif /* OANGBANDTK */
 
 #if defined(ZANGBANDTK)
-#if defined(ZANGBAND_262)
+#if defined(CTHANGBANDTK)
+	for (j = 0; j < MAX_STORES_TOTAL; j++)
+	{
+		store_init(j);
+
+		/* Ignore unused, home, hall, and pawnbrokers */
+		if ((store[j].type != 99) &&
+			(store[j].type != STORE_HOME) &&
+			(store[j].type != STORE_HALL) &&
+			(store[j].type != STORE_PAWN))
+		{
+			for (i = 0; i < 10; i++) store_maint(j);
+		}
+	}
+#elif defined(ZANGBAND_262)
 	/* Wilderness and towns are initialized by play_game() after player_birth() */
 #else
 	/* Init the shops */
@@ -2669,6 +2850,10 @@ void player_birth(void)
 
 static void init_quests(int num_random)
 {
+#if defined(CTHANGBANDTK)
+	(void) num_random;
+	return;
+#else
 	int i, j;
 	
 	/* Init the random quests */
@@ -2763,6 +2948,7 @@ static void init_quests(int num_random)
 #endif
 	quest[QUEST_SERPENT].status = QUEST_STATUS_TAKEN;
 	p_ptr->inside_quest = 0;
+#endif /* !CTHANGBANDTK */
 }
 
 #endif /* ZANGBANDTK */
@@ -2800,7 +2986,7 @@ static void birth_init(void)
 
 #endif /* KANGBANDTK */			
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 
 		/* Hack -- A table of realm names for Tcl_GetIndexFromObj() */
 		birth_ptr->realm_name[0] = "None";
@@ -2810,6 +2996,13 @@ static void birth_init(void)
 		}
 		birth_ptr->realm_name[MAX_REALM + 1] = NULL;			
 
+#elif defined(CTHANGBANDTK)
+		birth_ptr->realm_name[0] = "None";
+		birth_ptr->realm_name[1] = "Sorcery";
+		birth_ptr->realm_name[2] = "Thaumaturgy";
+		birth_ptr->realm_name[3] = "Conjuration";
+		birth_ptr->realm_name[4] = "Necromancy";
+		birth_ptr->realm_name[5] = NULL;
 #endif /* ZANGBANDTK */
 	}
 }
@@ -2944,6 +3137,12 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
     }
     
 	/* Set class */
+#if defined(CTHANGBANDTK)
+	p_ptr->ptemplate = class;
+	cp_ptr = &template_info[p_ptr->ptemplate];
+	mp_ptr = &magic_info;
+	birth_ptr->stage = BIRTH_REALM_1;
+#else
 	p_ptr->pclass = class;
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 	cp_ptr = &c_info[p_ptr->pclass];
@@ -2962,6 +3161,7 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 #if defined(ZANGBANDTK)
 	birth_ptr->stage = BIRTH_REALM_1;
 #endif /* ZANGBANDTK */
+#endif /* CTHANGBANDTK */
 
 	return TCL_OK;
 }
@@ -3219,7 +3419,11 @@ objcmd_birth_info(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *
 		}
 			
 		case 3: /* max_quest */
+#if defined(CTHANGBANDTK)
+			IntResult(interp, 0);
+#else
 			IntResult(interp, MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 1);
+#endif
 			break;
 
 #endif /* ZANGBANDTK */
@@ -3389,6 +3593,9 @@ objcmd_birth_option(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj
 			}
 		    if (Tcl_GetIntFromObj(interp, objv[3], &i) != TCL_OK)
 		    	return TCL_ERROR;
+#if defined(CTHANGBANDTK)
+			birth_ptr->max_quest = 0;
+#else
 			if ((i < 0) || (i > MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 1))
 			{
 				/* Set the error */
@@ -3399,6 +3606,7 @@ objcmd_birth_option(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj
 				return TCL_ERROR;
 			}
 			birth_ptr->max_quest = i;
+#endif
 			break;
 		}
 
@@ -3620,7 +3828,7 @@ objcmd_birth_race(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *
 	p_ptr->prace = race;
 	rp_ptr = &race_info[p_ptr->prace];
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 
 	/* Give beastman a mutation at character birth */
 	if (p_ptr->prace == RACE_BEASTMAN)
@@ -3654,7 +3862,7 @@ objcmd_birth_reset(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 	/* Wipe the player */
 	player_wipe();
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	hack_mutation = FALSE;
 #endif /* ZANGBANDTK */
 
@@ -3783,7 +3991,11 @@ objcmd_birth_realm1(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj
 		return TCL_ERROR;
 	}
 
+#if defined(CTHANGBANDTK)
+	cth_birth_realm1 = realm;
+#else
 	p_ptr->realm1 = realm;
+#endif
 
 	birth_ptr->stage = BIRTH_REALM_2;
 
@@ -3830,7 +4042,11 @@ objcmd_birth_realm2(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj
 		return TCL_ERROR;
 	}
 
+#if defined(CTHANGBANDTK)
+	cth_birth_realm2 = realm;
+#else
 	p_ptr->realm2 = realm;
+#endif
 
 	birth_ptr->stage = BIRTH_GENERATE;
 

@@ -20,6 +20,7 @@ set loc en
 # Pages
 ::msgcat::mcset $loc info Info
 ::msgcat::mcset $loc flag Flags
+::msgcat::mcset $loc skills Skills
 ::msgcat::mcset $loc mutation Mutations
 ::msgcat::mcset $loc virtue Virtues
 ::msgcat::mcset $loc note Notes

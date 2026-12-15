@@ -451,7 +451,7 @@ proc NSMiscCanvas::Set {oop} {
 
 	$canvas itemconfigure icon -assign [angband player icon]
 
-	if {[Value misc,mode,exp]} {
+	if {[variant CTHANGBANDTK] || [Value misc,mode,exp]} {
 		$canvas itemconfigure txt,EXP -text [mc EXP]
 	} else {
 		$canvas itemconfigure txt,EXP -text [mc ADV]
@@ -670,7 +670,7 @@ proc NSMiscCanvas::bind_Py_exp {oop cur max adv} {
 	} else {
 		set fill [Value TERM_L_GREEN]
 	}
-	if {![Value misc,mode,exp]} {
+	if {![variant CTHANGBANDTK] && ![Value misc,mode,exp]} {
 		if {$adv == 999999999} {
 			set cur *****
 		} else {
@@ -797,6 +797,8 @@ proc NSMiscCanvas::ToggleAC {oop} {
 #	What happened.
 
 proc NSMiscCanvas::ToggleEXP {oop} {
+
+	if {[variant CTHANGBANDTK]} return
 
 	set c [Info $oop canvas]
 

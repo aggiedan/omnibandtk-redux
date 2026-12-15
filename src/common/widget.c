@@ -2454,7 +2454,9 @@ static byte effect_index(int type)
 		case GF_METEOR:		return (EFFECT_SPELL_METEOR);
 		case GF_ICE:		return (EFFECT_SPELL_ICE);
 #if defined(ZANGBANDTK)
+#if !defined(CTHANGBANDTK)
 		case GF_ROCKET:		return (EFFECT_SPELL_ROCKET);
+#endif
 		case GF_DEATH_RAY:	return (EFFECT_SPELL_DEATH_RAY);
 		case GF_NUKE:		return (EFFECT_SPELL_NUKE);
 		case GF_DISINTEGRATE:	return (EFFECT_SPELL_DISINTEGRATE);

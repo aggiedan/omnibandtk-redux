@@ -224,7 +224,13 @@ if 1 {
 		Manage TV_NECRO_BOOK [Get TERM_VIOLET]
 		Manage TV_PRAYER_BOOK [Get TERM_L_BLUE]
 	}
-	if {[variant ZANGBANDTK]} {
+	if {[variant CTHANGBANDTK]} {
+		Manage TV_CHARM [Get TERM_YELLOW]
+		Manage TV_CONJURATION_BOOK [Get TERM_ORANGE]
+		Manage TV_NECROMANCY_BOOK [Get TERM_L_DARK]
+		Manage TV_SORCERY_BOOK [Get TERM_L_BLUE]
+		Manage TV_THAUMATURGY_BOOK [Get TERM_L_RED]
+	} elseif {[variant ZANGBANDTK]} {
 		Manage TV_FIGURINE [Get TERM_L_WHITE]
 		Manage TV_STATUE [Get TERM_L_WHITE]
 		Manage TV_CORPSE [Get TERM_L_WHITE]
@@ -1109,7 +1115,14 @@ if {[variant OANGBANDTK]} {
 		"Druid Book" "-tval TV_DRUID_BOOK" \
 		"Necro Book" "-tval TV_NECRO_BOOK"
 }
-if {[variant ZANGBANDTK]} {
+if {[variant CTHANGBANDTK]} {
+	lappend data \
+		"Charm" "-tval TV_CHARM" \
+		"Sorcery Book" "-tval TV_SORCERY_BOOK" \
+		"Conjuration Book" "-tval TV_CONJURATION_BOOK" \
+		"Necromancy Book" "-tval TV_NECROMANCY_BOOK" \
+		"Thaumaturgy Book" "-tval TV_THAUMATURGY_BOOK"
+} elseif {[variant ZANGBANDTK]} {
 	lappend data \
 		"Life Book" "-tval TV_LIFE_BOOK" \
 		"Sorcery Book" "-tval TV_SORCERY_BOOK" \

@@ -40,7 +40,7 @@ proc variant {args} {
 
 	foreach name $args {
 		if {$::DEBUG} {
-			set variantList [list ANGBANDTK ANIMEBANDTK KANGBANDTK OANGBANDTK ZANGBANDTK]
+			set variantList [list ANGBANDTK ANIMEBANDTK CTHANGBANDTK KANGBANDTK OANGBANDTK ZANGBANDTK]
 			if {[lsearch -exact $variantList $name] == -1} {
 				tk_messageBox -message "unknown variant \"$name\""
 			}
@@ -49,6 +49,9 @@ proc variant {args} {
 			return 1
 		}
 		if {$Angband(variant) eq "ANIMEBANDTK" && $name eq "ANGBANDTK"} {
+			return 1
+		}
+		if {$Angband(variant) eq "CTHANGBANDTK" && $name eq "ZANGBANDTK"} {
 			return 1
 		}
 	}
@@ -1402,6 +1405,17 @@ Global tclCompiler 0
 		set Angband(copy) [mc original-z]
 
 	# ZANGBANDTK
+	}
+
+	if {[variant CTHANGBANDTK]} {
+
+		# Global program name
+		set Angband(name) CthAngbandTk
+
+		# Global copyright blurb
+		set Angband(copy) [mc original-z]
+
+	# CTHANGBANDTK
 	}
 
 	# The Tk console

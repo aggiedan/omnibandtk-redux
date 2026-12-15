@@ -1468,9 +1468,9 @@ proc NSInventory2::SetList_Equipment {oop} {
 			# Get info about the item
 			angband equipment info $item attrib
 
-			if {[variant OANGBANDTK]} {
+			if {[variant OANGBANDTK CTHANGBANDTK]} {
 
-				# Fiddle with quiver items
+				# Fiddle with quiver / belt pouch items
 				if {$item > 11} {
 
 					# Sum the weights of displayed items

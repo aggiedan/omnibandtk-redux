@@ -323,6 +323,9 @@ proc NSCharInfoCanvas::InitLayout {oop} {
 		-
 		Burden
 	}
+	if {[variant CTHANGBANDTK]} {
+		set labelList [lreplace $labelList 3 3 -]
+	}
 	if {[variant OANGBANDTK ZANGBANDTK]} {
 		set labelList [lreplace $labelList 6 6 - Armor]
 	}
@@ -922,7 +925,9 @@ proc NSCharInfoCanvas::SetInfo {oop} {
 	} else {
 		set fill [Value TERM_YELLOW]
 	}
-	if {$adv == 999999999} {
+	if {[variant CTHANGBANDTK]} {
+		set adv ""
+	} elseif {$adv == 999999999} {
 		set adv *****
 	}
 	$canvas itemconfigure exp -text $cur -fill $fill

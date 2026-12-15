@@ -326,7 +326,7 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 		k = TRUE;
 	}
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	/* Figurines, a hack */
 	if (o_ptr->tval == TV_FIGURINE)
 	{
@@ -533,6 +533,7 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 
 #if defined(ZANGBANDTK)
 
+#if !defined(CTHANGBANDTK)
 	if (f2 & TR2_THROW)
 	{
 		if (k) roll_off("  ", FALSE);
@@ -541,6 +542,7 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 		k = TRUE;
 		hack = TRUE;
 	}
+#endif
 
 	/* Misc nastiness */
 	vn = 0;

@@ -213,6 +213,10 @@ extern void sound(int group, int index, int mode);
 #if defined(ANIMEBANDTK) && !defined(TNB_SOUND_C)
 #define sound(val) anime_sound_bridge(val)
 #endif
+#if defined(CTHANGBANDTK) && !defined(TNB_SOUND_C)
+extern void cth_sound_bridge(int val);
+#define sound(val) cth_sound_bridge(val)
+#endif
 #if 0
 extern void sound_play_aux(SoundData snd_data, SoundId snd_id, int chan);
 extern void sound_play(SoundId snd_id);

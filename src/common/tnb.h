@@ -143,6 +143,7 @@
 #endif
 
 #if defined(ZANGBANDTK)
+#if !defined(CTHANGBANDTK)
 #define SPELL_WEIGHT mp_ptr->spell_weight
 #define SPELL_BOOK mp_ptr->spell_book
 #define SPELL_FIRST mp_ptr->spell_first
@@ -156,6 +157,18 @@
 #define MAX_V_IDX max_v_idx
 #define MAX_P_IDX MAX_RACES
 #define MAX_QUESTS max_quests
+#else /* CTHANGBANDTK */
+#undef MAX_P_IDX
+#define MAX_P_IDX MAX_RACES
+#define USE_EQUIP 0x01
+#define USE_INVEN 0x02
+#define USE_FLOOR 0x04
+#define O_NAME_MAX 80
+#define MAX_REALM 1
+#define A_MAX 6
+#define cth_player_level() (skill_set[SKILL_TOUGH].value / 2 > 0 ? skill_set[SKILL_TOUGH].value / 2 : 1)
+extern bool easy_floor;
+#endif /* !CTHANGBANDTK */
 #define DUNGEON_WID MAX_WID
 #if defined(ZANGBAND_262)
 #define DUNGEON_HGT 144
@@ -206,8 +219,13 @@
 #define in_bounds_test in_bounds2
 #define in_bounds_fully_test in_bounds
 #define p_ptr_depth dun_level
+#if defined(CTHANGBANDTK)
+#define p_ptr_max_depth p_ptr->max_dlv[cur_dungeon]
+#define p_ptr_max_lev 50
+#else
 #define p_ptr_max_depth p_ptr->max_dlv
 #define p_ptr_max_lev p_ptr->max_plv
+#endif
 #define op_ptr_base_name player_base
 #define op_ptr_delay_factor delay_factor
 #define op_ptr_hitpoint_warn hitpoint_warn
@@ -225,7 +243,11 @@
 #define p_ptr_target_row target_row
 #define p_ptr_is_dead death
 #define p_ptr_died_from died_from
+#if defined(CTHANGBANDTK)
+#define p_ptr_wizard cheat_wzrd
+#else
 #define p_ptr_wizard wizard
+#endif
 #define p_ptr_total_winner total_winner
 #define p_ptr_history history
 #define p_ptr_player_hp player_hp
@@ -235,6 +257,17 @@
 #define player_is_here(y,x) \
 	(((y) == py) && ((x) == px))
 #endif /* ZANGBAND_262 */
+#if defined(CTHANGBANDTK)
+extern bool point_based;
+#define p_ptr_point_based point_based
+#define p_ptr_auto_roller use_autoroller
+#define p_ptr_maximize maximise_mode
+#define p_ptr_preserve preserve_mode
+#define Rand_normal randnor
+#define MAX_VALID_R_IDX MAX_R_IDX
+#define set_user_inscription(o,q) o->note = q
+#define get_user_inscription(o) o->note
+#else
 #define p_ptr_point_based point_based
 #define p_ptr_auto_roller autoroller
 #define p_ptr_maximize maximize_mode
@@ -243,6 +276,7 @@
 #define MAX_VALID_R_IDX max_r_idx
 #define set_user_inscription(o,q) o->inscription = q
 #define get_user_inscription(o) o->inscription
+#endif
 #endif /* ZANGBANDTK */
 #ifndef tnb_player_can_see_bold
 #define tnb_player_can_see_bold(y,x) player_can_see_bold((y), (x))
@@ -291,11 +325,11 @@
 #define monster_is_friend(m) ((m)->is_friendly || (m)->is_pet)
 #endif /* KANGBANDTK */
 #if defined(ZANGBANDTK)
-#define SPELL_WEIGHT mp_ptr->spell_weight
-#define SPELL_BOOK mp_ptr->spell_book
-#define SPELL_FIRST mp_ptr->spell_first
-#define SPELL_STAT mp_ptr->spell_stat
+#if defined(CTHANGBANDTK)
+#define monster_is_friend(m) (((m)->smart & SM_ALLY) != 0)
+#else
 #define monster_is_friend(m) (is_friendly(m) || is_pet(m))
+#endif
 #endif /* ZANGBANDTK */
 
 #ifndef PY_MAX_SPELLS
@@ -344,10 +378,9 @@ extern cptr r_info_flags1[], r_info_flags2[], r_info_flags3[],
 	r_info_flags4[], r_info_flags5[], r_info_flags6[];
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
-#define SPELL_WEIGHT mp_ptr->spell_weight
-#define SPELL_BOOK mp_ptr->spell_book
-#define SPELL_FIRST mp_ptr->spell_first
-#define SPELL_STAT mp_ptr->spell_stat
+#if defined(CTHANGBANDTK)
+	r_info_flags4[], r_info_flags5[], r_info_flags6[];
+#else
 	r_info_flags4[], r_info_flags5[], r_info_flags6[], r_info_flags7[],
 	r_info_flags8[], r_info_flags9[];
 
@@ -356,6 +389,7 @@ extern int racial_chance(s16b min_level, int use_stat, int difficulty);
 
 /* spells3.c */
 extern void spell_info(char *p, int spell, int realm);
+#endif
 #endif /* ZANGBANDTK */
 
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
@@ -509,10 +543,14 @@ extern cptr keyword_shape[];
 #endif /* */
 
 /* Like object_attr, by k_info[] index */
+#if defined(CTHANGBANDTK)
+#define kind_attr(k_idx) (k_info[k_idx].x_attr)
+#else
 #define kind_attr(k_idx) \
 	((k_info[k_idx].flavor) ? \
 	 (misc_to_attr[k_info[k_idx].flavor]) : \
 	 (k_info[k_idx].x_attr))
+#endif
 
 extern char *g_attr_str;
 extern cptr keyword_artifact_location[];
@@ -600,7 +638,7 @@ extern cptr inkey_options;
 /* r_info.c */
 extern long angtk_roff(int r_idx, char *buffer);
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK))
 
 typedef struct _buildingdata {
 	bool inside;
@@ -626,7 +664,11 @@ extern _storedata *_imp__storedata;
 ANG_EXTERN _storedata storedata;
 #endif
 extern int dump_object_info_store(char *varName, object_type *o_ptr, int index);
+#if defined(CTHANGBANDTK)
+extern bool store_will_buy(object_type *o_ptr);
+#else
 extern bool store_will_buy(const object_type *o_ptr);
+#endif
 
 /* Event types */
 #define EVENT_POSITION 1
@@ -1001,10 +1043,12 @@ enum {
 	PR_STEALTH,
 #endif /* OANGBANDTK */
 #if defined(ZANGBANDTK)
+#if !defined(CTHANGBANDTK)
 #define SPELL_WEIGHT mp_ptr->spell_weight
 #define SPELL_BOOK mp_ptr->spell_book
 #define SPELL_FIRST mp_ptr->spell_first
 #define SPELL_STAT mp_ptr->spell_stat
+#endif
 	PR_TIM_ESP,
 	PR_WRAITH,
 #endif /* ZANGBANDTK */

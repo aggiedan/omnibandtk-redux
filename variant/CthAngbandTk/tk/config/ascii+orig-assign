@@ -1,0 +1,277 @@
+# Automatically generated. Do not edit.
+
+Assign alternate
+Assign flavor
+Assign icon
+Assign sprite
+
+Type none
+Type blank
+Type default
+Type feature
+Type feature2
+Type adam
+Type town
+Type pattern
+Type ascii
+
+Group feature
+One 1 2 3 0
+Feat icon 1
+One 2 2 3 0
+Feat icon 2
+One 3 2 5 439
+Feat none 1
+One 4 0 1
+Feat icon 1
+One 5 0 1
+Feat icon 1
+One 6 3 3
+Feat none 6
+One 7 3 2
+Feat none 7
+One 8 2 4 33
+Feat icon 8
+One 9 3 3
+Feat none 9
+One 10 3 2
+Feat none 10
+One 11 3 3
+Feat none 11
+One 12 3 2
+Feat none 12
+One 13 2 3 49
+Feat none 13
+One 14 2 3 50
+Feat none 14
+One 15 2 3 51
+Feat none 15
+One 16 2 5 46
+Feat none 1
+One 17 2 5 43
+Feat none 1
+One 18 2 5 43
+Feat none 1
+One 19 2 5 43
+Feat none 1
+One 20 2 5 49
+Feat none 1
+One 21 2 5 52
+Feat none 1
+One 22 2 5 40
+Feat none 1
+One 23 2 5 40
+Feat none 1
+One 24 2 5 34
+Feat none 1
+One 25 2 5 34
+Feat none 1
+One 26 2 5 34
+Feat none 1
+One 27 2 5 34
+Feat none 1
+One 28 2 5 37
+Feat none 1
+One 29 2 5 37
+Feat none 1
+One 30 2 5 37
+Feat none 1
+One 31 2 5 37
+Feat none 1
+One 32 0 0
+Feat icon 1
+One 33 0 0
+Feat icon 1
+One 34 0 0
+Feat icon 1
+One 35 0 0
+Feat icon 1
+One 36 0 0
+Feat icon 1
+One 37 0 0
+Feat icon 1
+One 38 0 0
+Feat icon 1
+One 39 0 0
+Feat icon 1
+One 40 0 0
+Feat icon 1
+One 41 0 0
+Feat icon 1
+One 42 0 0
+Feat icon 1
+One 43 0 0
+Feat icon 1
+One 44 0 0
+Feat icon 1
+One 45 0 0
+Feat icon 1
+One 46 0 0
+Feat icon 1
+One 47 0 0
+Feat icon 1
+One 48 2 3 4
+Feat icon 48
+One 49 2 3 16
+Feat icon 1
+One 50 0 3
+Feat icon 50
+One 51 0 3
+Feat icon 51
+One 52 0 3
+Feat icon 52
+One 53 0 3
+Feat icon 53
+One 54 3 4
+Feat tint 54
+One 55 3 4
+Feat tint 55
+One 56 0 2
+Feat icon 56
+One 57 0 2
+Feat icon 57
+One 58 2 3 4
+Feat icon 58
+One 59 2 3 4
+Feat icon 59
+One 60 2 3 4
+Feat icon 60
+One 61 2 3 4
+Feat icon 61
+One 62 2 3 4
+Feat icon 62
+One 63 2 3 4
+Feat icon 63
+One 64 2 5 111
+Feat none 1
+One 65 2 7 6
+Feat icon 65
+One 66 2 7 0
+Feat icon 66
+One 67 2 7 3
+Feat icon 67
+One 68 2 7 0
+Feat icon 68
+One 69 2 7 3
+Feat icon 69
+One 70 2 7 0
+Feat icon 70
+One 71 2 7 9
+Feat icon 71
+One 72 2 7 6
+Feat icon 72
+One 73 2 7 9
+Feat icon 73
+One 74 2 4 24
+Feat none 74
+One 75 2 4 25
+Feat none 75
+One 76 2 4 26
+Feat none 76
+One 77 2 4 27
+Feat none 77
+One 78 2 4 28
+Feat none 78
+One 79 2 4 29
+Feat none 79
+One 80 2 4 30
+Feat none 80
+One 81 2 4 31
+Feat none 81
+One 82 2 4 32
+Feat none 82
+One 83 2 4 32
+Feat none 83
+One 84 2 4 27
+Feat none 84
+One 85 2 4 30
+Feat none 85
+One 86 2 4 59
+Feat icon 86
+One 87 2 4 65
+Feat none 87
+One 88 2 4 33
+Feat icon 88
+One 89 2 4 56
+Feat icon 89
+One 90 2 5 52
+Feat none 1
+One 91 2 2 0
+Feat none 91
+One 92 2 2 0
+Feat none 92
+One 93 2 2 0
+Feat none 93
+One 94 2 2 0
+Feat none 94
+One 95 2 2 0
+Feat none 95
+One 96 0 1
+Feat icon 1
+One 97 2 4 48
+Feat icon 97
+One 98 2 4 39
+Feat icon 98
+One 99 2 4 56
+Feat icon 99
+One 100 2 4 55
+Feat none 100
+One 101 2 4 51
+Feat icon 101
+One 102 2 4 33
+Feat icon 102
+
+Group monster
+One 144 2 1 0
+One 247 2 0 0
+One 333 2 0 0
+One 393 2 0 0
+One 565 2 0 0
+One 567 2 0 0
+
+Group object
+
+
+Group bolt
+Effect arrow 5 540
+Effect missile 5 540
+Effect mana 5 536
+Effect light_weak 5 504
+Effect dark_weak 5 508
+Effect water 5 496
+Effect plasma 5 524
+Effect meteor 5 480
+Effect ice 5 484
+Effect gravity 5 516
+Effect inertia 5 516
+Effect force 5 516
+Effect time 5 516
+Effect acid 5 496
+Effect electricity 5 488
+Effect fire 5 480
+Effect cold 5 484
+Effect poison 5 492
+Effect light 5 504
+Effect dark 5 508
+Effect confusion 5 532
+Effect sound 5 516
+Effect shard 5 512
+Effect nexus 5 528
+Effect nether 5 508
+Effect chaos 5 520
+Effect disenchant 5 500
+Effect rocket 5 512
+Effect nuke 5 548
+Effect death_ray 5 524
+Effect holy_fire 5 532
+Effect hell_fire 5 524
+Effect disintegrate 5 544
+Effect psi 5 516
+Effect psi_drain 5 572
+Effect telekenesis 5 516
+Effect domination 5 516
+
+Group ammo
+Effect arrow 5 1475
+Effect bolt 5 1483
+

@@ -310,7 +310,7 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 		if (ffeat) feat = ffeat;
 	}
 #else
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	/* Apply "mimic" field */
 	if (cave[y][x].mimic)
 		feat = cave[y][x].mimic;
@@ -907,7 +907,7 @@ bool is_wall(int y, int x)
 {
 	int f_idx = cave_feat(y, x);
 
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK)
 	/* Apply "mimic" field */
 	if (cave[y][x].mimic)
 		f_idx = cave[y][x].mimic;
@@ -930,7 +930,7 @@ bool is_door(int y, int x)
 {
 	int f_idx = cave_feat(y, x);
 
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK)
 	/* Apply "mimic" field */
 	if (cave[y][x].mimic)
 		f_idx = cave[y][x].mimic;
@@ -1470,7 +1470,7 @@ void set_grid_assign(int y, int x)
 		if (ffeat) feat = ffeat;
 	}
 #else
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	/* Apply "mimic" field */
 	if (cave[y][x].mimic)
 		feat = cave[y][x].mimic;

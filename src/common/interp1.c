@@ -86,7 +86,7 @@ t_tval g_tval[] = {
 	TVAL_DESC(TV_JUNK),
 	TVAL_DESC(TV_SPIKE),
 	TVAL_DESC(TV_CHEST),
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	TVAL_DESC(TV_FIGURINE),
 	TVAL_DESC(TV_STATUE),
 #if defined(ZANGBAND_262)
@@ -145,7 +145,13 @@ t_tval g_tval[] = {
 	TVAL_DESC(TV_DRUID_BOOK),
 	TVAL_DESC(TV_NECRO_BOOK),
 #endif /* OANGBANDTK*/
-#if defined(ZANGBANDTK)
+#if defined(CTHANGBANDTK)
+	TVAL_DESC(TV_CHARM),
+	TVAL_DESC(TV_SORCERY_BOOK),
+	TVAL_DESC(TV_CONJURATION_BOOK),
+	TVAL_DESC(TV_NECROMANCY_BOOK),
+	TVAL_DESC(TV_THAUMATURGY_BOOK),
+#elif defined(ZANGBANDTK)
 	TVAL_DESC(TV_LIFE_BOOK),
 	TVAL_DESC(TV_SORCERY_BOOK),
 	TVAL_DESC(TV_NATURE_BOOK),
@@ -300,6 +306,17 @@ static Tcl_Obj *DumpPets(void)
 
 #if defined(ZANGBANDTK)
 
+#if defined(CTHANGBANDTK)
+static Tcl_Obj *DumpMutations(void)
+{
+	return Tcl_NewListObj(0, NULL);
+}
+
+static Tcl_Obj *DumpVirtues(void)
+{
+	return Tcl_NewListObj(0, NULL);
+}
+#else /* !CTHANGBANDTK */
 /*
  * Return a Tcl list of descriptions of the character's mutations
  */
@@ -412,6 +429,8 @@ static Tcl_Obj *DumpVirtues(void)
 
 	return listObjPtr;
 }
+
+#endif /* !CTHANGBANDTK */
 
 #endif /* ZANGBANDTK */
 
@@ -628,7 +647,7 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 
 	/* Check Home(s) */
 	for (i = 1; i < max_towns; i++)
@@ -868,7 +887,11 @@ static char *state_state(void)
 	}
 
 	/* Searching */
+#if defined(CTHANGBANDTK)
+	else if (p_ptr->sneaking)
+#else
 	else if (p_ptr->searching)
+#endif
 	{
 		return "Searching";
 	}
@@ -905,7 +928,11 @@ static char *state_speed(void)
 	int n = p_ptr->pspeed;
 
 	/* Hack -- Visually "undo" the Search Mode Slowdown */
+#if defined(CTHANGBANDTK)
+	if (p_ptr->sneaking) n += 10;
+#else
 	if (p_ptr->searching) n += 10;
+#endif
 
 	/* Fast */
 	if (n > 110)
@@ -1006,7 +1033,11 @@ static char *state_winner(void)
 	}
 
 	/* Winner */
+#if defined(CTHANGBANDTK)
+	else if (p_ptr_total_winner)
+#else
 	else if (p_ptr_total_winner || (p_ptr->lev > PY_MAX_LEVEL))
+#endif
 	{
 		return "Winner";
 	}
@@ -1481,6 +1512,9 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 	int penalty;
 
 	*pGlove = *pArmor = 0;
+#if defined(CTHANGBANDTK)
+	return;
+#else
 
 	/* Hack -- Must be literate */
 	if (!mp_ptr->spell_book)
@@ -1582,6 +1616,7 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 		}
 		*pArmor = penalty;
 	}
+#endif /* !CTHANGBANDTK */
 #endif /* ZANGBANDTK */
 }
 
@@ -1622,6 +1657,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #if defined(ZANGBANDTK)
 		"mutations", "pets", "realm1", "realm2", "patron",
 		"inside_arena", "inside_quest", "virtues",
+#if defined(CTHANGBANDTK)
+		"skills",
+#endif /* CTHANGBANDTK */
 #endif /* ZANGBANDTK */
 		NULL};
 	enum {IDX_ABILITY, IDX_AGE, IDX_ARMOR_CLASS,
@@ -1644,6 +1682,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #if defined(ZANGBANDTK)
 		IDX_MUTATIONS, IDX_PETS, IDX_REALM1, IDX_REALM2, IDX_PATRON,
 		IDX_INSIDE_ARENA, IDX_INSIDE_QUEST, IDX_VIRTUES
+#if defined(CTHANGBANDTK)
+		, IDX_SKILLS
+#endif /* CTHANGBANDTK */
 #endif /* ZANGBANDTK */
 		} option;
 	int index;
@@ -1798,6 +1839,10 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_EXP: /* exp */
+#if defined(CTHANGBANDTK)
+			FormatResult(interp, "%ld %ld %ld", p_ptr->exp,
+				p_ptr->exp, 999999999L);
+#else
 			if (p_ptr->lev >= PY_MAX_LEVEL) expadv = 999999999;
 #if defined(OANGBANDTK)
 			else expadv = (s32b)(player_exp[p_ptr->lev - 1]);
@@ -1806,6 +1851,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #endif
 			FormatResult(interp, "%ld %ld %ld", p_ptr->exp,
 				p_ptr->max_exp, expadv);
+#endif
 			break;
 
 		case IDX_FOOD: /* food */
@@ -1843,7 +1889,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_LEVEL: /* level */
+#if defined(CTHANGBANDTK)
+			IntResult(interp, cth_player_level());
+#else
 			IntResult(interp, p_ptr->lev);
+#endif
 			break;
 
 		case IDX_MANA: /* mana */
@@ -1978,7 +2028,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 					-1));
 			}
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 			if (p_ptr->realm1)
 			{
 				(void) angtk_tval_string(&cstr, p_ptr->realm1 + TV_LIFE_BOOK - 1);
@@ -2092,6 +2142,8 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			ExtToUtf_SetResult(interp,
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 				(char *) PLAYER_TITLE());
+#elif defined(CTHANGBANDTK)
+				(char *) (cheat_wzrd ? "[=-WIZARD-=]" : (total_winner ? "***WINNER***" : "")));
 #else
 				(char *) player_title[p_ptr->pclass][(p_ptr->lev-1)/5]);
 #endif
@@ -2110,7 +2162,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_TOTAL_WEIGHT: /* total_weight */
+#if defined(CTHANGBANDTK)
+			IntResult(interp, total_weight);
+#else
 			IntResult(interp, p_ptr->total_weight);
+#endif
 			break;
 
 		case IDX_MAXIMIZE: /* maximize */
@@ -2209,7 +2265,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			if (!SPELL_BOOK)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
+#if defined(CTHANGBANDTK)
+			if (FALSE)
+#else
 			if (!p_ptr->realm1)
+#endif
 #endif /* ZANGBANDTK */
 			{
 				StaticResult(interp, "character cannot read books");
@@ -2231,8 +2291,14 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			if (!SPELL_BOOK)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
+#if defined(CTHANGBANDTK)
+			StaticResult(interp, "spell");
+			break;
+#else
 			if (!p_ptr->realm1)
+#endif
 #endif /* ZANGBANDTK */
+#if !defined(CTHANGBANDTK)
 			{
 				StaticResult(interp, "character cannot read books");
 				return TCL_ERROR;
@@ -2267,6 +2333,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			}
 			StaticResult(interp, t);
 			break;
+#endif /* !CTHANGBANDTK */
 
 		case IDX_HEALTH_WHO: /* health_who */
 			/*
@@ -2286,11 +2353,19 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 						"bad m_list index \"%d\": must be between 0 and %d",
 						m_idx, (int) m_max - 1);
 				}
+#if defined(CTHANGBANDTK)
+				health_who = m_idx;
+				break;
+			}
+			IntResult(interp, health_who);
+			break;
+#else
 				p_ptr->health_who = m_idx;
 				break;
 			}
 			IntResult(interp, p_ptr->health_who);
 			break;
+#endif
 
 		case IDX_MONSTER_RACE_IDX: /* monster_race_idx */
 			/*
@@ -2311,11 +2386,19 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 						r_idx, (int) MAX_VALID_R_IDX - 1);
 					return TCL_ERROR;
 				}
+#if defined(CTHANGBANDTK)
+				monster_race_idx = r_idx;
+				break;
+			}
+			IntResult(interp, monster_race_idx);
+			break;
+#else
 				p_ptr->monster_race_idx = r_idx;
 				break;
 			}
 			IntResult(interp, p_ptr->monster_race_idx);
 			break;
+#endif
 
 		case IDX_LIFE_RATING: /* life_rating */
 			i = (int) (((long) p_ptr_player_hp[PY_MAX_LEVEL - 1] * 200L) / 
@@ -2356,6 +2439,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 #if defined(OANGBANDTK) || defined(ZANGBANDTK)
 		case IDX_DEADLINESS_CONVERSION: /* deadliness_conversion */
+#if defined(CTHANGBANDTK)
+			IntResult(interp, 0);
+#else
 			if (Tcl_GetIntFromObj(interp, objV[2], &index) == TCL_OK)
 			{
 				if ((index >= 0) && (index < 201))
@@ -2368,6 +2454,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 					IntResult(interp, -deadliness_conversion[index]);
 				}
 			}
+#endif
 			break;
 #endif /* OANGBANDTK, ZANGBANDTK */
 
@@ -2381,20 +2468,32 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_REALM1: /* realm1 */
+#if defined(CTHANGBANDTK)
+			StaticResult(interp, "None");
+#else
 			StaticResult(interp, (char *) realm_names[p_ptr->realm1]);
+#endif
 			break;
 
 		case IDX_REALM2: /* realm2 */
+#if defined(CTHANGBANDTK)
+			StaticResult(interp, "None");
+#else
 			StaticResult(interp, (char *) realm_names[p_ptr->realm2]);
+#endif
 			break;
 
 		case IDX_PATRON: /* patron */
+#if defined(CTHANGBANDTK)
+			StaticResult(interp, "None");
+#else
 			ExtToUtf_SetResult(interp,
 				(char *) chaos_patrons[p_ptr->chaos_patron]);
+#endif
 			break;
 
 		case IDX_INSIDE_ARENA: /* inside_arena */
-#if defined(ZANGBAND_262)
+#if defined(ZANGBAND_262) || defined(CTHANGBANDTK)
 			BooleanResult(interp, FALSE);
 #else
 			BooleanResult(interp, p_ptr->inside_arena);
@@ -2402,12 +2501,38 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_INSIDE_QUEST: /* inside_quest */
+#if defined(CTHANGBANDTK)
+			IntResult(interp, 0);
+#else
 			IntResult(interp, p_ptr->inside_quest);
+#endif
 			break;
 
 		case IDX_VIRTUES: /* virtues */
 			Tcl_SetObjResult(interp, DumpVirtues());
 			break;
+
+#if defined(CTHANGBANDTK)
+		case IDX_SKILLS: /* skills */
+		{
+			Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+			for (i = 0; i < MAX_SKILLS; i++)
+			{
+				Tcl_Obj *entry = Tcl_NewListObj(0, NULL);
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewStringObj(skill_set[i].name, -1));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj(skill_set[i].value));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj(skill_set[i].max_value));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj(skill_set[i].ceiling));
+				Tcl_ListObjAppendElement(interp, res, entry);
+			}
+			Tcl_SetObjResult(interp, res);
+			break;
+		}
+#endif /* CTHANGBANDTK */
 
 #endif /* ZANGBANDTK */
 	}
@@ -2502,6 +2627,23 @@ static void dump_power_info(char *varName, int power, bool racial, int min_level
 	SetArrayValueString(varName, "type", type);
 }
 
+#if defined(CTHANGBANDTK)
+static void DumpPowerAux(char *varName, int power)
+{
+	(void) varName;
+	(void) power;
+}
+
+int objcmd_power(ClientData clientData, Tcl_Interp *interp, int objc,
+	Tcl_Obj *CONST objv[])
+{
+	(void) clientData;
+	(void) objc;
+	(void) objv;
+	Tcl_SetObjResult(interp, Tcl_NewListObj(0, NULL));
+	return TCL_OK;
+}
+#else /* !CTHANGBANDTK */
 /*
  * Set a Tcl array variable with info about a power
  */
@@ -3089,6 +3231,7 @@ objcmd_power(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 	return TCL_OK;
 }
+#endif /* !CTHANGBANDTK */
 
 #endif /* ZANGBANDTK */
 
@@ -3133,7 +3276,10 @@ static int GetBookFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, int *bookNum)
 	if ((tval < TV_MAGIC_BOOK) ||
 		(tval > TV_NECRO_BOOK))
 #endif /* */
-#if defined(ZANGBANDTK)
+#if defined(CTHANGBANDTK)
+	if (tval != TV_SORCERY_BOOK && tval != TV_CONJURATION_BOOK &&
+		tval != TV_NECROMANCY_BOOK && tval != TV_THAUMATURGY_BOOK)
+#elif defined(ZANGBANDTK)
 	if ((tval < TV_LIFE_BOOK) ||
 		(tval > TV_ARCANE_BOOK))
 #endif /* */
@@ -3149,9 +3295,12 @@ static int GetBookFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, int *bookNum)
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 	if (tval != SPELL_BOOK)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	if ((tval != p_ptr->realm1 + (TV_LIFE_BOOK - 1)) &&
 		(tval != p_ptr->realm2 + (TV_LIFE_BOOK - 1)))
+#elif defined(CTHANGBANDTK)
+	if (tval != TV_SORCERY_BOOK && tval != TV_CONJURATION_BOOK &&
+		tval != TV_NECROMANCY_BOOK && tval != TV_THAUMATURGY_BOOK)
 #endif /* ZANGBANDTK */
 	{
 		/* Get the string for the tval */
@@ -3796,6 +3945,10 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 	}
 
 	/* The character is not a magic user */
+#if defined(CTHANGBANDTK)
+	StaticResult(interp, "use Cthangband cast menu");
+	return TCL_ERROR;
+#else
 	if (!p_ptr->realm1 && !p_ptr->realm2)
 	{
 		/* Set the error */
@@ -4145,6 +4298,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 	/* Success */
 	return TCL_OK;
+#endif /* !CTHANGBANDTK */
 }
 
 #endif /* ZANGBANDTK */
@@ -4165,6 +4319,14 @@ static void init_keyword_misc(void)
 	keyword_gender[MAX_SEXES] = NULL;
 
 	/* A list of class names */
+#if defined(CTHANGBANDTK)
+	C_MAKE(keyword_class, MAX_TEMPLATE + 1, cptr);
+	for (i = 0; i < MAX_TEMPLATE; i++)
+	{
+		keyword_class[i] = (char *) template_info[i].title;
+	}
+	keyword_class[MAX_TEMPLATE] = NULL;
+#else
 	C_MAKE(keyword_class, MAX_CLASS + 1, cptr);
 	for (i = 0; i < MAX_CLASS; i++)
 	{
@@ -4175,6 +4337,7 @@ static void init_keyword_misc(void)
 #endif
 	}
 	keyword_class[MAX_CLASS] = NULL;
+#endif
 
 	/* A list of race names */
 	C_MAKE(keyword_race, MAX_P_IDX + 1, cptr);
@@ -4232,6 +4395,16 @@ objcmd_home(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 		return TCL_ERROR;
 	}
 
+#if defined(CTHANGBANDTK)
+	if ((town_idx < 0) || (town_idx >= MAX_TOWNS))
+	{
+		Tcl_SetResult(interp,
+			format("bad town number \"%d\": must be from 0 to %d",
+			town_idx, MAX_TOWNS - 1), TCL_VOLATILE);
+		return TCL_ERROR;
+	}
+	st_ptr = &store[STORE_HOME];
+#else
 	/* Verify the town number */
 	if ((town_idx < 1) || (town_idx >= max_towns))
 	{
@@ -4256,6 +4429,7 @@ objcmd_home(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 	st_ptr = &town[town_idx].store[STORE_HOME];
 
 #endif /* Z */
+#endif /* CTHANGBANDTK */
 
 	switch (option)
 	{
@@ -4329,7 +4503,9 @@ objcmd_home(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 			ExtToUtf_SetResult(interp, "Home");
 #endif
-#if defined(ZANGBANDTK)
+#if defined(CTHANGBANDTK)
+			ExtToUtf_SetResult(interp, (char *) town_defs[town_idx].name);
+#elif defined(ZANGBANDTK)
 #if !defined(ZANGBAND_262)
 			/* Hack -- The town names are not set until this is done... */
 			if (town[1].name[0] == '\0')
@@ -4343,7 +4519,11 @@ objcmd_home(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			break;
 
 		case IDX_MAX_TOWNS: /* max_towns */
+#if defined(CTHANGBANDTK)
+			IntResult(interp, MAX_TOWNS);
+#else
 			IntResult(interp, max_towns);
+#endif
 			break;
 	}
 
@@ -5579,7 +5759,7 @@ void angtk_examine(int y, int x, char *out_val)
 			monster_desc(m_name, m_ptr, 0x08);
 
 			/* Describe */
-#if defined(ZANGBAND_262) || defined(OANGBANDTK)
+#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK)
 			strcpy(m_desc, look_mon_desc(cave_m_idx(y, x)));
 #else
 			look_mon_desc(m_desc, cave_m_idx(y, x));
@@ -5725,7 +5905,7 @@ void angtk_examine(int y, int x, char *out_val)
 	/* Get feature */
 	feat = cave_feat(y, x);
 
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK)
 	if (cave[y][x].mimic)
 	{
 		feat = cave[y][x].mimic;
@@ -5780,7 +5960,7 @@ void angtk_examine(int y, int x, char *out_val)
 		}
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK)
 		/* Hack -- special handling for building doors */
 		if ((feat >= FEAT_BLDG_HEAD) && (feat <= FEAT_BLDG_TAIL))
 		{
@@ -5812,7 +5992,7 @@ void angtk_examine(int y, int x, char *out_val)
 		/* Pick proper indefinite article */
 		s3 = (is_a_vowel(name[0])) ? "an " : "a ";
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK))
 		/* Hack -- special introduction for store & building doors -KMW- */
 		if (((feat >= FEAT_SHOP_HEAD) && (feat <= FEAT_SHOP_TAIL)) ||
 			((feat >= FEAT_BLDG_HEAD) & (feat <= FEAT_BLDG_TAIL)))
@@ -5820,7 +6000,7 @@ void angtk_examine(int y, int x, char *out_val)
 			s3 = "the entrance to the ";
 		}
 #endif /* KANGBANDTK, ZANGBAND 2.4.0 */
-#if defined(ANGBANDTK) || defined(OANGBANDTK)
+#if defined(ANGBANDTK) || defined(OANGBANDTK) || defined(CTHANGBANDTK)
 		/* Hack -- special introduction for store doors */
 		if ((feat >= FEAT_SHOP_HEAD) && (feat <= FEAT_SHOP_TAIL))
 		{
@@ -5860,7 +6040,7 @@ void angtk_examine(int y, int x, char *out_val)
 		}
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 		/* "You see dirt." */
 		if (feat == FEAT_DIRT)
 		{
@@ -6341,10 +6521,15 @@ bool player_test_feature(int y, int x, int mode)
 	if ((cave_info(y, x) & (CAVE_MARK))) known = TRUE;
 
 	/* Player can not walk through "walls" unless in Shadow Form */
+#if defined(CTHANGBANDTK)
+	if (p_ptr->wraith_form)
+		pass_wall = TRUE;
+#else
 	if ((p_ptr->wraith_form) || (p_ptr->pass_wall))
 		pass_wall = TRUE;
+#endif
 
-#if !defined(ZANGBAND_262)
+#if !defined(ZANGBAND_262) && !defined(CTHANGBANDTK)
 	/* Apply mimic field */
 	if (cave[y][x].mimic) feat = cave[y][x].mimic;
 #endif
@@ -6418,7 +6603,11 @@ bool player_test_feature(int y, int x, int mode)
 				msg = "There is a wall in the way!";
 			break;
 
+#if defined(CTHANGBANDTK)
+		case FEAT_PERM_BUILDING:
+#else
 		case FEAT_PERM_EXTRA:
+#endif
 		case FEAT_PERM_INNER:
 		case FEAT_PERM_OUTER:
 		case FEAT_PERM_SOLID:
@@ -6431,6 +6620,7 @@ bool player_test_feature(int y, int x, int mode)
 				msg = "There is a wall in the way!";
 			break;
 
+#if !defined(CTHANGBANDTK)
 		case FEAT_TREES:
 			if ((p_ptr->pclass != CLASS_RANGER))
 			{
@@ -6516,6 +6706,7 @@ bool player_test_feature(int y, int x, int mode)
 				msg = "You can't cross the chasm.";
 			break;
 #endif /* !ZANGBAND_262 */
+#endif /* !CTHANGBANDTK */
 
 		default:
 			return (TRUE);

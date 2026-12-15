@@ -204,7 +204,7 @@ objcmd_building(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CO
 
 #endif /* KANGBANDTK */
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK))
 
 /* This is an information block set in building.c */
 _buildingdata g_buildingdata = {0};
@@ -684,7 +684,7 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				return TCL_ERROR;
 			}
 #endif /* KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 #if defined(ZANGBAND_262)
 			if (SetArrayValueLong(varName, "special", tnb_area(y, x)->fld_idx) != TCL_OK)
 			{
@@ -773,7 +773,7 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 		{
 			/* Hack -- Update the global now */
 			g_daytime = !p_ptr_depth &&
-#if defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
 				!p_ptr->inside_quest &&
 #endif
 				((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2));
@@ -811,6 +811,16 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			if (!character_dungeon) goto not_exists;
 			if (!p_ptr_depth)
 			{
+#if defined(CTHANGBANDTK)
+				if (wild_grid[wildy][wildx].dungeon < MAX_TOWNS)
+				{
+					ExtToUtf_SetResult(interp, (char *) town_defs[cur_town].name);
+				}
+				else
+				{
+					StaticResult(interp, "Wilderness");
+				}
+#else
 				if (p_ptr->town_num)
 				{
 					ExtToUtf_SetResult(interp, town[p_ptr->town_num].name);
@@ -819,6 +829,7 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				{
 					StaticResult(interp, "Wilderness");
 				}
+#endif
 			}
 			break;
 #endif /* ZANGBANDTK */
@@ -1925,10 +1936,9 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				msg_flag = FALSE;
 
 				/* Save the game */
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(CTHANGBANDTK)
 				do_cmd_save_game();
-#endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK) || defined(OANGBANDTK)
+#elif defined(ZANGBANDTK) || defined(OANGBANDTK)
 				do_cmd_save_game(FALSE);
 #endif /* ZANGBANDTK */
 			}
@@ -2018,7 +2028,10 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			FormatResult(interp, "%d.%d.%d", O_VERSION_MAJOR,
 				O_VERSION_MINOR, O_VERSION_PATCH);
 #endif /* OANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(CTHANGBANDTK)
+			FormatResult(interp, "%d.%d.%d", VERSION_MAJOR,
+				VERSION_MINOR, VERSION_PATCH);
+#elif defined(ZANGBANDTK)
 			FormatResult(interp, "%d.%d.%d", FAKE_VER_MAJOR,
 				FAKE_VER_MINOR, FAKE_VER_PATCH);
 #endif /* ZANGBANDTK */
@@ -2037,7 +2050,9 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 #if defined(OANGBANDTK)
 			StaticResult(interp, "OANGBANDTK");
 #endif /* OANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(CTHANGBANDTK)
+			StaticResult(interp, "CTHANGBANDTK");
+#elif defined(ZANGBANDTK)
 			StaticResult(interp, "ZANGBANDTK");
 #endif /* ZANGBANDTK */
 			break;
@@ -2247,7 +2262,7 @@ void race_legends(void)
 
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 
 static bool highscore_tester_class(high_score *the_score)
 {
@@ -2592,12 +2607,21 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 						{
 							goto close_err;
 						}
+#if defined(CTHANGBANDTK)
+						if (match_class < 0 || match_class >= MAX_TEMPLATE) {
+							FormatResult(interp,
+								"bad class \"%d\": must be between 0 and %d",
+								match_class, MAX_TEMPLATE - 1);
+							goto close_err;
+						}
+#else
 						if (match_class < 0 || match_class >= MAX_CLASS) {
 							FormatResult(interp,
 								"bad class \"%d\": must be between 0 and %d",
 								match_class, MAX_CLASS - 1);
 							goto close_err;
 						}
+#endif
 						request_class = 1;
 						i += 2;
 						break;
@@ -2818,7 +2842,11 @@ objcmd_info(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 	{
 		case IDX_CLASS_NAME: /* class_name */
 			names = (char **) keyword_class;
+#if defined(CTHANGBANDTK)
+			nameCount = MAX_TEMPLATE;
+#else
 			nameCount = MAX_CLASS;
+#endif
 			break;
 
 		case IDX_GENDER_NAME: /* gender_name */
@@ -3313,7 +3341,11 @@ objcmd_inventory(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			break;
 
 		case IDX_TOTAL_WEIGHT: /* total_weight */
+#if defined(CTHANGBANDTK)
+			IntResult(interp, total_weight);
+#else
 			IntResult(interp, p_ptr->total_weight);
+#endif
 			break;
 
 		case IDX_WEIGHT_LIMIT: /* weight_limit */
@@ -3998,7 +4030,7 @@ objcmd_macro(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			}
 
 			/* Create an empty (normal) macro */
-#if defined(ZANGBAND_262)
+#if defined(ZANGBAND_262) || defined(CTHANGBANDTK)
 			macro_add(buf, "");
 #else
 			macro_add(buf, "", FALSE);
@@ -4296,6 +4328,15 @@ objcmd_mindcraft(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 
 			chance = pow_ptr->fail;
 
+#if defined(CTHANGBANDTK)
+			chance -= 3 * (skill_set[SKILL_MINDCRAFTING].value / 2 - pow_ptr->min_lev);
+			chance -= 3 * (adj_mag_stat[p_ptr->stat_ind[A_WIS]] - 1);
+			if (pow_ptr->mana_cost > p_ptr->cchi)
+			{
+				chance += 5 * (pow_ptr->mana_cost - p_ptr->cchi);
+			}
+			min_fail = adj_mag_fail[p_ptr->stat_ind[A_WIS]];
+#else
 			/* Reduce failure rate by "effective" level adjustment */
 			chance -= 3 * (p_ptr->lev - pow_ptr->min_lev);
 
@@ -4310,6 +4351,7 @@ objcmd_mindcraft(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 
 			/* Extract the minimum failure rate */
 			min_fail = adj_mag_fail[p_ptr->stat_ind[mp_ptr->spell_stat]];
+#endif
 
 			/* Minimum failure rate */
 			if (chance < min_fail) chance = min_fail;
@@ -4331,7 +4373,11 @@ objcmd_mindcraft(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			SetArrayValueLong(t, "fail", chance);
 			SetArrayValueLong(t, "mana", pow_ptr->mana_cost);
 			SetArrayValueString(t, "comment", s);
+#if defined(CTHANGBANDTK)
+			SetArrayValueLong(t, "okay", pow_ptr->min_lev <= (skill_set[SKILL_MINDCRAFTING].value / 2));
+#else
 			SetArrayValueLong(t, "okay", pow_ptr->min_lev <= p_ptr->lev);
+#endif
 			break;
 	}
 

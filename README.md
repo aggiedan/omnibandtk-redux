@@ -7,9 +7,10 @@ A preservation and modernization project reviving **Tim Baker's OmnibandTk** mul
 * **Modernized Tcl/Tk 8.6.18 Runtime:** Migrated from Tcl/Tk 8.5.7 to **Tcl/Tk 8.6.18** and **zlib 1.4**, including `CONST86`/Stubs C compatibility, `msgcat` 1.6 support, and a pure-Tcl 8.6 `TclZip` implementation using built-in `zlib` (removing the legacy `tclzip.dll` binary dependency).
 * **Cross-Platform SDL3 Audio:** Integrated **SDL3 3.4.22** and **SDL3_mixer 3.2.6** (`sound-sdl3.dll` and `music-sdl3.dll`) with built-in WAV, MP3, OGG/Vorbis, FLAC, and MIDI decoding, replacing proprietary BASS completely.
 * **Automated Build System:** Uses **CMake** (`CMakeLists.txt` + `CMakePresets.json`) with out-of-source builds (`build-out/`) and automatic runtime staging (`install-out/`).
-* **All 6 Variants Launch & Play:**
+* **All 7 Variants Launch & Play:**
   * **AngbandTk 2.9.3r1** (`angband.dll` + optional `borg.dll` APWBorg — updated to Vanilla Angband `2.9.3`)
   * **AnimebandTk 0.6.1r1** (`angband.dll` — Ernest Huang's anime-themed Angband `2.9.3` variant, archived via `AngbandPlus`)
+  * **CthAngbandTk 4.1.0r1** (`angband.dll` — Dean Anderson's Lovecraftian skill-based variant with 27 skills, 13 templates, 4 arcane schools, and Skills progress-bar tab, archived via `AngbandPlus`)
   * **KAngbandTk 2.9.3r1** (`angband.dll` — updated to final Kangband `2.9.3r1` / Angband `2.9.3` codebase with all quests and arena)
   * **OAngbandTk 1.1.0r1** (`angband.dll` — updated to final Oangband `1.1.0` with refactored combat engine, item sets, specialties, and monster traps)
   * **ZAngbandTk 2.6.2r1** (`angband.dll` — updated to Zangband `2.6.2` with fields engine and fractal scrolling wilderness)

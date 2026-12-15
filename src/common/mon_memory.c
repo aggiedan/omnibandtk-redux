@@ -397,7 +397,9 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 
 	/* Assume some "obvious" flags */
 	if (r_ptr->flags1 & (RF1_UNIQUE)) flags1 |= (RF1_UNIQUE);
+#if !defined(CTHANGBANDTK)
 	if (r_ptr->flags1 & (RF1_QUESTOR)) flags1 |= (RF1_QUESTOR);
+#endif
 	if (r_ptr->flags1 & (RF1_MALE)) flags1 |= (RF1_MALE);
 	if (r_ptr->flags1 & (RF1_FEMALE)) flags1 |= (RF1_FEMALE);
 
@@ -428,13 +430,17 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 
 #if defined(ZANGBANDTK)
 		if (r_ptr->flags3 & (RF3_GOOD)) flags3 |= (RF3_GOOD);
+#if !defined(CTHANGBANDTK)
 		if (r_ptr->flags3 & (RF3_AMBERITE)) flags3 |= (RF3_AMBERITE);
 
 		if (r_ptr->flags2 & (RF2_QUANTUM)) flags2 |= (RF2_QUANTUM);
+#endif
 #endif /* */
 
 		/* Know "forced" flags */
+#if !defined(CTHANGBANDTK)
 		if (r_ptr->flags1 & (RF1_FORCE_DEPTH)) flags1 |= (RF1_FORCE_DEPTH);
+#endif
 		if (r_ptr->flags1 & (RF1_FORCE_MAXHP)) flags1 |= (RF1_FORCE_MAXHP);
 	}
 
@@ -619,12 +625,17 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #else
 		else if (flags3 & (RF3_ORC)) roff_lappend("type", "orc");
 #endif
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
         else if (flags3 & (RF3_AMBERITE)) roff_lappend("type", "Amberite");
         else if (flags2 & (RF2_QUANTUM)) roff_lappend("type", "quantum creature");
 #endif /* ZANGBANDTK */
 //		else roff_lappend("type", "creature");
 
+#if defined(CTHANGBANDTK)
+		i = (long)r_ptr->mexp * r_ptr->level / cth_player_level();
+		j = ((((long)r_ptr->mexp * r_ptr->level % cth_player_level()) *
+		      (long)1000 / cth_player_level() + 5) / 10);
+#else
 		/* calculate the integer exp part */
 		i = (long)r_ptr->mexp * r_ptr->level / p_ptr->lev;
 
@@ -632,6 +643,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 		/* must use long arithmetic to avoid overflow  */
 		j = ((((long)r_ptr->mexp * r_ptr->level % p_ptr->lev) *
 		      (long)1000 / p_ptr->lev + 5) / 10);
+#endif
 
 		/* Mention the experience */
 		roff_fmt("points", "%ld.%02ld", (long)i, (long)j);
@@ -677,18 +689,22 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
     {
         roff_lappend("special", "surrounded by flames and electricity");
     }
+#if !defined(CTHANGBANDTK)
 	else if ((flags3 & (RF3_AURA_COLD)) && (flags2 & (RF2_AURA_ELEC)))
 	{
 		roff_lappend("special", "surrounded by ice and electricity");
 	}
+#endif
     else if (flags2 & (RF2_AURA_FIRE))
     {
         roff_lappend("special", "surrounded by flames");
     }
+#if !defined(CTHANGBANDTK)
 	else if (flags3 & (RF3_AURA_COLD))
 	{
 		roff_lappend("special", "surrounded by ice");
 	}
+#endif
     else if (flags2 & (RF2_AURA_ELEC))
     {
         roff_lappend("special", "surrounded by electricity");
@@ -730,7 +746,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	if (flags4 & (RF4_XXX4))		vp[vn++] = "do something";
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
     if (flags4 & (RF4_ROCKET))		vp[vn++] = "shoot a rocket";
 #endif /* ZANGBANDTK */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
@@ -823,7 +839,9 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	if (flags5 & (RF5_BA_DARK))		vp[vn++] = "invoke darkness storms";
 #if defined(ZANGBANDTK)
     if (flags4 & (RF4_BA_CHAO))  vp[vn++] = "invoke raw Logrus";
+#if !defined(CTHANGBANDTK)
     if (flags6 & (RF6_HAND_DOOM))  vp[vn++] = "invoke the Hand of Doom";
+#endif
 #endif /* ZANGBANDTK */
 	if (flags5 & (RF5_DRAIN_MANA))	vp[vn++] = "drain mana";
 	if (flags5 & (RF5_MIND_BLAST))	vp[vn++] = "cause mind blasting";
@@ -864,7 +882,9 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	if (flags6 & (RF6_XXX2))		vp[vn++] = "do something";
 #endif
 #if defined(ZANGBANDTK)
+#if !defined(CTHANGBANDTK)
 	if (flags6 & (RF6_INVULNER))	vp[vn++] = "make invulnerable";
+#endif
 #endif
 	if (flags6 & (RF6_BLINK))		vp[vn++] = "blink-self";
 	if (flags6 & (RF6_TPORT))		vp[vn++] = "teleport-self";
@@ -889,7 +909,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 	if (flags6 & (RF6_S_KIN))		vp[vn++] = "summon similar monsters";
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	if (flags6 & (RF6_RAISE_DEAD))      vp[vn++] = "raise dead";
 #endif /* ZANGBANDTK */
 	if (flags6 & (RF6_S_MONSTER))		vp[vn++] = "summon a monster";
@@ -911,7 +931,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	if (flags6 & (RF6_XXX9))		vp[vn++] = "do something";
 	if (flags6 & (RF6_XXX10))		vp[vn++] = "do something";
 #endif /* */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
 	if (flags6 & (RF6_S_ANGEL))		vp[vn++] = "summon an angel";
 #endif
 	if (flags6 & (RF6_S_DEMON))		vp[vn++] = "summon a demon";
@@ -926,7 +946,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #if defined(KANGBANDTK)
 	if (flags6 & (RF6_S_WRAITH))		vp[vn++] = "summon Ring Wraiths";
 #endif /* KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
     if (flags6 & (RF6_S_CYBER)) vp[vn++] = "summon Cyberdemons";
     if (flags6 & (RF6_S_AMBERITES))  vp[vn++] = "summon Lords of Amber";
 #endif /* ZANGBANDTK */
@@ -1291,13 +1311,17 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			case RBM_XXX3:	break;
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 			case RBM_EXPLODE:	p = "explode"; break;
 #endif /* ZANGBANDTK */
 			case RBM_GAZE:	p = "gaze"; break;
 			case RBM_WAIL:	p = "wail"; break;
 			case RBM_SPORE:	p = "release spores"; break;
+#if defined(CTHANGBANDTK)
+			case RBM_WORSHIP:	p = "worship"; break;
+#else
 			case RBM_XXX4:	break;
+#endif
 			case RBM_BEG:	p = "beg"; break;
 			case RBM_INSULT:	p = "insult"; break;
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
@@ -1363,7 +1387,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 			case RBE_EXP_40:	q = "lower experience"; break;
 			case RBE_EXP_80:	q = "lower experience"; break;
 #endif /* */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 			case RBE_DISEASE:	q = "disease"; break;
 			case RBE_TIME: q = "time"; break;
 			case RBE_EXP_VAMP: q = "drain life force"; break;
@@ -1402,16 +1426,21 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	/* Notice "Quest" monsters */
 	if (flags1 & (RF1_QUESTOR))
 #endif /* */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	/*
 	 * Notice "Quest" monsters, but only if you
 	 * already encountered the monster.
 	 */
 	if ((flags1 & RF1_QUESTOR) && (l_ptr->LF(sights)))
-#endif /* */
 	{
 		roff_lappend("type", "questor");
 	}
+#elif !defined(ZANGBANDTK)
+	if (flags1 & RF1_QUESTOR)
+	{
+		roff_lappend("type", "questor");
+	}
+#endif /* */
 
 	/* Cheat -- know everything */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)

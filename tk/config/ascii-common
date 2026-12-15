@@ -197,7 +197,9 @@ proc IconCfg::LoadCommon {{font ""}} {
 	if {[variant ZANGBANDTK]} {
 		# "Space monster" is all black
 		set r_idx [angband r_info find -name "Space monster"]
-		assign set monster $r_idx "icon blank 0"
+		if {[llength $r_idx]} {
+			assign set monster $r_idx "icon blank 0"
+		}
 	}
 
 	if {[string match ascii* [Global config,prefix]]} {

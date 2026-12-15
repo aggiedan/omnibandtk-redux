@@ -593,6 +593,90 @@ void settings_init(void)
 	}
 #endif /* ANIMEBANDTK */
 
+#if defined(CTHANGBANDTK)
+	{
+		static struct { cptr name; cptr desc; bool *var; bool val; } cth_compat[] = {
+			{ "autoroller", "Use autoroller for character creation", &use_autoroller, FALSE },
+			{ "maximize_mode", "Maximize advantages and disadvantages", &maximise_mode, TRUE },
+			{ "point_based", "Generate character using a point system", &point_based, FALSE },
+			{ "easy_floor", "Display floor stacks in a list", &easy_floor, FALSE },
+			{ "pickup_similar", "Pick up items similar to those in pack", NULL, FALSE },
+			{ "verify_mana", "Verify mana before casting", NULL, TRUE },
+			{ "remember_recall", "Remember deepest dungeon depth", NULL, TRUE },
+			{ "easy_sense", "Automatically sense objects", NULL, TRUE },
+			{ "easy_alter", "Open/close/disarm without direction", NULL, FALSE },
+			{ "easy_ring", "Easy ring wearing", NULL, TRUE },
+			{ "use_command", "Allow unified use command", NULL, FALSE },
+			{ "auto_more", "Automatically clear -more- prompts", NULL, FALSE },
+			{ "auto_notes", "Automatically take notes", NULL, FALSE },
+			{ "take_notes", "Allow taking notes", NULL, FALSE },
+			{ "disturb_pets", "Disturb whenever visible pets move", NULL, FALSE },
+			{ "disturb_trap_detect", "Disturb when leaving trap detected area", NULL, FALSE },
+			{ "floor_query_flag", "Prompt for floor item selection", NULL, FALSE },
+			{ "query_floor", "Prompt for floor item selection", NULL, FALSE },
+			{ "always_show_list", "Always show lists of items", NULL, FALSE },
+			{ "plain_savefile", "Plain savefile format", NULL, FALSE },
+			{ "powerup_home", "Powerup home", NULL, FALSE },
+			{ "lite_town", "Use lite town", NULL, FALSE },
+			{ "vanilla_town", "Use vanilla town", NULL, FALSE },
+			{ "terrain_streams", "Terrain streams", NULL, FALSE },
+			{ "munchkin_death", "Munchkin death", NULL, FALSE },
+			{ "ironman_autoscum", "Ironman autoscum", NULL, FALSE },
+			{ "ironman_downward", "Ironman downward", NULL, FALSE },
+			{ "ironman_empty_levels", "Ironman empty levels", NULL, FALSE },
+			{ "ironman_hard_quests", "Ironman hard quests", NULL, FALSE },
+			{ "ironman_nightmare", "Ironman nightmare", NULL, FALSE },
+			{ "ironman_rooms", "Ironman rooms", NULL, FALSE },
+			{ "ironman_shops", "Ironman shops", NULL, FALSE },
+			{ "ironman_small_levels", "Ironman small levels", NULL, FALSE },
+			{ "fast_flow", "Fast monster flow", NULL, FALSE },
+			{ "smart_packs", "Smart monster packs", NULL, FALSE },
+			{ "always_small_levels", "Always create unusually small dungeon levels", NULL, FALSE },
+			{ "pillar_tunnels", "Create tunnels with pillars", NULL, FALSE },
+			{ "remember_recall", "Remember deepest dungeon depth", NULL, TRUE },
+			{ "easy_alter", "Open/disarm/tunnel by walking into grid", NULL, TRUE },
+			{ "easy_ring", "Auto-replace rings", NULL, FALSE },
+			{ "easy_sense", "Automatically sense objects", NULL, TRUE },
+			{ "pickup_similar", "Pick up items similar to those in pack", NULL, FALSE },
+			{ "use_command", "Allow unified use command", NULL, FALSE },
+			{ "use_metric", "Use metric weights", NULL, FALSE },
+			{ "verify_destroy", "Verify destruction of objects", NULL, TRUE },
+			{ "verify_destroy_junk", "Verify destruction of junk", NULL, FALSE },
+			{ "verify_mana", "Verify mana before casting", NULL, TRUE },
+			{ "verify_special", "Verify special commands", NULL, TRUE },
+			{ "alert_hitpoint", "Alert user to critical hitpoints", NULL, FALSE },
+			{ "show_details", "Show detailed object descriptions", NULL, TRUE },
+			{ "allow_quantity", "Allow quantity prompts", NULL, TRUE },
+			{ "run_cut_corners", "Cut corners while running", NULL, TRUE },
+			{ "run_ignore_doors", "Ignore doors while running", NULL, TRUE },
+			{ "run_ignore_stairs", "Ignore stairs while running", NULL, TRUE },
+			{ "run_use_corners", "Follow corners while running", NULL, TRUE },
+			{ "smart_monsters", "Monsters learn from their mistakes", NULL, FALSE },
+			{ "smart_cheat", "Monsters exploit player weaknesses", NULL, FALSE },
+			{ "smart_learn", "Monsters learn from their mistakes", NULL, FALSE },
+			{ "flow_by_smell", "Monsters follow player scent", NULL, FALSE },
+			{ "flow_by_sound", "Monsters follow player sound", NULL, FALSE },
+			{ "testing_carry", "Allow monsters to carry objects", NULL, TRUE },
+			{ "view_reduce_lite", "Reduce lite-radius when running", NULL, FALSE },
+			{ "view_reduce_view", "Reduce view-radius in town", NULL, FALSE },
+			{ "wilderness_mode", "Use wilderness mode", NULL, TRUE },
+			{ NULL, NULL, NULL, FALSE }
+		};
+		int j, dummy_idx;
+		for (j = 0; cth_compat[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) cth_compat[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = cth_compat[j].name;
+			setting.desc = cth_compat[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) (cth_compat[j].var ? cth_compat[j].var : &cth_compat[j].val);
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
+	}
+#endif /* CTHANGBANDTK */
+
 #if defined(OANGBANDTK)
 	setting.name = "autosave";
 	setting.desc = "Timed autosave";
