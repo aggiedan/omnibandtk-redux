@@ -598,7 +598,6 @@ void settings_init(void)
 		static struct { cptr name; cptr desc; bool *var; bool val; } cth_compat[] = {
 			{ "autoroller", "Use autoroller for character creation", &use_autoroller, FALSE },
 			{ "maximize_mode", "Maximize advantages and disadvantages", &maximise_mode, TRUE },
-			{ "preserve_mode", "Preserve artifacts", &preserve_mode, TRUE },
 			{ "point_based", "Generate character using a point system", &point_based, FALSE },
 			{ "easy_floor", "Display floor stacks in a list", &easy_floor, FALSE },
 			{ "pickup_similar", "Pick up items similar to those in pack", NULL, FALSE },
@@ -630,8 +629,6 @@ void settings_init(void)
 			{ "ironman_rooms", "Ironman rooms", NULL, FALSE },
 			{ "ironman_shops", "Ironman shops", NULL, FALSE },
 			{ "ironman_small_levels", "Ironman small levels", NULL, FALSE },
-			{ "autosave_l", "Autosave when entering new levels", NULL, FALSE },
-			{ "autosave_t", "Timed autosave", NULL, FALSE },
 			{ "fast_flow", "Fast monster flow", NULL, FALSE },
 			{ "smart_packs", "Smart monster packs", NULL, FALSE },
 			{ NULL, NULL, NULL, FALSE }
