@@ -138,10 +138,10 @@ static t_field struct_feature_type[] = {
 {FIELD_DESC(unused, feature_type), FLD_INT16, EDIT_NO},
 #endif
 #if defined(CTHANGBANDTK)
-{FIELD_DESC(f_attr, feature_type), FLD_INT8U, EDIT_NO},
-{FIELD_DESC(f_char, feature_type), FLD_CHAR, EDIT_NO},
-{FIELD_DESC(z_attr, feature_type), FLD_INT8U, EDIT_NO},
-{FIELD_DESC(z_char, feature_type), FLD_CHAR, EDIT_NO},
+{"d_attr", _FIELD_OFFSET(f_attr, feature_type), FIELD_SIZE(f_attr, feature_type), FLD_INT8U, EDIT_NO},
+{"d_char", _FIELD_OFFSET(f_char, feature_type), FIELD_SIZE(f_char, feature_type), FLD_CHAR, EDIT_NO},
+{"x_attr", _FIELD_OFFSET(z_attr, feature_type), FIELD_SIZE(z_attr, feature_type), FLD_INT8U, EDIT_NO},
+{"x_char", _FIELD_OFFSET(z_char, feature_type), FIELD_SIZE(z_char, feature_type), FLD_CHAR, EDIT_NO},
 #else
 {FIELD_DESC(d_attr, feature_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(d_char, feature_type), FLD_CHAR, EDIT_NO},
