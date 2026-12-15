@@ -403,6 +403,7 @@ HOOK_CHECKS = [
     ("Stores", "store.c", r'"store",\s*"show"', "Store window display"),
     ("Stores", "store.c", r'"store",\s*"hide"', "Store window hide"),
     ("Stores", "store.c", r"INKEY_ITEM_STORE", "Store item picker inkey flag"),
+    ("Stores", "store.c", r"stock_num\s*-\s*1", "Allow selecting items beyond 12 (a-x) in TNB store UI"),
     ("Stores", "store.c", r"KEYWORD_PY_GOLD", "Live gold display in stores"),
     ("Targeting/Food", "xtra2.c", r"KEYWORD_PY_FOOD", "Live hunger bar updates"),
     ("Targeting/Food", "xtra2.c", r"INKEY_TARGET", "Look/target cursor inkey flag"),

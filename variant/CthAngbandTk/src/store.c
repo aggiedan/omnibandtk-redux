@@ -2761,10 +2761,14 @@ static void store_purchase(void)
 	}
 
 	/* Get the item number to be bought */
+#ifdef TNB
+	if (!get_stock(&item, out_val, 0, st_ptr->stock_num - 1)) return;
+#else /* TNB */
 	if (!get_stock(&item, out_val, 0, i-1)) return;
 
 	/* Get the actual index */
 	item = item + store_top;
+#endif /* TNB */
 
 	/* Get the actual item */
 	o_ptr = &st_ptr->stock[item];
@@ -3312,10 +3316,14 @@ static void store_sell(void)
    sprintf(out_val, "Which item do you want to examine? ");
 
    /* Get the item number to be examined */
+#ifdef TNB
+   if (!get_stock(&item, out_val, 0, st_ptr->stock_num - 1)) return;
+#else /* TNB */
    if (!get_stock(&item, out_val, 0, i-1)) return;
 
    /* Get the actual index */
    item = item + store_top;
+#endif /* TNB */
 
    /* Get the actual item */
    o_ptr = &st_ptr->stock[item];
