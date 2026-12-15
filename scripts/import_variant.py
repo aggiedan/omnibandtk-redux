@@ -356,15 +356,142 @@ def print_report(name: str, ref_dir: Path, base_name: str, version: str, macro: 
         print(f"  {fname:12s} -> {', '.join(hits)}")
 
 
+HOOK_CHECKS = [
+    # (category, file_glob, pattern, description)
+    ("Core Term", "z-term.c", r"KEYWORD_TERM_INKEY", "Term_inkey Tcl event dispatch"),
+    ("Startup", "init2.c", r'"angband_startup"', "Startup progress notifications"),
+    ("Game Loop", "dungeon.c", r"angtk_character_generated", "Character-generated hook"),
+    ("Game Loop", "dungeon.c", r"angtk_cave_generated", "Cave-generated hook"),
+    ("Game Loop", "dungeon.c", r"angtk_widget_lock", "Widget lock during dungeon gen"),
+    ("Game Loop", "dungeon.c", r'"angband_load"', "Load-game Tcl hook"),
+    ("Game Loop", "dungeon.c", r"g_daytime", "Town day/night lighting update"),
+    ("Game Loop", "dungeon.c", r"INKEY_DISTURB", "Non-blocking run/rest cancel flag"),
+    ("Map/Camera", "xtra1.c", r"Bind_Position", "Main map camera tracks player"),
+    ("Map/Camera", "xtra1.c", r"angtk_cave_changed", "PU_MAP_INFO cave refresh"),
+    ("Map/Camera", "xtra1.c", r"EVENT_PY", "Live HUD stat/status events"),
+    ("Map/Camera", "xtra1.c", r"EVENT_TRACK", "Monster health/recall tracking"),
+    ("Map/Camera", "cave.c", r'"map",\s*"show"', "Overhead map viewer (M)"),
+    ("Map/Camera", "cave.c", r"PU_MAP_INFO", "Map redraw on map_area/wiz_lite"),
+    ("Input/Prompts", "util.c", r"INKEY_CMD", "Command key flag in request_command"),
+    ("Input/Prompts", "util.c", r"INKEY_MORE", "More-prompt flag in msg_print"),
+    ("Input/Prompts", "util.c", r"prompt_print", "Prompt bar text display"),
+    ("Input/Prompts", "util.c", r"prompt_update", "Live text input in askfor_aux"),
+    ("Input/Prompts", "util.c", r"KEYWORD_ASK_YES_NO", "Yes/No dialog binding"),
+    ("Input/Prompts", "util.c", r"KEYWORD_ASK_QUANTITY", "Quantity dialog binding"),
+    ("Items/Flavors", "object1.c", r"angtk_flavor_init", "Object flavor icon table init"),
+    ("Items/Flavors", "object1.c", r'"inven",\s*"show"', "Inventory display in show_inven"),
+    ("Items/Flavors", "object1.c", r'"equip",\s*"show"', "Equipment display in show_equip"),
+    ("Items/Flavors", "object1.c", r"INKEY_ITEM\b", "Item picker inkey flag"),
+    ("Items/Flavors", "object1.c", r"KEYWORD_CHOOSE_ITEM", "Item picker Bind_Choose"),
+    ("Inven/Equip Cmds", "cmd3.c", r'"inven",\s*"show"', "Inventory command (i)"),
+    ("Inven/Equip Cmds", "cmd3.c", r'"equip",\s*"show"', "Equipment command (e)"),
+    ("UI Dialogs", "cmd4.c", r'"player",\s*"show"', "Character sheet (C)"),
+    ("UI Dialogs", "cmd4.c", r'"message",\s*"show"', "Message history (Ctrl-P)"),
+    ("UI Dialogs", "cmd4.c", r'"options",\s*"show"', "Options dialog (=)"),
+    ("UI Dialogs", "cmd4.c", r'"knowledge",\s*"show"', "Knowledge dialog (~)"),
+    ("UI Dialogs", "files.c", r'"help",\s*"show"', "Help viewer (?)"),
+    ("Close/Death", "files.c", r"exit_skip_save", "Quit without saving support"),
+    ("Close/Death", "files.c", r'"tomb",\s*"show"', "Death tombstone dialog"),
+    ("Close/Death", "files.c", r'"highscore",\s*"show"', "High scores dialog"),
+    ("Close/Death", "files.c", r'"angband_close_game"', "Clean shutdown Tcl callback"),
+    ("Stores", "store.c", r"storedata\.shopping", "Store state struct population"),
+    ("Stores", "store.c", r'"store",\s*"show"', "Store window display"),
+    ("Stores", "store.c", r'"store",\s*"hide"', "Store window hide"),
+    ("Stores", "store.c", r"INKEY_ITEM_STORE", "Store item picker inkey flag"),
+    ("Stores", "store.c", r"KEYWORD_PY_GOLD", "Live gold display in stores"),
+    ("Targeting/Food", "xtra2.c", r"KEYWORD_PY_FOOD", "Live hunger bar updates"),
+    ("Targeting/Food", "xtra2.c", r"INKEY_TARGET", "Look/target cursor inkey flag"),
+    ("Targeting/Food", "xtra2.c", r"KEYWORD_CURSOR_SHOW", "Map cursor highlight"),
+    ("Targeting/Food", "xtra2.c", r"INKEY_DIR", "Direction picker inkey flag"),
+    ("Animations", "spells1.c", r"angtk_effect_spell", "Spell bolt/ball animations"),
+    ("Animations", "cmd2.c", r"angtk_effect_ammo", "Fired ammo animation"),
+    ("Animations", "cmd2.c", r"angtk_effect_object", "Thrown object animation"),
+]
+
+
+def audit_hooks(name: str) -> int:
+    src_dir = ROOT / "variant" / name / "src"
+    if not src_dir.exists():
+        print(f"ERROR: {src_dir} not found", file=sys.stderr)
+        return 1
+
+    print("=" * 72)
+    print(f"TNB HOOK AUDIT: {name}")
+    print("=" * 72)
+
+    cache: dict[str, str] = {}
+    missing = []
+    passed = 0
+
+    for cat, fname, pattern, desc in HOOK_CHECKS:
+        fpath = src_dir / fname
+        if fname not in cache:
+            cache[fname] = fpath.read_text(encoding="utf-8", errors="replace") if fpath.exists() else ""
+        text = cache[fname]
+        if re.search(pattern, text):
+            passed += 1
+        else:
+            missing.append((cat, fname, desc, pattern))
+
+    # Also check tk/config/*-assign and feature bounds against defines.h if present
+    assign_warnings = []
+    defines_path = src_dir / "defines.h"
+    if defines_path.exists():
+        def_txt = defines_path.read_text(encoding="utf-8", errors="replace")
+        limits = {}
+        for key, macro in [("feature", "MAX_F_IDX"), ("object", "MAX_K_IDX"), ("monster", "MAX_R_IDX")]:
+            m = re.search(rf"#define\s+{macro}\s+(\d+)", def_txt)
+            if m:
+                limits[key] = int(m.group(1))
+        cfg_dir = ROOT / "variant" / name / "tk" / "config"
+        if cfg_dir.exists() and limits:
+            for p in sorted(cfg_dir.iterdir()):
+                if not p.is_file():
+                    continue
+                txt = p.read_text(encoding="utf-8", errors="replace")
+                for kind, lim in limits.items():
+                    bad = [
+                        int(m.group(1))
+                        for m in re.finditer(rf"^(?:One|Feat|Config)\s+{kind}\s+(\d+)\b", txt, re.M)
+                        if int(m.group(1)) >= lim
+                    ]
+                    if bad:
+                        assign_warnings.append(f"{p.name}: {len(bad)} '{kind}' entries >= {lim} (max {max(bad)})")
+
+    print(f"Hooks wired: {passed}/{len(HOOK_CHECKS)}")
+    if missing:
+        print("\nMISSING HOOKS:")
+        for cat, fname, desc, pat in missing:
+            print(f"  [MISS] {cat:16s} {fname:12s} - {desc} (pattern: {pat})")
+    else:
+        print("All required TNB hooks are present!")
+
+    if assign_warnings:
+        print("\nOUT-OF-RANGE CONFIG INDICES:")
+        for w in assign_warnings:
+            print(f"  [WARN] {w}")
+    elif (ROOT / "variant" / name / "tk" / "config").exists():
+        print("All tk/config/*-assign and feature indices are within defines.h bounds.")
+
+    return 1 if (missing or assign_warnings) else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="Scaffold and analyze a new OmnibandTk variant.")
     ap.add_argument("--name", required=True, help="Target variant folder name, e.g. EyAngbandTk")
-    ap.add_argument("--ref", required=True, help="Reference source directory, e.g. reference/eyangband-0.5.2")
+    ap.add_argument("--ref", help="Reference source directory, e.g. reference/eyangband-0.5.2")
     ap.add_argument("--base", default="AngbandTk", help="Base variant template (AngbandTk or ZAngbandTk)")
-    ap.add_argument("--version", required=True, help="Version string for version.txt, e.g. 0.5.2r1")
+    ap.add_argument("--version", help="Version string for version.txt, e.g. 0.5.2r1")
     ap.add_argument("--macro", help="Compile macro (default: uppercase of --name, e.g. EYANGBANDTK)")
     ap.add_argument("--analyze-only", action="store_true", help="Print porting report without creating files")
+    ap.add_argument("--audit-hooks", action="store_true", help="Audit an existing variant for missing TNB hooks and out-of-range config indices")
     args = ap.parse_args()
+
+    if args.audit_hooks:
+        sys.exit(audit_hooks(args.name))
+
+    if not args.ref or not args.version:
+        ap.error("--ref and --version are required unless --audit-hooks is set")
 
     ref_dir = (ROOT / args.ref).resolve()
     if not (ref_dir / "src").exists():

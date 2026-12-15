@@ -1800,6 +1800,9 @@ bool set_food(int v)
 
 	/* Use the value */
 	p_ptr->food = v;
+#ifdef TNB
+	Bind_Generic(EVENT_PY, KEYWORD_PY_FOOD + 1);
+#endif /* TNB */
 
 	/* Nothing to notice */
 	if (!notice) return (FALSE);
@@ -3260,7 +3263,15 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 			sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
 			prt(out_val, 0, 0);
 			move_cursor_relative(y, x);
+#ifdef TNB
+			prompt_print(out_val);
+			Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+			inkey_flags = INKEY_TARGET;
+#endif /* TNB */
 			query = inkey();
+#ifdef TNB
+			inkey_flags = 0;
+#endif /* TNB */
 
 			/* Stop on everything but "return" */
 			if ((query != '\r') && (query != '\n')) break;
@@ -3333,9 +3344,17 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 
 						/* Place cursor */
 						move_cursor_relative(y, x);
+#ifdef TNB
+						prompt_print(out_val);
+						Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+						inkey_flags = INKEY_TARGET;
+#endif /* TNB */
 					
 						/* Command */
 						query = inkey();
+#ifdef TNB
+						inkey_flags = 0;
+#endif /* TNB */
 					}
 
 					/* Normal commands */
@@ -3381,7 +3400,15 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 					sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
 					prt(out_val, 0, 0);
 					move_cursor_relative(y, x);
+#ifdef TNB
+					prompt_print(out_val);
+					Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+					inkey_flags = INKEY_TARGET;
+#endif /* TNB */
 					query = inkey();
+#ifdef TNB
+					inkey_flags = 0;
+#endif /* TNB */
 
 					/* Always stop at "normal" keys */
 					if ((query != '\r') && (query != '\n') && (query != ' ')) break;
@@ -3428,7 +3455,15 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
 				prt(out_val, 0, 0);
 				move_cursor_relative(y, x);
+#ifdef TNB
+				prompt_print(out_val);
+				Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+				inkey_flags = INKEY_TARGET;
+#endif /* TNB */
 				query = inkey();
+#ifdef TNB
+				inkey_flags = 0;
+#endif /* TNB */
 
 				/* Always stop at "normal" keys */
 				if ((query != '\r') && (query != '\n') && (query != ' ')) break;
@@ -3487,7 +3522,15 @@ static int target_set_aux(int y, int x, int mode, cptr info)
 			sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
 			prt(out_val, 0, 0);
 			move_cursor_relative(y, x);
+#ifdef TNB
+			prompt_print(out_val);
+			Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+			inkey_flags = INKEY_TARGET;
+#endif /* TNB */
 			query = inkey();
+#ifdef TNB
+			inkey_flags = 0;
+#endif /* TNB */
 			
 			/* Always stop at "normal" keys */
 			if ((query != '\r') && (query != '\n') && (query != ' ')) break;
@@ -3793,6 +3836,10 @@ bool target_set(int mode)
 
 	/* Clear the top line */
 	prt("", 0, 0);
+#ifdef TNB
+	Bind_Cursor(KEYWORD_CURSOR_HIDE + 1, 0, 0);
+	prompt_erase();
+#endif /* TNB */
 
 	/* Failure to set target */
 	if (!target_who) return (FALSE);
@@ -3859,7 +3906,19 @@ bool get_aim_dir(int *dp)
 		}
 
 		/* Get a command (or Cancel) */
-		if (!get_com(p, &command)) break;
+#ifdef TNB
+		inkey_flags = (INKEY_DIR);
+#endif /* TNB */
+		if (!get_com(p, &command))
+		{
+#ifdef TNB
+			inkey_flags = 0;
+#endif /* TNB */
+			break;
+		}
+#ifdef TNB
+		inkey_flags = 0;
+#endif /* TNB */
 
 		/* Convert various keys to "standard" keys */
 		switch (command)
@@ -3973,7 +4032,19 @@ bool get_rep_dir(int *dp)
 		char ch;
 
 		/* Get a command (or Cancel) */
-		if (!get_com("Direction (Escape to cancel)? ", &ch)) break;
+#ifdef TNB
+		inkey_flags = (INKEY_DIR);
+#endif /* TNB */
+		if (!get_com("Direction (Escape to cancel)? ", &ch))
+		{
+#ifdef TNB
+			inkey_flags = 0;
+#endif /* TNB */
+			break;
+		}
+#ifdef TNB
+		inkey_flags = 0;
+#endif /* TNB */
 
 		/* Look up the direction */
 		dir = get_keymap_dir(ch);
@@ -5698,7 +5769,19 @@ bool get_hack_dir(int *dp)
 		}
 
 		/* Get a command (or Cancel) */
-		if (!get_com(p, &command)) break;
+#ifdef TNB
+		inkey_flags = (INKEY_DIR);
+#endif /* TNB */
+		if (!get_com(p, &command))
+		{
+#ifdef TNB
+			inkey_flags = 0;
+#endif /* TNB */
+			break;
+		}
+#ifdef TNB
+		inkey_flags = 0;
+#endif /* TNB */
 
 		/* Convert various keys to "standard" keys */
 		switch (command)

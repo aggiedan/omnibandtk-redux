@@ -2690,6 +2690,9 @@ bool askfor_aux(char *buf, int len)
 	/* Display the default answer */
 	Term_erase(x, y, len);
 	Term_putstr(x, y, -1, TERM_YELLOW, buf);
+#ifdef TNB
+	prompt_update(buf);
+#endif /* TNB */
 
 
 	/* Process input */
@@ -2738,6 +2741,9 @@ bool askfor_aux(char *buf, int len)
 		/* Update the entry */
 		Term_erase(x, y, len);
 		Term_putstr(x, y, -1, TERM_WHITE, buf);
+#ifdef TNB
+		prompt_update(buf);
+#endif /* TNB */
 	}
 
 	/* Aborted */
@@ -2802,7 +2808,10 @@ bool get_check(cptr prompt)
 
 	/* Prompt for it */
 	prt(buf, 0, 0);
-	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, 1); /* TNB */
+#ifdef TNB
+	prompt_print(buf);
+	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, 1);
+#endif /* TNB */
 
 	/* Get an acceptable answer */
 	while (TRUE)
@@ -2813,7 +2822,10 @@ bool get_check(cptr prompt)
 		if (strchr("YyNn", i)) break;
 		bell();
 	}
-	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, 0); /* TNB */
+#ifdef TNB
+	Bind_Ask(KEYWORD_ASK_YES_NO + 1, 0, 0, 0);
+	prompt_erase();
+#endif /* TNB */
 
 	/* Erase the prompt */
 	prt("", 0, 0);
@@ -2840,12 +2852,18 @@ bool get_com(cptr prompt, char *command)
 
 	/* Display a prompt */
 	prt(prompt, 0, 0);
+#ifdef TNB
+	prompt_print((char *) prompt);
+#endif /* TNB */
 
 	/* Get a key */
 	*command = inkey();
 
 	/* Clear the prompt */
 	prt("", 0, 0);
+#ifdef TNB
+	prompt_erase();
+#endif /* TNB */
 
 	/* Handle "cancel" */
 	if (*command == ESCAPE) return (FALSE);
@@ -2922,7 +2940,19 @@ s16b get_quantity(cptr prompt, int max,bool allbydefault)
 	sprintf(buf, "%d", amt);
 
 	/* Ask for a quantity */
-	if (!get_string(prompt, buf, 6)) return (0);
+#ifdef TNB
+	Bind_Ask(KEYWORD_ASK_QUANTITY + 1, 0, max, TRUE);
+#endif /* TNB */
+	if (!get_string(prompt, buf, 6))
+	{
+#ifdef TNB
+		Bind_Ask(KEYWORD_ASK_QUANTITY + 1, 0, 0, FALSE);
+#endif /* TNB */
+		return (0);
+	}
+#ifdef TNB
+	Bind_Ask(KEYWORD_ASK_QUANTITY + 1, 0, 0, FALSE);
+#endif /* TNB */
 
 	/* Extract a number */
 	amt = atoi(buf);

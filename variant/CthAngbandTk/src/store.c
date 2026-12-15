@@ -1744,6 +1744,9 @@ static void display_entry(int pos)
  */
 static void display_inventory(void)
 {
+#ifdef TNB
+	angtk_eval("angband_display", "store", "show", NULL);
+#else /* TNB */
 	int i, k;
 
 	/* Display the next 12 items */
@@ -1771,6 +1774,7 @@ static void display_inventory(void)
 		/* Indicate the "current page" */
 		put_str(format("(Page %d)", store_top/12 + 1), 5, 20);
 	}
+#endif /* TNB */
 }
 
 
@@ -1779,12 +1783,16 @@ static void display_inventory(void)
  */
 static void store_prt_gold(void)
 {
+#ifdef TNB
+	Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1);
+#else /* TNB */
 	char out_val[64];
 
 	prt("Gold Remaining: ", 19, 53);
 
 	sprintf(out_val, "%9ld", (long)p_ptr->au);
 	prt(out_val, 19, 68);
+#endif /* TNB */
 }
 
 
@@ -1793,6 +1801,10 @@ static void store_prt_gold(void)
  */
 static void display_store(void)
 {
+#ifdef TNB
+	store_prt_gold();
+	angtk_eval("angband_display", "store", "show", NULL);
+#else /* TNB */
 	char buf[80];
 
 
@@ -1854,6 +1866,7 @@ static void display_store(void)
 
 	/* Draw in the inventory */
 	display_inventory();
+#endif /* TNB */
 }
 
 
@@ -1899,7 +1912,19 @@ static int get_stock(int *com_val, cptr pmt, int i, int j)
 		int k;
 
 		/* Escape */
-		if (!get_com(out_val, &command)) break;
+#ifdef TNB
+		inkey_flags = (INKEY_ITEM_STORE);
+#endif /* TNB */
+		if (!get_com(out_val, &command))
+		{
+#ifdef TNB
+			inkey_flags = 0;
+#endif /* TNB */
+			break;
+		}
+#ifdef TNB
+		inkey_flags = 0;
+#endif /* TNB */
 
 		/* Convert */
 		k = (islower(command) ? A2I(command) : -1);
@@ -4179,6 +4204,13 @@ void do_cmd_store(void)
 	cur_store_type=st_ptr->type;
 	ot_ptr = &owners[cur_store_num][st_ptr->owner];
 
+#ifdef TNB
+	storedata.shopping = TRUE;
+	storedata.store_num = cur_store_type;
+	storedata.st_ptr = st_ptr;
+	storedata.ot_ptr = ot_ptr;
+#endif /* TNB */
+
 
 	/* Start at the beginning */
 	store_top = 0;
@@ -4394,6 +4426,11 @@ void do_cmd_store(void)
 
 	/* Hack -- Character is no longer in "icky" mode */
 	character_icky = FALSE;
+
+#ifdef TNB
+	storedata.shopping = FALSE;
+	angtk_eval("angband_display", "store", "hide", NULL);
+#endif /* TNB */
 
 
 	/* Hack -- Cancel automatic command */

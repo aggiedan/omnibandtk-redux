@@ -2619,12 +2619,20 @@ void do_cmd_fire(void)
 		if (panel_contains(y, x) && player_can_see_bold(y, x))
 		{
 			/* Draw, Hilite, Fresh, Pause, Erase */
+#ifdef TNB
+			angtk_effect_ammo(y, x, q_ptr, dir);
+			Term_fresh();
+			Term_xtra(TERM_XTRA_DELAY, msec);
+			angtk_effect_clear(y, x);
+			Term_fresh();
+#else /* TNB */
 			print_rel(missile_char, missile_attr, y, x);
 			move_cursor_relative(y, x);
 			Term_fresh();
 			Term_xtra(TERM_XTRA_DELAY, msec);
 			lite_spot(y, x);
 			Term_fresh();
+#endif /* TNB */
 		}
 
 		/* The player cannot see the missile */
@@ -2924,12 +2932,20 @@ void do_cmd_throw(void)
 		if (panel_contains(y, x) && player_can_see_bold(y, x))
 		{
 			/* Draw, Hilite, Fresh, Pause, Erase */
+#ifdef TNB
+			angtk_effect_object(y, x, q_ptr);
+			Term_fresh();
+			Term_xtra(TERM_XTRA_DELAY, msec);
+			angtk_effect_clear(y, x);
+			Term_fresh();
+#else /* TNB */
 			print_rel(missile_char, missile_attr, y, x);
 			move_cursor_relative(y, x);
 			Term_fresh();
 			Term_xtra(TERM_XTRA_DELAY, msec);
 			lite_spot(y, x);
 			Term_fresh();
+#endif /* TNB */
 		}
 
 		/* The player cannot see the missile */

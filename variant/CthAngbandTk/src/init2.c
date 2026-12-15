@@ -3076,22 +3076,37 @@ void init_angband(void)
 
 	/* Initialize feature info */
 	note("[Initializing arrays... (features)]");
+#ifdef TNB
+	angtk_eval("angband_startup", "init_f_info", NULL);
+#endif /* TNB */
 	if (init_f_info()) quit("Cannot initialize features");
 
 	/* Initialize object info */
 	note("[Initializing arrays... (objects)]");
+#ifdef TNB
+	angtk_eval("angband_startup", "init_k_info", NULL);
+#endif /* TNB */
 	if (init_k_info()) quit("Cannot initialize objects");
 
 	/* Initialize artifact info */
 	note("[Initializing arrays... (artifacts)]");
+#ifdef TNB
+	angtk_eval("angband_startup", "init_a_info", NULL);
+#endif /* TNB */
 	if (init_a_info()) quit("Cannot initialize artifacts");
 
 	/* Initialize ego-item info */
 	note("[Initializing arrays... (ego-items)]");
+#ifdef TNB
+	angtk_eval("angband_startup", "init_e_info", NULL);
+#endif /* TNB */
 	if (init_e_info()) quit("Cannot initialize ego-items");
 
 	/* Initialize monster info */
 	note("[Initializing arrays... (monsters)]");
+#ifdef TNB
+	angtk_eval("angband_startup", "init_r_info", NULL);
+#endif /* TNB */
 	if (init_r_info()) quit("Cannot initialize monsters");
 
 	/* Initialize feature info */
@@ -3100,10 +3115,16 @@ void init_angband(void)
 
 	/* Initialize some other arrays */
 	note("[Initializing arrays... (other)]");
+#ifdef TNB
+	angtk_eval("angband_startup", "init_other", NULL);
+#endif /* TNB */
 	if (init_other()) quit("Cannot initialize other stuff");
 
 	/* Initialize some other arrays */
 	note("[Initializing arrays... (alloc)]");
+#ifdef TNB
+	angtk_eval("angband_startup", "init_alloc", NULL);
+#endif /* TNB */
 	if (init_alloc()) quit("Cannot initialize alloc stuff");
 
 

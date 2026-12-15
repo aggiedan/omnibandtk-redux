@@ -3852,6 +3852,10 @@ void display_equip(void)
  */
 void show_inven(void)
 {
+#ifdef TNB
+	angtk_eval("angband_display", "inven", "show", NULL);
+	return;
+#endif /* TNB */
 	int             i, j, k, l, z = 0;
 	int             col, len, lim;
 
@@ -3988,6 +3992,10 @@ void show_inven(void)
  */
 void show_equip(void)
 {
+#ifdef TNB
+	angtk_eval("angband_display", "equip", "show", NULL);
+	return;
+#endif /* TNB */
 	int                     i, j, k, l;
 	int                     col, len, lim;
 
@@ -4392,6 +4400,10 @@ bool get_item(int *cp, cptr pmt, bool equip, bool inven, bool floor)
 
 	char tmp_val[160];
 	char out_val[160];
+#ifdef TNB
+	int choose_what = -1;
+	int allow = 0;
+#endif /* TNB */
 
  #ifdef ALLOW_REPEAT /* TNB */
      
@@ -4644,12 +4656,29 @@ bool get_item(int *cp, cptr pmt, bool equip, bool inven, bool floor)
 		/* Build the prompt */
 		sprintf(tmp_val, "(%s) %s", out_val, pmt);
 
+#ifdef TNB
+		allow = (inven ? 1 : 0) | (equip ? 2 : 0) | (allow_floor ? 4 : 0);
+		if (choose_what != command_wrk)
+		{
+			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1,
+				(command_wrk ? 1 : 0) | (allow << 8), TRUE);
+			choose_what = command_wrk;
+		}
+		prompt_print(tmp_val);
+#endif /* TNB */
+
 		/* Show the prompt */
 		prt(tmp_val, 0, 0);
 
 
 		/* Get a key */
+#ifdef TNB
+		inkey_flags = (INKEY_ITEM);
+#endif /* TNB */
 		which = inkey();
+#ifdef TNB
+		inkey_flags = 0;
+#endif /* TNB */
 
 		/* Parse it */
 		switch (which)
@@ -4675,6 +4704,10 @@ bool get_item(int *cp, cptr pmt, bool equip, bool inven, bool floor)
 				{
 					Term_load();
 					command_see = FALSE;
+#ifdef TNB
+					angtk_eval("angband_display",
+						command_wrk ? "equip" : "inven", "hide", NULL);
+#endif /* TNB */
 				}
 				break;
 			}
@@ -4869,8 +4902,22 @@ bool get_item(int *cp, cptr pmt, bool equip, bool inven, bool floor)
 	}
 
 
+#ifdef TNB
+	if (choose_what != -1)
+	{
+		Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, command_wrk ? 1 : 0, FALSE);
+	}
+#endif /* TNB */
+
 	/* Fix the screen if necessary */
-	if (command_see) Term_load();
+	if (command_see)
+	{
+		Term_load();
+#ifdef TNB
+		angtk_eval("angband_display",
+			command_wrk ? "equip" : "inven", "hide", NULL);
+#endif /* TNB */
+	}
 
 	/* Hack -- Cancel "display" */
 	command_see = FALSE;
@@ -4896,6 +4943,9 @@ bool get_item(int *cp, cptr pmt, bool equip, bool inven, bool floor)
 
 	/* Clear the prompt line */
 	prt("", 0, 0);
+#ifdef TNB
+	prompt_erase();
+#endif /* TNB */
  
  #ifdef ALLOW_REPEAT /* TNB */
  

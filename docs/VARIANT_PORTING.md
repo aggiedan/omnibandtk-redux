@@ -172,8 +172,16 @@ When adding a **brand-new variant** (especially one derived from Vanilla 2.9.3 l
   - **Lesson learned (`setting.c` compat options & `birth-tnb.c`):** When adding compatibility option aliases in `src/common/setting.c` for variants forked from older engines, check for later unconditional/base registrations (e.g., `autosave_l`/`autosave_t` under `ZANGBANDTK`) and `tables.c` entries so `Setting_Add` doesn't panic with `"duplicate setting"`, and always verify with `.\scripts\smoke_test.ps1 <VariantTk>`. Also ensure `validate_bg()` in `birth-tnb.c` doesn't read uninitialized `race_chart[]` slots when custom races replace base races.
 - **Side-by-side multi-version pattern:** Keep shared code in `src/common/` by defining a version macro (e.g., `ZANGBAND_262`) only in the newer variant's `CMakeLists.txt`, giving each version its own `variant/<Name>/` folder and unique CMake library target with `OUTPUT_NAME angband`. `tk/boot.tcl` automatically discovers all `variant/*/angband.dll` folders and displays each one's `version.txt` in the Choose Variant picker.
 
-### F. Automated Hook Audit Command (PowerShell)
-Run this after merging upstream C files to immediately spot any file that lost `/* TNB */` hooks compared to the previous committed version:
+### F. Automated TNB Hook & Config Audit
+Never wire TNB hooks reactively one bug at a time. Immediately after a new variant compiles and links (before first playtest), run the built-in hook and config bounds auditor:
+
+```powershell
+python scripts/import_variant.py --name <VariantTk> --audit-hooks
+```
+
+It checks all 48 required TNB hooks across `z-term.c`, `init2.c`, `dungeon.c`, `xtra1.c`, `cave.c`, `util.c`, `object1.c`, `cmd3.c`, `cmd4.c`, `files.c`, `store.c`, `xtra2.c`, `spells1.c`, and `cmd2.c` (camera `Bind_Position`, `EVENT_PY`/`EVENT_TRACK`, `PU_MAP_INFO`, `angband_display` dialogs, `storedata`, `INKEY_*` flags, `Bind_Choose`/`Bind_Ask`/`Bind_Cursor`, `prompt_*`, `angtk_flavor_*`, `angtk_effect_*`, `angband_close_game`, etc.) **and** verifies that every `One`/`Feat`/`Config` index in `variant/<VariantTk>/tk/config/` is within `defines.h` (`MAX_F_IDX`, `MAX_K_IDX`, `MAX_R_IDX`). Aim for `48/48` wired and `0` config warnings before asking for a playtest.
+
+When upgrading an *existing* variant in place, you can also compare against `HEAD` to spot any `/* TNB */` hooks dropped by an upstream merge:
 
 ```powershell
 $patterns = @('Bind_','angtk_','INKEY_','prompt_','EVENT_','sound_flush','angband_display','angband_store','angband_close','g_daytime')

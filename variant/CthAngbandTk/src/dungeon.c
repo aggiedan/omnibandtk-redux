@@ -2915,6 +2915,9 @@ static void process_player(void)
 			inkey_scan = TRUE;
 
 			/* Check for a key */
+#ifdef TNB
+			inkey_flags = (INKEY_DISTURB);
+#endif /* TNB */
 			if (inkey())
 			{
 				/* Flush input */
@@ -2926,6 +2929,9 @@ static void process_player(void)
 				/* Hack -- Show a Message */
 				msg_print("Cancelled.");
 			}
+#ifdef TNB
+			inkey_flags = 0;
+#endif /* TNB */
 		}
 	}
 

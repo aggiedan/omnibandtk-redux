@@ -3338,6 +3338,11 @@ static bool do_cmd_help_aux(cptr name, cptr what, int line)
  */
 void do_cmd_help(cptr name)
 {
+#ifdef TNB
+	angtk_eval("angband_display", "help", "show", name, NULL);
+	inkey();
+	angtk_eval("angband_display", "help", "hide", NULL);
+#else /* TNB */
 	/* Hack -- default file */
 	if (!name) name = syshelpfile;
 
@@ -3355,6 +3360,7 @@ void do_cmd_help(cptr name)
 
 	/* Leave "icky" mode */
 	character_icky = FALSE;
+#endif /* TNB */
 }
 
 
@@ -4759,6 +4765,45 @@ void close_game(void)
 	highscore_fd = fd_open(buf, O_RDWR);
 
 
+#ifdef TNB
+	/* Handle death */
+	if (death)
+	{
+		/* Handle retirement */
+		if (total_winner) kingly();
+
+		/* Tomb */
+		angtk_eval("angband_display", "tomb", "show", NULL);
+
+		/* Save memories */
+		if (!save_player())
+		{
+			angtk_eval("tk_messageBox", "-icon", "error", "-message",
+				"Death save failed!", NULL);
+		}
+
+		/* Dump bones file */
+		make_bones();
+
+		/* Handle score, show Top scores */
+		top_twenty();
+		angtk_eval("angband_display", "highscore", "show", NULL);
+	}
+
+	/* Quit without saving */
+	else if (exit_skip_save)
+	{
+		/* Nothing */
+	}
+
+	/* Still alive */
+	else
+	{
+		is_autosave = FALSE;
+		/* Save the game */
+		do_cmd_save_game();
+	}
+#else /* TNB */
 	/* Handle death */
 	if (death)
 	{
@@ -4794,6 +4839,7 @@ void close_game(void)
 		/* Predict score (or ESCAPE) */
 		if (inkey() != ESCAPE) predict_score();
 	}
+#endif /* TNB */
 
 
 	/* Shut the high score file */
@@ -4805,6 +4851,11 @@ void close_game(void)
 
 	/* Allow suspending now */
 	signals_handle_tstp();
+
+#ifdef TNB
+	/* Last call -- TNB */
+	angtk_eval("angband_close_game", NULL);
+#endif /* TNB */
 }
 
 

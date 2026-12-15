@@ -1726,6 +1726,12 @@ void display_wild_map()
  */
 void do_cmd_view_map(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "map", "show", NULL);
+	(void) inkey();
+	angtk_eval("angband_display", "map", "hide", NULL);
+	return;
+#endif /* TNB */
 	int cy, cx;
 
 	/* Enter "icky" mode */
@@ -3247,6 +3253,7 @@ void map_area(void)
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
+	p_ptr->update |= (PU_MAP_INFO); /* TNB */
 
 	/* Window stuff */
 	p_ptr->window |= (PW_OVERHEAD);
@@ -3336,6 +3343,7 @@ void wiz_lite(void)
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
+	p_ptr->update |= (PU_MAP_INFO); /* TNB */
 
 	/* Window stuff */
 	p_ptr->window |= (PW_OVERHEAD);
@@ -3388,6 +3396,7 @@ void wiz_dark(void)
 
 	/* Redraw map */
 	p_ptr->redraw |= (PR_MAP);
+	p_ptr->update |= (PU_MAP_INFO); /* TNB */
 
 	/* Window stuff */
 	p_ptr->window |= (PW_OVERHEAD);

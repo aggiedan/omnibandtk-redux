@@ -44,7 +44,7 @@ void do_cmd_redraw(void)
 	p_ptr->update |= (PU_TORCH);
 
 	/* Update stuff */
-	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);
+	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS | PU_MAP_INFO); /* TNB */
 
 	/* Forget lite/view */
 	p_ptr->update |= (PU_UN_VIEW | PU_UN_LITE);
@@ -94,6 +94,11 @@ void do_cmd_redraw(void)
  */
 void do_cmd_change_name(void)
 {
+#ifdef TNB
+	angtk_eval("angband_display", "player", "show", NULL);
+	inkey();
+	angtk_eval("angband_display", "player", "hide", NULL);
+#else /* TNB */
 	char	c;
 
 	int		mode = 0;
@@ -175,6 +180,7 @@ void do_cmd_change_name(void)
 	p_ptr->redraw |= (PR_WIPE | PR_BASIC | PR_EXTRA | PR_MAP | PR_EQUIPPY);
 
 	handle_stuff();
+#endif /* TNB */
 }
 
 
@@ -184,7 +190,8 @@ void do_cmd_change_name(void)
 void do_cmd_message_one(void)
 {
 	/* Recall one message XXX XXX XXX */
-	prt(format("> %s", message_str(0)), 0, 0);
+	prompt_format("> %s", message_str(0)); /* TNB */
+	sound_message_play(0); /* TNB */
 }
 
 
@@ -205,6 +212,12 @@ void do_cmd_message_one(void)
  */
 void do_cmd_messages(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "message", "show", NULL);
+	(void) inkey();
+	angtk_eval("angband_display", "message", "hide", NULL);
+	return;
+#endif /* TNB */
 	int i, j, k, n, q;
 
 	char shower[80];
@@ -960,6 +973,12 @@ static void do_cmd_options_win(void)
  */
 void do_cmd_options(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "options", "show", NULL);
+	(void) inkey();
+	angtk_eval("angband_display", "options", "hide", NULL);
+	return;
+#endif /* TNB */
 	int k;
 
 
@@ -3415,6 +3434,12 @@ void do_cmd_knowledge_chaos_features(void)
  */
 void do_cmd_knowledge(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "knowledge", "show", NULL);
+	(void) inkey();
+	angtk_eval("angband_display", "knowledge", "hide", NULL);
+	return;
+#endif /* TNB */
 	int i;
 
 

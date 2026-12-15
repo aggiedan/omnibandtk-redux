@@ -5624,6 +5624,15 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 			/* Only do visuals if the player can "see" the bolt */
 			if (player_has_los_bold(y9, x9) && panel_contains(y9, x9))
 			{
+#ifdef TNB
+				int t = bolt_char(y, x, y9, x9);
+				(void) angtk_effect_spell(y9, x9, typ, t);
+				Term_fresh();
+				visual = TRUE;
+				Term_xtra(TERM_XTRA_DELAY, msec);
+				angtk_effect_clear(y9, x9);
+				Term_fresh();
+#else /* TNB */
 				if(!use_graphics)
 				{
 					/* Visual effects -- Display, Highlight, Flush, Pause, Erase */
@@ -5639,6 +5648,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				Term_xtra(TERM_XTRA_DELAY, msec);
 				lite_spot(y9, x9);
 				Term_fresh();
+#endif /* TNB */
 			}
 
 			/* Hack -- make sure to delay anyway for consistency */
@@ -5826,6 +5836,9 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				    panel_contains(y, x))
 				{
 					drawn = TRUE;
+#ifdef TNB
+					(void) angtk_effect_spell(y, x, typ, 0);
+#else /* TNB */
 					if(!use_graphics)
 					{
 						/* Hack -- Visual effect -- "explode" the grids */
@@ -5835,6 +5848,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 					{
 						print_rel(ball_graf_char(typ),ball_graf_attr(typ),y,x);
 					}
+#endif /* TNB */
 				}
 			}
 
@@ -5865,7 +5879,11 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				if (player_has_los_bold(y, x) &&
 				    panel_contains(y, x))
 				{
+#ifdef TNB
+					angtk_effect_clear(y, x);
+#else /* TNB */
 					lite_spot(y, x);
+#endif /* TNB */
 				}
 			}
 

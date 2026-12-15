@@ -23,6 +23,21 @@
  */
 void do_cmd_inven(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "inven", "show", "1", NULL);
+	command_new = inkey();
+	angtk_eval("angband_display", "inven", "hide", NULL);
+	if (command_new == ESCAPE)
+	{
+		command_new = 0;
+		command_gap = 50;
+	}
+	else
+	{
+		command_see = TRUE;
+	}
+	return;
+#endif /* TNB */
 	char out_val[160];
 
 
@@ -79,6 +94,21 @@ void do_cmd_inven(void)
  */
 void do_cmd_equip(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "equip", "show", "1", NULL);
+	command_new = inkey();
+	angtk_eval("angband_display", "equip", "hide", NULL);
+	if (command_new == ESCAPE)
+	{
+		command_new = 0;
+		command_gap = 50;
+	}
+	else
+	{
+		command_see = TRUE;
+	}
+	return;
+#endif /* TNB */
 	char out_val[160];
 
 
