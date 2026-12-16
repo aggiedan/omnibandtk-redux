@@ -2482,6 +2482,9 @@ static void process_player(void)
 			/* Place the cursor on the player */
 			move_cursor_relative(p_ptr->py, p_ptr->px);
 
+			/* Flush queued sounds before waiting for next command -- TNB */
+			sound_flush();
+
 			/* Get a command (normal) */
 			request_command(FALSE);
 

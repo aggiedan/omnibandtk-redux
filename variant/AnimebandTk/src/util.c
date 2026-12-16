@@ -2385,6 +2385,7 @@ static void msg_flush(int x)
 	/* Pause for response */
 	Term_putstr(x, 0, -1, a, "-more-");
 	prompt_append(" -more-"); /* TNB */
+	sound_flush(); /* TNB */
 
 	inkey_flags = (INKEY_MORE); /* TNB */
 
@@ -2473,6 +2474,7 @@ static void msg_print_aux(u16b type, cptr msg)
 	/* Memorize the message (if legal) */
 	if (character_generated && !(p_ptr->is_dead))
 		message_add(msg, type);
+	sound_flush(); /* TNB */
 
 	/* Window stuff */
 	p_ptr->window |= (PW_MESSAGE);

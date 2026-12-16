@@ -413,6 +413,8 @@ HOOK_CHECKS = [
     ("Animations", "spells1.c", r"angtk_effect_spell", "Spell bolt/ball animations"),
     ("Animations", "cmd2.c", r"angtk_effect_ammo", "Fired ammo animation"),
     ("Animations", "cmd2.c", r"angtk_effect_object", "Thrown object animation"),
+    ("Sound", "dungeon.c", r"sound_flush\s*\(", "Flush queued sounds each turn"),
+    ("Sound", "util.c", r"sound_flush\s*\(", "Flush queued sounds on messages/-more-"),
 ]
 
 
