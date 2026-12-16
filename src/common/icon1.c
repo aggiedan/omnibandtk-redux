@@ -462,7 +462,20 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 			angtk_view_wall(y, x, info, torch);
 		}
 	}
-#endif /* ZANGBAND_262 */
+#elif defined(CTHANGBANDTK)
+	/* Update Tk lighting level from CthAngband CAVE_LITE / CAVE_VIEW / CAVE_GLOW */
+	{
+		int torch = (info & CAVE_LITE) ? 1 : 0;
+		if (cave_floor_bold(y, x))
+		{
+			angtk_view_floor(y, x, info, torch);
+		}
+		else
+		{
+			angtk_view_wall(y, x, info, torch);
+		}
+	}
+#endif /* ZANGBAND_262 / CTHANGBANDTK */
 }
 
 /*
