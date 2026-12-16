@@ -164,7 +164,7 @@
 #define USE_INVEN 0x02
 #define USE_FLOOR 0x04
 #define O_NAME_MAX 80
-#define MAX_REALM 1
+#define MAX_REALM 4
 #define A_MAX 6
 #define cth_player_level() (skill_set[SKILL_TOUGH].value / 2 > 0 ? skill_set[SKILL_TOUGH].value / 2 : 1)
 extern bool easy_floor;
