@@ -570,7 +570,11 @@ static void ExpandPy(QE_ExpandArgs *args)
 					return;
 
 				case 'm': /* max_lev */
+#if defined(CTHANGBANDTK)
+					QE_ExpandNumber(cth_player_level(), args->result);
+#else
 					QE_ExpandNumber(p_ptr_max_lev, args->result);
+#endif
 					return;
 			}
 			chars = "cm";

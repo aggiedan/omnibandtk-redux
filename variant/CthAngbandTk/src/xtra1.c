@@ -3711,14 +3711,20 @@ void redraw_stuff(void)
 	{ /* TNB -- live position, stats, and status bar updates */
 		static int last_py = -1, last_px = -1;
 		static int last_chp = -1, last_mhp = -1, last_csp = -1, last_msp = -1;
-		static int last_ac = -1, last_toa = -1, last_depth = -1;
+		static int last_ac = -1, last_toa = -1, last_depth = -1, last_lev = -1;
 		static s32b last_au = -1, last_exp = -1;
+		int cur_lev = cth_player_level();
 
 		if (py != last_py || px != last_px)
 		{
 			last_py = py;
 			last_px = px;
 			Bind_Position(0, 0, 0, py, px);
+		}
+		if (cur_lev != last_lev)
+		{
+			last_lev = cur_lev;
+			Bind_Generic(EVENT_PY, KEYWORD_PY_LEVEL + 1);
 		}
 		if (p_ptr->chp != last_chp || p_ptr->mhp != last_mhp)
 		{

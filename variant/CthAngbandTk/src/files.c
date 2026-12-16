@@ -4492,7 +4492,9 @@ static errr top_twenty(void)
 	{
 		msg_print("Score not registered for borgs.");
 		msg_print(NULL);
+#ifndef TNB
 		display_scores_aux(0, 10, -1, NULL);
+#endif
 		return (0);
 	}
 #endif
@@ -4503,7 +4505,9 @@ static errr top_twenty(void)
 	{
 		msg_print("Score not registered for cheaters.");
 		msg_print(NULL);
+#ifndef TNB
 		display_scores_aux(0, 10, -1, NULL);
+#endif
 		return (0);
 	}
 #endif
@@ -4513,7 +4517,9 @@ static errr top_twenty(void)
 	{
 		msg_print("Score not registered due to interruption.");
 		msg_print(NULL);
+#ifndef TNB
 		display_scores_aux(0, 10, -1, NULL);
+#endif
 		return (0);
 	}
 
@@ -4579,6 +4585,7 @@ static errr top_twenty(void)
 	if (fd_lock(highscore_fd, F_UNLCK)) return (1);
 
 
+#ifndef TNB
 	/* Hack -- Display the top fifteen scores */
 	if (j < 10)
 	{
@@ -4591,6 +4598,7 @@ static errr top_twenty(void)
 		display_scores_aux(0, 5, j, NULL);
 		display_scores_aux(j - 2, j + 7, j, NULL);
 	}
+#endif
 
 
 	/* Success */
