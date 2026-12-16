@@ -48,6 +48,11 @@ set Detail(Trump) [mc D_Trump]
 set Detail(Nature) [mc D_Nature]
 set Detail(Chaos) [mc D_Chaos]
 set Detail(Death) [mc D_Death]
+if {[variant CTHANGBANDTK]} {
+	set Detail(Thaumaturgy) [mc D_Thaumaturgy]
+	set Detail(Conjuration) [mc D_Conjuration]
+	set Detail(Necromancy) [mc D_Necromancy]
+}
 
 # ZANGBANDTK
 }
