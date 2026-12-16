@@ -2,7 +2,7 @@
 
 A preservation and modernization project reviving **Tim Baker's OmnibandTk** multi-variant Tcl/Tk graphical frontend—built upon the archived **angbandplus-omnibandtk** distribution—for modern Windows (and eventually Linux/macOS) systems.
 
-## Current Status (Beta — Phase 2: Tcl/Tk 8.6.18 + zlib 1.4 + SDL3 Audio)
+## Current Release: `v0.3.1-beta` (Phase 3 — Variant Collection Expansion)
 
 * **Modernized Tcl/Tk 8.6.18 Runtime:** Migrated from Tcl/Tk 8.5.7 to **Tcl/Tk 8.6.18** and **zlib 1.4**, including `CONST86`/Stubs C compatibility, `msgcat` 1.6 support, and a pure-Tcl 8.6 `TclZip` implementation using built-in `zlib` (removing the legacy `tclzip.dll` binary dependency).
 * **Cross-Platform SDL3 Audio:** Integrated **SDL3 3.4.22** and **SDL3_mixer 3.2.6** (`sound-sdl3.dll` and `music-sdl3.dll`) with built-in WAV, MP3, OGG/Vorbis, FLAC, and MIDI decoding, replacing proprietary BASS completely.
@@ -50,7 +50,7 @@ cd .\install-out
 .\angband.exe
 ```
 
-You can also launch a specific variant directly: `.\angband.exe -variant AngbandTk` (or `KAngbandTk`, `OAngbandTk`, `ZAngbandTk`).
+You can also launch a specific variant directly: `.\angband.exe -variant CthAngbandTk` (or `AngbandTk`, `AnimebandTk`, `KAngbandTk`, `OAngbandTk`, `ZAngbandTk`, `ZAngbandTk-2.4.0`).
 
 > **Rebuilding third-party dependencies (`deps/`):** Pre-built 32-bit dependencies (`Tcl/Tk 8.6.18`, `zlib 1.4`, `SDL3 3.4.22`, `SDL3_mixer 3.2.6`, `TkTreeCtrl 2.2.9`, and `Tkhtml 3.0`) are already included under `deps/`. If you ever need to rebuild the Tcl/Tk stack from scratch, run `./scripts/build-deps-86-mingw32.sh` from the **MSYS2 MINGW32** shell (requires `make`, `curl`, `unzip`, and `patch`).
 
@@ -75,7 +75,7 @@ You can also launch a specific variant directly: `.\angband.exe -variant Angband
 * **OmnibandTk Redux Maintainer & Modernization:** Dan Luera (2026)
 * **Original OmnibandTk / AngbandTk / ZAngbandTk / KAngbandTk / OAngbandTk Tk Architecture:** Tim Baker (1997–2009)
 * **Upstream Archive & Tcl 8.5.7 Port:** `angbandplus-omnibandtk` contributors
-* **Upstream Game Engines:** Robert Alan Koeneke (Moria), James E. Wilson (Umoria), Alex Cutler, Andy Astrand, Sean Marsh, Geoff Hill, Charles Teague, Charles Swiger, Ben Harrison, and Robert Ruehlmann (Angband `2.9.3`); Ernest Huang and contributors including Tybwyn, Luc French, Sloppy, AdamH, and Kusunose Toru (Animeband `0.6.1`, via Nick McConnell's `AngbandPlus` archive); Topi Ylinen, Robert Ruehlmann, Steven Fuerst, and the ZAngband Development Team (Zangband `2.4.0` & `2.6.2`); Ken Wigle, Mark Howson, and John I'anson-Holton (Kangband `2.9.3r1`, via Nick McConnell's `AngbandPlus` archive); Leon Marrick, Bahman Rabii, and contributors including Christer J. Nyfalt (Oangband `1.1.0`, via `github.com/oangband/Oangband`); Andrew White (APWBorg)
+* **Upstream Game Engines:** Robert Alan Koeneke (Moria), James E. Wilson (Umoria), Alex Cutler, Andy Astrand, Sean Marsh, Geoff Hill, Charles Teague, Charles Swiger, Ben Harrison, and Robert Ruehlmann (Angband `2.9.3`); Ernest Huang and contributors including Tybwyn, Luc French, Sloppy, AdamH, and Kusunose Toru (Animeband `0.6.1`, via Nick McConnell's `AngbandPlus` archive); Dean Anderson, David Thornley, and contributors (Cthangband `4.1.0`, via Nick McConnell's `AngbandPlus` archive); Topi Ylinen, Robert Ruehlmann, Steven Fuerst, and the ZAngband Development Team (Zangband `2.4.0` & `2.6.2`); Ken Wigle, Mark Howson, and John I'anson-Holton (Kangband `2.9.3r1`, via Nick McConnell's `AngbandPlus` archive); Leon Marrick, Bahman Rabii, and contributors including Christer J. Nyfalt (Oangband `1.1.0`, via `github.com/oangband/Oangband`); Andrew White (APWBorg)
 * **Third-Party Libraries:** Tcl/Tk Core Team; Jean-loup Gailly & Mark Adler (`zlib`); Sam Lantinga & the SDL Contributors (`SDL3`, `SDL3_mixer`); Tim Baker (`TkTreeCtrl`); Dan Kennedy & `olebole/tkhtml3` (`Tkhtml 3.0`)
 * **License:** See [`LICENSE.md`](LICENSE.md) for complete licensing and third-party asset attributions.
 

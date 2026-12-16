@@ -178,7 +178,7 @@ proc NSAbout::InitWindow {} {
 
 	if {[variant ANGBANDTK]} {
 		set data [list \
-			h1 "AngbandTk (OmnibandTk Redux)" \
+			h1 "AngbandTk (OmnibandTk Redux v0.3.1-beta)" \
 			txt "Dan Luera" \
 			txt "Tim Baker" \
 			br {} \
@@ -189,9 +189,20 @@ proc NSAbout::InitWindow {} {
 			txt "James E. Wilson" \
 		]
 	}
+	if {[variant ANIMEBANDTK]} {
+		set data [list \
+			h1 "AnimebandTk (OmnibandTk Redux v0.3.1-beta)" \
+			txt "Dan Luera" \
+			txt "Tim Baker" \
+			br {} \
+			h1 Animeband \
+			txt "Ernest Huang" \
+			txt "Tybwyn, Luc French, Sloppy, AdamH, Kusunose Toru" \
+		]
+	}
 	if {[variant KANGBANDTK]} {
 		set data [list \
-			h1 "KAngbandTk (OmnibandTk Redux)" \
+			h1 "KAngbandTk (OmnibandTk Redux v0.3.1-beta)" \
 			txt "Dan Luera" \
 			txt "Tim Baker" \
 			br {} \
@@ -203,7 +214,7 @@ proc NSAbout::InitWindow {} {
 	}
 	if {[variant OANGBANDTK]} {
 		set data [list \
-			h1 "OAngbandTk (OmnibandTk Redux)" \
+			h1 "OAngbandTk (OmnibandTk Redux v0.3.1-beta)" \
 			txt "Dan Luera" \
 			txt "Tim Baker" \
 			br {} \
@@ -214,7 +225,7 @@ proc NSAbout::InitWindow {} {
 	}
 	if {[variant ZANGBANDTK]} {
 		set data [list \
-			h1 "ZAngbandTk (OmnibandTk Redux)" \
+			h1 "ZAngbandTk (OmnibandTk Redux v0.3.1-beta)" \
 			txt "Dan Luera" \
 			txt "Tim Baker" \
 			br {} \
@@ -222,6 +233,17 @@ proc NSAbout::InitWindow {} {
 			txt "ZAngband Dev Team" \
 		]
 	# ZANGBANDTK
+	}
+	if {[variant CTHANGBANDTK]} {
+		set data [list \
+			h1 "CthAngbandTk (OmnibandTk Redux v0.3.1-beta)" \
+			txt "Dan Luera" \
+			txt "Tim Baker" \
+			br {} \
+			h1 CthAngband \
+			txt "Dean Anderson" \
+			txt "David Thornley" \
+		]
 	}
 	lappend data \
 		br {} \

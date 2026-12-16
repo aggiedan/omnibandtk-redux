@@ -43,7 +43,7 @@
   - [x] **ZAngbandTk `2.6.2r1`** (Zangband `2.6.2` with fields engine, fractal scrolling wilderness, `Ghoul` race, torchlight shading, spell/projectile animations, and full UI hook parity)
 - [x] Document the variant porting workflow and mandatory TNB hook checklist in [`docs/VARIANT_PORTING.md`](docs/VARIANT_PORTING.md)
 - [x] Quality-of-life UI polish (global hover-to-scroll mouse wheel, complete race/class descriptions and icons across all 4 variants)
-- [ ] Playtest & stabilize the 4 upgraded core variants → tag `v0.3.0-beta`
+- [x] Playtest & stabilize the 4 upgraded core variants + initial Phase 3 ports (`AnimebandTk`, `CthAngbandTk`, side-by-side `ZAngbandTk-2.4.0`) → tag **`v0.3.1-beta`**
 
 ---
 
@@ -59,7 +59,7 @@
 - [ ] **D11Angband `1.1.0`** (`reference/d11angband-1.1.0/`, [`AngbandPlus/tree/D11Angband`](https://github.com/NickMcConnell/AngbandPlus/tree/D11Angband)) — classic Angband derivative
 - [x] **CthAngband `4.1.0`** (`variant/CthAngbandTk/`, from [`AngbandPlus/tree/CthAngband`](https://github.com/NickMcConnell/AngbandPlus/tree/CthAngband)) — Lovecraftian skill-based variant (ported with all 27 skills, 13 templates, birth magic-school picker, Skills progress-bar tab, remapped icons across all 8 tilesets, and full TNB hook parity)
 - [ ] **Gumband `2.3.2`** (`reference/gumband-2.3.2/`, [`AngbandPlus/tree/Gumband`](https://github.com/NickMcConnell/AngbandPlus/tree/Gumband)) — classic Zangband-era variant
-- [ ] Build headless Tcl smoke/regression checks across all variants (data compilation, options audit, birth, basic play)
+- [x] Build headless Tcl smoke/regression checks across all variants (`scripts/smoke_test.ps1 -All` + `scripts/import_variant.py --audit-hooks`)
 - [ ] Extended playtesting, icon/tileset mapping, and bugfixing across the full collection → tag `v0.5.0-beta`
 
 ---

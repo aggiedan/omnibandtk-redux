@@ -220,7 +220,7 @@ proc Boot::ChooseVariant {} {
 
 	set win .chooseVariant
 	toplevel $win
-	wm title $win "Choose Variant"
+	wm title $win "OmnibandTk Redux v0.3.1-beta - Choose Variant"
 
 	# Set the window icon on Win32
 	if {[tk windowingsystem] eq "win32"} {
@@ -232,7 +232,7 @@ proc Boot::ChooseVariant {} {
 	#
 
 	set count [llength $Priv(variant,shlib)]
-	message $win.message -width 300 -text "Welcome to OmnibandTk. You have\
+	message $win.message -width 300 -text "Welcome to OmnibandTk Redux v0.3.1-beta. You have\
 		$count variants installed. Choose the variant you would like to play."
 
 	#

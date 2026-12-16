@@ -3070,3 +3070,12 @@ illumination (angtk_view_floor/wall in icon1.c), and sound playback
 (externs.h bridge + sound_flush); also added missing sound_flush() hooks to
 AnimebandTk and updated docs/VARIANT_PORTING.md and --audit-hooks.
 .stop
+
+
+.date Tue Dec 15 23:05:00 -0600 2026
+.type feature
+OmnibandTk Redux v0.3.1-beta release: 7 playable variants (AngbandTk 2.9.3r1,
+AnimebandTk 0.6.1r1, CthAngbandTk 4.1.0r1, KAngbandTk 2.9.3r1, OAngbandTk
+1.1.0r1, ZAngbandTk 2.6.2r1, and ZAngbandTk-2.4.0 2.4.0r6) on Tcl/Tk 8.6.18
++ SDL3/SDL3_mixer, with updated Choose Variant and About screens.
+.stop

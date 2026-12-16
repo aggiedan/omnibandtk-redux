@@ -3,7 +3,7 @@
 All notable changes to **OmnibandTk Redux** are documented in this file.
 In-game changelogs are also available under **Help → Changes** in each variant (`variant/*/tk/doc/changes.html`) and in `tk/doc/change-log.txt`.
 
-## [Unreleased] — 2026
+## [v0.3.1-beta] — 2026-12-15
 
 ### CthAngbandTk 4.1.0r1 (New Variant)
 - **New Variant Port (CthAngband 4.1.0 by Dean Anderson, archived via Nick McConnell's `AngbandPlus`):**
