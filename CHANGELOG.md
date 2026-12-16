@@ -12,13 +12,21 @@ In-game changelogs are also available under **Help → Changes** in each variant
   - Ported all 13 template starting skill sets, starting equipment, and interactive birth-wizard magic school selection (`Sorcery`, `Thaumaturgy`, `Conjuration`, `Necromancy` — 1 choice for Warlock, 2 for Mage and Powerweaver) with matching starting spellbooks.
   - Added a dedicated **Skills** tab with 0–100% color-coded progress bars in the Character Window (`C`, `tk/character-window.tcl`), exposed via `angband player skills`, and hid the unused `ADV` / `Adv Exp` indicator for `CTHANGBANDTK`.
   - Remapped all CthAngband terrain features (`tree`, `bush`, `water`, `sea`, `path`, `border`, `town gate`, and all 12 shops), all 576 monsters, and all 471 objects across all 8 tilesets (`*-assign`), `tk/config/config-map` (mini-map buildings/terrain), `tk/config/dg32.cfg`, `tk/config/adamNN-common`, `tk/config/dg32-common`, and `tk/msgs/birth/en.msg`.
-  - Added `--audit-hooks` (48+ hook checks, `#ifdef TNB` macro guard, and `*-assign`/`feature` bounds validation) and variant-scoped birth message checks to `scripts/import_variant.py`, documented in `docs/VARIANT_PORTING.md`.
+  - Added `--audit-hooks` (50+ hook checks including `sound_flush()`, `#ifdef TNB` macro guard, and `*-assign`/`feature` bounds validation) and variant-scoped birth message checks to `scripts/import_variant.py`, documented in `docs/VARIANT_PORTING.md`.
+- **Playtest Fixes:**
+  - Fixed Magic Missile / bolt animations rendering as random tiles (`spells1.c` now passes `1..4` bolt direction index instead of ASCII `bolt_char()` to `angtk_effect_spell()`).
+  - Initialized `p_ptr->ritual = MAX_TOWNS + 1` at birth in `src/common/birth-tnb.c` so new characters do not start with a free Ritual of Recall.
+  - Fixed `MAX_REALM = 4` in `src/common/tnb.h` (preventing a buffer overflow when creating a Warlock, Mage, or Powerweaver) and populated `Detail(Thaumaturgy/Conjuration/Necromancy)` in `tk/birth.tcl`.
+  - Wired live `<Py-level>` (`KEYWORD_PY_LEVEL`) updates in `xtra1.c` and `src/common/bind.c` so the in-game HUD level stays in sync with `cth_player_level()` on the Tomb/Character Sheet.
+  - Fixed the post-death Character Record modal hanging on OK/Cancel by guarding ASCII `display_scores_aux()` calls in `files.c` (`top_twenty()` / `predict_score()`) and skipping `predict_score()` in `src/common/interp2.c` (`OPT_PREDICT`) for `CTHANGBANDTK`.
+  - Fixed sound playback by redirecting `sound(val)` to `cth_sound_bridge(val)` in `externs.h` and adding `sound_flush()` hooks in `dungeon.c` and `util.c`.
 
 ### AnimebandTk 0.6.1r1 (New Variant)
 - **New Variant Port (Animeband 0.6.1 by Ernest Huang, archived via Nick McConnell's `AngbandPlus`):**
   - Added `variant/AnimebandTk/` (`animeband_library`, `version.txt` = `0.6.1r1`), based on Animeband 0.6.1's Angband 2.9.3-derived engine with 11 races, 10 classes, 11 stores (including Vending Machine, Ramen Stand, and Grocery Store), mecha/costume/shuriken/doujinshi/student-book item types, and anime-themed quests and town features.
   - Wired core OmnibandTk hooks (`cave.c`, `dungeon.c`, `files.c`, `generate.c`, `init1.c`, `object1.c`, `spells1.c`, `store.c`, `util.c`, `variable.c`, `xtra1.c`, `xtra2.c`, `z-term.c`, and `tnb-anime.c`) and added `ANIMEBANDTK` support across `src/common/` (`describe.c`, `interp1.c`, `interp2.c`, `mon_memory.c`, `r_info.c`, `setting.c`, `sound.h`).
   - Added all 9 Animeband item TVALs to `tk/value-manager.tcl`, mapped all Animeband races and classes to character icons in `tk/config/adamNN-common` and `tk/config/dg32-common` (with ASCII fallback for unmapped monsters/objects/features), and added birth-screen descriptions for all Animeband races and classes in `tk/msgs/birth/en.msg`.
+  - Added missing `sound_flush()` hooks in `variant/AnimebandTk/src/dungeon.c` and `util.c` so queued sounds play cleanly in-game.
 
 ### OAngbandTk 1.1.0r1
 - **Engine Upgrade (Oangband 0.5.1 → 1.1.0):**

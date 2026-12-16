@@ -3060,3 +3060,12 @@ UI/dialog/store/targeting/status/health-bar/animation hooks, interactive magic
 school selection during birth, a 27-skill progress-bar tab in the Character
 Window, and remapped feature/monster/object icons across all 8 tilesets.
 .stop
+
+.date Tue Dec 15 22:30:00 -0600 2026
+.type fix
+Fixed CthAngbandTk bolt animations, initial Ritual of Recall state, Warlock/Mage
+birth realm buffer sizing and descriptions, live HUD level updates, post-death
+Character Record modal hang (blocking ASCII score display), and sound playback
+(externs.h bridge + sound_flush); also added missing sound_flush() hooks to
+AnimebandTk and updated docs/VARIANT_PORTING.md and --audit-hooks.
+.stop
