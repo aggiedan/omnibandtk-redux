@@ -4561,6 +4561,8 @@ static errr top_twenty(void)
 	sprintf(the_score.p_c, "%2d", p_ptr->ptemplate);
 
 	/* Save the level and such */
+	sprintf(the_score.cur_lev, "%3d", cth_player_level());
+	sprintf(the_score.max_lev, "%3d", cth_player_level());
 	sprintf(the_score.cur_dun, "%3d", dun_level);
 	
 	/* Work out the deepest level */
@@ -4651,6 +4653,8 @@ errr predict_score(void)
 	sprintf(the_score.p_c, "%2d", p_ptr->ptemplate);
 
 	/* Save the level and such */
+	sprintf(the_score.cur_lev, "%3d", cth_player_level());
+	sprintf(the_score.max_lev, "%3d", cth_player_level());
 	sprintf(the_score.cur_dun, "%3d", dun_level);
 
 	/* Work out the deepest level */
@@ -4669,6 +4673,7 @@ errr predict_score(void)
 	j = highscore_where(&the_score);
 
 
+#ifndef TNB
 	/* Hack -- Display the top fifteen scores */
 	if (j < 10)
 	{
@@ -4681,6 +4686,7 @@ errr predict_score(void)
 		display_scores_aux(0, 5, -1, NULL);
 		display_scores_aux(j - 2, j + 7, j, &the_score);
 	}
+#endif
 
 
 	/* Success */
