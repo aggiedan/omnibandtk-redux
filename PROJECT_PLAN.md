@@ -59,6 +59,18 @@
 - [ ] **D11Angband `1.1.0`** (`reference/d11angband-1.1.0/`, [`AngbandPlus/tree/D11Angband`](https://github.com/NickMcConnell/AngbandPlus/tree/D11Angband)) — classic Angband derivative
 - [x] **CthAngband `4.1.0`** (`variant/CthAngbandTk/`, from [`AngbandPlus/tree/CthAngband`](https://github.com/NickMcConnell/AngbandPlus/tree/CthAngband)) — Lovecraftian skill-based variant (ported with all 27 skills, 13 templates, birth magic-school picker, Skills progress-bar tab, remapped icons across all 8 tilesets, and full TNB hook parity)
 - [ ] **Gumband `2.3.2`** (`reference/gumband-2.3.2/`, [`AngbandPlus/tree/Gumband`](https://github.com/NickMcConnell/AngbandPlus/tree/Gumband)) — classic Zangband-era variant
+
+*Additional staged reference variants (archived via **ArchiveRL**, L-Space, and upstream Zangband releases):*
+
+- [ ] **CthAngband `5.0.0`** (`reference/cthangband-5.0.0/`, via **ArchiveRL**) — later Cthangband 5.x release
+- [ ] **Discband `0.0.5`** (`reference/discband-0.0.5/`, Zangband `2.4.0` + Joel Kleitman's Discworld files from [`lspace.org/games/discband`](https://www.lspace.org/games/discband/)) — Discworld-themed Zangband `2.4.0` variant
+- [ ] **Drangband `2.9.9`** (`reference/drangband-2.9.9/`, via **ArchiveRL**) — dragon-themed Angband variant
+- [ ] **Frazband `0.4.1`** (`reference/frazband-0.4.1/`, via **ArchiveRL**) — Zangband `2.6.2`-based variant by Benjamin Mann
+- [ ] **Multiband `1.1.4`** (`reference/multiband-1.1.4/`, via **ArchiveRL**) — multi-classing Angband variant
+- [ ] **PernAngband `5.1.1`** (`reference/pernangband-5.1.1/`, via **ArchiveRL**) — DarkGod's Pern/Tolkien variant (predecessor to ToME)
+- [ ] **PsiAngband `1.3.0`** (`reference/psiangband-1.3.0/`, via **ArchiveRL**) — psionics-focused Angband variant (`Psiband`)
+- [ ] **Zangband `2.2.8` / `2.7.4c` / `2.7.5-pre1`** (`reference/zangband-2.2.8/`, `reference/zangband-2.7.4c/`, `reference/zangband-2.7.5-pre1/`) — additional Zangband era milestones
+
 - [x] Build headless Tcl smoke/regression checks across all variants (`scripts/smoke_test.ps1 -All` + `scripts/import_variant.py --audit-hooks`)
 - [ ] Extended playtesting, icon/tileset mapping, and bugfixing across the full collection → tag `v0.5.0-beta`
 
