@@ -20,6 +20,7 @@ In-game changelogs are also available under **Help → Changes** in each variant
   - Wired live `<Py-level>` (`KEYWORD_PY_LEVEL`) updates in `xtra1.c` and `src/common/bind.c` so the in-game HUD level stays in sync with `cth_player_level()` on the Tomb/Character Sheet.
   - Fixed the post-death Character Record modal hanging on OK/Cancel by guarding ASCII `display_scores_aux()` calls in `files.c` (`top_twenty()` / `predict_score()`) and skipping `predict_score()` in `src/common/interp2.c` (`OPT_PREDICT`) for `CTHANGBANDTK`.
   - Fixed sound playback by redirecting `sound(val)` to `cth_sound_bridge(val)` in `externs.h` and adding `sound_flush()` hooks in `dungeon.c` and `util.c`.
+  - Fixed torchlight illumination around the player by calling `angtk_view_floor()` / `angtk_view_wall()` from `CAVE_LITE` in `src/common/icon1.c`.
 
 ### AnimebandTk 0.6.1r1 (New Variant)
 - **New Variant Port (Animeband 0.6.1 by Ernest Huang, archived via Nick McConnell's `AngbandPlus`):**

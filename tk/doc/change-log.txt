@@ -3065,7 +3065,8 @@ Window, and remapped feature/monster/object icons across all 8 tilesets.
 .type fix
 Fixed CthAngbandTk bolt animations, initial Ritual of Recall state, Warlock/Mage
 birth realm buffer sizing and descriptions, live HUD level updates, post-death
-Character Record modal hang (blocking ASCII score display), and sound playback
+Character Record modal hang (blocking ASCII score display), torchlight
+illumination (angtk_view_floor/wall in icon1.c), and sound playback
 (externs.h bridge + sound_flush); also added missing sound_flush() hooks to
 AnimebandTk and updated docs/VARIANT_PORTING.md and --audit-hooks.
 .stop
