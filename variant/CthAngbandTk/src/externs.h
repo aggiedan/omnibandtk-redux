@@ -876,6 +876,11 @@ extern void flush(void);
 extern void bell(void);
 #ifndef ALLOW_SOUND /* TNB */
 extern void sound(int num);
+#else
+extern void cth_sound_bridge(int val);
+#ifndef TNB_SOUND_C
+#define sound(val) cth_sound_bridge(val)
+#endif
 #endif /* ALLOW_SOUND -- TNB */
 extern void move_cursor(int row, int col);
 extern void text_to_ascii(char *buf, cptr str);

@@ -2262,6 +2262,7 @@ static void msg_flush(int x)
 	/* Pause for response */
 	Term_putstr(x, 0, -1, a, "-more-");
 	prompt_append(" -more-"); /* TNB */
+	sound_flush(); /* TNB */
 
 	inkey_flags = (INKEY_MORE); /* TNB */
 	/* Get an acceptable keypress */
@@ -2346,6 +2347,7 @@ void msg_print(cptr msg)
 
 	/* Memorize the message */
 	if (character_generated) message_add(msg);
+	sound_flush(); /* TNB */
 
 
 	/* Copy it */
