@@ -3,6 +3,44 @@
 All notable changes to **OmnibandTk Redux** are documented in this file.
 In-game changelogs are also available under **Help → Changes** in each variant (`variant/*/tk/doc/changes.html`) and in `tk/doc/change-log.txt`.
 
+## [v0.3.2-beta] — 2026-12-16
+
+### Shared UI / All Variants
+- Updated Hall of Fame date formatting in `tk/highscore.tcl` (both the list display and exported score dumps) from `DD/MM/YYYY` to `MM/DD/YYYY`.
+- Updated the Tombstone window (`tk/tomb.tcl`) to fall back to the character's race when `angband player title` is empty (such as in CthAngbandTk, which has no class-level titles and shows `Name / the / Race / Template` in vanilla `print_tomb()`).
+- Wired Tim Baker's core `SND_*` event hooks consistently across `CthAngbandTk`, `AnimebandTk`, `OAngbandTk`, and `ZAngbandTk` (`cmd1.c`, `cmd2.c`, `cmd3.c`, `cmd6.c`, `store.c`, `xtra2.c`/`effects.c`): discovery (`SND_DISCOVER`), gold/item pickup (`SND_MONEY*`, `SND_PACK_PICKUP`), stairs (`SND_DEPTH_UP`/`DOWN`), disarm/lockpick/bash/spike/rest (`SND_DISARM`, `SND_PICK_LOCK`, `SND_BASH`, `SND_USE_SPIKE`, `SND_REST`), wear/remove/destroy (`SND_PACK_WEAR`/`REMOVE`/`DESTROY`), staff/wand/activate (`SND_USE_STAFF`/`WAND`, `SND_ACTIVATE`), store/home enter/leave (`SND_STORE_*`, `SND_HOME_*`), and status effects/recovery (`SND_STATE_*`).
+
+### CthAngbandTk 4.1.0r2
+- **Playtest Fixes:**
+  - Populated **Realm 1**, **Realm 2**, and **Patron** on the Character Sheet, birth summary, and character dumps (`tnb-cth.c`, `interp1.c`, `file_character.c`, `birth-tnb.c`) using `cth_get_realm_name()` (birth selection with `skill_set` fallback for loaded savefiles) and `cth_get_patron_name()` (`chaos_patron_shorts[p_ptr->chaos_patron]`), instead of hardcoded `"None"`.
+  - Added missing `pref-tk-win.prf` and `pref-tk-x11.prf` macro files (and `tk-win`/`tk-x11` includes in `PREF.PRF`) so Shift+Numpad, Ctrl+Numpad, Arrow keys, and Num-Lock-off numpad movement work in CthAngbandTk.
+  - Implemented full CthAngband 4.x savefile parsing in `angtk_savefile_info()` (`src/common/savefile-z.c`) so the Load Game dialog displays real character name, race, template, level, current/max depth, turn count, and death status instead of placeholder values.
+  - Fixed Hall of Fame record matching (`src/common/interp1.c`, `tk/record.tcl`): `angband player max_level` now returns `cth_player_level()` (instead of hardcoded `50`) and `angband player max_depth` returns the deepest dungeon across `p_ptr->max_dlv[]`, matching `scores.raw` so double-clicking or pressing `r`/`Enter` on a fallen character opens their Character Record (including legacy `max_lev=50` dumps).
+  - Fixed in-game help (`?`): set `syshelpfile` to `help-win.txt` under `#ifdef TNB` in `variant/CthAngbandTk/src/init2.c` (avoiding the missing `help-tk-win.txt` URL error) and replaced the leftover ZAngband help Table of Contents in `variant/CthAngbandTk/tk/doc/contents` with CthAngband 4.1.0's actual help files.
+  - Fixed `cth_sound_bridge()` (`variant/CthAngbandTk/src/tnb-cth.c`): mapped `SOUND_HITWALL` to `SND_ACTION_FAILED` (instead of `SND_TUNNEL_GRANITE`), aligned `SOUND_STORE2` with `SND_STORE_SELL_BAD`, and aligned `SOUND_DIG` with `SND_TUNNEL_GRANITE`.
+  - Fixed `angband player spell_book` (`src/common/interp1.c:IDX_SPELL_BOOK`) for `CTHANGBANDTK` to return all four book TVALs (`TV_SORCERY_BOOK`, `TV_THAUMATURGY_BOOK`, `TV_CONJURATION_BOOK`, `TV_NECROMANCY_BOOK`) instead of an empty list, fixing the `no such module "NSBookWindow"` error when browsing books (`b`) and enabling the Book Menu, Autobar spellbook buttons, and Recall spell lists.
+  - Exposed CthAngband's real `spell_info()` from `variant/CthAngbandTk/src/object2.c` (removing the empty stub in `tnb-cth.c`) so the Book Window, Book Menu, and Recall show spell damage, range, and duration once a spell has been cast (`worked`).
+  - Replaced remaining `tnb-cth.c` stubs: enabled real `objcmd_floor()` in `src/common/interp2.c` for `CTHANGBANDTK` (populating the Floor tab in the Choice/Inventory windows), implemented `racial_chance()` matching `cmd2.c:racial_aux()`, and implemented `sense_chance()` using `SKILL_DEVICE`.
+  - Upgraded `NSInfoWindow` (`tk/info-window.tcl`, `tk/angband.tcl`) to a polished multi-column `NSList` popup with column headers, color-coded statuses, double-click / right-click selection, status bar, Recall Window integration (clicking a spirit or spirit favour parses `lib/help/shaman.txt` and displays formatted sphere lore, status/offering cost, and favour descriptions in Recall), and automatic temporary hiding/restoring of the Store window (without exiting the store) when invoked from inside a shop. Wired structured columns (`cth_info_begin_cols()` / `cth_info_add_row()` in `tnb-cth.c`, `cmd2.c`, `cmd5.c`) for Spirits (auto-shown on Temple `z` initiation & Shaman `p`), Spirit Favours (`p`), Hedge Cantrips (`h`), Mindcrafting Powers (`P`), and Racial & Mutation Powers (`U`), and added an `Initiation/Magic (z)` button to the CthAngbandTk Store toolbar (`tk/store2.tcl`).
+  - Replaced shopkeeper haggling (`service_haggle()` / `"You quickly agree upon the price."` / `say_comment_1()`) in Temple spirit pact initiation (`variant/CthAngbandTk/src/store.c`) with a direct ritual offering prompt (`"Offer <N> gold to undergo the pact ritual with <Spirit>?"`), ritual confirmation messages, and `SOUND_STUDY` feedback.
+  - Wired `prt_spirit()` (`variant/CthAngbandTk/src/xtra1.c`) to new main-map spirit annoyance status banners (`NSStatus::SetSpirit` / `NSStatus::HoverMotion` in `tk/status.tcl`): displays each non-placated spirit's name in a color-coded banner (yellow = irritated, orange = annoyed, red = angry, bright red = furious) alongside `Study`/`Speed`/etc., explains the spirit's annoyance state and cooldown in the Recall Window on mouse hover, and hides the banner automatically once placated.
+
+### AnimebandTk 0.6.1r2
+- **Playtest Fixes:**
+  - Added missing `pref-tk-win.prf` and `pref-tk-x11.prf` macro files (and `tk-win`/`tk-x11` includes in `lib/pref/pref.prf`) so Shift+Numpad, Ctrl+Numpad, Arrow keys, and Num-Lock-off numpad movement work in AnimebandTk.
+  - Updated `variant/AnimebandTk/tk/doc/contents` to label the help book `"Animeband Documentation"` and remove leftover AngbandTk changelog links.
+  - Fixed `anime_sound_bridge()` (`variant/AnimebandTk/src/tnb-anime.c`) to map `MSG_*` sound constants to their matching `SND_*` event constants (skipping `MSG_GENERIC`) instead of passing raw `MSG_*` indices to `sound(SNDGRP_EVENT, ...)`.
+
+### OAngbandTk 1.1.0r2
+- **Playtest Fixes:**
+  - Updated `angtk_savefile_info()` in `src/common/savefile.c` (`rd_lore()` skipping OAngband 1.1.0's `flags7` 4-byte field and guarding the legacy `o_vers_minor == 0` hack to `o_vers_major == 0`) so Load Game savefile descriptions parse OAngband 1.1.0 savefiles cleanly.
+  - Fixed `o110_sound_bridge()` (`variant/OAngbandTk/src/tnb-o110.c`) to map `SOUND_*` constants to their matching `SND_*` event constants instead of passing raw `SOUND_*` indices to `sound(SNDGRP_EVENT, ...)`.
+
+### ZAngbandTk 2.6.2r2
+- **Playtest Fixes:**
+  - Removed the broken `@z,tang.txt` ("The Zangband Newbie Guide") entry from `variant/ZAngbandTk/tk/doc/contents` (removed in ZAngband 2.6.2).
+  - Exposed ZAngband 2.6.2's real `macro_dump()` from `variant/ZAngbandTk/src/cmd4.c` (replacing the no-op stub in `tnb-z262.c`) so saving macros from the Controls window works, and implemented `sense_chance()` across `ZAngbandTk`, `OAngbandTk`, and `AnimebandTk`.
+
 ## [v0.3.1-beta] — 2026-12-15
 
 ### CthAngbandTk 4.1.0r1 (New Variant)

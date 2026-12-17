@@ -342,6 +342,9 @@ void do_cmd_takeoff(void)
 	p_ptr->energy_use = 50;
 
 	/* Take off the item */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_PACK_REMOVE, 0);
+#endif
 	(void)inven_takeoff(item, 255);
 
 	p_ptr->redraw |= (PR_EQUIPPY);
@@ -460,6 +463,9 @@ bool destroy_item_aux(object_type *o_ptr, int amt)
 	object_desc(o_name, o_ptr, TRUE, 3);
 
 	/* Message */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_PACK_DESTROY, 0);
+#endif
 	msg_format("You destroy %s.", o_name);
 	sound(SOUND_DESTITEM);
 

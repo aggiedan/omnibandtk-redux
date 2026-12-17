@@ -3495,6 +3495,7 @@ void do_cmd_store(void)
 
 	/* Information used by Tcl "store" command -- TNB */
 	storedata.shopping = TRUE;
+	(sound)(SNDGRP_EVENT, (store_num == STORE_HOME) ? SND_HOME_ENTER : SND_STORE_ENTER, 0);
 	storedata.store_num = which;
 	storedata.st_ptr = st_ptr;
 	storedata.ot_ptr = ot_ptr;
@@ -3675,6 +3676,7 @@ void do_cmd_store(void)
 	p_ptr->window |= (PW_OVERHEAD);
 
 	/* Hide store window -- TNB */
+	(sound)(SNDGRP_EVENT, (store_num == STORE_HOME) ? SND_HOME_LEAVE : SND_STORE_LEAVE, 0);
 	storedata.shopping = FALSE;
 	angtk_eval("angband_display", "store", "hide", NULL);
 	angtk_widget_lock(FALSE);

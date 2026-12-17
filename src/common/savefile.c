@@ -366,6 +366,9 @@ static void rd_lore(int r_idx)
 
 	/* Memorize flags */
 	strip_bytes(24);
+#if defined(OANGBANDTK)
+	if (!o_older_than(1, 1, 0, 0)) strip_bytes(4); /* flags7 */
+#endif
 
 	/* Read the "Racial" monster limit per level */
 	strip_bytes(1);
@@ -992,7 +995,7 @@ dbwin("version %d.%d.%d\n", s_vers_major, s_vers_minor, s_vers_patch);
 	rd_byte(&o_vers_extra);
 
 dbwin("o_vers=%d.%d.%d\n", o_vers_major, o_vers_minor, o_vers_patch);
-	if (o_vers_minor == 0) o_vers_minor = 2;
+	if (o_vers_major == 0 && o_vers_minor == 0) o_vers_minor = 2;
 #endif /* */
 
 	/* Later use (always zero) */

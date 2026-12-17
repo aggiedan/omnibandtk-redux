@@ -244,8 +244,12 @@ proc NSTomb::TombWindow {} {
 		$center [incr y $fontHeight] -text [angband player name] {*}$args
 	$c create text \
 		$center [incr y $fontHeight] -text [mc the] {*}$args
+	set title [angband player title]
+	if {$title eq ""} {
+		set title [angband player race]
+	}
 	$c create text \
-		$center [incr y $fontHeight] -text [angband player title] {*}$args
+		$center [incr y $fontHeight] -text $title {*}$args
 	incr y $fontHeight
 
 	$c create text \

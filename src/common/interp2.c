@@ -1227,7 +1227,7 @@ bad_index:
 	return TCL_ERROR;
 }
 
-#ifdef ALLOW_EASY_FLOOR
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK)
 
 int floor_y = -1, floor_x = -1;
 
@@ -1552,7 +1552,7 @@ bad_index:
 	return TCL_ERROR;
 }
 
-#endif /* ALLOW_EASY_FLOOR */
+#endif /* ALLOW_EASY_FLOOR || CTHANGBANDTK */
 
 /*
  *--------------------------------------------------------------
@@ -3011,7 +3011,7 @@ objcmd_inkey_other(ClientData clientData, Tcl_Interp *interp, int objc,
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(OANGBANDTK) || defined(ZANGBANDTK)
 
-#ifdef ALLOW_EASY_FLOOR 
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) 
 
 		if (easy_floor)
 		{
@@ -3022,7 +3022,7 @@ objcmd_inkey_other(ClientData clientData, Tcl_Interp *interp, int objc,
 		}
 		else
 
-#endif /* ALLOW_EASY_FLOOR */
+#endif /* ALLOW_EASY_FLOOR || CTHANGBANDTK */
 
 		Tcl_SetResult(interp,
 			p_ptr_command_wrk ? "equipment" : "inventory", TCL_VOLATILE);

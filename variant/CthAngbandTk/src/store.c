@@ -3789,115 +3789,66 @@ static void store_process_command(void)
 					}
 					else /* We got a spirit back */
 					{
-						switch(spirits[i].favour_flags)
+						int tier = 0;
+						char prompt[160];
+
+						switch (spirits[i].favour_flags)
 						{
-						case 0x000000ff:
-							if (!service_haggle(100,&price))
+							case 0x000000ff: price = 100;   tier = 1; break;
+							case 0x0000ff00: price = 1000;  tier = 2; break;
+							case 0x00ff0000: price = 5000;  tier = 3; break;
+							case 0xff000000: price = 25000; tier = 4; break;
+							default:         price = 0;     tier = 0; break;
+						}
+
+						if (tier > 0)
+						{
+							if (price > p_ptr->au)
 							{
-								if (price >= p_ptr->au)
+								msg_format("The ritual requires an offering of %ld gold, which you do not have.", (long)price);
+							}
+							else
+							{
+								strnfmt(prompt, sizeof(prompt),
+									"Offer %ld gold to undergo the pact ritual with %s? ",
+									(long)price, spirits[i].name);
+								if (get_check(prompt))
 								{
-									msg_format("You do not have the gold!");
+									p_ptr->au -= price;
+									sound(SOUND_STUDY);
+									decrease_insults();
+									store_prt_gold();
+									spirits[i].pact = TRUE;
+									msg_format("You bind yourself in a pact with %s.", spirits[i].name);
+									if (tier >= 1)
+									{
+										dec_stat(A_CHR, 10, TRUE);
+										msg_print("You receive ritual scars during the ceremony.");
+									}
+									if (tier >= 2)
+									{
+										dec_stat(A_CON, 10, TRUE);
+										msg_print("The ritual fasting weakens your constitution.");
+									}
+									if (tier >= 3)
+									{
+										dec_stat(A_STR, 10, TRUE);
+										msg_print("The blood sacrifice saps your strength.");
+									}
+									if (tier >= 4)
+									{
+										dec_stat(A_DEX, 10, TRUE);
+										msg_print("The hallucinogenic herbs leave you with a twitch.");
+									}
 								}
 								else
 								{
-									p_ptr->au -= price;
-									/* Say "okay" */
-									say_comment_1();
-									/* Make a sound */
-									sound(SOUND_BUY);
-									/* Be happy */
-									decrease_insults();
-									store_prt_gold();
-									spirits[i].pact=TRUE;
-									dec_stat(A_CHR,10,TRUE);
-									msg_print("You recieve scars during the ritual.");
+									msg_print("You step back from the altar.");
 								}
 							}
-							break;
-						case 0x0000ff00:
-							if (!service_haggle(1000,&price))
-							{
-								if (price >= p_ptr->au)
-								{
-									msg_format("You do not have the gold!");
-								}
-								else
-								{
-									p_ptr->au -= price;
-									/* Say "okay" */
-									say_comment_1();
-									/* Make a sound */
-									sound(SOUND_BUY);
-									/* Be happy */
-									decrease_insults();
-									store_prt_gold();
-									dec_stat(A_CHR,10,TRUE);
-									dec_stat(A_CON,10,TRUE);
-									spirits[i].pact=TRUE;
-									msg_print("You recieve scars during the ritual.");
-									msg_print("The fasting damages your constitution.");
-								}
-							}
-							break;
-						   case 0x00ff0000:
-								if (!service_haggle(5000,&price))
-							{
-								if (price >= p_ptr->au)
-								{
-									msg_format("You do not have the gold!");
-								}
-								else
-								{
-									p_ptr->au -= price;
-									/* Say "okay" */
-									say_comment_1();
-									/* Make a sound */
-									sound(SOUND_BUY);
-									/* Be happy */
-									decrease_insults();
-									store_prt_gold();
-									dec_stat(A_CHR,10,TRUE);
-									dec_stat(A_CON,10,TRUE);
-									dec_stat(A_STR,10,TRUE);
-								    spirits[i].pact=TRUE;
-									msg_print("You recieve scars during the ritual.");
-									msg_print("The fasting damages your constitution.");
-									msg_print("The blood sacrifice saps your strength.");
-								}
-							}
-							break;
-					   case 0xff000000:
-								if (!service_haggle(25000,&price))
-							{
-								if (price >= p_ptr->au)
-								{
-									msg_format("You do not have the gold!");
-								}
-								else
-								{
-									p_ptr->au -= price;
-									/* Say "okay" */
-									say_comment_1();
-									/* Make a sound */
-									sound(SOUND_BUY);
-									/* Be happy */
-									decrease_insults();
-									store_prt_gold();
-									dec_stat(A_CHR,10,TRUE);
-									dec_stat(A_CON,10,TRUE);
-									dec_stat(A_STR,10,TRUE);
-									dec_stat(A_DEX,10,TRUE);
-								    spirits[i].pact=TRUE;
-									msg_print("You recieve scars during the ritual.");
-									msg_print("The fasting damages your constitution.");
-									msg_print("The blood sacrifice saps your strength.");
-									msg_print("The halucinagenic herbs give you a twitch.");
-								}
-							}
-							break;
-					   }
-				   }
-				   break;
+						}
+					}
+					break;
 			   default:
 				   msg_print("That command does not work in this store.");
 				   break;
@@ -4249,6 +4200,7 @@ void do_cmd_store(void)
 	storedata.store_num = cur_store_type;
 	storedata.st_ptr = st_ptr;
 	storedata.ot_ptr = ot_ptr;
+	(sound)(SNDGRP_EVENT, (cur_store_type == STORE_HOME) ? SND_HOME_ENTER : SND_STORE_ENTER, 0);
 #endif /* TNB */
 
 
@@ -4468,6 +4420,7 @@ void do_cmd_store(void)
 	character_icky = FALSE;
 
 #ifdef TNB
+	(sound)(SNDGRP_EVENT, (cur_store_type == STORE_HOME) ? SND_HOME_LEAVE : SND_STORE_LEAVE, 0);
 	storedata.shopping = FALSE;
 	angtk_eval("angband_display", "store", "hide", NULL);
 #endif /* TNB */

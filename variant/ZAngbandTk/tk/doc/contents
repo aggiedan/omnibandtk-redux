@@ -221,7 +221,6 @@
 .page "Colors" @z,pref.txt#Colors
 .page "Options" @z,pref.txt#Options
 .stop
-.page "The Zangband Newbie Guide" @z,tang.txt
 
 .page "Help System Commands" @z,helpinfo.txt
 

@@ -12,6 +12,9 @@
  */
 
 #include "angband.h"
+#ifdef TNB
+#include "sound.h"
+#endif
 
 
 /*
@@ -44,6 +47,9 @@ void do_cmd_go_up(void)
 	p_ptr->energy_use = 100;
 
 	/* Success */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_DEPTH_UP, 0);
+#endif
 	message(MSG_STAIRS, 0, "You enter a maze of up staircases.");
 
 	/* Create a way back */
@@ -109,6 +115,9 @@ void do_cmd_go_down(void)
 	p_ptr->energy_use = 100;
 
 	/* Success */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_DEPTH_DOWN, 0);
+#endif
 	message(MSG_STAIRS, 0, "You enter a maze of down staircases.");
 
 	/* Create a way back */
@@ -689,6 +698,9 @@ static bool do_cmd_open_chest(int y, int x, s16b o_idx)
 		/* Success -- May still have traps */
 		if (rand_int(100) < j)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_PICK_LOCK, 0);
+#endif
 			msg_print("You have picked the lock.");
 			gain_exp(o_ptr->pval);
 			flag = TRUE;
@@ -769,6 +781,9 @@ static bool do_cmd_disarm_chest(int y, int x, s16b o_idx)
 	/* Success (get a fair amount of experience) */
 	else if (rand_int(100) < j)
 	{
+#ifdef TNB
+		(sound)(SNDGRP_EVENT, SND_DISARM, 0);
+#endif
 		msg_print("You have disarmed the chest.");
 		gain_exp(o_ptr->pval * o_ptr->pval / 10);
 		o_ptr->pval = (0 - o_ptr->pval);
@@ -1016,6 +1031,9 @@ static bool do_cmd_open_aux(int y, int x)
 		if (rand_int(100) < j)
 		{
 			/* Message */
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_PICK_LOCK, 0);
+#endif
 			message(MSG_OPENDOOR, 0, "You have picked the lock.");
 
 			/* Open the door */
@@ -1738,6 +1756,9 @@ static bool do_cmd_disarm_aux(int y, int x)
 			msg_format("You have desanctified the %s.", name);
 
 		/* Normal message otherwise */
+#ifdef TNB
+		(sound)(SNDGRP_EVENT, SND_DISARM, 0);
+#endif
 		else msg_format("You have disarmed the %s.", name);
 
 		/* If a Rogue's monster trap, decrement the trap count. */
@@ -1941,6 +1962,9 @@ static bool do_cmd_bash_aux(int y, int x)
 
 
 	/* Message */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_BASH, 0);
+#endif
 	msg_print("You smash into the door!");
 
 	/* Make a lot of noise. */
@@ -2373,6 +2397,9 @@ void do_cmd_spike(void)
 		if (!do_cmd_spike_test(y, x)) return;
 
 		/* Successful jamming */
+#ifdef TNB
+		(sound)(SNDGRP_EVENT, SND_USE_SPIKE, 0);
+#endif
 		msg_print("You jam the door with a spike.");
 
 		/* Convert "locked" to "stuck" XXX XXX XXX */

@@ -12,6 +12,14 @@
 
 #include "angband.h"
 #include "tnb.h" /* TNB */
+#ifdef TNB
+extern void cth_info_begin(void);
+extern void cth_info_begin_cols(cptr cols_spec);
+extern void cth_info_add(cptr line);
+extern void cth_info_add_row(char key, int ncols, ...);
+extern void cth_info_show(cptr title);
+extern void cth_hide_term_info(void);
+#endif
 
 extern void fetch(int dir, int wgt, bool require_los);
 
@@ -163,6 +171,9 @@ void do_cmd_go_up(void)
 			energy_use = 0;
 			/* Success */
 			/* Check for entering a tower */
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_DEPTH_UP, 0);
+#endif
 			if(dun_level==0)
 			{
 				cur_dungeon = wild_grid[wildy][wildx].dungeon;
@@ -284,10 +295,16 @@ void do_cmd_go_down(void)
 			energy_use = 0;
 			if (fall_trap)
 			{
+#ifdef TNB
+				(sound)(SNDGRP_EVENT, SND_TRAP_DOOR, 0);
+#endif
 				msg_print("You deliberately jump through the trap door.");
 			}
 			else
 			{
+#ifdef TNB
+				(sound)(SNDGRP_EVENT, SND_DEPTH_DOWN, 0);
+#endif
 				/* Success */
 				/* Check for entering a dungeon */
 				if(dun_level==0)
@@ -666,6 +683,9 @@ static bool do_cmd_open_chest(int y, int x, s16b o_idx)
 		/* Success -- May still have traps */
 		if (rand_int(100) < j)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_PICK_LOCK, 0);
+#endif
 			msg_print("You have picked the lock.");
 			skill_exp(SKILL_DISARM);
 			gain_exp(1);
@@ -752,6 +772,9 @@ static bool do_cmd_open_aux(int y, int x, int dir)
 		if (rand_int(100) < j)
 		{
 			/* Message */
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_PICK_LOCK, 0);
+#endif
 			msg_print("You have picked the lock.");
 		
 			/* Open the door */
@@ -1400,7 +1423,10 @@ void do_cmd_tunnel(void)
  		if (rand_int(100) < j)
  		{
  			/* Message */
- 			msg_print("You have picked the lock.");
+ #ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_PICK_LOCK, 0);
+#endif
+			msg_print("You have picked the lock.");
  
  			/* Open the door */
  			cave_set_feat(y, x, FEAT_OPEN);
@@ -1501,6 +1527,9 @@ static bool do_cmd_disarm_chest(int y, int x, s16b o_idx)
 	/* Success (get a lot of experience) */
 	else if (rand_int(100) < j)
 	{
+#ifdef TNB
+		(sound)(SNDGRP_EVENT, SND_DISARM, 0);
+#endif
 		msg_print("You have disarmed the chest.");
 		gain_exp(o_ptr->pval);
 		skill_exp(SKILL_DISARM);
@@ -1586,6 +1615,9 @@ static bool do_cmd_disarm_aux(int y, int x, int dir)
 	if (rand_int(100) < j)
 	{
 		/* Message */
+#ifdef TNB
+		(sound)(SNDGRP_EVENT, SND_DISARM, 0);
+#endif
 		msg_format("You have disarmed the %s.", name);
 
 		/* Reward */
@@ -1774,6 +1806,9 @@ static bool do_cmd_bash_aux(int y, int x, int dir)
 	c_ptr = &cave[y][x];
 
 	/* Message */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_BASH, 0);
+#endif
 	msg_print("You smash into the door!");
 
 	/* Hack -- Bash power based on strength */
@@ -2116,6 +2151,9 @@ void do_cmd_spike(void)
 			energy_use = 100;
 
 			/* Successful jamming */
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_USE_SPIKE, 0);
+#endif
 			msg_print("You jam the door with a spike.");
 
 			/* Convert "locked" to "stuck" XXX XXX XXX */
@@ -2311,6 +2349,9 @@ void do_cmd_rest(void)
 	energy_use = 100;
 
 	/* Save the rest code */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_REST, 0);
+#endif
 	resting = command_arg;
 
 	/* Cancel sneaking */
@@ -3923,14 +3964,23 @@ void do_cmd_racial_power(void)
 				Term_save();
 
                 prt ("", y++, x);
+#ifdef TNB
+                cth_info_begin_cols("{Ability left}");
+#endif
 
                 while (ctr < num)
                 {
                     sprintf(dummy, "%c) %s", I2A(ctr), power_desc[ctr]);
                     prt(dummy, y + ctr, x);
+#ifdef TNB
+                    cth_info_add_row(I2A(ctr), 1, power_desc[ctr]);
+#endif
                     ctr++;
                 }
                 prt ("", y + ctr, x);
+#ifdef TNB
+                cth_info_show("Racial & Mutation Powers");
+#endif
 
 			}
 
@@ -3942,6 +3992,9 @@ void do_cmd_racial_power(void)
 
 				/* Restore the screen */
 				Term_load();
+#ifdef TNB
+				cth_hide_term_info();
+#endif
 			}
 
 	    /* Redo asking */
@@ -3991,7 +4044,13 @@ void do_cmd_racial_power(void)
 
 
 	/* Restore the screen */
-	if (redraw) Term_load();
+	if (redraw)
+	{
+		Term_load();
+#ifdef TNB
+		cth_hide_term_info();
+#endif
+	}
 
 	/* Abort if needed */
     if (!flag) 

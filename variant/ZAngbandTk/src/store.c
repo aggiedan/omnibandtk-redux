@@ -3573,6 +3573,7 @@ void do_cmd_store(field_type *f1_ptr)
 	/* Populate OmnibandTk store state -- TNB */
 	storedata.shopping = TRUE;
 	storedata.store_num = st_ptr->type;
+	(sound)(SNDGRP_EVENT, (st_ptr->type == BUILD_STORE_HOME) ? SND_HOME_ENTER : SND_STORE_ENTER, 0);
 	storedata.st_ptr = st_ptr;
 	storedata.ot_ptr = (owner_type *) &owners[f_ptr->data[0]][st_ptr->owner];
 
@@ -3760,6 +3761,7 @@ void do_cmd_store(field_type *f1_ptr)
 	p_ptr->window |= (PW_OVERHEAD | PW_DUNGEON);
 
 	/* Close OmnibandTk store display -- TNB */
+	(sound)(SNDGRP_EVENT, (storedata.store_num == BUILD_STORE_HOME) ? SND_HOME_LEAVE : SND_STORE_LEAVE, 0);
 	storedata.shopping = FALSE;
 	angtk_eval("angband_display", "store", "hide", NULL);
 }

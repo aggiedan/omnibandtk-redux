@@ -472,6 +472,9 @@ void do_cmd_wield(void)
 	}
 
 	/* Recalculate bonuses */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_PACK_WEAR, 0);
+#endif
 	p_ptr->update |= (PU_BONUS);
 
 	/* Recalculate torch */
@@ -541,6 +544,9 @@ void do_cmd_takeoff(void)
 	if (wield_slot(o_ptr) == INVEN_WIELD) p_ptr->shield_on_back = FALSE;
 
 	/* Take off the item */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_PACK_REMOVE, 0);
+#endif
 	(void)inven_takeoff(item, 255);
 }
 
@@ -700,6 +706,9 @@ void do_cmd_destroy(void)
 	}
 
 	/* Message */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_PACK_DESTROY, 0);
+#endif
 	msg_format("You destroy %s.", o_name);
 
 	/* Reduce the charges of rods/wands */

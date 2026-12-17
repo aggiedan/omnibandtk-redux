@@ -1021,6 +1021,7 @@ static void handle_special_store(void)
 	/* Flush messages XXX XXX XXX */
 	message_flush();
 
+	(sound)(SNDGRP_EVENT, (store_num == STORE_HOME) ? SND_HOME_LEAVE : SND_STORE_LEAVE, 0); /* TNB */
 	angtk_eval("angband_display", "store", "hide", NULL); /* TNB */
 
 	/* Hack -- Decrease "icky" depth */
@@ -4128,6 +4129,7 @@ void do_cmd_store(void)
 	storedata.st_ptr = st_ptr; /* TNB */
 	storedata.ot_ptr = ot_ptr; /* TNB */
 	display_store();
+	(sound)(SNDGRP_EVENT, (store_num == STORE_HOME) ? SND_HOME_ENTER : SND_STORE_ENTER, 0); /* TNB */
 	angtk_eval("angband_display", "store", "show", NULL); /* TNB */
 
 	/* Do not leave */
@@ -4292,6 +4294,7 @@ void do_cmd_store(void)
 	/* Flush messages XXX XXX XXX */
 	message_flush();
 
+	(sound)(SNDGRP_EVENT, (store_num == STORE_HOME) ? SND_HOME_LEAVE : SND_STORE_LEAVE, 0); /* TNB */
 	angtk_eval("angband_display", "store", "hide", NULL); /* TNB */
 
 	/* Hack -- Decrease "icky" depth */

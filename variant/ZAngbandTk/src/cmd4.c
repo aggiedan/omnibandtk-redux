@@ -1400,7 +1400,7 @@ void do_cmd_pref(void)
 /*
  * Hack -- append all current macros to the given file
  */
-static errr macro_dump(cptr fname)
+/* static -- TNB */ errr macro_dump(cptr fname)
 {
 	int i;
 

@@ -36,9 +36,12 @@ int r_info_flags_max = 6;
 
 bool sense_chance(int *mage, int *warrior)
 {
+	int plev = skill_set[SKILL_DEVICE].value / 2;
+	int chance = (plev * 2 > 100) ? 100 : (plev * 2);
+
 	*mage = 0;
-	*warrior = 0;
-	return FALSE;
+	*warrior = chance;
+	return (plev > 20) ? TRUE : FALSE;
 }
 
 void k_info_reset(void)
@@ -92,24 +95,44 @@ bool is_pet(monster_type *m_ptr)
 
 int racial_chance(s16b min_level, int use_stat, int difficulty)
 {
-	(void) min_level;
-	(void) use_stat;
-	(void) difficulty;
-	return 100;
-}
+	int plev = skill_set[SKILL_RACIAL].value / 2;
+	int stat = p_ptr->stat_cur[use_stat];
+	int i, sum = 0;
 
-void spell_info(char *p, int spell, int realm)
-{
-	(void) spell;
-	(void) realm;
-	p[0] = '\0';
-}
+	if (p_ptr->confused) return 100;
 
-int objcmd_floor(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
-{
-	(void) clientData; (void) objc; (void) objv;
-	Tcl_SetObjResult(interp, Tcl_NewListObj(0, NULL));
-	return TCL_OK;
+	if (plev < min_level)
+	{
+		difficulty += ((min_level - plev) / 3);
+	}
+	if (difficulty > 100) difficulty = 100;
+
+	if (p_ptr->stun)
+	{
+		difficulty += p_ptr->stun;
+	}
+	else if (plev > min_level)
+	{
+		int lev_adj = ((plev - min_level) / 3);
+		if (lev_adj > 10) lev_adj = 10;
+		difficulty -= lev_adj;
+	}
+
+	if (difficulty < 5) difficulty = 5;
+
+	/* Exact failure probability of: randint(stat) < (difficulty/2) + randint(difficulty/2) */
+	if (stat <= 0) return 100;
+	for (i = 1; i <= stat; i++)
+	{
+		int half = difficulty / 2;
+		int fail_rolls;
+		if (half <= 0) continue;
+		fail_rolls = half - (i - half) + 1;
+		if (fail_rolls < 0) fail_rolls = 0;
+		if (fail_rolls > half) fail_rolls = half;
+		sum += fail_rolls;
+	}
+	return (int)(((long)sum * 100L) / ((long)stat * (long)(difficulty / 2 > 0 ? difficulty / 2 : 1)));
 }
 
 int objcmd_building(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
@@ -194,6 +217,69 @@ bool target_set_monster(int m_idx)
 
 int cth_birth_realm1 = 0;
 int cth_birth_realm2 = 0;
+
+static const int cth_book_skills[4] = {
+	SKILL_SORCERY,
+	SKILL_THAUMATURGY,
+	SKILL_CONJURATION,
+	SKILL_NECROMANCY
+};
+
+static cptr cth_realm_names[5] = {
+	"None",
+	"Sorcery",
+	"Thaumaturgy",
+	"Conjuration",
+	"Necromancy"
+};
+
+cptr cth_get_realm_name(int which)
+{
+	int found[2] = { 0, 0 };
+	int n = 0;
+	int i;
+
+	if (which != 1 && which != 2)
+		return "None";
+
+	/* Prefer explicit birth selection when it matches the character's skills */
+	if (cth_birth_realm1 >= 1 && cth_birth_realm1 <= 4 &&
+	    skill_set[cth_book_skills[cth_birth_realm1 - 1]].value > 0)
+	{
+		found[n++] = cth_birth_realm1;
+		if (cth_birth_realm2 >= 1 && cth_birth_realm2 <= 4 &&
+		    cth_birth_realm2 != cth_birth_realm1 &&
+		    skill_set[cth_book_skills[cth_birth_realm2 - 1]].value > 0)
+		{
+			found[n++] = cth_birth_realm2;
+		}
+	}
+
+	/* Check starting book skills (e.g. after loading a savefile) */
+	for (i = 0; i < 4 && n < 2; i++)
+	{
+		if (skill_set[cth_book_skills[i]].base > 0 &&
+		    found[0] != i + 1)
+			found[n++] = i + 1;
+	}
+
+	/* Fall back to any learned book skills */
+	for (i = 0; i < 4 && n < 2; i++)
+	{
+		if (skill_set[cth_book_skills[i]].value > 0 &&
+		    found[0] != i + 1)
+			found[n++] = i + 1;
+	}
+
+	return cth_realm_names[found[which - 1]];
+}
+
+cptr cth_get_patron_name(void)
+{
+	if (p_ptr->chaos_patron >= 0 && p_ptr->chaos_patron < MAX_PATRON)
+		return chaos_patron_shorts[p_ptr->chaos_patron];
+	return "None";
+}
 
 void cth_init_starting_skills(int race)
 {
@@ -496,13 +582,13 @@ void cth_sound_bridge(int val)
 		case SOUND_ZAP: snd = SND_USE_ROD; break;
 		case SOUND_WALK: snd = SND_WALK; break;
 		case SOUND_TPOTHER: snd = SND_MONSTER_TELEPORT; break;
-		case SOUND_HITWALL: snd = SND_TUNNEL_GRANITE; break;
+		case SOUND_HITWALL: snd = SND_ACTION_FAILED; break;
 		case SOUND_EAT: snd = SND_USE_FOOD; break;
-		case SOUND_STORE1: snd = SND_STORE_SELL_BAD; break;
-		case SOUND_STORE2: snd = SND_STORE_SELL; break;
-		case SOUND_STORE3: snd = SND_STORE_SELL_GOOD; break;
+		case SOUND_STORE1:
+		case SOUND_STORE2: snd = SND_STORE_SELL_BAD; break;
+		case SOUND_STORE3:
 		case SOUND_STORE4: snd = SND_STORE_SELL_GOOD; break;
-		case SOUND_DIG: snd = SND_TUNNEL_MAGMA; break;
+		case SOUND_DIG: snd = SND_TUNNEL_GRANITE; break;
 		case SOUND_OPENDOOR: snd = SND_OPEN; break;
 		case SOUND_SHUTDOOR: snd = SND_CLOSE; break;
 		case SOUND_TPLEVEL: snd = SND_DEPTH_JUMP; break;
@@ -516,4 +602,80 @@ void cth_sound_bridge(int val)
 	{
 		sound(SNDGRP_EVENT, snd, 0);
 	}
+}
+
+static Tcl_DString cth_info_ds;
+static Tcl_DString cth_info_cols_ds;
+static int cth_info_active = 0;
+
+void cth_info_begin_cols(cptr cols_spec)
+{
+	if (cth_info_active)
+	{
+		Tcl_DStringFree(&cth_info_ds);
+		Tcl_DStringFree(&cth_info_cols_ds);
+	}
+	Tcl_DStringInit(&cth_info_ds);
+	Tcl_DStringInit(&cth_info_cols_ds);
+	if (cols_spec && cols_spec[0])
+		Tcl_DStringAppend(&cth_info_cols_ds, cols_spec, -1);
+	cth_info_active = 1;
+}
+
+void cth_info_begin(void)
+{
+	cth_info_begin_cols(NULL);
+}
+
+void cth_info_add(cptr line)
+{
+	if (!cth_info_active || !line) return;
+	Tcl_DStringAppendElement(&cth_info_ds, line);
+}
+
+void cth_info_add_row(char key, int ncols, ...)
+{
+	va_list ap;
+	char keybuf[2];
+	int i;
+
+	if (!cth_info_active) return;
+
+	keybuf[0] = key;
+	keybuf[1] = '\0';
+
+	Tcl_DStringStartSublist(&cth_info_ds);
+	Tcl_DStringAppendElement(&cth_info_ds, keybuf);
+	va_start(ap, ncols);
+	for (i = 0; i < ncols; i++)
+	{
+		cptr val = va_arg(ap, cptr);
+		Tcl_DStringAppendElement(&cth_info_ds, val ? val : "");
+	}
+	va_end(ap);
+	Tcl_DStringEndSublist(&cth_info_ds);
+}
+
+void cth_info_show(cptr title)
+{
+	if (!cth_info_active) return;
+	if (Tcl_DStringLength(&cth_info_cols_ds) > 0)
+	{
+		angtk_eval("angband_display", "info", "show", (char *)title,
+			Tcl_DStringValue(&cth_info_ds),
+			Tcl_DStringValue(&cth_info_cols_ds), NULL);
+	}
+	else
+	{
+		angtk_eval("angband_display", "info", "show", (char *)title,
+			Tcl_DStringValue(&cth_info_ds), NULL);
+	}
+	Tcl_DStringFree(&cth_info_ds);
+	Tcl_DStringFree(&cth_info_cols_ds);
+	cth_info_active = 0;
+}
+
+void cth_hide_term_info(void)
+{
+	angtk_eval("angband_display", "info", "hide", NULL);
 }

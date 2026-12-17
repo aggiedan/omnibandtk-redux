@@ -1815,7 +1815,11 @@ void do_cmd_use_staff(int item)
 
 
 	/* Sound */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_USE_STAFF, 0);
+#else
 	sound(SOUND_ZAP);
+#endif
 
 
 
@@ -2266,7 +2270,11 @@ void do_cmd_aim_wand(int item)
 
 
 	/* Sound */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_USE_WAND, 0);
+#else
 	sound(SOUND_ZAP);
+#endif
 
 	/* Gain exp */
 	skill_exp(SKILL_DEVICE);
@@ -3242,7 +3250,11 @@ void do_cmd_activate(int item)
 	msg_print("You activate it...");
 
 	/* Sound */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_ACTIVATE, 0);
+#else
 	sound(SOUND_ZAP);
+#endif
 
 	/* Gain exp */
 	skill_exp(SKILL_DEVICE);

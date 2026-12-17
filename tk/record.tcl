@@ -1011,6 +1011,9 @@ proc NSRecord::MatchRecordsToScores {scoreList} {
 				# OAngband uses 2.8.3 for scores, not 0.4.0
 				if {$name eq "what"} continue
 
+				# Earlier CthAngbandTk dumps wrote max_lev=50 (p_ptr_max_lev)
+				if {[variant CTHANGBANDTK] && $name eq "max_lev" && $recordArray($name) == 50} continue
+
 				# Compare the fields
 				if {$recordArray($name) ne $scoreArray($name)} {
 

@@ -159,8 +159,22 @@ if {[Global borg,active]} return
 		# Undisplay the window
 		if {[info exists NSWindowManager::Priv($window,win)]} {
 			NSWindowManager::Undisplay $window {*}$args
-		} else {
+		} elseif {[info exists ::Windows($window)]} {
 			wm withdraw [Window $window]
+		}
+
+		# If hiding the info window temporarily hid a store window, restore it
+		if {$window eq "info" && [info exists Display(info,hiddenStore)] && $Display(info,hiddenStore) ne ""} {
+			set storeWin $Display(info,hiddenStore)
+			set Display(info,hiddenStore) ""
+			if {[info exists ::Windows($storeWin)] && [winfo exists [Window $storeWin]]} {
+				wm deiconify [Window $storeWin]
+				raise [Window $storeWin]
+				catch {focus [Window $storeWin]}
+			}
+			set Display(window) $storeWin
+			update
+			return
 		}
 
 		# Restore focus
@@ -320,7 +334,16 @@ if {[Global borg,active]} return
 if {[Global borg,active]} return
 				NSModule::LoadIfNeeded NSInfoWindow
 				NSInfoWindow::SetList [Global info,oop] [lindex $args 0] \
-					[lindex $args 1]
+					[lindex $args 1] [lindex $args 2]
+
+				# If invoked from inside an open store, hide the store window
+				# temporarily (without exiting the store) so the popup has focus.
+				set storeWin [expr {[Value store,style] eq "new" ? "store2" : "store"}]
+				if {[info exists ::Windows($storeWin)] && [winfo exists [Window $storeWin]] \
+					&& [wm state [Window $storeWin]] eq "normal"} {
+					set Display(info,hiddenStore) $storeWin
+					wm withdraw [Window $storeWin]
+				}
 			}
 
 			inven {
@@ -432,6 +455,11 @@ if {[Global borg,active]} return
 			NSWindowManager::Display $window {*}$args
 		} else {
 			WindowBringToFront [Window $window]
+		}
+
+		if {$window eq "info"} {
+			raise [Window info]
+			catch {focus [NSInfoWindow::Info [Global info,oop] tree]}
 		}
 	}
 

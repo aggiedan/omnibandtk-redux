@@ -317,6 +317,9 @@ void do_cmd_wield(void)
 	object_desc(o_name, o_ptr, TRUE, 3);
 
 	/* Message */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_PACK_WEAR, 0);
+#endif
 	msg_format("%s %s (%c).", act, o_name, index_to_label(slot));
 
 	/* Cursed! */
@@ -391,6 +394,9 @@ void do_cmd_takeoff(void)
 	energy_use = 100;
 
 	/* Take off the item */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_PACK_REMOVE, 0);
+#endif
 	(void)inven_takeoff(item, 255);
 
     p_ptr->redraw |= (PR_EQUIPPY);
@@ -574,6 +580,9 @@ void do_cmd_destroy(void)
 	}
 
 	/* Message */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_PACK_DESTROY, 0);
+#endif
 	msg_format("You destroy %s.", o_name);
 
 	/* Eliminate the item (from the pack) */

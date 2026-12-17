@@ -34,6 +34,9 @@ bool set_blind(int v)
 	{
 		if (!p_ptr->blind)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_BLIND, 0);
+#endif
 			msg_print("You are blind!");
 			notice = TRUE;
 
@@ -46,6 +49,9 @@ bool set_blind(int v)
 	{
 		if (p_ptr->blind)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RECOVER, 0);
+#endif
 			msg_print("You can see again.");
 			notice = TRUE;
 		}
@@ -98,6 +104,9 @@ bool set_confused(int v)
 	{
 		if (!p_ptr->confused)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_CONFUSED, 0);
+#endif
 			msg_print("You are confused!");
 			notice = TRUE;
 
@@ -110,6 +119,9 @@ bool set_confused(int v)
 	{
 		if (p_ptr->confused)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RECOVER, 0);
+#endif
 			msg_print("You feel less confused now.");
 			notice = TRUE;
 		}
@@ -153,6 +165,9 @@ bool set_poisoned(int v)
 	{
 		if (!p_ptr->poisoned)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_POISONED, 0);
+#endif
 			msg_print("You are poisoned!");
 			notice = TRUE;
 		}
@@ -163,6 +178,9 @@ bool set_poisoned(int v)
 	{
 		if (p_ptr->poisoned)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RECOVER, 0);
+#endif
 			msg_print("You are no longer poisoned.");
 			notice = TRUE;
 		}
@@ -203,6 +221,9 @@ bool set_afraid(int v)
 	{
 		if (!p_ptr->afraid)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_AFRAID, 0);
+#endif
 			msg_print("You are terrified!");
 			notice = TRUE;
 
@@ -215,6 +236,9 @@ bool set_afraid(int v)
 	{
 		if (p_ptr->afraid)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RECOVER, 0);
+#endif
 			msg_print("You feel bolder now.");
 			notice = TRUE;
 		}
@@ -255,6 +279,9 @@ bool set_paralyzed(int v)
 	{
 		if (!p_ptr->paralyzed)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_PARALYZED, 0);
+#endif
 			msg_print("You are paralyzed!");
 			notice = TRUE;
 		}
@@ -265,6 +292,9 @@ bool set_paralyzed(int v)
 	{
 		if (p_ptr->paralyzed)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RECOVER, 0);
+#endif
 			msg_print("You can move again.");
 			notice = TRUE;
 		}
@@ -375,6 +405,9 @@ bool set_fast(int v)
 	{
 		if (!p_ptr->fast)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_FAST, 0);
+#endif
 			msg_print("You feel yourself moving faster!");
 			notice = TRUE;
 
@@ -431,6 +464,9 @@ bool set_slow(int v)
 	{
 		if (!p_ptr->slow)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_SLOW, 0);
+#endif
 			msg_print("You feel yourself moving slower!");
 			notice = TRUE;
 		}
@@ -538,6 +574,9 @@ bool set_blessed(int v)
 	{
 		if (!p_ptr->blessed)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_BLESS, 0);
+#endif
 			msg_print("You feel righteous!");
 			notice = TRUE;
 		}
@@ -591,6 +630,9 @@ bool set_hero(int v)
 	{
 		if (!p_ptr->hero)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_HERO, 0);
+#endif
 			msg_print("You feel like a hero!");
 			notice = TRUE;
 		}
@@ -647,6 +689,9 @@ bool set_shero(int v)
 	{
 		if (!p_ptr->shero)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_BERSERK, 0);
+#endif
 			msg_print("You feel like a killing machine!");
 			notice = TRUE;
 		}
@@ -703,6 +748,9 @@ bool set_protevil(int v)
 	{
 		if (!p_ptr->protevil)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_PROT_EVIL, 0);
+#endif
 			msg_print("You feel safe from evil!");
 			notice = TRUE;
 		}
@@ -1068,6 +1116,9 @@ bool set_oppose_acid(int v)
 	{
 		if (!p_ptr->oppose_acid)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RESIST_ACID, 0);
+#endif
 			msg_print("You feel resistant to acid!");
 			notice = TRUE;
 		}
@@ -1118,6 +1169,9 @@ bool set_oppose_elec(int v)
 	{
 		if (!p_ptr->oppose_elec)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RESIST_LIGHTNING, 0);
+#endif
 			msg_print("You feel resistant to electricity!");
 			notice = TRUE;
 		}
@@ -1168,6 +1222,9 @@ bool set_oppose_fire(int v)
 	{
 		if (!p_ptr->oppose_fire)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RESIST_FIRE, 0);
+#endif
 			msg_print("You feel resistant to fire!");
 			notice = TRUE;
 		}
@@ -1218,6 +1275,9 @@ bool set_oppose_cold(int v)
 	{
 		if (!p_ptr->oppose_cold)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RESIST_COLD, 0);
+#endif
 			msg_print("You feel resistant to cold!");
 			notice = TRUE;
 		}
@@ -1268,6 +1328,9 @@ bool set_oppose_pois(int v)
 	{
 		if (!p_ptr->oppose_pois)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_STATE_RESIST_POISON, 0);
+#endif
 			msg_print("You feel resistant to poison!");
 			notice = TRUE;
 		}

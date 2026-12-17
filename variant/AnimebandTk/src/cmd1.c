@@ -9,6 +9,9 @@
  */
 
 #include "animeband.h"
+#ifdef TNB
+#include "sound.h"
+#endif
 
 /* Silly Global Variable */
 bool launch;
@@ -496,6 +499,9 @@ void search(void)
 					pick_trap(y, x);
 
 					/* Message */
+#ifdef TNB
+					(sound)(SNDGRP_EVENT, SND_DISCOVER, 0);
+#endif
 					msg_print("You have found a trap.");
 
 					/* Disturb */
@@ -506,6 +512,9 @@ void search(void)
 				if (cave_feat[y][x] == FEAT_SECRET)
 				{
 					/* Message */
+#ifdef TNB
+					(sound)(SNDGRP_EVENT, SND_DISCOVER, 0);
+#endif
 					msg_print("You have found a secret door.");
 
 					/* Pick a door */
@@ -536,6 +545,9 @@ void search(void)
 					if (!object_known_p(o_ptr))
 					{
 						/* Message */
+#ifdef TNB
+						(sound)(SNDGRP_EVENT, SND_DISCOVER, 0);
+#endif
 						msg_print("You have discovered a trap on the chest!");
 
 						/* Know the trap */
@@ -608,6 +620,9 @@ static void py_pickup_aux(int o_idx)
 	object_desc(o_name, o_ptr, TRUE, 3);
 
 	/* Message */
+#ifdef TNB
+	(sound)(SNDGRP_EVENT, SND_PACK_PICKUP, 0);
+#endif
 	msg_format("You have %s (%c).", o_name, index_to_label(slot));
 
 	/* Delete the object */
@@ -660,6 +675,11 @@ void py_pickup(int pickup)
 		if (o_ptr->tval == TV_GOLD)
 		{
 			/* Message */
+#ifdef TNB
+			if (o_ptr->pval >= 600) (sound)(SNDGRP_EVENT, SND_MONEY_600, 0);
+			else if (o_ptr->pval >= 200) (sound)(SNDGRP_EVENT, SND_MONEY_200, 0);
+			else (sound)(SNDGRP_EVENT, SND_MONEY, 0);
+#endif
 			msg_format("You have found %ld gold pieces worth of %s.",
 			           (long)o_ptr->pval, o_name);
 
@@ -2662,6 +2682,9 @@ void move_player(int dir, int jumping)
 			disturb(0, 0);
 
 			/* Message */
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_DISCOVER, 0);
+#endif
 			msg_print("You found a trap!");
 
 			/* Pick a trap */

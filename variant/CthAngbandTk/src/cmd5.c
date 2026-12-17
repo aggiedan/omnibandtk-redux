@@ -18,6 +18,14 @@
 extern void do_cmd_rerate(void);
 extern void chaos_feature_shuffle(void);
 extern bool item_tester_hook_armour(object_type *o_ptr);
+#ifdef TNB
+extern void cth_info_begin(void);
+extern void cth_info_begin_cols(cptr cols_spec);
+extern void cth_info_add(cptr line);
+extern void cth_info_add_row(char key, int ncols, ...);
+extern void cth_info_show(cptr title);
+extern void cth_hide_term_info(void);
+#endif
 
 
 /*
@@ -291,6 +299,9 @@ void print_cantrips(byte *spells, int num, int y, int x)
     prt("", y, x);
 	put_str("Name", y, x + 5);
 	put_str("Sk Fail Info", y, x + 40);
+#ifdef TNB
+	cth_info_begin_cols("{Name left} {Skill right} {Fail right} {Info left}");
+#endif
 
 
     /* Dump the favours */
@@ -315,6 +326,16 @@ void print_cantrips(byte *spells, int num, int y, int x)
 		I2A(i), cantrip_names[spell], /* spell */
 		s_ptr->minskill*2, cantrip_chance(spell), comment);
 		prt(out_val, y + i + 1, x);
+#ifdef TNB
+		{
+			char sk_buf[16], fail_buf[16];
+			cptr trimmed = comment;
+			while (*trimmed == ' ') trimmed++;
+			sprintf(sk_buf, "%d", s_ptr->minskill * 2);
+			sprintf(fail_buf, "%d%%", cantrip_chance(spell));
+			cth_info_add_row(I2A(i), 4, cantrip_names[spell], sk_buf, fail_buf, trimmed);
+		}
+#endif
 	}
 
 	/* Clear the bottom line */
@@ -412,6 +433,14 @@ int get_cantrip(int *sn, int sval)
 	strnfmt(out_val, 78, "(%c-%c, *=List, ESC=exit) Cast which cantrip? ",
 		I2A(0), I2A(num - 1));
 
+#ifdef TNB
+	/* Automatically show the Tk list window */
+	redraw = TRUE;
+	Term_save();
+	print_cantrips(spells, num, 1, 20);
+	cth_info_show("Hedge Cantrips");
+#endif
+
 	/* Get a spell from the user */
 	while (!flag && get_com(out_val, &choice))
 	{
@@ -429,6 +458,9 @@ int get_cantrip(int *sn, int sval)
 
 				/* Display a list of spells */
 				print_cantrips(spells, num, 1, 20);
+#ifdef TNB
+				cth_info_show("Hedge Cantrips");
+#endif
 			}
 
 			/* Hide the list */
@@ -439,6 +471,9 @@ int get_cantrip(int *sn, int sval)
 
 				/* Restore the screen */
 				Term_load();
+#ifdef TNB
+				cth_hide_term_info();
+#endif
 			}
 
 			/* Redo asking */
@@ -497,8 +532,7 @@ int get_cantrip(int *sn, int sval)
 
 #ifdef TNB
 	inkey_flags = 0;
-	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
-	if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
+	if (redraw) { Term_load(); cth_hide_term_info(); }
 #else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();
@@ -683,6 +717,14 @@ static int get_favour(int *sn, int spirit,int sphere)
 	strnfmt(out_val, 78, "(%c-%c, *=List, ESC=exit) invoke which favour? ",
 		I2A(0), I2A(num - 1));
 
+#ifdef TNB
+	/* Automatically show the Tk list window */
+	redraw = TRUE;
+	Term_save();
+	print_favours(spells, num, 1, 20, sphere);
+	cth_info_show("Spirit Favours");
+#endif
+
 	/* Get a spell from the user */
 	while (!flag && get_com(out_val, &choice))
 	{
@@ -700,6 +742,9 @@ static int get_favour(int *sn, int spirit,int sphere)
 
 				/* Display a list of spells */
 				print_favours(spells, num, 1, 20, sphere);
+#ifdef TNB
+				cth_info_show("Spirit Favours");
+#endif
 			}
 
 			/* Hide the list */
@@ -710,6 +755,9 @@ static int get_favour(int *sn, int spirit,int sphere)
 
 				/* Restore the screen */
 				Term_load();
+#ifdef TNB
+				cth_hide_term_info();
+#endif
 			}
 
 			/* Redo asking */
@@ -768,8 +816,7 @@ static int get_favour(int *sn, int spirit,int sphere)
 
 #ifdef TNB
 	inkey_flags = 0;
-	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
-	if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
+	if (redraw) { Term_load(); cth_hide_term_info(); }
 #else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();
@@ -827,6 +874,9 @@ void print_favours(byte *spells, int num, int y, int x, int sphere)
     prt("", y, x);
 	put_str("Name", y, x + 5);
 	put_str("Sk Fail Info", y, x + 40);
+#ifdef TNB
+	cth_info_begin_cols("{Name left} {Skill right} {Fail right} {Info left}");
+#endif
 
 
     /* Dump the favours */
@@ -851,6 +901,16 @@ void print_favours(byte *spells, int num, int y, int x, int sphere)
 		I2A(i), favour_names[sphere][spell], /* sphere, spell */
 		s_ptr->minskill*2, favour_chance(spell,sphere), comment);
 		prt(out_val, y + i + 1, x);
+#ifdef TNB
+		{
+			char sk_buf[16], fail_buf[16];
+			cptr trimmed = comment;
+			while (*trimmed == ' ') trimmed++;
+			sprintf(sk_buf, "%d", s_ptr->minskill * 2);
+			sprintf(fail_buf, "%d%%", favour_chance(spell, sphere));
+			cth_info_add_row(I2A(i), 4, favour_names[sphere][spell], sk_buf, fail_buf, trimmed);
+		}
+#endif
 	}
 
 	/* Clear the bottom line */
@@ -978,6 +1038,14 @@ int get_spirit(int *sn, cptr prompt, bool call)
 	strnfmt(out_val, 78, "(%c-%c, *=List, ESC=exit) %^s which spirit? ",
 		I2A(0), I2A(total - 1), prompt);
 
+#ifdef TNB
+	/* Automatically show the Tk Spirits window */
+	redraw = TRUE;
+	Term_save();
+	print_spirits(valid_spirits, total, 1, 20);
+	cth_info_show("Spirits");
+#endif
+
 	/* Get a spell from the user */
 	while (!flag && get_com(out_val, &choice))
 	{
@@ -995,6 +1063,9 @@ int get_spirit(int *sn, cptr prompt, bool call)
 
 				/* Display a list of spirits */
 				print_spirits(valid_spirits,total,1, 20);
+#ifdef TNB
+				cth_info_show("Spirits");
+#endif
 			}
 
 			/* Hide the list */
@@ -1005,6 +1076,9 @@ int get_spirit(int *sn, cptr prompt, bool call)
 
 				/* Restore the screen */
 				Term_load();
+#ifdef TNB
+				cth_hide_term_info();
+#endif
 			}
 
 			/* Redo asking */
@@ -1043,8 +1117,7 @@ int get_spirit(int *sn, cptr prompt, bool call)
 
 #ifdef TNB
 	inkey_flags = 0;
-	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
-	if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
+	if (redraw) { Term_load(); cth_hide_term_info(); }
 #else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();
@@ -1126,6 +1199,23 @@ void print_spirits(int *valid_spirits,int num,int y, int x)
     prt("", y, x);
 	put_str("Name", y, x + 5);
 	put_str("Info", y, x + 48);
+#ifdef TNB
+	{
+		bool has_unbound = FALSE;
+		for (i = 0; i < num; i++)
+		{
+			if (!spirits[valid_spirits[i]].pact)
+			{
+				has_unbound = TRUE;
+				break;
+			}
+		}
+		if (has_unbound)
+			cth_info_begin_cols("{Name left} {Offering right} {Status left}");
+		else
+			cth_info_begin_cols("{Name left} {Status left}");
+	}
+#endif
 
 
     /* Dump the spirits */
@@ -1164,11 +1254,47 @@ void print_spirits(int *valid_spirits,int num,int y, int x)
 			comment = " placated";
 		}
 		/* Pre-process the spirit name and description */
+		if (!s_ptr->name[0]) create_random_name(0, s_ptr->name);
 		sprintf(full_name,"%s, %s",s_ptr->name,s_ptr->desc);
 		/* Now insert it into the line */
 		sprintf(out_val, "  %c) %-42s%s",
 		I2A(i), full_name,comment);
 		prt(out_val, y + i + 1, x);
+#ifdef TNB
+		{
+			bool has_unbound = FALSE;
+			int j;
+			cptr trimmed = comment;
+			while (*trimmed == ' ') trimmed++;
+			for (j = 0; j < num; j++)
+			{
+				if (!spirits[valid_spirits[j]].pact)
+				{
+					has_unbound = TRUE;
+					break;
+				}
+			}
+			if (has_unbound)
+			{
+				cptr offer = "-";
+				if (!s_ptr->pact)
+				{
+					switch (s_ptr->favour_flags)
+					{
+						case 0x000000ff: offer = "100 gp"; break;
+						case 0x0000ff00: offer = "1,000 gp"; break;
+						case 0x00ff0000: offer = "5,000 gp"; break;
+						case 0xff000000: offer = "25,000 gp"; break;
+					}
+				}
+				cth_info_add_row(I2A(i), 3, full_name, offer, trimmed);
+			}
+			else
+			{
+				cth_info_add_row(I2A(i), 2, full_name, trimmed);
+			}
+		}
+#endif
 	}
 
 	/* Clear the bottom line */
@@ -4276,6 +4402,9 @@ static int get_mindcraft_power(int *sn)
 			    prt("", y, x);
 			    put_str("Name", y, x + 5);
 			    put_str("Sk  Chi Fail Info", y, x + 35);
+#ifdef TNB
+			    cth_info_begin_cols("{Name left} {Skill right} {Chi right} {Fail right} {Info left}");
+#endif
 
 			    /* Dump the spells */
 			    for (i = 0; i < MAX_MINDCRAFT_POWERS; i++)
@@ -4318,10 +4447,24 @@ static int get_mindcraft_power(int *sn)
                         I2A(i), spell.name,
                         spell.min_lev*2, spell.mana_cost, chance, comment);
                     prt(psi_desc, y + i + 1, x);
+#ifdef TNB
+                    {
+                        char sk_buf[16], chi_buf[16], fail_buf[16];
+                        cptr trimmed = comment;
+                        while (*trimmed == ' ') trimmed++;
+                        sprintf(sk_buf, "%d", spell.min_lev * 2);
+                        sprintf(chi_buf, "%d", spell.mana_cost);
+                        sprintf(fail_buf, "%d%%", chance);
+                        cth_info_add_row(I2A(i), 5, spell.name, sk_buf, chi_buf, fail_buf, trimmed);
+                    }
+#endif
 				}
 
 			    /* Clear the bottom line */
 			    prt("", y + i + 1, x);
+#ifdef TNB
+			    cth_info_show("Mindcrafting Powers");
+#endif
 			}
 
 			/* Hide the list */
@@ -4332,6 +4475,9 @@ static int get_mindcraft_power(int *sn)
 
 				/* Restore the screen */
 				Term_load();
+#ifdef TNB
+				cth_hide_term_info();
+#endif
 			}
 
 	    /* Redo asking */
@@ -4380,8 +4526,7 @@ static int get_mindcraft_power(int *sn)
 
 #ifdef TNB
 	inkey_flags = 0;
-	Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
-	if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
+	if (redraw) { Term_load(); cth_hide_term_info(); }
 #else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();

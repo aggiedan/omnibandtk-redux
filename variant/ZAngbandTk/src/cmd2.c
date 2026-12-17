@@ -97,6 +97,9 @@ void do_cmd_go_up(void)
 			p_ptr->energy_use = 0;
 
 			/* Success */
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_DEPTH_UP, 0);
+#endif
 			msg_print("You enter a maze of up staircases.");
 
 			if (autosave_l) do_cmd_save_game(TRUE);
@@ -221,6 +224,9 @@ void do_cmd_go_down(void)
 			p_ptr->energy_use = 0;
 
 			/* Success */
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_DEPTH_DOWN, 0);
+#endif
 			msg_print("You enter a maze of down staircases.");
 
 			if (autosave_l) do_cmd_save_game(TRUE);
@@ -627,6 +633,9 @@ static bool do_cmd_open_chest(int y, int x, s16b o_idx)
 		/* Success -- May still have traps */
 		if (randint0(100) < j)
 		{
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_PICK_LOCK, 0);
+#endif
 			msg_print("You have picked the lock.");
 			gain_exp(1);
 			flag = TRUE;
@@ -1643,6 +1652,9 @@ static bool do_cmd_disarm_chest(int y, int x, s16b o_idx)
 	/* Success (get a lot of experience) */
 	else if (randint0(100) < j)
 	{
+#ifdef TNB
+		(sound)(SNDGRP_EVENT, SND_DISARM, 0);
+#endif
 		msg_print("You have disarmed the chest.");
 		gain_exp(o_ptr->pval);
 		o_ptr->pval = (0 - o_ptr->pval);
@@ -1725,6 +1737,9 @@ bool do_cmd_disarm_aux(cave_type *c_ptr, int dir)
 	if (!field_hook_single(fld_ptr, FIELD_ACT_INTERACT, (vptr)&i))
 	{
 		/* Message */
+#ifdef TNB
+		(sound)(SNDGRP_EVENT, SND_DISARM, 0);
+#endif
 		msg_format("You have disarmed the %s.", t_ptr->name);
 
 		/* Reward */
@@ -2099,6 +2114,9 @@ void do_cmd_spike(void)
 			p_ptr->energy_use = 100;
 
 			/* Successful jamming */
+#ifdef TNB
+			(sound)(SNDGRP_EVENT, SND_USE_SPIKE, 0);
+#endif
 			msg_print("You jam the door with a spike.");
 			
 			/* Make a jammed door on the square */

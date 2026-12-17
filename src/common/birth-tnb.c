@@ -3859,6 +3859,10 @@ objcmd_birth_reset(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 #if defined(ZANGBANDTK)
 	birth_ptr->max_quest = 0;
 #endif /* ZANGBANDTK */
+#if defined(CTHANGBANDTK)
+	cth_birth_realm1 = 0;
+	cth_birth_realm2 = 0;
+#endif /* CTHANGBANDTK */
 
 	/* Wipe the player */
 	player_wipe();

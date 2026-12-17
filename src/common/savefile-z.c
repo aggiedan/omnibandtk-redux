@@ -21,43 +21,265 @@ errr rd_tnb(void)
 	return 0;
 }
 
+typedef struct cth_sf_reader {
+	FILE *fp;
+	byte xor_byte;
+	int eof;
+} cth_sf_reader;
+
+static byte cth_sf_byte(cth_sf_reader *r)
+{
+	int ch;
+	byte c, v;
+
+	if (r->eof) return 0;
+	ch = getc(r->fp);
+	if (ch == EOF)
+	{
+		r->eof = 1;
+		return 0;
+	}
+	c = (byte)(ch & 0xFF);
+	v = c ^ r->xor_byte;
+	r->xor_byte = c;
+	return v;
+}
+
+static u16b cth_sf_u16b(cth_sf_reader *r)
+{
+	u16b v = cth_sf_byte(r);
+	v |= ((u16b)cth_sf_byte(r)) << 8;
+	return v;
+}
+
+static s16b cth_sf_s16b(cth_sf_reader *r)
+{
+	return (s16b)cth_sf_u16b(r);
+}
+
+static u32b cth_sf_u32b(cth_sf_reader *r)
+{
+	u32b v = cth_sf_byte(r);
+	v |= ((u32b)cth_sf_byte(r)) << 8;
+	v |= ((u32b)cth_sf_byte(r)) << 16;
+	v |= ((u32b)cth_sf_byte(r)) << 24;
+	return v;
+}
+
+static s32b cth_sf_s32b(cth_sf_reader *r)
+{
+	return (s32b)cth_sf_u32b(r);
+}
+
+static void cth_sf_skip(cth_sf_reader *r, int n)
+{
+	while (n-- > 0 && !r->eof)
+		(void)cth_sf_byte(r);
+}
+
+static void cth_sf_string(cth_sf_reader *r, char *buf, int max)
+{
+	int i = 0;
+	while (!r->eof)
+	{
+		byte b = cth_sf_byte(r);
+		if (buf && i < max)
+			buf[i] = (char)b;
+		i++;
+		if (!b) break;
+	}
+	if (buf && max > 0)
+		buf[max - 1] = '\0';
+}
+
+static void cth_sf_skip_item(cth_sf_reader *r)
+{
+	/* k_idx(2) iy(1) ix(1) tval(1) sval(1) pval(2) discount(1) number(1)
+	 * weight(2) name1(1) name2(1) timeout(2) to_h(2) to_d(2) to_a(2) ac(2)
+	 * old_dd(1) old_ds(1) ident(1) marked(1) art_flags1..3(12) held_m_idx(2)
+	 * xtra1(1) xtra2(1) = 44 bytes, followed by note and art_name strings */
+	cth_sf_skip(r, 44);
+	cth_sf_string(r, NULL, 0);
+	cth_sf_string(r, NULL, 0);
+}
+
 errr angtk_savefile_info(char *filename, char *varName)
 {
-	FILE *fp;
+	cth_sf_reader r;
 	byte hdr[4];
-	const char *base, *p;
+	char name[32] = "";
+	char died_from_buf[80] = "";
+	byte prace = 0, ptemplate = 0, psex = 0, is_dead = 0;
+	int lev = 1, depth = 0, max_depth = 0;
+	s32b turn_val = 0;
+	int i, count;
+	int has_base_ceiling;
 
-	fp = my_fopen(filename, "rb");
-	if (!fp) return 1;
+	r.fp = my_fopen(filename, "rb");
+	if (!r.fp) return 1;
+	r.eof = 0;
 
-	if (fread(hdr, 1, 4, fp) != 4)
+	if (fread(hdr, 1, 4, r.fp) != 4)
 	{
-		my_fclose(fp);
+		my_fclose(r.fp);
 		return 1;
 	}
-	my_fclose(fp);
 
-	/* Basic sanity check on version header (CthAngband 4.x) */
-	if (hdr[0] < 2 || hdr[0] > 9) return 1;
-
-	/* Extract basename as display name */
-	base = filename;
-	for (p = filename; *p; p++)
+	/* CthAngband 4.0.1+ savefiles */
+	if (hdr[0] < 4 || hdr[0] > 9)
 	{
-		if (*p == '/' || *p == '\\') base = p + 1;
+		my_fclose(r.fp);
+		return 1;
 	}
+	if (hdr[0] == 4 && hdr[1] == 0 && hdr[2] == 0)
+	{
+		my_fclose(r.fp);
+		return 1;
+	}
+
+	r.xor_byte = hdr[3];
+	has_base_ceiling = !(hdr[0] < 4 || (hdr[0] == 4 && hdr[1] < 1));
+
+	/* sf_xtra(4) sf_when(4) sf_lives(2) sf_saves(2) reserved(8) */
+	cth_sf_skip(&r, 20);
+
+	/* rd_randomizer: tmp16u(2) Rand_place(2) Rand_state[RAND_DEG](4*RAND_DEG) */
+	cth_sf_skip(&r, 4 + RAND_DEG * 4);
+
+	/* rd_options: old(16) delay(1) hp_warn(1) cheat(2) autosave(4)
+	 * option_flag/mask(64) window_flag/mask(64) = 152 bytes */
+	cth_sf_skip(&r, 152);
+
+	/* rd_messages */
+	count = (int)cth_sf_s16b(&r);
+	if (count < 0 || count > 4096 || r.eof) { my_fclose(r.fp); return 1; }
+	for (i = 0; i < count; i++)
+		cth_sf_string(&r, NULL, 0);
+
+	/* Monster memory: count * 48 bytes */
+	count = (int)cth_sf_u16b(&r);
+	if (count > MAX_R_IDX || r.eof) { my_fclose(r.fp); return 1; }
+	cth_sf_skip(&r, count * 48);
+
+	/* Object memory: count * 1 byte */
+	count = (int)cth_sf_u16b(&r);
+	if (count > MAX_K_IDX || r.eof) { my_fclose(r.fp); return 1; }
+	cth_sf_skip(&r, count);
+
+	/* Quests: count * 6 bytes */
+	count = (int)cth_sf_u16b(&r);
+	if (count > MAX_QUESTS || r.eof) { my_fclose(r.fp); return 1; }
+	cth_sf_skip(&r, count * 6);
+
+	/* Artifacts: count * 4 bytes */
+	count = (int)cth_sf_u16b(&r);
+	if (count > MAX_A_IDX || r.eof) { my_fclose(r.fp); return 1; }
+	cth_sf_skip(&r, count * 4);
+
+	/* rd_extra */
+	cth_sf_string(&r, name, sizeof(name));
+	cth_sf_string(&r, died_from_buf, sizeof(died_from_buf));
+	for (i = 0; i < 4; i++)
+		cth_sf_string(&r, NULL, 0);
+
+	prace = cth_sf_byte(&r);
+	ptemplate = cth_sf_byte(&r);
+	psex = cth_sf_byte(&r);
+	(void)psex;
+	cth_sf_skip(&r, 1); /* oops */
+
+	/* hitdie(1) expfact(2) age..startdate(10) stat_max/cur(24) strip(24)
+	 * au(4) exp(4) exp_frac(2) = 71 bytes */
+	cth_sf_skip(&r, 71);
+
+	/* Skills */
+	for (i = 0; i < MAX_SKILLS; i++)
+	{
+		byte val = cth_sf_byte(&r);
+		cth_sf_skip(&r, has_base_ceiling ? 7 : 5);
+		if (i == SKILL_TOUGH)
+			lev = (val / 2 > 0) ? (val / 2) : 1;
+	}
+
+	/* mhp..chi_frac = 18 bytes */
+	cth_sf_skip(&r, 18);
+
+	/* max_dlv[MAX_CAVES] */
+	for (i = 0; i < MAX_CAVES; i++)
+	{
+		s16b d = cth_sf_s16b(&r);
+		if (d > max_depth) max_depth = d;
+	}
+
+	/* strip(8) sc(2) strip(2) + timed/muta(96) + confusing..strip12(64 + MAX_TOWNS)
+	 * + seed_flavor/wild(8) + wild_grid(12*12*6=864) + panic/winner/noscore(6) */
+	cth_sf_skip(&r, 12 + 96 + 64 + MAX_TOWNS + 8 + 864 + 6);
+
+	is_dead = cth_sf_byte(&r);
+	cth_sf_skip(&r, 1); /* feeling */
+	cth_sf_skip(&r, 4); /* old_turn */
+	turn_val = cth_sf_s32b(&r);
+
+	if (r.eof)
+	{
+		my_fclose(r.fp);
+		return 1;
+	}
+
+	/* If alive, advance through player_hp, spells, spirits, inventory, stores
+	 * to read current dun_level from the start of rd_dungeon() */
+	if (!is_dead)
+	{
+		count = (int)cth_sf_u16b(&r);
+		if (count <= 100)
+		{
+			cth_sf_skip(&r, count * 2);
+			cth_sf_skip(&r, MAX_SCHOOL * 12 + 128);
+			for (i = 0; i < MAX_SPIRITS; i++)
+			{
+				cth_sf_skip(&r, 6);
+				cth_sf_string(&r, NULL, 0);
+			}
+			while (!r.eof)
+			{
+				u16b slot = cth_sf_u16b(&r);
+				if (slot == 0xFFFF) break;
+				cth_sf_skip_item(&r);
+			}
+			count = (int)cth_sf_u16b(&r);
+			for (i = 0; i < count && !r.eof; i++)
+			{
+				int j;
+				byte num;
+				cth_sf_skip(&r, 11); /* type..own */
+				num = cth_sf_byte(&r);
+				cth_sf_skip(&r, 4); /* good_buy, bad_buy */
+				for (j = 0; j < num && !r.eof; j++)
+					cth_sf_skip_item(&r);
+			}
+			if (!r.eof)
+			{
+				s16b d = cth_sf_s16b(&r);
+				if (d >= 0 && d <= 128) depth = d;
+			}
+		}
+	}
+
+	my_fclose(r.fp);
 
 	ExtToUtf_SetArrayValueString(varName, "version",
 		format("%d.%d.%d", hdr[0], hdr[1], hdr[2]));
-	ExtToUtf_SetArrayValueString(varName, "name", (char *) base);
-	SetArrayValueLong(varName, "lev", 1);
-	SetArrayValueLong(varName, "depth", 0);
-	SetArrayValueLong(varName, "max_depth", 0);
-	ExtToUtf_SetArrayValueString(varName, "class", "");
-	ExtToUtf_SetArrayValueString(varName, "race", "");
-	SetArrayValueLong(varName, "turn", 0);
-	SetArrayValueLong(varName, "is_dead", 0);
-	ExtToUtf_SetArrayValueString(varName, "died_from", "");
+	ExtToUtf_SetArrayValueString(varName, "name", name);
+	SetArrayValueLong(varName, "lev", lev);
+	SetArrayValueLong(varName, "depth", depth);
+	SetArrayValueLong(varName, "max_depth", max_depth);
+	ExtToUtf_SetArrayValueString(varName, "class",
+		(ptemplate < MAX_TEMPLATE) ? (char *)template_info[ptemplate].title : "");
+	ExtToUtf_SetArrayValueString(varName, "race",
+		(prace < MAX_RACES) ? (char *)race_info[prace].title : "");
+	SetArrayValueLong(varName, "turn", turn_val);
+	SetArrayValueLong(varName, "is_dead", is_dead ? 1 : 0);
+	ExtToUtf_SetArrayValueString(varName, "died_from", died_from_buf);
 
 	return 0;
 }

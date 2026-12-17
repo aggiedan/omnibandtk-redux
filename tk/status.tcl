@@ -120,6 +120,11 @@ proc NSStatus::InitModule {} {
 			protevil shield invuln fast slow esp infra see_invis recall \
 			wraith image
 	}
+	if {[variant CTHANGBANDTK]} {
+		for {set i 0} {$i < 8} {incr i} {
+			lappend Priv(names) spirit$i
+		}
+	}
 
 	#
 	# Assign "color" to each message
@@ -152,6 +157,16 @@ proc NSStatus::InitModule {} {
 			set Priv($status,type) good
 		}
 	}
+	if {[variant CTHANGBANDTK]} {
+		for {set i 0} {$i < 8} {incr i} {
+			set Priv(spirit$i,type) spirit
+			set Priv(spirit$i,annoyance) 0
+			set Priv(spirit$i,x) -1
+			set Priv(spirit$i,y) -1
+		}
+		set Priv(hoverSpirit) ""
+		bind $widget <Motion> {+NSStatus::HoverMotion %x %y}
+	}
 
 	# Sanity check
 	foreach status $Priv(names) {
@@ -164,7 +179,7 @@ proc NSStatus::InitModule {} {
 	foreach status $Priv(names) {
 
 		# Sanity check
-		if {$::DEBUG} {
+		if {$::DEBUG && ![string match spirit* $status]} {
 			angband player status $status
 		}
 
@@ -380,6 +395,152 @@ proc NSStatus::SetText {status format value} {
 	return
 }
 
+# NSStatus::SetSpirit --
+#
+#	CthAngbandTk: display a color-coded banner with a spirit's name while
+#	it is not placated (annoyance > 0), and hide it once placated.
+#
+# Arguments:
+#	idx					Spirit index (0..7)
+#	name				Spirit name
+#	annoyance			Current annoyance level (0 = placated)
+
+proc NSStatus::SetSpirit {idx name annoyance} {
+
+	variable Priv
+
+	set status "spirit$idx"
+	if {![info exists Priv($status,showing)]} return
+
+	set widget [Global main,widget]
+	set arrange 0
+
+	if {$annoyance > 0 && $name ne ""} {
+		if {!$Priv($status,showing)} {
+			if {!$Priv($status,itemId)} {
+				CreateItem $status
+			}
+			$widget itemconfigure $Priv($status,itemId) -visible yes
+			set Priv($status,showing) 1
+			set arrange 1
+		}
+
+		# Pick banner color by annoyance tier:
+		# >15 furious (bright red), >8 angry (red), >3 annoyed (orange), >0 irritated (yellow)
+		if {$annoyance > 15} {
+			set fill White
+			set bg #cc2020
+			set bl #ff6060
+			set bd #660000
+		} elseif {$annoyance > 8} {
+			set fill [Value statusBadText]
+			set bg [Value statusBadBG]
+			set bl [Value statusBadBL]
+			set bd [Value statusBadBD]
+		} elseif {$annoyance > 3} {
+			set fill White
+			set bg #c86410
+			set bl #ffa040
+			set bd #683000
+		} else {
+			set fill White
+			set bg #b89818
+			set bl #ffe060
+			set bd #604800
+		}
+
+		$widget itemconfigure $Priv($status,itemId) \
+			-text $name \
+			-fill $fill -fill2 180 \
+			-background $bg -background2 145 \
+			-bevellight $bl -bevellight2 170 \
+			-beveldark $bd -beveldark2 145
+
+		set Priv($status,text) $name
+		set Priv($status,annoyance) $annoyance
+		if {[string match "${status}:*" $Priv(hoverSpirit)]} {
+			set Priv(hoverSpirit) ""
+		}
+	} elseif {$Priv($status,showing)} {
+		$widget itemconfigure $Priv($status,itemId) -visible no
+		set Priv($status,showing) 0
+		set Priv($status,text) ""
+		set Priv($status,annoyance) 0
+		if {[string match "${status}:*" $Priv(hoverSpirit)]} {
+			set Priv(hoverSpirit) ""
+		}
+		set arrange 1
+	}
+
+	if {$arrange} {
+		Arrange 0
+	}
+
+	return
+}
+
+# NSStatus::HoverMotion --
+#
+#	CthAngbandTk: when hovering over a spirit annoyance banner on the main
+#	map, explain the spirit's current annoyance state in the Recall Window.
+
+proc NSStatus::HoverMotion {x y} {
+
+	variable Priv
+
+	set hit ""
+	for {set i 0} {$i < 8} {incr i} {
+		set status "spirit$i"
+		if {!$Priv($status,showing)} continue
+		set bx $Priv($status,x)
+		set by $Priv($status,y)
+		if {$bx >= 0 && $x >= $bx && $x < ($bx + $Priv(width)) \
+			&& $by >= 0 && $y >= $by && $y < ($by + $Priv(height))} {
+			set hit $status
+			break
+		}
+	}
+
+	if {$hit eq ""} {
+		set Priv(hoverSpirit) ""
+		return
+	}
+
+	set annoyance $Priv($hit,annoyance)
+	set sig "${hit}:${annoyance}"
+	if {$Priv(hoverSpirit) eq $sig} return
+
+	if {![Value recall,show]} return
+	if {[catch {Global recall,oop} recallOop] || $recallOop eq ""} return
+	if {[NSRecall::Info $recallOop hook] ne ""} return
+
+	set Priv(hoverSpirit) $sig
+	set name $Priv($hit,text)
+
+	if {$annoyance > 15} {
+		set state "furious"
+		set color [Value TERM_L_RED]
+	} elseif {$annoyance > 8} {
+		set state "angry"
+		set color [Value TERM_L_RED]
+	} elseif {$annoyance > 3} {
+		set state "annoyed"
+		set color [Value TERM_ORANGE]
+	} else {
+		set state "irritated"
+		set color [Value TERM_YELLOW]
+	}
+
+	set title "$name - [string totitle $state]"
+	set body "$name is currently \$(${color})${state}\$(/) (annoyance ${annoyance}) and will refuse favours until placated.\n\n"
+	append body "Wait for the spirit to calm down; this banner will disappear once $name is placated. "
+	append body "Calling on an annoyed spirit automatically fails, angers it further, and risks retribution.\n\n"
+	append body "Higher Charisma and Shaman skill reduce how much favours annoy spirits."
+
+	NSRecall::SetText $recallOop {icon none 0} $color $title $body
+	return
+}
+
 # NSStatus::SetColor --
 #
 #	Sets the color scheme for a message.
@@ -397,6 +558,11 @@ proc NSStatus::SetColor {status {type ""}} {
 	if {[string length $type]} {
 		if {$Priv($status,type) eq $type} return
 		set Priv($status,type) $type
+	}
+
+	# Custom spirit annoyance banners set their own severity colors in SetSpirit
+	if {$Priv($status,type) eq "spirit"} {
+		return
 	}
 	
 	# bad --> Bad
@@ -432,18 +598,19 @@ proc NSStatus::Arrange {resize} {
 	set row 0
 	foreach status $Priv(names) {
 		if {$Priv($status,showing)} {
-			if {$count} {
-				$widget itemconfigure $Priv($status,itemId) \
-					-x [expr {$count * $Priv(width)}] \
-					-y [expr {$row * $Priv(height)}]
-			} else {
-				$widget itemconfigure $Priv($status,itemId) \
-					-x 0 -y [expr {$row * $Priv(height)}]
-			}
+			set sx [expr {$count ? ($count * $Priv(width)) : 0}]
+			set sy [expr {$row * $Priv(height)}]
+			$widget itemconfigure $Priv($status,itemId) \
+				-x $sx -y $sy
+			set Priv($status,x) $sx
+			set Priv($status,y) $sy
 			if {[incr count] >= $Priv(numPerRow)} {
 				set count 0
 				incr row
 			}
+		} else {
+			set Priv($status,x) -1
+			set Priv($status,y) -1
 		}
 	}
 

@@ -817,7 +817,7 @@ proc NSHighScore::SetList {oop} {
 			set YYYY [string range $when 1 4]
 			set MM [string range $when 5 6]
 			set DD [string range $when 7 8]
-			set when $DD/$MM/$YYYY
+			set when $MM/$DD/$YYYY
 		} elseif {[string match {*/*/*} $when]} {
 			set MM [string range $when 0 1]
 			set DD [string range $when 3 4]
@@ -827,7 +827,7 @@ proc NSHighScore::SetList {oop} {
 			} else {
 				set YYYY 19$YY
 			}
-			set when $DD/$MM/$YYYY
+			set when $MM/$DD/$YYYY
 		}
 		NSList::SetTextEx $tree $item day $when
 		$tree item lastchild root $item
@@ -1069,7 +1069,7 @@ proc NSHighScore::FormatScore {oop index} {
 		set YYYY [string range $when 1 4]
 		set MM [string range $when 5 6]
 		set DD [string range $when 7 8]
-		set when $DD/$MM/$YYYY
+		set when $MM/$DD/$YYYY
 	} elseif {[string match {*/*/*} $when]} {
 		set MM [string range $when 0 1]
 		set DD [string range $when 3 4]
@@ -1079,7 +1079,7 @@ proc NSHighScore::FormatScore {oop index} {
 		} else {
 			set YYYY 19$YY
 		}
-		set when $DD/$MM/$YYYY
+		set when $MM/$DD/$YYYY
 	}
 
 	set gold [string trimleft $highscore(gold)]

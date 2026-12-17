@@ -1911,7 +1911,16 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		}
 
 		case IDX_MAX_DEPTH: /* max_depth */
+#if defined(CTHANGBANDTK)
+			{
+				int max_d = 0;
+				for (i = 0; i < MAX_CAVES; i++)
+					if (p_ptr->max_dlv[i] > max_d) max_d = p_ptr->max_dlv[i];
+				IntResult(interp, max_d);
+			}
+#else
 			IntResult(interp, p_ptr_max_depth);
+#endif
 			break; 
 
  		case IDX_NAME: /* name */
@@ -2028,7 +2037,22 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 					-1));
 			}
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK)
+			{
+				static const int cth_books[4] = {
+					TV_SORCERY_BOOK,
+					TV_THAUMATURGY_BOOK,
+					TV_CONJURATION_BOOK,
+					TV_NECROMANCY_BOOK
+				};
+				for (i = 0; i < 4; i++)
+				{
+					(void) angtk_tval_string(&cstr, cth_books[i]);
+					Tcl_ListObjAppendElement(interp, listObjPtr,
+						Tcl_NewStringObj((char *) cstr, -1));
+				}
+			}
+#elif defined(ZANGBANDTK)
 			if (p_ptr->realm1)
 			{
 				(void) angtk_tval_string(&cstr, p_ptr->realm1 + TV_LIFE_BOOK - 1);
@@ -2199,7 +2223,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_MAX_LEVEL: /* max_level */
+#if defined(CTHANGBANDTK)
+			IntResult(interp, cth_player_level());
+#else
 			IntResult(interp, p_ptr_max_lev);
+#endif
 			break;
 
 		case IDX_DISTURB: /* disturb */
@@ -2469,7 +2497,10 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 		case IDX_REALM1: /* realm1 */
 #if defined(CTHANGBANDTK)
-			StaticResult(interp, "None");
+			{
+				extern cptr cth_get_realm_name(int which);
+				StaticResult(interp, (char *) cth_get_realm_name(1));
+			}
 #else
 			StaticResult(interp, (char *) realm_names[p_ptr->realm1]);
 #endif
@@ -2477,7 +2508,10 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 		case IDX_REALM2: /* realm2 */
 #if defined(CTHANGBANDTK)
-			StaticResult(interp, "None");
+			{
+				extern cptr cth_get_realm_name(int which);
+				StaticResult(interp, (char *) cth_get_realm_name(2));
+			}
 #else
 			StaticResult(interp, (char *) realm_names[p_ptr->realm2]);
 #endif
@@ -2485,7 +2519,10 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 		case IDX_PATRON: /* patron */
 #if defined(CTHANGBANDTK)
-			StaticResult(interp, "None");
+			{
+				extern cptr cth_get_patron_name(void);
+				ExtToUtf_SetResult(interp, (char *) cth_get_patron_name());
+			}
 #else
 			ExtToUtf_SetResult(interp,
 				(char *) chaos_patrons[p_ptr->chaos_patron]);

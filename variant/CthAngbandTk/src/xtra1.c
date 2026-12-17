@@ -503,6 +503,32 @@ static void prt_spirit(void)
 	char	il[2];
 	byte plev = skill_set[SKILL_SHAMAN].value/2;
 	spirit_type	*s_ptr;
+#ifdef TNB
+	{
+		static u32b last_annoy[MAX_SPIRITS];
+		static bool initialized = FALSE;
+
+		if (!character_generated) return;
+
+		for (i = 0; i < MAX_SPIRITS; i++)
+		{
+			u32b cur_annoy;
+			s_ptr = &(spirits[i]);
+			cur_annoy = (s_ptr->pact && s_ptr->name[0]) ? s_ptr->annoyance : 0;
+			if (!initialized || last_annoy[i] != cur_annoy)
+			{
+				char idx_buf[8], ann_buf[16];
+				last_annoy[i] = cur_annoy;
+				sprintf(idx_buf, "%d", i);
+				sprintf(ann_buf, "%lu", (unsigned long)cur_annoy);
+				angtk_eval("NSStatus::SetSpirit", idx_buf,
+					s_ptr->name[0] ? s_ptr->name : "", ann_buf, NULL);
+			}
+		}
+		initialized = TRUE;
+		return;
+	}
+#endif
 	if(plev == 0) plev++;
 	put_str("Life", ROW_LIFE, COL_START);
 	put_str("Wild", ROW_WILD, COL_START);

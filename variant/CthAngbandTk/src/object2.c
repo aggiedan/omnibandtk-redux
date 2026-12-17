@@ -5595,7 +5595,7 @@ bool spell_okay(int spell, bool known, int school)
  * The strings in this function were extracted from the code in the
  * functions "do_cmd_cast()" and may be dated.
  */
-static void spell_info(char *p, int spell, int school)
+void spell_info(char *p, int spell, int school)
 {
 	/* Default */
 	strcpy(p, "");

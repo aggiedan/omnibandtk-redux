@@ -3134,7 +3134,11 @@ void init_angband(void)
 	note("[Initializing user pref files...]");
 
 	/* build a name for the basic 'help' index */
+#ifdef TNB
+	strcpy(syshelpfile, "help-win.txt");
+#else
 	sprintf(syshelpfile,"help-%s.txt",ANGBAND_SYS);
+#endif
 
 	/* Access the "basic" pref file */
 	strcpy(buf, "pref.prf");

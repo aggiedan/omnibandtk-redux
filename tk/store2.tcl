@@ -283,7 +283,10 @@ proc NSStore2::InitWindow {oop} {
 
 	if {[variant CTHANGBANDTK]} {
 		NSToolbar::AddTool $toolId \
-			-command "DoCommandIfAllowed r" -label [mc "Service"] -showlabel yes \
+			-command "DoCommandIfAllowed r" -label [mc "Service (r)"] -showlabel yes \
+			-showimage no -heightlabel 16
+		NSToolbar::AddTool $toolId \
+			-command "DoCommandIfAllowed z" -label [mc "Initiation/Magic (z)"] -showlabel yes \
 			-showimage no -heightlabel 16
 	}
 

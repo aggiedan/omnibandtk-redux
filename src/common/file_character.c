@@ -568,9 +568,13 @@ errr file_character(cptr name, bool full)
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
 #if defined(CTHANGBANDTK)
-	replace_sym("realm1", "None", FALSE);
-	replace_sym("realm2", "None", FALSE);
-	replace_sym("patron", "None", FALSE);
+	{
+		extern cptr cth_get_realm_name(int which);
+		extern cptr cth_get_patron_name(void);
+		replace_sym("realm1", cth_get_realm_name(1), FALSE);
+		replace_sym("realm2", cth_get_realm_name(2), FALSE);
+		replace_sym("patron", cth_get_patron_name(), FALSE);
+	}
 #else
 	replace_sym("realm1", realm_names[p_ptr->realm1], FALSE);
 	replace_sym("realm2", realm_names[p_ptr->realm2], FALSE);

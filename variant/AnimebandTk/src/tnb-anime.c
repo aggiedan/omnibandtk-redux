@@ -42,9 +42,35 @@ bool item_tester_hook_study(object_type *o_ptr)
 
 bool sense_chance(int *mage, int *warrior)
 {
-	*mage = 0;
-	*warrior = 0;
-	return FALSE;
+	int chance = p_ptr->lev;
+	int bonus;
+
+	if (p_ptr->stat_use[A_INT] > 18)
+	{
+		bonus = p_ptr->stat_use[A_INT] - 18;
+		chance += 15 + bonus / 20;
+	}
+	else
+	{
+		chance += p_ptr->stat_use[A_INT] - 8;
+	}
+
+	if (p_ptr->stat_use[A_WIS] > 18)
+	{
+		bonus = p_ptr->stat_use[A_WIS] - 18;
+		chance += 15 + bonus / 20;
+	}
+	else
+	{
+		chance += p_ptr->stat_use[A_WIS] - 8;
+	}
+
+	if (chance < 0) chance = 0;
+	if (chance > 100) chance = 100;
+
+	*mage = chance;
+	*warrior = chance;
+	return (p_ptr->lev >= 20) ? TRUE : FALSE;
 }
 
 void prepare_movie_hooks(void)
@@ -53,10 +79,47 @@ void prepare_movie_hooks(void)
 
 void anime_sound_bridge(int val)
 {
+	int snd = -1;
+
 	if (!use_sound) return;
-	if (val >= 0 && val < MSG_MAX)
+
+	switch (val)
 	{
-		sound(SNDGRP_EVENT, val, 0);
+		case MSG_HIT:             snd = SND_ATTACK_HIT; break;
+		case MSG_MISS:            snd = SND_ATTACK_MISS; break;
+		case MSG_FLEE:            snd = SND_STATE_AFRAID; break;
+		case MSG_DROP:            snd = SND_PACK_DROP; break;
+		case MSG_KILL:            snd = SND_MONSTER_DEATH; break;
+		case MSG_LEVEL:           snd = SND_EXPER_LEVEL_UP; break;
+		case MSG_DEATH:           snd = SND_CHARACTER_DEATH; break;
+		case MSG_STUDY:           snd = SND_SPELL_LEARN; break;
+		case MSG_TELEPORT:        snd = SND_SPELL_TELEPORT; break;
+		case MSG_SHOOT:           snd = SND_ATTACK_BOW; break;
+		case MSG_QUAFF:           snd = SND_USE_POTION; break;
+		case MSG_ZAP:             snd = SND_USE_ROD; break;
+		case MSG_WALK:            snd = SND_WALK; break;
+		case MSG_TPOTHER:         snd = SND_MONSTER_TELEPORT; break;
+		case MSG_HITWALL:         snd = SND_ACTION_FAILED; break;
+		case MSG_EAT:             snd = SND_USE_FOOD; break;
+		case MSG_STORE1:
+		case MSG_STORE2:          snd = SND_STORE_SELL_BAD; break;
+		case MSG_STORE3:
+		case MSG_STORE4:          snd = SND_STORE_SELL_GOOD; break;
+		case MSG_DIG:             snd = SND_TUNNEL_GRANITE; break;
+		case MSG_OPENDOOR:        snd = SND_OPEN; break;
+		case MSG_SHUTDOOR:        snd = SND_CLOSE; break;
+		case MSG_TPLEVEL:         snd = SND_DEPTH_JUMP; break;
+		case MSG_BELL:
+		case MSG_NOTHING_TO_OPEN:
+		case MSG_LOCKPICK_FAIL:   snd = SND_ACTION_FAILED; break;
+		case MSG_STAIRS:          snd = SND_DEPTH_DOWN; break;
+		case MSG_HITPOINT_WARN:   snd = SND_WARN_HITPOINT; break;
+		default: break;
+	}
+
+	if (snd >= 0)
+	{
+		sound(SNDGRP_EVENT, snd, 0);
 	}
 }
 

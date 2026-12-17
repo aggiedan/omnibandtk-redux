@@ -284,13 +284,35 @@ void macro_delete(int index)
 	macro__num--;
 }
 
-errr macro_dump(cptr fname)
+bool sense_chance(int *mage, int *warrior)
 {
-	(void)fname;
-	return 0;
-}
+	int chance = p_ptr->lev;
+	int bonus;
 
-int sense_chance(void)
-{
-	return 0;
+	if (p_ptr->stat_use[A_INT] > 18)
+	{
+		bonus = p_ptr->stat_use[A_INT] - 18;
+		chance += 15 + bonus / 20;
+	}
+	else
+	{
+		chance += p_ptr->stat_use[A_INT] - 8;
+	}
+
+	if (p_ptr->stat_use[A_WIS] > 18)
+	{
+		bonus = p_ptr->stat_use[A_WIS] - 18;
+		chance += 15 + bonus / 20;
+	}
+	else
+	{
+		chance += p_ptr->stat_use[A_WIS] - 8;
+	}
+
+	if (chance < 0) chance = 0;
+	if (chance > 100) chance = 100;
+
+	*mage = chance;
+	*warrior = chance;
+	return (p_ptr->lev >= 20) ? TRUE : FALSE;
 }
