@@ -5,6 +5,14 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### LDLBorg & Directed AI Borg Evolution
+- **LDLBorg (`ldl293` & `ldl410`):**
+  - Forked and adapted Dr. Andrew White's `apw292` APWBorg into **LDLBorg (`ldl293`)** for **AngbandTk `2.9.3`** (`variant/AngbandTk/borg/ldl293/`, selectable alongside classic `apw292` under **Options → Borg**), and added initial **LDLBorg (`ldl410`)** support for **CthAngbandTk `4.1.0`** (`variant/CthAngbandTk/borg/ldl410/` + `variant/CthAngbandTk/angband.def`).
+  - Added engine-score reward telemetry (`total_points()`), per-character JSONL ledger logging, Tk `borg.prf` option support in automated runs, in-place respawn on death (`LDLBORG_RESPAWN=1`), and exhaustive 2.9.3 point-buy birth optimization (`borg_bp_point_buy()` + `borg-birth.txt`).
+- **Two-Tier Directed AI Evolution Loop (`scripts/borg-evo/`, `scripts/borg-*.ps1`):**
+  - Built a local-Ollama-powered directed evolution harness for `ldl293` featuring a human-editable research agenda (`scripts/borg-evo/directives.md`, `D01`–`D10`), a persistent shared lab notebook (`scripts/borg-evo/knowledge.md`), and atomic C/config patching with automatic compiler-error repair (`scripts/borg-evo/BorgEvo.ps1`).
+  - Added an inner paired A/B trial runner (`scripts/borg-evolve.ps1`) that evaluates candidate changes against the champion from identical savefile snapshots, and an outer meta-reviewer (`scripts/borg-meta.ps1`) that updates race/class UCB-softmax bandit weights, distills insights, re-weights directives, and proposes new custom directives.
+
 ### DrangbandTk 2.9.9r1
 - **New Variant Port:** Ported **DrAngband `2.9.9`** (Aaron Mandelbaum, Tom Morton, and Dr. Andrew White's dragon-themed Angband variant, combining `ArchiveRL` source with `lib/` assets from Nick McConnell's `AngbandPlus` `DrAngband` branch) into `variant/DrangbandTk/`:
   - Adapted shared `src/common/` (`tnb.h`, `birth-tnb.c`, `debug.c`, `describe.c`, `file_character.c`, `interp1.c`, `interp2.c`, `mon_memory.c`, `r_info.c`, `savefile.c`, `setting.c`, `sound.h`, `struct.c`) and added `variant/DrangbandTk/src/tnb-drang.c` for DrAngband's 2.8.3/2.9.2 static race/class/magic tables (`race_info`, `class_info`, `magic_info`, `player_title`), embedded monster lore (`r_info[n]`), 6-argument `apply_magic()`, `drang_bg[]` 22-race birth history table, 1-arg `sound()` bridge, and `ANGBANDTK` compat option settings.

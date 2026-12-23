@@ -3111,3 +3111,11 @@ Mandelbaum, Tom Morton, and Dr. Andrew White) with 10 playable dragon races,
 Pixie/Yeek races, Wizard class, tnb-drang.c adapter, 58/58 TNB hooks, Tk
 keymap preferences, and updated About/help docs (11 playable variants total).
 .stop
+
+.date Wed Dec 23 03:05:00 -0600 2026
+.type feature
+Added LDLBorg (ldl293 for AngbandTk 2.9.3, forked from APWBorg by Dan Luera,
+and ldl410 for CthAngbandTk 4.1.0) with engine-score reward telemetry, in-place
+respawn, point-buy birth optimization, and a two-tier local-LLM Directed AI
+Borg Evolution harness (scripts/borg-evo/, borg-evolve.ps1, borg-meta.ps1).
+.stop
