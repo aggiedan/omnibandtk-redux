@@ -25,6 +25,8 @@ SET_PROPERTY (
      ZANGBANDTK
      TNB_BACKUP
      TNB_SQUELCH 
+     ALLOW_BORG
+     BORG_TK
      ${SDL_CFLAGS}
      ${TREECTRL_CFLAGS}
 )
@@ -52,7 +54,13 @@ SET_TARGET_PROPERTIES (zangband240_library
 	PROPERTIES
 	OUTPUT_NAME angband
 	PREFIX ""
+	LINK_INTERFACE_LIBRARIES ""
 )
+
+
+IF (MINGW OR CYGWIN)
+    SET_TARGET_PROPERTIES (zangband240_library PROPERTIES LINK_FLAGS "-Wl,--export-all-symbols")
+ENDIF (MINGW OR CYGWIN)
 
 TARGET_LINK_LIBRARIES (zangband240_library
     common
@@ -67,3 +75,5 @@ INSTALL (
 	TARGETS zangband240_library
 	RUNTIME DESTINATION variant/ZAngbandTk-2.4.0
 )
+
+ADD_SUBDIRECTORY (borg)

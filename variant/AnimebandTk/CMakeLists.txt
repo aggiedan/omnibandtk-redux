@@ -24,6 +24,8 @@ SET_PROPERTY (
      ${PLATFORM}
      ANGBANDTK
      ANIMEBANDTK
+     ALLOW_BORG
+     BORG_TK
      ${SDL_CFLAGS}
      ${TREECTRL_CFLAGS}
 )
@@ -51,7 +53,13 @@ SET_TARGET_PROPERTIES (animeband_library
 	PROPERTIES
 	OUTPUT_NAME angband
 	PREFIX ""
+	LINK_INTERFACE_LIBRARIES ""
 )
+
+
+IF (MINGW OR CYGWIN)
+    SET_TARGET_PROPERTIES (animeband_library PROPERTIES LINK_FLAGS "-Wl,--export-all-symbols")
+ENDIF (MINGW OR CYGWIN)
 
 TARGET_LINK_LIBRARIES (animeband_library
     common
@@ -66,3 +74,5 @@ INSTALL (
 	TARGETS animeband_library
 	RUNTIME DESTINATION variant/AnimebandTk
 )
+
+ADD_SUBDIRECTORY (borg)

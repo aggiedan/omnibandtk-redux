@@ -1,0 +1,17 @@
+{
+  "_comment": "Optional per-variant anchor overrides for scripts/borg-evo/directives.md (CthAngbandTk ldl410)",
+  "action_keys": ["U", "P", "h", "p"],
+  "directives": {
+    "D01": ["borg_check_explore", "borg_think"],
+    "D02": ["borg_check_combat", "borg_check_survival"],
+    "D03": ["borg_check_survival", "borg_check_combat"],
+    "D04": ["borg_auto_write_summary_and_exit", "borg_think"],
+    "D05": ["borg_check_rest", "borg_check_town", "borg_check_explore"],
+    "D07": ["borg_check_combat", "borg_check_spells"],
+    "D09": ["borg_reset_loop_history", "borg_think"],
+    "D10": ["borg_think"],
+    "D11": ["borg_check_survival", "borg_check_town"],
+    "D12": ["borg_check_combat", "borg_check_survival"],
+    "D13": ["borg_check_spells", "borg_check_combat", "borg_check_survival"]
+  }
+}

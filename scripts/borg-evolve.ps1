@@ -42,7 +42,7 @@ param(
     [double]$DeathPenalty = 0.0,
     [bool]$Respawn = $true,
     [int]$MaxDeaths = 50,
-    [int]$RepairAttempts = 2,
+    [int]$RepairAttempts = 3,
     [int]$CodeBudgetLines = 420
 )
 
@@ -160,6 +160,15 @@ for ($iter = 1; $iter -le $maxIters; $iter++) {
     $ledger = Read-EvoLedger $P
     $deathDigest = Get-EvoDeathDigest $ledger 10
     $knowledge = Get-EvoKnowledgeDigest $P 25
+    $sharedKnowledge = Get-EvoSharedKnowledgeDigest $P 10
+    $sharedBlock = if ($sharedKnowledge) {
+        "`nSHARED KNOWLEDGE FROM SISTER VARIANTS (adapt concepts to THIS variant's API; never copy raw symbols)`n$sharedKnowledge`n"
+    } else { '' }
+    $powersBlock = ''
+    if (($scopes -contains 'c') -and $P.PowersMd -and (Test-Path $P.PowersMd)) {
+        $pm = Read-EvoText $P.PowersMd
+        if ($pm) { $powersBlock = "`nEMPIRICALLY PROBED POWERS (observed in-game; call via borg_use_power(name, dir))`n$pm`n" }
+    }
     $champLine = if ($lastChamp) {
         "Current character: $($lastChamp.Race) $($lastChamp.Class) clvl $($lastChamp.CLvl), depth $($lastChamp.DLvl) (max $($lastChamp.MaxDLvl)), engine score $($lastChamp.Score). Champion gained $($lastChamp.Reward) score in its last ${Seconds}s trial (deaths $($lastChamp.Deaths), stuck-loops $($lastChamp.Loops))."
     } else { "No champion trial yet this session." }
@@ -181,7 +190,7 @@ $deathDigest
 
 KNOWLEDGE BASE (what has been tried; do not repeat failures)
 $knowledge
-
+$sharedBlock$powersBlock
 FAILED ATTEMPTS THIS SESSION
 $sessFail
 
@@ -195,9 +204,10 @@ Propose ONE coherent experiment that serves the directive and should raise engin
   * Do NOT invent functions, structs, or fields. Use ONLY symbols visible in FILE CONTEXT or this verified LDL293 API:
     - Player globals: `auto_chp`, `auto_mhp`, `auto_csp`, `auto_msp`, `auto_depth`, `auto_max_depth`, `auto_race`, `auto_class`, `avoidance`, `c_y`, `c_x`, `p_ptr->lev`, `p_ptr->exp`, `p_ptr->max_exp`, `p_ptr->depth`, `p_ptr->max_depth`, `total_points()`.
     - Valid `borg_skill[...]` indices: `BI_CLEVEL`, `BI_CDEPTH`, `BI_SPEED`, `BI_HP`, `BI_SP`, `BI_FOOD`, `BI_CUR_LITE`, `BI_ARMOR`, `BI_STR`, `BI_INT`, `BI_WIS`, `BI_DEX`, `BI_CON`, `BI_BLOWS`, `BI_RECALL` (there is NO `BI_CURHP`, `BI_MAXHP`, `BI_MAXDEPTH`, `BI_MAX_EXP`, `BI_ENERGY`, `borg_race`, or `borg_class`).
-    - `auto_kill` fields: `r_idx`, `known`, `awake` (NOT `asleep`), `confused`, `afraid`, `stunned`, `poisoned`, `x`, `y`, `speed`, `moves` (NOT `energy`), `ranged_attack`, `power` (HP), `level`, `when`.
+    - `auto_kill` fields (`auto_kills[1..auto_kills_nxt-1]`): `r_idx`, `known`, `awake` (NOT `asleep`), `confused`, `afraid`, `stunned`, `poisoned`, `x`, `y`, `speed`, `moves` (NOT `energy`), `ranged_attack`, `power` (HP), `level`, `when` (there is NO `avoidance` member on `auto_kill`; `avoidance` is a global).
     - `req_item` fields: `depth`, `item`, `number`. `monster_blow` fields: `method`, `effect`, `d_dice`, `d_side`.
-    - Helpers: `borg_los(y1, x1, y2, x2)` (NOT `borg_line_los`), `borg_projectable(y1, x1, y2, x2)`, `borg_danger(y, x, c)`, `borg_danger_aux(y, x, c, i)`, `borg_heal(int danger)` (takes 1 int arg!).
+    - Direction offsets: `ddy_ddd[8]`, `ddx_ddd[8]` (NOT `ddir_ddd`). Poison flags: `RBE_POISON` (blow effect), `RF4_BR_POIS`, `RF3_IM_POIS` (there is NO `RF3_POISON`).
+    - Helpers: `borg_los(y1, x1, y2, x2)` (NOT `borg_line_los`), `borg_projectable(y1, x1, y2, x2)`, `borg_danger(y, x, c)`, `borg_danger_aux(y, x, c, i)`, `borg_heal(int danger)` (takes 1 int arg!). Note: `borg_eat_food_any`, `borg_surrounded`, and `borg_happy_grid_bold` are `static` in `src/borg6.c` and cannot be called from other `.c` files.
 - In borg.prf keep exact syntax ("flag = TRUE" with spaces; existing REQ/POWER/FORMULA grammar).
 - Prefer changes whose effect would show up within a ${Seconds}s run.
 
@@ -249,14 +259,22 @@ $($ctx.ToString())
     $touchesC = @($applied.Files | Where-Object { $_ -match '\.[ch]$' }).Count -gt 0
 
     if ($touchesC) {
-        Write-Host "[Iter $iter] Compiling ($($applied.Files -join ', '))..." -ForegroundColor Cyan
-        $build = Invoke-EvoBuild $P
+        $syn = Test-EvoCEditSyntax $edits $P
+        if (-not $syn.Ok) {
+            Write-Warning "Pre-compile C check failed:`n$($syn.Errors)"
+            $build = [PSCustomObject]@{ Success = $false; Errors = $syn.Errors; Output = '' }
+        } else {
+            Write-Host "[Iter $iter] Compiling ($($applied.Files -join ', '))..." -ForegroundColor Cyan
+            $build = Invoke-EvoBuild $P
+        }
         $attempt = 0
         while (-not $build.Success -and $attempt -lt $RepairAttempts) {
             $attempt++
-            Write-Warning "Compile failed; asking model for a repair (attempt $attempt)."
-            Set-Content -Path (Join-Path $iterDir "compile-error-$attempt.txt") -Value $build.Output -Encoding UTF8
-            Undo-EvoEdits $P $applied
+            Write-Warning "Compile failed; asking model for a repair (attempt $attempt/$RepairAttempts)."
+            if ($build.Output) { Set-Content -Path (Join-Path $iterDir "compile-error-$attempt.txt") -Value $build.Output -Encoding UTF8 }
+            # Capture exact failing code snippets & header symbol hints BEFORE reverting edits
+            $errCtx = if ($applied.Ok -and $build.Output) { Get-EvoCompileErrorContext $P $build.Output } else { '' }
+            if ($applied.Ok) { Undo-EvoEdits $P $applied }
             $repairPrompt = @"
 Your previous edits for directive [$($d.Id)] failed to compile.
 
@@ -268,15 +286,18 @@ $(($edits | ConvertTo-Json -Depth 5))
 COMPILER ERRORS:
 $($build.Errors)
 
+$errCtx
+
 REMINDER (strict C89 + real LDL293 symbols):
-- Declare all locals at block start (no `for (int i = ...)`).
-- If the error says `expected identifier or '(' before ...`, you added an extra `}` or dropped a `{` -- verify `{` and `}` counts match between `find` and `replace`.
-- Real globals: `auto_chp`, `auto_mhp`, `auto_csp`, `auto_msp`, `auto_depth`, `auto_max_depth`, `auto_race`, `auto_class`, `avoidance`, `c_y`, `c_x`, `p_ptr->max_exp`, `total_points()`.
-- Real `auto_kill` fields: `awake`, `speed`, `moves`, `power`, `level`, `x`, `y`, `r_idx`.
-- Real helpers: `borg_los(y1,x1,y2,x2)`, `borg_projectable(y1,x1,y2,x2)`, `borg_heal(int danger)`.
+- Declare all locals at the start of their `{ ... }` block (NEVER `for (int i = ...)`).
+- Keep `{` and `}` counts balanced between `find` and `replace` (never leave an extra `}` or missing `{`).
+- Real globals: `auto_chp`, `auto_mhp`, `auto_csp`, `auto_msp`, `auto_depth`, `auto_max_depth`, `auto_race`, `auto_class`, `avoidance`, `c_y`, `c_x`, `ddy_ddd`, `ddx_ddd`, `p_ptr->max_exp`, `total_points()`.
+- Real `auto_kill` fields: `awake`, `speed`, `moves`, `power`, `level`, `x`, `y`, `r_idx` (NO `asleep`, NO `avoidance`).
+- Real helpers: `borg_los(y1,x1,y2,x2)`, `borg_projectable(y1,x1,y2,x2)`, `borg_heal(int danger)`. (`borg_eat_food_any`, `borg_surrounded`, `borg_happy_grid_bold` are `static` in `src/borg6.c`.)
 
 The files have been restored to their ORIGINAL content (the FILE CONTEXT below). Return a corrected, complete edit list
-against the ORIGINAL text, same JSON shape: {"hypothesis": "...", "rationale": "...", "edits": [...]}.
+against the ORIGINAL text (copy "find" verbatim from FILE CONTEXT, NOT from the failing snippet above), same JSON shape:
+{"hypothesis": "...", "rationale": "...", "edits": [...]}.
 
 FILE CONTEXT
 $($ctx.ToString())
@@ -287,11 +308,20 @@ $($ctx.ToString())
                 $plan2 = ConvertFrom-EvoLlmJson $raw2
                 $edits = @($plan2.edits)
                 $applied = Invoke-EvoApplyEdits -P $P -Edits $edits -Scopes $scopes -BackupDir (Join-Path $iterDir "backup-r$attempt") -ContextText ($ctx.ToString())
-                if (-not $applied.Ok) { $build = [PSCustomObject]@{ Success = $false; Errors = "repair patch rejected: $($applied.Error)"; Output = '' }; break }
+                if (-not $applied.Ok) {
+                    $build = [PSCustomObject]@{ Success = $false; Errors = "repair patch rejected: $($applied.Error)"; Output = '' }
+                    continue
+                }
+                $syn2 = Test-EvoCEditSyntax $edits $P
+                if (-not $syn2.Ok) {
+                    $build = [PSCustomObject]@{ Success = $false; Errors = $syn2.Errors; Output = '' }
+                    continue
+                }
                 $build = Invoke-EvoBuild $P
             } catch {
-                $build = [PSCustomObject]@{ Success = $false; Errors = "repair failed: $($_.Exception.Message)"; Output = '' }
-                break
+                $applied = [PSCustomObject]@{ Ok = $false; Files = @(); Backups = @{} }
+                $build = [PSCustomObject]@{ Success = $false; Errors = "repair JSON/model error: $($_.Exception.Message)"; Output = '' }
+                continue
             }
         }
         if (-not $build.Success) {

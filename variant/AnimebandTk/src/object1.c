@@ -639,7 +639,7 @@ void reset_visuals(bool unused)
 		process_pref_file("font.prf");
 	}
 
-#ifdef ALLOW_BORG_GRAPHICS
+#if defined(ALLOW_BORG_GRAPHICS) && !defined(BORG_TK)
 	/* Initialize the translation table for the borg */
 	init_translate_visuals();
 #endif /* ALLOW_BORG_GRAPHICS */

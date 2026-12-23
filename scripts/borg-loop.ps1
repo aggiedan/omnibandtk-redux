@@ -40,6 +40,9 @@ param(
     # Lineage ledger (JSONL) receiving birth/death/snapshot records
     [string]$Ledger = "",
 
+    # Empirical power-probe log (JSONL) receiving observed racial/class action probes
+    [string]$PowersLog = "",
+
     # Stop the run after this many deaths (respawn mode)
     [int]$MaxDeaths = 50,
 
@@ -67,6 +70,10 @@ if ($Build) {
         "AngbandTk"        = "angband_library"
         "AnimebandTk"      = "animeband_library"
         "CthAngbandTk"     = "cthangbandtk_library"
+        "D11AngbandTk"     = "d11angbandtk_library"
+        "DiscbandTk"       = "discbandtk_library"
+        "DrangbandTk"      = "drangbandtk_library"
+        "EyAngbandTk"      = "eyangbandtk_library"
         "KAngbandTk"       = "kangband_library"
         "OAngbandTk"       = "oangband_library"
         "ZAngbandTk"       = "zangband_library"
@@ -154,6 +161,12 @@ if ([string]::IsNullOrWhiteSpace($Ledger)) {
 } else {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Ledger) | Out-Null
     $env:LDLBORG_LEDGER = $Ledger
+}
+if ([string]::IsNullOrWhiteSpace($PowersLog)) {
+    Remove-Item Env:\LDLBORG_POWERS_LOG -ErrorAction SilentlyContinue
+} else {
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $PowersLog) | Out-Null
+    $env:LDLBORG_POWERS_LOG = $PowersLog
 }
 
 $proc = Start-Process -FilePath $exePath -ArgumentList $argsList -WorkingDirectory $InstallOut -PassThru

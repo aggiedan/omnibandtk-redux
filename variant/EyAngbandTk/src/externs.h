@@ -918,7 +918,9 @@ extern void do_cmd_debug(void);
 #ifdef ALLOW_BORG
 
 /* Borg.c */
+#if defined(ALLOW_BORG) && !defined(BORG_TK)
 extern void do_cmd_borg(void);
+#endif
 # ifdef ALLOW_BORG_GRAPHICS
 extern void init_translate_visuals(void);
 # endif /* ALLOW_BORG_GRAPHICS */

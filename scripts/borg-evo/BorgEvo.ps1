@@ -15,26 +15,37 @@ $script:EvoClasses = @('Warrior','Mage','Priest','Rogue','Ranger','Paladin')
 # Paths / IO
 # ---------------------------------------------------------------------------
 function Get-EvoPaths([string]$RepoRoot, [string]$Variant, [string]$Borg, [string]$StateDir) {
-    if ([string]::IsNullOrWhiteSpace($StateDir)) { $StateDir = Join-Path $RepoRoot 'borg-runs\evo-state' }
+    if ([string]::IsNullOrWhiteSpace($StateDir)) {
+        if ($Variant -eq 'AngbandTk' -and $Borg -eq 'ldl293') {
+            $StateDir = Join-Path $RepoRoot 'borg-runs\evo-state'
+        } else {
+            $StateDir = Join-Path $RepoRoot "borg-runs\evo-state-$Variant-$Borg"
+        }
+    }
     New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
+    $borgDir = Join-Path $RepoRoot "variant\$Variant\borg\$Borg"
     $p = [ordered]@{
-        RepoRoot       = $RepoRoot
-        Variant        = $Variant
-        Borg           = $Borg
-        BorgDir        = Join-Path $RepoRoot "variant\$Variant\borg\$Borg"
-        InstallBorgDir = Join-Path $RepoRoot "install-out\variant\$Variant\borg\$Borg"
-        BuildDll       = Join-Path $RepoRoot "build-out\variant\$Variant\borg\$Borg\borg.dll"
-        StateDir       = $StateDir
-        Ledger         = Join-Path $StateDir 'ledger.jsonl'
-        ChampionDir    = Join-Path $StateDir 'champion'
-        CandidateDir   = Join-Path $StateDir 'candidate'
-        DirectiveState = Join-Path $StateDir 'directive-state.json'
-        Tried          = Join-Path $StateDir 'tried-patches.json'
-        Scoreboard     = Join-Path $StateDir 'scoreboard.jsonl'
-        RaceClassMd    = Join-Path $StateDir 'race-class.md'
-        Directives     = Join-Path $RepoRoot 'scripts\borg-evo\directives.md'
-        Knowledge      = Join-Path $RepoRoot 'scripts\borg-evo\knowledge.md'
-        LoopScript     = Join-Path $RepoRoot 'scripts\borg-loop.ps1'
+        RepoRoot        = $RepoRoot
+        Variant         = $Variant
+        Borg            = $Borg
+        BorgDir         = $borgDir
+        InstallBorgDir  = Join-Path $RepoRoot "install-out\variant\$Variant\borg\$Borg"
+        BuildDll        = Join-Path $RepoRoot "build-out\variant\$Variant\borg\$Borg\borg.dll"
+        StateDir        = $StateDir
+        Ledger          = Join-Path $StateDir 'ledger.jsonl'
+        ChampionDir     = Join-Path $StateDir 'champion'
+        CandidateDir    = Join-Path $StateDir 'candidate'
+        DirectiveState  = Join-Path $StateDir 'directive-state.json'
+        Tried           = Join-Path $StateDir 'tried-patches.json'
+        Scoreboard      = Join-Path $StateDir 'scoreboard.jsonl'
+        RaceClassMd     = Join-Path $StateDir 'race-class.md'
+        PowersObserved  = Join-Path $StateDir 'powers-observed.jsonl'
+        PowersMd        = Join-Path $StateDir 'powers.md'
+        VariantAnchors  = Join-Path $borgDir 'evo-anchors.json'
+        Directives      = Join-Path $RepoRoot 'scripts\borg-evo\directives.md'
+        Knowledge       = Join-Path $RepoRoot 'scripts\borg-evo\knowledge.md'
+        SharedKnowledge = Join-Path $RepoRoot 'scripts\borg-evo\shared-knowledge.md'
+        LoopScript      = Join-Path $RepoRoot 'scripts\borg-loop.ps1'
     }
     return [PSCustomObject]$p
 }
@@ -75,8 +86,182 @@ function Invoke-EvoBuild($P) {
         Pop-Location
     }
     $text = ($out | ForEach-Object { "$_" }) -join "`n"
-    $errs = @($text -split "`n" | Where-Object { $_ -match 'error|undefined reference' } | Select-Object -First 8)
-    return [PSCustomObject]@{ Success = $ok; Output = $text; Errors = ($errs -join "`n") }
+    $rawErrs = @($text -split "`n" | Where-Object { $_ -match '\berror:|undefined reference' })
+    $dedup = New-Object System.Collections.Generic.List[string]
+    $counts = @{}
+    $order = New-Object System.Collections.Generic.List[string]
+    foreach ($ln in $rawErrs) {
+        $norm = ($ln -replace ':\d+:\d+:', ':L:C:').Trim()
+        if (-not $counts.ContainsKey($norm)) {
+            $counts[$norm] = [PSCustomObject]@{ First = $ln.Trim(); Count = 1 }
+            $order.Add($norm)
+        } else {
+            $counts[$norm].Count++
+        }
+    }
+    foreach ($k in ($order | Select-Object -First 12)) {
+        $entry = $counts[$k]
+        if ($entry.Count -gt 1) { $dedup.Add("$($entry.First)  [+$($entry.Count - 1) more identical]") }
+        else { $dedup.Add($entry.First) }
+    }
+    return [PSCustomObject]@{ Success = $ok; Output = $text; Errors = ($dedup -join "`n") }
+}
+
+# ---------------------------------------------------------------------------
+# C syntax pre-flight & compiler-error context extraction (for LLM repair)
+# ---------------------------------------------------------------------------
+function Get-EvoCBraceDelta([string]$Code) {
+    $clean = [regex]::Replace($Code, '/\*[\s\S]*?\*/', ' ')
+    $clean = [regex]::Replace($clean, '//[^\n]*', '')
+    $clean = [regex]::Replace($clean, '"(\\.|[^"\\])*"', '""')
+    $clean = [regex]::Replace($clean, "'(\\.|[^'\\])*'", "''")
+    $delta = 0
+    foreach ($ch in $clean.ToCharArray()) {
+        if ($ch -eq '{') { $delta++ }
+        elseif ($ch -eq '}') { $delta-- }
+    }
+    return $delta
+}
+
+function Test-EvoCEditSyntax($Edits, $P) {
+    $issues = New-Object System.Collections.Generic.List[string]
+    foreach ($ed in @($Edits)) {
+        $rel = Resolve-EvoRelPath ([string]$ed.file) $P
+        if ($rel -notmatch '\.[ch]$') { continue }
+        $find = ([string]$ed.find).Replace("`r`n", "`n")
+        $repl = ([string]$ed.replace).Replace("`r`n", "`n")
+        $df = Get-EvoCBraceDelta $find
+        $dr = Get-EvoCBraceDelta $repl
+        if ($df -ne $dr) {
+            $issues.Add("${rel}: brace mismatch -- 'find' has net $df braces ('{' minus '}'), but 'replace' has net $dr. Check every '{' and '}' in your replacement.")
+        }
+        # Catch C99 for-loop initial declarations (borg_ldl293 compiles with -std=gnu89)
+        $forPat = '\bfor\s*\(\s*(?:int|s16b|s32b|u16b|u32b|byte|bool|double|float|char|long|short|unsigned|signed|size_t)\s+[A-Za-z_]'
+        foreach ($ln in ($repl -split "`n")) {
+            if ($ln -match $forPat -and $find -notmatch [regex]::Escape($ln.Trim())) {
+                $issues.Add("${rel}: C89 violation -- move loop variable declaration out of 'for (...)' to the top of its '{ ... }' block: $($ln.Trim())")
+                break
+            }
+        }
+    }
+    return [PSCustomObject]@{ Ok = ($issues.Count -eq 0); Errors = ($issues -join "`n") }
+}
+
+# Build a compact diagnostic bundle from the CURRENT (failing, pre-undo) files + real headers.
+function Get-EvoCompileErrorContext($P, [string]$BuildOutput) {
+    if ([string]::IsNullOrWhiteSpace($BuildOutput)) { return '' }
+    $sb = New-Object System.Text.StringBuilder
+    $srcDir = Join-Path $P.BorgDir 'src'
+    $varSrcDir = Join-Path $P.RepoRoot "variant\$($P.Variant)\src"
+
+    # 1. Numbered code snippets around failing lines (max 4 unique file+line clusters)
+    $locs = New-Object System.Collections.Generic.List[object]
+    $seenLoc = @{}
+    foreach ($m in [regex]::Matches($BuildOutput, '(?m)([A-Za-z]:[^:\r\n]+\.[ch]):(\d+):\d+:\s*error:\s*(.+)$')) {
+        $fp = $m.Groups[1].Value.Trim()
+        $ln = [int]$m.Groups[2].Value
+        $bucket = "$fp|$([int]($ln / 8))"
+        if ($seenLoc.ContainsKey($bucket)) { continue }
+        $seenLoc[$bucket] = $true
+        $locs.Add([PSCustomObject]@{ Path = $fp; Line = $ln; Msg = $m.Groups[3].Value.Trim() })
+        if ($locs.Count -ge 4) { break }
+    }
+    if ($locs.Count -gt 0) {
+        [void]$sb.AppendLine('FAILING CODE SNIPPETS (from your edited file, before revert):')
+        foreach ($loc in $locs) {
+            if (-not (Test-Path $loc.Path)) { continue }
+            $lines = [System.IO.File]::ReadAllLines($loc.Path, $script:Utf8NoBom)
+            $s = [Math]::Max(0, $loc.Line - 6)
+            $e = [Math]::Min($lines.Count - 1, $loc.Line + 5)
+            $leaf = Split-Path -Leaf $loc.Path
+            [void]$sb.AppendLine("--- src/$leaf around line $($loc.Line) ($($loc.Msg)) ---")
+            for ($i = $s; $i -le $e; $i++) {
+                $mark = if (($i + 1) -eq $loc.Line) { '>>>' } else { '   ' }
+                [void]$sb.AppendLine(('{0} {1,5}: {2}' -f $mark, ($i + 1), $lines[$i]))
+            }
+        }
+    }
+
+    # 2. Automatic header/symbol lookup for missing members, undeclared identifiers, and static functions
+    $hints = New-Object System.Collections.Generic.List[string]
+    $hdrFiles = @()
+    if (Test-Path $srcDir) { $hdrFiles += @(Get-ChildItem $srcDir -Filter 'borg*.h' -ErrorAction SilentlyContinue) }
+    foreach ($vh in @('types.h', 'defines.h', 'externs.h')) {
+        $p2 = Join-Path $varSrcDir $vh
+        if (Test-Path $p2) { $hdrFiles += (Get-Item $p2) }
+    }
+
+    # 2a. Struct member errors: "'auto_kill' has no member named 'asleep'"
+    $seenStruct = @{}
+    foreach ($m in [regex]::Matches($BuildOutput, "'([A-Za-z_][A-Za-z0-9_]*)'\s+has no member named\s+'([A-Za-z_][A-Za-z0-9_]*)'")) {
+        $st = $m.Groups[1].Value
+        if ($seenStruct.ContainsKey($st)) { continue }
+        $seenStruct[$st] = $true
+        foreach ($hf in $hdrFiles) {
+            $ht = Read-EvoText $hf.FullName
+            if (-not $ht) { continue }
+            $sm = [regex]::Match($ht, "(?s)struct\s+$st\s*\{[^\}]{1,2500}\}\s*;")
+            if (-not $sm.Success) { $sm = [regex]::Match($ht, "(?s)typedef\s+struct\s+[A-Za-z0-9_]*\s*\{[^\}]{1,2500}\}\s*$st\s*;") }
+            if ($sm.Success) {
+                $bodyLines = @($sm.Value -split "`r?`n" | Select-Object -First 32)
+                $hints.Add("Actual definition of '$st' (from $($hf.Name)):`n" + ($bodyLines -join "`n"))
+                break
+            }
+        }
+    }
+
+    # 2b. Undeclared identifiers: "'RF3_POISON' undeclared"
+    $seenSym = @{}
+    foreach ($m in [regex]::Matches($BuildOutput, "'([A-Za-z_][A-Za-z0-9_]*)'\s+undeclared")) {
+        $sym = $m.Groups[1].Value
+        if ($sym.Length -lt 3 -or $seenSym.ContainsKey($sym)) { continue }
+        $seenSym[$sym] = $true
+        $parts = @($sym -split '_' | Where-Object { $_.Length -ge 2 })
+        $prefix = if ($parts.Count -ge 2) { $parts[0] + '_' } else { '' }
+        $stem = if ($parts.Count -ge 2) { $parts[$parts.Count - 1] } elseif ($sym.Length -ge 4) { $sym.Substring(0, [Math]::Min(6, $sym.Length)) } else { $sym }
+        $shortStem = if ($stem.Length -ge 4) { $stem.Substring(0, 4) } else { $stem }
+        $matches = @()
+        # Prefer same-prefix matches (e.g. RF3_*, BI_*) first, then broader stem matches
+        if ($prefix) {
+            foreach ($hf in $hdrFiles) {
+                $found = Select-String -Path $hf.FullName -Pattern ("(#define|extern)\s+[^\r\n]*" + [regex]::Escape($prefix) + "[^\r\n]*" + [regex]::Escape($shortStem)) -ErrorAction SilentlyContinue | Select-Object -First 4
+                foreach ($x in $found) { $matches += "  [$($hf.Name)] $($x.Line.Trim())" }
+                if ($matches.Count -ge 6) { break }
+            }
+        }
+        if ($matches.Count -lt 6) {
+            foreach ($hf in $hdrFiles) {
+                $found = Select-String -Path $hf.FullName -Pattern ("(#define|extern)\s+[^\r\n]*" + [regex]::Escape($stem)) -ErrorAction SilentlyContinue | Select-Object -First 4
+                foreach ($x in $found) {
+                    $lineOut = "  [$($hf.Name)] $($x.Line.Trim())"
+                    if ($matches -notcontains $lineOut) { $matches += $lineOut }
+                }
+                if ($matches.Count -ge 8) { break }
+            }
+        }
+        if ($matches.Count -gt 0) {
+            $hints.Add("Real symbols related to '$sym' (do NOT invent '$sym'):`n" + (($matches | Select-Object -First 8) -join "`n"))
+        }
+    }
+
+    # 2c. Linker undefined reference: check if function is static in another borg*.c
+    $seenRef = @{}
+    foreach ($m in [regex]::Matches($BuildOutput, "undefined reference to [``'""]([A-Za-z_][A-Za-z0-9_]*)[``'""]")) {
+        $fn = $m.Groups[1].Value
+        if ($seenRef.ContainsKey($fn)) { continue }
+        $seenRef[$fn] = $true
+        $hit = Select-String -Path (Join-Path $srcDir 'borg*.c') -Pattern ("^\s*static\s+[^\r\n]*\b" + [regex]::Escape($fn) + "\s*\(") -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($hit) {
+            $hints.Add("'$fn' is declared 'static' in src/$(Split-Path -Leaf $hit.Path) (line $($hit.LineNumber)) -- you CANNOT call it from another .c file.")
+        }
+    }
+
+    if ($hints.Count -gt 0) {
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine('VERIFIED CODEBASE HINTS FOR THESE ERRORS:')
+        foreach ($h in $hints) { [void]$sb.AppendLine($h) }
+    }
+    return $sb.ToString().TrimEnd()
 }
 
 # Snapshot the built DLL + data files into an artifact directory (champion/candidate)
@@ -202,6 +387,23 @@ function Get-EvoFunctionContext($P, [string]$Name, [int]$MaxLines = 160, [int]$S
                 $off = if ($span -gt 0) { [int](($Seed * [Math]::Max(1, [int]($MaxLines * 0.6))) % ($span + 1)) } else { 0 }
                 $s = $i + $off; $e = $s + $MaxLines - 1
                 $note = " (window of a $total-line function; other parts shown in other iterations)"
+                # When windowed mid-function, include the signature & local declarations as reference so the LLM sees what's in scope
+                if ($off -gt 0) {
+                    $sigEnd = $i
+                    $seenOpen = $false
+                    for ($k = $i; $k -lt [Math]::Min($s, $i + 35); $k++) {
+                        $tl = $lines[$k].Trim()
+                        if ($tl -match '\{') { $seenOpen = $true }
+                        if ($seenOpen -and $k -gt $i + 1 -and ($tl -eq '' -or $tl -match '^(if|for|while|switch|return|borg_|/\* Note|/\* Examine|/\* Check)\b')) {
+                            $sigEnd = $k - 1
+                            break
+                        }
+                        $sigEnd = $k
+                    }
+                    $sigBlock = "/* [REFERENCE ONLY -- function signature & locals, lines $($i + 1)-$($sigEnd + 1); edit only the window below] */`n" + ($lines[$i..$sigEnd] -join "`n") + "`n/* ... (lines $($sigEnd + 2)-$s omitted) ... */`n"
+                    $hdr = "=== FILE: src/$($f.Name) -- function $Name, lines $($s + 1)-$($e + 1)$note ==="
+                    return $hdr + "`n" + $sigBlock + ($lines[$s..$e] -join "`n") + "`n"
+                }
             }
             $hdr = "=== FILE: src/$($f.Name) -- function $Name, lines $($s + 1)-$($e + 1)$note ==="
             return $hdr + "`n" + ($lines[$s..$e] -join "`n") + "`n"
@@ -461,7 +663,22 @@ function Get-EvoDirectives($P) {
             foreach ($d in $list) { if ($d.Id -eq $prop.Name) { $d.Weight = [double]$prop.Value } }
         }
     }
-    return @($list | Where-Object { $_.Status -eq 'active' -and $_.Weight -gt 0 })
+    # Optional per-variant anchor overrides (variant/<Variant>/borg/<Borg>/evo-anchors.json)
+    if ($P.VariantAnchors -and (Test-Path $P.VariantAnchors)) {
+        try {
+            $va = Get-Content $P.VariantAnchors -Raw | ConvertFrom-Json
+            if ($va.directives) {
+                foreach ($prop in $va.directives.PSObject.Properties) {
+                    foreach ($d in $list) {
+                        if ($d.Id -eq $prop.Name) { $d.Anchors = @($prop.Value | ForEach-Object { [string]$_ }) }
+                    }
+                }
+            }
+        } catch {}
+    }
+    # Only activate D13 (innate powers) when this variant has empirically observed powers
+    $hasPowers = ($P.PowersObserved -and (Test-Path $P.PowersObserved) -and (Get-Item $P.PowersObserved).Length -gt 0)
+    return @($list | Where-Object { $_.Status -eq 'active' -and $_.Weight -gt 0 -and ($_.Id -ne 'D13' -or $hasPowers) })
 }
 
 function Select-EvoDirective($Directives, [string]$ForceId, [string]$FocusId, $Recent) {
@@ -561,6 +778,163 @@ function Get-EvoKnowledgeDigest($P, [int]$TailLines = 25) {
 }
 
 # ---------------------------------------------------------------------------
+# Cross-variant shared knowledge (code-free, zero-dependency transfer)
+# ---------------------------------------------------------------------------
+function Test-EvoSharedInsightClean([string]$Text) {
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $false }
+    if ($Text.Length -lt 20 -or $Text.Length -gt 320) { return $false }
+    # Reject variant-specific C symbols, struct derefs, file paths, or borg.prf item/formula IDs
+    if ($Text -match '\b(BI_[A-Z0-9_]+|RF\d_[A-Z0-9_]+|RBE_[A-Z0-9_]+|SV_[A-Z0-9_]+|TV_[A-Z0-9_]+|ITEM\d+|FORMULA\d+|POWER_CLASS\d+|REQ_CLASS\d+)\b') { return $false }
+    if ($Text -match 'src/borg[a-z0-9_]*\.[ch]|->') { return $false }
+    return $true
+}
+
+function Add-EvoSharedKnowledge($P, [string]$Insight) {
+    if (-not $P.SharedKnowledge) { return $false }
+    $clean = ($Insight -replace '\s+', ' ').Trim()
+    if (-not (Test-EvoSharedInsightClean $clean)) { return $false }
+    $stamp = Get-Date -Format 'yyyy-MM-dd'
+    $line = "- [$($P.Variant) $stamp] $clean"
+    $key = Get-EvoKnowledgeKey $line
+    if (-not (Test-Path $P.SharedKnowledge)) {
+        Write-EvoText $P.SharedKnowledge "# Cross-Variant Borg Evolution Shared Knowledge`n`n## Shared Principles`n"
+    }
+    $existing = @(Get-Content $P.SharedKnowledge -ErrorAction SilentlyContinue)
+    foreach ($r in $existing) {
+        if ($r -match '^- ' -and (Get-EvoKnowledgeKey $r) -eq $key) { return $false }
+    }
+    Add-Content -Path $P.SharedKnowledge -Value $line -Encoding UTF8
+    return $true
+}
+
+function Invoke-EvoCompactSharedKnowledge($P, [int]$MaxItems = 25) {
+    if (-not $P.SharedKnowledge -or -not (Test-Path $P.SharedKnowledge)) { return }
+    $all = @(Get-Content $P.SharedKnowledge)
+    $cut = [Array]::IndexOf($all, '## Shared Principles')
+    if ($cut -lt 0 -or $cut -ge $all.Count - 1) { return }
+    $header = @($all[0..$cut])
+    $body = @($all[($cut + 1)..($all.Count - 1)] | Where-Object { $_ -match '^- ' })
+    $kept = Select-EvoUniqueTail $body $MaxItems
+    Write-EvoText $P.SharedKnowledge ((@($header) + $kept) -join "`n") + "`n"
+}
+
+function Get-EvoSharedKnowledgeDigest($P, [int]$MaxItems = 12) {
+    if (-not $P.SharedKnowledge -or -not (Test-Path $P.SharedKnowledge)) { return '' }
+    $all = @(Get-Content $P.SharedKnowledge)
+    $cut = [Array]::IndexOf($all, '## Shared Principles')
+    $body = if ($cut -ge 0 -and $cut + 1 -lt $all.Count) { @($all[($cut + 1)..($all.Count - 1)] | Where-Object { $_ -match '^- ' }) } else { @($all | Where-Object { $_ -match '^- ' }) }
+    if ($body.Count -eq 0) { return '' }
+    $tail = Select-EvoUniqueTail $body $MaxItems
+    return ($tail -join "`n")
+}
+
+# ---------------------------------------------------------------------------
+# Cross-variant directive prioritization (read-only sibling scoreboard scan)
+# ---------------------------------------------------------------------------
+function Get-EvoSiblingDirectiveSummary($P) {
+    $runsRoot = Join-Path $P.RepoRoot 'borg-runs'
+    $curResolved = (Resolve-Path $P.StateDir -ErrorAction SilentlyContinue)
+    $curPath = if ($curResolved) { $curResolved.Path.TrimEnd('\').ToLowerInvariant() } else { $P.StateDir.TrimEnd('\').ToLowerInvariant() }
+    $byDir = @{}
+    $siblings = @()
+    if (Test-Path $runsRoot) {
+        foreach ($d in (Get-ChildItem $runsRoot -Directory -Filter 'evo-state*' -ErrorAction SilentlyContinue)) {
+            if ($d.FullName.TrimEnd('\').ToLowerInvariant() -eq $curPath) { continue }
+            $sbPath = Join-Path $d.FullName 'scoreboard.jsonl'
+            if (-not (Test-Path $sbPath)) { continue }
+            $siblings += $d.Name
+            foreach ($line in [System.IO.File]::ReadLines($sbPath)) {
+                if ([string]::IsNullOrWhiteSpace($line)) { continue }
+                try {
+                    $row = $line | ConvertFrom-Json
+                    $id = [string]$row.directive
+                    if ($id -notmatch '^D\d+$') { continue }
+                    if (-not $byDir.ContainsKey($id)) { $byDir[$id] = [PSCustomObject]@{ Id = $id; Trials = 0; Kept = 0 } }
+                    $byDir[$id].Trials++
+                    if ($row.accepted) { $byDir[$id].Kept++ }
+                } catch {}
+            }
+        }
+    }
+    if ($byDir.Count -eq 0) {
+        return [PSCustomObject]@{ Siblings = @(); Text = '(no sister-variant scoreboards yet)'; Boosts = @{} }
+    }
+    $lines = New-Object System.Collections.Generic.List[string]
+    $boosts = @{}
+    foreach ($entry in ($byDir.Values | Sort-Object { if ($_.Trials -gt 0) { $_.Kept / $_.Trials } else { 0 } } -Descending)) {
+        $rate = if ($entry.Trials -gt 0) { [Math]::Round(100.0 * $entry.Kept / $entry.Trials, 1) } else { 0.0 }
+        $lines.Add("- $($entry.Id): $($entry.Kept)/$($entry.Trials) kept ($rate%) across sister variants")
+        if ($entry.Kept -ge 2 -and $rate -ge 25.0) { $boosts[$entry.Id] = 1.5 }
+    }
+    return [PSCustomObject]@{ Siblings = $siblings; Text = ($lines -join "`n"); Boosts = $boosts }
+}
+
+# ---------------------------------------------------------------------------
+# Empirical power probing digest (powers-observed.jsonl -> powers.md)
+# ---------------------------------------------------------------------------
+function Update-EvoPowersDigest($P) {
+    if (-not $P.PowersObserved -or -not (Test-Path $P.PowersObserved)) { return '' }
+    $groups = @{}
+    foreach ($line in [System.IO.File]::ReadLines($P.PowersObserved)) {
+        if ([string]::IsNullOrWhiteSpace($line)) { continue }
+        try { $r = $line | ConvertFrom-Json } catch { continue }
+        $key = "$($r.menu_key)|$($r.key)|$($r.name)"
+        if (-not $groups.ContainsKey($key)) {
+            $groups[$key] = [PSCustomObject]@{
+                MenuKey = [string]$r.menu_key; Key = [string]$r.key; Name = [string]$r.name
+                Races = (New-Object System.Collections.Generic.HashSet[string])
+                Classes = (New-Object System.Collections.Generic.HashSet[string])
+                N = 0; Cost = [int]$r.cost; NeedsDir = $false; NeedsItem = $false
+                SumDHp = 0.0; SumDSp = 0.0; SumDPos = 0.0; SumDMon = 0.0; Deaths = 0
+                Msgs = (New-Object System.Collections.Generic.List[string])
+            }
+        }
+        $g = $groups[$key]
+        $g.N++
+        if ($r.race)  { [void]$g.Races.Add([string]$r.race) }
+        if ($r.class) { [void]$g.Classes.Add([string]$r.class) }
+        if ($r.needs_dir)  { $g.NeedsDir = $true }
+        if ($r.needs_item) { $g.NeedsItem = $true }
+        $g.SumDHp  += [double]$r.d_hp
+        $g.SumDSp  += [double]$r.d_sp
+        $g.SumDPos += [double]$r.d_pos
+        $g.SumDMon += [double]$r.d_mon_dmg
+        if ($r.died) { $g.Deaths++ }
+        foreach ($m in @($r.msgs)) {
+            $ms = ([string]$m).Trim()
+            if ($ms -and $g.Msgs.Count -lt 3 -and -not $g.Msgs.Contains($ms)) { $g.Msgs.Add($ms) }
+        }
+    }
+    if ($groups.Count -eq 0) { return '' }
+
+    $md = New-Object System.Text.StringBuilder
+    [void]$md.AppendLine("# Empirically Probed Powers ($($P.Variant) / $($P.Borg), $(Get-Date -Format s))")
+    [void]$md.AppendLine('')
+    [void]$md.AppendLine('Observed directly from in-game menus and safe/combat probes (no game source read). Call via `borg_use_power(name, dir)`.')
+    [void]$md.AppendLine('')
+    [void]$md.AppendLine('| Power | Menu/Key | Cost | Prompt | Inferred Role | Probes | Avg dHP | Avg dSP | Avg dPos | Avg MonDmg | Deaths | Sample Messages |')
+    [void]$md.AppendLine('|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---|')
+    foreach ($g in ($groups.Values | Sort-Object Name)) {
+        $dHp  = [Math]::Round($g.SumDHp / $g.N, 1)
+        $dSp  = [Math]::Round($g.SumDSp / $g.N, 1)
+        $dPos = [Math]::Round($g.SumDPos / $g.N, 1)
+        $dMon = [Math]::Round($g.SumDMon / $g.N, 1)
+        $promptStr = if ($g.NeedsItem) { 'item (skip)' } elseif ($g.NeedsDir) { 'dir' } else { 'none' }
+        $role = if ($g.Deaths -gt 0 -or $dHp -le -15) { 'hazard' }
+                elseif ($dMon -gt 0) { 'attack' }
+                elseif ($dHp -gt 5) { 'heal' }
+                elseif ($dPos -ge 2) { 'escape/move' }
+                elseif (($g.Msgs -join ' ') -match 'hero|berserk|haste|resist|shield|bless|protect|strength|fast') { 'buff' }
+                else { 'utility' }
+        $msgSample = (($g.Msgs -join '; ') -replace '\|', '/')
+        [void]$md.AppendLine("| $($g.Name) | $($g.MenuKey)+$($g.Key) | $($g.Cost) | $promptStr | $role | $($g.N) | $dHp | $dSp | $dPos | $dMon | $($g.Deaths) | $msgSample |")
+    }
+    $out = $md.ToString()
+    Write-EvoText $P.PowersMd $out
+    return $out
+}
+
+# ---------------------------------------------------------------------------
 # Game runs
 # ---------------------------------------------------------------------------
 function Invoke-EvoTrial {
@@ -569,7 +943,7 @@ function Invoke-EvoTrial {
     New-Item -ItemType Directory -Force -Path $RunDir | Out-Null
     & $P.LoopScript -Seconds $Seconds -Variant $P.Variant -Borg $P.Borg -Savefile $SaveIn -RunDir $RunDir `
         -Detach:$Detach -SaveProgress:$true -UpdateSavefile:$false -Build:$false -UseOllama:$false -Quiet:$true `
-        -Respawn:$Respawn -Ledger $P.Ledger -MaxDeaths $MaxDeaths -TimeoutBuffer $TimeoutBuffer | Out-Null
+        -Respawn:$Respawn -Ledger $P.Ledger -PowersLog $P.PowersObserved -MaxDeaths $MaxDeaths -TimeoutBuffer $TimeoutBuffer | Out-Null
     return (Get-EvoTrialMetrics $RunDir)
 }
 

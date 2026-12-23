@@ -26,6 +26,8 @@ SET_PROPERTY (
      DISCBANDTK
      TNB_BACKUP
      TNB_SQUELCH 
+     ALLOW_BORG
+     BORG_TK
      ${SDL_CFLAGS}
      ${TREECTRL_CFLAGS}
 )
@@ -53,7 +55,13 @@ SET_TARGET_PROPERTIES (discbandtk_library
 	PROPERTIES
 	OUTPUT_NAME angband
 	PREFIX ""
+	LINK_INTERFACE_LIBRARIES ""
 )
+
+
+IF (MINGW OR CYGWIN)
+    SET_TARGET_PROPERTIES (discbandtk_library PROPERTIES LINK_FLAGS "-Wl,--export-all-symbols")
+ENDIF (MINGW OR CYGWIN)
 
 TARGET_LINK_LIBRARIES (discbandtk_library
     common
@@ -68,3 +76,5 @@ INSTALL (
 	TARGETS discbandtk_library
 	RUNTIME DESTINATION variant/DiscbandTk
 )
+
+ADD_SUBDIRECTORY (borg)

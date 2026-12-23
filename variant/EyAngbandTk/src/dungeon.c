@@ -1106,7 +1106,11 @@ static void process_world(void)
 static bool verify_borg_mode(void)
 {
 	/* Ask first time */
+#ifndef BORG_TK
 	if (verify_special && !(p_ptr->noscore & 0x0010))
+#else
+	if (FALSE)
+#endif
 	{
 		/* Mention effects */
 		message(MSG_GENERIC, 0, "You are about to use the dangerous, unsupported, borg commands!");

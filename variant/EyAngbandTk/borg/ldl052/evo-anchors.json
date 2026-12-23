@@ -1,0 +1,17 @@
+{
+  "_comment": "Per-variant anchor overrides for scripts/borg-evo/directives.md",
+  "action_keys": ["U", "p", "y"],
+  "directives": {
+    "D01": ["borg_check_explore", "borg_think"],
+    "D02": ["borg_check_combat", "borg_check_survival"],
+    "D03": ["borg_check_survival", "borg_check_combat"],
+    "D04": ["borg_auto_write_summary_and_exit", "borg_think"],
+    "D05": ["borg_check_rest", "borg_check_explore"],
+    "D07": ["borg_check_combat", "borg_check_powers"],
+    "D09": ["borg_think"],
+    "D10": ["borg_think"],
+    "D11": ["borg_check_survival", "borg_check_combat"],
+    "D12": ["borg_check_combat", "borg_check_survival"],
+    "D13": ["borg_check_powers", "borg_check_combat", "borg_check_survival"]
+  }
+}

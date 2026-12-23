@@ -70,10 +70,11 @@ for ($cycle = 1; $cycle -le $Cycles; $cycle++) {
     Write-Host "  META CYCLE $cycle / $Cycles  (${currentSeconds}s/trial)" -ForegroundColor Yellow
     Write-Host "========================================================" -ForegroundColor Yellow
 
-    # ---- 1. Race/class bandit from the lineage ledger -----------------------
+    # ---- 1. Race/class bandit + empirical power digest ----------------------
     $ledger = Read-EvoLedger $P
     $table = Get-EvoComboTable $ledger
     $rcMd = Update-EvoBirthCombos $P $table $Explore $Tau
+    $powersMd = Update-EvoPowersDigest $P
     Write-Host "[Meta $cycle] Birth policy updated from $($ledger.Count) ledger records." -ForegroundColor DarkGray
 
     # ---- 2. Inner evolution cycle -----------------------------------------
@@ -107,6 +108,8 @@ for ($cycle = 1; $cycle -le $Cycles; $cycle++) {
         $acc = @($rows | Where-Object { $_.accepted }).Count
         "- $($dd.Id) (weight $($dd.Weight), scope $($dd.Scope)) $($dd.Title): $($rows.Count) A/B tests, $acc kept"
     }
+    $siblingSummary = Get-EvoSiblingDirectiveSummary $P
+    $sharedDigest = Get-EvoSharedKnowledgeDigest $P 12
     $scoreTrend = (@($allRows | Where-Object { $null -ne $_.score } | Select-Object -Last 12 | ForEach-Object { $_.score }) -join ', ')
     $birthText = (Read-EvoText (Join-Path $P.BorgDir 'borg-birth.txt'))
     $birthRules = (($birthText -split "`n") | Where-Object { $_ -match '^(POINT_BASED|GOLD|STATW|BLOW|MIN|COMBO_DEFAULT)' }) -join "`n"
@@ -123,6 +126,9 @@ $cycleTxt
 DIRECTIVE PORTFOLIO (lifetime statistics)
 $($dirStats -join "`n")
 
+SISTER-VARIANT DIRECTIVE PERFORMANCE (read-only cross-variant signal)
+$($siblingSummary.Text)
+
 LINEAGE SCORE TREND (latest characters, oldest first): $scoreTrend
 
 RECENT DEATHS
@@ -138,15 +144,19 @@ $birthRules
 KNOWLEDGE BASE
 $(Get-EvoKnowledgeDigest $P 40)
 
+SHARED CROSS-VARIANT KNOWLEDGE (read-only principles from sister variants)
+$(if ($sharedDigest) { $sharedDigest } else { '(empty)' })
+
 Decide the next cycle. Think beyond the original human design: which directions are paying off, which are dead
 ends, what new angle should be tried? IMPORTANT:
 - Short runs favor melee classes (Warriors) early on, while casters (Mages/Priests/Rangers/Paladins) scale better
-  at deeper dungeon levels -- do NOT starve C-code survival/depth directives (D01-D05, D07, D09, D11) in favor of
+  at deeper dungeon levels -- do NOT starve C-code survival/depth directives (D01-D05, D07, D09, D11, D12) in favor of
   endless borg.prf or birth-rule tweaks.
-- Built-in directives (D01-D11) always keep a minimum weight of 1; custom directives are capped at 3.
+- Built-in directives (D01-D13) always keep a minimum weight of 1; custom directives are capped at 3.
 Return ONLY JSON with keys:
   "summary": short assessment,
-  "insights": array of 1-4 durable lessons (one sentence each) worth remembering,
+  "insights": array of 1-4 durable lessons (one sentence each) worth remembering for THIS variant,
+  "shared_insights": array of 0-2 variant-agnostic strategic principles (plain English, NO C symbol names, NO item IDs) that could help OTHER Angband variants,
   "focus_directive": id of the directive to emphasise next cycle,
   "directive_weights": object mapping directive id -> weight 1..10 (custom Xxx may be 0..10),
   "new_directive": null or {"title": "...", "scope": "c|prf|both|birth", "anchors": ["borg_function", ...], "brief": "..."},
@@ -171,6 +181,9 @@ Return ONLY JSON with keys:
     foreach ($ins in @($rev.insights)) {
         if (-not [string]::IsNullOrWhiteSpace([string]$ins)) { Add-EvoKnowledge $P "- [insight $stamp] $([string]$ins)" }
     }
+    foreach ($sins in @($rev.shared_insights)) {
+        if (-not [string]::IsNullOrWhiteSpace([string]$sins)) { [void](Add-EvoSharedKnowledge $P ([string]$sins)) }
+    }
 
     $st = Get-EvoDirectiveState $P
     $known = @{}; foreach ($dd in (Get-EvoDirectives $P)) { $known[$dd.Id] = $true }
@@ -182,9 +195,19 @@ Return ONLY JSON with keys:
         foreach ($pp in $rev.directive_weights.PSObject.Properties) {
             $v = 0.0
             if ($known.ContainsKey($pp.Name) -and [double]::TryParse([string]$pp.Value, [ref]$v)) {
-                # Never let the reviewer zero out built-in directives (D01-D11) so C evolution always stays active
+                # Never let the reviewer zero out built-in directives (D01-D13) so C evolution always stays active
                 $minW = if ($pp.Name -match '^D\d+$') { 1.0 } else { 0.0 }
                 $w[$pp.Name] = [Math]::Max($minW, [Math]::Min(10, $v))
+            }
+        }
+        # Gentle cross-variant boost: if a directive wins in sister variants and is under-explored locally (<5 trials), bump by +1 (capped at 10)
+        foreach ($bid in $siblingSummary.Boosts.Keys) {
+            if ($known.ContainsKey($bid)) {
+                $localTrials = @($allRows | Where-Object { $_.directive -eq $bid }).Count
+                if ($localTrials -lt 5) {
+                    $curW = if ($w.ContainsKey($bid)) { [double]$w[$bid] } else { 1.0 }
+                    $w[$bid] = [Math]::Min(10.0, [Math]::Round($curW + 1.0, 1))
+                }
             }
         }
         $st.weights = [PSCustomObject]$w
@@ -230,8 +253,9 @@ Return ONLY JSON with keys:
     foreach ($ins in @($rev.insights)) { Write-Meta "- Insight: $ins" }
     Write-Meta ""
 
-    # Keep knowledge.md deduplicated and bounded (raw history stays in scoreboard.jsonl)
+    # Keep knowledge.md and shared-knowledge.md deduplicated and bounded
     Invoke-EvoCompactKnowledge $P
+    Invoke-EvoCompactSharedKnowledge $P
 
     # Prune bulky raw logs & temp saves from older completed runs (keeps summaries/history)
     $pruned = Invoke-EvoPruneRuns $P -KeepCycles 2 -MinAgeMinutes 30

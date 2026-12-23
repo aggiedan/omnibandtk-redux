@@ -28,6 +28,7 @@ los
 m_list
 m_max
 Main
+message_str
 msg_format
 msg_print
 my_fclose
@@ -48,6 +49,7 @@ save_player
 store
 string_make
 Term_inkey
+Term_what
 Term_xtra
 town_defs
 turn

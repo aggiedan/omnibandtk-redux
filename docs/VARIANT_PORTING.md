@@ -211,3 +211,41 @@ foreach ($f in $oldFiles) {
     if ($missing) { Write-Output "$base : $($missing -join ', ')" }
 }
 ```
+
+---
+
+## 7. Porting & Evolving LDLBorg for a Variant
+
+Every variant can host its own isolated `borg.dll` under `variant/<VariantTk>/borg/ldl<ver>/` and participate in the local-LLM directed evolution loop (`scripts/borg-ui.bat`, `scripts/borg-meta.ps1`, `scripts/borg-evolve.ps1`) with **zero runtime or compile dependency** on any other variant.
+
+### A. Side-by-Side & Prior-Borg Inheritance Rule (Check First!)
+Before scaffolding a fresh modular borg for a variant — especially when adding a **side-by-side version** (such as `ZAngbandTk-2.4.0` alongside `ZAngbandTk` 2.6.2) or porting a variant whose upstream `reference/` tree ships a borg (e.g., `drangband-2.9.9`, `zangband-2.7.5-pre1`):
+1. **Check for an active sibling borg first:** If another version of the same variant already has an evolved or knowledgeable borg in `variant/<Sibling>/borg/`, copy its borg source, `borg.prf`, `borg-birth.txt`, and `evo-anchors.json` as your starting point and adapt only the struct/API deltas — do **not** discard variant-specific tactics, dungeon/wilderness logic, or learned `borg.prf` weights.
+2. **Check `reference/<variant>/src/` for upstream borg logic:** Note variant-specific mechanics (dragon breath, racial/class powers, mindcraft, pet commands, realms, traps, shapeshifting) and carry those domain heuristics and action keys into the new borg.
+3. **Keep variants decoupled at build/runtime:** Always copy (never cross-link) files into `variant/<VariantTk>/borg/ldl<ver>/src/` so changes in one variant can never break another.
+
+### B. Required Variant Engine Wiring
+1. **`variant/<VariantTk>/CMakeLists.txt`:**
+   - Add `ALLOW_BORG` and `BORG_TK` to `COMPILE_DEFINITIONS`.
+   - Export required engine symbols to `borg.dll` via `variant/<VariantTk>/angband.def` (`LINK_FLAGS ${CMAKE_CURRENT_SOURCE_DIR}/angband.def` on MinGW/Cygwin).
+   - Add `ADD_SUBDIRECTORY (borg)` at the bottom of `CMakeLists.txt`.
+2. **Engine hooks:** Verify `KTRL('Z')` calls `do_cmd_borg()` in `src/dungeon.c` and `inkey_hack` is checked in `src/util.c` (all existing OmnibandTk variants already have both).
+3. **`scripts/borg-loop.ps1`:** Ensure `<VariantTk>` is mapped to its CMake library target in `$variantTargetMap`.
+
+### C. Modular Borg Directory Layout (`variant/<VariantTk>/borg/`)
+* `borg.tcl`, `msgs/`, `CMakeLists.txt` — standard Tk Borg Options window (copy from `variant/CthAngbandTk/borg/`).
+* `ldl<ver>/CMakeLists.txt` — builds `borg_ldl<ver>` (`OUTPUT_NAME borg`, `PREFIX ""`), linked against `<variant>_library`, installing `borg.dll`, `borg.info`, `borg.prf`, `borg.tcl`, and `data/`.
+* `ldl<ver>/borg.info` — Author & Description (auto-discovered by `NSBorg` and `scripts/borg-ui.ps1`).
+* `ldl<ver>/borg.prf` — tunable thresholds and flags (`heal_hp_pct`, `escape_hp_pct`, `borg_plays_risky`, etc.).
+* `ldl<ver>/evo-anchors.json` — maps shared directives `D01`–`D13` in `scripts/borg-evo/directives.md` to this borg's C function names and declares its `action_keys`.
+* `ldl<ver>/src/borg_<short>.c` — modular AI + automated runner hooks (`LDLBORG_RESPAWN`, `LDLBORG_LEDGER`, `LDLBORG_POWERS_LOG`, `summary.json`).
+
+### D. Empirical Probing for Variant-Specific Actions (`borg_probe.h`)
+Rather than hardcoding every racial/class power across variants, copy `scripts/borg-evo/borg_probe.h` into `ldl<ver>/src/`:
+1. Wire the 4 callbacks (`keypress`, `read_screen_line` via `Term_what`, `get_state`, `get_last_msg` via `message_str(0)`).
+2. Call `borg_probe_init(&ops, "<action_keys>")` with the variant's special-action menu keys (e.g., `"U"` for Drangband/EyAngband/ZAngband, `"UPh"` for CthAngband, `"O]"` for OAngband, `"UPhxO"` for Animeband).
+3. Call `borg_probe_tick()` at the start of `borg_think()`. On birth/level-up it scrapes the in-game power menus, safely probes unprobed abilities (with a hard `ESC` bailout on unexpected prompts), logs observations to `LDLBORG_POWERS_LOG` (`powers-observed.jsonl`), and exposes `borg_use_power(name, dir)` for `D13` evolution.
+
+### E. Cross-Variant Evolution & UI Launcher
+* Each non-default variant automatically uses an isolated state folder (`borg-runs/evo-state-<Variant>-<Borg>/`), while sharing read-only strategic principles via `scripts/borg-evo/shared-knowledge.md` (sanitized to exclude raw C symbols and item IDs) and cross-variant directive prioritization in `scripts/borg-meta.ps1`.
+* Launch any variant's test or evolution loop via `scripts/borg-ui.bat` (or `.\scripts\borg-ui.ps1`).

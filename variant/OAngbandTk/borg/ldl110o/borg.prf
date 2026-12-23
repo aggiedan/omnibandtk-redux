@@ -1,0 +1,18 @@
+# LDLBorg Configuration File
+# Tunable parameters for automated play and directed AI evolution.
+
+heal_hp_pct = 75
+escape_hp_pct = 30
+retreat_hp_pct = 55
+rest_hp_pct = 85
+rest_sp_pct = 70
+food_eat_threshold = 4500
+dive_min_turns = 2000
+max_dive_depth = 15
+monster_chase_range = 14
+item_chase_range = 10
+
+borg_plays_risky = FALSE
+borg_fight_sleeping = TRUE
+borg_open_doors = TRUE
+borg_pickup_loot = TRUE

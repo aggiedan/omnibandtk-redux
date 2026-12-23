@@ -27,6 +27,8 @@
 
 #ifdef ALLOW_BORG
 
+#include "borg_probe.h"
+
 #ifdef PLATFORM_WIN
 #define DLLEXPORT __declspec(dllexport)
 #else
@@ -1520,6 +1522,7 @@ static void borg_think(void)
         (int)py, (int)px, (int)dun_level, (int)p_ptr->chp, (int)p_ptr->mhp,
         (int)p_ptr->csp, (int)p_ptr->msp, (long)p_ptr->au));
 
+    if (borg_probe_tick()) return;
     if (borg_check_survival()) return;
     if (borg_check_combat()) return;
     if (borg_check_equip()) return;
@@ -1702,6 +1705,82 @@ void *Borg_GetSettings(void)
 #define TCL_OK 0
 typedef struct Tcl_Interp Tcl_Interp;
 
+/* --- Empirical Power Prober Callbacks --- */
+
+static int cth_probe_read_line(int row, char *buf, int len)
+{
+    int col;
+    byte a;
+    char c;
+    if (!buf || len <= 1) return 0;
+    for (col = 0; col < len - 1 && col < 80; col++)
+    {
+        if (Term_what(col, row, &a, &c) != 0) c = ' ';
+        buf[col] = (c >= 32 && c < 127) ? c : ' ';
+    }
+    buf[col] = '\0';
+    return col;
+}
+
+static void cth_probe_get_state(borg_probe_state_snap *out)
+{
+    int i, best_d = 999;
+    memset(out, 0, sizeof(*out));
+    out->hp = (int)p_ptr->chp;
+    out->sp = (int)p_ptr->csp;
+    out->clevel = 1;
+    out->depth = (int)dun_level;
+    out->y = (int)py;
+    out->x = (int)px;
+    out->turns = (long)turn;
+    out->dead = death ? 1 : 0;
+    out->nearest_mon_dir = 5;
+    if (rp_ptr && rp_ptr->title) strncpy(out->race, rp_ptr->title, sizeof(out->race) - 1);
+    if (cp_ptr && cp_ptr->title) strncpy(out->pclass, cp_ptr->title, sizeof(out->pclass) - 1);
+
+    for (i = 1; i < m_max; i++)
+    {
+        monster_type *m_ptr = &m_list[i];
+        int dy, dx, d;
+        if (!m_ptr->r_idx || !m_ptr->ml) continue;
+        dy = (int)m_ptr->fy - (int)py;
+        dx = (int)m_ptr->fx - (int)px;
+        d = (abs(dy) > abs(dx)) ? abs(dy) : abs(dx);
+        if (d < best_d)
+        {
+            best_d = d;
+            out->nearest_mon_hp = (int)m_ptr->hp;
+            if (dy < 0 && dx < 0) out->nearest_mon_dir = 7;
+            else if (dy < 0 && dx == 0) out->nearest_mon_dir = 8;
+            else if (dy < 0 && dx > 0) out->nearest_mon_dir = 9;
+            else if (dy == 0 && dx < 0) out->nearest_mon_dir = 4;
+            else if (dy == 0 && dx > 0) out->nearest_mon_dir = 6;
+            else if (dy > 0 && dx < 0) out->nearest_mon_dir = 1;
+            else if (dy > 0 && dx == 0) out->nearest_mon_dir = 2;
+            else if (dy > 0 && dx > 0) out->nearest_mon_dir = 3;
+        }
+    }
+}
+
+static int cth_probe_get_msg(char *buf, int len)
+{
+    cptr m = message_str(0);
+    if (!m || !buf || len <= 1) return 0;
+    strncpy(buf, m, (size_t)(len - 1));
+    buf[len - 1] = '\0';
+    return (int)strlen(buf);
+}
+
+static void cth_probe_setup(void)
+{
+    borg_probe_ops ops;
+    ops.keypress = borg_keypress;
+    ops.read_screen_line = cth_probe_read_line;
+    ops.get_state = cth_probe_get_state;
+    ops.get_last_msg = cth_probe_get_msg;
+    borg_probe_init(&ops, "UPh");
+}
+
 DLLEXPORT int Borg_Init(Tcl_Interp *interp, char *path);
 int Borg_Init(Tcl_Interp *interp, char *path)
 {
@@ -1736,6 +1815,7 @@ int Borg_Init(Tcl_Interp *interp, char *path)
     }
 
     borg_load_prf();
+    cth_probe_setup();
     borg_initialized = TRUE;
     return TCL_OK;
 }

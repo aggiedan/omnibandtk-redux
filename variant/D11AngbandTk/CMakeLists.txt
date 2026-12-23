@@ -23,6 +23,8 @@ SET_PROPERTY (
      ${PLATFORM}
      ANGBANDTK
      D11ANGBANDTK
+     ALLOW_BORG
+     BORG_TK
      ${SDL_CFLAGS}
      ${TREECTRL_CFLAGS}
 )
@@ -50,7 +52,13 @@ SET_TARGET_PROPERTIES (d11angbandtk_library
 	PROPERTIES
 	OUTPUT_NAME angband
 	PREFIX ""
+	LINK_INTERFACE_LIBRARIES ""
 )
+
+
+IF (MINGW OR CYGWIN)
+    SET_TARGET_PROPERTIES (d11angbandtk_library PROPERTIES LINK_FLAGS "-Wl,--export-all-symbols")
+ENDIF (MINGW OR CYGWIN)
 
 TARGET_LINK_LIBRARIES (d11angbandtk_library
     common
@@ -65,3 +73,5 @@ INSTALL (
 	TARGETS d11angbandtk_library
 	RUNTIME DESTINATION variant/D11AngbandTk
 )
+
+ADD_SUBDIRECTORY (borg)

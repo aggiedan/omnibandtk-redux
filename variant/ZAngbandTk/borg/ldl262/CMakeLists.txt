@@ -1,0 +1,42 @@
+ADD_DEFINITIONS (
+    -D${PLATFORM}
+    -DZANGBANDTK
+    -DZANGBAND_262
+    -DBORG_BUILD
+    -DBORG_TK
+    -DALLOW_BORG
+)
+
+INCLUDE_DIRECTORIES (
+    ${COMMONTK}/variant/ZAngbandTk/src
+    ${COMMONTK}/src/common
+    ${COMMONTK}/src/common-dll
+)
+
+ADD_LIBRARY (borg_ldl262 SHARED
+    src/borg_ldl.c
+)
+
+SET_TARGET_PROPERTIES (borg_ldl262 PROPERTIES
+    OUTPUT_NAME borg
+    PREFIX ""
+)
+
+TARGET_LINK_LIBRARIES (borg_ldl262
+    zangband_library
+)
+
+INSTALL (
+	TARGETS borg_ldl262
+	RUNTIME DESTINATION variant/ZAngbandTk/borg/ldl262
+)
+
+INSTALL (
+	FILES borg.info borg.prf borg.tcl
+	DESTINATION variant/ZAngbandTk/borg/ldl262
+)
+
+INSTALL (
+	DIRECTORY data
+	DESTINATION variant/ZAngbandTk/borg/ldl262
+)

@@ -140,4 +140,15 @@ Valid scopes: `prf` (borg.prf), `c` (src/borg*.c|h), `both`, `birth` (borg-birth
   proactively retreat into a corridor or doorway (borg_happy_grid_bold) to funnel them
   1-on-1 instead of fighting surrounded in the open.
 
+## D13: Innate racial, class, and special powers
+- scope: c
+- weight: 2
+- status: active
+- anchors: borg_attack, borg_heal, borg_escape, borg_think_dungeon
+- brief: Use empirically discovered racial, class, and variant-specific powers listed
+  in the EMPIRICALLY PROBED POWERS table (from powers.md) via borg_use_power(name, dir)
+  when available. Prefer powers whose observed behavior (healing, ranged damage, buffs,
+  escapes) matches the tactical situation while avoiding powers observed to cause
+  self-damage or death. Skip if no innate powers have been observed for this variant.
+
 
