@@ -52,7 +52,7 @@
 
 *All 7 reference variant source trees below were archived from **Nick McConnell's [`AngbandPlus`](https://github.com/NickMcConnell/AngbandPlus)** repository (individual variant authors, changelogs, and original licenses will be credited in `LICENSE.md`, `README.md`, and in-game docs as each variant is integrated):*
 
-- [ ] **Steamband `0.4.1`** (`reference/steamband-0.4.1/`, [`AngbandPlus/tree/Steamband`](https://github.com/NickMcConnell/AngbandPlus/tree/Steamband)) — Victorian steampunk skills/theme
+- [x] **Steamband `0.4.1`** (`variant/SteambandTk/`, from [`AngbandPlus/tree/Steamband`](https://github.com/NickMcConnell/AngbandPlus/tree/Steamband)) — Victorian steampunk variant by Courtney Campbell (ported with dedicated `*-steam.c` adapters, 25 races, 9 classes, 225 skills, 18 new `TV_*` item types, full TNB hooks, and modular LDLBorg `ldl041s`)
 - [x] **Animeband `0.6.1`** (`variant/AnimebandTk/`, from [`AngbandPlus/tree/Animeband`](https://github.com/NickMcConnell/AngbandPlus/tree/Animeband)) — anime-themed Angband 2.9.3 derivative (initial port building & launching; ready for playtesting)
 - [x] **EyAngband `0.5.2`** (`variant/EyAngbandTk/`, from [`AngbandPlus/tree/EyAngband`](https://github.com/NickMcConnell/AngbandPlus/tree/EyAngband)) — revamped magic, traps, alchemy, and races (ported with dedicated `*-ey.c` adapters, 13 races, 9 classes, `INVEN_MUSIC` slot, and full TNB hook parity)
 - [ ] **Sangband `1.0.2`** (`reference/sangband-1.0.2/`, [`AngbandPlus/tree/Sangband`](https://github.com/NickMcConnell/AngbandPlus/tree/Sangband)) — skill-based Angband (final release)

@@ -211,6 +211,26 @@ if 1 {
 		Manage TV_QUEST [Get TERM_YELLOW]
 		Manage TV_TALISMAN [Get TERM_VIOLET]
 	}
+	if {[variant STEAMBANDTK]} {
+		Manage TV_AMMO [Get TERM_L_UMBER]
+		Manage TV_BULLET [Get TERM_L_UMBER]
+		Manage TV_GUN [Get TERM_UMBER]
+		Manage TV_DAGGER [Get TERM_WHITE]
+		Manage TV_AXES [Get TERM_WHITE]
+		Manage TV_BLUNT [Get TERM_WHITE]
+		Manage TV_LEG [Get TERM_L_UMBER]
+		Manage TV_MECHA_TORSO [Get TERM_SLATE]
+		Manage TV_MECHA_HEAD [Get TERM_SLATE]
+		Manage TV_MECHA_ARMS [Get TERM_SLATE]
+		Manage TV_MECHA_FEET [Get TERM_SLATE]
+		Manage TV_TOOL [Get TERM_L_UMBER]
+		Manage TV_RAY [Get TERM_L_GREEN]
+		Manage TV_APPARATUS [Get TERM_VIOLET]
+		Manage TV_MECHANISM [Get TERM_WHITE]
+		Manage TV_TEXT [Get TERM_L_BLUE]
+		Manage TV_BOOK [Get TERM_L_GREEN]
+		Manage TV_TONIC [Get TERM_L_BLUE]
+	}
 	if {[variant ANIMEBANDTK]} {
 		Manage TV_SHURIKEN [Get TERM_L_UMBER]
 		Manage TV_COSTUME [Get TERM_VIOLET]
@@ -1108,7 +1128,37 @@ set data [list \
 	"Staff" "-tval TV_STAFF" \
 	"Rod" "-tval TV_ROD" \
 ]
-if {[variant EYANGBANDTK]} {
+if {[variant STEAMBANDTK]} {
+	set data [list \
+		"Sword" "-tval TV_SWORD" \
+		"Dagger" "-tval TV_DAGGER" \
+		"Axe" "-tval TV_AXES" \
+		"Polearm" "-tval TV_POLEARM" \
+		"Hafted Weapon" "-tval TV_HAFTED" \
+		"Blunt Weapon" "-tval TV_BLUNT" \
+		"Gun" "-tval TV_GUN" \
+		"Ammunition" "-tval TV_AMMO -tval TV_BULLET -tval TV_SHOT" \
+		"Legwear" "-tval TV_LEG" \
+		"Crown" "-tval TV_CROWN" \
+		"Helm" "-tval TV_HELM" \
+		"Gloves" "-tval TV_GLOVES" \
+		"Boots" "-tval TV_BOOTS" \
+		"Cloak" "-tval TV_CLOAK" \
+		"Dragon Scale Mail" "-tval TV_DRAG_ARMOR" \
+		"Hard Armor" "-tval TV_HARD_ARMOR" \
+		"Soft Armor" "-tval TV_SOFT_ARMOR" \
+		"Mecha Part" "-tval TV_MECHA_TORSO -tval TV_MECHA_HEAD -tval TV_MECHA_ARMS -tval TV_MECHA_FEET" \
+		"Ring" "-tval TV_RING" \
+		"Amulet" "-tval TV_AMULET" \
+		"Light Source" "-tval TV_FLASK -tval TV_LITE" \
+		"Tonic" "-tval TV_TONIC" \
+		"Mechanism" "-tval TV_MECHANISM" \
+		"Ray Gun" "-tval TV_RAY" \
+		"Tool" "-tval TV_TOOL" \
+		"Apparatus" "-tval TV_APPARATUS" \
+		"Book" "-tval TV_MAGIC_BOOK -tval TV_BOOK -tval TV_TEXT" \
+	]
+} elseif {[variant EYANGBANDTK]} {
 	set data [list \
 		"Sword" "-tval TV_SWORD" \
 		"Polearm" "-tval TV_POLEARM" \

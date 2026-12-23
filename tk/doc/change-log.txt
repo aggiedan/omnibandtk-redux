@@ -3129,3 +3129,13 @@ savefile metadata reader, 58/58 TNB hooks, Tk keymap preferences, updated
 help/birth configs, and modular LDLBorg (ldl232 for GumbandTk and ldl041 for
 FrazbandTk; all 13 playable variants now include LDLBorg).
 .stop
+
+.date Wed Dec 23 12:30:00 -0600 2026
+.type feature
+Ported Steamband 0.4.1 (variant/SteambandTk/, version 0.4.1r1; by Courtney
+Campbell) with 25 races (including Automaton and Steam-Mecha), 9 classes, 225
+skills, firearms/tonics/mechanisms/ray guns/apparatuses/steamware, dedicated
+*-steam.c adapters, byte-exact savefile metadata parser, full TNB hooks, Tk
+keymap preferences, Steamband help/FAQ TOC, birth descriptions, and modular
+LDLBorg (ldl041s; all 14 playable variants now include LDLBorg).
+.stop

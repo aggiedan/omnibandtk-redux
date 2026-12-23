@@ -788,7 +788,11 @@ errr file_character(cptr name, bool full)
 #else
 	tohit = p_ptr->dis_to_h;
 	todam = p_ptr->dis_to_d;
+#if defined(STEAMBANDTK)
+	o_ptr = &inventory[INVEN_GUN];
+#else
 	o_ptr = &inventory[INVEN_BOW];
+#endif
 	if (object_known_p(o_ptr)) tohit += o_ptr->to_h;
 	if (object_known_p(o_ptr)) todam += o_ptr->to_d;
 	replace_sym("shoot", format("(%+d,%+d)", tohit, todam), TRUE);
@@ -831,6 +835,15 @@ errr file_character(cptr name, bool full)
 	xstl = p_ptr->skill[SK_STL];
 	xsrh = p_ptr->skill[SK_PER];
 	xfos = p_ptr->skill[SK_PER];
+#elif defined(STEAMBANDTK)
+	xthn = p_ptr->lev * 3;
+	xthb = p_ptr->lev * 3;
+	xdis = p_ptr->lev * 2;
+	xdev = p_ptr->lev * 2;
+	xsav = p_ptr->skill_sav;
+	xstl = p_ptr->skill_stl;
+	xsrh = p_ptr->lev * 2;
+	xfos = p_ptr->lev * 2;
 #else
 	/* Fighting Skill (with current weapon) */
 	o_ptr = &inventory[INVEN_WIELD];
@@ -992,7 +1005,7 @@ errr file_character(cptr name, bool full)
 #endif
 			fprintf(fff, "%c) %s\n", index_to_label(i), o_name);
 
-#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
 			/* Describe random object attributes */
 			info_length = identify_random_gen(o_ptr, info, 128);
 
@@ -1035,7 +1048,7 @@ errr file_character(cptr name, bool full)
 #endif
 			fprintf(fff, "%c) %s\n", index_to_label(i), o_name);
 
-#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
 			/* Describe random object attributes */
 			info_length = identify_random_gen(o_ptr, info, 128);
 
@@ -1066,7 +1079,7 @@ errr file_character(cptr name, bool full)
 #endif
 			fprintf(fff, "%c) %s\n", I2A(i), o_name);
 
-#if !defined(EYANGBANDTK)
+#if !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
 			/* Describe random object attributes */
 			info_length = identify_random_gen(o_ptr, info, 128);
 

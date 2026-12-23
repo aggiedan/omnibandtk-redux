@@ -81,6 +81,12 @@
 #define easy_floor drang_easy_floor
 #define ANGBAND_DIR_PREF ANGBAND_DIR_USER
 #define verify_mana 0
+#elif defined(STEAMBANDTK)
+#define p_ptr_point_based 0
+#define p_ptr_auto_roller 0
+#define p_ptr_maximize 1
+#define p_ptr_preserve adult_preserve
+#define verify_mana 0
 #else
 #define p_ptr_point_based adult_point_based
 #define p_ptr_auto_roller adult_auto_roller
@@ -122,6 +128,24 @@
 #define SPELL_STAT cp_ptr->spell_stat1
 #define SPELL_WEIGHT cp_ptr->spell_weight
 #define mp_ptr_spell_type 0
+#elif defined(STEAMBANDTK)
+#ifndef O_NAME_MAX
+#define O_NAME_MAX 120
+#endif
+#define MAX_CLASS z_info->c_max
+#define MAX_VALID_R_IDX (MAX_R_IDX - 1)
+#define CLASS_NAME(i) (c_name + c_info[i].name)
+#define PLAYER_TITLE() (c_text + (p_ptr->psex == SEX_FEMALE ? cp_ptr->ftitle[(p_ptr->lev - 1) / 5] : cp_ptr->mtitle[(p_ptr->lev - 1) / 5]))
+#define SPELL_BOOK (cp_ptr->spell_stat ? TV_MAGIC_BOOK : 0)
+#define SPELL_FIRST 1
+#define SPELL_STAT cp_ptr->spell_stat
+#define SPELL_WEIGHT cp_ptr->spell_weight
+#define mp_ptr_spell_type 0
+#define A_STR A_MUS
+#define A_INT A_AGI
+#define A_WIS A_VIG
+#define A_DEX A_SCH
+#define A_CON A_EGO
 #else
 #define mp_ptr_spell_type cp_ptr->spell_type
 #define MAX_VALID_R_IDX (MAX_R_IDX - 1)
@@ -430,6 +454,10 @@ extern bool point_based;
 #if defined(GUMBANDTK) && defined(ALLOW_SOUND) && !defined(TNB_SOUND_C)
 #define sound(val) gum_sound_bridge(val)
 #endif
+#if defined(STEAMBANDTK) && !defined(TNB_SOUND_C)
+extern void steam_sound_bridge(int val);
+#define sound(val) steam_sound_bridge(val)
+#endif
 
 #define PU_MAP_INFO 0x04000000L	/* Update g_grid[] */
 
@@ -488,7 +516,7 @@ extern void spell_info(char *p, int spell, int realm);
 #endif
 #endif /* ZANGBANDTK */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(STEAMBANDTK)) || defined(KANGBANDTK)
 extern void look_mon_desc(char *buf, int m_idx);
 #endif /* */
 

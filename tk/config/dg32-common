@@ -180,6 +180,29 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		}
 	}
 
+	if {[variant STEAMBANDTK]} {
+		switch -- $playerRace {
+			British - Asiatic - American - African - French - Spanish - German - Russian - Arabic {set playerRace Human}
+			Scandinavian {set playerRace Dunadan}
+			Brownie {set playerRace Hobbit}
+			"Daoine Sidhe" - Djinn - Ghost - "Old One" {set playerRace High-Elf}
+			"Seelie Fae" {set playerRace Elf}
+			"Unseelie Fae" {set playerRace Half-Elf}
+			Automaton {set playerRace Gnome}
+			Steam-Mecha {set playerRace Dwarf}
+			Rakshasa - Goblin {set playerRace Half-Orc}
+			Giant - Ogre - Troll {set playerRace Half-Troll}
+		}
+		switch -- $playerClass {
+			Officer {set playerClass Warrior}
+			Aesthete - Gentleman/Lady {set playerClass Mage}
+			Engineer {set playerClass Rogue}
+			Medium {set playerClass Priest}
+			Adventurer - Naturalist {set playerClass Ranger}
+			"Dashing Hussar" {set playerClass Paladin}
+		}
+	}
+
 	if {[catch {
 
 		# Check each line of the file

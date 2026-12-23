@@ -1950,9 +1950,9 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				msg_flag = FALSE;
 
 				/* Save the game */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
+#if (defined(ANGBANDTK) && !defined(STEAMBANDTK)) || defined(KANGBANDTK) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
 				do_cmd_save_game();
-#elif defined(ZANGBANDTK) || defined(OANGBANDTK)
+#elif defined(ZANGBANDTK) || defined(OANGBANDTK) || defined(STEAMBANDTK)
 				do_cmd_save_game(FALSE);
 #endif /* ZANGBANDTK */
 			}
@@ -2070,6 +2070,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			StaticResult(interp, "EYANGBANDTK");
 #elif defined(DRANGBANDTK)
 			StaticResult(interp, "DRANGBANDTK");
+#elif defined(STEAMBANDTK)
+			StaticResult(interp, "STEAMBANDTK");
 #elif defined(ANGBANDTK)
 			StaticResult(interp, "ANGBANDTK");
 #endif /* ANGBANDTK */
@@ -2751,7 +2753,7 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			{
 #if defined(ZANGBAND_262)
 				predict_score_tnb(&the_score);
-#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK)
+#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK) || defined(STEAMBANDTK)
 				WIPE(&the_score, high_score);
 #else
 				predict_score(&the_score);
@@ -3386,7 +3388,12 @@ objcmd_inventory(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 		case IDX_WEIGHT_LIMIT: /* weight_limit */
 
 			/* Max carrying capacity in 10ths of pounds */
-#if defined(EYANGBANDTK)
+#if defined(STEAMBANDTK)
+			{
+				extern int weight_limit(void);
+				i = weight_limit();
+			}
+#elif defined(EYANGBANDTK)
 			i = adj_str_wgt[p_ptr->stat_use[A_STR]] * 100;
 #else
 			i = adj_str_wgt[p_ptr->stat_ind[A_STR]] * 100;

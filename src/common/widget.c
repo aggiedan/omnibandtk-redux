@@ -2414,6 +2414,65 @@ static byte effect_index(int type)
 	/* Analyze */
 	switch (type)
 	{
+#if defined(STEAMBANDTK)
+		case GF_MISSILE:	return (EFFECT_SPELL_MISSILE);
+		case GF_CORROSIVE:
+		case GF_ACID:
+		case GF_LIQUESCE:	return (EFFECT_SPELL_ACID);
+		case GF_SHOCK:
+		case GF_ELEC:
+		case GF_VOLT:
+		case GF_EMP:		return (EFFECT_SPELL_ELEC);
+		case GF_HEAT:
+		case GF_FIRE:
+		case GF_PYRO_SHOT:	return (EFFECT_SPELL_FIRE);
+		case GF_CHILL:
+		case GF_GLACIAL:	return (EFFECT_SPELL_COLD);
+		case GF_ICE:		return (EFFECT_SPELL_ICE);
+		case GF_CAUSTIC:
+		case GF_POISON:
+		case GF_CONTAGION:	return (EFFECT_SPELL_POIS);
+		case GF_HOLY_FIRE:	return (EFFECT_SPELL_HOLY_ORB);
+		case GF_VAPOR:
+		case GF_ETHER:		return (EFFECT_SPELL_MANA);
+		case GF_ARROW:
+		case GF_BULLET:
+		case GF_SHOT:		return (EFFECT_SPELL_ARROW);
+		case GF_RUST:
+		case GF_STEAM:
+		case GF_STORM:		return (EFFECT_SPELL_WATER);
+		case GF_UNHOLY:
+		case GF_NETHER:
+		case GF_ABYSS:		return (EFFECT_SPELL_NETHER);
+		case GF_PSI:
+		case GF_DOMINATION:
+		case GF_SPIRIT:
+		case GF_ECTOPLASM:	return (EFFECT_SPELL_CHAOS);
+		case GF_NEXUS:		return (EFFECT_SPELL_NEXUS);
+		case GF_CONFUSION:	return (EFFECT_SPELL_CONFUSION);
+		case GF_VIBE:
+		case GF_SOUND:
+		case GF_SONIC:		return (EFFECT_SPELL_SOUND);
+		case GF_ROCK:
+		case GF_EARTH:
+		case GF_SHARDS:		return (EFFECT_SPELL_SHARD);
+		case GF_FORCE:
+		case GF_TK:			return (EFFECT_SPELL_FORCE);
+		case GF_GUST:
+		case GF_WIND:
+		case GF_GALE:		return (EFFECT_SPELL_INERTIA);
+		case GF_GRAVITY:	return (EFFECT_SPELL_GRAVITY);
+		case GF_AGE:
+		case GF_TIME:
+		case GF_CHRONOS:	return (EFFECT_SPELL_TIME);
+		case GF_GLOW:		return (EFFECT_SPELL_LITE_WEAK);
+		case GF_LIGHT:
+		case GF_BRILLIANCE:	return (EFFECT_SPELL_LITE);
+		case GF_DIM:		return (EFFECT_SPELL_DARK_WEAK);
+		case GF_DARK:
+		case GF_TENEBROUS:	return (EFFECT_SPELL_DARK);
+		case GF_PLASMA:		return (EFFECT_SPELL_PLASMA);
+#else
 		case GF_MISSILE:	return (EFFECT_SPELL_MISSILE);
 		case GF_ACID:		return (EFFECT_SPELL_ACID);
 		case GF_ELEC:		return (EFFECT_SPELL_ELEC);
@@ -2473,6 +2532,7 @@ static byte effect_index(int type)
 		case GF_TELEKINESIS:
 		case GF_DOMINATION:		return (EFFECT_SPELL_PSI);
 #endif /* ZANGBANDTK */
+#endif /* STEAMBANDTK */
 	}
 
 	/* Standard "color" */
@@ -2687,6 +2747,17 @@ bool angtk_effect_ammo(int y, int x, object_type *o_ptr, int dir)
 
 	switch (k_info[o_ptr->k_idx].tval)
 	{
+#if defined(STEAMBANDTK)
+		case TV_AMMO:
+		case TV_BULLET:
+			iconSpec = g_effect[EFFECT_AMMO].icon[EFFECT_AMMO_ARROW];
+			iconSpec.index += dir - 1;
+			break;
+		case TV_SHOT:
+			iconSpec = g_effect[EFFECT_AMMO].icon[EFFECT_AMMO_BOLT];
+			iconSpec.index += dir - 1;
+			break;
+#else
 		case TV_ARROW:
 			iconSpec = g_effect[EFFECT_AMMO].icon[EFFECT_AMMO_ARROW];
 			iconSpec.index += dir - 1;
@@ -2698,6 +2769,7 @@ bool angtk_effect_ammo(int y, int x, object_type *o_ptr, int dir)
 			iconSpec.index += dir - 1;
 			break;
 #endif
+#endif /* STEAMBANDTK */
 
 		/* Sling ammo */
 		default:

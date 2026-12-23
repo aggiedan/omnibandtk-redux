@@ -28,7 +28,7 @@ proc IconCfg::LoadCommon {} {
 	}
 
 	# Assign ascii-type icons to everything because not everything has an icon.
-	if {[variant ANIMEBANDTK D11ANGBANDTK DRANGBANDTK EYANGBANDTK OANGBANDTK ZANGBANDTK]} {
+	if {[variant ANIMEBANDTK D11ANGBANDTK DRANGBANDTK EYANGBANDTK OANGBANDTK STEAMBANDTK ZANGBANDTK]} {
 
 		NSConfig::SourceOne ascii-common 1
 		LoadCommon
@@ -140,6 +140,18 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapClass(Spellsword) Ranger
 		set mapClass(Mystic) Priest
 		set mapClass(Bard) Rogue
+	}
+
+	# Map Steamband classes which don't have graphics
+	if {[variant STEAMBANDTK]} {
+		set mapClass(Officer) Warrior
+		set mapClass(Aesthete) Mage
+		set mapClass(Engineer) Rogue
+		set mapClass(Medium) Priest
+		set mapClass(Adventurer) Ranger
+		set mapClass(Dashing_Hussar) Paladin
+		set mapClass(Gentleman/Lady) Mage
+		set mapClass(Naturalist) Ranger
 	}
 
 	if {$::DEBUG} {
@@ -273,6 +285,34 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapRace(Kyrrus) Dunadan
 		set mapRace(Angel) High-Elf
 		set mapRace(Demon) Half-Orc
+	}
+
+	# Map Steamband races which don't have graphics
+	if {[variant STEAMBANDTK]} {
+		set mapRace(British) Human
+		set mapRace(Asiatic) Human
+		set mapRace(American) Human
+		set mapRace(African) Human
+		set mapRace(French) Human
+		set mapRace(Spanish) Human
+		set mapRace(German) Human
+		set mapRace(Russian) Human
+		set mapRace(Scandinavian) Dunadan
+		set mapRace(Arabic) Human
+		set mapRace(Brownie) Hobbit
+		set mapRace(Daoine_Sidhe) High-Elf
+		set mapRace(Seelie_Fae) Elf
+		set mapRace(Unseelie_Fae) Half-Elf
+		set mapRace(Automaton) Gnome
+		set mapRace(Steam-Mecha) Dwarf
+		set mapRace(Djinn) High-Elf
+		set mapRace(Rakshasa) Half-Orc
+		set mapRace(Giant) Half-Troll
+		set mapRace(Ogre) Half-Troll
+		set mapRace(Troll) Half-Troll
+		set mapRace(Ghost) High-Elf
+		set mapRace(Goblin) Half-Orc
+		set mapRace(Old_One) High-Elf
 	}
 	
 	if {$::DEBUG} {

@@ -117,6 +117,32 @@ def scaffold_variant(name: str, ref_dir: Path, base_name: str, version: str, mac
     for mk in (dst / "lib").rglob("Makefile*"):
         mk.unlink()
 
+    # Ensure standard runtime directories exist so .raw generation and saves never fail
+    for sub in ("data", "save", "user"):
+        sub_dir = dst / "lib" / sub
+        if not sub_dir.exists():
+            sub_dir.mkdir(parents=True, exist_ok=True)
+            (sub_dir / "delete.me").write_text("", encoding="ascii")
+
+    # Copy Tk keymap prefs (pref-tk-win.prf / pref-tk-x11.prf) and wire into pref.prf
+    pref_dst = dst / "lib" / "pref"
+    if pref_dst.exists():
+        pref_src = base_dir / "lib" / "pref"
+        if not (pref_src / "pref-tk-win.prf").exists():
+            pref_src = ROOT / "variant" / "AngbandTk" / "lib" / "pref"
+        for pf in ("pref-tk-win.prf", "pref-tk-x11.prf"):
+            if (pref_src / pf).exists() and not (pref_dst / pf).exists():
+                shutil.copy2(pref_src / pf, pref_dst / pf)
+        pref_main = pref_dst / "pref.prf"
+        if pref_main.exists():
+            ptxt = read_text(pref_main)
+            if "pref-tk-win.prf" not in ptxt:
+                pref_main.write_text(
+                    ptxt.rstrip()
+                    + "\n\n?:[EQU $SYS tk-win]\n%:pref-tk-win.prf\n?:[EQU $SYS tk-x11]\n%:pref-tk-x11.prf\n?:1\n",
+                    encoding="utf-8",
+                )
+
     c_files = []
     ref_src = ref_dir / "src"
     for f in sorted(ref_src.iterdir()):
@@ -433,10 +459,21 @@ def audit_hooks(name: str) -> int:
     missing = []
     passed = 0
 
+    file_fallbacks = {
+        "cmd2.c": ("cmd2.c", "cmd-attk.c", "attack.c"),
+        "cmd3.c": ("cmd3.c", "cmd-know.c", "cmd-item.c"),
+        "cmd4.c": ("cmd4.c", "cmd-util.c", "cmd-misc.c"),
+    }
+
     for cat, fname, pattern, desc in HOOK_CHECKS:
-        fpath = src_dir / fname
+        candidates = file_fallbacks.get(fname, (fname,))
         if fname not in cache:
-            cache[fname] = fpath.read_text(encoding="utf-8", errors="replace") if fpath.exists() else ""
+            parts = []
+            for cand in candidates:
+                fp = src_dir / cand
+                if fp.exists():
+                    parts.append(fp.read_text(encoding="utf-8", errors="replace"))
+            cache[fname] = "\n".join(parts)
         text = cache[fname]
         if re.search(pattern, text):
             passed += 1

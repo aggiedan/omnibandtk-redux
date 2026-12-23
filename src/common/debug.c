@@ -355,6 +355,8 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 			}
 #if defined(EYANGBANDTK)
 			if (!place_monster_aux(y, x, r_idx, 0, sleep, group, 0)) return TCL_ERROR;
+#elif defined(STEAMBANDTK)
+			if (!place_monster_aux(y, x, r_idx, sleep, group, FALSE, FALSE)) return TCL_ERROR;
 #elif defined(ANGBANDTK) || defined(OANGBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group)) return TCL_ERROR;
 #endif /* ANGBANDTK, OANGBANDTK */

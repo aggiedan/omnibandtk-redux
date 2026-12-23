@@ -2519,11 +2519,19 @@ void angtk_flavor_init(int *max, byte **attr)
 	/* Note: indexes are hard-coded by flavor_init() */
 	n = init_flavor_aux(n, "amulet", TV_AMULET, max[n], attr[n]);
 	n = init_flavor_aux(n, "mushroom", TV_FOOD,  max[n], attr[n]);
+#if defined(STEAMBANDTK)
+	n = init_flavor_aux(n, "potion", TV_TONIC,  max[n], attr[n]);
+	n = init_flavor_aux(n, "ring", TV_RING,  max[n], attr[n]);
+	n = init_flavor_aux(n, "rod", TV_APPARATUS,  max[n], attr[n]);
+	n = init_flavor_aux(n, "staff", TV_TOOL,  max[n], attr[n]);
+	(void) init_flavor_aux(n, "wand", TV_RAY,  max[n], attr[n]);
+#else
 	n = init_flavor_aux(n, "potion", TV_POTION,  max[n], attr[n]);
 	n = init_flavor_aux(n, "ring", TV_RING,  max[n], attr[n]);
 	n = init_flavor_aux(n, "rod", TV_ROD,  max[n], attr[n]);
 	n = init_flavor_aux(n, "staff", TV_STAFF,  max[n], attr[n]);
 	(void) init_flavor_aux(n, "wand", TV_WAND,  max[n], attr[n]);
+#endif
 }
 
 /* This must get called after every icons_unload() call */

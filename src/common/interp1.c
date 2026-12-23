@@ -110,11 +110,13 @@ t_tval g_tval[] = {
 #if !defined(EYANGBANDTK)
 	TVAL_DESC(TV_SHOT),
 #endif
+#if !defined(STEAMBANDTK)
 	TVAL_DESC(TV_ARROW),
 #if !defined(EYANGBANDTK)
 	TVAL_DESC(TV_BOLT),
 #endif
 	TVAL_DESC(TV_BOW),
+#endif /* !STEAMBANDTK */
 	TVAL_DESC(TV_DIGGING),
 #if !defined(EYANGBANDTK)
 	TVAL_DESC(TV_HAFTED),
@@ -127,7 +129,9 @@ t_tval g_tval[] = {
 	TVAL_DESC(TV_HELM),
 	TVAL_DESC(TV_CROWN),
 #endif
+#if !defined(STEAMBANDTK)
 	TVAL_DESC(TV_SHIELD),
+#endif
 	TVAL_DESC(TV_CLOAK),
 #if !defined(EYANGBANDTK)
 	TVAL_DESC(TV_SOFT_ARMOR),
@@ -137,19 +141,41 @@ t_tval g_tval[] = {
 	TVAL_DESC(TV_LITE),
 	TVAL_DESC(TV_AMULET),
 	TVAL_DESC(TV_RING),
+#if !defined(STEAMBANDTK)
 	TVAL_DESC(TV_STAFF),
 	TVAL_DESC(TV_WAND),
 	TVAL_DESC(TV_ROD),
 	TVAL_DESC(TV_SCROLL),
 	TVAL_DESC(TV_POTION),
+#endif
 	TVAL_DESC(TV_FLASK),
 	TVAL_DESC(TV_FOOD),
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 	TVAL_DESC(TV_MAGIC_BOOK),
-#if !defined(EYANGBANDTK)
+#if !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
 	TVAL_DESC(TV_PRAYER_BOOK),
 #endif
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
+#if defined(STEAMBANDTK)
+	TVAL_DESC(TV_AMMO),
+	TVAL_DESC(TV_BULLET),
+	TVAL_DESC(TV_GUN),
+	TVAL_DESC(TV_DAGGER),
+	TVAL_DESC(TV_AXES),
+	TVAL_DESC(TV_BLUNT),
+	TVAL_DESC(TV_LEG),
+	TVAL_DESC(TV_MECHA_TORSO),
+	TVAL_DESC(TV_MECHA_HEAD),
+	TVAL_DESC(TV_MECHA_ARMS),
+	TVAL_DESC(TV_MECHA_FEET),
+	TVAL_DESC(TV_TOOL),
+	TVAL_DESC(TV_RAY),
+	TVAL_DESC(TV_APPARATUS),
+	TVAL_DESC(TV_MECHANISM),
+	TVAL_DESC(TV_TEXT),
+	TVAL_DESC(TV_BOOK),
+	TVAL_DESC(TV_TONIC),
+#endif /* STEAMBANDTK */
 #if defined(EYANGBANDTK)
 	TVAL_DESC(TV_BLUNT),
 	TVAL_DESC(TV_BODY_ARMOR),
@@ -1009,6 +1035,16 @@ static char *state_speed(void)
 
 static char *state_study(void)
 {
+#if defined(STEAMBANDTK)
+	if (p_ptr->free_skpts > 0)
+	{
+		return "Skill";
+	}
+	else
+	{
+		return "";
+	}
+#else
 	if (p_ptr->new_spells)
 	{
 		return "Study";
@@ -1017,6 +1053,7 @@ static char *state_study(void)
 	{
 		return "";
 	}
+#endif
 }
 
 static char *state_cut(void)
@@ -1149,6 +1186,8 @@ static char *state_extra(int pr)
 		case PR_OPPOSE_ACID:
 #if defined(EYANGBANDTK)
 			if (p_ptr->tim_res[RS_ACD]) state = TRUE;
+#elif defined(STEAMBANDTK)
+			if (p_ptr->tim_res[RS_ACD]) state = TRUE;
 #else
 			if (p_ptr->oppose_acid) state = TRUE;
 #endif
@@ -1156,26 +1195,28 @@ static char *state_extra(int pr)
 		case PR_OPPOSE_COLD:
 #if defined(EYANGBANDTK)
 			if (p_ptr->tim_res[RS_CLD]) state = TRUE;
+#elif defined(STEAMBANDTK)
+			if (p_ptr->tim_res[RS_ICE]) state = TRUE;
 #else
 			if (p_ptr->oppose_cold) state = TRUE;
 #endif
 			break;
 		case PR_OPPOSE_ELEC:
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 			if (p_ptr->tim_res[RS_ELC]) state = TRUE;
 #else
 			if (p_ptr->oppose_elec) state = TRUE;
 #endif
 			break;
 		case PR_OPPOSE_FIRE:
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 			if (p_ptr->tim_res[RS_FIR]) state = TRUE;
 #else
 			if (p_ptr->oppose_fire) state = TRUE;
 #endif
 			break;
 		case PR_OPPOSE_POIS:
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 			if (p_ptr->tim_res[RS_PSN]) state = TRUE;
 #else
 			if (p_ptr->oppose_pois) state = TRUE;
@@ -1449,7 +1490,7 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 		levels = 0;
 
 	/* Extract total mana */
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 	msp = p_ptr->msp;
 #else
 	msp = adj_mag_mana[p_ptr->stat_ind[SPELL_STAT]] * levels / 2;
@@ -1486,7 +1527,11 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 #else
 	cur_wgt += inventory[INVEN_BODY].weight;
 	cur_wgt += inventory[INVEN_HEAD].weight;
+#if defined(STEAMBANDTK)
+	cur_wgt += inventory[INVEN_LEG].weight;
+#else
 	cur_wgt += inventory[INVEN_ARM].weight;
+#endif
 	cur_wgt += inventory[INVEN_OUTER].weight;
 	cur_wgt += inventory[INVEN_HANDS].weight;
 	cur_wgt += inventory[INVEN_FEET].weight;
@@ -1559,7 +1604,11 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 	cur_wgt = 0;
 	cur_wgt += inventory[INVEN_BODY].weight;
 	cur_wgt += inventory[INVEN_HEAD].weight;
+#if defined(STEAMBANDTK)
+	cur_wgt += inventory[INVEN_LEG].weight;
+#else
 	cur_wgt += inventory[INVEN_ARM].weight;
+#endif
 	cur_wgt += inventory[INVEN_OUTER].weight;
 	cur_wgt += inventory[INVEN_HANDS].weight;
 	cur_wgt += inventory[INVEN_FEET].weight;
@@ -1669,7 +1718,11 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 	cur_wgt = 0;
 	cur_wgt += inventory[INVEN_BODY].weight;
 	cur_wgt += inventory[INVEN_HEAD].weight;
+#if defined(STEAMBANDTK)
+	cur_wgt += inventory[INVEN_LEG].weight;
+#else
 	cur_wgt += inventory[INVEN_ARM].weight;
+#endif
 	cur_wgt += inventory[INVEN_OUTER].weight;
 	cur_wgt += inventory[INVEN_HANDS].weight;
 	cur_wgt += inventory[INVEN_FEET].weight;
@@ -1881,6 +1934,15 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			ability[5].rating = p_ptr->skill[SK_PER];
 			ability[6].rating = p_ptr->skill[SK_DIS];
 			ability[7].rating = p_ptr->skill[SK_DEV];
+#elif defined(STEAMBANDTK)
+			ability[0].rating = p_ptr->lev * 3;
+			ability[1].rating = p_ptr->lev * 3;
+			ability[2].rating = p_ptr->skill_sav;
+			ability[3].rating = p_ptr->skill_stl;
+			ability[4].rating = p_ptr->lev * 2;
+			ability[5].rating = p_ptr->lev * 2;
+			ability[6].rating = p_ptr->lev * 2;
+			ability[7].rating = p_ptr->lev * 2;
 #else
 			/* Fighting Skill (with current weapon) */
 			o_ptr = &inventory[INVEN_WIELD];
@@ -2445,7 +2507,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 				StaticResult(interp, "character cannot read books");
 				return TCL_ERROR;
 			}
+#if defined(STEAMBANDTK)
+			IntResult(interp, p_ptr->free_skpts);
+#else
 			IntResult(interp, p_ptr->new_spells);
+#endif
 			break;
 
 		case IDX_COMMAND_REP: /* command_rep */
@@ -2475,7 +2541,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			}
 			switch (SPELL_BOOK)
 			{
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 				case TV_MAGIC_BOOK: t = "spell"; break;
 				default: t = NULL;
 #elif defined(ANGBANDTK)
@@ -3470,7 +3536,7 @@ static int GetBookFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, int *bookNum)
 	tval = k_info[k_idx].tval;
 
 	/* Verify the tval */
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 	if (tval != TV_MAGIC_BOOK)
 #elif defined(ANGBANDTK)
 	if ((tval < TV_MAGIC_BOOK) ||
@@ -3714,7 +3780,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			/* Return spell list */
 			listObjPtr = Tcl_NewListObj(0, NULL);
 
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 			(void) sval;
 			(void) flags;
 			(void) learned;
@@ -3857,7 +3923,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			/* Get the sval */
 			sval = k_info[k_idx].sval;
 
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 			return TCL_ERROR;
 #else
 			/* Find the first spell in the book */
@@ -4029,7 +4095,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			sval = k_info[k_idx].sval;
 
 			/* Find the first spell in the book */
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 			Tcl_ResetResult(interp);
 			break;
 #else

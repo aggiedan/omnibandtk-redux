@@ -2089,7 +2089,7 @@ static void player_wipe(void)
 #endif
 	}
 
-#if (defined(ANGBANDTK) || defined(OANGBANDTK)) && !defined(EYANGBANDTK)
+#if (defined(ANGBANDTK) || defined(OANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
 
 	/* Start with no quests */
 	for (i = 0; i < MAX_Q_IDX; i++)
@@ -2236,7 +2236,14 @@ static void player_wipe(void)
 	/* Hack -- Well fed player */
 	p_ptr->food = PY_FOOD_FULL - 1;
 
-#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK)
+#if defined(STEAMBANDTK)
+	p_ptr->pet_follow_distance = PET_FOLLOW_DIST;
+	p_ptr->pet_open_doors = FALSE;
+	p_ptr->pet_pickup_items = FALSE;
+	p_ptr->free_skpts = rand_range(18, 22);
+#endif /* STEAMBANDTK */
+
+#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
 	/* None of the spells have been learned yet */
 	for (i = 0; i < PY_MAX_SPELLS; i++)
 		p_ptr->spell_order[i] = 99;
@@ -2317,7 +2324,7 @@ static void player_wipe(void)
 #endif /* ZANGBANDTK */
 }
 
-#if !defined(CTHANGBANDTK) && !defined(EYANGBANDTK) && !defined(GUMBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(EYANGBANDTK) && !defined(GUMBANDTK) && !defined(STEAMBANDTK)
 /*
  * Each player starts out with a few items, given as tval/sval pairs.
  * In addition, he always has some food and a few torches.
@@ -2785,7 +2792,11 @@ static void player_outfit(void)
 	i_ptr = &object_type_body;
 
 	/* Hack -- Give the player some food */
+#if defined(STEAMBANDTK)
+	object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_BISCUIT));
+#else
 	object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
+#endif
 	i_ptr->number = rand_range(3, 7);
 	object_aware(i_ptr);
 	object_known(i_ptr);
@@ -2846,9 +2857,16 @@ static void player_outfit(void)
 			(void)inven_carry(i_ptr);
 		}
 	}
-#elif defined(D11ANGBANDTK) || defined(EYANGBANDTK)
+#elif defined(D11ANGBANDTK) || defined(EYANGBANDTK) || defined(STEAMBANDTK)
 	{
 		const start_item *e_ptr;
+#if defined(STEAMBANDTK)
+		skill_raceinit();
+		skill_classinit();
+		skill_cleanup();
+		p_ptr->mwp = 5 + (p_ptr->lev / 2);
+		p_ptr->cwp = p_ptr->mwp;
+#endif
 		for (i = 0; i < MAX_START_ITEMS; i++)
 		{
 			int k_idx;
@@ -3517,7 +3535,7 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 #if defined(DRANGBANDTK)
 	cp_ptr = &class_info[p_ptr->pclass];
 	mp_ptr = &magic_info[p_ptr->pclass];
-#elif defined(EYANGBANDTK)
+#elif defined(EYANGBANDTK) || defined(STEAMBANDTK)
 	cp_ptr = &c_info[p_ptr->pclass];
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	cp_ptr = &c_info[p_ptr->pclass];

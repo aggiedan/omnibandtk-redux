@@ -1,6 +1,6 @@
 # Licensing and Attribution
 
-This repository (`omnibandtk-redux`) preserves and modernizes Tim Baker's **OmnibandTk** multi-variant Tcl/Tk graphical frontend—built atop the archived **angbandplus-omnibandtk** distribution—along with era-specific variant sources (**AngbandTk**, **AnimebandTk**, **CthAngbandTk**, **D11AngbandTk**, **DiscbandTk**, **DrangbandTk**, **EyAngbandTk**, **FrazbandTk**, **GumbandTk**, **KAngbandTk**, **OAngbandTk**, **ZAngbandTk**, and **ZAngbandTk-2.4.0**). Because this project combines legacy roguelike codebases, upstream community updates, third-party libraries, graphical/audio assets, and new build/modernization work, different components are governed by their respective licenses below.
+This repository (`omnibandtk-redux`) preserves and modernizes Tim Baker's **OmnibandTk** multi-variant Tcl/Tk graphical frontend—built atop the archived **angbandplus-omnibandtk** distribution—along with era-specific variant sources (**AngbandTk**, **AnimebandTk**, **CthAngbandTk**, **D11AngbandTk**, **DiscbandTk**, **DrangbandTk**, **EyAngbandTk**, **FrazbandTk**, **GumbandTk**, **KAngbandTk**, **OAngbandTk**, **SteambandTk**, **ZAngbandTk**, and **ZAngbandTk-2.4.0**). Because this project combines legacy roguelike codebases, upstream community updates, third-party libraries, graphical/audio assets, and new build/modernization work, different components are governed by their respective licenses below.
 
 ---
 
