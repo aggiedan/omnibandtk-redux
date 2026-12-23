@@ -67,6 +67,24 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 	}
 
 	# Map Animeband races and classes which don't have graphics
+	if {[variant GUMBANDTK]} {
+		switch -- $playerRace {
+			Eldren {set playerRace Elf}
+			"Oager Uv" {set playerRace Half-Ogre}
+			Nhadragh {set playerRace Half-Orc}
+			Catfolk {set playerRace Beastman}
+			Sidhi {set playerRace High-Elf}
+			Halfling {set playerRace Hobbit}
+			Melnibonean {set playerRace Dark-Elf}
+			Vadhagh {set playerRace Dunadan}
+		}
+		switch -- $playerClass {
+			Weaponmaster {set playerClass Warrior}
+			Archer {set playerClass Ranger}
+			Beastmaster {set playerClass Ranger}
+		}
+	}
+
 	if {[variant CTHANGBANDTK]} {
 		switch -- $playerRace {
 			Broo {set playerRace Beastman}

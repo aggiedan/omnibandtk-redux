@@ -225,7 +225,7 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 			object_prep(o_ptr, k_idx);
 #if defined(EYANGBANDTK) || defined(DRANGBANDTK)
 			apply_magic(o_ptr, p_ptr_depth, FALSE, FALSE, FALSE, FALSE);
-#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK) || defined(CTHANGBANDTK)
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			apply_magic(o_ptr, p_ptr_depth, FALSE, FALSE, FALSE);
 #elif defined(ZANGBAND_262)
 			apply_magic(o_ptr, p_ptr_depth, 0, OC_NORMAL);
@@ -337,7 +337,7 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 #elif defined(ZANGBAND_262)
 				if (field_is_type(&tnb_area(y, x)->fld_idx, FTYPE_MISC)) continue;
 #endif
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(GUMBANDTK)
 				/* ... nor on the Pattern */
 				if ((cave_feat(y, x) >= FEAT_PATTERN_START)
 					&& (cave_feat(y, x) <= FEAT_PATTERN_XTRA2))
@@ -358,7 +358,7 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 #elif defined(ANGBANDTK) || defined(OANGBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group)) return TCL_ERROR;
 #endif /* ANGBANDTK, OANGBANDTK */
-#if defined(KANGBANDTK) || defined(CTHANGBANDTK)
+#if defined(KANGBANDTK) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group, pet)) return TCL_ERROR;
 #elif defined(FRAZBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group, friend, pet, 0, 0)) return TCL_ERROR;

@@ -29,6 +29,8 @@ SET_PROPERTY (
      FRAZBANDTK
      TNB_BACKUP
      TNB_SQUELCH
+     ALLOW_BORG
+     BORG_TK
      ${SDL_CFLAGS}
      ${TREECTRL_CFLAGS}
 )
@@ -58,6 +60,10 @@ SET_TARGET_PROPERTIES (frazbandtk_library
 	PREFIX ""
 )
 
+IF (MINGW OR CYGWIN)
+    SET_TARGET_PROPERTIES (frazbandtk_library PROPERTIES LINK_FLAGS "-Wl,--export-all-symbols")
+ENDIF (MINGW OR CYGWIN)
+
 TARGET_LINK_LIBRARIES (frazbandtk_library
     common
     misc
@@ -71,3 +77,5 @@ INSTALL (
 	TARGETS frazbandtk_library
 	RUNTIME DESTINATION variant/FrazbandTk
 )
+
+ADD_SUBDIRECTORY (borg)

@@ -86,14 +86,16 @@ int exit_skip_save = FALSE;
  */
 t_tval g_tval[] = {
 	{"TV_NONE", 0},
-#if !defined(EYANGBANDTK)
+#if !defined(EYANGBANDTK) && !defined(GUMBANDTK)
 	TVAL_DESC(TV_SKELETON),
 	TVAL_DESC(TV_BOTTLE),
 	TVAL_DESC(TV_JUNK),
+#endif
+#if !defined(EYANGBANDTK)
 	TVAL_DESC(TV_SPIKE),
 	TVAL_DESC(TV_CHEST),
 #endif
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	TVAL_DESC(TV_FIGURINE),
 	TVAL_DESC(TV_STATUE),
 #if defined(ZANGBAND_262)
@@ -101,6 +103,9 @@ t_tval g_tval[] = {
 #else
 	TVAL_DESC(TV_CORPSE),
 #endif
+#endif
+#if defined(GUMBANDTK)
+	TVAL_DESC(TV_AXE),
 #endif
 #if !defined(EYANGBANDTK)
 	TVAL_DESC(TV_SHOT),
@@ -340,7 +345,7 @@ static Tcl_Obj *DumpPets(void)
 
 #if defined(ZANGBANDTK)
 
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 static Tcl_Obj *DumpMutations(void)
 {
 	return Tcl_NewListObj(0, NULL);
@@ -350,7 +355,7 @@ static Tcl_Obj *DumpVirtues(void)
 {
 	return Tcl_NewListObj(0, NULL);
 }
-#else /* !CTHANGBANDTK */
+#else /* !CTHANGBANDTK && !GUMBANDTK */
 /*
  * Return a Tcl list of descriptions of the character's mutations
  */
@@ -697,7 +702,7 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 
 	/* Check Home(s) */
 	for (i = 1; i < max_towns; i++)
@@ -1339,6 +1344,18 @@ void blows_per_round(int *_blows, int *_muta_att)
 {
 	int muta_att = 0;
 
+#if defined(GUMBANDTK)
+	if (p_ptr->muta4 & MUT4_HORNS)
+		muta_att++;
+	if (p_ptr->muta4 & MUT4_SCOR_TAIL)
+		muta_att++;
+	if (p_ptr->muta4 & MUT4_BEAK)
+		muta_att++;
+	if (p_ptr->muta4 & MUT4_TRUNK)
+		muta_att++;
+	if (p_ptr->muta4 & MUT4_TENTACLES)
+		muta_att++;
+#else
 	if (p_ptr->muta2 & MUT2_HORNS)
 		muta_att++;
 	if (p_ptr->muta2 & MUT2_SCOR_TAIL)
@@ -1349,6 +1366,7 @@ void blows_per_round(int *_blows, int *_muta_att)
 		muta_att++;
 	if (p_ptr->muta2 & MUT2_TENTACLES)
 		muta_att++;
+#endif
 
 	(*_blows) = p_ptr->num_blow;
 	(*_muta_att) = muta_att;
@@ -2296,7 +2314,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_TOTAL_WEIGHT: /* total_weight */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			IntResult(interp, total_weight);
 #else
 			IntResult(interp, p_ptr->total_weight);
@@ -2518,7 +2536,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 						m_idx, (int) m_max - 1);
 #endif
 				}
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 				health_who = m_idx;
 				break;
 			}
@@ -2551,7 +2569,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 						r_idx, (int) MAX_VALID_R_IDX - 1);
 					return TCL_ERROR;
 				}
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 				monster_race_idx = r_idx;
 				break;
 			}
@@ -2610,7 +2628,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 
 #if defined(OANGBANDTK) || defined(ZANGBANDTK)
 		case IDX_DEADLINESS_CONVERSION: /* deadliness_conversion */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			IntResult(interp, 0);
 #else
 			if (Tcl_GetIntFromObj(interp, objV[2], &index) == TCL_OK)
@@ -2673,7 +2691,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_INSIDE_ARENA: /* inside_arena */
-#if defined(ZANGBAND_262) || defined(CTHANGBANDTK)
+#if defined(ZANGBAND_262) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			BooleanResult(interp, FALSE);
 #else
 			BooleanResult(interp, p_ptr->inside_arena);
@@ -2681,7 +2699,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_INSIDE_QUEST: /* inside_quest */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			IntResult(interp, 0);
 #else
 			IntResult(interp, p_ptr->inside_quest);
@@ -3087,6 +3105,7 @@ int get_powers(int *power)
 {
 	int num = 0;
 
+#if !defined(GUMBANDTK)
 	/* Racial power */
 	switch (p_ptr->prace)
 	{
@@ -3321,6 +3340,7 @@ int get_powers(int *power)
 	{
 		power[num++] = POWER_LAUNCHER;
 	}
+#endif /* !GUMBANDTK */
 
 	/* Return number of powers */
 	return num;
@@ -4646,6 +4666,8 @@ objcmd_home(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 		return TCL_ERROR;
 	}
 	st_ptr = &store[STORE_HOME];
+#elif defined(GUMBANDTK)
+	st_ptr = &store[STORE_HOME];
 #else
 	/* Verify the town number */
 	if ((town_idx < 1) || (town_idx >= max_towns))
@@ -4747,6 +4769,8 @@ objcmd_home(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 #endif
 #if defined(CTHANGBANDTK)
 			ExtToUtf_SetResult(interp, (char *) town_defs[town_idx].name);
+#elif defined(GUMBANDTK)
+			ExtToUtf_SetResult(interp, "Home");
 #elif defined(ZANGBANDTK)
 #if defined(EYANGBANDTK)
 			for (i = 0; i < OPT_CHEAT; i++)
@@ -4773,6 +4797,8 @@ objcmd_home(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 		case IDX_MAX_TOWNS: /* max_towns */
 #if defined(CTHANGBANDTK)
 			IntResult(interp, MAX_TOWNS);
+#elif defined(GUMBANDTK)
+			IntResult(interp, 2);
 #else
 			IntResult(interp, max_towns);
 #endif
@@ -6027,7 +6053,7 @@ void angtk_examine(int y, int x, char *out_val)
 			monster_desc(m_name, m_ptr, 0x08);
 
 			/* Describe */
-#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK)
+#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK)
 			strcpy(m_desc, look_mon_desc(cave_m_idx(y, x)));
 #else
 			look_mon_desc(m_desc, cave_m_idx(y, x));
@@ -6173,7 +6199,7 @@ void angtk_examine(int y, int x, char *out_val)
 	/* Get feature */
 	feat = cave_feat(y, x);
 
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	if (cave[y][x].mimic)
 	{
 		feat = cave[y][x].mimic;
@@ -6228,7 +6254,7 @@ void angtk_examine(int y, int x, char *out_val)
 		}
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 		/* Hack -- special handling for building doors */
 		if ((feat >= FEAT_BLDG_HEAD) && (feat <= FEAT_BLDG_TAIL))
 		{
@@ -6252,6 +6278,8 @@ void angtk_examine(int y, int x, char *out_val)
 #if defined(ZANGBAND_262)
 		if (*s2 && ((feat >= FEAT_PATTERN_START) &&
 					(feat <= FEAT_PATTERN_XTRA2))) s2 = "on ";
+#elif defined(GUMBANDTK)
+		if (*s2 && (feat >= FEAT_DOOR_HEAD)) s2 = "in ";
 #else
 		if (*s2 && ((feat >= FEAT_MINOR_GLYPH) &&
 					(feat <= FEAT_PATTERN_XTRA2))) s2 = "on ";
@@ -6262,7 +6290,7 @@ void angtk_examine(int y, int x, char *out_val)
 		/* Pick proper indefinite article */
 		s3 = (is_a_vowel(name[0])) ? "an " : "a ";
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK))
 		/* Hack -- special introduction for store & building doors -KMW- */
 		if (((feat >= FEAT_SHOP_HEAD) && (feat <= FEAT_SHOP_TAIL)) ||
 			((feat >= FEAT_BLDG_HEAD) & (feat <= FEAT_BLDG_TAIL)))
@@ -6270,7 +6298,7 @@ void angtk_examine(int y, int x, char *out_val)
 			s3 = "the entrance to the ";
 		}
 #endif /* KANGBANDTK, ZANGBAND 2.4.0 */
-#if defined(ANGBANDTK) || defined(OANGBANDTK) || defined(CTHANGBANDTK)
+#if defined(ANGBANDTK) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
 		/* Hack -- special introduction for store doors */
 		if ((feat >= FEAT_SHOP_HEAD) && (feat <= FEAT_SHOP_TAIL))
 		{
@@ -6310,7 +6338,7 @@ void angtk_examine(int y, int x, char *out_val)
 		}
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 		/* "You see dirt." */
 		if (feat == FEAT_DIRT)
 		{
@@ -6801,7 +6829,7 @@ bool player_test_feature(int y, int x, int mode)
 	if ((cave_info(y, x) & (CAVE_MARK))) known = TRUE;
 
 	/* Player can not walk through "walls" unless in Shadow Form */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 	if (p_ptr->wraith_form)
 		pass_wall = TRUE;
 #else
@@ -6819,7 +6847,7 @@ bool player_test_feature(int y, int x, int mode)
 					return TCL_ERROR;
 				}
 			}
-#elif !defined(ZANGBAND_262) && !defined(CTHANGBANDTK)
+#elif !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	/* Apply mimic field */
 	if (cave[y][x].mimic) feat = cave[y][x].mimic;
 #endif
@@ -6920,7 +6948,7 @@ bool player_test_feature(int y, int x, int mode)
 				msg = "There is a wall in the way!";
 			break;
 
-#if !defined(CTHANGBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 		case FEAT_TREES:
 			if ((p_ptr->pclass != CLASS_RANGER))
 			{

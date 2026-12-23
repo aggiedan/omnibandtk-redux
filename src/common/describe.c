@@ -333,7 +333,7 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 		k = TRUE;
 	}
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	/* Figurines, a hack */
 	if (o_ptr->tval == TV_FIGURINE)
 	{
@@ -347,7 +347,7 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 
 	hack = FALSE;
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(GUMBANDTK)
 	if (f3 & TR3_TY_CURSE) vp[vn++] = "carries an ancient foul curse";
 #endif /* ZANGBANDTK */
 
@@ -540,7 +540,7 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 
 #if defined(ZANGBANDTK)
 
-#if !defined(CTHANGBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	if (f2 & TR2_THROW)
 	{
 		if (k) roll_off("  ", FALSE);

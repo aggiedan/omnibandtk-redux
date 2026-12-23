@@ -189,7 +189,7 @@
 #endif
 
 #if defined(ZANGBANDTK)
-#if !defined(CTHANGBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 #define SPELL_WEIGHT mp_ptr->spell_weight
 #define SPELL_BOOK mp_ptr->spell_book
 #define SPELL_FIRST mp_ptr->spell_first
@@ -203,6 +203,25 @@
 #define MAX_V_IDX max_v_idx
 #define MAX_P_IDX MAX_RACES
 #define MAX_QUESTS max_quests
+#elif defined(GUMBANDTK)
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
+#undef MAX_P_IDX
+#define MAX_P_IDX MAX_RACES
+#define USE_EQUIP 0x01
+#define USE_INVEN 0x02
+#define USE_FLOOR 0x04
+#define O_NAME_MAX 80
+#define STORE_HOME 7
+#define verify_mana 0
+#ifndef A_MAX
+#define A_MAX 6
+#endif
+extern bool easy_floor;
+extern bool point_based;
+extern bool autoroller;
 #else /* CTHANGBANDTK */
 #undef MAX_P_IDX
 #define MAX_P_IDX MAX_RACES
@@ -317,6 +336,15 @@ extern bool point_based;
 #define MAX_VALID_R_IDX MAX_R_IDX
 #define set_user_inscription(o,q) o->note = q
 #define get_user_inscription(o) o->note
+#elif defined(GUMBANDTK)
+#define p_ptr_point_based point_based
+#define p_ptr_auto_roller autoroller
+#define p_ptr_maximize p_ptr->maximize
+#define p_ptr_preserve p_ptr->preserve
+#define Rand_normal randnor
+#define MAX_VALID_R_IDX MAX_R_IDX
+#define set_user_inscription(o,q) o->note = q
+#define get_user_inscription(o) o->note
 #else
 #define p_ptr_point_based point_based
 #define p_ptr_auto_roller autoroller
@@ -383,6 +411,8 @@ extern bool point_based;
 #if defined(ZANGBANDTK)
 #if defined(CTHANGBANDTK)
 #define monster_is_friend(m) (((m)->smart & SM_ALLY) != 0)
+#elif defined(GUMBANDTK)
+#define monster_is_friend(m) (((m)->smart & SM_FRIEND) != 0)
 #else
 #define monster_is_friend(m) (is_friendly(m) || is_pet(m))
 #endif
@@ -397,6 +427,9 @@ extern bool point_based;
 
 #include "dbwin.h"
 #include "sound.h"
+#if defined(GUMBANDTK) && defined(ALLOW_SOUND) && !defined(TNB_SOUND_C)
+#define sound(val) gum_sound_bridge(val)
+#endif
 
 #define PU_MAP_INFO 0x04000000L	/* Update g_grid[] */
 
@@ -438,8 +471,11 @@ extern cptr r_info_flags1[], r_info_flags2[], r_info_flags3[],
 	r_info_flags4[], r_info_flags5[], r_info_flags6[];
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 	r_info_flags4[], r_info_flags5[], r_info_flags6[];
+#if defined(GUMBANDTK)
+extern void spell_info(char *p, int spell, int realm);
+#endif
 #else
 	r_info_flags4[], r_info_flags5[], r_info_flags6[], r_info_flags7[],
 	r_info_flags8[], r_info_flags9[];
@@ -698,7 +734,7 @@ extern cptr inkey_options;
 /* r_info.c */
 extern long angtk_roff(int r_idx, char *buffer);
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK))
 
 typedef struct _buildingdata {
 	bool inside;
@@ -724,7 +760,7 @@ extern _storedata *_imp__storedata;
 ANG_EXTERN _storedata storedata;
 #endif
 extern int dump_object_info_store(char *varName, object_type *o_ptr, int index);
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 extern bool store_will_buy(object_type *o_ptr);
 #else
 extern bool store_will_buy(const object_type *o_ptr);

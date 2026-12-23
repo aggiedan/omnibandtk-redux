@@ -58,7 +58,7 @@
 - [ ] **Sangband `1.0.2`** (`reference/sangband-1.0.2/`, [`AngbandPlus/tree/Sangband`](https://github.com/NickMcConnell/AngbandPlus/tree/Sangband)) — skill-based Angband (final release)
 - [x] **D11Angband `1.1.0`** (`variant/D11AngbandTk/`, from [`AngbandPlus/tree/D11Angband`](https://github.com/NickMcConnell/AngbandPlus/tree/D11Angband)) — Underdark-themed Angband 2.9.3 derivative (ported with Drow/Drider powers, attribute training, customizable Word of Recall depth, Quick Spells, backpack storage artifact, and full TNB hook parity)
 - [x] **CthAngband `4.1.0`** (`variant/CthAngbandTk/`, from [`AngbandPlus/tree/CthAngband`](https://github.com/NickMcConnell/AngbandPlus/tree/CthAngband)) — Lovecraftian skill-based variant (ported with all 27 skills, 13 templates, birth magic-school picker, Skills progress-bar tab, remapped icons across all 8 tilesets, and full TNB hook parity)
-- [ ] **Gumband `2.3.2`** (`reference/gumband-2.3.2/`, [`AngbandPlus/tree/Gumband`](https://github.com/NickMcConnell/AngbandPlus/tree/Gumband)) — classic Zangband-era variant
+- [x] **Gumband `2.3.2`** (`variant/GumbandTk/`, [`AngbandPlus/tree/Gumband`](https://github.com/NickMcConnell/AngbandPlus/tree/Gumband)) — classic Zangband-era variant by Joseph W. Dixon & R. Dan Henry (ported with 23 races, 14 classes, `TV_AXE`, `tnb-gum.c` adapter, savefile metadata reader, and full `58/58` TNB hook parity)
 
 *Additional staged reference variants (archived via **ArchiveRL**, L-Space, and upstream Zangband releases):*
 

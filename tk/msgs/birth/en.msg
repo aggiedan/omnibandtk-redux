@@ -1319,6 +1319,20 @@ if {[variant DRANGBANDTK]} {
 ::msgcat::mcset $loc D_Wizard "An arcane spellcaster with deep mastery of magic and powerful offensive spells."
 }
 
+if {[variant GUMBANDTK]} {
+::msgcat::mcset $loc D_Eldren "Eldren are the ancient and wise guardians of the land."
+::msgcat::mcset $loc {D_Oager Uv} "Oager Uv are fierce and powerful beings of the wild."
+::msgcat::mcset $loc D_Nhadragh "Nhadragh are cunning and elusive tricksters of the night."
+::msgcat::mcset $loc D_Catfolk "Catfolk are agile and stealthy hunters of the forest."
+::msgcat::mcset $loc D_Sidhi "Sidhi are graceful and ethereal beings of arcane power."
+::msgcat::mcset $loc D_Halfling "Halflings are diminutive and nimble adventurers with keen luck."
+::msgcat::mcset $loc D_Melnibonean "Melniboneans are proud and ancient warrior-sorcerers."
+::msgcat::mcset $loc D_Vadhagh "Vadhagh are noble and deadly warriors of the battlefield."
+::msgcat::mcset $loc D_Weaponmaster "Weaponmasters are masters of combat, specializing in a chosen class of weapon."
+::msgcat::mcset $loc D_Archer "Archers are deadly marksmen, excelling with bows, crossbows, and slings."
+::msgcat::mcset $loc D_Beastmaster "Beastmasters are tamers of beasts, commanding creatures with fierce will."
+}
+
 # Misc prompts in the character info window
 ::msgcat::mcset $loc prompt-name "Enter a name for your character:"
 ::msgcat::mcset $loc prompt-finish "Type 's' to restart, Escape to accept"

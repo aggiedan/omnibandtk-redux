@@ -475,6 +475,22 @@ def audit_hooks(name: str) -> int:
     if uses_ifdef_tnb and not re.search(r"\bTNB\b", re.sub(r"[\w/-]+tnb[\w.-]*", "", cmake_txt, flags=re.I)):
         missing.append(("Build", "CMakeLists.txt", "TNB macro must be defined when #ifdef TNB is used", "TNB"))
 
+    # Mandatory LDLBorg wiring checks (Section 7 of docs/VARIANT_PORTING.md)
+    if not re.search(r"\bALLOW_BORG\b", cmake_txt):
+        missing.append(("LDLBorg", "CMakeLists.txt", "Enable ALLOW_BORG in COMPILE_DEFINITIONS", "ALLOW_BORG"))
+    if not re.search(r"\bBORG_TK\b", cmake_txt):
+        missing.append(("LDLBorg", "CMakeLists.txt", "Enable BORG_TK in COMPILE_DEFINITIONS", "BORG_TK"))
+    if not re.search(r"ADD_SUBDIRECTORY\s*\(\s*borg\s*\)", cmake_txt, flags=re.I):
+        missing.append(("LDLBorg", "CMakeLists.txt", "Add ADD_SUBDIRECTORY (borg)", "ADD_SUBDIRECTORY (borg)"))
+    borg_dir = ROOT / "variant" / name / "borg"
+    if not (borg_dir.exists() and list(borg_dir.glob("ldl*/borg.info")) and list(borg_dir.glob("ldl*/evo-anchors.json"))):
+        missing.append(("LDLBorg", "borg/ldl*/", "Scaffold modular LDLBorg (borg.info, evo-anchors.json, src/borg_*.c)", "borg/ldl*/borg.info"))
+    borg_loop_path = ROOT / "scripts" / "borg-loop.ps1"
+    if borg_loop_path.exists():
+        borg_loop_txt = borg_loop_path.read_text(encoding="utf-8", errors="replace")
+        if f'"{name}"' not in borg_loop_txt:
+            missing.append(("LDLBorg", "borg-loop.ps1", f"Register {name} in scripts/borg-loop.ps1 $variantTargetMap", f'"{name}"'))
+
     print(f"Hooks wired: {passed}/{len(HOOK_CHECKS)}")
     if missing:
         print("\nMISSING HOOKS:")

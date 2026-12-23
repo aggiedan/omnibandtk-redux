@@ -3119,3 +3119,13 @@ and ldl410 for CthAngbandTk 4.1.0) with engine-score reward telemetry, in-place
 respawn, point-buy birth optimization, and a two-tier local-LLM Directed AI
 Borg Evolution harness (scripts/borg-evo/, borg-evolve.ps1, borg-meta.ps1).
 .stop
+
+.date Wed Dec 23 11:45:00 -0600 2026
+.type feature
+Ported Gumband 2.3.2 (variant/GumbandTk/, version 2.3.2r1; by Joseph W. Dixon
+and R. Dan Henry) with 23 races, 14 classes (Weaponmaster, Archer, Beastmaster),
+7 magic realms, 4 mutation sets, psyche, TV_AXE, tnb-gum.c adapter, byte-accurate
+savefile metadata reader, 58/58 TNB hooks, Tk keymap preferences, updated
+help/birth configs, and modular LDLBorg (ldl232 for GumbandTk and ldl041 for
+FrazbandTk; all 13 playable variants now include LDLBorg).
+.stop

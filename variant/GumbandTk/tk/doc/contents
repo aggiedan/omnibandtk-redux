@@ -1,0 +1,36 @@
+.book "ReadMe Files"
+.glob ANGBAND_DIR ReadMe,COMMON_DIR ReadMe
+.stop
+
+.book "AngbandTk Documentation"
+.book "About AngbandTk" about.html
+.page "Why AngbandTk?" about.html#why-angbandtk?
+.page "Why Tcl/Tk?" about.html#why-tcl/tk?
+.page "Contact" about.html#contact
+.stop
+.book "The Interface" interface.html
+.page "Using The Interface" interface.html#using-the-interface
+.page "Game Windows" interface.html#game-windows
+.page "The Mouse" interface.html#the-mouse
+.stop
+.book "File Descriptions" files.html
+.page "The tk\config Directory" files.html#tk_config
+.stop
+.page "Known Bugs and Limitations" bugs.html
+.page "Performance Issues" performance.html
+.stop
+
+.book "Gumband Documentation" original.html
+.page "News" news.txt
+.page "General Information" @z,general.txt
+.page "Creating a Character" @z,birth.txt
+.page "The Dungeon" @z,dungeon.txt
+.page "Attacking Monsters" @z,attack.txt
+.page "Magic System" @z,magic.txt
+.page "Commands" @z,command.txt
+.page "Original Keyset" @z,origcmd.txt
+.page "Roguelike Keyset" @z,rlcmd.txt
+.page "Options" @z,option.txt
+.page "Wizard Commands" @z,wizcmd.txt
+.page "Version History" @z,version.txt
+.stop

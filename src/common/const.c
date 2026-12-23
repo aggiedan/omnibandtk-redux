@@ -165,7 +165,7 @@ static ConstType s_const_init[] = {
 	{"FEAT_HOME", CONST_TYPE_INT, (ClientData) FEAT_NONE},
 #endif
 	CONST_INT(INVEN_WIELD),
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK))
 	CONST_INT(FEAT_TREES),
 	CONST_INT(FEAT_GRASS),
 #if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
@@ -189,8 +189,12 @@ static ConstType s_const_init[] = {
 	CONST_INT(PET_DESTROY_DIST),
 	CONST_INT(PET_SPACE_DIST),
 	CONST_INT(PET_AWAY_DIST),
-#elif defined(CTHANGBANDTK)
+#elif defined(CTHANGBANDTK) || defined(GUMBANDTK)
+#if defined(GUMBANDTK)
+	{"FEAT_TREES", CONST_TYPE_INT, (ClientData) FEAT_FLOOR},
+#else
 	{"FEAT_TREES", CONST_TYPE_INT, (ClientData) FEAT_TREE},
+#endif
 	{"FEAT_GRASS", CONST_TYPE_INT, (ClientData) FEAT_FLOOR},
 	{"FEAT_QUEST_ENTER", CONST_TYPE_INT, (ClientData) FEAT_NONE},
 	{"FEAT_QUEST_EXIT", CONST_TYPE_INT, (ClientData) FEAT_NONE},

@@ -208,7 +208,7 @@ objcmd_building(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CO
 
 #endif /* KANGBANDTK */
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK))
 
 /* This is an information block set in building.c */
 _buildingdata g_buildingdata = {0};
@@ -688,7 +688,7 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				return TCL_ERROR;
 			}
 #endif /* KANGBANDTK */
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 #if defined(ZANGBAND_262)
 			if (SetArrayValueLong(varName, "special", tnb_area(y, x)->fld_idx) != TCL_OK)
 			{
@@ -777,7 +777,7 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 		{
 			/* Hack -- Update the global now */
 			g_daytime = !p_ptr_depth &&
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK))
 				!p_ptr->inside_quest &&
 #endif
 				((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2));
@@ -824,6 +824,8 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				{
 					StaticResult(interp, "Wilderness");
 				}
+#elif defined(GUMBANDTK)
+				StaticResult(interp, "Town");
 #else
 				if (p_ptr->town_num)
 				{
@@ -1235,7 +1237,7 @@ bad_index:
 	return TCL_ERROR;
 }
 
-#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK)
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK)
 
 int floor_y = -1, floor_x = -1;
 
@@ -1778,7 +1780,11 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				if (extString == NULL) return TCL_ERROR;
 
 				/* Create a character dump */
+#if defined(GUMBANDTK)
+				if (file_character(extString) == -1)
+#else
 				if (file_character(extString, FALSE) == -1)
+#endif
 				{
 					/* Set the error */
 					FormatResult(interp, "character dump failed to \"%s\"", t);
@@ -1944,7 +1950,7 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				msg_flag = FALSE;
 
 				/* Save the game */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(CTHANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
 				do_cmd_save_game();
 #elif defined(ZANGBANDTK) || defined(OANGBANDTK)
 				do_cmd_save_game(FALSE);
@@ -2075,6 +2081,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 #endif /* OANGBANDTK */
 #if defined(CTHANGBANDTK)
 			StaticResult(interp, "CTHANGBANDTK");
+#elif defined(GUMBANDTK)
+			StaticResult(interp, "GUMBANDTK");
 #elif defined(DISCBANDTK)
 			StaticResult(interp, "DISCBANDTK");
 #elif defined(FRAZBANDTK)
@@ -2289,7 +2297,7 @@ void race_legends(void)
 
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 
 static bool highscore_tester_class(high_score *the_score)
 {
@@ -2743,7 +2751,7 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			{
 #if defined(ZANGBAND_262)
 				predict_score_tnb(&the_score);
-#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK)
+#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK)
 				WIPE(&the_score, high_score);
 #else
 				predict_score(&the_score);
@@ -3038,7 +3046,7 @@ objcmd_inkey_other(ClientData clientData, Tcl_Interp *interp, int objc,
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(OANGBANDTK) || defined(ZANGBANDTK)
 
-#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) 
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK)
 
 		if (easy_floor)
 		{
@@ -3368,7 +3376,7 @@ objcmd_inventory(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			break;
 
 		case IDX_TOTAL_WEIGHT: /* total_weight */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			IntResult(interp, total_weight);
 #else
 			IntResult(interp, p_ptr->total_weight);
@@ -4063,7 +4071,7 @@ objcmd_macro(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			}
 
 			/* Create an empty (normal) macro */
-#if defined(ZANGBAND_262) || defined(CTHANGBANDTK)
+#if defined(ZANGBAND_262) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			macro_add(buf, "");
 #else
 			macro_add(buf, "", FALSE);

@@ -108,11 +108,12 @@ Variant-specific overrides (like `savefile-z.c` / `wor-z.c` for ZAngband, or `mo
 2. Register `variant/<NewVariantTk>` in `variant/CMakeLists.txt` and root `CMakeLists.txt`'s `FOREACH (_variant ...)` install loop.
 3. Wire the 9 `Bind_*` and 28 `angtk_*` hooks into the engine's `cave.c`, `xtra1.c`, `xtra2.c`, `dungeon.c`, `files.c`, `generate.c`, `init2.c`, `store.c`, `util.c`, `object1.c`, `spells*.c`, `z-term.c`, and `tnb-<short>.c`.
 4. Add variant-specific struct/flag/option adapters in `src/common/` (inheriting `ANGBANDTK` or `ZANGBANDTK` plus `-D<NEWVARIANTTK>`), and update `tk/init-startup.tcl`, `tk/value-manager.tcl`, `tk/config/adamNN-common`, `tk/config/dg32-common`, and `tk/msgs/birth/en.msg`.
-5. Iterate with `--target <target>_library` and verify startup (including `.txt` → `.raw` parsing) via [`scripts/smoke_test.ps1`](../scripts/smoke_test.ps1):
+5. **Wire LDLBorg (mandatory for every new variant — see Section 7):** Copy the closest sibling borg into `variant/<NewVariantTk>/borg/ldl<ver>/`, enable `ALLOW_BORG`, `BORG_TK`, `-Wl,--export-all-symbols` (or `angband.def`), and `ADD_SUBDIRECTORY (borg)` in `variant/<NewVariantTk>/CMakeLists.txt`, and register `<NewVariantTk>` in `scripts/borg-loop.ps1`'s `$variantTargetMap`.
+6. Iterate with `--target <target>_library borg_ldl<ver>` and verify startup (including `.txt` → `.raw` parsing) via [`scripts/smoke_test.ps1`](../scripts/smoke_test.ps1) and `python scripts/import_variant.py --name <NewVariantTk> --audit-hooks`:
    ```powershell
    .\scripts\smoke_test.ps1 <NewVariantTk> -CleanRaw
    ```
-6. Once passing, run one full `cmake --build --preset mingw32` + `cmake --install build-out` and `.\scripts\smoke_test.ps1 -All`.
+7. Once passing, run one full `cmake --build --preset mingw32` + `cmake --install build-out` and `.\scripts\smoke_test.ps1 -All`.
 
 ---
 

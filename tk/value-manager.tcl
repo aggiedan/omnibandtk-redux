@@ -256,6 +256,9 @@ if 1 {
 			Manage TV_SPELLBOOK [Get TERM_L_BLUE]
 			Manage TV_SPELL_SCROLL [Get TERM_WHITE]
 		}
+		if {[variant GUMBANDTK]} {
+			Manage TV_AXE [Get TERM_WHITE]
+		}
 	}
 
 	Manage show_icons 1
@@ -1174,19 +1177,33 @@ if {[variant CTHANGBANDTK]} {
 		"Chaos Book" "-tval TV_CHAOS_BOOK" \
 		"Death Book" "-tval TV_DEATH_BOOK" \
 		"Trump Book" "-tval TV_TRUMP_BOOK" \
-		"Arcane Book" "-tval TV_ARCANE_BOOK" \
-		"Figurine" "-tval TV_FIGURINE" \
-		"Statue" "-tval TV_STATUE"
+		"Arcane Book" "-tval TV_ARCANE_BOOK"
+	if {![variant GUMBANDTK]} {
+		lappend data \
+			"Figurine" "-tval TV_FIGURINE" \
+			"Statue" "-tval TV_STATUE"
+	}
 	if {[variant FRAZBANDTK]} {
 		lappend data \
 			"Wizardry Book" "-tval TV_WIZARDRY_BOOK" \
 			"Spellbook" "-tval TV_SPELLBOOK" \
 			"Spell Scroll" "-tval TV_SPELL_SCROLL"
 	}
+	if {[variant GUMBANDTK]} {
+		lappend data \
+			"Axe" "-tval TV_AXE"
+	}
 }
 if {[variant EYANGBANDTK]} {
 	lappend data \
 		"Digging Tool" "-tval TV_DIGGING" \
+		"Food" "-tval TV_FOOD" \
+		"Gold" "-tval TV_GOLD"
+} elseif {[variant GUMBANDTK]} {
+	lappend data \
+		"Spikes" "-tval TV_SPIKE" \
+		"Digging Tool" "-tval TV_DIGGING" \
+		"Chest" "-tval TV_CHEST" \
 		"Food" "-tval TV_FOOD" \
 		"Gold" "-tval TV_GOLD"
 } else {

@@ -127,6 +127,13 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapClass(Wizard) Mage
 	}
 
+	# Map Gumband classes which don't have graphics
+	if {[variant GUMBANDTK]} {
+		set mapClass(Weaponmaster) Warrior
+		set mapClass(Archer) Ranger
+		set mapClass(Beastmaster) Ranger
+	}
+
 	# Map EyAngband classes which don't have graphics
 	if {[variant EYANGBANDTK]} {
 		set mapClass(Thief) Rogue
@@ -204,6 +211,18 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapRace(Broo) Beastman
 		set mapRace(Great-One) Amberite
 		set mapRace(Mind-Flayer) Mindflayer
+	}
+
+	# Map Gumband races which don't have graphics
+	if {[variant GUMBANDTK]} {
+		set mapRace(Eldren) Elf
+		set mapRace(Oager\ Uv) Half-Ogre
+		set mapRace(Nhadragh) Half-Orc
+		set mapRace(Catfolk) Beastman
+		set mapRace(Sidhi) High-Elf
+		set mapRace(Halfling) Hobbit
+		set mapRace(Melnibonean) Dark-Elf
+		set mapRace(Vadhagh) Dunadan
 	}
 
 	# Map Animeband races which don't have graphics

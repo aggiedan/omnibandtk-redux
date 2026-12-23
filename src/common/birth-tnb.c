@@ -702,6 +702,32 @@ static int get_realms(int realms[MAX_REALM + 1])
     /* Always allow the "null" realm */
 	realms[count++] = REALM_NONE;
 
+#if defined(GUMBANDTK)
+    /* Some classes get no realms */
+    if (realm_choices[pclas] == (CH_NONE)) return count;
+
+	/* Asking for realm1 */
+	if (birth_ptr->stage == BIRTH_REALM_1)
+	{
+		if (pclas == CLASS_PRIEST)
+			choices = CH_LIFE | CH_DEATH;
+		else
+			choices = realm_choices[pclas];
+	}
+
+	/* Asking for realm2 */
+	if (birth_ptr->stage == BIRTH_REALM_2)
+	{
+		if (pclas == CLASS_ROGUE || pclas == CLASS_RANGER ||
+			pclas == CLASS_PALADIN || pclas == CLASS_WARRIOR_MAGE ||
+			pclas == CLASS_CHAOS_WARRIOR || pclas == CLASS_MONK ||
+			pclas == CLASS_HIGH_MAGE)
+			return count;
+
+		choices = realm_choices[pclas];
+		choices &= ~(1 << (p_ptr->realm1 - 1));
+	}
+#else
     /* Some classes get no realms */
     if (realm_choices1[pclas] == (CH_NONE)) return count;
 
@@ -721,6 +747,7 @@ static int get_realms(int realms[MAX_REALM + 1])
 		/* Can't have same realm1 and realm2 */
 		choices &= ~(1 << (p_ptr->realm1 - 1));
 	}
+#endif
 	
 	/* Check each realm */
 	for (i = 0; i < MAX_REALM; i++)
@@ -1067,7 +1094,7 @@ static void get_extra(void)
 	p_ptr->expfact = rp_ptr->r_exp + cp_ptr->c_exp;
 #endif
 
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(GUMBANDTK)
 
 #if !defined(ZANGBAND_262)
 	/* Initialize arena and rewards information -KMW- */
@@ -1086,7 +1113,7 @@ static void get_extra(void)
 	}
 #endif
 
-#endif /* ZANGBANDTK */
+#endif /* ZANGBANDTK && !GUMBANDTK */
 
 	/* Hitdice */
 	p_ptr->hitdie = rp_ptr->r_mhp + cp_ptr->c_mhp;
@@ -1379,7 +1406,31 @@ static void validate_bg(void)
 	}
 #endif
 
-#if defined(ZANGBANDTK)
+#if defined(GUMBANDTK)
+	race_chart[RACE_HUMAN] = 1;
+	race_chart[RACE_BARBARIAN] = 1;
+	race_chart[RACE_ELDREN] = 7;
+	race_chart[RACE_HIGH_ELF] = 7;
+	race_chart[RACE_OAGER_UV] = 10;
+	race_chart[RACE_GNOME] = 13;
+	race_chart[RACE_DWARF] = 16;
+	race_chart[RACE_NHADRAGH] = 19;
+	race_chart[RACE_HALF_TROLL] = 22;
+	race_chart[RACE_CATFOLK] = 30;
+	race_chart[RACE_HALF_GIANT] = 75;
+	race_chart[RACE_SIDHI] = 76;
+	race_chart[RACE_KOBOLD] = 82;
+	race_chart[RACE_KLACKON] = 84;
+	race_chart[RACE_DRACONIAN] = 89;
+	race_chart[RACE_MIND_FLAYER] = 92;
+	race_chart[RACE_GOLEM] = 98;
+	race_chart[RACE_VAMPIRE] = 113;
+	race_chart[RACE_HALFLING] = 118;
+	race_chart[RACE_BEASTMAN] = 129;
+	race_chart[RACE_YEEK] = 77;
+	race_chart[RACE_MELNIBONEAN] = 24;
+	race_chart[RACE_VADHAGH] = 4;
+#elif defined(ZANGBANDTK)
 #if !defined(CTHANGBANDTK)
 	race_chart[RACE_AMBERITE] = 67;
 #endif
@@ -1524,7 +1575,60 @@ static void get_history(void)
 
 #endif /* A, K, O */
 
-#if defined(ZANGBANDTK)
+#if defined(GUMBANDTK)
+
+	/* Starting place */
+	switch (p_ptr->prace)
+	{
+		case RACE_HUMAN:
+		case RACE_BARBARIAN:
+			chart = 1; break;
+		case RACE_ELDREN:
+		case RACE_HIGH_ELF:
+			chart = 7; break;
+		case RACE_OAGER_UV:
+			chart = 10; break;
+		case RACE_GNOME:
+			chart = 13; break;
+		case RACE_DWARF:
+			chart = 16; break;
+		case RACE_NHADRAGH:
+			chart = 19; break;
+		case RACE_HALF_TROLL:
+			chart = 22; break;
+		case RACE_CATFOLK:
+			chart = 30; break;
+		case RACE_HALF_GIANT:
+			chart = 75; break;
+		case RACE_SIDHI:
+			chart = 76; break;
+		case RACE_KOBOLD:
+			chart = 82; break;
+		case RACE_KLACKON:
+			chart = 84; break;
+		case RACE_DRACONIAN:
+			chart = 89; break;
+		case RACE_MIND_FLAYER:
+			chart = 92; break;
+		case RACE_GOLEM:
+			chart = 98; break;
+		case RACE_VAMPIRE:
+			chart = 113; break;
+		case RACE_HALFLING:
+			chart = 118; break;
+		case RACE_BEASTMAN:
+			chart = 129; break;
+		case RACE_YEEK:
+			chart = 77; break;
+		case RACE_MELNIBONEAN:
+			chart = 24; break;
+		case RACE_VADHAGH:
+			chart = 4; break;
+		default:
+			chart = 0; break;
+	}
+
+#elif defined(ZANGBANDTK)
 
 	/* Starting place */
 	switch (p_ptr->prace)
@@ -1940,6 +2044,8 @@ static void player_wipe(void)
 
 #if defined(CTHANGBANDTK)
 	/* Quests initialized by Cthangband quest.c */
+#elif defined(GUMBANDTK)
+	initialise_quests();
 #else
 	/* Wipe the quests */
 	for (i = 0; i < max_quests; i++)
@@ -2104,7 +2210,7 @@ static void player_wipe(void)
 		/* Hack -- Reset the max counter */
 		if (r_ptr->flags1 & RF1_UNIQUE)
 			r_ptr->max_num = 1;
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(FRAZBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(FRAZBANDTK) && !defined(GUMBANDTK)
 		if (r_ptr->flags3 & RF3_UNIQUE_7)
 			r_ptr->max_num = 7;
 #endif /* ZANGBANDTK */
@@ -2165,7 +2271,7 @@ static void player_wipe(void)
 		spell_order[i] = 99;
 #endif
 
-#if !defined(CTHANGBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	/* Clean the mutation count */
 	mutant_regenerate_mod = 100;
 #endif
@@ -2199,7 +2305,11 @@ static void player_wipe(void)
 
 #if !defined(CTHANGBANDTK)
 	/* Default pet command settings */
+#if defined(GUMBANDTK)
+	p_ptr->pet_follow_distance = 6;
+#else
 	p_ptr->pet_follow_distance = PET_FOLLOW_DIST;
+#endif
 	p_ptr->pet_open_doors = FALSE;
 	p_ptr->pet_pickup_items = FALSE;
 #endif
@@ -2207,7 +2317,7 @@ static void player_wipe(void)
 #endif /* ZANGBANDTK */
 }
 
-#if !defined(CTHANGBANDTK) && !defined(EYANGBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(EYANGBANDTK) && !defined(GUMBANDTK)
 /*
  * Each player starts out with a few items, given as tval/sval pairs.
  * In addition, he always has some food and a few torches.
@@ -2441,7 +2551,139 @@ static const byte player_init[MAX_CLASS][3][2] =
  */
 static void player_outfit(void)
 {
-#if defined(CTHANGBANDTK)
+#if defined(GUMBANDTK)
+	static const byte gum_player_init[MAX_CLASS][3][2] =
+	{
+		/* Warrior */
+		{ { TV_RING, SV_RING_RES_FEAR }, { TV_SWORD, SV_LONG_SWORD }, { TV_HARD_ARMOR, SV_CHAIN_MAIL } },
+		/* Mage */
+		{ { TV_SORCERY_BOOK, 0 }, { TV_SWORD, SV_DAGGER }, { TV_DEATH_BOOK, 0 } },
+		/* Priest */
+		{ { TV_SORCERY_BOOK, 0 }, { TV_HAFTED, SV_MACE }, { TV_DEATH_BOOK, 0 } },
+		/* Rogue */
+		{ { TV_SORCERY_BOOK, 0 }, { TV_SWORD, SV_DAGGER }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+		/* Ranger */
+		{ { TV_NATURE_BOOK, 0 }, { TV_SWORD, SV_SHORT_SWORD }, { TV_BOW, SV_SHORT_BOW } },
+		/* Paladin */
+		{ { TV_SORCERY_BOOK, 0 }, { TV_SWORD, SV_BROAD_SWORD }, { TV_HARD_ARMOR, SV_SCALE_MAIL } },
+		/* Warrior-Mage */
+		{ { TV_ARCANE_BOOK, 0 }, { TV_SWORD, SV_BROAD_SWORD }, { TV_SOFT_ARMOR, SV_HARD_LEATHER_ARMOR } },
+		/* Chaos Warrior */
+		{ { TV_SORCERY_BOOK, 0 }, { TV_SWORD, SV_BROAD_SWORD }, { TV_HARD_ARMOR, SV_SCALE_MAIL } },
+		/* Monk */
+		{ { TV_SORCERY_BOOK, 0 }, { TV_POTION, SV_POTION_HEALING }, { TV_SOFT_ARMOR, SV_ROBE } },
+		/* Mindcrafter */
+		{ { TV_SWORD, SV_SHORT_SWORD }, { TV_POTION, SV_POTION_RESTORE_MANA }, { TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR } },
+		/* High Mage */
+		{ { TV_SORCERY_BOOK, 0 }, { TV_SWORD, SV_DAGGER }, { TV_RING, SV_RING_SUSTAIN_INT } },
+		/* Weaponmaster */
+		{ { TV_RING, SV_RING_RES_FEAR }, { TV_POTION, SV_POTION_HEROISM }, { TV_HARD_ARMOR, SV_CHAIN_MAIL } },
+		/* Archer */
+		{ { TV_RING, SV_RING_RES_FEAR }, { TV_BOW, SV_SLING }, { TV_SOFT_ARMOR, SV_HARD_LEATHER_ARMOR } },
+		/* Beastmaster */
+		{ { TV_POTION, SV_POTION_BESERK_STRENGTH }, { TV_SWORD, SV_BROAD_SWORD }, { TV_HARD_ARMOR, SV_CHAIN_MAIL } },
+	};
+	int i, tv, sv;
+	object_type forge;
+	object_type *q_ptr = &forge;
+
+	if ((p_ptr->prace == RACE_GOLEM) || (p_ptr->prace == RACE_VAMPIRE))
+	{
+		object_prep(q_ptr, lookup_kind(TV_SCROLL, SV_SCROLL_SATISFY_HUNGER));
+		q_ptr->number = (byte) rand_range(5, 8);
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		q_ptr->ident |= IDENT_STOREB;
+		(void) inven_carry(q_ptr, FALSE);
+	}
+	else
+	{
+		object_prep(q_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
+		q_ptr->number = (byte) rand_range(5, 8);
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		(void) inven_carry(q_ptr, FALSE);
+	}
+
+	if ((p_ptr->pclass == CLASS_HIGH_MAGE) && (p_ptr->realm1 == REALM_SORCERY))
+	{
+		q_ptr = &forge;
+		object_prep(q_ptr, lookup_kind(TV_WAND, SV_WAND_MAGIC_MISSILE));
+		q_ptr->pval = 10 + randint(10);
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		(void) inven_carry(q_ptr, FALSE);
+	}
+
+	if (p_ptr->pclass == CLASS_WEAPONMASTER)
+	{
+		if (!p_ptr->wm_choice) p_ptr->wm_choice = TV_SWORD;
+		q_ptr = &forge;
+		switch (p_ptr->wm_choice)
+		{
+			case TV_HAFTED: object_prep(q_ptr, lookup_kind(TV_HAFTED, SV_MACE)); break;
+			case TV_POLEARM: object_prep(q_ptr, lookup_kind(TV_POLEARM, SV_PIKE)); break;
+			case TV_AXE: object_prep(q_ptr, lookup_kind(TV_AXE, SV_LIGHT_WAR_AXE)); break;
+			default: object_prep(q_ptr, lookup_kind(TV_SWORD, SV_BROAD_SWORD)); break;
+		}
+		q_ptr->number = 1;
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		q_ptr->ident |= IDENT_STOREB;
+		(void) inven_carry(q_ptr, FALSE);
+	}
+
+	if (p_ptr->pclass == CLASS_ARCHER)
+	{
+		q_ptr = &forge;
+		object_prep(q_ptr, lookup_kind(TV_SHOT, SV_AMMO_LIGHT));
+		q_ptr->number = 20;
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		q_ptr->ident |= IDENT_STOREB;
+		(void) inven_carry(q_ptr, FALSE);
+	}
+
+	q_ptr = &forge;
+	if (p_ptr->prace == RACE_VAMPIRE)
+	{
+		object_prep(q_ptr, lookup_kind(TV_SCROLL, SV_SCROLL_DARKNESS));
+		q_ptr->number = (byte) rand_range(5, 8);
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		q_ptr->ident |= IDENT_STOREB;
+		(void) inven_carry(q_ptr, FALSE);
+	}
+	else
+	{
+		object_prep(q_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
+		q_ptr->number = (byte) rand_range(4, 8);
+		q_ptr->pval = 2000;
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		(void) inven_carry(q_ptr, FALSE);
+	}
+
+	for (i = 0; i < 3; i++)
+	{
+		tv = gum_player_init[p_ptr->pclass][i][0];
+		sv = gum_player_init[p_ptr->pclass][i][1];
+		if (tv == TV_SORCERY_BOOK)
+			tv = TV_LIFE_BOOK + p_ptr->realm1 - 1;
+		else if (tv == TV_DEATH_BOOK)
+			tv = TV_LIFE_BOOK + p_ptr->realm2 - 1;
+		else if ((tv == TV_RING) && (sv == SV_RING_RES_FEAR) &&
+			(p_ptr->prace == RACE_BARBARIAN))
+			sv = SV_RING_SUSTAIN_STR;
+		q_ptr = &forge;
+		object_prep(q_ptr, lookup_kind(tv, sv));
+		q_ptr->ident |= IDENT_STOREB;
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		(void) inven_carry(q_ptr, FALSE);
+	}
+	player_psyche(TRUE);
+#elif defined(CTHANGBANDTK)
 	extern void cth_init_starting_skills(int race);
 	object_type forge;
 	object_type *q_ptr = &forge;
@@ -2654,7 +2896,7 @@ static void player_outfit(void)
 
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 
 	int i, tv, sv;
 
@@ -2843,7 +3085,7 @@ void player_birth(void)
 	initialize_random_artifacts();
 #endif /* */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	/* Create a note file if that option is set */
 	if (take_notes)
 	{
@@ -2898,7 +3140,7 @@ void player_birth(void)
 	p_ptr->oldpy = 0;
 #endif /* KANGBANDTK */
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(GUMBANDTK)
 	/* Shops */
 	for (j = 0; j < MAX_STORES; j++)
 	{
@@ -2950,7 +3192,7 @@ void player_birth(void)
 			for (i = 0; i < 10; i++) store_maint(j);
 		}
 	}
-#elif defined(ZANGBAND_262)
+#elif defined(ZANGBAND_262) || defined(GUMBANDTK)
 	/* Wilderness and towns are initialized by play_game() after player_birth() */
 #else
 	/* Init the shops */
@@ -2976,7 +3218,7 @@ void player_birth(void)
 
 static void init_quests(int num_random)
 {
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 	(void) num_random;
 	return;
 #else
@@ -3566,7 +3808,7 @@ objcmd_birth_info(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *
 		}
 			
 		case 3: /* max_quest */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			IntResult(interp, 0);
 #else
 			IntResult(interp, MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 1);
@@ -3740,7 +3982,7 @@ objcmd_birth_option(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj
 			}
 		    if (Tcl_GetIntFromObj(interp, objv[3], &i) != TCL_OK)
 		    	return TCL_ERROR;
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
 			birth_ptr->max_quest = 0;
 #else
 			if ((i < 0) || (i > MAX_RANDOM_QUEST - MIN_RANDOM_QUEST + 1))

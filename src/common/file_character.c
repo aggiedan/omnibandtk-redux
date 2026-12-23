@@ -176,8 +176,14 @@ static void replace_sym(cptr sym, cptr str, bool right)
 
 #if defined(OANGBANDTK)
 
+#if defined(GUMBANDTK)
+errr file_character(cptr name)
+{
+	bool full = TRUE;
+#else
 errr file_character(cptr name, bool full)
 {
+#endif
 	char *line[30], buf[30][90];
 	FILE *fff;
 	int i;
@@ -480,8 +486,14 @@ errr file_character(cptr name, bool full)
 
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 
+#if defined(GUMBANDTK)
+errr file_character(cptr name)
+{
+	bool full = TRUE;
+#else
 errr file_character(cptr name, bool full)
 {
+#endif
 	char *line[30], buf[30][90];
 	int i, tohit, todam;
 	char o_name[O_NAME_MAX], tmp[80];
@@ -709,8 +721,13 @@ errr file_character(cptr name, bool full)
 	}
 
 	replace_sym("au", format("%d", (int) p_ptr->au), TRUE);
+#if defined(GUMBANDTK)
+	replace_sym("burden", format("%d.%d lbs", total_weight / 10,
+		total_weight % 10), TRUE);
+#else
 	replace_sym("burden", format("%d.%d lbs", p_ptr->total_weight / 10,
 		p_ptr->total_weight % 10), TRUE);
+#endif
 #endif
 
 	replace_sym("armor", format("[%d,%+d]", (int) p_ptr->dis_ac,
@@ -737,7 +754,7 @@ errr file_character(cptr name, bool full)
 	replace_sym("melee", format("(%+d,%+d)", tohit, todam), TRUE);
 #endif
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	replace_sym("fskl", format("%d", (int) tohit), TRUE);
 	if (todam > 0)
 	{
@@ -777,7 +794,7 @@ errr file_character(cptr name, bool full)
 	replace_sym("shoot", format("(%+d,%+d)", tohit, todam), TRUE);
 #endif
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	replace_sym("sskl", format("%d", (int) tohit), TRUE);
 	if (todam > 0)
 	{
@@ -872,7 +889,7 @@ errr file_character(cptr name, bool full)
 		fprintf(fff, "%s\n", p);
 	}
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	fprintf(fff, "\n\n  [Miscellaneous information]\n");
 	fprintf(fff, "\n Autoscum:           %s", ironman_autoscum ? "ALWAYS" : (auto_scum ? "ON" : "OFF"));
 	fprintf(fff, "\n Small Levels:       %s",
@@ -1090,7 +1107,7 @@ errr file_character(cptr name, bool full)
 
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 
 	/* Print all homes in the different towns */
 	for (j = 1; j < max_towns; j++)

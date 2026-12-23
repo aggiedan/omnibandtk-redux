@@ -14,8 +14,9 @@ Use this template when opening a new chat:
 > Port **\<VariantName\> \<Version\>** from `reference/<folder>/` into `variant/<VariantTk>/` following `docs/VARIANT_PORTING.md`.
 > 1. Run `python scripts/import_variant.py --name <VariantTk> --ref reference/<folder> --base <AngbandTk|ZAngbandTk> --version <ver>r1` first.
 > 2. Wire the TNB hooks, `src/common/` guards, and Tcl UI entries (`init-startup.tcl`, `value-manager.tcl`, `adamNN-common`, `dg32-common`, `tk/msgs/birth/en.msg`).
-> 3. Iterate using `--target <target>_library` only, then test with `.\scripts\smoke_test.ps1 <VariantTk>`.
-> 4. Once passing, do one full `cmake --build --preset mingw32` + `cmake --install build-out`, update `CHANGELOG.md`, `tk/doc/change-log.txt`, `LICENSE.md`, `README.md`, and `PROJECT_PLAN.md`, and commit.
+> 3. Wire modular **LDLBorg** (`variant/<VariantTk>/borg/ldl<ver>/`, `ALLOW_BORG`/`BORG_TK`/`ADD_SUBDIRECTORY (borg)` in `CMakeLists.txt`, and `scripts/borg-loop.ps1` `$variantTargetMap`) following `docs/VARIANT_PORTING.md` Section 7.
+> 4. Iterate using `--target <target>_library borg_ldl<ver>` only, then verify with `python scripts/import_variant.py --name <VariantTk> --audit-hooks` and `.\scripts\smoke_test.ps1 <VariantTk>`.
+> 5. Once passing, do one full `cmake --build --preset mingw32` + `cmake --install build-out`, update `CHANGELOG.md`, `tk/doc/change-log.txt`, `LICENSE.md`, `README.md`, and `PROJECT_PLAN.md`, and commit.
 
 ## 3. Token-Saving Rules During a Port
 - **Use `scripts/import_variant.py` first:** It scaffolds `variant/<Name>/` and prints `VERSION_*`, macro diffs (`TV_*`, `RF*`, `TR1_*`, `RBM_*`, `FEAT_*`), races/classes, and TNB hook line numbers in **one** command.
@@ -29,7 +30,6 @@ Use this template when opening a new chat:
 | :--- | :--- | :--- |
 | **Sangband `1.0.2`** | `reference/sangband-1.0.2` | `AngbandTk` |
 | **Steamband `0.4.1`** | `reference/steamband-0.4.1` | `AngbandTk` |
-| **Gumband `2.3.2`** | `reference/gumband-2.3.2` | `ZAngbandTk` (or `ZAngbandTk-2.4.0`) |
 | **CthAngband `5.0.0`** *(via ArchiveRL by akeley)* | `reference/cthangband-5.0.0` | `CthAngbandTk` / `ZAngbandTk-2.4.0` |
 | **Multiband `1.1.4`** *(via ArchiveRL by akeley)* | `reference/multiband-1.1.4` | `AngbandTk` |
 | **PernAngband `5.1.1`** *(via ArchiveRL by akeley)* | `reference/pernangband-5.1.1` | `ZAngbandTk-2.4.0` |

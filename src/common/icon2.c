@@ -1264,7 +1264,7 @@ int objcmd_effect_color(ClientData clientData, Tcl_Interp *interp, int objc,
 	}
 	else
 		a = TERM_WHITE;
-#elif defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#elif defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
 	s = quark_str(gf_color[gf]);
 	if (s)
 	{

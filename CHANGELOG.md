@@ -5,10 +5,15 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### GumbandTk 2.3.2r1
+- **New Variant Port:** Ported **Gumband `2.3.2`** (Joseph W. Dixon & R. Dan Henry's classic Zangband-based variant featuring 23 races, 14 classes including Weaponmaster, Archer, and Beastmaster, 7 magic realms, 4 mutation sets, psyche, and `TV_AXE`, archived via `AngbandPlus`) into `variant/GumbandTk/`:
+  - Adapted shared `src/common/` (`tnb.h`, `birth-tnb.c`, `const.c`, `debug.c`, `describe.c`, `file_character.c`, `icon1.c`, `icon2.c`, `interp1.c`, `interp2.c`, `main-tnb.c`, `map.c`, `mon_memory.c`, `r_info.c`, `savefile-z.c`, `struct.c`, `town.c`) and added `variant/GumbandTk/src/tnb-gum.c` for Gumband's Zangband 2.2-era fixed array sizes, `o->note` inscriptions, `SM_FRIEND` pets, `TV_AXE`, 14-class starting outfits, 23-race birth charts, 1-arg `sound()` bridge, and byte-accurate Gumband savefile metadata reader.
+  - Registered `GUMBANDTK` across `tk/init-startup.tcl`, `tk/value-manager.tcl`, `tk/config/adamNN-common`, `tk/config/dg32-common`, and `tk/msgs/birth/en.msg` (adding all 8 new races and 3 new classes), added Tk keymap preferences (`pref-tk-win.prf` / `pref-tk-x11.prf`) and Gumband help TOC (`variant/GumbandTk/tk/doc/contents`), wired **LDLBorg (`ldl232`)** (`variant/GumbandTk/borg/ldl232/`), and verified `58/58` TNB hooks, clean `.raw` generation (`6 .raw` files), and all-variant smoke tests.
+
 ### FrazbandTk 0.4.1r1
 - **New Variant Port:** Ported **Frazband `0.4.1`** (Benjamin Mann's Zangband `2.6.2`-based variant featuring the new magic system, Wizardry realm, difficulty levels, improved monster AI/groups, and Sauron/Morgoth main quests, archived via **ArchiveRL**) into `variant/FrazbandTk/`:
   - Three-way merged all `ZAngbandTk` (`2.6.2`) TNB hooks onto Frazband `0.4.1` (`ZANGBANDTK` + `ZANGBAND_262` + `FRAZBANDTK`, with `tnb-z262.c`), wired Frazband-specific `src/common/` adapters (`birth-tnb.c`, `debug.c`, `describe.c`, `file_character.c`, `interp1.c`, `interp2.c`, `mon_memory.c`, `r_info.c`, `savefile-z.c`, `tnb.h`) for `TV_WIZARDRY_BOOK`/`TV_SPELLBOOK`/`TV_SPELL_SCROLL`, `RF3_PLANT`/`RF4_S_HI_DEMON`/`RF6_S_SPECIAL`, 2-arg `item_activation()`, 9-arg `place_monster_aux()`, `CHEAT_MAX=7`, Frazband birth initializers, and Frazband savefile metadata parsing.
-  - Registered `FRAZBANDTK` and the `Wizardry` realm across `tk/init-startup.tcl`, `tk/value-manager.tcl`, `tk/color.tcl`, `tk/birth.tcl`, `tk/about.tcl`, and `tk/msgs/birth/en.msg`, added Tk keymap preferences (`pref-tk-win.prf` / `pref-tk-x11.prf`) and `newmagic.txt` in `variant/FrazbandTk/tk/doc/contents`, and verified clean `.raw` generation (`5 .raw` files) and all-variant smoke tests.
+  - Registered `FRAZBANDTK` and the `Wizardry` realm across `tk/init-startup.tcl`, `tk/value-manager.tcl`, `tk/color.tcl`, `tk/birth.tcl`, `tk/about.tcl`, and `tk/msgs/birth/en.msg`, added Tk keymap preferences (`pref-tk-win.prf` / `pref-tk-x11.prf`) and `newmagic.txt` in `variant/FrazbandTk/tk/doc/contents`, wired **LDLBorg (`ldl041`)** (`variant/FrazbandTk/borg/ldl041/`), and verified clean `.raw` generation (`5 .raw` files) and all-variant smoke tests.
 
 ### LDLBorg & Directed AI Borg Evolution
 - **LDLBorg (`ldl293` & `ldl410`):**

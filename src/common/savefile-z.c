@@ -283,7 +283,193 @@ errr angtk_savefile_info(char *filename, char *varName)
 
 	return 0;
 }
-#else /* !CTHANGBANDTK */
+#elif defined(GUMBANDTK)
+errr rd_tnb(void)
+{
+	return 0;
+}
+
+typedef struct gum_sf_reader {
+	FILE *fp;
+	byte xor_byte;
+	int eof;
+} gum_sf_reader;
+
+static byte gum_sf_byte(gum_sf_reader *r)
+{
+	int ch;
+	byte c, v;
+
+	if (r->eof) return 0;
+	ch = getc(r->fp);
+	if (ch == EOF)
+	{
+		r->eof = 1;
+		return 0;
+	}
+	c = (byte)(ch & 0xFF);
+	v = c ^ r->xor_byte;
+	r->xor_byte = c;
+	return v;
+}
+
+static u16b gum_sf_u16b(gum_sf_reader *r)
+{
+	u16b v = gum_sf_byte(r);
+	v |= ((u16b)gum_sf_byte(r)) << 8;
+	return v;
+}
+
+static s16b gum_sf_s16b(gum_sf_reader *r)
+{
+	return (s16b)gum_sf_u16b(r);
+}
+
+static u32b gum_sf_u32b(gum_sf_reader *r)
+{
+	u32b v = gum_sf_byte(r);
+	v |= ((u32b)gum_sf_byte(r)) << 8;
+	v |= ((u32b)gum_sf_byte(r)) << 16;
+	v |= ((u32b)gum_sf_byte(r)) << 24;
+	return v;
+}
+
+static s32b gum_sf_s32b(gum_sf_reader *r)
+{
+	return (s32b)gum_sf_u32b(r);
+}
+
+static void gum_sf_skip(gum_sf_reader *r, int n)
+{
+	while (n-- > 0 && !r->eof)
+		(void)gum_sf_byte(r);
+}
+
+static void gum_sf_string(gum_sf_reader *r, char *buf, int max)
+{
+	int i = 0;
+	while (!r->eof)
+	{
+		byte b = gum_sf_byte(r);
+		if (buf && i < max)
+			buf[i] = (char)b;
+		i++;
+		if (!b) break;
+	}
+	if (buf && max > 0)
+		buf[max - 1] = '\0';
+}
+
+errr angtk_savefile_info(char *filename, char *varName)
+{
+	gum_sf_reader r;
+	byte hdr[4];
+	char name[32] = "";
+	char died_from_buf[80] = "";
+	byte prace = 0, pclass = 0, psex = 0, is_dead = 0;
+	int lev = 1, max_depth = 0;
+	s32b turn_val = 0;
+	int i, count;
+
+	r.fp = my_fopen(filename, "rb");
+	if (!r.fp) return 1;
+	r.eof = 0;
+
+	if (fread(hdr, 1, 4, r.fp) != 4)
+	{
+		my_fclose(r.fp);
+		return 1;
+	}
+
+	r.xor_byte = hdr[3];
+
+	/* sf_xtra(4) sf_when(4) sf_lives(2) sf_saves(2) reserved(8) */
+	gum_sf_skip(&r, 20);
+
+	/* wr_randomizer: tmp16u(2) Rand_place(2) Rand_state[RAND_DEG](4*RAND_DEG) */
+	gum_sf_skip(&r, 4 + RAND_DEG * 4);
+
+	/* wr_options: old(16) delay(1) hp_warn(1) cheat(2) autosave(4)
+	 * option_flag/mask(64) window_flag/mask(64) = 152 bytes */
+	gum_sf_skip(&r, 152);
+
+	/* messages */
+	count = (int)gum_sf_u16b(&r);
+	if (count > 4096 || r.eof) { my_fclose(r.fp); return 1; }
+	for (i = 0; i < count; i++)
+		gum_sf_string(&r, NULL, 0);
+
+	/* Monster lore: count * 48 bytes */
+	count = (int)gum_sf_u16b(&r);
+	if (count > MAX_R_IDX || r.eof) { my_fclose(r.fp); return 1; }
+	gum_sf_skip(&r, count * 48);
+
+	/* Object memory: count * 1 byte */
+	count = (int)gum_sf_u16b(&r);
+	if (count > MAX_K_IDX || r.eof) { my_fclose(r.fp); return 1; }
+	gum_sf_skip(&r, count);
+
+	/* Quests: count * 5 bytes */
+	count = (int)gum_sf_u16b(&r);
+	if (count > 256 || r.eof) { my_fclose(r.fp); return 1; }
+	gum_sf_skip(&r, count * 5);
+
+	/* Artifacts: count * 4 bytes */
+	count = (int)gum_sf_u16b(&r);
+	if (count > MAX_A_IDX || r.eof) { my_fclose(r.fp); return 1; }
+	gum_sf_skip(&r, count * 4);
+
+	/* wr_extra */
+	gum_sf_string(&r, name, sizeof(name));
+	gum_sf_string(&r, died_from_buf, sizeof(died_from_buf));
+	for (i = 0; i < 4; i++)
+		gum_sf_string(&r, NULL, 0);
+
+	prace = gum_sf_byte(&r);
+	pclass = gum_sf_byte(&r);
+	psex = gum_sf_byte(&r);
+	(void)psex;
+	/* realm1(1) realm2(1) wm_choice(1) hitdie(1) expfact(2)
+	 * age(2) ht(2) wt(2) stat_max(12) stat_cur(12) pad(12)
+	 * au(4) max_exp(4) exp(4) exp_frac(2) = 62 bytes */
+	gum_sf_skip(&r, 62);
+
+	lev = (int)gum_sf_s16b(&r);
+	/* mhp..cpsyche (8*2=16) max_plv(2) */
+	gum_sf_skip(&r, 18);
+	max_depth = (int)gum_sf_s16b(&r);
+
+	/* number_pets(1) pad(6) sc(2) pad(4) blind..tim_xtra8(37*2=74)
+	 * chaos_patron(2) muta1..4(16) confusing..thefts(8) pad(20)
+	 * seed_flavor(4) seed_town(4) panic/winner/noscore(6) quick_start(1) = 148 bytes */
+	gum_sf_skip(&r, 148);
+
+	is_dead = gum_sf_byte(&r);
+	gum_sf_skip(&r, 1); /* feeling */
+	gum_sf_skip(&r, 4); /* old_turn */
+	turn_val = gum_sf_s32b(&r);
+
+	my_fclose(r.fp);
+
+	if (r.eof) return 1;
+
+	ExtToUtf_SetArrayValueString(varName, "version",
+		format("%d.%d.%d", hdr[0], hdr[1], hdr[2]));
+	ExtToUtf_SetArrayValueString(varName, "name", name);
+	SetArrayValueLong(varName, "lev", lev);
+	SetArrayValueLong(varName, "depth", max_depth);
+	SetArrayValueLong(varName, "max_depth", max_depth);
+	ExtToUtf_SetArrayValueString(varName, "class",
+		(pclass < MAX_CLASS) ? (char *)class_info[pclass].title : "");
+	ExtToUtf_SetArrayValueString(varName, "race",
+		(prace < MAX_RACES) ? (char *)race_info[prace].title : "");
+	SetArrayValueLong(varName, "turn", turn_val);
+	SetArrayValueLong(varName, "is_dead", is_dead ? 1 : 0);
+	ExtToUtf_SetArrayValueString(varName, "died_from", died_from_buf);
+
+	return 0;
+}
+#else /* !CTHANGBANDTK && !GUMBANDTK */
 
 static byte s_vers_major;			/* Savefile's "version_major" */
 static byte s_vers_minor;			/* Savefile's "version_minor" */
