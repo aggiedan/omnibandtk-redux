@@ -59,6 +59,7 @@
 | **ZAngbandTk-2.4.0** | `2.4.0r6` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint |
 
 - [x] Automated headless smoke tests & hook auditing (`scripts/smoke_test.ps1 -All` + `scripts/import_variant.py --audit-hooks`)
+- [x] 15-variant collection & modular LDLBorg milestone → tag **`v0.4.0-beta`**
 
 ---
 

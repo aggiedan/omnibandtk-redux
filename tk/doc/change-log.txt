@@ -3149,3 +3149,12 @@ essence infusion, dedicated *-sang.c adapters, 58/58 TNB hooks, Sangband help
 and tutorial TOC, birth descriptions, and modular LDLBorg (ldl102; all 15
 playable variants now include LDLBorg).
 .stop
+
+.date Wed Dec 23 15:40:00 -0600 2026
+.type feature
+OmnibandTk Redux v0.4.0-beta release: 15 playable variants (added D11AngbandTk
+1.1.0r1, DiscbandTk 0.0.5r1, EyAngbandTk 0.5.2r1, DrangbandTk 2.9.9r1,
+FrazbandTk 0.4.1r1, GumbandTk 2.3.2r1, SteambandTk 0.4.1r1, and SangbandTk
+1.0.2r1), modular LDLBorg across all 15 variants, Directed AI Borg Evolution
+tooling, and updated About/Help/changelog documentation.
+.stop

@@ -3,7 +3,7 @@
 All notable changes to **OmnibandTk Redux** are documented in this file.
 In-game changelogs are also available under **Help → Changes** in each variant (`variant/*/tk/doc/changes.html`) and in `tk/doc/change-log.txt`.
 
-## [Unreleased]
+## [v0.4.0-beta] — 2026-12-23
 
 ### SangbandTk 1.0.2r1
 - **New Variant Port:** Ported **Sangband `1.0.2`** (Leon Marrick's Skills Angband variant featuring classless skill-based progression across 36 skills and 65 talents, 14 races including Dúnadan, Dark-Elf, Giant, Ent, Drúedain, and Beorning, 4 magic realms, forging/alchemy/infusion essences, oaths, quests, and weather, archived via `AngbandPlus`) into `variant/SangbandTk/`:
