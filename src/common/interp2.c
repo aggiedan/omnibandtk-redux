@@ -13,7 +13,7 @@
 #include <tcl.h>
 #include "angband.h"
 #include "tnb.h"
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 #define text_to_ascii(b, s) text_to_ascii((b), sizeof(b), (s))
 #define ascii_to_text(b, s) ascii_to_text((b), sizeof(b), (s))
 #endif
@@ -1023,6 +1023,8 @@ objcmd_equipment(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 					bool activate = object_known_p(o_ptr) &&
 						((o_ptr->a_idx && a_info[o_ptr->a_idx].activation) ||
 						 (k_info[o_ptr->k_idx].activation));
+#elif defined(SANGBANDTK)
+					bool activate = object_known_p(o_ptr) && (o_ptr->activate != 0);
 #elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 					bool activate = object_known_p(o_ptr) &&
 						((f3 & TR3_ACTIVATE) != 0);
@@ -1237,7 +1239,7 @@ bad_index:
 	return TCL_ERROR;
 }
 
-#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK)
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK) || defined(SANGBANDTK)
 
 int floor_y = -1, floor_x = -1;
 
@@ -1950,9 +1952,9 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				msg_flag = FALSE;
 
 				/* Save the game */
-#if (defined(ANGBANDTK) && !defined(STEAMBANDTK)) || defined(KANGBANDTK) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
+#if (defined(ANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(CTHANGBANDTK) || defined(GUMBANDTK)
 				do_cmd_save_game();
-#elif defined(ZANGBANDTK) || defined(OANGBANDTK) || defined(STEAMBANDTK)
+#elif defined(ZANGBANDTK) || defined(OANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 				do_cmd_save_game(FALSE);
 #endif /* ZANGBANDTK */
 			}
@@ -2072,6 +2074,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			StaticResult(interp, "DRANGBANDTK");
 #elif defined(STEAMBANDTK)
 			StaticResult(interp, "STEAMBANDTK");
+#elif defined(SANGBANDTK)
+			StaticResult(interp, "SANGBANDTK");
 #elif defined(ANGBANDTK)
 			StaticResult(interp, "ANGBANDTK");
 #endif /* ANGBANDTK */
@@ -2538,7 +2542,11 @@ int HighScoreToArray(char *arrayName, high_score *the_score)
 	(void) SetArrayValueLong(arrayName, "uid", atoi(the_score->uid));
 	(void) ExtToUtf_SetArrayValueString(arrayName, "sex", the_score->sex);
 	(void) SetArrayValueLong(arrayName, "p_r", atoi(the_score->p_r));
+#if defined(SANGBANDTK)
+	(void) SetArrayValueLong(arrayName, "p_c", 0);
+#else
 	(void) SetArrayValueLong(arrayName, "p_c", atoi(the_score->p_c));
+#endif
 	(void) SetArrayValueLong(arrayName, "cur_lev", atoi(the_score->cur_lev));
 	(void) SetArrayValueLong(arrayName, "cur_dun", atoi(the_score->cur_dun));
 	(void) SetArrayValueLong(arrayName, "max_lev", atoi(the_score->max_lev));
@@ -2548,8 +2556,12 @@ int HighScoreToArray(char *arrayName, high_score *the_score)
 	/* Extra human-readable names */
 	(void) SetArrayValueString(arrayName, "race",
 		(char *) keyword_race[atoi(the_score->p_r)]);
+#if defined(SANGBANDTK)
+	(void) SetArrayValueString(arrayName, "class", "Adventurer");
+#else
 	(void) SetArrayValueString(arrayName, "class",
 		(char *) keyword_class[atoi(the_score->p_c)]);
+#endif
 
 #if defined(KANGBANDTK)
 	(void) SetArrayValueLong(arrayName, "arena_number", 0);
@@ -2706,7 +2718,11 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 				}
 				if (request_class)
 				{
+#if defined(SANGBANDTK)
+					if (0 != match_class) continue;
+#else
 					if (atoi(the_score.p_c) != match_class) continue;
+#endif
 				}
 				if (request_race)
 				{
@@ -2753,7 +2769,7 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			{
 #if defined(ZANGBAND_262)
 				predict_score_tnb(&the_score);
-#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK) || defined(STEAMBANDTK)
+#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 				WIPE(&the_score, high_score);
 #else
 				predict_score(&the_score);
@@ -3048,7 +3064,7 @@ objcmd_inkey_other(ClientData clientData, Tcl_Interp *interp, int objc,
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(OANGBANDTK) || defined(ZANGBANDTK)
 
-#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK)
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK) || defined(SANGBANDTK)
 
 		if (easy_floor)
 		{

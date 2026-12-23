@@ -51,7 +51,7 @@ MIN Priest WIS 18/10
 COMBO_DEFAULT 1.6
 
 # BEGIN AUTO-COMBO (managed by scripts/borg-meta.ps1 -- do not hand-edit)
-# updated 2026-12-23T10:13:44 from 500 lineage observations (peak-aware UCB explore=0.6 tau=0.5)
+# updated 2026-12-23T15:01:31 from 500 lineage observations (peak-aware UCB explore=0.6 tau=0.5)
 COMBO Dwarf Mage 1
 COMBO High-Elf Paladin 1
 COMBO Dwarf Ranger 1

@@ -574,7 +574,7 @@ void settings_init(void)
 		setting.proc = SettingProc_opt;
 		setting.data = (void *) i;
 
-		if (!setting.name)
+		if (!setting.name || !setting.name[0] || setting.name[0] == ' ')
 			continue;
 
 		Setting_Add(g_setting, &setting);
@@ -627,7 +627,7 @@ void settings_init(void)
 		setting.proc = SettingProc_opt;
 		setting.data = (void *) i;
 
-		if (!setting.name)
+		if (!setting.name || !setting.name[0] || setting.name[0] == ' ')
 			continue;
 
 		/* Add this setting */
@@ -646,7 +646,7 @@ void settings_init(void)
 		setting.proc = SettingProc_opt;
 		setting.data = (void *) i;
 
-		if (!setting.name)
+		if (!setting.name || !setting.name[0] || setting.name[0] == ' ')
 			continue;
 
 		/* Add this setting */
@@ -1026,7 +1026,7 @@ void settings_init(void)
 		setting.proc = SettingProc_cheat;
 		setting.data = (void *) i;
 
-		if (!setting.name)
+		if (!setting.name || !setting.name[0] || setting.name[0] == ' ')
 			continue;
 
 		Setting_Add(g_setting, &setting);

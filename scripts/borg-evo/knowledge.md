@@ -22,7 +22,6 @@ failed experiments. Humans may edit or prune this file at any time.
 ## Outcomes (auto-appended)
 - [insight 2026-12-22] New directive X01 proposed: Enhanced Target Selection for Mages
 - [insight 2026-12-22] Enhancing item valuation strategies, especially for Mages, is crucial for higher scores.
-- [insight 2026-12-22] Enhancing item valuation strategies, especially for late-scaling classes like Mages, is crucial for higher scores.
 - [insight 2026-12-23] Enhancing item valuation strategies is crucial for late-scaling classes like Mages.
 - [insight 2026-12-23] Target selection strategies focusing on high-depth and high-killing monsters are beneficial.
 - [insight 2026-12-23] Built-in directives (D01-D11) should not be neglected in favor of endless borg.prf or birth-rule tweaks.
@@ -32,7 +31,7 @@ failed experiments. Humans may edit or prune this file at any time.
 - [insight 2026-12-23] Consistent target selection focusing on high-depth and high-killing monsters is beneficial.
 - [insight 2026-12-23] Enhancing item valuation strategies is crucial for both melee and caster classes, especially for late-scaling classes like Mages.
 - [insight 2026-12-23] Consistent target selection is crucial for sustained high performance.
-- [2026-12-22 11:26] D01 REVERTED (candidate 217 vs champion 208 (needs > +25)): Relax depth gating for Mages to encourage deeper exploration and higher scores.
+- [insight 2026-12-23] Enhancing item valuation strategies, especially for late-scaling classes like Mages, is crucial for higher scores.
 - [2026-12-22 12:03] D02 KEPT (candidate 332 vs champion 270 (needs > +32); files src/borg4.c): Implement a probabilistic danger model that weights each monster by its likelihood of acting before the borg, considering factors like speed, line of sight, and awake/asleep state, and treat the result as a distribution rather than a single pessimistic number.
 - [2026-12-22 12:19] D06 KEPT (candidate 668 vs champion 337 (needs > +40); files borg.prf): Enhance item valuation by prioritizing gear that increases depth and kills, while also considering the player's current level and depth.
 - [2026-12-22 12:42] D06 REVERTED (candidate 397 vs champion 451 (needs > +54)): Enhance item valuation by slightly adjusting the weight of gear that increases depth and kills, while also considering the player's current level and depth.
@@ -62,3 +61,5 @@ failed experiments. Humans may edit or prune this file at any time.
 - [2026-12-23 07:48] D02 REVERTED (candidate 717 vs champion 867 (needs > +104)): Adjust the probabilistic danger model to account for the borg's current health and depth, reducing the borg's caution level as it becomes stronger and deeper.
 - [2026-12-23 08:49] D09 REVERTED (candidate 566 vs champion 1,523 (needs > +183)): Enhance loop detection sensitivity by slightly increasing the threshold for breaking oscillation loops and adjusting the frequency of oscillation checks.
 - [2026-12-23 09:57] D06 REVERTED (candidate 474 vs champion 513 (needs > +62)): Adjust item valuation to prioritize gear that increases depth and kills, while also considering the player's current level and depth.
+- [2026-12-23 14:36] D06 REVERTED (candidate crashed / produced engine errors in 1 trial(s)): Adjusting item valuation to prioritize gear that increases depth and kills, while also considering the player's current level and depth, should raise the engine score per run.
+- [2026-12-23 15:28] D03 COMPILE-FAIL: Implement an expected-value based decision-making system for fight/flee/heal choices to improve the borg's performance by considering the score at risk versus the progress gained. -- C:/Dev/omnibandtk-redux/variant/AngbandTk/borg/ldl293/src/borg6.c:1569:110: error: expected ';' before ')' token | C:/Dev/omnibandtk-redux/variant/AngbandTk/borg/ldl293/src/borg6.c:1569:110: error: expected statement before ')' token

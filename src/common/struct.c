@@ -14,13 +14,17 @@
 #include <tcl.h>
 #include "angband.h"
 #include "tnb.h"
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 #if defined(EYANGBANDTK)
 extern cptr r_info_s_flags1[];
 extern cptr r_info_s_flags2[];
 extern cptr r_info_s_flags3[];
+#endif
 #define object_desc(b, o, p, m) object_desc((b), sizeof(b), (o), (p), (m))
 #define object_desc_store(b, o, p, m) object_desc_store((b), sizeof(b), (o), (p), (m))
+#if defined(EYANGBANDTK)
 #define monster_desc(b, m, mode) monster_desc((b), sizeof(b), (m), (mode))
+#endif
 #endif
 #include "interp.h"
 #include "struct-dll.h"
@@ -95,7 +99,7 @@ t_field struct_artifact_type[] = {
 #endif
 {FIELD_DESC(tval, artifact_type), FLD_INT8U, EDIT_CALLBACK, 0, 0, struct_get_ARRAY_tval},
 {FIELD_DESC(sval, artifact_type), FLD_INT8U, EDIT_NO},
-#if !defined(STEAMBANDTK)
+#if !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 {FIELD_DESC(pval, artifact_type), FLD_INT16, EDIT_NO},
 #endif
 {FIELD_DESC(to_h, artifact_type), FLD_INT16, EDIT_NO},
@@ -113,7 +117,7 @@ t_field struct_artifact_type[] = {
 {FIELD_DESC(flags3, artifact_type), FLD_FLAGS32, EDIT_NO},
 {FIELD_DESC(level, artifact_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(rarity, artifact_type), FLD_INT8U, EDIT_NO},
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK) && !defined(SANGBANDTK)
 {FIELD_DESC(cur_num, artifact_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(max_num, artifact_type), FLD_INT8U, EDIT_NO},
 #endif
@@ -150,7 +154,7 @@ static t_field struct_feature_type[] = {
 #endif
 #if !defined(ZANGBAND_262)
 {FIELD_DESC(mimic, feature_type), FLD_INT8U, EDIT_NO},
-#if !defined(EYANGBANDTK)
+#if !defined(EYANGBANDTK) && !defined(SANGBANDTK)
 {FIELD_DESC(extra, feature_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(unused, feature_type), FLD_INT16, EDIT_NO},
 #endif
@@ -174,7 +178,7 @@ static t_field struct_monster_race[] = {
 { FIELD_DESC(name, monster_race), NAME_TEXT_TYPE, EDIT_NO },
 { FIELD_DESC(text, monster_race), NAME_TEXT_TYPE, EDIT_NO },
 
-#if !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(hdice, monster_race), FLD_INT8U, EDIT_NO },
 { FIELD_DESC(hside, monster_race), FLD_INT8U, EDIT_NO },
 #endif
@@ -187,14 +191,14 @@ static t_field struct_monster_race[] = {
 
 { FIELD_DESC(mexp, monster_race), FLD_INT32, EDIT_NO },
 
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK) && !defined(SANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(extra, monster_race), FLD_INT16, EDIT_NO },
 #endif
-#if defined(OANGBANDTK) || defined(STEAMBANDTK)
+#if defined(OANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 { FIELD_DESC(mana, monster_race), FLD_INT8U, EDIT_NO },
 #endif
 
-#if defined(OANGBANDTK) || defined(STEAMBANDTK)
+#if defined(OANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 { FIELD_DESC(freq_ranged, monster_race), FLD_INT8U, EDIT_NO },
 #else
 #if !defined(EYANGBANDTK)
@@ -419,7 +423,7 @@ t_field struct_object_kind[] = {
 /* byte locale[4] */
 /* byte chance[4] */
 {FIELD_DESC(level, object_kind), FLD_INT8U, EDIT_NO},
-#if !defined(EYANGBANDTK)
+#if !defined(EYANGBANDTK) && !defined(SANGBANDTK)
 {FIELD_DESC(extra, object_kind), FLD_INT8U, EDIT_NO},
 #endif
 {FIELD_DESC(d_attr, object_kind), FLD_INT8U, EDIT_CALLBACK, 0, 0, struct_get_object_kind_attr},
@@ -434,8 +438,10 @@ t_field struct_object_kind[] = {
 #if !defined(ANGBANDTK) && !defined(KANGBANDTK)
 {FIELD_DESC(easy_know, object_kind), FLD_BOOL, EDIT_NO},
 #endif
+#if !defined(SANGBANDTK)
 {FIELD_DESC(aware, object_kind), FLD_BOOL, EDIT_NO},
 {FIELD_DESC(tried, object_kind), FLD_BOOL, EDIT_NO},
+#endif
 #if defined(OANGBANDTK) || defined(TNB_SQUELCH)
 {FIELD_DESC(squelch, object_kind), FLD_INDEX8, EDIT_YES, 0, 0, keyword_squelch},
 #endif /* OANGBANDTK, TNB_SQUELCH */
@@ -450,11 +456,13 @@ static t_field struct_object_type[] = {
 { FIELD_DESC(tval, object_type), FLD_INT8U, EDIT_CALLBACK, 0, 0, struct_get_ARRAY_tval },
 { FIELD_DESC(sval, object_type), FLD_INT8U, EDIT_NO },
 { FIELD_DESC(pval, object_type), FLD_INT16, EDIT_YES, SHRT_MIN, SHRT_MAX },
+#if !defined(SANGBANDTK)
 { FIELD_DESC(discount, object_type), FLD_INT8U, EDIT_YES, 0, 100 },
+#endif
 { FIELD_DESC(number, object_type), FLD_INT8U, EDIT_YES, 0, UCHAR_MAX },
 #if !defined(EYANGBANDTK)
 { FIELD_DESC(weight, object_type), FLD_INT16, EDIT_YES, SHRT_MIN, SHRT_MAX },
-#if !defined(ZANGBAND_262)
+#if !defined(ZANGBAND_262) && !defined(SANGBANDTK)
 { FIELD_DESC(name1, object_type), FLD_INT8U, EDIT_NO },
 { FIELD_DESC(name2, object_type), FLD_INT8U, EDIT_NO },
 { FIELD_DESC(xtra1, object_type), FLD_INT8U, EDIT_NO },
@@ -519,6 +527,8 @@ static t_field struct_player_type[] =
 { FIELD_DESC(prace, player_type), FLD_INT8U, EDIT_NO},
 #if defined(CTHANGBANDTK)
 { FIELD_DESC(ptemplate, player_type), FLD_INT8U, EDIT_NO},
+#elif defined(SANGBANDTK)
+{ FIELD_DESC(realm, player_type), FLD_INT8U, EDIT_NO},
 #else
 { FIELD_DESC(pclass, player_type), FLD_INT8U, EDIT_NO},
 #if defined(ZANGBANDTK)
@@ -530,7 +540,7 @@ static t_field struct_player_type[] =
 { FIELD_DESC(hitdie, player_type), FLD_INT8U, EDIT_NO},
 #if defined(EYANGBANDTK)
 { FIELD_DESC(expfact, player_type), FLD_INT16U, EDIT_NO},
-#elif defined(ANGBANDTK) || defined(KANGBANDTK)
+#elif (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(SANGBANDTK)
 { FIELD_DESC(expfact, player_type), FLD_INT8U, EDIT_NO},
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
@@ -551,11 +561,15 @@ static t_field struct_player_type[] =
 { FIELD_DESC(max_depth, player_type), FLD_INT16, EDIT_YES, 0, MAX_DEPTH},
 { FIELD_DESC(depth, player_type), FLD_INT16, EDIT_YES, 0, MAX_DEPTH},
 
+#if defined(SANGBANDTK)
+{ FIELD_DESC(power, player_type), FLD_INT8U, EDIT_NO},
+#else
 { FIELD_DESC(max_lev, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(lev, player_type), FLD_INT16, EDIT_NO},
+#endif
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if !defined(CTHANGBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(max_exp, player_type), FLD_INT32, EDIT_YES, 0, PY_MAX_EXP},
 #endif
 { FIELD_DESC(exp, player_type), FLD_INT32, EDIT_YES, 0, PY_MAX_EXP},
@@ -620,14 +634,14 @@ static t_field struct_player_type[] =
 { FIELD_DESC(stun, player_type), FLD_INT16, EDIT_YES, 0, 10000},
 
 { FIELD_DESC(protevil, player_type), FLD_INT16, EDIT_YES, 0, 10000},
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(invuln, player_type), FLD_INT16, EDIT_YES, 0, 10000},
 #endif /* */
 #if defined(OANGBANDTK)
 { FIELD_DESC(magicdef, player_type), FLD_INT16, EDIT_YES, 0, 10000},
 #endif /* */
 { FIELD_DESC(hero, player_type), FLD_INT16, EDIT_YES, 0, 10000},
-#if !defined(EYANGBANDTK)
+#if !defined(EYANGBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(shero, player_type), FLD_INT16, EDIT_YES, 0, 10000},
 #endif
 { FIELD_DESC(shield, player_type), FLD_INT16, EDIT_YES, 0, 10000},
@@ -676,16 +690,16 @@ static t_field struct_player_type[] =
 { FIELD_DESC(total_weight, player_type), FLD_INT16, EDIT_NO},
 #endif /* */
 
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK) && !defined(SANGBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(confusing, player_type), FLD_BOOL, EDIT_YES},
 #endif
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
 { FIELD_DESC(sneaking, player_type), FLD_INT8U, EDIT_YES},
 #else
 { FIELD_DESC(searching, player_type), FLD_BOOL, EDIT_YES},
 #endif
 
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(spell_learned1, player_type), FLD_FLAGS32, EDIT_NO},
 { FIELD_DESC(spell_learned2, player_type), FLD_FLAGS32, EDIT_NO},
 { FIELD_DESC(spell_worked1, player_type), FLD_FLAGS32, EDIT_NO},
@@ -721,8 +735,10 @@ static t_field struct_player_type[] =
 
 { FIELD_DESC(leaving, player_type), FLD_BOOL, EDIT_NO},
 
+#if !defined(SANGBANDTK)
 { FIELD_DESC(create_up_stair, player_type), FLD_BOOL, EDIT_NO},
 { FIELD_DESC(create_down_stair, player_type), FLD_BOOL, EDIT_NO},
+#endif
 
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 { FIELD_DESC(wy, player_type), FLD_INT16, EDIT_NO},
@@ -785,11 +801,11 @@ static t_field struct_player_type[] =
 #endif
 #endif /* */
 
-#if !defined(STEAMBANDTK)
+#if !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(new_spells, player_type), FLD_INT16, EDIT_NO},
 #endif
 
-#if !defined(ZANGBAND_262) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if !defined(ZANGBAND_262) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(old_spells, player_type), FLD_INT16, EDIT_NO},
 
 { FIELD_DESC(old_cumber_armor, player_type), FLD_BOOL, EDIT_YES},
@@ -822,7 +838,9 @@ static t_field struct_player_type[] =
 { FIELD_DESC(window, player_type), FLD_FLAGS32, EDIT_NO},
 
 { FIELD_DESC(stat_use, player_type), FLD_CALLBACK, EDIT_CALLBACK, FIELD_SIZE(stat_use, player_type), 0, struct_get_player_type_stat},
+#if !defined(SANGBANDTK)
 { FIELD_DESC(stat_top, player_type), FLD_CALLBACK, EDIT_CALLBACK, FIELD_SIZE(stat_top, player_type), 0, struct_get_player_type_stat},
+#endif
 
 	/*** Extracted fields ***/
 
@@ -919,7 +937,9 @@ static t_field struct_player_type[] =
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 { FIELD_DESC(slow_digest, player_type), FLD_BOOL, EDIT_YES},
 { FIELD_DESC(ffall, player_type), FLD_BOOL, EDIT_YES},
+#if !defined(SANGBANDTK)
 { FIELD_DESC(lite, player_type), FLD_BOOL, EDIT_YES},
+#endif
 #if !defined(STEAMBANDTK)
 { FIELD_DESC(regenerate, player_type), FLD_BOOL, EDIT_YES},
 #endif
@@ -932,12 +952,12 @@ static t_field struct_player_type[] =
 { FIELD_DESC(levitate, player_type), FLD_BOOL, EDIT_YES, 0, 10000},
 #endif /* KANGBANDTK */
 
-#if !defined(EYANGBANDTK)
+#if !defined(EYANGBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(impact, player_type), FLD_BOOL, EDIT_YES},
 #endif
 { FIELD_DESC(aggravate, player_type), FLD_BOOL, EDIT_YES},
 { FIELD_DESC(teleport, player_type), FLD_BOOL, EDIT_YES},
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(SANGBANDTK)
 { FIELD_DESC(exp_drain, player_type), FLD_BOOL, EDIT_YES},
 #endif /* */
 #if defined(OANGBANDTK)
@@ -968,7 +988,9 @@ static t_field struct_player_type[] =
 #endif
 #endif /* ZANGBANDTK */
 
+#if !defined(SANGBANDTK)
 { FIELD_DESC(dis_to_h, player_type), FLD_INT16, EDIT_NO},
+#endif
 #if !defined(EYANGBANDTK)
 { FIELD_DESC(dis_to_d, player_type), FLD_INT16, EDIT_NO},
 #endif
@@ -976,7 +998,9 @@ static t_field struct_player_type[] =
 
 { FIELD_DESC(dis_ac, player_type), FLD_INT16, EDIT_NO},
 
+#if !defined(SANGBANDTK)
 { FIELD_DESC(to_h, player_type), FLD_INT16, EDIT_NO},
+#endif
 #if !defined(EYANGBANDTK)
 { FIELD_DESC(to_d, player_type), FLD_INT16, EDIT_NO},
 #endif
@@ -986,7 +1010,7 @@ static t_field struct_player_type[] =
 
 { FIELD_DESC(see_infra, player_type), FLD_INT16, 0, MAX_SIGHT},
 
-#if !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 { FIELD_DESC(skill_dis, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(skill_dev, player_type), FLD_INT16, EDIT_NO},
 { FIELD_DESC(skill_sav, player_type), FLD_INT16, EDIT_NO},
@@ -1064,6 +1088,10 @@ static Tcl_Obj *struct_get_player_RC_X_adj(Tcl_Interp *interp, t_field *info,
 
 static t_field struct_player_class[] =
 {
+#if defined(SANGBANDTK)
+{ NULL, 0, 0, 0, 0, 0, 0, NULL }
+};
+#else
 #if defined(CTHANGBANDTK)
 { FIELD_DESC(title, player_template), FLD_STRINGPTR, EDIT_NO},
 { FIELD_DESC(c_adj, player_template), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
@@ -1118,6 +1146,7 @@ static t_field struct_player_class[] =
 
 { NULL, 0, 0, 0, 0, 0, 0, NULL }
 };
+#endif /* !SANGBANDTK */
 
 #if !defined(CTHANGBANDTK)
 static Tcl_Obj *struct_get_player_race_choice(Tcl_Interp *interp, t_field *info,
@@ -1148,13 +1177,13 @@ extern cptr p_info_flags_sp[];
 #endif
 
 t_field struct_player_race[] = {
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
 { FIELD_DESC(name, player_race), FLD_INT32U, EDIT_NO},
 #if !defined(EYANGBANDTK)
 { FIELD_DESC(text, player_race), FLD_INT32U, EDIT_NO},
 #endif
 #endif
-#if defined(ZANGBANDTK) || defined(DRANGBANDTK)
+#if defined(ZANGBANDTK) || defined(DRANGBANDTK) || defined(SANGBANDTK)
 {FIELD_DESC(title, player_race), FLD_STRINGPTR, EDIT_NO},
 #endif
 {FIELD_DESC(r_adj, player_race), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
@@ -1167,7 +1196,7 @@ t_field struct_player_race[] = {
 {"r_fos", _FIELD_OFFSET(perception_bonus, player_race), FIELD_SIZE(perception_bonus, player_race), FLD_INT8U, EDIT_NO},
 {"r_thn", _FIELD_OFFSET(melee_bonus, player_race), FIELD_SIZE(melee_bonus, player_race), FLD_INT8U, EDIT_NO},
 {"r_thb", _FIELD_OFFSET(missile_bonus, player_race), FIELD_SIZE(missile_bonus, player_race), FLD_INT8U, EDIT_NO},
-#elif !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#elif !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 {FIELD_DESC(r_dis, player_race), FLD_INT16, EDIT_NO},
 {FIELD_DESC(r_dev, player_race), FLD_INT16, EDIT_NO},
 {FIELD_DESC(r_sav, player_race), FLD_INT16, EDIT_NO},
@@ -1188,7 +1217,7 @@ t_field struct_player_race[] = {
 {FIELD_DESC(rx_thb, player_race), FLD_INT16, EDIT_NO},
 #endif /* OANGBANDTK */
 {FIELD_DESC(r_mhp, player_race), FLD_INT8U, EDIT_NO},
-#if !defined(OANGBANDTK)
+#if !defined(OANGBANDTK) && !defined(SANGBANDTK)
 {FIELD_DESC(r_exp, player_race), FLD_INT8U, EDIT_NO},
 #endif
 #if defined(OANGBANDTK)
@@ -1211,7 +1240,7 @@ t_field struct_player_race[] = {
 #else
 #endif
 {FIELD_DESC(infra, player_race), FLD_INT8U, EDIT_NO},
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
 {FIELD_DESC(choice, player_race), FLD_INT8U, EDIT_CALLBACK, 0, 0, struct_get_player_race_choice},
 #endif
 #if defined(OANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
@@ -1808,6 +1837,9 @@ int struct_match_object_kind(Tcl_Interp *interp, StructType *typePtr,
 #if defined(CTHANGBANDTK)
 		if ((k_ptr->has_flavor && k_ptr->aware) != data->match_known)
 			return 1;
+#elif defined(SANGBANDTK)
+		if ((k_ptr->flavor && (k_ptr->special & SPECIAL_AWARE)) != data->match_known)
+			return 1;
 #else
 		if ((k_ptr->flavor && k_ptr->aware) != data->match_known)
 			return 1;
@@ -1941,7 +1973,11 @@ int struct_info_object_kind(Tcl_Interp *interp, StructType *typePtr,
 			object_type object_type_body;
 
 			/* Save the "aware" flag */
+#if defined(SANGBANDTK)
+			byte hack_special = k_ptr->special;
+#else
 			bool hack_aware = k_ptr->aware;
+#endif
 
 			/* Get local object */
 			o_ptr = &object_type_body;
@@ -1953,13 +1989,21 @@ int struct_info_object_kind(Tcl_Interp *interp, StructType *typePtr,
 			o_ptr->ident |= (IDENT_KNOWN);
 		
 			/* Force "aware" for description */
+#if defined(SANGBANDTK)
+			k_ptr->special |= SPECIAL_AWARE;
+#else
 			k_ptr->aware = TRUE;
+#endif
 
 			/* Describe the object */
 			object_desc(o_name, o_ptr, FALSE, 0);
 
 			/* Restore "aware" flag */
+#if defined(SANGBANDTK)
+			k_ptr->special = hack_special;
+#else
 			k_ptr->aware = hack_aware;
+#endif
 
 			ExtToUtf_SetResult(interp, o_name);
 			break;
@@ -2671,7 +2715,11 @@ void struct_init(void)
 	Struct_AddType(g_interp, &type);
 
 	type.name = "player_class";
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK)
+#if defined(SANGBANDTK)
+	type.elem = (unsigned char *) race_info;
+	type.elem_size = sizeof(player_race);
+	type.max = 1;
+#elif (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK)
 	type.elem = (unsigned char *) c_info;
 	type.elem_size = sizeof(player_class);
 	type.max = z_info->c_max;

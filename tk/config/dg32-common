@@ -180,6 +180,18 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		}
 	}
 
+	if {[variant SANGBANDTK]} {
+		switch -- $playerRace {
+			"D\['u\]nadan" {set playerRace Dunadan}
+			Dark-Elf {set playerRace Elf}
+			Giant - Ent {set playerRace Half-Troll}
+			"Dr\['u\]edain" - Beorning {set playerRace Human}
+		}
+		if {$playerClass eq "Adventurer"} {
+			set playerClass Ranger
+		}
+	}
+
 	if {[variant STEAMBANDTK]} {
 		switch -- $playerRace {
 			British - Asiatic - American - African - French - Spanish - German - Russian - Arabic {set playerRace Human}

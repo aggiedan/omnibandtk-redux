@@ -2131,7 +2131,7 @@ int vault_icon(int y, int x, bool test_feat, t_assign assign[ICON_LAYER_MAX])
 		feat2 = f_info[feat2].mimic;
 
 		/* XXX Hack -- Invisible trap -> floor */
-#ifndef EYANGBANDTK
+#if !defined(EYANGBANDTK) && !defined(SANGBANDTK)
 		if (feat2 == FEAT_INVIS) feat2 = FEAT_FLOOR;
 #endif
 #endif

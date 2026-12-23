@@ -785,7 +785,9 @@ int Main(int argc, char **argv, char *gameDir, char *variantDir)
 	/* Temporary hooks */
 	plog_aux = hack_plog;
 	quit_aux = hack_quit;
+#ifndef SANGBANDTK
 	core_aux = hack_quit;
+#endif
 
 	/* Prepare the filepaths */
 	init_stuff();
@@ -812,7 +814,9 @@ int Main(int argc, char **argv, char *gameDir, char *variantDir)
 	/* Activate hooks */
 	plog_aux = hook_plog;
 	quit_aux = hook_quit;
+#ifndef SANGBANDTK
 	core_aux = hook_quit;
+#endif
 
 	/* Set the system suffix */
 #ifdef PLATFORM_WIN

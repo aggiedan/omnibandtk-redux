@@ -13,10 +13,12 @@
 #include <tcl.h>
 #include "angband.h"
 #include "tnb.h"
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 #define object_desc(b, o, p, m) object_desc((b), sizeof(b), (o), (p), (m))
 #define object_desc_store(b, o, p, m) object_desc_store((b), sizeof(b), (o), (p), (m))
+#if defined(EYANGBANDTK)
 #define monster_desc(b, m, mode) monster_desc((b), sizeof(b), (m), (mode))
+#endif
 #endif
 #include "interp.h"
 #include "cmdinfo-dll.h"
@@ -156,6 +158,16 @@ t_tval g_tval[] = {
 	TVAL_DESC(TV_PRAYER_BOOK),
 #endif
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
+#if defined(SANGBANDTK)
+	TVAL_DESC(TV_COMPONENT),
+	TVAL_DESC(TV_PARCHMENT),
+	TVAL_DESC(TV_SLING),
+	TVAL_DESC(TV_CROSSBOW),
+	TVAL_DESC(TV_NATURE_BOOK),
+	TVAL_DESC(TV_DARK_BOOK),
+	TVAL_DESC(TV_ESSENCE),
+	TVAL_DESC(TV_POUCH),
+#endif /* SANGBANDTK */
 #if defined(STEAMBANDTK)
 	TVAL_DESC(TV_AMMO),
 	TVAL_DESC(TV_BULLET),
@@ -606,6 +618,9 @@ int dump_object_info(char *varName, object_type *o_ptr, int index)
 		if (SetArrayValueLong(varName, "activate",
 			((o_ptr->a_idx && a_info[o_ptr->a_idx].activation) ||
 			 k_info[o_ptr->k_idx].activation) != 0) != TCL_OK)
+#elif defined(SANGBANDTK)
+		if (SetArrayValueLong(varName, "activate",
+			o_ptr->activate != 0) != TCL_OK)
 #elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 		if (SetArrayValueLong(varName, "activate",
 			(f3 & (TR3_ACTIVATE)) != 0) != TCL_OK)
@@ -674,6 +689,8 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 			streq(quark_str(j_ptr->xtra_name), a_name + a_info[a_idx].name))
 #elif defined(EYANGBANDTK)
 		if (j_ptr->k_idx && (j_ptr->a_idx == a_idx))
+#elif defined(SANGBANDTK)
+		if (j_ptr->k_idx && (j_ptr->artifact_index == a_idx))
 #else
 		if (j_ptr->k_idx && (j_ptr->name1 == a_idx))
 #endif
@@ -698,6 +715,8 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 			streq(quark_str(j_ptr->xtra_name), a_name + a_info[a_idx].name))
 #elif defined(EYANGBANDTK)
 		if (j_ptr->k_idx && (j_ptr->a_idx == a_idx))
+#elif defined(SANGBANDTK)
+		if (j_ptr->k_idx && (j_ptr->artifact_index == a_idx))
 #else
 		if (j_ptr->k_idx && (j_ptr->name1 == a_idx))
 #endif
@@ -717,6 +736,8 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 		j_ptr = &st_ptr->stock[i];
 #if defined(EYANGBANDTK)
 		if (j_ptr->k_idx && (j_ptr->a_idx == a_idx))
+#elif defined(SANGBANDTK)
+		if (j_ptr->k_idx && (j_ptr->artifact_index == a_idx))
 #else
 		if (j_ptr->k_idx && (j_ptr->name1 == a_idx))
 #endif
@@ -968,7 +989,7 @@ static char *state_state(void)
 	}
 
 	/* Searching */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
 	else if (p_ptr->sneaking)
 #else
 	else if (p_ptr->searching)
@@ -1009,7 +1030,7 @@ static char *state_speed(void)
 	int n = p_ptr->pspeed;
 
 	/* Hack -- Visually "undo" the Search Mode Slowdown */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
 	if (p_ptr->sneaking) n += 10;
 #else
 	if (p_ptr->searching) n += 10;
@@ -1039,6 +1060,15 @@ static char *state_study(void)
 	if (p_ptr->free_skpts > 0)
 	{
 		return "Skill";
+	}
+	else
+	{
+		return "";
+	}
+#elif defined(SANGBANDTK)
+	if (p_ptr->uncast_spells)
+	{
+		return "Spell";
 	}
 	else
 	{
@@ -1125,7 +1155,7 @@ static char *state_winner(void)
 	}
 
 	/* Winner */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
 	else if (p_ptr_total_winner)
 #else
 	else if (p_ptr_total_winner || (p_ptr->lev > PY_MAX_LEVEL))
@@ -1179,6 +1209,8 @@ static char *state_extra(int pr)
 		case PR_SHERO:
 #if defined(EYANGBANDTK)
 			if (p_ptr->rage) state = TRUE;
+#elif defined(SANGBANDTK)
+			if (p_ptr->berserk) state = TRUE;
 #else
 			if (p_ptr->shero) state = TRUE;
 #endif
@@ -1228,7 +1260,7 @@ static char *state_extra(int pr)
 		case PR_SHIELD:
 			if (p_ptr->shield) state = TRUE;
 			break;
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK) && !defined(SANGBANDTK)
 		case PR_INVULN:
 			if (p_ptr->invuln) state = TRUE;
 			break;
@@ -1483,14 +1515,18 @@ static void calc_mana_cumber(int *pGlove, int *pArmor)
 		return;
 
 	/* Extract "effective" player level */
+#if defined(SANGBANDTK)
+	levels = p_ptr->power;
+#else
 	levels = (p_ptr->lev - SPELL_FIRST) + 1;
+#endif
 
 	/* Hack -- no negative mana */
 	if (levels < 0)
 		levels = 0;
 
 	/* Extract total mana */
-#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 	msp = p_ptr->msp;
 #else
 	msp = adj_mag_mana[p_ptr->stat_ind[SPELL_STAT]] * levels / 2;
@@ -1943,6 +1979,15 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			ability[5].rating = p_ptr->lev * 2;
 			ability[6].rating = p_ptr->lev * 2;
 			ability[7].rating = p_ptr->lev * 2;
+#elif defined(SANGBANDTK)
+			ability[0].rating = p_ptr->skill_thn;
+			ability[1].rating = p_ptr->skill_thb;
+			ability[2].rating = p_ptr->skill_sav;
+			ability[3].rating = p_ptr->skill_stl;
+			ability[4].rating = p_ptr->skill_awr;
+			ability[5].rating = p_ptr->skill_srh;
+			ability[6].rating = p_ptr->skill_dis;
+			ability[7].rating = p_ptr->skill_dev;
 #else
 			/* Fighting Skill (with current weapon) */
 			o_ptr = &inventory[INVEN_WIELD];
@@ -2023,7 +2068,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_EXP: /* exp */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
 			FormatResult(interp, "%ld %ld %ld", p_ptr->exp,
 				p_ptr->exp, 999999999L);
 #else
@@ -2053,6 +2098,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_HISTORY: /* history */
+#if defined(SANGBANDTK)
+			ExtToUtf_SetResult(interp, p_ptr->history);
+#else
 			buf[0] = '\0';
 			for (i = 0; i < 4; i++)
 			{
@@ -2061,6 +2109,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			i = strlen(buf) - 1;
 			while (buf[i] == '\n') buf[i--] = '\0';
 			ExtToUtf_SetResult(interp, buf);
+#endif
 			break;
 
 		case IDX_HITPOINTS: /* hitpoints */
@@ -2075,6 +2124,8 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		case IDX_LEVEL: /* level */
 #if defined(CTHANGBANDTK)
 			IntResult(interp, cth_player_level());
+#elif defined(SANGBANDTK)
+			IntResult(interp, p_ptr->power);
 #else
 			IntResult(interp, p_ptr->lev);
 #endif
@@ -2181,7 +2232,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_RACE: /* race */
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(SANGBANDTK)
 			StaticResult(interp, (char *) rp_ptr->title);
 #elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 			StaticResult(interp, (char *) p_name + rp_ptr->name);
@@ -2272,11 +2323,19 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			{
 				return TCL_ERROR;
 			}
+#if defined(SANGBANDTK)
+			if (SetArrayValueLong(t, "top", p_ptr->stat_use[index])
+				!= TCL_OK)
+			{
+				return TCL_ERROR;
+			}
+#else
 			if (SetArrayValueLong(t, "top", p_ptr->stat_top[index])
 				!= TCL_OK)
 			{
 				return TCL_ERROR;
 			}
+#endif
 			if (SetArrayValueLong(t, "max", p_ptr->stat_max[index])
 				!= TCL_OK)
 			{
@@ -2287,11 +2346,19 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			{
 				return TCL_ERROR;
 			}
+#if defined(SANGBANDTK)
+			if (SetArrayValueLong(t, "class", 0)
+				!= TCL_OK)
+			{
+				return TCL_ERROR;
+			}
+#else
 			if (SetArrayValueLong(t, "class", cp_ptr->c_adj[index])
 				!= TCL_OK)
 			{
 				return TCL_ERROR;
 			}
+#endif
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 			if (SetArrayValueLong(t, "equip", p_ptr->stat_add[index])
 				!= TCL_OK)
@@ -2368,7 +2435,11 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_TO_HIT: /* to_hit */
+#if defined(SANGBANDTK)
+			IntResult(interp, 0);
+#else
 			IntResult(interp, p_ptr->dis_to_h);
+#endif
 			break;
 
 		case IDX_WEIGHT: /* weight */
@@ -2509,6 +2580,8 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			}
 #if defined(STEAMBANDTK)
 			IntResult(interp, p_ptr->free_skpts);
+#elif defined(SANGBANDTK)
+			IntResult(interp, p_ptr->uncast_spells);
 #else
 			IntResult(interp, p_ptr->new_spells);
 #endif
@@ -3780,7 +3853,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			/* Return spell list */
 			listObjPtr = Tcl_NewListObj(0, NULL);
 
-#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 			(void) sval;
 			(void) flags;
 			(void) learned;
@@ -3923,7 +3996,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			/* Get the sval */
 			sval = k_info[k_idx].sval;
 
-#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 			return TCL_ERROR;
 #else
 			/* Find the first spell in the book */
@@ -4095,7 +4168,7 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			sval = k_info[k_idx].sval;
 
 			/* Find the first spell in the book */
-#if defined(EYANGBANDTK) || defined(STEAMBANDTK)
+#if defined(EYANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 			Tcl_ResetResult(interp);
 			break;
 #else
@@ -4669,7 +4742,7 @@ static void init_keyword_misc(void)
 	C_MAKE(keyword_race, MAX_P_IDX + 1, cptr);
 	for (i = 0; i < MAX_P_IDX; i++)
 	{
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(SANGBANDTK)
 		keyword_race[i] = (char *) race_info[i].title;
 #elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 		keyword_race[i] = (char *) p_name + p_info[i].name;
@@ -5097,7 +5170,7 @@ objcmd_store(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			Tcl_Free(buffer);
 			break;
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
 		case IDX_OWNERNAME: /* ownername */
 			ExtToUtf_SetResult(interp,
 				(char *) b_name + storedata.ot_ptr->owner_name);
@@ -5108,7 +5181,7 @@ objcmd_store(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 				(char *) p_name + p_info[storedata.ot_ptr->owner_race].name);
 			break;
 #endif
-#if defined(ZANGBANDTK) || defined(DRANGBANDTK)
+#if defined(ZANGBANDTK) || defined(DRANGBANDTK) || defined(SANGBANDTK)
 		case IDX_OWNERNAME: /* ownername */
 			ExtToUtf_SetResult(interp,
 				(char *) storedata.ot_ptr->owner_name);
@@ -5992,7 +6065,10 @@ dbwin("g_grid_xtra_init is FALSE\n");
 	 * will be given the correct values then. */
 	if (!g_cave_hgt)
 	{
-#if defined(ANGBANDTK)
+#if defined(SANGBANDTK)
+		g_cave_hgt = dungeon_hgt ? dungeon_hgt : DUNGEON_HGT;
+		g_cave_wid = dungeon_wid ? dungeon_wid : DUNGEON_WID;
+#elif defined(ANGBANDTK)
 		g_cave_hgt = (p_ptr_depth == 0) ? SCREEN_WID : DUNGEON_HGT;
 		g_cave_wid = (p_ptr_depth == 0) ? SCREEN_HGT : DUNGEON_WID;
 #endif /* */
@@ -6298,7 +6374,7 @@ void angtk_examine(int y, int x, char *out_val)
 #endif
 
 	/* Terrain feature if needed */
-#if defined(ZANGBAND_262) || defined(EYANGBANDTK)
+#if defined(ZANGBAND_262) || defined(EYANGBANDTK) || defined(SANGBANDTK)
 	if (boring || (feat != FEAT_FLOOR))
 #else
 	if (boring || (feat > FEAT_INVIS))

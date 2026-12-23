@@ -3139,3 +3139,13 @@ skills, firearms/tonics/mechanisms/ray guns/apparatuses/steamware, dedicated
 keymap preferences, Steamband help/FAQ TOC, birth descriptions, and modular
 LDLBorg (ldl041s; all 14 playable variants now include LDLBorg).
 .stop
+
+.date Wed Dec 23 14:15:00 -0600 2026
+.type feature
+Ported Sangband 1.0.2 (variant/SangbandTk/, version 1.0.2r1; by Leon Marrick)
+with classless 36-skill / 65-talent progression, 14 races (including Giant,
+Ent, Dr['u]edain, Beorning, and Dark-Elf), 4 magic realms, forging/alchemy/
+essence infusion, dedicated *-sang.c adapters, 58/58 TNB hooks, Sangband help
+and tutorial TOC, birth descriptions, and modular LDLBorg (ldl102; all 15
+playable variants now include LDLBorg).
+.stop

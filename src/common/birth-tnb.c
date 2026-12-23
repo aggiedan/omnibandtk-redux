@@ -791,7 +791,7 @@ static void save_prev_data(void)
 	}
 
 	/* Save the history */
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 	my_strcpy(birth_ptr->prev.history[0], p_ptr->history, sizeof(birth_ptr->prev.history[0]));
 #else
 	for (i = 0; i < 4; i++)
@@ -836,7 +836,7 @@ static void load_prev_data(void)
 	}
 
 	/* Save the history */
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 	my_strcpy(temp.history[0], p_ptr->history, sizeof(temp.history[0]));
 #else
 	for (i = 0; i < 4; i++)
@@ -870,7 +870,7 @@ static void load_prev_data(void)
 	}
 
 	/* Load the history */
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 	my_strcpy(p_ptr->history, birth_ptr->prev.history[0], sizeof(p_ptr->history));
 #else
 	for (i = 0; i < 4; i++)
@@ -998,7 +998,11 @@ static void get_stats(void)
 			else
 			{
 				/* Obtain a "bonus" for "race" and "class" */
+#if defined(SANGBANDTK)
+				int bonus = rp_ptr->r_adj[i];
+#else
 				int bonus = rp_ptr->r_adj[i] + cp_ptr->c_adj[i];
+#endif
 
 				/* Apply the racial/class bonuses */
 				p_ptr->stat_cur[i] = p_ptr->stat_max[i] =
@@ -1037,7 +1041,11 @@ static void get_stats(void)
 		p_ptr->stat_max[i] = j;
 
 		/* Obtain a "bonus" for "race" and "class" */
+#if defined(SANGBANDTK)
+		bonus = rp_ptr->r_adj[i];
+#else
 		bonus = rp_ptr->r_adj[i] + cp_ptr->c_adj[i];
+#endif
 
 		/* Variable stat maxes */
 		if (p_ptr_maximize)
@@ -1068,7 +1076,11 @@ static void get_stats(void)
 /*
  * Roll for some info that the auto-roller ignores
  */
+#if defined(SANGBANDTK)
+void get_extra(void)
+#else
 static void get_extra(void)
+#endif
 {
 	int i, j, min_value, max_value;
 
@@ -1085,6 +1097,17 @@ static void get_extra(void)
 	}
 	p_ptr->expfact = rp_ptr->r_exp;
 	p_ptr->hitdie = rp_ptr->r_mhp;
+#elif defined(SANGBANDTK)
+	p_ptr->power = 1;
+	p_ptr->hitdie = rp_ptr->r_mhp;
+	p_ptr->player_hp[0] = p_ptr->mhp = p_ptr->hitdie;
+	for (i = 1; i < PY_MAX_POWER; i++)
+	{
+		p_ptr->player_hp[i] = p_ptr->hitdie + (i * p_ptr->hitdie / 4);
+	}
+	p_ptr->chp = p_ptr->mhp;
+	(void)j; (void)min_value; (void)max_value;
+	return;
 #else
 	/* Level one */
 	p_ptr_max_lev = p_ptr->lev = 1;
@@ -1318,7 +1341,7 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
 	/* Assume the chart is not complete */
 	bool chart_complete = FALSE;
 
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(SANGBANDTK)
 	(void) chart; (void) chart_checked; (void) buf;
 	return;
 #else
@@ -1386,7 +1409,7 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
  */
 static void validate_bg(void)
 {
-#if defined(CTHANGBANDTK) || defined(DRANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(SANGBANDTK)
 	return;
 #else
 	int i, race;
@@ -1495,7 +1518,7 @@ static void get_history(void)
 
 
 	/* Clear the previous history strings */
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 	p_ptr_history[0] = '\0';
 #else
 	for (i = 0; i < 4; i++) p_ptr_history[i][0] = '\0';
@@ -1545,6 +1568,10 @@ static void get_history(void)
 		social_class += (int) (drang_bg[i].bonus) - 50;
 		chart = drang_bg[i].next;
 	}
+#elif defined(SANGBANDTK)
+	my_strcpy(buf, "Started the adventure of a lifetime.", sizeof(buf));
+	social_class = randint(100);
+	(void)chart; (void)roll;
 #elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 
 	/* Starting place */
@@ -1837,6 +1864,11 @@ static void get_history(void)
 #if defined(EYANGBANDTK)
 	my_strcpy(p_ptr->history, buf, sizeof(p_ptr->history));
 #else
+#if defined(SANGBANDTK)
+	my_strcpy(p_ptr->history, buf, sizeof(p_ptr->history));
+	(void)n; (void)s; (void)t;
+	return;
+#endif
 	/* Start at first line */
 	i = 0;
 
@@ -2009,9 +2041,16 @@ static void get_money(void)
 /*
  * Clear all the global "character" data
  */
+#if defined(SANGBANDTK)
+void player_wipe(bool full)
+#else
 static void player_wipe(void)
+#endif
 {
 	int i;
+#if defined(SANGBANDTK)
+	(void)full;
+#endif
 
 
 	/* Wipe the player */
@@ -2089,7 +2128,7 @@ static void player_wipe(void)
 #endif
 	}
 
-#if (defined(ANGBANDTK) || defined(OANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if (defined(ANGBANDTK) || defined(OANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 
 	/* Start with no quests */
 	for (i = 0; i < MAX_Q_IDX; i++)
@@ -2147,7 +2186,14 @@ static void player_wipe(void)
 
 #endif /* KANGBANDTK */
 
-#if defined(ANGBANDTK) || defined(OANGBANDTK)
+#if defined(SANGBANDTK)
+	for (i = 1; i < MAX_K_IDX; i++)
+	{
+		k_info[i].special = 0;
+	}
+	p_ptr->luck = 100;
+	p_ptr->specialty = SPECIALTY_NONE;
+#elif defined(ANGBANDTK) || defined(OANGBANDTK)
 
 	/* Reset the "objects" */
 	for (i = 1; i < MAX_K_IDX; i++)
@@ -2243,7 +2289,7 @@ static void player_wipe(void)
 	p_ptr->free_skpts = rand_range(18, 22);
 #endif /* STEAMBANDTK */
 
-#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 	/* None of the spells have been learned yet */
 	for (i = 0; i < PY_MAX_SPELLS; i++)
 		p_ptr->spell_order[i] = 99;
@@ -2324,7 +2370,7 @@ static void player_wipe(void)
 #endif /* ZANGBANDTK */
 }
 
-#if !defined(CTHANGBANDTK) && !defined(EYANGBANDTK) && !defined(GUMBANDTK) && !defined(STEAMBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(EYANGBANDTK) && !defined(GUMBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 /*
  * Each player starts out with a few items, given as tval/sval pairs.
  * In addition, he always has some food and a few torches.
@@ -2882,6 +2928,21 @@ static void player_outfit(void)
 			(void)inven_carry(i_ptr);
 		}
 	}
+#elif defined(SANGBANDTK)
+	{
+		bool large = ((p_ptr->prace == RACE_HALF_TROLL) ||
+			(p_ptr->prace == RACE_GIANT) || (p_ptr->prace == RACE_ENT));
+		p_ptr->food_bloated = (!large ? PY_FOOD_MAX : PY_FOOD_MAX * 2);
+		p_ptr->food_full = (!large ? PY_FOOD_FULL : PY_FOOD_FULL * 2);
+		p_ptr->food_hungry = (!large ? PY_FOOD_ALERT : PY_FOOD_ALERT * 2);
+		p_ptr->food_weak = (!large ? PY_FOOD_WEAK : PY_FOOD_WEAK * 2);
+		p_ptr->food_fainting = (!large ? PY_FOOD_FAINT : PY_FOOD_FAINT * 2);
+		p_ptr->food_starving = (!large ? PY_FOOD_STARVE : PY_FOOD_STARVE * 2);
+		p_ptr->food = p_ptr->food_full - 1;
+		p_ptr->humid = 0; p_ptr->wind = 0; p_ptr->temp = 0;
+		for (i = 0; i < 10; i++) change_weather(0, 0, 0);
+		(void)tv; (void)sv;
+	}
 #else
 	for (i = 0; i < 3; i++)
 	{
@@ -3084,7 +3145,11 @@ static void player_outfit(void)
  * Note that we may be called with "junk" leftover in the various
  * fields, so we must be sure to clear them first.
  */
+#if defined(SANGBANDTK)
+bool player_birth(void)
+#else
 void player_birth(void)
+#endif
 {
 	int i, j;
 
@@ -3094,7 +3159,11 @@ void player_birth(void)
 	angtk_eval("angband_birth", "setup", NULL);
 
 	/* Wait until the Term is fed a keypress, signalling completion. */
+#if defined(SANGBANDTK)
+	(void) inkey(FALSE);
+#else
 	(void) inkey();
+#endif
 
 #if defined(OANGBANDTK)
 	/* Now that the player information is available, we are able to generate 
@@ -3158,7 +3227,18 @@ void player_birth(void)
 	p_ptr->oldpy = 0;
 #endif /* KANGBANDTK */
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(GUMBANDTK)
+#if defined(SANGBANDTK)
+	if ((p_ptr->inn_name <= 0) || (p_ptr->inn_name >= MAX_INN_NAMES))
+		p_ptr->inn_name = randint(MAX_INN_NAMES - 1);
+	for (j = 0; j < MAX_STORES; j++)
+	{
+		store_init(j);
+		store_maint(j, TRUE);
+	}
+	history_clear();
+	history_add("Started the adventure of a lifetime.", HISTORY_PLAYER_BIRTH, 0);
+	(void)i;
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(GUMBANDTK)
 	/* Shops */
 	for (j = 0; j < MAX_STORES; j++)
 	{
@@ -3230,6 +3310,9 @@ void player_birth(void)
 	for (i = 0; i < MAX_K_IDX; i++)
 		k_info[i].squelch = FALSE;
 #endif /* OANGBANDTK, TNB_SQUELCH */
+#if defined(SANGBANDTK)
+	return TRUE;
+#endif
 }
 
 #if defined(ZANGBANDTK)
@@ -3348,7 +3431,11 @@ static void birth_init(void)
 	if (birth_ptr == NULL)
 	{
 		/* Wipe the player */
-		player_wipe();
+	#if defined(SANGBANDTK)
+	player_wipe(FALSE);
+#else
+	player_wipe();
+#endif
 
 		/* Allocate structure to be freed later */
 		birth_ptr = (struct birth_info *) Tcl_Alloc(sizeof(struct birth_info));
@@ -3452,7 +3539,11 @@ objcmd_birth_stat(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *
 		case IDX_BONUS:
 		{
 			/* Race/Class bonus */
+#if defined(SANGBANDTK)
+			int j = rp_ptr->r_adj[stat];
+#else
 			int j = rp_ptr->r_adj[stat] + cp_ptr->c_adj[stat];
+#endif
 
 			/* Return bonus */
 			IntResult(interp, j);
@@ -3463,7 +3554,11 @@ objcmd_birth_stat(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *
 
 		case IDX_CBONUS:
 		{
+#if defined(SANGBANDTK)
+			IntResult(interp, 0);
+#else
 			IntResult(interp, cp_ptr->c_adj[stat]);
+#endif
 			break;
 		}
 
@@ -3479,7 +3574,11 @@ objcmd_birth_stat(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *
 		case IDX_MAX:
 		{
 			/* Race/Class bonus */
+#if defined(SANGBANDTK)
+			int j = rp_ptr->r_adj[stat];
+#else
 			int j = rp_ptr->r_adj[stat] + cp_ptr->c_adj[stat];
+#endif
 
 			/* Obtain the "maximal" stat */
 			int m = adjust_stat(17, j, TRUE);
@@ -3525,7 +3624,12 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
     }
     
 	/* Set class */
-#if defined(CTHANGBANDTK)
+#if defined(SANGBANDTK)
+	p_ptr->realm = NONE;
+	mp_ptr = &magic_info[NONE];
+	birth_ptr->stage = BIRTH_GENERATE;
+	(void)class;
+#elif defined(CTHANGBANDTK)
 	p_ptr->ptemplate = class;
 	cp_ptr = &template_info[p_ptr->ptemplate];
 	mp_ptr = &magic_info;
@@ -3625,6 +3729,9 @@ objcmd_birth_done_options(ClientData clientData, Tcl_Interp *interp, int objc, T
 	{
 		op_ptr->opt_score[i] = op_ptr->opt_cheat[i];
 	}
+#elif defined(SANGBANDTK)
+	/* Sangband handles birth/cheat options directly */
+	(void)i;
 #elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 
 	/* Set adult options from birth options */
@@ -4184,15 +4291,24 @@ objcmd_birth_points_stat(ClientData clientData, Tcl_Interp *interp, int objc, Tc
 				birth_ptr->stats[stat];
 
 /* "birth stat current" wants it */
+#if defined(SANGBANDTK)
+birth_ptr->stat_use[stat] = modify_stat_value(birth_ptr->stats[stat],
+	rp_ptr->r_adj[stat]);
+#else
 birth_ptr->stat_use[stat] = modify_stat_value(birth_ptr->stats[stat],
 	rp_ptr->r_adj[stat] + cp_ptr->c_adj[stat]);
+#endif
 		}
 
 		/* Fixed stat maxes */
 		else
 		{
 			/* Obtain a "bonus" for "race" and "class" */
+#if defined(SANGBANDTK)
+			int bonus = rp_ptr->r_adj[stat];
+#else
 			int bonus = rp_ptr->r_adj[stat] + cp_ptr->c_adj[stat];
+#endif
 
 			/* Apply the racial/class bonuses */
 			p_ptr->stat_cur[stat] = p_ptr->stat_max[stat] =
@@ -4281,7 +4397,11 @@ objcmd_birth_reset(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 #endif /* CTHANGBANDTK */
 
 	/* Wipe the player */
+#if defined(SANGBANDTK)
+	player_wipe(FALSE);
+#else
 	player_wipe();
+#endif
 
 #if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 	hack_mutation = FALSE;

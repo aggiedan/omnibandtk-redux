@@ -211,6 +211,16 @@ if 1 {
 		Manage TV_QUEST [Get TERM_YELLOW]
 		Manage TV_TALISMAN [Get TERM_VIOLET]
 	}
+	if {[variant SANGBANDTK]} {
+		Manage TV_COMPONENT [Get TERM_SLATE]
+		Manage TV_PARCHMENT [Get TERM_WHITE]
+		Manage TV_SLING [Get TERM_UMBER]
+		Manage TV_CROSSBOW [Get TERM_UMBER]
+		Manage TV_NATURE_BOOK [Get TERM_L_GREEN]
+		Manage TV_DARK_BOOK [Get TERM_VIOLET]
+		Manage TV_ESSENCE [Get TERM_YELLOW]
+		Manage TV_POUCH [Get TERM_L_UMBER]
+	}
 	if {[variant STEAMBANDTK]} {
 		Manage TV_AMMO [Get TERM_L_UMBER]
 		Manage TV_BULLET [Get TERM_L_UMBER]
@@ -1128,7 +1138,34 @@ set data [list \
 	"Staff" "-tval TV_STAFF" \
 	"Rod" "-tval TV_ROD" \
 ]
-if {[variant STEAMBANDTK]} {
+if {[variant SANGBANDTK]} {
+	set data [list \
+		"Sword" "-tval TV_SWORD" \
+		"Polearm" "-tval TV_POLEARM" \
+		"Hafted Weapon" "-tval TV_HAFTED" \
+		"Missile Weapon" "-tval TV_SLING -tval TV_BOW -tval TV_CROSSBOW" \
+		"Ammunition" "-tval TV_SHOT -tval TV_ARROW -tval TV_BOLT" \
+		"Shield" "-tval TV_SHIELD" \
+		"Crown" "-tval TV_CROWN" \
+		"Helm" "-tval TV_HELM" \
+		"Gloves" "-tval TV_GLOVES" \
+		"Boots" "-tval TV_BOOTS" \
+		"Cloak" "-tval TV_CLOAK" \
+		"Dragon Scale Mail" "-tval TV_DRAG_ARMOR" \
+		"Hard Armor" "-tval TV_HARD_ARMOR" \
+		"Soft Armor" "-tval TV_SOFT_ARMOR" \
+		"Ring" "-tval TV_RING" \
+		"Amulet" "-tval TV_AMULET" \
+		"Light Source" "-tval TV_FLASK -tval TV_LITE" \
+		"Potion" "-tval TV_POTION" \
+		"Scroll" "-tval TV_SCROLL" \
+		"Wand" "-tval TV_WAND" \
+		"Staff" "-tval TV_STAFF" \
+		"Rod" "-tval TV_ROD" \
+		"Magic Book" "-tval TV_MAGIC_BOOK -tval TV_PRAYER_BOOK -tval TV_NATURE_BOOK -tval TV_DARK_BOOK" \
+		"Crafting & Essences" "-tval TV_COMPONENT -tval TV_PARCHMENT -tval TV_ESSENCE -tval TV_POUCH" \
+	]
+} elseif {[variant STEAMBANDTK]} {
 	set data [list \
 		"Sword" "-tval TV_SWORD" \
 		"Dagger" "-tval TV_DAGGER" \

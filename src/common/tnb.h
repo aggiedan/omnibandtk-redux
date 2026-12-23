@@ -44,7 +44,11 @@
 #define in_bounds_fully_test in_bounds_fully
 #define p_ptr_depth p_ptr->depth
 #define p_ptr_max_depth p_ptr->max_depth
+#if defined(SANGBANDTK)
+#define p_ptr_max_lev p_ptr->power
+#else
 #define p_ptr_max_lev p_ptr->max_lev
+#endif
 #define op_ptr_base_name op_ptr->base_name
 #define op_ptr_delay_factor op_ptr->delay_factor
 #define op_ptr_hitpoint_warn op_ptr->hitpoint_warn
@@ -87,6 +91,22 @@
 #define p_ptr_maximize 1
 #define p_ptr_preserve adult_preserve
 #define verify_mana 0
+#elif defined(SANGBANDTK)
+#define p_ptr_point_based 0
+#define p_ptr_auto_roller 0
+#define p_ptr_maximize 1
+#define p_ptr_preserve 1
+#define verify_mana 0
+#define easy_floor 1
+#define DUNGEON_HGT DUNGEON_HGT_MAX
+#define DUNGEON_WID DUNGEON_WID_MAX
+#define view_special_lite 1
+#define view_yellow_lite 1
+#define view_bright_lite 1
+#define view_granite_lite 1
+#define OPT_CHEAT OPT_CHEAT_HEADER
+#define OPT_SCORE OPT_CHEAT_HEADER
+#define OPT_ADULT OPT_BIRTH
 #else
 #define p_ptr_point_based adult_point_based
 #define p_ptr_auto_roller adult_auto_roller
@@ -146,6 +166,30 @@
 #define A_WIS A_VIG
 #define A_DEX A_SCH
 #define A_CON A_EGO
+#elif defined(SANGBANDTK)
+#ifndef O_NAME_MAX
+#define O_NAME_MAX 120
+#endif
+#define MAX_CLASS 1
+#define PY_MAX_LEVEL PY_MAX_POWER
+#define MAX_P_IDX MAX_RACES
+#define MAX_F_IDX (z_info->f_max)
+#define MAX_K_IDX (z_info->k_max)
+#define MAX_A_IDX (z_info->a_max)
+#define MAX_E_IDX (z_info->e_max)
+#define MAX_R_IDX (z_info->r_max)
+#define MAX_O_IDX (z_info->o_max)
+#define MAX_M_IDX (z_info->m_max)
+#define MAX_V_IDX (z_info->v_max)
+#define MAX_Q_IDX (z_info->q_max)
+#define MAX_VALID_R_IDX (z_info->r_max - 1)
+#define CLASS_NAME(i) ("Adventurer")
+#define PLAYER_TITLE() ("Adventurer")
+#define SPELL_BOOK (mp_ptr->spell_book)
+#define SPELL_FIRST 1
+#define SPELL_STAT (mp_ptr->spell_stat)
+#define SPELL_WEIGHT (mp_ptr->spell_weight)
+#define mp_ptr_spell_type 0
 #else
 #define mp_ptr_spell_type cp_ptr->spell_type
 #define MAX_VALID_R_IDX (MAX_R_IDX - 1)
@@ -190,7 +234,7 @@
 	(cave_m_idx[y][x] < 0)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
 #define MAX_A_IDX z_info->a_max
 #define MAX_F_IDX z_info->f_max
 #define MAX_K_IDX z_info->k_max
@@ -201,7 +245,7 @@
 #define MAX_P_IDX z_info->p_max
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
 #define race_info p_info
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
@@ -269,7 +313,11 @@ extern bool easy_floor;
 #define in_bounds_fully_test(y,x) in_bounds((y) + min_hgt, (x) + min_wid)
 #define p_ptr_depth p_ptr->depth
 #define p_ptr_max_depth p_ptr->max_depth
+#if defined(SANGBANDTK)
+#define p_ptr_max_lev p_ptr->power
+#else
 #define p_ptr_max_lev p_ptr->max_lev
+#endif
 #define op_ptr_base_name player_base
 #define op_ptr_delay_factor delay_factor
 #define op_ptr_hitpoint_warn hitpoint_warn
@@ -393,12 +441,12 @@ extern bool point_based;
 #define LORE_NTH(n) r_info[n]
 #define LORE_TYPE monster_race
 #define LF(f) r_##f
-#elif defined(ANGBANDTK) || defined(KANGBANDTK)
+#elif (defined(ANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
 #define LORE_NTH(n) l_list[n]
 #define LORE_TYPE monster_lore
 #define LF(f) r_##f
 #endif
-#if defined(OANGBANDTK)
+#if defined(OANGBANDTK) || defined(SANGBANDTK)
 #define LORE_NTH(n) l_list[n]
 #define LORE_TYPE monster_lore
 #define LF(f) f
@@ -458,6 +506,10 @@ extern bool point_based;
 extern void steam_sound_bridge(int val);
 #define sound(val) steam_sound_bridge(val)
 #endif
+#if defined(SANGBANDTK) && !defined(TNB_SOUND_C)
+extern void sang_sound_bridge(int val);
+#define sound(val) sang_sound_bridge(val)
+#endif
 
 #define PU_MAP_INFO 0x04000000L	/* Update g_grid[] */
 
@@ -516,7 +568,7 @@ extern void spell_info(char *p, int spell, int realm);
 #endif
 #endif /* ZANGBANDTK */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(STEAMBANDTK)) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
 extern void look_mon_desc(char *buf, int m_idx);
 #endif /* */
 
@@ -669,6 +721,11 @@ extern cptr keyword_shape[];
 /* Like object_attr, by k_info[] index */
 #if defined(CTHANGBANDTK)
 #define kind_attr(k_idx) (k_info[k_idx].x_attr)
+#elif defined(SANGBANDTK)
+#define kind_attr(k_idx) \
+	((k_info[k_idx].flavor) ? \
+	 (flavor_info[k_info[k_idx].flavor].x_attr) : \
+	 (k_info[k_idx].x_attr))
 #else
 #define kind_attr(k_idx) \
 	((k_info[k_idx].flavor) ? \

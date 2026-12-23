@@ -1333,6 +1333,16 @@ if {[variant GUMBANDTK]} {
 ::msgcat::mcset $loc D_Beastmaster "Beastmasters are tamers of beasts, commanding creatures with fierce will."
 }
 
+if {[variant SANGBANDTK]} {
+::msgcat::mcset $loc {D_D['u]nadan} "Noble descendants of the men of Westernesse, gifted with strong vitality and balanced talents."
+::msgcat::mcset $loc D_Dark-Elf "Subterranean elves skilled in stealth, magic, and shadowcraft, with natural resistance to darkness."
+::msgcat::mcset $loc D_Giant "Towering, mighty warriors of immense strength and endurance who crush foes in melee combat."
+::msgcat::mcset $loc D_Ent "Ancient tree-shepherds of Middle-earth, slow and massive, with deep resilience and affinity for nature."
+::msgcat::mcset $loc {D_Dr['u]edain} "Stealthy, ancient woodland folk with keen perception, survival instincts, and resistance to poison."
+::msgcat::mcset $loc D_Beorning "Skin-changing northmen of great strength and hardiness who can channel primal fury in battle."
+::msgcat::mcset $loc D_Adventurer "In Sangband, characters have no fixed class: invest experience directly into 36 skills and swear oaths in-game."
+}
+
 if {[variant STEAMBANDTK]} {
 ::msgcat::mcset $loc D_British "Descended from Victorian society, known for their discipline, etiquette, and mechanical prowess."
 ::msgcat::mcset $loc D_Asiatic "Masters of ancient arts and sciences, blending enduring tradition with modern innovation."

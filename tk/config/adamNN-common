@@ -28,7 +28,7 @@ proc IconCfg::LoadCommon {} {
 	}
 
 	# Assign ascii-type icons to everything because not everything has an icon.
-	if {[variant ANIMEBANDTK D11ANGBANDTK DRANGBANDTK EYANGBANDTK OANGBANDTK STEAMBANDTK ZANGBANDTK]} {
+	if {[variant ANIMEBANDTK D11ANGBANDTK DRANGBANDTK EYANGBANDTK OANGBANDTK SANGBANDTK STEAMBANDTK ZANGBANDTK]} {
 
 		NSConfig::SourceOne ascii-common 1
 		LoadCommon
@@ -140,6 +140,11 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapClass(Spellsword) Ranger
 		set mapClass(Mystic) Priest
 		set mapClass(Bard) Rogue
+	}
+
+	# Map Sangband class which doesn't have graphics
+	if {[variant SANGBANDTK]} {
+		set mapClass(Adventurer) Ranger
 	}
 
 	# Map Steamband classes which don't have graphics
@@ -285,6 +290,16 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapRace(Kyrrus) Dunadan
 		set mapRace(Angel) High-Elf
 		set mapRace(Demon) Half-Orc
+	}
+
+	# Map Sangband races which don't have graphics
+	if {[variant SANGBANDTK]} {
+		set {mapRace(D['u]nadan)} Dunadan
+		set mapRace(Dark-Elf) Elf
+		set mapRace(Giant) Half-Troll
+		set mapRace(Ent) Half-Troll
+		set {mapRace(Dr['u]edain)} Human
+		set mapRace(Beorning) Human
 	}
 
 	# Map Steamband races which don't have graphics

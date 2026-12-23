@@ -206,11 +206,16 @@ void angtk_view_wall(int y, int x, int info, int torch)
 static void forget_lite(void)
 {
 	int y, x, r;
-
+#if defined(SANGBANDTK)
+	r = p_ptr->cur_lite;
+	p_ptr->cur_lite = 0;
+	update_view();
+#else
 	p_ptr->cur_lite = 0;
 	update_view();
 
 	r = p_ptr->old_lite;
+#endif
 	for (y = p_ptr->py - r; y <= p_ptr->py + r; y++)
 	{
 		for (x = p_ptr->px - r; x <= p_ptr->px + r; x++)
@@ -224,8 +229,13 @@ static void update_lite(void)
 {
 	int y, x, r;
 
+#if defined(SANGBANDTK)
+	p_ptr->update |= (PU_TORCH);
+	update_stuff();
+#else
 	p_ptr->cur_lite = p_ptr->old_lite;
 	update_view();
+#endif
 
 	r = p_ptr->cur_lite;
 	for (y = p_ptr->py - r; y <= p_ptr->py + r; y++)

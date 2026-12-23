@@ -548,7 +548,7 @@ static void ExpandPy(QE_ExpandArgs *args)
 			switch (args->which)
 			{
 				case 'a': /* advance */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
 					expadv = 999999999;
 #else
 					if (p_ptr->lev >= PY_MAX_LEVEL)
@@ -572,7 +572,7 @@ static void ExpandPy(QE_ExpandArgs *args)
 					return;
 
 				case 'm': /* max_exp */
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
 					QE_ExpandNumber(p_ptr->exp, args->result);
 #else
 					QE_ExpandNumber(p_ptr->max_exp, args->result);
@@ -588,6 +588,8 @@ static void ExpandPy(QE_ExpandArgs *args)
 				case 'c': /* lev */
 #if defined(CTHANGBANDTK)
 					QE_ExpandNumber(cth_player_level(), args->result);
+#elif defined(SANGBANDTK)
+					QE_ExpandNumber(p_ptr->power, args->result);
 #else
 					QE_ExpandNumber(p_ptr->lev, args->result);
 #endif

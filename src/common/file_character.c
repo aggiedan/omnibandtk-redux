@@ -560,7 +560,7 @@ errr file_character(cptr name, bool full)
 
 	replace_sym("name", op_ptr_full_name, FALSE);
 	replace_sym("sex", sp_ptr->title, FALSE);
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(SANGBANDTK)
 	replace_sym("race", rp_ptr->title, FALSE);
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	replace_sym("race", p_name + rp_ptr->name, FALSE);
@@ -568,7 +568,10 @@ errr file_character(cptr name, bool full)
 #if defined(ZANGBANDTK)
 	replace_sym("race", rp_ptr->title, FALSE);
 #endif
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(SANGBANDTK)
+	replace_sym("class", "Adventurer", FALSE);
+	replace_sym("title", PLAYER_TITLE(), FALSE);
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	replace_sym("class", CLASS_NAME(p_ptr->pclass), FALSE);
 	replace_sym("title", PLAYER_TITLE(), FALSE);
 #elif defined(CTHANGBANDTK)
@@ -638,7 +641,11 @@ errr file_character(cptr name, bool full)
 		cptr stat_sym_name[6] = {"nstr", "nint", "nwis", "ndex", "ncon", "nchr"};
 
 		/* Reduced */
+#if defined(SANGBANDTK)
+		if (p_ptr->stat_cur[i] < p_ptr->stat_max[i])
+#else
 		if (p_ptr->stat_use[i] < p_ptr->stat_top[i])
+#endif
 		{
 			/* Use lowercase stat name */
 			replace_sym(stat_sym_name[i], stat_names_reduced[i], FALSE);
@@ -656,7 +663,11 @@ errr file_character(cptr name, bool full)
 
 		/* Internal "natural" maximum value */
 		sym[1] = '1';
+#if defined(SANGBANDTK)
+		cnv_stat(tmp, sizeof(tmp), p_ptr->stat_max[i]);
+#else
 		cnv_stat(p_ptr->stat_max[i], tmp);
+#endif
 		replace_sym(sym, tmp, TRUE);
 
 		/* Race Bonus */
@@ -665,7 +676,11 @@ errr file_character(cptr name, bool full)
 
 		/* Class Bonus */
 		sym[1] = '3';
+#if defined(SANGBANDTK)
+		replace_sym(sym, "+0", TRUE);
+#else
 		replace_sym(sym, format("%+3d", cp_ptr->c_adj[i]), TRUE);
+#endif
 
 		/* Equipment Bonus */
 		sym[1] = '4';
@@ -680,6 +695,12 @@ errr file_character(cptr name, bool full)
 		
 		/* Resulting "modified" maximum value */
 		sym[1] = '5';
+#if defined(SANGBANDTK)
+		cnv_stat(tmp, sizeof(tmp), p_ptr->stat_use[i]);
+		replace_sym(sym, tmp, TRUE);
+		sym[1] = '6';
+		replace_sym(sym, "", TRUE);
+#else
 		cnv_stat(p_ptr->stat_top[i], tmp);
 		replace_sym(sym, tmp, TRUE);
 
@@ -694,6 +715,7 @@ errr file_character(cptr name, bool full)
 		{
 			replace_sym(sym, "", TRUE);
 		}
+#endif
 	}
 
 #if defined(CTHANGBANDTK)
@@ -705,6 +727,15 @@ errr file_character(cptr name, bool full)
 	replace_sym("au", format("%d", (int) p_ptr->au), TRUE);
 	replace_sym("burden", format("%d.%d lbs", total_weight / 10,
 		total_weight % 10), TRUE);
+#elif defined(SANGBANDTK)
+	replace_sym("lev", format("%d", (int) p_ptr->power), TRUE);
+	replace_sym("exp", format("%d", (int) p_ptr->exp), TRUE);
+	replace_sym("mexp", format("%d", (int) p_ptr->exp), TRUE);
+	replace_sym("adv", "********", TRUE);
+
+	replace_sym("au", format("%d", (int) p_ptr->au), TRUE);
+	replace_sym("burden", format("%d.%d lbs", p_ptr->total_weight / 10,
+		p_ptr->total_weight % 10), TRUE);
 #else
 	replace_sym("lev", format("%d", (int) p_ptr->lev), TRUE);
 	replace_sym("exp", format("%d", (int) p_ptr->exp), TRUE);
@@ -732,7 +763,15 @@ errr file_character(cptr name, bool full)
 
 	replace_sym("armor", format("[%d,%+d]", (int) p_ptr->dis_ac,
 		(int) p_ptr->dis_to_a), TRUE);
-#if defined(EYANGBANDTK)
+#if defined(SANGBANDTK)
+	replace_sym("fight", format("(%+d)", (int) p_ptr->dis_to_d), TRUE);
+	tohit = 0;
+	todam = p_ptr->dis_to_d;
+	o_ptr = &inventory[INVEN_WIELD];
+	if (object_known_p(o_ptr)) tohit += o_ptr->to_h;
+	if (object_known_p(o_ptr)) todam += o_ptr->to_d;
+	replace_sym("melee", format("(%+d,%+d)", tohit, todam), TRUE);
+#elif defined(EYANGBANDTK)
 	replace_sym("fight", format("(%+d)", (int) p_ptr->dis_to_h), TRUE);
 
 	/* Melee */
@@ -786,6 +825,14 @@ errr file_character(cptr name, bool full)
 	if (object_known_p(o_ptr)) tohit += o_ptr->to_h;
 	replace_sym("shoot", format("(%+d)", tohit), TRUE);
 #else
+#if defined(SANGBANDTK)
+	tohit = 0;
+	todam = p_ptr->dis_to_d;
+	o_ptr = &inventory[INVEN_BOW];
+	if (object_known_p(o_ptr)) tohit += o_ptr->to_h;
+	if (object_known_p(o_ptr)) todam += o_ptr->to_d;
+	replace_sym("shoot", format("(%+d,%+d)", tohit, todam), TRUE);
+#else
 	tohit = p_ptr->dis_to_h;
 	todam = p_ptr->dis_to_d;
 #if defined(STEAMBANDTK)
@@ -796,6 +843,7 @@ errr file_character(cptr name, bool full)
 	if (object_known_p(o_ptr)) tohit += o_ptr->to_h;
 	if (object_known_p(o_ptr)) todam += o_ptr->to_d;
 	replace_sym("shoot", format("(%+d,%+d)", tohit, todam), TRUE);
+#endif
 #endif
 
 #if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
@@ -844,6 +892,15 @@ errr file_character(cptr name, bool full)
 	xstl = p_ptr->skill_stl;
 	xsrh = p_ptr->lev * 2;
 	xfos = p_ptr->lev * 2;
+#elif defined(SANGBANDTK)
+	xthn = p_ptr->skill_thn;
+	xthb = p_ptr->skill_thb;
+	xdis = p_ptr->skill_dis;
+	xdev = p_ptr->skill_dev;
+	xsav = p_ptr->skill_sav;
+	xstl = p_ptr->skill_stl;
+	xsrh = p_ptr->skill_srh;
+	xfos = p_ptr->skill_awr;
 #else
 	/* Fighting Skill (with current weapon) */
 	o_ptr = &inventory[INVEN_WIELD];
@@ -877,7 +934,7 @@ errr file_character(cptr name, bool full)
 	i = find_sym("hist");
 	if (i != -1)
 	{
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 		char *p = &s_buffer[i / 100][i % 100];
 		int n = strlen(p_ptr->history);
 		if (n > 60) n = 60;
@@ -998,14 +1055,14 @@ errr file_character(cptr name, bool full)
 				object_known(o_ptr);
 			}
 #endif
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 			object_desc(o_name, sizeof(o_name), o_ptr, TRUE, 3);
 #else
 			object_desc(o_name, o_ptr, TRUE, 3);
 #endif
 			fprintf(fff, "%c) %s\n", index_to_label(i), o_name);
 
-#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 			/* Describe random object attributes */
 			info_length = identify_random_gen(o_ptr, info, 128);
 
@@ -1041,14 +1098,14 @@ errr file_character(cptr name, bool full)
 				object_known(o_ptr);
 			}
 #endif
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 			object_desc(o_name, sizeof(o_name), o_ptr, TRUE, 3);
 #else
 			object_desc(o_name, o_ptr, TRUE, 3);
 #endif
 			fprintf(fff, "%c) %s\n", index_to_label(i), o_name);
 
-#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 			/* Describe random object attributes */
 			info_length = identify_random_gen(o_ptr, info, 128);
 
@@ -1072,14 +1129,14 @@ errr file_character(cptr name, bool full)
 		{
 			o_ptr = &st_ptr->stock[i];
 
-#if defined(EYANGBANDTK)
+#if defined(EYANGBANDTK) || defined(SANGBANDTK)
 			object_desc(o_name, sizeof(o_name), o_ptr, TRUE, 3);
 #else
 			object_desc(o_name, o_ptr, TRUE, 3);
 #endif
 			fprintf(fff, "%c) %s\n", I2A(i), o_name);
 
-#if !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
+#if !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 			/* Describe random object attributes */
 			info_length = identify_random_gen(o_ptr, info, 128);
 

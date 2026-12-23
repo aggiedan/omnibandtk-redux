@@ -38,7 +38,9 @@ static int do_debug_cmd(int index)
 			break;
 
 		case 5: /* detection */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(SANGBANDTK)
+			detect_all(FALSE, TRUE);
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 			detect_all();
 #endif
 #if defined(OANGBANDTK)
@@ -53,11 +55,19 @@ static int do_debug_cmd(int index)
 		case 7: /* gain_experience */
 			if (p_ptr_command_arg)
 			{
+#if defined(SANGBANDTK)
+				gain_exp(p_ptr_command_arg, S_NOSKILL);
+#else
 				gain_exp(p_ptr_command_arg);
+#endif
 			}
 			else
 			{
+#if defined(SANGBANDTK)
+				gain_exp(p_ptr->exp + 1, S_NOSKILL);
+#else
 				gain_exp(p_ptr->exp + 1);
+#endif
 			}
 			break;
 
@@ -65,7 +75,9 @@ static int do_debug_cmd(int index)
 			break;
 
 		case 13: /* magic_mapping */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(SANGBANDTK)
+			map_area(p_ptr->py, p_ptr->px, FALSE);
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 			map_area();
 #endif
 #if defined(OANGBANDTK)
@@ -77,7 +89,9 @@ static int do_debug_cmd(int index)
 			break;
 
 		case 15: /* phase_door */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(SANGBANDTK)
+			teleport_player(10, TRUE, FALSE);
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 			teleport_player(10);
 #endif
 #if defined(OANGBANDTK)
@@ -93,7 +107,9 @@ static int do_debug_cmd(int index)
 			break;
 
 		case 20: /* teleport */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(SANGBANDTK)
+			teleport_player(100, TRUE, FALSE);
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 			teleport_player(100);
 #endif
 #if defined(OANGBANDTK)
@@ -105,11 +121,17 @@ static int do_debug_cmd(int index)
 			break;
 
 		case 22: /* wiz_dark */
+#if defined(SANGBANDTK)
+			wiz_dark(TRUE);
+#else
 			wiz_dark();
+#endif
 			break;
 
 		case 23: /* wiz_lite */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(SANGBANDTK)
+			wiz_lite(TRUE, TRUE);
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 			wiz_lite();
 #endif /* */
 #if defined(OANGBANDTK)
@@ -122,7 +144,9 @@ static int do_debug_cmd(int index)
 			{
 				y = atoi(ybuf);
 				x = atoi(xbuf);
-#if defined(OANGBANDTK)
+#if defined(SANGBANDTK)
+				teleport_player_to(y, x, 0, TRUE, 0);
+#elif defined(OANGBANDTK)
 				teleport_player_to(y, x, TRUE);
 #else
 				teleport_player_to(y, x);
@@ -232,7 +256,11 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 #elif defined(ZANGBANDTK)
 			apply_magic(o_ptr, p_ptr_depth, FALSE, FALSE, FALSE, FALSE);
 #endif /* */
+#if defined(SANGBANDTK)
+			drop_near(o_ptr, -1, p_ptr_py, p_ptr_px, 0);
+#else
 			drop_near(o_ptr, -1, p_ptr_py, p_ptr_px);
+#endif
 			break;
 
 		case 2: /* summon_specific */
@@ -329,7 +357,7 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 				if (!cave_empty_bold(y, x)) continue;
 		
 				/* Hack -- no summon on glyph of warding */
-#if !defined(ZANGBAND_262) && !defined(EYANGBANDTK)
+#if !defined(ZANGBAND_262) && !defined(EYANGBANDTK) && !defined(SANGBANDTK)
 				if (cave_feat(y, x) == FEAT_GLYPH) continue;
 #if defined(ZANGBANDTK)
 				if (cave_feat(y, x) == FEAT_MINOR_GLYPH) continue;
@@ -387,7 +415,11 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 			create_named_art(a_idx, p_ptr_py, p_ptr_px);
 #else
 			make_fake_artifact(o_ptr, a_idx);
+#if defined(SANGBANDTK)
+			drop_near(o_ptr, -1, p_ptr_py, p_ptr_px, 0);
+#else
 			drop_near(o_ptr, -1, p_ptr_py, p_ptr_px);
+#endif
 #endif
 			break;
 	}
