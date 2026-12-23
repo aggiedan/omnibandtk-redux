@@ -214,7 +214,7 @@ proc NSProgressWindow::DisplayCmd {oop message first} {
 			NSProgressCanvas::Info [Info $oop canvasId] layout [Value progress,layout]
 			NSProgressCanvas::Arrange [Info $oop canvasId]
 
-			foreach attrib {hitpoints mana food} {
+			foreach attrib [NSProgressCanvas::PyAttribs] {
 				qeconfigure [Info $oop canvas] <Py-$attrib> -active yes
 			}
 			qeconfigure [Info $oop canvas] <Track-inventory> -active yes
@@ -223,7 +223,7 @@ proc NSProgressWindow::DisplayCmd {oop message first} {
 		}
 		postWithdraw {
 			Value progress,float 0
-			foreach attrib {hitpoints mana food} {
+			foreach attrib [NSProgressCanvas::PyAttribs] {
 				qeconfigure [Info $oop canvas] <Py-$attrib> -active no
 			}
 			qeconfigure [Info $oop canvas] <Track-inventory> -active no
@@ -377,7 +377,7 @@ proc NSProgressWindow::Toggle {oop which} {
 
 	Arrange $oop
 
-	foreach attrib {hitpoints mana food} {
+	foreach attrib [NSProgressCanvas::PyAttribs] {
 		Update_HP_SP_FD $oop $attrib {*}[angband player $attrib]
 	}
 

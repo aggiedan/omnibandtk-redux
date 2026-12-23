@@ -1,0 +1,10 @@
+# File: borg.info
+# Purpose: author-specific info about LDLBorg for CthAngbandTk 4.1.0
+#
+# Copyright (c) 1997-2000 Tim Baker
+# Copyright (c) 2026 Dan Luera (LDLBorg for CthAngbandTk)
+
+Author "Dan Luera (LDLBorg for CthAngband 4.1.0)"
+
+Description \
+"Native CthAngband 4.1.0 LDLBorg -- clean modular dungeon-diving Borg with tunable borg.prf weights and Phase 2 hooks for town shopping, skills, and wilderness."

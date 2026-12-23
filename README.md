@@ -2,18 +2,22 @@
 
 A preservation and modernization project reviving **Tim Baker's OmnibandTk** multi-variant Tcl/Tk graphical frontend—built upon the archived **angbandplus-omnibandtk** distribution—for modern Windows (and eventually Linux/macOS) systems.
 
-## Current Release: `v0.3.2-beta` (Phase 3 — Variant Collection Expansion & Playtest Polish)
+## Current Release: `v0.3.3-beta` (Phase 3 — Variant Collection Expansion & Playtest Polish)
 
 * **Modernized Tcl/Tk 8.6.18 Runtime:** Migrated from Tcl/Tk 8.5.7 to **Tcl/Tk 8.6.18** and **zlib 1.4**, including `CONST86`/Stubs C compatibility, `msgcat` 1.6 support, and a pure-Tcl 8.6 `TclZip` implementation using built-in `zlib` (removing the legacy `tclzip.dll` binary dependency).
 * **Cross-Platform SDL3 Audio:** Integrated **SDL3 3.4.22** and **SDL3_mixer 3.2.6** (`sound-sdl3.dll` and `music-sdl3.dll`) with built-in WAV, MP3, OGG/Vorbis, FLAC, and MIDI decoding, replacing proprietary BASS completely.
 * **Automated Build System:** Uses **CMake** (`CMakeLists.txt` + `CMakePresets.json`) with out-of-source builds (`build-out/`) and automatic runtime staging (`install-out/`).
-* **All 7 Variants Launch & Play:**
-  * **AngbandTk 2.9.3r1** (`angband.dll` + optional `borg.dll` APWBorg — updated to Vanilla Angband `2.9.3`)
-  * **AnimebandTk 0.6.1r2** (`angband.dll` — Ernest Huang's anime-themed Angband `2.9.3` variant, archived via `AngbandPlus`)
-  * **CthAngbandTk 4.1.0r2** (`angband.dll` — Dean Anderson's Lovecraftian skill-based variant with 27 skills, 13 templates, 4 arcane schools, shaman spirit UI/banners, and Skills progress-bar tab, archived via `AngbandPlus`)
+* **All 11 Variants Launch & Play:**
+  * **AngbandTk 2.9.3r1** (`angband.dll` + optional `borg.dll`: classic `apw292` APWBorg and `ldl293` LDLBorg, forked from APWBorg by Dan Luera — updated to Vanilla Angband `2.9.3`)
+  * **AnimebandTk 0.6.1r3** (`angband.dll` — Ernest Huang's anime-themed Angband `2.9.3` variant, archived via `AngbandPlus`)
+  * **CthAngbandTk 4.1.0r3** (`angband.dll` — Dean Anderson's Lovecraftian skill-based variant with 27 skills, 13 templates, 4 arcane schools, shaman spirit UI/banners, and Skills progress-bar tab, archived via `AngbandPlus`)
+  * **D11AngbandTk 1.1.0r1** (`angband.dll` — Stefan "Dunkelelf" Jurisch's Underdark-themed Angband `2.9.3` variant with Drow/Drider powers, attribute training, customizable Word of Recall depth, Quick Spells, and backpack storage artifact, archived via `AngbandPlus`)
+  * **DiscbandTk 0.0.5r1** (`angband.dll` — Joel Kleitman's Discworld-themed Zangband `2.4.0` variant, archived via `lspace.org/games/discband/`)
+  * **DrangbandTk 2.9.9r1** (`angband.dll` — Aaron Mandelbaum, Tom Morton, and Dr. Andrew White's dragon-themed Angband variant featuring 10 playable dragon races with breath weapons and 6 ring slots, Pixie/Yeek races, weapon skills, and monster mana, archived via `ArchiveRL` and `AngbandPlus`)
+  * **EyAngbandTk 0.5.2r1** (`angband.dll` — Eytan Zweig's revamped magic, traps, alchemy, and races Angband variant, archived via `AngbandPlus`)
   * **KAngbandTk 2.9.3r1** (`angband.dll` — updated to final Kangband `2.9.3r1` / Angband `2.9.3` codebase with all quests and arena)
-  * **OAngbandTk 1.1.0r2** (`angband.dll` — updated to final Oangband `1.1.0` with refactored combat engine, item sets, specialties, and monster traps)
-  * **ZAngbandTk 2.6.2r2** (`angband.dll` — updated to Zangband `2.6.2` with fields engine and fractal scrolling wilderness)
+  * **OAngbandTk 1.1.0r3** (`angband.dll` — updated to final Oangband `1.1.0` with refactored combat engine, item sets, specialties, and monster traps)
+  * **ZAngbandTk 2.6.2r3** (`angband.dll` — updated to Zangband `2.6.2` with fields engine and fractal scrolling wilderness)
   * **ZAngbandTk-2.4.0 2.4.0r6** (`angband.dll` — classic side-by-side Zangband `2.4.0` checkpoint)
 * **Verified Features:**
   * Boots natively on Windows 11 with 16x16/32x32 tiles, isometric/canvas widgets, HTML help (`Tkhtml 3.0`), tree lists (`TkTreeCtrl 2.2.9`), and persistent window layouts.
@@ -50,7 +54,7 @@ cd .\install-out
 .\angband.exe
 ```
 
-You can also launch a specific variant directly: `.\angband.exe -variant CthAngbandTk` (or `AngbandTk`, `AnimebandTk`, `KAngbandTk`, `OAngbandTk`, `ZAngbandTk`, `ZAngbandTk-2.4.0`).
+You can also launch a specific variant directly: `.\angband.exe -variant CthAngbandTk` (or `AngbandTk`, `AnimebandTk`, `D11AngbandTk`, `DiscbandTk`, `DrangbandTk`, `EyAngbandTk`, `KAngbandTk`, `OAngbandTk`, `ZAngbandTk`, `ZAngbandTk-2.4.0`).
 
 > **Rebuilding third-party dependencies (`deps/`):** Pre-built 32-bit dependencies (`Tcl/Tk 8.6.18`, `zlib 1.4`, `SDL3 3.4.22`, `SDL3_mixer 3.2.6`, `TkTreeCtrl 2.2.9`, and `Tkhtml 3.0`) are already included under `deps/`. If you ever need to rebuild the Tcl/Tk stack from scratch, run `./scripts/build-deps-86-mingw32.sh` from the **MSYS2 MINGW32** shell (requires `make`, `curl`, `unzip`, and `patch`).
 
@@ -75,7 +79,7 @@ You can also launch a specific variant directly: `.\angband.exe -variant CthAngb
 * **OmnibandTk Redux Maintainer & Modernization:** Dan Luera (2026)
 * **Original OmnibandTk / AngbandTk / ZAngbandTk / KAngbandTk / OAngbandTk Tk Architecture:** Tim Baker (1997–2009)
 * **Upstream Archive & Tcl 8.5.7 Port:** `angbandplus-omnibandtk` contributors
-* **Upstream Game Engines:** Robert Alan Koeneke (Moria), James E. Wilson (Umoria), Alex Cutler, Andy Astrand, Sean Marsh, Geoff Hill, Charles Teague, Charles Swiger, Ben Harrison, and Robert Ruehlmann (Angband `2.9.3`); Ernest Huang and contributors including Tybwyn, Luc French, Sloppy, AdamH, and Kusunose Toru (Animeband `0.6.1`, via Nick McConnell's `AngbandPlus` archive); Dean Anderson, David Thornley, and contributors (Cthangband `4.1.0`, via Nick McConnell's `AngbandPlus` archive); Topi Ylinen, Robert Ruehlmann, Steven Fuerst, and the ZAngband Development Team (Zangband `2.4.0` & `2.6.2`); Ken Wigle, Mark Howson, and John I'anson-Holton (Kangband `2.9.3r1`, via Nick McConnell's `AngbandPlus` archive); Leon Marrick, Bahman Rabii, and contributors including Christer J. Nyfalt (Oangband `1.1.0`, via `github.com/oangband/Oangband`); Andrew White (APWBorg)
+* **Upstream Game Engines:** Robert Alan Koeneke (Moria), James E. Wilson (Umoria), Alex Cutler, Andy Astrand, Sean Marsh, Geoff Hill, Charles Teague, Charles Swiger, Ben Harrison, and Robert Ruehlmann (Angband `2.9.3`); Ernest Huang and contributors including Tybwyn, Luc French, Sloppy, AdamH, and Kusunose Toru (Animeband `0.6.1`, via Nick McConnell's `AngbandPlus` archive); Dean Anderson, David Thornley, and contributors (Cthangband `4.1.0`, via Nick McConnell's `AngbandPlus` archive); Stefan "Dunkelelf" Jurisch (D11Angband `1.1.0`, via Nick McConnell's `AngbandPlus` archive); Joel Kleitman (Discband `0.0.5`, via `lspace.org/games/discband/`); Aaron Mandelbaum, Tom Morton, and Dr. Andrew White (DrAngband `2.9.9`, via `ArchiveRL` and Nick McConnell's `AngbandPlus` archive); Eytan Zweig (EyAngband `0.5.2`, via Nick McConnell's `AngbandPlus` archive); Topi Ylinen, Robert Ruehlmann, Steven Fuerst, and the ZAngband Development Team (Zangband `2.4.0` & `2.6.2`); Ken Wigle, Mark Howson, and John I'anson-Holton (Kangband `2.9.3r1`, via Nick McConnell's `AngbandPlus` archive); Leon Marrick, Bahman Rabii, and contributors including Christer J. Nyfalt (Oangband `1.1.0`, via `github.com/oangband/Oangband`); Andrew White (APWBorg); Dan Luera (LDLBorg, forked from APWBorg)
 * **Third-Party Libraries:** Tcl/Tk Core Team; Jean-loup Gailly & Mark Adler (`zlib`); Sam Lantinga & the SDL Contributors (`SDL3`, `SDL3_mixer`); Tim Baker (`TkTreeCtrl`); Dan Kennedy & `olebole/tkhtml3` (`Tkhtml 3.0`)
 * **License:** See [`LICENSE.md`](LICENSE.md) for complete licensing and third-party asset attributions.
 

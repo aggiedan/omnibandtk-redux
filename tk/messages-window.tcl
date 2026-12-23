@@ -293,44 +293,11 @@ proc NSMessagesWindow::GeometryCmd {oop} {
 
 	set win [Info $oop win]
 
-	scan [ScreenArea] "%d %d %d %d" waLeft waTop waRight waBottom
-	set waHeight [expr {$waBottom - $waTop}]
-	set waWidth [expr {$waRight - $waLeft}]
+	DefaultLayoutMetrics m
+	set width [NSToplevel::ContentWidth $win $m(msgW)]
+	set height [NSToplevel::ContentHeight $win $m(msgH)]
 
-	set spacing [Global WindowSpacing]
-
-	set right $waRight
-	if {[Global HardcodeGeometry]} {
-		incr right [OffscreenOffsetX]
-	}
-
-	if {1 || [ScreenHeight] >= 1024} { # 1280x1024
-		set x [NSToplevel::FrameRight [Window main]]
-		if {[Value progress,float]} {
-			set y [NSToplevel::FrameBottom [Window progress]]
-		} elseif {[Value misc,float]} {
-			set y [NSToplevel::FrameBottom [Window misc]]
-		} elseif {[Value micromap,float]} {
-			set y [NSToplevel::FrameBottom [Window micromap]]
-		} elseif {[Value message,float]} {
-			set y [NSToplevel::FrameBottom [Window message]]
-		} else {
-			set y $waTop
-		}
-		incr y $spacing
-		set width [NSToplevel::ContentWidth $win [expr {$right - $x}]]
-		set height [NSToplevel::ContentHeight $win [expr {$waBottom - $y}]]
-	} else { # 800x600, 640x480
-		set width [winfo width $win]
-		set height [winfo height $win]
-		set x [expr {$waRight - [NSToplevel::TotalWidth $win]}]
-		if {[Global HardcodeGeometry]} {
-			incr x [OffscreenOffsetX]
-		}
-		set y $waTop
-	}
-
-	return ${width}x$height+$x+$y
+	return ${width}x$height+$m(msgX)+$m(msgY)
 }
 
 # NSMessagesWindow::Close --

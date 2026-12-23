@@ -1516,7 +1516,11 @@ int objcmd_vault_tocave(ClientData clientData, Tcl_Interp * interp, int objc,
 	}
 
 	/* Process the monsters */
+#if defined(EYANGBANDTK)
+	for (i = 0; i < mon_max; i++)
+#else
 	for (i = 0; i < m_max; i++)
+#endif
 	{
 		/* Access the monster */
 		monster_type *m_ptr = &m_list[i];
@@ -2127,7 +2131,9 @@ int vault_icon(int y, int x, bool test_feat, t_assign assign[ICON_LAYER_MAX])
 		feat2 = f_info[feat2].mimic;
 
 		/* XXX Hack -- Invisible trap -> floor */
+#ifndef EYANGBANDTK
 		if (feat2 == FEAT_INVIS) feat2 = FEAT_FLOOR;
+#endif
 #endif
 
 		PlaneDataGet(vaultPtr, y, x, VLT_PLANE_FEAT, &feat);

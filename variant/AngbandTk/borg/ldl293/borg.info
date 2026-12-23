@@ -1,0 +1,18 @@
+# File: borg.info
+
+# Purpose: author-specific info about a Borg
+
+#
+# Copyright (c) 1997-2000 Tim Baker
+# Copyright (c) 2026 Dan Luera (LDLBorg, adapted from APWBorg)
+#
+# This software may be copied and distributed for educational, research, and
+# not for profit purposes provided that this copyright and statement are
+# included in all such copies.
+#
+
+Author "Dan Luera (LDLBorg — forked from Dr. Andrew White's APWBorg)"
+
+Description \
+"LDLBorg — adapted from Dr. Andrew White's APWBorg (apw292) and forked by Dan Luera for Angband 2.9.3 / OmnibandTk Redux."
+

@@ -386,25 +386,45 @@ proc NSInfoWindow::LoadShamanHelp {} {
 #	select				Newly selected items.
 #	deselect			Deselected items.
 
-proc NSInfoWindow::SelectionChanged {oop tree count select deselect} {
+# NSInfoWindow::RowColor --
+#
+#	Return a display color for a structured CthAngband row (used by both
+#	NSInfoWindow and NSChoiceWindow::hook_cth_choice).
+
+proc NSInfoWindow::RowColor {title rowData} {
+
+	set last [string trim [lindex $rowData end]]
+	if {$title eq "Spirits"} {
+		switch -- $last {
+			"placated"     { return [Value TERM_L_GREEN] }
+			"irritated"    { return [Value TERM_YELLOW] }
+			"annoyed"      { return [Value TERM_ORANGE] }
+			"angry"        { return [Value TERM_RED] }
+			"furious"      { return [Value TERM_L_RED] }
+			"too powerful" { return [Value TERM_SLATE] }
+			"no pact"      { return [Value TERM_SLATE] }
+		}
+	} elseif {$last eq "too hard"} {
+		return [Value TERM_SLATE]
+	}
+
+	return White
+}
+
+# NSInfoWindow::RecallRow --
+#
+#	Display helpful details for a CthAngband structured row in the Recall Window.
+
+proc NSInfoWindow::RecallRow {title rowData {cols ""}} {
 
 	variable ShamanHelp
 
-	if {!$count} return
-	if {[Info $oop mode] ne "columns"} return
 	if {![Value recall,show]} return
+	if {![llength $rowData]} return
 
 	set recallOop [Global recall,oop]
 	if {$recallOop eq ""} return
 	if {[NSRecall::Info $recallOop hook] ne ""} return
-
-	set item [lindex $select 0]
-	if {$item eq ""} return
-	set row [NSList::Item2Row $tree $item]
-	set rowData [lindex [Info $oop rows] $row]
-	if {![llength $rowData]} return
-
-	set title [Info $oop title]
 
 	if {$title eq "Spirits"} {
 		if {![LoadShamanHelp]} return
@@ -468,6 +488,46 @@ proc NSInfoWindow::SelectionChanged {oop tree count select deselect} {
 		NSRecall::SetText $recallOop {icon none 0} White $fName $body
 		return
 	}
+
+	if {$title eq "Hedge Cantrips"} {
+		set cName [lindex $rowData 1]
+		set skill [lindex $rowData 2]
+		set fail [lindex $rowData 3]
+		set info [string trim [lindex $rowData 4]]
+
+		set body "Skill ${skill}%  Fail ${fail}"
+		if {$info ne ""} {
+			append body "\n${info}"
+		}
+		NSRecall::SetText $recallOop {icon none 0} White $cName $body
+		return
+	}
+
+	if {$title eq "Racial & Mutation Powers"} {
+		set desc [string trim [lindex $rowData 1]]
+		if {[regexp {^(.+?)\s+(\(.+\))$} $desc -> pName pMeta]} {
+			NSRecall::SetText $recallOop {icon none 0} White [string trim $pName] $pMeta
+		} else {
+			NSRecall::SetText $recallOop {icon none 0} White $desc ""
+		}
+		return
+	}
+
+	return
+}
+
+proc NSInfoWindow::SelectionChanged {oop tree count select deselect} {
+
+	if {!$count} return
+	if {[Info $oop mode] ne "columns"} return
+
+	set item [lindex $select 0]
+	if {$item eq ""} return
+	set row [NSList::Item2Row $tree $item]
+	set rowData [lindex [Info $oop rows] $row]
+	if {![llength $rowData]} return
+
+	RecallRow [Info $oop title] $rowData
 
 	return
 }

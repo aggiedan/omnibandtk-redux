@@ -5262,6 +5262,8 @@ void generate_cave(void)
 	/* The dungeon is ready */
 	character_dungeon = TRUE;
 
+	g_cave_hgt = DUNGEON_HGT; /* TNB */
+	g_cave_wid = DUNGEON_WID; /* TNB */
 	angtk_cave_generated(); /* TNB */
 
 	/* Remember when this level was "created" */

@@ -220,46 +220,12 @@ proc NSMicroMapWindow::DisplayCmd {oop message first} {
 proc NSMicroMapWindow::GeometryCmd {oop} {
 
 	set win [Info $oop win]
-	set winMain [Window main]
 
-	scan [ScreenArea] "%d %d %d %d" waLeft waTop waRight waBottom
-	set waHeight [expr {$waBottom - $waTop}]
-	set waWidth [expr {$waRight - $waLeft}]
+	DefaultLayoutMetrics m
+	set width [NSToplevel::ContentWidth $win $m(microW)]
+	set height [NSToplevel::ContentHeight $win $m(microH)]
 
-	set spacing [Global WindowSpacing]
-
-	if {[ScreenHeight] >= 1024} { # 1280x1024
-		set height [expr {100 * 4}]
-		set width [expr {100 * 4}]
-	} elseif {[ScreenHeight] >= 768} { # 1024x768
-		set height [expr {60 * 4}]
-		set width [expr {60 * 4}]
-	} else { # 800x600, 640x480
-		# Make room for Misc window buttons on small monitors
-		set height [expr {38 * 4}]
-		# I want this window as wide as the Misc Window
-		if {[Value misc,float] && ([Value misc,layout] eq "wide")} {
-			set width [winfo reqwidth [NSMiscWindow::Info [Global misc,oop] canvas]]
-		} else {
-			set width $height
-		}
-	}
-
-	set x [expr {$waRight - [NSToplevel::TotalWidth $win]}]
-
-	# If this is being called in HardcodeGeometry(), then the window
-	# should be positioned offscreen.
-	if {[Global HardcodeGeometry]} {
-		incr x [OffscreenOffsetX]
-	}
-
-	if {[Value message,float]} {
-		set y [expr {[NSToplevel::FrameBottom [Window message]] + $spacing}]
-	} else {
-		set y $waTop
-	}
-
-	return ${width}x$height+$x+$y
+	return ${width}x$height+$m(microX)+$m(microY)
 }
 
 # NSMicroMapWindow::Close --

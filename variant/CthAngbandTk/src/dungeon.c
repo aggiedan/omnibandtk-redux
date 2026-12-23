@@ -2087,18 +2087,21 @@ extern void do_cmd_debug(void);
  */
 static bool enter_borg_mode(void)
 {
-	/* Ask first time */
+	/* Ask first time (skip interactive confirmation during automated Borg runs) */
 	if (!(noscore & 0x0010))
 	{
-		/* Mention effects */
-		msg_print("The borg commands are for debugging and experimenting.");
-		msg_print("The game will not be scored if you use borg commands.");
-		msg_print(NULL);
-
-		/* Verify request */
-		if (!get_check("Are you sure you want to use borg commands? "))
+		if (!getenv("LDLBORG_AUTO"))
 		{
-			return (FALSE);
+			/* Mention effects */
+			msg_print("The borg commands are for debugging and experimenting.");
+			msg_print("The game will not be scored if you use borg commands.");
+			msg_print(NULL);
+
+			/* Verify request */
+			if (!get_check("Are you sure you want to use borg commands? "))
+			{
+				return (FALSE);
+			}
 		}
 
 		/* Mark savefile */
@@ -2110,9 +2113,14 @@ static bool enter_borg_mode(void)
 }
 
 /*
- * Hack -- Declare the Ben Borg
+ * Hack -- Declare the Borg Routines
  */
+#ifdef BORG_TK
+extern void borg_init(void);
+extern void (*do_cmd_borg) (void);
+#else /* BORG_TK */
 extern void do_cmd_borg(void);
+#endif /* BORG_TK */
 
 #endif
 
@@ -2191,11 +2199,15 @@ static void process_command(void)
 			/* Special "borg" commands */
 		case KTRL('Z'):
 		{
-			/* Enter borg mode */
-			if (enter_borg_mode())
-			{
-				do_cmd_borg();
-			}
+#ifdef BORG_TK
+			if (do_cmd_borg == NULL)
+				borg_init();
+			if (do_cmd_borg != NULL)
+#endif /* BORG_TK */
+				if (enter_borg_mode())
+				{
+					do_cmd_borg();
+				}
 
 			break;
 		}
@@ -3935,7 +3947,6 @@ void play_game(bool new_game)
 	{
 		angtk_eval("angband_load", "note", "Generating cave...", NULL); /* TNB */
 		generate_cave();
-		angtk_cave_generated(); /* TNB */
 	}
 
 

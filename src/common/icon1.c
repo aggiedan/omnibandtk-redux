@@ -958,6 +958,9 @@ bool is_door(int y, int x)
 #if defined(ZANGBAND_262)
 	if (field_is_type(&tnb_area(y, x)->fld_idx, FTYPE_DOOR))
 		return TRUE;
+#elif defined(EYANGBANDTK)
+	if (f_idx == FEAT_CLOSED)
+		return TRUE;
 #else
 	if (f_idx >= FEAT_DOOR_HEAD && f_idx <= FEAT_DOOR_TAIL)
 		return TRUE;
@@ -1915,7 +1918,7 @@ bool door_vertical(int y, int x)
 	f_right = cave_feat(y, x + 1);
 
 	/* Note we also check secret doors */
-#if defined(ZANGBANDTK)
+#if defined(ZANGBANDTK) || defined(EYANGBANDTK)
 	door_left = is_door(y, x - 1) || (f_left == FEAT_SECRET);
 	door_right = is_door(y, x + 1) || (f_right == FEAT_SECRET);
 #else
@@ -2259,7 +2262,9 @@ void angtk_image_reset(void)
 			if (!k_ptr->name) continue;
 
 			/* Skip artifacts */
+#ifndef EYANGBANDTK
 			if (k_ptr->flags3 & (TR3_INSTA_ART)) continue;
+#endif
 
 			/* Stop */
 			break;

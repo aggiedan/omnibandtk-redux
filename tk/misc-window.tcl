@@ -258,25 +258,19 @@ proc NSMiscWindow::DisplayCmd {oop message first} {
 proc NSMiscWindow::GeometryCmd {oop} {
 
 	set win [Info $oop win]
-	set winMain [Window main]
 
 	scan [ScreenArea] "%d %d %d %d" waLeft waTop waRight waBottom
-	set waHeight [expr {$waBottom - $waTop}]
-	set waWidth [expr {$waRight - $waLeft}]
-
 	set spacing [Global WindowSpacing]
 
-	set x [expr {[NSToplevel::FrameRight $winMain] + $spacing}]
-	set right $waRight
-
+	set x $waLeft
 	if {[Global HardcodeGeometry]} {
-		incr right [OffscreenOffsetX]
+		incr x [OffscreenOffsetX]
 	}
-
-	if {$x + [NSToplevel::TotalWidth $win] > $right} {
-		set x [expr {$right - [NSToplevel::TotalWidth $win]}]
+	if {[Value message,float]} {
+		set y [expr {[NSToplevel::FrameBottom [Window message]] + $spacing}]
+	} else {
+		set y $waTop
 	}
-	set y [expr {[NSToplevel::FrameBottom [Window micromap]] + $spacing}]
 
 	set width [winfo reqwidth $win]
 	set height [winfo reqheight $win]
@@ -305,7 +299,7 @@ proc NSMiscWindow::AttachProgress {oop} {
 
 	[Info $oop progress,canvas] coords divider 0 0 $width 0
 
-	foreach attrib {hitpoints mana food} {
+	foreach attrib [NSProgressCanvas::PyAttribs] {
 		qeconfigure [Info $oop progress,canvas] <Py-$attrib> -active yes
 	}
 	qeconfigure [Info $oop progress,canvas] <Track-inventory> -active yes
@@ -327,7 +321,7 @@ proc NSMiscWindow::AttachProgress {oop} {
 
 proc NSMiscWindow::DetachProgress {oop} {
 
-	foreach attrib {hitpoints mana food} {
+	foreach attrib [NSProgressCanvas::PyAttribs] {
 		qeconfigure [Info $oop progress,canvas] <Py-$attrib> -active no
 	}
 	qeconfigure [Info $oop progress,canvas] <Track-inventory> -active no

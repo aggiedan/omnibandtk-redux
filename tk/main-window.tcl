@@ -3479,7 +3479,12 @@ proc NSMainWindow::DisplayDepth {label depth} {
 			}
 		}
 	}
-	$label configure -text $depthStr
+	set font [$label cget -font]
+	if {[font measure $font $depthStr] > [font measure $font "000000000000"]} {
+		$label configure -text $depthStr -width 0
+	} else {
+		$label configure -text $depthStr -width 12
+	}
 
 	return
 }
@@ -4366,7 +4371,7 @@ proc NSMainWindow::AttachProgress {oop} {
 	scan [[Info $oop misc,canvas] bbox all] "%d %d %d %d" left top right bottom
 	place [Info $oop progress,canvas] -x 0 -y $bottom
 
-	foreach attrib {hitpoints mana food} {
+	foreach attrib [NSProgressCanvas::PyAttribs] {
 		qeconfigure [Info $oop progress,canvas] <Py-$attrib> -active yes
 	}
 	qeconfigure [Info $oop progress,canvas] <Track-inventory> -active yes
@@ -4388,7 +4393,7 @@ proc NSMainWindow::DetachProgress {oop} {
 
 	place forget [Info $oop progress,canvas]
 
-	foreach attrib {hitpoints mana food} {
+	foreach attrib [NSProgressCanvas::PyAttribs] {
 		qeconfigure [Info $oop progress,canvas] <Py-$attrib> -active no
 	}
 	qeconfigure [Info $oop progress,canvas] <Track-inventory> -active no

@@ -110,6 +110,58 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		}
 	}
 
+	if {[variant D11ANGBANDTK]} {
+		switch -- $playerRace {
+			Drow {set playerRace High-Elf}
+			Drider {set playerRace Half-Troll}
+			Svirfneblin {set playerRace Gnome}
+		}
+		switch -- $playerClass {
+			Warrior-Mage {set playerClass Ranger}
+			Shamane {set playerClass Priest}
+		}
+	}
+
+	if {[variant DRANGBANDTK]} {
+		switch -- $playerRace {
+			Pixie {set playerRace Elf}
+			Yeek {set playerRace Hobbit}
+			"Crystal Dragon" {set playerRace High-Elf}
+			"Copper Dragon" {set playerRace Dwarf}
+			"Bronze Dragon" {set playerRace Dwarf}
+			"Gold Dragon" {set playerRace Dunadan}
+			"Pseudo Dragon" {set playerRace Elf}
+			"Multi-Hued Dragon" {set playerRace High-Elf}
+			"Red Dragon" {set playerRace Half-Troll}
+			"White Dragon" {set playerRace High-Elf}
+			"Blue Dragon" {set playerRace Dunadan}
+			"Green Dragon" {set playerRace Half-Orc}
+		}
+		switch -- $playerClass {
+			Wizard {set playerClass Mage}
+		}
+	}
+
+	if {[variant EYANGBANDTK]} {
+		switch -- $playerRace {
+			Grippli {set playerRace Hobbit}
+			Lizardman {set playerRace Half-Orc}
+			Rattikin {set playerRace Hobbit}
+			Felpurr {set playerRace Elf}
+			Ursa {set playerRace Half-Troll}
+			Vargr {set playerRace Half-Orc}
+			Kyrrus {set playerRace Dunadan}
+			Angel {set playerRace High-Elf}
+			Demon {set playerRace Half-Orc}
+		}
+		switch -- $playerClass {
+			Thief {set playerClass Rogue}
+			Spellsword {set playerClass Ranger}
+			Mystic {set playerClass Priest}
+			Bard {set playerClass Rogue}
+		}
+	}
+
 	if {[catch {
 
 		# Check each line of the file

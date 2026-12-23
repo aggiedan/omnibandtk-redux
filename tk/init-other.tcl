@@ -319,66 +319,19 @@ wm geom $win "" ; # Aug 18, 2004
 	# Message Window
 	NSWindowManager::Arrange message
 
-	# Micro Map Window
-	NSWindowManager::Arrange micromap
-
-	# Main Window
-
-	# Main Window width is the screen width minus largest of Micromap, Misc, and
-	# Progress windows (if any are visible). The width of the Progress window
-	# is the same as for Misc
-	set subtract 0
-	if {[Value micromap,float]} {
-		set width [NSToplevel::TotalWidth [Window micromap]]
-		if {$width > $subtract} {
-			set subtract $width
-		}
-	}
-	if {[Value misc,float]} {
-		set width [NSToplevel::TotalWidth [Window misc]]
-		if {$width > $subtract} {
-			set subtract $width
-		}
-	}
-	if {[Value progress,float]} {
-		set width [NSToplevel::TotalWidth [Window progress]]
-		if {$width > $subtract} {
-			set subtract $width
-		}
-	}
-	set width [NSToplevel::ContentWidth [Window main] [expr {$waWidth - $subtract}]]
-
-	# Main Window height is the height of the screen minus height of recall/choice/message
-	# if visible
-	set subtract1 0
-	set subtract2 0
-	if {[Value message,float]} {
-		set subtract1 [NSToplevel::TotalHeight [Window message]]
-	}
-	if {[Value recall,show]} {
-		set height [NSToplevel::TotalHeight [Window recall]]
-		if {$height > $subtract2} {
-			set subtract2 $height
-		}
-	}
-	if {[Value choicewindow,show]} {
-		set height [NSToplevel::TotalHeight [Window choice]]
-		if {$height > $subtract2} {
-			set subtract2 $height
-		}
-	}
-	set height [NSToplevel::ContentHeight [Window main] [expr {$waHeight - $subtract1 - $subtract2}]]
-	set x $waLeft ; incr x $offset
-	if {[Value message,float]} {
-		set y [expr {[NSToplevel::FrameBottom [Window message]] + $spacing}]
-	} else {
-		set y $waTop
-	}
-	wm geometry [Window main] ${width}x$height+$x+$y
+	# Misc Window (top-left; arranged first so top-row height is known)
+	NSWindowManager::Arrange misc
 	update idletasks
 
-	# Misc Window
-	NSWindowManager::Arrange misc
+	# Micro Map Window (top-middle, between Misc and Recall)
+	NSWindowManager::Arrange micromap
+
+	# Main Window (bottom-left+middle, remainder of screen)
+	DefaultLayoutMetrics m
+	set width [NSToplevel::ContentWidth [Window main] $m(mainW)]
+	set height [NSToplevel::ContentHeight [Window main] $m(mainH)]
+	wm geometry [Window main] ${width}x$height+$m(mainX)+$m(mainY)
+	update idletasks
 
 	# Progress Window
 	NSWindowManager::Arrange progress
@@ -467,66 +420,19 @@ wm geom $win "" ; # Aug 18, 2004
 	# Message Window
 	NSWindowManager::Arrange message
 
-	# Micro Map Window
-	NSWindowManager::Arrange micromap
-
-	# Main Window
-
-	# Main Window width is the screen width minus largest of Micromap, Misc, and
-	# Progress windows (if any are visible). The width of the Progress window
-	# is the same as for Misc
-	set subtract 0
-	if {[Value micromap,float]} {
-		set width [NSToplevel::TotalWidth [Window micromap]]
-		if {$width > $subtract} {
-			set subtract $width
-		}
-	}
-	if {[Value misc,float]} {
-		set width [NSToplevel::TotalWidth [Window misc]]
-		if {$width > $subtract} {
-			set subtract $width
-		}
-	}
-	if {[Value progress,float]} {
-		set width [NSToplevel::TotalWidth [Window progress]]
-		if {$width > $subtract} {
-			set subtract $width
-		}
-	}
-	set width [NSToplevel::ContentWidth [Window main] [expr {$waWidth - $subtract}]]
-
-	# Main Window height is the height of the screen minus height of recall/choice/message
-	# if visible
-	set subtract1 0
-	set subtract2 0
-	if {[Value message,float]} {
-		set subtract1 [NSToplevel::TotalHeight [Window message]]
-	}
-	if {[Value recall,show]} {
-		set height [NSToplevel::TotalHeight [Window recall]]
-		if {$height > $subtract2} {
-			set subtract2 $height
-		}
-	}
-	if {[Value choicewindow,show]} {
-		set height [NSToplevel::TotalHeight [Window choice]]
-		if {$height > $subtract2} {
-			set subtract2 $height
-		}
-	}
-	set height [NSToplevel::ContentHeight [Window main] [expr {$waHeight - $subtract1 - $subtract2}]]
-	set x $waLeft ; incr x $offset
-	if {[Value message,float]} {
-		set y [NSToplevel::FrameBottom [Window message]]
-	} else {
-		set y $waTop
-	}
-	wm geometry [Window main] ${width}x$height+$x+$y
+	# Misc Window (top-left; arranged first so top-row height is known)
+	NSWindowManager::Arrange misc
 	update idletasks
 
-	# Misc Window
-	NSWindowManager::Arrange misc
+	# Micro Map Window (top-middle, between Misc and Recall)
+	NSWindowManager::Arrange micromap
+
+	# Main Window (bottom-left+middle, remainder of screen)
+	DefaultLayoutMetrics m
+	set width [NSToplevel::ContentWidth [Window main] $m(mainW)]
+	set height [NSToplevel::ContentHeight [Window main] $m(mainH)]
+	wm geometry [Window main] ${width}x$height+$m(mainX)+$m(mainY)
+	update idletasks
 
 	# Progress Window
 	NSWindowManager::Arrange progress
@@ -576,6 +482,128 @@ wm geom $win "" ; # Aug 18, 2004
 # unix
 }
 
+# DefaultLayoutMetrics --
+#
+#	Compute shared pixel metrics for the default tiled layout:
+#	  Top row (height = Misc TotalHeight):
+#	    [ Misc ] [ MicroMap ] [ Recall ]
+#	  Bottom area:
+#	    [ Main Map          ] [ Inventory (Choice) ]
+#	    [                   ] [ Messages           ]
+#
+# Arguments:
+#	arrName					Name of array variable in caller's scope.
+
+proc DefaultLayoutMetrics {arrName} {
+
+	upvar 1 $arrName m
+
+	scan [ScreenArea] "%d %d %d %d" waLeft waTop waRight waBottom
+	set spacing [Global WindowSpacing]
+	set offX [expr {[Global HardcodeGeometry] ? [OffscreenOffsetX] : 0}]
+
+	# On Windows 10/11, DWM adds invisible drop-shadow borders on the left and
+	# right of resizable toplevels (~14px visual gap when placed edge-to-edge).
+	# Overlap adjacent horizontal frames by 12px so windows sit ~4px apart
+	# while staying flush with the left and right edges of the screen.
+	if {[Platform windows]} {
+		set edgeX 0
+		set hGap -12
+	} else {
+		set edgeX 0
+		set hGap $spacing
+	}
+
+	set leftEdge [expr {$waLeft + $edgeX}]
+	set rightEdge [expr {$waRight - $edgeX}]
+	set waWidth [expr {$rightEdge - $leftEdge}]
+	set waHeight [expr {$waBottom - $waTop}]
+
+	if {[Value message,float]} {
+		set topY [expr {[NSToplevel::FrameBottom [Window message]] + $spacing}]
+	} else {
+		set topY $waTop
+	}
+
+	# Measure Misc Window (top-left anchor and top-row height)
+	set winMisc [Window misc]
+	set miscW [NSToplevel::TotalWidth $winMisc]
+	set topH [NSToplevel::TotalHeight $winMisc]
+	if {$miscW < 100} {
+		set miscW [expr {[winfo reqwidth $winMisc] + 16}]
+	}
+	if {$topH < 80} {
+		set topH [expr {[winfo reqheight $winMisc] + 32}]
+	}
+
+	# Right column width: wide enough for full inventory item descriptions
+	set charW [font measure [Value font,choice] "0"]
+	if {$charW < 6} { set charW 7 }
+	set rightW [expr {$charW * 54 + 64}]
+	set maxRightW [expr {int($waWidth * 0.38)}]
+	if {$maxRightW > 560} { set maxRightW 560 }
+	if {$rightW > $maxRightW} { set rightW $maxRightW }
+	if {$rightW < 340} { set rightW 340 }
+	# Ensure MicroMap always has at least 180px between Misc and Recall
+	set availRight [expr {$waWidth - $miscW - 2 * $hGap - 180}]
+	if {$availRight > 260 && $rightW > $availRight} {
+		set rightW $availRight
+	}
+
+	set rightX [expr {$rightEdge - $rightW + $offX}]
+
+	# Top row: Misc | MicroMap | Recall (all height = topH)
+	set m(miscX) [expr {$leftEdge + $offX}]
+	set m(miscY) $topY
+	set m(miscW) $miscW
+	set m(topH) $topH
+
+	set m(microX) [expr {$leftEdge + $miscW + $hGap + $offX}]
+	set m(microY) $topY
+	set m(microW) [expr {($rightEdge - $rightW - $hGap) - ($leftEdge + $miscW + $hGap)}]
+	if {$m(microW) < 120} { set m(microW) 120 }
+	set m(microH) $topH
+
+	set m(recallX) $rightX
+	set m(recallY) $topY
+	set m(recallW) $rightW
+	set m(recallH) $topH
+
+	# Right column below Recall: Inventory (full 23 slots) + Messages (remainder)
+	set m(choiceX) $rightX
+	set m(choiceY) [expr {$topY + $topH + $spacing}]
+	set m(choiceW) $rightW
+
+	set lineH [font metrics [Value font,choice] -linespace]
+	if {$lineH < 12} { set lineH 14 }
+	set wantContentH [expr {$lineH * 23 + 12}]
+	set chromeH 30
+	if {[info exists ::Windows(choice)]} {
+		set ch [expr {[NSToplevel::TotalHeight [Window choice]] - [winfo height [Window choice]]}]
+		if {$ch >= 16 && $ch <= 80} { set chromeH $ch }
+	}
+	set choiceH [expr {$wantContentH + $chromeH}]
+	set availRightH [expr {$waBottom - $m(choiceY)}]
+	set maxChoiceH [expr {$availRightH - $spacing - 140}]
+	if {$maxChoiceH < 160} { set maxChoiceH [expr {$availRightH / 2}] }
+	if {$choiceH > $maxChoiceH} { set choiceH $maxChoiceH }
+	set m(choiceH) $choiceH
+
+	set m(msgX) $rightX
+	set m(msgY) [expr {$m(choiceY) + $choiceH + $spacing}]
+	set m(msgW) $rightW
+	set m(msgH) [expr {$waBottom - $m(msgY)}]
+	if {$m(msgH) < 100} { set m(msgH) 100 }
+
+	# Main Map: remainder of screen (below Misc+MicroMap, left of right column)
+	set m(mainX) [expr {$leftEdge + $offX}]
+	set m(mainY) [expr {$topY + $topH + $spacing}]
+	set m(mainW) [expr {($rightEdge - $rightW - $hGap) - $leftEdge}]
+	set m(mainH) [expr {$waBottom - $m(mainY)}]
+
+	return
+}
+
 # MaximizeWindows --
 #
 #	Calculates the largest possible size for the Main Window, resizes
@@ -589,111 +617,7 @@ wm geom $win "" ; # Aug 18, 2004
 
 proc MaximizeWindows {} {
 
-	# Get the desktop area. On MS Windows this command takes into account
-	# the screen area consumed by the Taskbar. On the Macintosh the menu
-	# bar should be accounted for.
-	scan [ScreenArea] "%d %d %d %d" left top right bottom
-
-	# Start with the Main Window as big as the desktop
-	set width $right
-	set height $bottom
-
-	set winMessage [Window message]
-	set winMain [Window main]
-	set winMicro [Window micromap]
-	set winMisc [Window misc]
-	set winRecall [Window recall]
-
-	# Subtract the width of the Micro Map Window, or the Misc Window,
-	# whichever is the greater.
-	if {[Value micromap,float]} {
-		set widthMicro [NSToplevel::TotalWidth $winMicro]
-	} else {
-		set widthMicro 0
-	}
-	if {[Value misc,float]} {
-		set widthMisc [NSToplevel::TotalWidth $winMisc]
-	} else {
-		set widthMisc 0
-	}
-	if {$widthMicro > $widthMisc} {
-		set width [expr {$width - $widthMicro}]
-	} else {
-		set width [expr {$width - $widthMisc}]
-	}
-
-	# Sutbtract the height of the Message Window
-	if {[Value message,float]} {
-		set height [expr {$height - [NSToplevel::TotalHeight $winMessage]}]
-	}
-
-	# Subtract the height of the Recall Window or Choice Window
-	if {[Value recall,show]} {
-		set height [expr {$height - [NSToplevel::TotalHeight $winRecall]}]
-	} elseif {[Value choicewindow,show]} {
-		set height [expr {$height - [NSToplevel::TotalHeight [Window choice]]}]
-	}
-
-	# Subtract the height of other subwindows of the Main Window.
-	# This is done because I know main,widget is gridded, and
-	# cannot therefore simply set the height of the window itself.
-	set grid [wm grid $winMain]
-	if {[llength $grid]} {
-		set height2 [winfo height [Global main,widget]]
-		set height [expr {$height - ([winfo height $winMain] - $height2)}]
-	}
-
-	# Calculate the required dimensions of the content area of
-	# the Main Window
-	set width [NSToplevel::ContentWidth $winMain $width]
-	set height [NSToplevel::ContentHeight $winMain $height]
-
-	# If the Main Window is a gridded window, convert from dimensions in
-	# pixels to dimensions in grid units.
-	set grid [wm grid $winMain]
-	if {[llength $grid]} {
-		set gridWidth [lindex $grid 2]
-		set gridHeight [lindex $grid 3]
-		set width [expr {$width / $gridWidth}]
-		set height [expr {$height / $gridHeight}]
-	}
-
-	# Set the geometry of the Main Window
-	wm geometry $winMain ${width}x$height
-	update idletasks
-
-	if {[Value micromap,float]} {
-		# Grow the Micro Map Window
-		set width [expr {$right - [NSToplevel::TotalWidth $winMain]}]
-		set width [NSToplevel::ContentWidth $winMicro $width]
-		set height [expr {$bottom - $top}]
-		if {[Value message,float]} {
-			incr height -[NSToplevel::TotalHeight $winMessage]
-		}
-		if {[Value misc,float]} {
-			incr height -[NSToplevel::TotalHeight $winMisc]
-			if {[Value misc,layout] eq "wide"} {
-				incr height -[NSToplevel::TotalHeight [Window progress]]
-			}
-		}
-		set height [NSToplevel::ContentHeight $winMicro $height]
-		if {$height > [Value micromap,scale] * 66} {
-			set height [expr {[Value micromap,scale] * 66}]
-		}
-		wm geometry $winMicro ${width}x$height
-	}
-
-	if {[Value recall,show]} {
-		# Grow the Recall Window vertically
-		set height [expr {$bottom - [NSToplevel::TotalHeight $winMain]}]
-		if {[Value message,float]} {
-			incr height -[NSToplevel::TotalHeight $winMessage]
-		}
-		set height [NSToplevel::ContentHeight $winRecall $height]
-		wm geometry $winRecall [winfo width $winRecall]x$height
-	}
-
-	# Arrange the other windows relative to the Main Window
+	# Arrange all windows using the default tiled screen layout
 	HardcodeGeometry
 
 	return
@@ -1883,9 +1807,34 @@ proc InitOther {} {
 	# of child window is active. This call does nothing under WaveMix.
 	angband sound window [Window main]
 
-	# Show the Tips Window if desired
-	if {[Value tip,show]} {
+	# Show the Tips Window if desired (skip during automated Borg test runs)
+	if {[Value tip,show] && !([info exists ::Global(borg,auto,enabled)] && [Global borg,auto,enabled])} {
 		NSModule::LoadIfNeeded NSTips
+	}
+
+	# Automated Borg test-loop startup hook
+	if {[info exists ::Global(borg,auto,enabled)] && [Global borg,auto,enabled]} {
+		Global borg,detach_interface [Global borg,auto,detach]
+		proc ::AutoBorgEnsureStarted {} {
+			if {[info exists ::Global(borg,auto,done)] && [Global borg,auto,done]} return
+			if {[info exists ::Global(borg,active)] && [Global borg,active]} return
+			if {[catch {angband player is_dead} dead] || $dead} return
+			angband keypress \033\033\032z
+			after 500 ::AutoBorgEnsureStarted
+		}
+		qebind AutoBorg <Dungeon-enter> {
+			qeunbind AutoBorg <Dungeon-enter>
+			Global borg,auto,start_turn [angband player turn]
+			Global borg,auto,start_time [clock seconds]
+			after 250 ::AutoBorgEnsureStarted
+		}
+		qebind AutoBorg <Dungeon-leave> {
+			if {[angband player is_dead]} {
+				if {!([info exists ::env(LDLBORG_RESPAWN)] && $::env(LDLBORG_RESPAWN) ne "" && $::env(LDLBORG_RESPAWN) ne "0")} {
+					AutoBorgFinish "death"
+				}
+			}
+		}
 	}
 
 	InitMusic

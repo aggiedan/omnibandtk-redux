@@ -528,6 +528,11 @@ static errr rd_extra(void)
 
 	rd_s16b(&s_info->lev);
 
+#if defined(D11ANGBANDTK)
+	/* D11-Hack: recall_depth, training, abilities, ab_turn_count[7], quick_spells[10] */
+	strip_bytes(30);
+#endif /* D11ANGBANDTK */
+
 #if defined(KANGBANDTK)
 
 	/* Plot index */
@@ -1229,6 +1234,15 @@ dbwin("player name %s\n", s_info->full_name);
 		return (21);
 	}
 
+#if defined(D11ANGBANDTK)
+	/* D11-Hack: Skip the backpack */
+	if (rd_inventory())
+	{
+		dbwin("Unable to read backpack\n");
+		return (21);
+	}
+#endif /* D11ANGBANDTK */
+
 	/* Read the stores */
 	rd_u16b(&tmp16u);
 dbwin("number of stores %d\n", tmp16u);
@@ -1351,7 +1365,11 @@ errr angtk_savefile_info(char *filename, char *varName)
 			ExtToUtf_SetArrayValueString(varName, "class",
 				(char *) CLASS_NAME(s_info->pclass));
 			ExtToUtf_SetArrayValueString(varName, "race",
+#if defined(DRANGBANDTK)
+				(char *) race_info[s_info->prace].title);
+#else
 				(char *) p_name + p_info[s_info->prace].name);
+#endif
 			SetArrayValueLong(varName, "turn", s_info->turn);
 			SetArrayValueLong(varName, "is_dead", s_info->is_dead);
 			ExtToUtf_SetArrayValueString(varName, "died_from",

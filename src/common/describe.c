@@ -414,7 +414,7 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 		if (f1 & TR1_STEALTH)	vp[vn++] = "Stealth";
 		if (f1 & TR1_SEARCH) 	vp[vn++] = "Searching";
 		if (f1 & TR1_INFRA) 	vp[vn++] = "Infra-vision";
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 		if (f1 & TR1_BLOWS) 	vp[vn++] = "number of attacks";
 #endif /* */
 		if (f1 & TR1_SPEED) 	vp[vn++] = "speed";

@@ -217,6 +217,14 @@ extern void sound(int group, int index, int mode);
 extern void cth_sound_bridge(int val);
 #define sound(val) cth_sound_bridge(val)
 #endif
+#if defined(EYANGBANDTK) && !defined(TNB_SOUND_C)
+extern void ey_sound_bridge(int val);
+#define sound(val) ey_sound_bridge(val)
+#endif
+#if defined(DRANGBANDTK) && !defined(TNB_SOUND_C)
+extern void drang_sound_bridge(int val);
+#define sound(val) drang_sound_bridge(val)
+#endif
 #if 0
 extern void sound_play_aux(SoundData snd_data, SoundId snd_id, int chan);
 extern void sound_play(SoundId snd_id);

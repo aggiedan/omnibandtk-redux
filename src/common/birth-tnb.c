@@ -764,10 +764,14 @@ static void save_prev_data(void)
 	}
 
 	/* Save the history */
+#if defined(EYANGBANDTK)
+	my_strcpy(birth_ptr->prev.history[0], p_ptr->history, sizeof(birth_ptr->prev.history[0]));
+#else
 	for (i = 0; i < 4; i++)
 	{
 		strcpy(birth_ptr->prev.history[i], p_ptr_history[i]);
 	}
+#endif
 
 	/* Save player_hp */
 	for (i = 0; i < PY_MAX_LEVEL; i++)
@@ -805,10 +809,14 @@ static void load_prev_data(void)
 	}
 
 	/* Save the history */
+#if defined(EYANGBANDTK)
+	my_strcpy(temp.history[0], p_ptr->history, sizeof(temp.history[0]));
+#else
 	for (i = 0; i < 4; i++)
 	{
 		strcpy(temp.history[i], p_ptr_history[i]);
 	}
+#endif
 
 	/* Save player_hp */
 	for (i = 0; i < PY_MAX_LEVEL; i++)
@@ -835,10 +843,14 @@ static void load_prev_data(void)
 	}
 
 	/* Load the history */
+#if defined(EYANGBANDTK)
+	my_strcpy(p_ptr->history, birth_ptr->prev.history[0], sizeof(p_ptr->history));
+#else
 	for (i = 0; i < 4; i++)
 	{
 		strcpy(p_ptr_history[i], birth_ptr->prev.history[i]);
 	}
+#endif
 
 	/* Load player_hp */
 	for (i = 0; i < PY_MAX_LEVEL; i++)
@@ -1279,6 +1291,10 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
 	/* Assume the chart is not complete */
 	bool chart_complete = FALSE;
 
+#if defined(DRANGBANDTK)
+	(void) chart; (void) chart_checked; (void) buf;
+	return;
+#else
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 	int bg_max = z_info->h_max;
 #endif
@@ -1335,6 +1351,7 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
 
 	/* Build a debug message */
 	*s = 0;
+#endif /* DRANGBANDTK */
 }
 
 /*
@@ -1342,7 +1359,7 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
  */
 static void validate_bg(void)
 {
-#if defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(DRANGBANDTK)
 	return;
 #else
 	int i, race;
@@ -1427,7 +1444,11 @@ static void get_history(void)
 
 
 	/* Clear the previous history strings */
+#if defined(EYANGBANDTK)
+	p_ptr_history[0] = '\0';
+#else
 	for (i = 0; i < 4; i++) p_ptr_history[i][0] = '\0';
+#endif
 
 	/* Clear the history text */
 	buf[0] = '\0';
@@ -1435,7 +1456,45 @@ static void get_history(void)
 	/* Initial social class */
 	social_class = randint(4);
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if defined(DRANGBANDTK)
+	switch (p_ptr->prace)
+	{
+		case RACE_HUMAN:
+		case RACE_DUNADAN: chart = 1; break;
+		case RACE_HALF_ELF: chart = 4; break;
+		case RACE_ELF:
+		case RACE_HIGH_ELF: chart = 7; break;
+		case RACE_HOBBIT: chart = 10; break;
+		case RACE_GNOME: chart = 13; break;
+		case RACE_DWARF: chart = 16; break;
+		case RACE_HALF_ORC: chart = 19; break;
+		case RACE_HALF_TROLL: chart = 22; break;
+		case RACE_PIXIE: chart = 31; break;
+		case RACE_YEEK: chart = 33; break;
+		case RACE_CRYSTALDRAG: chart = 34; break;
+		case RACE_COPPERDRAG: chart = 37; break;
+		case RACE_BRONZEDRAG: chart = 40; break;
+		case RACE_GOLDDRAG: chart = 43; break;
+		case RACE_PSEUDODRAG: chart = 46; break;
+		case RACE_MULTIHUEDDRAG: chart = 67; break;
+		case RACE_REDDRAG: chart = 68; break;
+		case RACE_WHITEDRAG: chart = 69; break;
+		case RACE_BLUEDRAG: chart = 70; break;
+		case RACE_GREENDRAG: chart = 71; break;
+		default: chart = 0; break;
+	}
+	while (chart)
+	{
+		i = 0;
+		roll = randint(100);
+		while ((i < drang_bg_count) && ((chart != drang_bg[i].chart) || (roll > drang_bg[i].roll)))
+			i++;
+		if (i >= drang_bg_count) break;
+		strcat(buf, drang_bg[i].info);
+		social_class += (int) (drang_bg[i].bonus) - 50;
+		chart = drang_bg[i].next;
+	}
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 
 	/* Starting place */
 	chart = rp_ptr->hist;
@@ -1671,6 +1730,9 @@ static void get_history(void)
 		s[--n] = '\0';
 
 
+#if defined(EYANGBANDTK)
+	my_strcpy(p_ptr->history, buf, sizeof(p_ptr->history));
+#else
 	/* Start at first line */
 	i = 0;
 
@@ -1706,6 +1768,7 @@ static void get_history(void)
 		/* Start next line */
 		for (s = t; *s == ' '; s++) /* loop */ ;
 	}
+#endif
 }
 
 
@@ -1904,10 +1967,14 @@ static void player_wipe(void)
 	for (i = 0; i < MAX_A_IDX; i++)
 	{
 		artifact_type *a_ptr = &a_info[i];
+#if defined(EYANGBANDTK)
+		a_ptr->status = 0;
+#else
 		ART_CURNUM(a_ptr) = 0;
+#endif
 	}
 
-#if defined(ANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) || defined(OANGBANDTK)) && !defined(EYANGBANDTK)
 
 	/* Start with no quests */
 	for (i = 0; i < MAX_Q_IDX; i++)
@@ -2018,6 +2085,10 @@ static void player_wipe(void)
 		/* Hack -- Reset the counter */
 		r_ptr->cur_num = 0;
 
+#if defined(EYANGBANDTK)
+		r_ptr->cur_unique = 0;
+		lr_list[i].r_pkills = 0;
+#else
 		/* Hack -- Reset the max counter */
 		r_ptr->max_num = 100;
 
@@ -2030,10 +2101,19 @@ static void player_wipe(void)
 #endif /* ZANGBANDTK */
 
 		LORE_NTH(i).LF(pkills) = 0;
+#endif /* EYANGBANDTK */
 	}
 
+#if defined(EYANGBANDTK)
+	for (i = 1; i < z_info->u_max; i++)
+	{
+		u_info[i].dead = FALSE;
+		u_info[i].depth = -1;
+		lu_list[i].r_pkills = 0;
+	}
+#endif
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK)
 	/* Hack -- no ghosts */
 	r_info[MAX_R_IDX-1].max_num = 0;
 #endif /* ANGBANDTK, KANGBANDTK */
@@ -2041,7 +2121,7 @@ static void player_wipe(void)
 	/* Hack -- Well fed player */
 	p_ptr->food = PY_FOOD_FULL - 1;
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK)
 	/* None of the spells have been learned yet */
 	for (i = 0; i < PY_MAX_SPELLS; i++)
 		p_ptr->spell_order[i] = 99;
@@ -2118,7 +2198,7 @@ static void player_wipe(void)
 #endif /* ZANGBANDTK */
 }
 
-#if !defined(CTHANGBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(EYANGBANDTK)
 /*
  * Each player starts out with a few items, given as tval/sval pairs.
  * In addition, he always has some food and a few torches.
@@ -2465,7 +2545,11 @@ static void player_outfit(void)
 	i_ptr = &object_type_body;
 
 	/* Hack -- Give the player some torches */
+#if defined(EYANGBANDTK)
+	object_prep(i_ptr, lookup_kind(TV_LITE, SV_TORCH));
+#else
 	object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
+#endif
 	i_ptr->number = rand_range(3, 7);
 	i_ptr->pval = rand_range(3, 7) * 500;
 	object_aware(i_ptr);
@@ -2496,6 +2580,24 @@ static void player_outfit(void)
 			object_copy(&inventory[INVEN_WIELD], i_ptr);
 		}
 
+		for (i = 0; i < MAX_START_ITEMS; i++)
+		{
+			int k_idx;
+			e_ptr = &(cp_ptr->start_items[i]);
+			if (e_ptr->tval <= 0) continue;
+			k_idx = lookup_kind(e_ptr->tval, e_ptr->sval);
+			if (!k_idx) continue;
+			i_ptr = &object_type_body;
+			object_prep(i_ptr, k_idx);
+			i_ptr->number = (byte)rand_range(e_ptr->min, e_ptr->max);
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			(void)inven_carry(i_ptr);
+		}
+	}
+#elif defined(D11ANGBANDTK) || defined(EYANGBANDTK)
+	{
+		const start_item *e_ptr;
 		for (i = 0; i < MAX_START_ITEMS; i++)
 		{
 			int k_idx;
@@ -2740,7 +2842,13 @@ void player_birth(void)
 	}
 #endif /* */
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if defined(DRANGBANDTK)
+	message_add(" ");
+	message_add("  ");
+	message_add("====================");
+	message_add("  ");
+	message_add(" ");
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 	message_add(" ", MSG_GENERIC);
 	message_add("  ", MSG_GENERIC);
 	message_add("====================", MSG_GENERIC);
@@ -2766,6 +2874,14 @@ void player_birth(void)
 
 	/* Hack -- outfit the player */
 	player_outfit();
+
+#if defined(D11ANGBANDTK)
+	/* D11-Hack: Initialize training, Drow abilities, and quick spells */
+	p_ptr->training = 0;
+	p_ptr->abilities = 1;
+	for (i = 0; i < 10; i++)
+		p_ptr->quick_spells[i] = (byte)-1;
+#endif /* D11ANGBANDTK */
 
 #if defined(KANGBANDTK)
 	/* setup oldpx and oldpy so generate routines know about birth -KMW- */
@@ -3145,7 +3261,12 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 	birth_ptr->stage = BIRTH_REALM_1;
 #else
 	p_ptr->pclass = class;
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(DRANGBANDTK)
+	cp_ptr = &class_info[p_ptr->pclass];
+	mp_ptr = &magic_info[p_ptr->pclass];
+#elif defined(EYANGBANDTK)
+	cp_ptr = &c_info[p_ptr->pclass];
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	cp_ptr = &c_info[p_ptr->pclass];
 	mp_ptr = &cp_ptr->spells;
 #else
@@ -3222,7 +3343,18 @@ objcmd_birth_done_options(ClientData clientData, Tcl_Interp *interp, int objc, T
 	init_options(OPT_FLAG_BIRTH | OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
 #endif /* ZANGBAND_262 */
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if defined(DRANGBANDTK)
+	(void) i;
+#elif defined(EYANGBANDTK)
+	for (i = 0; i < OPT_BIRTH; i++)
+	{
+		op_ptr->opt_adult[i] = op_ptr->opt_birth[i];
+	}
+	for (i = 0; i < OPT_CHEAT; i++)
+	{
+		op_ptr->opt_score[i] = op_ptr->opt_cheat[i];
+	}
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 
 	/* Set adult options from birth options */
 	for (i = OPT_BIRTH; i < OPT_CHEAT; i++)
@@ -3312,8 +3444,8 @@ objcmd_birth_get_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl
 
 #endif /* ZANGBANDTK */
 
-	/* Calculate the bonuses and hitpoints */
-	p_ptr->update |= (PU_BONUS | PU_HP);
+	/* Calculate the bonuses, hitpoints, and mana/chi */
+	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA);
 
 	/* Update stuff */
 	update_stuff();
@@ -3323,6 +3455,9 @@ objcmd_birth_get_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl
 
 	/* Fully rested */
 	p_ptr->csp = p_ptr->msp;
+#if defined(CTHANGBANDTK)
+	p_ptr->cchi = p_ptr->mchi;
+#endif /* CTHANGBANDTK */
 
 	/* Note that a valid character exists */
 	birth_ptr->valid = TRUE;
@@ -3646,8 +3781,8 @@ objcmd_birth_load_prev(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_
 	/* Save current, restore previous roll */
 	load_prev_data();
 
-	/* Calculate the bonuses and hitpoints */
-	p_ptr->update |= (PU_BONUS | PU_HP);
+	/* Calculate the bonuses, hitpoints, and mana/chi */
+	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA);
 
 	/* Update stuff */
 	update_stuff();
@@ -3657,6 +3792,9 @@ objcmd_birth_load_prev(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_
 
 	/* Fully rested */
 	p_ptr->csp = p_ptr->msp;
+#if defined(CTHANGBANDTK)
+	p_ptr->cchi = p_ptr->mchi;
+#endif /* CTHANGBANDTK */
 
 	return TCL_OK;
 }
@@ -3828,6 +3966,13 @@ objcmd_birth_race(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *
 	/* Set race */
 	p_ptr->prace = race;
 	rp_ptr = &race_info[p_ptr->prace];
+#if defined(EYANGBANDTK)
+	{
+		int j;
+		for (j = 0; j < RACE_SPECIAL_LEVELS; j++)
+			rsp_ptr[j] = &race_special_info[(rp_ptr->special) - 1][j];
+	}
+#endif
 
 #if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
 

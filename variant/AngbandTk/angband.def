@@ -116,6 +116,7 @@ rp_ptr
 safe_setuid_drop
 safe_setuid_grab
 savefile
+save_player
 seed_randart
 sex_info
 sp_ptr

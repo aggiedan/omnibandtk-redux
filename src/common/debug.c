@@ -223,7 +223,9 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 			}
 			o_ptr = &object_type_body;
 			object_prep(o_ptr, k_idx);
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK) || defined(CTHANGBANDTK)
+#if defined(EYANGBANDTK) || defined(DRANGBANDTK)
+			apply_magic(o_ptr, p_ptr_depth, FALSE, FALSE, FALSE, FALSE);
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK) || defined(CTHANGBANDTK)
 			apply_magic(o_ptr, p_ptr_depth, FALSE, FALSE, FALSE);
 #elif defined(ZANGBAND_262)
 			apply_magic(o_ptr, p_ptr_depth, 0, OC_NORMAL);
@@ -317,7 +319,7 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 				int d = (i / 15) + 1;
 		
 				/* Pick a location */
-#if defined(ZANGBAND_262)
+#if defined(ZANGBAND_262) || defined(EYANGBANDTK)
 				scatter(&y, &x, y1, x1, d);
 #else
 				scatter(&y, &x, y1, x1, d, 0);
@@ -327,12 +329,12 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 				if (!cave_empty_bold(y, x)) continue;
 		
 				/* Hack -- no summon on glyph of warding */
-#if !defined(ZANGBAND_262)
+#if !defined(ZANGBAND_262) && !defined(EYANGBANDTK)
 				if (cave_feat(y, x) == FEAT_GLYPH) continue;
 #if defined(ZANGBANDTK)
 				if (cave_feat(y, x) == FEAT_MINOR_GLYPH) continue;
 #endif
-#else
+#elif defined(ZANGBAND_262)
 				if (field_is_type(&tnb_area(y, x)->fld_idx, FTYPE_MISC)) continue;
 #endif
 #if defined(ZANGBANDTK)
@@ -351,7 +353,9 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 					TCL_STATIC);
 				return TCL_ERROR;
 			}
-#if defined(ANGBANDTK) || defined(OANGBANDTK)
+#if defined(EYANGBANDTK)
+			if (!place_monster_aux(y, x, r_idx, 0, sleep, group, 0)) return TCL_ERROR;
+#elif defined(ANGBANDTK) || defined(OANGBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group)) return TCL_ERROR;
 #endif /* ANGBANDTK, OANGBANDTK */
 #if defined(KANGBANDTK) || defined(CTHANGBANDTK)

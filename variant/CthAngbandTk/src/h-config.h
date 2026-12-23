@@ -315,6 +315,24 @@
     #endif
 #endif
 
+/*
+ * Define BORG_BUILD when building borg.dll. -- TNB / LDLBorg
+ */
+#ifdef ALLOW_BORG
+# ifdef PLATFORM_WIN
+#  ifdef BORG_BUILD
+#   define ANG_STORAGE_CLASS __declspec(dllimport)
+#  else
+#   define ANG_STORAGE_CLASS __declspec(dllexport)
+#  endif
+# else
+#  define ANG_STORAGE_CLASS
+# endif
+#else
+# define ANG_STORAGE_CLASS
+#endif
+#define ANG_EXTERN extern ANG_STORAGE_CLASS
+
 #endif
 
 

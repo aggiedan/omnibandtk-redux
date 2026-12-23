@@ -437,6 +437,7 @@ static void prt_sp(void)
 {
 #ifdef TNB
 	Bind_Generic(EVENT_PY, KEYWORD_PY_SP + 1);
+	Bind_Generic(EVENT_PY, KEYWORD_PY_CHI + 1);
 	return;
 #endif /* TNB */
 	char tmp[32];
@@ -3737,6 +3738,7 @@ void redraw_stuff(void)
 	{ /* TNB -- live position, stats, and status bar updates */
 		static int last_py = -1, last_px = -1;
 		static int last_chp = -1, last_mhp = -1, last_csp = -1, last_msp = -1;
+		static int last_cchi = -1, last_mchi = -1;
 		static int last_ac = -1, last_toa = -1, last_depth = -1, last_lev = -1;
 		static s32b last_au = -1, last_exp = -1;
 		int cur_lev = cth_player_level();
@@ -3763,6 +3765,12 @@ void redraw_stuff(void)
 			last_csp = p_ptr->csp;
 			last_msp = p_ptr->msp;
 			Bind_Generic(EVENT_PY, KEYWORD_PY_SP + 1);
+		}
+		if (p_ptr->cchi != last_cchi || p_ptr->mchi != last_mchi)
+		{
+			last_cchi = p_ptr->cchi;
+			last_mchi = p_ptr->mchi;
+			Bind_Generic(EVENT_PY, KEYWORD_PY_CHI + 1);
 		}
 		if (p_ptr->dis_ac != last_ac || p_ptr->dis_to_a != last_toa)
 		{

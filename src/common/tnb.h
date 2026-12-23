@@ -62,22 +62,67 @@
 #define p_ptr_target_row p_ptr->target_row
 #define p_ptr_is_dead p_ptr->is_dead
 #define p_ptr_died_from p_ptr->died_from
+#if defined(EYANGBANDTK)
+#define p_ptr_wizard arg_wizard
+#else
 #define p_ptr_wizard p_ptr->wizard
+#endif
 #define p_ptr_total_winner p_ptr->total_winner
 #define p_ptr_history p_ptr->history
 #define p_ptr_player_hp p_ptr->player_hp
 #define p_ptr_noscore p_ptr->noscore
 #define p_ptr_energy_use p_ptr->energy_use
 #define p_ptr_equip_cnt p_ptr->equip_cnt
+#if defined(DRANGBANDTK)
+#define p_ptr_point_based drang_point_based
+#define p_ptr_auto_roller drang_auto_roller
+#define p_ptr_maximize p_ptr->maximise
+#define p_ptr_preserve p_ptr->preserve
+#define easy_floor drang_easy_floor
+#define ANGBAND_DIR_PREF ANGBAND_DIR_USER
+#define verify_mana 0
+#else
 #define p_ptr_point_based adult_point_based
 #define p_ptr_auto_roller adult_auto_roller
-#if defined(OANGBANDTK)
+#if defined(OANGBANDTK) || defined(EYANGBANDTK)
 #define p_ptr_maximize 1
 #else
 #define p_ptr_maximize adult_maximize
 #endif
 #define p_ptr_preserve adult_preserve
+#endif /* DRANGBANDTK */
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(DRANGBANDTK)
+#ifndef O_NAME_MAX
+#define O_NAME_MAX 80
+#endif
+#define STORE_HOME 7
+#define MAX_P_IDX MAX_RACES
+#define MAX_VALID_R_IDX (MAX_R_IDX - 1)
+#define CLASS_NAME(i) (class_info[i].title)
+#define PLAYER_TITLE() (player_title[p_ptr->pclass][(p_ptr->lev - 1) / 5])
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define mp_ptr_spell_type mp_ptr->spell_type
+#elif defined(EYANGBANDTK)
+#define m_list mon_list
+#define l_list lr_list
+#ifndef O_NAME_MAX
+#define O_NAME_MAX 120
+#endif
+#define MAX_CLASS z_info->c_max
+#define MAX_SEXES 2
+#define MAX_VALID_R_IDX (MAX_R_IDX - 1)
+#define CLASS_NAME(i) (c_name + c_info[i].name)
+#define PLAYER_TITLE() (c_text + cp_ptr->title[(p_ptr->lev - 1) / 5])
+#define SPELL_BOOK (cp_ptr->spell_stat1 ? TV_MAGIC_BOOK : 0)
+#define SPELL_FIRST 1
+#define SPELL_STAT cp_ptr->spell_stat1
+#define SPELL_WEIGHT cp_ptr->spell_weight
+#define mp_ptr_spell_type 0
+#else
 #define mp_ptr_spell_type cp_ptr->spell_type
 #define MAX_VALID_R_IDX (MAX_R_IDX - 1)
 #define CLASS_NAME(i) (c_name + c_info[i].name)
@@ -86,6 +131,7 @@
 #define SPELL_FIRST cp_ptr->spell_first
 #define SPELL_STAT cp_ptr->spell_stat
 #define SPELL_WEIGHT cp_ptr->spell_weight
+#endif /* EYANGBANDTK */
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(OANGBANDTK)
 #ifndef O_NAME_MAX
@@ -120,7 +166,7 @@
 	(cave_m_idx[y][x] < 0)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK)
 #define MAX_A_IDX z_info->a_max
 #define MAX_F_IDX z_info->f_max
 #define MAX_K_IDX z_info->k_max
@@ -131,7 +177,7 @@
 #define MAX_P_IDX z_info->p_max
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
 #define race_info p_info
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
@@ -198,7 +244,11 @@ extern bool easy_floor;
 #define p_ptr_target_row p_ptr->target_row
 #define p_ptr_is_dead p_ptr->is_dead
 #define p_ptr_died_from p_ptr->died_from
+#if defined(EYANGBANDTK)
+#define p_ptr_wizard arg_wizard
+#else
 #define p_ptr_wizard p_ptr->wizard
+#endif
 #define p_ptr_total_winner p_ptr->total_winner
 #define p_ptr_history p_ptr->history
 #define p_ptr_player_hp p_ptr->player_hp
@@ -287,7 +337,11 @@ extern bool point_based;
  * ZAngband has monster_race. In addition, OAngband has
  * removed the "r_" prefix before field names.
  */
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(DRANGBANDTK)
+#define LORE_NTH(n) r_info[n]
+#define LORE_TYPE monster_race
+#define LF(f) r_##f
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 #define LORE_NTH(n) l_list[n]
 #define LORE_TYPE monster_lore
 #define LF(f) r_##f
@@ -309,7 +363,9 @@ extern bool point_based;
 #define DECLARE_LORE(v) LORE_TYPE *v
 #define AT_LORE(n) &LORE_NTH(n)
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(EYANGBANDTK)
+#define ART_CURNUM(a) a->status
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 #define ART_CURNUM(a) a->cur_num
 #endif
 #if defined(OANGBANDTK)
@@ -392,7 +448,7 @@ extern void spell_info(char *p, int spell, int realm);
 #endif
 #endif /* ZANGBANDTK */
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK)
 extern void look_mon_desc(char *buf, int m_idx);
 #endif /* */
 
@@ -774,6 +830,9 @@ KEYWORD_STATUS_MAX
 #define SPELL_FIRST mp_ptr->spell_first
 #define SPELL_STAT mp_ptr->spell_stat
 #define KEYWORD_PY_RACE 10
+#if defined(CTHANGBANDTK)
+#define KEYWORD_PY_CHI 11
+#endif /* CTHANGBANDTK */
 #endif /* ZANGBANDTK */
 
 #define KEYWORD_DUNGEON_ENTER 0

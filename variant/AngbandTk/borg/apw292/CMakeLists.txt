@@ -31,3 +31,13 @@ INSTALL (
 	TARGETS borg
 	RUNTIME DESTINATION variant/AngbandTk/borg/apw292
 )
+
+INSTALL (
+	FILES borg.info borg.prf borg.tcl
+	DESTINATION variant/AngbandTk/borg/apw292
+)
+
+INSTALL (
+	DIRECTORY data
+	DESTINATION variant/AngbandTk/borg/apw292
+)

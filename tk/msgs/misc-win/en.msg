@@ -77,6 +77,7 @@ set loc en
 ::msgcat::mcset $loc "food level"
 ::msgcat::mcset $loc "hit points"
 ::msgcat::mcset $loc "spell points"
+::msgcat::mcset $loc "chi"
 ::msgcat::mcset $loc weight "weight being carried"
 ::msgcat::mcset $loc " (max %s)"
 ::msgcat::mcset $loc ". Right-Click for options."
@@ -98,6 +99,7 @@ set loc en
 ::msgcat::mcset $loc "Show"
 ::msgcat::mcset $loc showHP "Hit points"
 ::msgcat::mcset $loc showSP "Spell points"
+::msgcat::mcset $loc showCH "Chi"
 ::msgcat::mcset $loc showFD "Food level"
 ::msgcat::mcset $loc showWT "Weight being carried"
 

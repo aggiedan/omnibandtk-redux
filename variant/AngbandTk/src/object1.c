@@ -4656,7 +4656,7 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 
 				/* Get item number */
 				buf[0] = '\0';
-				if (!get_string("item: ", buf, 2))
+				if (!get_string("item: ", buf, sizeof(buf)))
 					break;
 				k = atoi(buf);
 

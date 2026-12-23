@@ -27,11 +27,11 @@ Use this template when opening a new chat:
 ## 4. Remaining Reference Variants & Recommended Base
 | Variant | Reference Folder | Recommended `--base` |
 | :--- | :--- | :--- |
-| **EyAngband `0.5.2`** | `reference/eyangband-0.5.2` | `AngbandTk` |
-| **D11Angband `1.1.0`** | `reference/d11angband-1.1.0` | `AngbandTk` |
 | **Sangband `1.0.2`** | `reference/sangband-1.0.2` | `AngbandTk` |
 | **Steamband `0.4.1`** | `reference/steamband-0.4.1` | `AngbandTk` |
 | **Gumband `2.3.2`** | `reference/gumband-2.3.2` | `ZAngbandTk` (or `ZAngbandTk-2.4.0`) |
-| **CthAngband `4.1.0`** | `reference/cthangband-4.1.0` | `ZAngbandTk-2.4.0` |
 | **CthAngband `5.0.0`** *(via ArchiveRL by akeley)* | `reference/cthangband-5.0.0` | `CthAngbandTk` / `ZAngbandTk-2.4.0` |
-| **Drangband `2.9.9`** *(via ArchiveRL by akeley)* | `reference/drangband-2.9.9` | `AngbandTk` |
+| **Frazband `0.4.1`** *(via ArchiveRL by akeley)* | `reference/frazband-0.4.1` | `ZAngbandTk` |
+| **Multiband `1.1.4`** *(via ArchiveRL by akeley)* | `reference/multiband-1.1.4` | `AngbandTk` |
+| **PernAngband `5.1.1`** *(via ArchiveRL by akeley)* | `reference/pernangband-5.1.1` | `ZAngbandTk-2.4.0` |
+| **PsiAngband `1.3.0`** *(via ArchiveRL by akeley)* | `reference/psiangband-1.3.0` | `AngbandTk` |

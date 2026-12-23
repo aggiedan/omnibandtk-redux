@@ -66,6 +66,9 @@ cptr keyword_py[] = {"hitpoints", "mana", "food", "depth", "exp",
 	"level", "armor_class", "name", "title", "gold",
 #if defined(ZANGBANDTK)
 	"race",
+#if defined(CTHANGBANDTK)
+	"chi",
+#endif /* CTHANGBANDTK */
 #endif /* ZANGBANDTK */
 	NULL};
 
@@ -487,6 +490,27 @@ static void ExpandPy(QE_ExpandArgs *args)
 			}
 			chars = "cmf";
 			break;
+
+#if defined(CTHANGBANDTK)
+		case KEYWORD_PY_CHI + 1:
+			switch (args->which)
+			{
+				case 'c': /* cchi */
+					QE_ExpandNumber(p_ptr->cchi, args->result);
+					return;
+
+				case 'm': /* mchi */
+					QE_ExpandNumber(p_ptr->mchi, args->result);
+					return;
+
+				case 'f': /* cchi/mchi */
+					if (p_ptr->mchi) number = (double) p_ptr->cchi / p_ptr->mchi;
+					QE_ExpandDouble(number, args->result);
+					return;
+			}
+			chars = "cmf";
+			break;
+#endif /* CTHANGBANDTK */
 
 		case KEYWORD_PY_FOOD + 1:
 			switch (args->which)

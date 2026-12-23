@@ -13,6 +13,10 @@
 #include <tcl.h>
 #include "angband.h"
 #include "tnb.h"
+#if defined(EYANGBANDTK)
+#define text_to_ascii(b, s) text_to_ascii((b), sizeof(b), (s))
+#define ascii_to_text(b, s) ascii_to_text((b), sizeof(b), (s))
+#endif
 #include "interp.h"
 #include "cmdinfo-dll.h"
 #include "struct-dll.h"
@@ -1013,7 +1017,11 @@ objcmd_equipment(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 				}
 				if (request_activate)
 				{
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if defined(EYANGBANDTK)
+					bool activate = object_known_p(o_ptr) &&
+						((o_ptr->a_idx && a_info[o_ptr->a_idx].activation) ||
+						 (k_info[o_ptr->k_idx].activation));
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 					bool activate = object_known_p(o_ptr) &&
 						((f3 & TR3_ACTIVATE) != 0);
 #endif /* */
@@ -1227,7 +1235,7 @@ bad_index:
 	return TCL_ERROR;
 }
 
-#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK)
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK)
 
 int floor_y = -1, floor_x = -1;
 
@@ -2020,7 +2028,11 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			break;
 
 		case IDX_VERSION: /* version */
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(D11ANGBANDTK)
+			StaticResult(interp, "1.1.0");
+#elif defined(DRANGBANDTK)
+			StaticResult(interp, "2.9.9");
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			FormatResult(interp, "%d.%d.%d", version_major,
 				version_minor, version_patch);
 #endif /* ANGBANDTK, KANGBANDTK */
@@ -2031,6 +2043,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 #if defined(CTHANGBANDTK)
 			FormatResult(interp, "%d.%d.%d", VERSION_MAJOR,
 				VERSION_MINOR, VERSION_PATCH);
+#elif defined(DISCBANDTK)
+			StaticResult(interp, "0.0.5");
 #elif defined(ZANGBANDTK)
 			FormatResult(interp, "%d.%d.%d", FAKE_VER_MAJOR,
 				FAKE_VER_MINOR, FAKE_VER_PATCH);
@@ -2041,6 +2055,12 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			/* Try char *g_variant = "ANGBANDTK" */
 #if defined(ANIMEBANDTK)
 			StaticResult(interp, "ANIMEBANDTK");
+#elif defined(D11ANGBANDTK)
+			StaticResult(interp, "D11ANGBANDTK");
+#elif defined(EYANGBANDTK)
+			StaticResult(interp, "EYANGBANDTK");
+#elif defined(DRANGBANDTK)
+			StaticResult(interp, "DRANGBANDTK");
 #elif defined(ANGBANDTK)
 			StaticResult(interp, "ANGBANDTK");
 #endif /* ANGBANDTK */
@@ -2052,6 +2072,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 #endif /* OANGBANDTK */
 #if defined(CTHANGBANDTK)
 			StaticResult(interp, "CTHANGBANDTK");
+#elif defined(DISCBANDTK)
+			StaticResult(interp, "DISCBANDTK");
 #elif defined(ZANGBANDTK)
 			StaticResult(interp, "ZANGBANDTK");
 #endif /* ZANGBANDTK */
@@ -2716,7 +2738,7 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			{
 #if defined(ZANGBAND_262)
 				predict_score_tnb(&the_score);
-#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK)
+#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK)
 				WIPE(&the_score, high_score);
 #else
 				predict_score(&the_score);
@@ -3011,7 +3033,7 @@ objcmd_inkey_other(ClientData clientData, Tcl_Interp *interp, int objc,
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(OANGBANDTK) || defined(ZANGBANDTK)
 
-#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) 
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) 
 
 		if (easy_floor)
 		{
@@ -3351,7 +3373,11 @@ objcmd_inventory(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 		case IDX_WEIGHT_LIMIT: /* weight_limit */
 
 			/* Max carrying capacity in 10ths of pounds */
+#if defined(EYANGBANDTK)
+			i = adj_str_wgt[p_ptr->stat_use[A_STR]] * 100;
+#else
 			i = adj_str_wgt[p_ptr->stat_ind[A_STR]] * 100;
+#endif
 			IntResult(interp, i);
 			break;
 
@@ -3446,8 +3472,10 @@ objcmd_inventory(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			o_ptr = &inventory[i_idx];
 
 			/* Is it worthless? */
-			worthless = (object_value(o_ptr) < 1) ||
-				((o_ptr->tval == TV_CHEST) && (o_ptr->pval == 0))
+			worthless = (object_value(o_ptr) < 1)
+#if !defined(EYANGBANDTK)
+				|| ((o_ptr->tval == TV_CHEST) && (o_ptr->pval == 0))
+#endif
 #ifdef TNB_SQUELCH
 				|| object_squelch_p(o_ptr)
 #endif
@@ -4369,7 +4397,11 @@ objcmd_mindcraft(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 
 			SetArrayValueString(t, "char", format("%c", I2A(i)));
 			ExtToUtf_SetArrayValueString(t, "name", (char *) pow_ptr->name);
+#if defined(CTHANGBANDTK)
+			SetArrayValueLong(t, "level", pow_ptr->min_lev * 2);
+#else
 			SetArrayValueLong(t, "level", pow_ptr->min_lev);
+#endif
 			SetArrayValueLong(t, "fail", chance);
 			SetArrayValueLong(t, "mana", pow_ptr->mana_cost);
 			SetArrayValueString(t, "comment", s);

@@ -214,6 +214,34 @@ proc NSProgressCanvas::Update_WT {oop} {
 }
 #-EN
 
+proc NSProgressCanvas::PyAttribs {} {
+	if {[variant CTHANGBANDTK]} {
+		return {hitpoints mana chi food}
+	}
+	return {hitpoints mana food}
+}
+
+proc NSProgressCanvas::BarAttribs {} {
+	if {[variant CTHANGBANDTK]} {
+		return {hitpoints mana chi food weight}
+	}
+	return {hitpoints mana food weight}
+}
+
+proc NSProgressCanvas::BarTitles {} {
+	if {[variant CTHANGBANDTK]} {
+		return {HP SP CH FD WT}
+	}
+	return {HP SP FD WT}
+}
+
+proc NSProgressCanvas::BarColors {} {
+	if {[variant CTHANGBANDTK]} {
+		return {Red Blue #00AAAA Brown #808000}
+	}
+	return {Red Blue Brown #808000}
+}
+
 proc NSProgressCanvas::InitDisplay {oop} {
 
 	global NSProgress
@@ -230,8 +258,13 @@ proc NSProgressCanvas::InitDisplay {oop} {
 	# Display help string in Main Window status bar
 	CanvasFeedback::Init $c
 
+	set barAttribs [BarAttribs]
+	set barTitles [BarTitles]
+	set barColors [BarColors]
+	set pyAttribs [PyAttribs]
+
 	# Border around each bar
-	foreach attrib {hitpoints mana food weight} {
+	foreach attrib $barAttribs {
 		$c create line 0 0 0 0 -fill #666699 \
 			-tags [list border border1-$attrib]
 		$c create line 0 0 0 0 -fill #333366 \
@@ -239,7 +272,7 @@ proc NSProgressCanvas::InitDisplay {oop} {
 	}
 
 	# Bar titles
-	foreach title {HP SP FD WT} attrib {hitpoints mana food weight} {
+	foreach title $barTitles attrib $barAttribs {
 		$c create text 0 0 -text [mc $title] -font $font \
 			-fill White -anchor sw -tags "font title-$attrib"
 		CanvasFeedback::Add $c title-$attrib \
@@ -247,7 +280,7 @@ proc NSProgressCanvas::InitDisplay {oop} {
 	}
 
 	# Bars and cur/max
-	foreach attrib {hitpoints mana food weight} color {Red Blue Brown #808000} {
+	foreach attrib $barAttribs color $barColors {
 		set progId [NSObject::New NSProgress $c 100 6 $color gray60]
 		Info $oop progId,$attrib $progId
 
@@ -264,7 +297,7 @@ proc NSProgressCanvas::InitDisplay {oop} {
 			"NSProgressCanvas::CanvasFeedbackCmd $oop $attrib"
 	}
 
-	foreach attrib {hitpoints mana food} {
+	foreach attrib $pyAttribs {
 		qebind $c <Py-$attrib> \
 			"NSProgressCanvas::Update_HP_SP_FD $oop $attrib %c %m %f"
 		qeconfigure $c <Py-$attrib> -active no
@@ -298,7 +331,7 @@ proc NSProgressCanvas::InitDisplay {oop} {
 	menu $menu -tearoff 0
 	bind $c <ButtonPress-3> \
 		"NSProgressCanvas::ContextMenu $oop $menu %X %Y"
-	foreach attrib {hitpoints mana food weight} {
+	foreach attrib $barAttribs {
 		set progId [Info $oop progId,$attrib]
 		set w $NSProgress($progId,frame)
 		bind $w <ButtonPress-3> \
@@ -348,9 +381,12 @@ proc NSProgressCanvas::ArrangeWide {oop} {
 		set padY 0
 	}
 
+	set barAttribs [BarAttribs]
+	set barTitles [BarTitles]
+
 	# Count visible rows
 	set count 0
-	foreach title {HP SP FD WT} {
+	foreach title $barTitles {
 		set show($title) [Value progress,show$title]
 		if {$show($title)} {
 			incr count
@@ -363,7 +399,7 @@ proc NSProgressCanvas::ArrangeWide {oop} {
 	# Calculate the width of the titles
 	set titlePadX 2
 	set titleWidth 0
-	foreach title {HP SP FD WT} {
+	foreach title $barTitles {
 		if {!$show($title)} continue
 		set twidth [font measure $font [mc $title]]
 		if {$twidth > $titleWidth} {
@@ -389,7 +425,7 @@ proc NSProgressCanvas::ArrangeWide {oop} {
 		set stateCur hidden
 		set stateMax hidden
 	}
-	foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+	foreach attrib $barAttribs title $barTitles {
 		if {$show($title)} {
 			$canvas itemconfigure $attrib-cur -state $stateCur
 			$canvas itemconfigure $attrib-max -state $stateMax
@@ -421,7 +457,7 @@ proc NSProgressCanvas::ArrangeWide {oop} {
 
 	# Titles
 	set y2 $padY
-	foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+	foreach attrib $barAttribs title $barTitles {
 		if {!$show($title)} continue
 		$canvas coords title-$attrib $titlePadX [incr y2 $fontHeight]
 	}
@@ -430,7 +466,7 @@ proc NSProgressCanvas::ArrangeWide {oop} {
 	if {$showNumbers && $showBars} {
 		set x [expr {$barLeft - $barPadX}] 
 		set y2 $padY
-		foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+		foreach attrib $barAttribs title $barTitles {
 			if {!$show($title)} continue
 			if {$showMax} {
 				$canvas coords $attrib-max $x [incr y2 $fontHeight]
@@ -444,7 +480,7 @@ proc NSProgressCanvas::ArrangeWide {oop} {
 	} elseif {$showNumbers} {
 		set x [expr {$width - $titlePadX}] 
 		set y2 $padY
-		foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+		foreach attrib $barAttribs title $barTitles {
 			if {!$show($title)} continue
 			if {$showMax} {
 				$canvas coords $attrib-max $x [incr y2 $fontHeight]
@@ -465,7 +501,7 @@ proc NSProgressCanvas::ArrangeWide {oop} {
 		set x [expr {$barLeft - 1}]
 		set y1 [expr {$padY + $fontHeight / 2 - $barHeight / 2}]
 		set y2 [expr {$y1 + $barHeight}]
-		foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+		foreach attrib $barAttribs title $barTitles {
 			if {!$show($title)} continue
 			$canvas coords border1-$attrib $x $y2 $x $y1 $barRight $y1
 			$canvas coords border2-$attrib $barRight $y1 $barRight $y2 $x $y2
@@ -475,7 +511,7 @@ proc NSProgressCanvas::ArrangeWide {oop} {
 
 		# Bars
 		set y [expr {$padY + $fontHeight / 2 - $barHeight / 2 + 1}]
-		foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+		foreach attrib $barAttribs title $barTitles {
 			set progId [Info $oop progId,$attrib]
 			set frame [NSProgress::Info $progId frame]
 			if {!$show($title)} {
@@ -537,9 +573,12 @@ proc NSProgressCanvas::ArrangeTall {oop} {
 		set padY 0
 	}
 
+	set barAttribs [BarAttribs]
+	set barTitles [BarTitles]
+
 	# Count visible rows
 	set count 0
-	foreach title {HP SP FD WT} {
+	foreach title $barTitles {
 		set show($title) [Value progress,show$title]
 		if {$show($title)} {
 			incr count
@@ -556,7 +595,7 @@ proc NSProgressCanvas::ArrangeTall {oop} {
 	# Calculate the width of the titles
 	set titlePadX 2
 	set titleWidth 0
-	foreach title {HP SP FD WT} {
+	foreach title $barTitles {
 		if {!$show($title)} continue
 		set twidth [font measure $font [mc $title]]
 		if {$twidth > $titleWidth} {
@@ -582,7 +621,7 @@ proc NSProgressCanvas::ArrangeTall {oop} {
 		set stateCur hidden
 		set stateMax hidden
 	}
-	foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+	foreach attrib $barAttribs title $barTitles {
 		if {$show($title)} {
 			$canvas itemconfigure $attrib-cur -state $stateCur
 			$canvas itemconfigure $attrib-max -state $stateMax
@@ -621,7 +660,7 @@ proc NSProgressCanvas::ArrangeTall {oop} {
 
 	# Titles
 	set y2 $padY
-	foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+	foreach attrib $barAttribs title $barTitles {
 		if {!$show($title)} continue
 		$canvas coords title-$attrib $titlePadX [incr y2 $fontHeight]
 		if {$showBars && $showNumbers} {
@@ -633,7 +672,7 @@ proc NSProgressCanvas::ArrangeTall {oop} {
 	if {$showNumbers && $showBars} {
 		set x [expr {$width - $titlePadX}]
 		set y2 $padY
-		foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+		foreach attrib $barAttribs title $barTitles {
 			if {!$show($title)} continue
 			if {$showMax} {
 				$canvas coords $attrib-max $x [incr y2 $fontHeight]
@@ -648,7 +687,7 @@ proc NSProgressCanvas::ArrangeTall {oop} {
 	} elseif {$showNumbers} {
 		set x [expr {$width - $titlePadX}] 
 		set y2 $padY
-		foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+		foreach attrib $barAttribs title $barTitles {
 			if {!$show($title)} continue
 			if {$showMax} {
 				$canvas coords $attrib-max $x [incr y2 $fontHeight]
@@ -672,7 +711,7 @@ proc NSProgressCanvas::ArrangeTall {oop} {
 			incr y1 $fontHeight
 		}
 		set y2 [expr {$y1 + $barHeight}]
-		foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+		foreach attrib $barAttribs title $barTitles {
 			if {!$show($title)} continue
 			$canvas coords border1-$attrib $x $y2 $x $y1 $barRight $y1
 			$canvas coords border2-$attrib $barRight $y1 $barRight $y2 $x $y2
@@ -689,7 +728,7 @@ proc NSProgressCanvas::ArrangeTall {oop} {
 		if {$showNumbers} {
 			incr y $fontHeight
 		}
-		foreach attrib {hitpoints mana food weight} title {HP SP FD WT} {
+		foreach attrib $barAttribs title $barTitles {
 			set progId [Info $oop progId,$attrib]
 			set frame [NSProgress::Info $progId frame]
 			if {!$show($title)} {
@@ -771,7 +810,7 @@ proc NSProgressCanvas::NeededWidth {oop} {
 			# Calculate the width of the titles
 			set titlePadX 2
 			set titleWidth 0
-			foreach title {HP SP FD WT} {
+			foreach title [BarTitles] {
 				if {![Value progress,show$title]} continue
 				set twidth [font measure $font [mc $title]]
 				if {$twidth > $titleWidth} {
@@ -810,7 +849,7 @@ proc NSProgressCanvas::NeededWidth {oop} {
 
 proc NSProgressCanvas::Set {oop} {
 
-	foreach attrib {hitpoints mana food} {
+	foreach attrib [PyAttribs] {
 		Update_HP_SP_FD $oop $attrib {*}[angband player $attrib]
 	}
 
@@ -906,7 +945,7 @@ proc NSProgressCanvas::ContextMenu {oop menu x y} {
 	}
 
 	set mShow [menu $menu.mShow -tearoff 0]
-	foreach what {HP SP FD WT} {
+	foreach what [BarTitles] {
 		Info $oop show$what [Value progress,show$what]
 		$mShow add checkbutton -label [mc show$what] \
 			-variable ::NSProgressCanvas($oop,show$what) \
@@ -955,9 +994,11 @@ proc NSProgressCanvas::CanvasFeedbackCmd {oop info action} {
 	}
 
 	switch -- $info {
+		chi -
 		food -
 		hitpoints -
 		mana {
+			set desc(chi) "chi"
 			set desc(food) "food level"
 			set desc(hitpoints) "hit points"
 			set desc(mana) "spell points"

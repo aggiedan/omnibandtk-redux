@@ -190,8 +190,13 @@ proc NSMindcraftWindow::InitWindow {oop} {
 		$tree style layout s$C eTxt -padx 6
 	}
 	$tree column configure 0 -text [mc Name]
-	$tree column configure 1 -text [mc Level] -justify right
-	$tree column configure 2 -text [mc Mana] -justify right
+	if {[variant CTHANGBANDTK]} {
+		$tree column configure 1 -text [mc Skill] -justify right
+		$tree column configure 2 -text [mc Chi] -justify right
+	} else {
+		$tree column configure 1 -text [mc Level] -justify right
+		$tree column configure 2 -text [mc Mana] -justify right
+	}
 	$tree column configure 3 -text [mc Fail] -justify right
 	$tree column configure 4 -text [mc Comment]
 

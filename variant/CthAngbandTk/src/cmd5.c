@@ -25,6 +25,8 @@ extern void cth_info_add(cptr line);
 extern void cth_info_add_row(char key, int ncols, ...);
 extern void cth_info_show(cptr title);
 extern void cth_hide_term_info(void);
+extern void cth_choice_show(cptr title);
+extern void cth_choice_hide(void);
 #endif
 
 
@@ -434,11 +436,22 @@ int get_cantrip(int *sn, int sval)
 		I2A(0), I2A(num - 1));
 
 #ifdef TNB
-	/* Automatically show the Tk list window */
-	redraw = TRUE;
-	Term_save();
-	print_cantrips(spells, num, 1, 20);
-	cth_info_show("Hedge Cantrips");
+	if (storedata.shopping)
+	{
+		/* Inside a store: show the modal list window over the store */
+		redraw = TRUE;
+		Term_save();
+		print_cantrips(spells, num, 1, 20);
+		cth_info_show("Hedge Cantrips");
+	}
+	else
+	{
+		/* List cantrips inline in the Choice Window (just like spells) */
+		Term_save();
+		print_cantrips(spells, num, 1, 20);
+		Term_load();
+		cth_choice_show("Hedge Cantrips");
+	}
 #endif
 
 	/* Get a spell from the user */
@@ -532,6 +545,7 @@ int get_cantrip(int *sn, int sval)
 
 #ifdef TNB
 	inkey_flags = 0;
+	if (!storedata.shopping) cth_choice_hide();
 	if (redraw) { Term_load(); cth_hide_term_info(); }
 #else /* TNB */
 	/* Restore the screen */
@@ -718,11 +732,11 @@ static int get_favour(int *sn, int spirit,int sphere)
 		I2A(0), I2A(num - 1));
 
 #ifdef TNB
-	/* Automatically show the Tk list window */
-	redraw = TRUE;
+	/* List favours inline in the Choice Window (just like spells) */
 	Term_save();
 	print_favours(spells, num, 1, 20, sphere);
-	cth_info_show("Spirit Favours");
+	Term_load();
+	cth_choice_show("Spirit Favours");
 #endif
 
 	/* Get a spell from the user */
@@ -816,6 +830,7 @@ static int get_favour(int *sn, int spirit,int sphere)
 
 #ifdef TNB
 	inkey_flags = 0;
+	if (!storedata.shopping) cth_choice_hide();
 	if (redraw) { Term_load(); cth_hide_term_info(); }
 #else /* TNB */
 	/* Restore the screen */
@@ -1039,11 +1054,22 @@ int get_spirit(int *sn, cptr prompt, bool call)
 		I2A(0), I2A(total - 1), prompt);
 
 #ifdef TNB
-	/* Automatically show the Tk Spirits window */
-	redraw = TRUE;
-	Term_save();
-	print_spirits(valid_spirits, total, 1, 20);
-	cth_info_show("Spirits");
+	if (storedata.shopping)
+	{
+		/* Inside a Temple: show the modal list window over the store */
+		redraw = TRUE;
+		Term_save();
+		print_spirits(valid_spirits, total, 1, 20);
+		cth_info_show("Spirits");
+	}
+	else
+	{
+		/* List spirits inline in the Choice Window (just like spellbooks) */
+		Term_save();
+		print_spirits(valid_spirits, total, 1, 20);
+		Term_load();
+		cth_choice_show("Spirits");
+	}
 #endif
 
 	/* Get a spell from the user */
@@ -1117,6 +1143,7 @@ int get_spirit(int *sn, cptr prompt, bool call)
 
 #ifdef TNB
 	inkey_flags = 0;
+	if (!storedata.shopping) cth_choice_hide();
 	if (redraw) { Term_load(); cth_hide_term_info(); }
 #else /* TNB */
 	/* Restore the screen */
@@ -4381,19 +4408,36 @@ static int get_mindcraft_power(int *sn)
     strnfmt(out_val, 78, "(%^ss %c-%c, *=List, ESC=exit) Use which %s? ",
 		p, I2A(0), I2A(num - 1), p);
 
+#ifdef TNB
+	Bind_Choose(KEYWORD_CHOOSE_MINDCRAFT + 1, 0, TRUE);
+#endif /* TNB */
+
 	/* Get a spell from the user */
-	while (!flag && get_com(out_val, &choice))
+	while (!flag)
 	{
+		bool okay;
+#ifdef TNB
+		inkey_flags = (INKEY_MINDCRAFT);
+#endif /* TNB */
+		okay = get_com(out_val, &choice);
+#ifdef TNB
+		inkey_flags = 0;
+#endif /* TNB */
+		if (!okay) break;
+
 		/* Request redraw */
         if ((choice == ' ') || (choice == '*') || (choice == '?'))
 		{
             /* Show the list */
 			if (!redraw)
 			{
-                char psi_desc[80];
-
 				/* Show list */
 				redraw = TRUE;
+
+#ifdef TNB
+				angtk_eval("angband_display", "mindcraft", "show", NULL);
+#else /* TNB */
+                char psi_desc[80];
 
 				/* Save the screen */
 				Term_save();
@@ -4402,9 +4446,6 @@ static int get_mindcraft_power(int *sn)
 			    prt("", y, x);
 			    put_str("Name", y, x + 5);
 			    put_str("Sk  Chi Fail Info", y, x + 35);
-#ifdef TNB
-			    cth_info_begin_cols("{Name left} {Skill right} {Chi right} {Fail right} {Info left}");
-#endif
 
 			    /* Dump the spells */
 			    for (i = 0; i < MAX_MINDCRAFT_POWERS; i++)
@@ -4447,24 +4488,11 @@ static int get_mindcraft_power(int *sn)
                         I2A(i), spell.name,
                         spell.min_lev*2, spell.mana_cost, chance, comment);
                     prt(psi_desc, y + i + 1, x);
-#ifdef TNB
-                    {
-                        char sk_buf[16], chi_buf[16], fail_buf[16];
-                        cptr trimmed = comment;
-                        while (*trimmed == ' ') trimmed++;
-                        sprintf(sk_buf, "%d", spell.min_lev * 2);
-                        sprintf(chi_buf, "%d", spell.mana_cost);
-                        sprintf(fail_buf, "%d%%", chance);
-                        cth_info_add_row(I2A(i), 5, spell.name, sk_buf, chi_buf, fail_buf, trimmed);
-                    }
-#endif
 				}
 
 			    /* Clear the bottom line */
 			    prt("", y + i + 1, x);
-#ifdef TNB
-			    cth_info_show("Mindcrafting Powers");
-#endif
+#endif /* TNB */
 			}
 
 			/* Hide the list */
@@ -4473,11 +4501,12 @@ static int get_mindcraft_power(int *sn)
 				/* Hide list */
 				redraw = FALSE;
 
+#ifdef TNB
+				angtk_eval("angband_display", "mindcraft", "hide", NULL);
+#else /* TNB */
 				/* Restore the screen */
 				Term_load();
-#ifdef TNB
-				cth_hide_term_info();
-#endif
+#endif /* TNB */
 			}
 
 	    /* Redo asking */
@@ -4526,7 +4555,8 @@ static int get_mindcraft_power(int *sn)
 
 #ifdef TNB
 	inkey_flags = 0;
-	if (redraw) { Term_load(); cth_hide_term_info(); }
+	Bind_Choose(KEYWORD_CHOOSE_MINDCRAFT + 1, 0, FALSE);
+	if (redraw) angtk_eval("angband_display", "mindcraft", "hide", NULL);
 #else /* TNB */
 	/* Restore the screen */
 	if (redraw) Term_load();

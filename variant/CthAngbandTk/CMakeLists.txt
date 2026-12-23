@@ -24,6 +24,8 @@ SET_PROPERTY (
      ZANGBANDTK
      CTHANGBANDTK
      TNB
+     ALLOW_BORG
+     BORG_TK
      ${SDL_CFLAGS}
      ${TREECTRL_CFLAGS}
 )
@@ -51,7 +53,14 @@ SET_TARGET_PROPERTIES (cthangbandtk_library
 	PROPERTIES
 	OUTPUT_NAME angband
 	PREFIX ""
+	LINK_INTERFACE_LIBRARIES ""
 )
+IF (MINGW OR CYGWIN)
+    SET_TARGET_PROPERTIES (cthangbandtk_library
+		PROPERTIES
+		LINK_FLAGS ${CMAKE_CURRENT_SOURCE_DIR}/angband.def
+	)
+ENDIF (MINGW OR CYGWIN)
 
 TARGET_LINK_LIBRARIES (cthangbandtk_library
     common
@@ -66,3 +75,5 @@ INSTALL (
 	TARGETS cthangbandtk_library
 	RUNTIME DESTINATION variant/CthAngbandTk
 )
+
+ADD_SUBDIRECTORY (borg)

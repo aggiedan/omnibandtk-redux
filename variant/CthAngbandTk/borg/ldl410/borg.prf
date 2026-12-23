@@ -1,0 +1,33 @@
+# LDLBorg configuration for CthAngbandTk 4.1.0
+# Copyright (c) 2026 Dan Luera (LDLBorg)
+#
+# Format: key = value (keep a single space after '=')
+# All numeric thresholds and booleans below are tunable by hand or via scripts/borg-evolve.ps1.
+
+# Survival thresholds (percentage of max HP/SP, 0-100)
+heal_hp_pct = 60
+escape_hp_pct = 30
+retreat_hp_pct = 50
+rest_hp_pct = 90
+rest_sp_pct = 70
+max_monster_hp_pct = 80
+avoid_uniques_below_hp = 50
+
+# Food & light thresholds
+food_eat_threshold = 2500
+
+# Exploration & diving thresholds
+dive_min_turns = 2000
+max_dive_depth = 10
+hp_per_depth = 15
+target_heal_potions = 7
+target_escape_scrolls = 2
+monster_chase_range = 10
+item_chase_range = 10
+
+# Behavior toggles (TRUE or FALSE)
+borg_plays_risky = FALSE
+borg_fight_sleeping = FALSE
+borg_open_doors = TRUE
+borg_pickup_loot = TRUE
+borg_auto_equip = TRUE

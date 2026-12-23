@@ -1,0 +1,115 @@
+# LDLBorg birth policy (read by borg9.c at every respawn)
+#
+# The borg rolls a new character IN PLACE (same savefile) when it dies during
+# an automated evolution run.  This file decides WHAT character it rolls.
+#
+#   POINT_BASED 1                    2.9.3 point-buy: base stats 10..18, 48 points,
+#                                    each unspent point = 100 gold
+#   GOLD <w>                         utility per unspent point
+#   STATW <Class> STR INT WIS DEX CON CHR
+#                                    utility per stat_ind (0..37) of the FINAL stat,
+#                                    i.e. AFTER race + class adjustments.  Because the
+#                                    optimiser scores final stats, it automatically
+#                                    leverages class/race bonuses and the 18/xx tiers.
+#   BLOW <Class> <w>                 utility per melee blow at clevel 1 (computed with
+#                                    the real blows table + class starting weapon)
+#   MIN <Class> <STAT> <value>       hard floor on a FINAL stat, e.g. 18/50
+#   COMBO <Race> <Class> <w>         relative selection weight for a race/class pair
+#   COMBO_DEFAULT <w>                weight for legal pairs not listed (0 = never)
+#
+# The STATW / BLOW / MIN / GOLD rules are hand-seeded priors that the meta
+# reviewer (LLM) may refine.  The AUTO-COMBO block is rewritten by
+# scripts/borg-meta.ps1 from the lineage ledger (engine score of every
+# character that has lived), using an upper-confidence bandit so promising
+# but under-sampled combinations still get explored.
+#
+# Race names:  Human Half-Elf Elf Hobbit Gnome Dwarf Half-Orc Half-Troll Dunadan High-Elf
+# Class names: Warrior Mage Priest Rogue Ranger Paladin
+
+POINT_BASED 1
+GOLD 0.25
+
+#     Class    STR  INT  WIS  DEX  CON  CHR
+STATW Warrior  3.0  0.0  0.3  2.5  3.0  0.0
+STATW Mage     1.6  5.6  0.0  2.7  2.9  0.0
+STATW Priest   1.6  0.0  4.2  1.1  2.1  0.0
+STATW Rogue    2.1  2.1  0.0  3.1  2.1  0.0
+STATW Ranger   2.1  2.1  0.0  3.1  2.1  0.0
+STATW Paladin  3.1  0.0  2.1  2.1  3.1  0.0
+
+BLOW Warrior 20
+BLOW Mage 3.0
+BLOW Priest 4.5
+BLOW Rogue 12
+BLOW Ranger 8
+BLOW Paladin 15
+
+# Casters must be able to cast reliably from level 1
+MIN Mage INT 18/10
+MIN Priest WIS 18/10
+
+COMBO_DEFAULT 1.6
+
+# BEGIN AUTO-COMBO (managed by scripts/borg-meta.ps1 -- do not hand-edit)
+# updated 2026-12-23T02:47:37 from 500 lineage observations (peak-aware UCB explore=0.6 tau=0.5)
+COMBO High-Elf Paladin 1
+COMBO Gnome Ranger 1
+COMBO Dwarf Rogue 1
+COMBO Dwarf Mage 1
+COMBO Hobbit Priest 1
+COMBO Elf Paladin 1
+COMBO Hobbit Paladin 1
+COMBO Hobbit Ranger 1
+COMBO Dwarf Ranger 1
+COMBO Half-Troll Rogue 1
+COMBO Half-Troll Mage 1
+COMBO Half-Troll Paladin 1
+COMBO Half-Troll Ranger 1
+COMBO Half-Orc Mage 1
+COMBO Dwarf Paladin 1
+COMBO Half-Orc Paladin 1
+COMBO Half-Orc Ranger 1
+COMBO Gnome Paladin 1
+COMBO Half-Elf Ranger 1
+COMBO Human Warrior 0.567
+COMBO Human Ranger 0.303
+COMBO Dunadan Ranger 0.256
+COMBO Half-Elf Warrior 0.227
+COMBO Dunadan Warrior 0.197
+COMBO Half-Troll Warrior 0.194
+COMBO Elf Ranger 0.175
+COMBO Gnome Priest 0.171
+COMBO Half-Elf Paladin 0.17
+COMBO Hobbit Mage 0.165
+COMBO High-Elf Mage 0.162
+COMBO Hobbit Warrior 0.152
+COMBO Dunadan Priest 0.151
+COMBO Half-Troll Priest 0.15
+COMBO Elf Rogue 0.15
+COMBO Dunadan Mage 0.15
+COMBO Human Mage 0.15
+COMBO Human Priest 0.15
+COMBO High-Elf Rogue 0.15
+COMBO High-Elf Ranger 0.15
+COMBO Half-Orc Priest 0.15
+COMBO High-Elf Priest 0.15
+COMBO Dunadan Rogue 0.15
+COMBO Dunadan Paladin 0.15
+COMBO High-Elf Warrior 0.15
+COMBO Half-Elf Rogue 0.15
+COMBO Dwarf Priest 0.15
+COMBO Half-Elf Mage 0.15
+COMBO Half-Elf Priest 0.15
+COMBO Elf Warrior 0.15
+COMBO Gnome Rogue 0.15
+COMBO Gnome Mage 0.15
+COMBO Dwarf Warrior 0.15
+COMBO Elf Priest 0.15
+COMBO Human Paladin 0.15
+COMBO Human Rogue 0.15
+COMBO Hobbit Rogue 0.15
+COMBO Gnome Warrior 0.15
+COMBO Half-Orc Warrior 0.15
+COMBO Half-Orc Rogue 0.15
+COMBO Elf Mage 0.15
+# END AUTO-COMBO

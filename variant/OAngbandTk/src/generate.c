@@ -17,6 +17,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* TNB */
 
 
 
@@ -7221,6 +7222,12 @@ void generate_cave(void)
 	num_trap_on_level = 0;
 	num_glyph_on_level = 0;
 	number_of_thefts_on_level = 0;
+
+#ifdef TNB
+	g_cave_hgt = DUNGEON_HGT;
+	g_cave_wid = DUNGEON_WID;
+	angtk_cave_generated();
+#endif /* TNB */
 }
 
 

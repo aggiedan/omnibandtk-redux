@@ -251,13 +251,18 @@ proc NSCharInfoCanvas::InitLayout {oop} {
 		set rowX $row1
 		incr row2
 	}
+	if {[variant CTHANGBANDTK]} {
+		incr row2
+	}
 
 	set labelList {
 		"Name"
 		"Sex"
 		"Race"
 		"Class"
-		"Title"
+	}
+	if {![variant CTHANGBANDTK]} {
+		lappend labelList "Title"
 	}
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
 		lappend labelList \
@@ -282,6 +287,9 @@ proc NSCharInfoCanvas::InitLayout {oop} {
 		lappend labelList \
 			HP \
 			SP
+	}
+	if {[variant CTHANGBANDTK]} {
+		lappend labelList CH
 	}
 	lappend labelList \
 		Maximize \
@@ -380,7 +388,9 @@ proc NSCharInfoCanvas::InitLayout {oop} {
 		sex
 		race
 		class
-		title
+	}
+	if {![variant CTHANGBANDTK]} {
+		lappend tagList title
 	}
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
 		lappend tagList \
@@ -406,6 +416,9 @@ proc NSCharInfoCanvas::InitLayout {oop} {
 		lappend tagList \
 			*hp \
 			*sp
+	}
+	if {[variant CTHANGBANDTK]} {
+		lappend tagList *ch
 	}
 	lappend tagList \
 		maximize \
@@ -796,7 +809,11 @@ proc NSCharInfoCanvas::SetInfo {oop} {
 
 	set canvas [Info $oop canvas]
 
-	set attribs {name sex race class title}
+	if {[variant CTHANGBANDTK]} {
+		set attribs {name sex race class}
+	} else {
+		set attribs {name sex race class title}
+	}
 	foreach attrib $attribs {
 		$canvas itemconfigure $attrib -text [angband player $attrib] \
 			-fill [Value TERM_L_BLUE]
@@ -830,6 +847,21 @@ proc NSCharInfoCanvas::SetInfo {oop} {
 		set fill [Value TERM_L_RED]
 	}
 	$canvas itemconfigure *sp -text "$cur/$max" -fill $fill
+
+	if {[variant CTHANGBANDTK]} {
+		# Chi
+		set info [angband player chi]
+		set cur [lindex $info 0]
+		set max [lindex $info 1]
+		if {$cur >= $max} {
+			set fill [Value TERM_L_BLUE]
+		} elseif {$cur > ($max * $hitpoint_warn) / 10} {
+			set fill [Value TERM_YELLOW]
+		} else {
+			set fill [Value TERM_L_RED]
+		}
+		$canvas itemconfigure *ch -text "$cur/$max" -fill $fill
+	}
 
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
 		set attribs {age height weight social_class}
@@ -1082,8 +1114,14 @@ proc NSCharInfoCanvas::WipeInfo {oop} {
 	}
 	if {[variant ZANGBANDTK]} {
 		lappend tags \
-			name sex race class title realm1 realm2 patron \
+			name sex race class realm1 realm2 patron \
 			age height weight social_class *hp *sp maximize preserve
+		if {![variant CTHANGBANDTK]} {
+			lappend tags title
+		}
+	}
+	if {[variant CTHANGBANDTK]} {
+		lappend tags *ch
 	}
 
 	lappend tags \

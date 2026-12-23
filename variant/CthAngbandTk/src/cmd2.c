@@ -19,6 +19,8 @@ extern void cth_info_add(cptr line);
 extern void cth_info_add_row(char key, int ncols, ...);
 extern void cth_info_show(cptr title);
 extern void cth_hide_term_info(void);
+extern void cth_choice_show(cptr title);
+extern void cth_choice_hide(void);
 #endif
 
 extern void fetch(int dir, int wgt, bool require_los);
@@ -3942,6 +3944,18 @@ void do_cmd_racial_power(void)
     strnfmt(out_val, 78, "(Powers %c-%c, *=List, ESC=exit) Use which ability? ",
         I2A(0), I2A(num - 1));
 
+#ifdef TNB
+	{
+		int ctr;
+		cth_info_begin_cols("{Ability left}");
+		for (ctr = 0; ctr < num; ctr++)
+		{
+			cth_info_add_row(I2A(ctr), 1, power_desc[ctr]);
+		}
+		cth_choice_show("Racial & Mutation Powers");
+	}
+#endif /* TNB */
+
 	/* Get a spell from the user */
 	while (!flag && get_com(out_val, &choice))
 	{
@@ -4042,6 +4056,10 @@ void do_cmd_racial_power(void)
 		flag = TRUE;
 	}
 
+
+#ifdef TNB
+	cth_choice_hide();
+#endif /* TNB */
 
 	/* Restore the screen */
 	if (redraw)

@@ -456,29 +456,12 @@ Setting show_choices 0
 proc NSChoiceWindow::GeometryCmd {oop} {
 
 	set win [Info $oop win]
-	set winMain [Window main]
-	set spacing [Global WindowSpacing]
 
-	scan [ScreenArea] "%d %d %d %d" waLeft waTop waRight waBottom
-	set waHeight [expr {$waBottom - $waTop}]
-	set waWidth [expr {$waRight - $waLeft}]
+	DefaultLayoutMetrics m
+	set width [NSToplevel::ContentWidth $win $m(choiceW)]
+	set height [NSToplevel::ContentHeight $win $m(choiceH)]
 
-	set x [expr {[NSToplevel::FrameLeft $winMain] +
-		[NSToplevel::TotalWidth $winMain] / 2}]
-	set width [NSToplevel::ContentWidth $win \
-		[expr {[NSToplevel::TotalWidth $winMain] / 2}]]
-
-	set y [expr {[NSToplevel::FrameBottom $winMain] + $spacing}]
-	if {$waBottom - $y < 100} {
-		set y [expr {$waBottom - 100}]
-		set height [NSToplevel::ContentHeight $win 100]
-	} elseif {($y + [NSToplevel::TotalHeight $win]) < $waBottom} {
-		set height [winfo height $win]
-	} else {
-		set height [expr {$waBottom - [NSToplevel::FrameBottom $winMain]}]
-		set height [NSToplevel::ContentHeight $win $height]
-	}
-	return ${width}x$height+$x+$y
+	return ${width}x$height+$m(choiceX)+$m(choiceY)
 }
 
 # NSChoiceWindow::Close --
@@ -1684,6 +1667,76 @@ proc NSChoiceWindow::hook_cmd_pet {oop message args} {
 	return
 }
 
+proc NSChoiceWindow::hook_cth_choice {oop message args} {
+
+	switch -- $message {
+
+		open {
+		}
+
+		fresh {
+			SetList $oop
+		}
+
+		close {
+		}
+
+		title {
+			return [Global cth_choice,title]
+		}
+
+		set_list {
+
+			set textBox [Info $oop text]
+			set title [Global cth_choice,title]
+			set rows [Global cth_choice,rows]
+
+			NSModule::LoadIfNeeded NSInfoWindow
+
+			set idx 0
+			foreach row $rows {
+				set key [lindex $row 0]
+				set name [string trim [lindex $row 1]]
+				if {$title eq "Racial & Mutation Powers"} {
+					if {[regexp {^(.+?)\s+\(.+\)$} $name -> shortName]} {
+						set name [string trim $shortName]
+					}
+				}
+				set color [NSInfoWindow::RowColor $title $row]
+
+				NewListItem $oop $key $name $color $idx $key
+				incr idx
+			}
+
+			# Delete trailing newline
+			if {$idx > 0} {
+				$textBox delete "end - 1 chars"
+			}
+		}
+
+		invoke {
+
+			if {![Info $oop choosing]} return
+			lassign $args idx key
+			angband keypress $key
+		}
+
+		highlight_ok {
+			return 1
+		}
+
+		highlight {
+			if {![Info $oop choosing]} return
+			lassign $args idx key
+			set rowData [lindex [Global cth_choice,rows] $idx]
+			NSModule::LoadIfNeeded NSInfoWindow
+			NSInfoWindow::RecallRow [Global cth_choice,title] $rowData [Global cth_choice,cols]
+		}
+	}
+
+	return
+}
+
 proc NSChoiceWindow::hook_mindcraft {oop message args} {
 
 	switch -- $message {
@@ -2029,7 +2082,7 @@ proc NSChoiceWindow::hook_spell {oop message args} {
 
 proc NSChoiceWindow::Choose {oop what show args} {
 
-	if {[lsearch -exact [list cmd_pet ele_attack item mindcraft power spell] \
+	if {[lsearch -exact [list cmd_pet cth_choice ele_attack item mindcraft power spell] \
 		$what] == -1} return
 
 	Info $oop choosing $show
@@ -2044,6 +2097,9 @@ proc NSChoiceWindow::Choose {oop what show args} {
 	switch -- $what {
 		cmd_pet {
 			SetHook $oop hook_cmd_pet
+		}
+		cth_choice {
+			SetHook $oop hook_cth_choice
 		}
 		ele_attack {
 			SetHook $oop hook_ele_attack

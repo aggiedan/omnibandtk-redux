@@ -1262,6 +1262,58 @@ charms, and combat skills."
 luck, and whatever gear they can find to survive the Dreamlands."
 }
 
+if {[variant D11ANGBANDTK]} {
+::msgcat::mcset $loc D_Drow\
+"Drow are dark elves of the Underdark, agile and gifted in arcane magic\
+with innate resistance to darkness and special Drow powers that grow\
+stronger as they gain experience."
+::msgcat::mcset $loc D_Drider\
+"Driders are fearsome half-drow, half-spider creatures of the Underdark,\
+combining formidable physical toughness and combat prowess with magical\
+aptitude."
+::msgcat::mcset $loc D_Svirfneblin\
+"Svirfneblin are deep gnomes of the Underdark, stealthy and perceptive\
+subterranean folk with strong magical resistance and sharp minds."
+::msgcat::mcset $loc D_Warrior-Mage\
+"A Warrior-Mage blends martial combat skill with arcane spellcasting,\
+capable of fighting effectively in melee while supporting themselves with\
+offensive and utility magic."
+::msgcat::mcset $loc D_Shamane\
+"A Shamane channels divine prayers and spiritual power, balancing healing,\
+protection, and smiting magic with solid survivability in the dungeon."
+}
+
+if {[variant EYANGBANDTK]} {
+::msgcat::mcset $loc D_Grippli "Small, nimble, and quick. Perfect for thieves and bards."
+::msgcat::mcset $loc D_Lizardman "Large and tough, with a natural affinity for spellswords."
+::msgcat::mcset $loc D_Rattikin "Agile and swift, with a keen mind for mystic arts."
+::msgcat::mcset $loc D_Felpurr "Graceful and curious, with a touch of magic in their step."
+::msgcat::mcset $loc D_Ursa "Powerful and resilient, with a strong connection to the earth."
+::msgcat::mcset $loc D_Vargr "Wily and cunning, with a natural talent for spellswords."
+::msgcat::mcset $loc D_Kyrrus "Ethereal and otherworldly, with a deep understanding of mystic arts."
+::msgcat::mcset $loc D_Angel "Radiant and benevolent, with a powerful connection to the divine."
+::msgcat::mcset $loc D_Demon "Malevolent and powerful, with a dark affinity for spellswords."
+::msgcat::mcset $loc D_Thief "Quick and agile, with a sharp mind for picking locks and stealing."
+::msgcat::mcset $loc D_Spellsword "Strong and disciplined, with a focus on offensive magic."
+::msgcat::mcset $loc D_Mystic "Wise and contemplative, with a deep understanding of arcane magic."
+::msgcat::mcset $loc D_Bard "Charismatic and persuasive, with a talent for inspiring and enchanting."
+}
+
+if {[variant DRANGBANDTK]} {
+::msgcat::mcset $loc D_Pixie "Small, agile, and magically inclined, with natural stealth and levitation."
+::msgcat::mcset $loc {D_Crystal Dragon} "A shimmering dragon with crystalline scales, shard breath, and six ring slots instead of armor."
+::msgcat::mcset $loc {D_Copper Dragon} "A clever metallic dragon with copper scales, acid breath, and six ring slots instead of armor."
+::msgcat::mcset $loc {D_Bronze Dragon} "A stalwart metallic dragon with bronze scales, confusion breath, and six ring slots instead of armor."
+::msgcat::mcset $loc {D_Gold Dragon} "A radiant dragon with golden scales, sound breath, and six ring slots instead of armor."
+::msgcat::mcset $loc {D_Pseudo Dragon} "A small, nimble dragon with flight, magical breath attacks, and six ring slots instead of armor."
+::msgcat::mcset $loc {D_Multi-Hued Dragon} "A legendary chromatic dragon wielding elemental breaths and six ring slots instead of armor."
+::msgcat::mcset $loc {D_Red Dragon} "A fierce dragon with crimson scales, fiery breath, and six ring slots instead of armor."
+::msgcat::mcset $loc {D_White Dragon} "A frost-scaled dragon with chilling cold breath and six ring slots instead of armor."
+::msgcat::mcset $loc {D_Blue Dragon} "A storm-scaled dragon with crackling lightning breath and six ring slots instead of armor."
+::msgcat::mcset $loc {D_Green Dragon} "A venomous dragon with emerald scales, toxic poison breath, and six ring slots instead of armor."
+::msgcat::mcset $loc D_Wizard "An arcane spellcaster with deep mastery of magic and powerful offensive spells."
+}
+
 # Misc prompts in the character info window
 ::msgcat::mcset $loc prompt-name "Enter a name for your character:"
 ::msgcat::mcset $loc prompt-finish "Type 's' to restart, Escape to accept"

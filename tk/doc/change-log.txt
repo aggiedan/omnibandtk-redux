@@ -3079,3 +3079,35 @@ AnimebandTk 0.6.1r1, CthAngbandTk 4.1.0r1, KAngbandTk 2.9.3r1, OAngbandTk
 1.1.0r1, ZAngbandTk 2.6.2r1, and ZAngbandTk-2.4.0 2.4.0r6) on Tcl/Tk 8.6.18
 + SDL3/SDL3_mixer, with updated Choose Variant and About screens.
 .stop
+
+.date Wed Dec 16 22:00:00 -0600 2026
+.type fix
+OmnibandTk Redux v0.3.2-beta: wired SND_* audio hooks across CthAngbandTk,
+AnimebandTk, OAngbandTk, and ZAngbandTk; added Tk keymap prefs, real savefile
+browser parsing, Shaman spirit banners and multi-column NSInfoWindow UI,
+Hall of Fame MM/DD/YYYY formatting, and Tombstone race fallback.
+.stop
+
+.date Thu Dec 17 22:00:00 -0600 2026
+.type fix
+OmnibandTk Redux v0.3.3-beta: added CthAngbandTk Chi HUD bar and inline
+Choice Window support for Mindcrafting/Hedge/Shaman/Racial powers, fixed
+Micro Map and Big Map panning across level transitions in CthAngbandTk,
+AnimebandTk, OAngbandTk, and ZAngbandTk, and added a Point Buy Reset button.
+.stop
+
+.date Mon Dec 21 20:00:00 -0600 2026
+.type feature
+Ported D11Angband 1.1.0 (variant/D11AngbandTk/, version 1.1.0r1), Discband
+0.0.5 (variant/DiscbandTk/, version 0.0.5r1), and EyAngband 0.5.2
+(variant/EyAngbandTk/, version 0.5.2r1) with full TNB hooks, tileset mappings,
+birth descriptions, and Tk keymap preferences.
+.stop
+
+.date Tue Dec 22 23:55:00 -0600 2026
+.type feature
+Ported DrAngband 2.9.9 (variant/DrangbandTk/, version 2.9.9r1; by Aaron
+Mandelbaum, Tom Morton, and Dr. Andrew White) with 10 playable dragon races,
+Pixie/Yeek races, Wizard class, tnb-drang.c adapter, 58/58 TNB hooks, Tk
+keymap preferences, and updated About/help docs (11 playable variants total).
+.stop

@@ -1284,5 +1284,7 @@ void generate_cave(void)
 	/* Remember when this level was "created" */
 	old_turn = turn;
 
+	g_cave_hgt = max_hgt - min_hgt; /* TNB */
+	g_cave_wid = max_wid - min_wid; /* TNB */
 	angtk_cave_generated(); /* TNB */
 }

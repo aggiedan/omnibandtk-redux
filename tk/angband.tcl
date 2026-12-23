@@ -95,6 +95,19 @@ proc angband_display {window action args} {
 
 		switch -- $window {
 
+			cth_choice {
+				if {[Value choicewindow,show]} {
+					if {[info exists ::Global(choice,oop)]} {
+						NSChoiceWindow::Choose [Global choice,oop] cth_choice 0
+					}
+				} elseif {[Value recall,show]} {
+					if {[info exists ::Global(recall,oop)]} {
+						NSRecall::Choose [Global recall,oop] cth_choice 0
+					}
+				}
+				return
+			}
+
 			floor -
 			inven -
 			equip {
@@ -328,6 +341,23 @@ if {[Global borg,active]} return
 					wm title [Window highscore] [lindex $args 0]
 					set args {}
 				}
+			}
+
+			cth_choice {
+if {[Global borg,active]} return
+				Global cth_choice,title [lindex $args 0]
+				Global cth_choice,rows [lindex $args 1]
+				Global cth_choice,cols [lindex $args 2]
+				if {[Value choicewindow,show]} {
+					if {[info exists ::Global(choice,oop)]} {
+						NSChoiceWindow::Choose [Global choice,oop] cth_choice 1
+					}
+				} elseif {[Value recall,show]} {
+					if {[info exists ::Global(recall,oop)]} {
+						NSRecall::Choose [Global recall,oop] cth_choice 1
+					}
+				}
+				return
 			}
 
 			info {
@@ -755,6 +785,9 @@ proc angband_borg {command} {
 		postinit {
 			NSBorg::Initialize
 			Global borg,initialized 1
+			if {[info exists ::Global(borg,auto,enabled)] && [Global borg,auto,enabled]} {
+				Global borg,detach_interface [Global borg,auto,detach]
+			}
 		}
 		activate {
 			Global borg,active 1
@@ -831,6 +864,13 @@ proc angband_borg {command} {
 		deactivate {
 			Global borg,active 0
 
+			# In automated Borg test mode, write JSON summary and exit immediately
+			if {[info exists ::Global(borg,auto,enabled)] && [Global borg,auto,enabled]} {
+				set reason [expr {[angband player is_dead] ? "death" : "timer"}]
+				AutoBorgFinish $reason
+				return
+			}
+
 			set widget [Global main,widget]
 
 			qeconfigure $widget <Cursor-hide> -active yes
@@ -903,13 +943,21 @@ proc angband_borg {command} {
 		rebirth {
 
 			# Display race and class
-			set canvas [Global misc,canvas]
-			$canvas itemconfigure class -text [angband player class]
-			$canvas itemconfigure race -text [angband player race]
+			catch {
+				if {[Value misc,float]} {
+					set canvas [NSMiscWindow::Info [Global misc,oop] canvas]
+				} else {
+					set canvas [NSMainWindow::Info [Global main,oop] misc,canvas]
+				}
+				$canvas itemconfigure class -text [angband player class]
+				$canvas itemconfigure race -text [angband player race]
+			}
 
 			# Choose a new icon
-			if {[Global autoAssign]} {
-				IconCfg::AutoAssignCharacterIcon
+			catch {
+				if {[Global autoAssign]} {
+					IconCfg::AutoAssignCharacterIcon
+				}
 			}
 
 			# Clean up temp files
@@ -925,7 +973,105 @@ proc angband_borg {command} {
 	return
 }
 
-# angband_generate --
+proc AutoBorgJsonEscape {s} {
+	return [string map {\\ \\\\ \" \\\" \n \\n \r \\r \t \\t} $s]
+}
+
+proc AutoBorgFinish {reason} {
+	if {[info exists ::Global(borg,auto,done)] && [Global borg,auto,done]} {
+		return
+	}
+	Global borg,auto,done 1
+
+	set sumpath ""
+	if {[info exists ::Global(borg,auto,summary)]} {
+		set sumpath [Global borg,auto,summary]
+	}
+	if {[string length $sumpath]} {
+		set startTurn 0
+		if {[info exists ::Global(borg,auto,start_turn)]} {
+			set startTurn [Global borg,auto,start_turn]
+		}
+		set startTime [clock seconds]
+		if {[info exists ::Global(borg,auto,start_time)]} {
+			set startTime [Global borg,auto,start_time]
+		}
+		set endTurn 0
+		catch {set endTurn [angband player turn]}
+		set elapsed [expr {[clock seconds] - $startTime}]
+		set chp 0
+		set mhp 0
+		catch {
+			set hpList [angband player hitpoints]
+			set chp [lindex $hpList 0]
+			set mhp [lindex $hpList 1]
+		}
+		set exp 0
+		catch {
+			set expList [angband player exp]
+			set exp [lindex $expList 0]
+		}
+		set isDead 0
+		catch {set isDead [angband player is_dead]}
+		set diedFrom ""
+		catch {set diedFrom [angband player died_from]}
+		set py 0
+		set px 0
+		catch {
+			set pos [angband player position]
+			set py [lindex $pos 0]
+			set px [lindex $pos 1]
+		}
+		set clevel 0
+		catch {set clevel [angband player level]}
+		set dlevel 0
+		catch {set dlevel [angband player depth]}
+		set maxDlevel 0
+		catch {set maxDlevel [angband player max_depth]}
+		set gold 0
+		catch {set gold [angband player gold]}
+		set pname ""
+		catch {set pname [angband player name]}
+		set prace ""
+		catch {set prace [angband player race]}
+		set pclass ""
+		catch {set pclass [angband player class]}
+
+		set json "{\n"
+		append json "  \"borg\": \"[AutoBorgJsonEscape [Value borg,prefix]]\",\n"
+		append json "  \"stop_reason\": \"[AutoBorgJsonEscape $reason]\",\n"
+		append json "  \"elapsed_seconds\": $elapsed,\n"
+		append json "  \"turns_start\": $startTurn,\n"
+		append json "  \"turns_end\": $endTurn,\n"
+		append json "  \"turns_elapsed\": [expr {$endTurn - $startTurn}],\n"
+		append json "  \"name\": \"[AutoBorgJsonEscape $pname]\",\n"
+		append json "  \"race\": \"[AutoBorgJsonEscape $prace]\",\n"
+		append json "  \"class\": \"[AutoBorgJsonEscape $pclass]\",\n"
+		append json "  \"clevel\": $clevel,\n"
+		append json "  \"dlevel\": $dlevel,\n"
+		append json "  \"max_dlevel\": $maxDlevel,\n"
+		append json "  \"hp\": $chp,\n"
+		append json "  \"max_hp\": $mhp,\n"
+		append json "  \"gold\": $gold,\n"
+		append json "  \"exp\": $exp,\n"
+		append json "  \"y\": $py,\n"
+		append json "  \"x\": $px,\n"
+		set aliveJson [expr {$isDead ? "false" : "true"}]
+		append json "  \"alive\": $aliveJson,\n"
+		append json "  \"died_from\": \"[AutoBorgJsonEscape $diedFrom]\"\n"
+		append json "}\n"
+
+		catch {
+			file mkdir [file dirname $sumpath]
+			set ch [open $sumpath w]
+			puts -nonewline $ch $json
+			close $ch
+		}
+	}
+
+	# Exit cleanly without blocking on save/tombstone modals
+	exit 0
+}
 #
 #	Called by Angband after a level is generated. This is a debug command
 #	which can be used to wait for a level to be created meeting certain

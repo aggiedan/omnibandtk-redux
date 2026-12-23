@@ -2434,7 +2434,11 @@ static byte effect_index(int type)
 		case GF_CHAOS:		return (EFFECT_SPELL_CHAOS);
 		case GF_DISENCHANT:	return (EFFECT_SPELL_DISENCHANT);
 		case GF_NEXUS:		return (EFFECT_SPELL_NEXUS);
+#if defined(EYANGBANDTK)
+		case GF_CONF_ALL:	return (EFFECT_SPELL_CONFUSION);
+#else
 		case GF_CONFUSION:	return (EFFECT_SPELL_CONFUSION);
+#endif
 		case GF_SOUND:		return (EFFECT_SPELL_SOUND);
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 		case GF_SHARD:		return (EFFECT_SPELL_SHARD);
@@ -2451,7 +2455,11 @@ static byte effect_index(int type)
 		case GF_DARK_WEAK:	return (EFFECT_SPELL_DARK_WEAK);
 		case GF_DARK:		return (EFFECT_SPELL_DARK);
 		case GF_PLASMA:		return (EFFECT_SPELL_PLASMA);
+#if defined(EYANGBANDTK)
+		case GF_ASTRAL:		return (EFFECT_SPELL_METEOR);
+#else
 		case GF_METEOR:		return (EFFECT_SPELL_METEOR);
+#endif
 		case GF_ICE:		return (EFFECT_SPELL_ICE);
 #if defined(ZANGBANDTK)
 #if !defined(CTHANGBANDTK)
@@ -2684,10 +2692,12 @@ bool angtk_effect_ammo(int y, int x, object_type *o_ptr, int dir)
 			iconSpec.index += dir - 1;
 			break;
 
+#ifndef EYANGBANDTK
 		case TV_BOLT:
 			iconSpec = g_effect[EFFECT_AMMO].icon[EFFECT_AMMO_BOLT];
 			iconSpec.index += dir - 1;
 			break;
+#endif
 
 		/* Sling ammo */
 		default:

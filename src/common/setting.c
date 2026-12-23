@@ -214,7 +214,11 @@ static int SettingProc_hitpoint_warn(SettingParam *param)
 	return TCL_OK;
 }
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if defined(DRANGBANDTK)
+#define cheat_variable(i) p_ptr->cheat[i]
+#elif defined(EYANGBANDTK)
+#define cheat_variable(i) op_ptr->opt_cheat[i]
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 #define cheat_variable(i) op_ptr->opt[OPT_CHEAT+i]
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
@@ -247,7 +251,17 @@ static int SettingProc_cheat(SettingParam *param)
 				return TCL_ERROR;
 			}
 			cheat_variable(index) = value;
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if defined(DRANGBANDTK)
+			if (p_ptr->cheat[index])
+			{
+				p_ptr->noscore |= (1 << index);
+			}
+#elif defined(EYANGBANDTK)
+			if (op_ptr->opt_cheat[index])
+			{
+				op_ptr->opt_score[index] = TRUE;
+			}
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 			if (op_ptr->opt[OPT_CHEAT+index])
 			{
 				op_ptr->opt[OPT_SCORE+index] = TRUE;
@@ -515,13 +529,110 @@ void settings_init(void)
 	/* Allocate the game settings master */
 	g_setting = Setting_Init(g_interp);
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if defined(EYANGBANDTK)
+	for (i = 0; i < OPT_NORMAL; i++)
+	{
+		if (!options[i].text) continue;
+		setting.name = options[i].text;
+		setting.desc = options[i].descript;
+		setting.proc = SettingProc_opt;
+		setting.data = (void *) i;
+		Setting_Add(g_setting, &setting);
+	}
+	for (i = 0; i < OPT_BIRTH; i++)
+	{
+		if (!options_birth[i].text) continue;
+		setting.name = options_birth[i].text;
+		setting.desc = options_birth[i].descript;
+		setting.proc = SettingProc_bool;
+		setting.data = (void *) &op_ptr->opt_birth[i];
+		Setting_Add(g_setting, &setting);
+	}
+	for (i = 0; i < OPT_CHEAT; i++)
+	{
+		if (!options_cheat[i].text) continue;
+		setting.name = options_cheat[i].text;
+		setting.desc = options_cheat[i].descript;
+		setting.proc = SettingProc_cheat;
+		setting.data = (void *) i;
+		Setting_Add(g_setting, &setting);
+	}
+	for (i = 0; i < OPT_SQUELCH; i++)
+	{
+		if (!options_squelch[i].text) continue;
+		setting.name = options_squelch[i].text;
+		setting.desc = options_squelch[i].descript;
+		setting.proc = SettingProc_bool;
+		setting.data = (void *) &op_ptr->opt_squelch[i];
+		Setting_Add(g_setting, &setting);
+	}
+#elif defined(DRANGBANDTK)
+	for (i = 0; i < OPT_MAX; i++)
+	{
+		setting.name = option_text[i];
+		setting.desc = option_desc[i];
+		setting.proc = SettingProc_opt;
+		setting.data = (void *) i;
+
+		if (!setting.name)
+			continue;
+
+		Setting_Add(g_setting, &setting);
+	}
+	for (i = 0; i < CHEAT_MAX; i++)
+	{
+		setting.name = drang_cheat_text[i];
+		setting.desc = drang_cheat_desc[i];
+		setting.proc = SettingProc_cheat;
+		setting.data = (void *) i;
+		Setting_Add(g_setting, &setting);
+	}
+	{
+		static bool drang_compat_val[13] = {
+			FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
+			FALSE, FALSE, FALSE, FALSE, FALSE, FALSE
+		};
+		static struct { cptr name; cptr desc; bool *var; } drang_compat[] = {
+			{"easy_floor", "Display floor stacks in a list", &drang_easy_floor},
+			{"auto_more", "Automatically clear '-more-' prompts", &drang_compat_val[0]},
+			{"verify_mana", "Verify spell cast with insufficient mana", &drang_compat_val[1]},
+			{"easy_ring", "Easy ring wearing", &drang_compat_val[2]},
+			{"easy_open", "Open/disarm/close without direction", &drang_compat_val[3]},
+			{"easy_alter", "Open/disarm doors/traps on movement", &drang_compat_val[4]},
+			{"easy_sense", "Easy item sensing", &drang_compat_val[5]},
+			{"pickup_similar", "Pick up items similar to those in pack", &drang_compat_val[6]},
+			{"remember_recall", "Remember Word of Recall depth", &drang_compat_val[7]},
+			{"smart_learn", "Monsters learn from their mistakes", &drang_compat_val[8]},
+			{"smart_monsters", "Monsters behave stupidly", &drang_compat_val[9]},
+			{"smart_packs", "Monsters act smarter in groups", &drang_compat_val[10]},
+			{"verify_destroy_junk", "Verify destruction of worthless items", &drang_compat_val[11]},
+			{NULL, NULL, NULL}
+		};
+		for (i = 0; drang_compat[i].name; i++)
+		{
+			setting.name = drang_compat[i].name;
+			setting.desc = drang_compat[i].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) drang_compat[i].var;
+			Setting_Add(g_setting, &setting);
+		}
+	}
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 	for (i = 0; i < OPT_MAX; i++)
 	{
 		if ((i >= OPT_CHEAT) && (i < OPT_CHEAT + CHEAT_MAX))
 			continue;
 		setting.name = option_text[i];
 		setting.desc = option_desc[i];
+		setting.proc = SettingProc_opt;
+		setting.data = (void *) i;
+
+		if (!setting.name)
+			continue;
+
+		/* Add this setting */
+		Setting_Add(g_setting, &setting);
+	}
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(ZANGBANDTK)
 #if defined(ZANGBAND_262)
@@ -532,7 +643,6 @@ void settings_init(void)
 	{
 		setting.name = option_info[i].o_text;
 		setting.desc = option_info[i].o_desc;
-#endif /* ZANGBANDTK */
 		setting.proc = SettingProc_opt;
 		setting.data = (void *) i;
 
@@ -542,6 +652,7 @@ void settings_init(void)
 		/* Add this setting */
 		Setting_Add(g_setting, &setting);
 	}
+#endif /* ZANGBANDTK */
 
 	setting.name = "delay_factor";
 	setting.desc = "Base delay factor";
@@ -566,6 +677,107 @@ void settings_init(void)
 	setting.proc = SettingProc_allow_animation;
 	setting.data = (void *) &allow_animation;
 	Setting_Add(g_setting, &setting);
+
+#if defined(EYANGBANDTK)
+	{
+		static struct { cptr name; cptr desc; bool val; } ey_compat[] = {
+			{ "pickup_similar", "Pick up items similar to those in pack", FALSE },
+			{ "verify_mana", "Verify mana before casting", TRUE },
+			{ "remember_recall", "Remember deepest dungeon depth", TRUE },
+			{ "easy_sense", "Automatically sense objects", TRUE },
+			{ "easy_ring", "Easy ring wearing", TRUE },
+			{ "verify_destroy_junk", "Verify destruction of junk", FALSE },
+			{ "birth_maximize", "Maximize advantages and disadvantages", TRUE },
+			{ "adult_maximize", "Maximize advantages and disadvantages", TRUE },
+			{ "birth_preserve", "Preserve artifacts", TRUE },
+			{ "adult_preserve", "Preserve artifacts", TRUE },
+			{ "birth_point_based", "Generate character using a point system", FALSE },
+			{ "birth_auto_roller", "Generate character using autoroller", FALSE },
+			{ "easy_floor", "Display floor stacks in a list", FALSE },
+			{ "use_old_target", "Use old target by default", FALSE },
+			{ "carry_query_flag", "Prompt before picking things up", FALSE },
+			{ "quick_messages", "Activate quick messages", FALSE },
+			{ "auto_more", "Automatically clear -more- prompts", FALSE },
+			{ "ring_bell", "Audible bell (on errors, etc)", TRUE },
+			{ "use_color", "Use color if possible", TRUE },
+			{ "disturb_move", "Disturb whenever any monster moves", TRUE },
+			{ "disturb_near", "Disturb whenever viewable monster moves", TRUE },
+			{ "disturb_panel", "Disturb whenever map panel changes", TRUE },
+			{ "disturb_state", "Disturb whenever player state changes", TRUE },
+			{ "disturb_minor", "Disturb whenever boring things happen", TRUE },
+			{ "disturb_other", "Disturb whenever various things happen", FALSE },
+			{ "verify_destroy", "Verify destruction of objects", TRUE },
+			{ "verify_special", "Verify use of special commands", TRUE },
+			{ "allow_quantity", "Allow quantity specification", TRUE },
+			{ "auto_haggle", "Auto-haggle in stores", TRUE },
+			{ "auto_scum", "Auto-scum for good levels", FALSE },
+			{ "expand_look", "Expand the power of the look command", TRUE },
+			{ "expand_list", "Expand the power of the list commands", TRUE },
+			{ "view_perma_grids", "Map remembers all perma-lit grids", TRUE },
+			{ "view_torch_grids", "Map remembers all torch-lit grids", FALSE },
+			{ "dungeon_align", "Generate dungeons with aligned rooms", TRUE },
+			{ "dungeon_stair", "Generate dungeons with connected stairs", TRUE },
+			{ "flow_by_sound", "Monsters track by sound", FALSE },
+			{ "flow_by_smell", "Monsters track by smell", FALSE },
+			{ "smart_learn", "Monsters learn from their mistakes", FALSE },
+			{ "smart_cheat", "Monsters exploit players weaknesses", FALSE },
+			{ "view_reduce_lite", "Reduce lite-radius when running", FALSE },
+			{ "hidden_player", "Hide player symbol when running", FALSE },
+			{ "avoid_abort", "Avoid checking for user abort", FALSE },
+			{ "avoid_other", "Avoid processing special colors", FALSE },
+			{ "flush_failure", "Flush input on various failures", TRUE },
+			{ "flush_disturb", "Flush input whenever disturbed", FALSE },
+			{ "flush_command", "Flush input before every command", FALSE },
+			{ "fresh_before", "Flush output before every command", TRUE },
+			{ "fresh_after", "Flush output after every command", FALSE },
+			{ "fresh_message", "Flush output after every message", FALSE },
+			{ "compress_savefile", "Compress messages in savefiles", TRUE },
+			{ "hilite_player", "Hilite the player with the cursor", FALSE },
+			{ "view_yellow_lite", "Use special colors for torch-lit grids", FALSE },
+			{ "view_bright_lite", "Use special colors for field of view", FALSE },
+			{ "view_granite_lite", "Use special colors for wall grids", FALSE },
+			{ "view_special_lite", "Use special colors for floor grids", FALSE },
+			{ "easy_open", "Open/close/disarm without direction", TRUE },
+			{ "easy_alter", "Open/close/disarm without direction", TRUE },
+			{ "show_labels", "Show labels in object listings", TRUE },
+			{ "show_weights", "Show weights in object listings", TRUE },
+			{ "show_choices", "Show choices in certain sub-windows", TRUE },
+			{ "show_details", "Show details in certain sub-windows", TRUE },
+			{ "rogue_like_commands", "Rogue-like commands", FALSE },
+			{ "always_pickup", "Pick things up by default", FALSE },
+			{ "always_repeat", "Repeat obvious commands", TRUE },
+			{ "depth_in_feet", "Show dungeon level in feet", TRUE },
+			{ "stack_force_notes", "Merge inscriptions when stacking", TRUE },
+			{ "stack_force_costs", "Merge discounts when stacking", TRUE },
+			{ "show_flavors", "Show flavors in object descriptions", TRUE },
+			{ "run_ignore_stairs", "When running, ignore stairs", TRUE },
+			{ "run_ignore_doors", "When running, ignore open doors", TRUE },
+			{ "run_cut_corners", "When running, cut corners", TRUE },
+			{ "run_use_corners", "When running, use corners", TRUE },
+			{ "alert_hitpoint", "Alert user to critical hitpoints", FALSE },
+			{ "alert_failure", "Alert user to various failures", FALSE },
+			{ "plain_descriptions", "Plain object descriptions", FALSE },
+			{ "stupid_monsters", "Monsters behave stupidly", FALSE },
+			{ "auto_destroy", "No query to destroy known worthless items", FALSE },
+			{ "confirm_stairs", "Prompt before exiting a dungeon level", FALSE },
+			{ "wear_confirm", "Confirm before putting on known cursed items", TRUE },
+			{ "verify_leave_quest", "Verify leaving a quest level", TRUE },
+			{ NULL, NULL, FALSE }
+		};
+		int j, dummy_idx;
+		for (j = 0; ey_compat[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) ey_compat[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = ey_compat[j].name;
+			setting.desc = ey_compat[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) &ey_compat[j].val;
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
+	}
+#endif /* EYANGBANDTK */
 
 #if defined(ANIMEBANDTK)
 	{
@@ -800,7 +1012,7 @@ void settings_init(void)
 	Setting_Add(g_setting, &setting);
 #endif /* ZANGBANDTK */
 
-#if !defined(ZANGBAND_262)
+#if !defined(ZANGBAND_262) && !defined(EYANGBANDTK) && !defined(DRANGBANDTK)
 	for (i = 0; i < CHEAT_MAX; i++)
 	{
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)

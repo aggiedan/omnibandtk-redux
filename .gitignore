@@ -4,6 +4,16 @@ build-out/
 dist/
 install-out/
 out/
+
+# Borg evolution runs & logs
+borg-runs/
+borg-logs/
+borg-evo-logs/
+scripts/borg-evo/logs/
+scripts/borg-evo/runs/
+borg.log
+borg-*.log
+*.borg.log
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake

@@ -28,7 +28,7 @@ proc IconCfg::LoadCommon {} {
 	}
 
 	# Assign ascii-type icons to everything because not everything has an icon.
-	if {[variant ANIMEBANDTK OANGBANDTK ZANGBANDTK]} {
+	if {[variant ANIMEBANDTK D11ANGBANDTK DRANGBANDTK EYANGBANDTK OANGBANDTK ZANGBANDTK]} {
 
 		NSConfig::SourceOne ascii-common 1
 		LoadCommon
@@ -116,6 +116,25 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapClass(Ninja) Rogue
 	}
 
+	# Map D11Angband classes which don't have graphics
+	if {[variant D11ANGBANDTK]} {
+		set mapClass(Warrior-Mage) Ranger
+		set mapClass(Shamane) Priest
+	}
+
+	# Map Drangband classes which don't have graphics
+	if {[variant DRANGBANDTK]} {
+		set mapClass(Wizard) Mage
+	}
+
+	# Map EyAngband classes which don't have graphics
+	if {[variant EYANGBANDTK]} {
+		set mapClass(Thief) Rogue
+		set mapClass(Spellsword) Ranger
+		set mapClass(Mystic) Priest
+		set mapClass(Bard) Rogue
+	}
+
 	if {$::DEBUG} {
 		foreach class [angband info class_name] {
 			if {![lsearch -exact $classList $mapClass($class)] == -1} {
@@ -199,6 +218,42 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		set mapRace(Sky_Dragon) Half-Troll
 		set mapRace(Remnant) Gnome
 		set mapRace(Moogle) Hobbit
+	}
+
+	# Map D11Angband races which don't have graphics
+	if {[variant D11ANGBANDTK]} {
+		set mapRace(Drow) High-Elf
+		set mapRace(Drider) Half-Troll
+		set mapRace(Svirfneblin) Gnome
+	}
+
+	# Map Drangband races which don't have graphics
+	if {[variant DRANGBANDTK]} {
+		set mapRace(Pixie) Elf
+		set mapRace(Yeek) Hobbit
+		set mapRace(Crystal\ Dragon) High-Elf
+		set mapRace(Copper\ Dragon) Dwarf
+		set mapRace(Bronze\ Dragon) Dwarf
+		set mapRace(Gold\ Dragon) Dunadan
+		set mapRace(Pseudo\ Dragon) Elf
+		set mapRace(Multi-Hued\ Dragon) High-Elf
+		set mapRace(Red\ Dragon) Half-Troll
+		set mapRace(White\ Dragon) High-Elf
+		set mapRace(Blue\ Dragon) Dunadan
+		set mapRace(Green\ Dragon) Half-Orc
+	}
+
+	# Map EyAngband races which don't have graphics
+	if {[variant EYANGBANDTK]} {
+		set mapRace(Grippli) Hobbit
+		set mapRace(Lizardman) Half-Orc
+		set mapRace(Rattikin) Hobbit
+		set mapRace(Felpurr) Elf
+		set mapRace(Ursa) Half-Troll
+		set mapRace(Vargr) Half-Orc
+		set mapRace(Kyrrus) Dunadan
+		set mapRace(Angel) High-Elf
+		set mapRace(Demon) Half-Orc
 	}
 	
 	if {$::DEBUG} {

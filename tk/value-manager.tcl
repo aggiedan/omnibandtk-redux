@@ -201,6 +201,16 @@ if 1 {
 		Manage TV_MAGIC_BOOK [Get TERM_L_RED]
 		Manage TV_PRAYER_BOOK [Get TERM_L_GREEN]
 	}
+	if {[variant EYANGBANDTK]} {
+		Manage TV_BLUNT [Get TERM_WHITE]
+		Manage TV_BODY_ARMOR [Get TERM_SLATE]
+		Manage TV_HEADGEAR [Get TERM_L_UMBER]
+		Manage TV_LITE_SPECIAL [Get TERM_YELLOW]
+		Manage TV_MUSIC [Get TERM_L_BLUE]
+		Manage TV_POWDER [Get TERM_L_GREEN]
+		Manage TV_QUEST [Get TERM_YELLOW]
+		Manage TV_TALISMAN [Get TERM_VIOLET]
+	}
 	if {[variant ANIMEBANDTK]} {
 		Manage TV_SHURIKEN [Get TERM_L_UMBER]
 		Manage TV_COSTUME [Get TERM_VIOLET]
@@ -274,6 +284,7 @@ if 1 {
 	Manage progress,showMax 0
 	Manage progress,showHP 1
 	Manage progress,showSP 1
+	Manage progress,showCH 1
 	Manage progress,showFD 1
 	Manage progress,showWT 1
 
@@ -308,7 +319,7 @@ if 1 {
 #	Manage misc,textLabels [expr {[ScreenWidth .] < 800}]
 	Manage misc,textLabels 1
 	Manage misc,layout wide
-	Manage misc,float 0
+	Manage misc,float 1
 
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
 		Manage messages,combine 1
@@ -395,7 +406,7 @@ if 0 {
 	# the Knowledge Window.
 	Manage know_unseen_artifacts 0
 
-	if {[variant ANGBANDTK]} {
+	if {[variant ANGBANDTK CTHANGBANDTK] || [file exists [Path borg borg.tcl]]} {
 		Manage borg,prefix ""
 	}
 
@@ -1089,7 +1100,35 @@ set data [list \
 	"Staff" "-tval TV_STAFF" \
 	"Rod" "-tval TV_ROD" \
 ]
-if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
+if {[variant EYANGBANDTK]} {
+	set data [list \
+		"Sword" "-tval TV_SWORD" \
+		"Polearm" "-tval TV_POLEARM" \
+		"Blunt Weapon" "-tval TV_BLUNT" \
+		"Bow" "-tval TV_BOW" \
+		"Ammunition" "-tval TV_ARROW" \
+		"Shield" "-tval TV_SHIELD" \
+		"Headgear" "-tval TV_HEADGEAR" \
+		"Gloves" "-tval TV_GLOVES" \
+		"Boots" "-tval TV_BOOTS" \
+		"Cloak" "-tval TV_CLOAK" \
+		"Dragon Scale Mail" "-tval TV_DRAG_ARMOR" \
+		"Body Armor" "-tval TV_BODY_ARMOR" \
+		"Ring" "-tval TV_RING" \
+		"Amulet" "-tval TV_AMULET" \
+		"Light Source" "-tval TV_FLASK -tval TV_LITE -tval TV_LITE_SPECIAL" \
+		"Potion" "-tval TV_POTION" \
+		"Powder" "-tval TV_POWDER" \
+		"Scroll" "-tval TV_SCROLL" \
+		"Wand" "-tval TV_WAND" \
+		"Staff" "-tval TV_STAFF" \
+		"Rod" "-tval TV_ROD" \
+		"Talisman" "-tval TV_TALISMAN" \
+		"Musical Instrument" "-tval TV_MUSIC" \
+		"Magic Book" "-tval TV_MAGIC_BOOK" \
+		"Quest Item" "-tval TV_QUEST" \
+	]
+} elseif {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
 	lappend data \
 		"Prayer Book" "-tval TV_PRAYER_BOOK" \
 		"Magic Book" "-tval TV_MAGIC_BOOK" 
@@ -1134,14 +1173,21 @@ if {[variant CTHANGBANDTK]} {
 		"Figurine" "-tval TV_FIGURINE" \
 		"Statue" "-tval TV_STATUE"
 }
-lappend data \
-	"Spikes" "-tval TV_SPIKE" \
-	"Digging Tool" "-tval TV_DIGGING" \
-	"Chest" "-tval TV_CHEST" \
-	"Food" "-tval TV_FOOD" \
-	"Gold" "-tval TV_GOLD" \
-	"Skeleton" "-tval TV_SKELETON" \
-	"Junk" "-tval TV_BOTTLE -tval TV_JUNK"
+if {[variant EYANGBANDTK]} {
+	lappend data \
+		"Digging Tool" "-tval TV_DIGGING" \
+		"Food" "-tval TV_FOOD" \
+		"Gold" "-tval TV_GOLD"
+} else {
+	lappend data \
+		"Spikes" "-tval TV_SPIKE" \
+		"Digging Tool" "-tval TV_DIGGING" \
+		"Chest" "-tval TV_CHEST" \
+		"Food" "-tval TV_FOOD" \
+		"Gold" "-tval TV_GOLD" \
+		"Skeleton" "-tval TV_SKELETON" \
+		"Junk" "-tval TV_BOTTLE -tval TV_JUNK"
+}
 Global groups,k_info $data
 
 # Artifact groups are the same as object groups, because of

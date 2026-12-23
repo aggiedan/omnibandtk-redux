@@ -1049,7 +1049,7 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags6 & (RF6_S_KIN))		vp[vn++] = "summon simmilar creatures";
 	if (flags6 & (RF6_S_HI_DEMON))	vp[vn++] = "summon greater demons";
 #endif /* */
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK)
 	if (flags6 & (RF6_S_KIN))		vp[vn++] = "summon similar monsters";
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
@@ -1083,7 +1083,9 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags6 & (RF6_S_HI_UNDEAD))	vp[vn++] = "summon Greater Undead";
 	if (flags6 & (RF6_S_HI_DRAGON))	vp[vn++] = "summon Ancient Dragons";
 #if defined(ANGBANDTK)
+#if !defined(DRANGBANDTK)
 	if (flags6 & (RF6_S_HI_DEMON))		vp[vn++] = "summon Greater Demons";
+#endif
 	if (flags6 & (RF6_S_WRAITH))		vp[vn++] = "summon Ring Wraiths";
 #endif /* ANGBANDTK */
 #if defined(KANGBANDTK)

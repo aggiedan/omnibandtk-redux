@@ -3,6 +3,56 @@
 All notable changes to **OmnibandTk Redux** are documented in this file.
 In-game changelogs are also available under **Help → Changes** in each variant (`variant/*/tk/doc/changes.html`) and in `tk/doc/change-log.txt`.
 
+## [Unreleased]
+
+### DrangbandTk 2.9.9r1
+- **New Variant Port:** Ported **DrAngband `2.9.9`** (Aaron Mandelbaum, Tom Morton, and Dr. Andrew White's dragon-themed Angband variant, combining `ArchiveRL` source with `lib/` assets from Nick McConnell's `AngbandPlus` `DrAngband` branch) into `variant/DrangbandTk/`:
+  - Adapted shared `src/common/` (`tnb.h`, `birth-tnb.c`, `debug.c`, `describe.c`, `file_character.c`, `interp1.c`, `interp2.c`, `mon_memory.c`, `r_info.c`, `savefile.c`, `setting.c`, `sound.h`, `struct.c`) and added `variant/DrangbandTk/src/tnb-drang.c` for DrAngband's 2.8.3/2.9.2 static race/class/magic tables (`race_info`, `class_info`, `magic_info`, `player_title`), embedded monster lore (`r_info[n]`), 6-argument `apply_magic()`, `drang_bg[]` 22-race birth history table, 1-arg `sound()` bridge, and `ANGBANDTK` compat option settings.
+  - Added DrAngband's 12 new races (`Pixie`, `Yeek`, and 10 Dragon races: `Crystal`, `Copper`, `Bronze`, `Gold`, `Pseudo`, `Multi-Hued`, `Red`, `White`, `Blue`, `Green Dragon`) and `Wizard` class across `tk/init-startup.tcl`, `tk/config/adamNN-common`, `tk/config/dg32-common`, and `tk/msgs/birth/en.msg`.
+  - Wired all `58/58` TNB hooks across `z-term.c`, `init2.c`, `dungeon.c`, `generate.c`, `cave.c`, `xtra1.c`, `xtra2.c`, `util.c`, `object1.c`, `files.c`, `store.c`, `cmd2.c`, `cmd3.c`, `cmd4.c`, `cmd5.c`, and `spells1.c`, added Tk keymap preferences (`pref-tk-win.prf` / `pref-tk-x11.prf`), and verified clean `.raw` generation (`6 .raw` files) and all-variant smoke tests.
+
+### EyAngbandTk 0.5.2r1
+- **New Variant Port:** Ported **EyAngband `0.5.2`** (Eytan Zweig's revamped magic, traps, alchemy, and races variant, archived via `AngbandPlus`) into `variant/EyAngbandTk/`:
+  - Built dedicated EyAngband adapters (`tnb-ey.c`, `savefile-ey.c`, `r_info-ey.c`, `mon_memory-ey.c`, `describe-ey.c`) for EyAngband's `z_info` maxima, separate `lr_list`/`lu_list` monster lore, `u_info`/`s_info` uniques & ego-monsters, `s_flags1..3` spell flags, percentage resistance array (`res[]`), 11-skill array (`SK_*`), and `INVEN_MUSIC` Bard instrument slot.
+  - Added EyAngband's 8 new item `TV_*` types (`TV_BLUNT`, `TV_BODY_ARMOR`, `TV_HEADGEAR`, `TV_LITE_SPECIAL`, `TV_MUSIC`, `TV_POWDER`, `TV_QUEST`, `TV_TALISMAN`), 9 new races (`Grippli`, `Lizardman`, `Rattikin`, `Felpurr`, `Ursa`, `Vargr`, `Kyrrus`, `Angel`, `Demon`), and 4 new classes (`Thief`, `Spellsword`, `Mystic`, `Bard`) across `src/common/`, `tk/init-startup.tcl`, `tk/value-manager.tcl`, `tk/config/adamNN-common`, `tk/config/dg32-common`, and `tk/msgs/birth/en.msg`.
+  - Wired all TNB engine hooks across `z-term.c`, `init2.c`, `dungeon.c`, `generate.c`, `xtra1.c`, `xtra2.c`, `cave.c`, `effects.c`, `util.c`, `object1.c`, `store.c`, `files.c`, `cmd-item.c`, `cmd-know.c`, `cmd-misc.c`, `cmd-util.c`, `cmd-attk.c`, and `spells1.c`, added Tk keymap preferences (`pref-tk-win.prf` / `pref-tk-x11.prf`) and EyAngband help TOC (`tk/doc/contents`), and verified clean `.raw` generation (`19 .raw` files) and all-variant smoke tests.
+
+### DiscbandTk 0.0.5r1
+- **New Variant Port:** Ported **Discband `0.0.5`** (Joel Kleitman's Discworld-themed Zangband `2.4.0` total-conversion mod from `lspace.org/games/discband/`) into `variant/DiscbandTk/`:
+  - Built atop the battle-tested `ZAngbandTk-2.4.0` engine (`ZANGBANDTK` + `DISCBANDTK`, with `IDX_VERSION` returning `"0.0.5"` and `IDX_VARIANT` returning `"DISCBANDTK"` in `src/common/interp2.c`, plus `tk/init-startup.tcl` inheritance).
+  - Overlaid all Discworld data files (`a_info.txt`, `e_info.txt`, `k_info.txt`, `r_info.txt`, 10 quests, 3 towns, and 9 `lib/file/*.txt` flavor files) with 1-to-1 `ZAngbandTk-2.4.0` tileset, audio, and TNB hook parity, cleaned `tk/doc/contents`, and verified headless `.raw` generation and startup smoke tests across all 9 variants.
+
+### D11AngbandTk 1.1.0r1
+- **New Variant Port:** Ported **D11Angband `1.1.0`** (Stefan "Dunkelelf" Jurisch's Underdark-themed Angband `2.9.3` derivative, archived via `AngbandPlus`) into `variant/D11AngbandTk/`:
+  - Added D11Angband's 5 races (`Drow`, `Drider`, `Dwarf`, `Svirfneblin`, `Gnome`) and 4 classes (`Warrior`, `Mage`, `Warrior-Mage`, `Shamane`) with `p_class.txt` starting items (`src/common/birth-tnb.c`), race/class tileset mappings (`tk/config/adamNN-common`, `tk/config/dg32-common`), and birth descriptions (`tk/msgs/birth/en.msg`).
+  - Integrated all D11Angband gameplay additions (`d11adds1.c`, `d11adds2.c`, `d11adds3.c`): attribute training (`Ctrl-T`), Drow/Drider special powers (`U`), customizable Word of Recall depth, Quick Spells (`Ctrl-Q` / `Shift-1`–`Shift-9`, fixing upstream unsigned `byte` `-1` comparison bugs and TNB `get_spell()` `k_idx` argument), User Commands menu (`'`), and the `ACT_BACKPACK` storage artifact with save/load support (`save.c`, `load1.c`, `load2.c`, and `src/common/savefile.c`).
+  - Wired TNB prompt hooks (`prompt_print` / `prompt_erase`), Tk keymap preferences (`pref-tk-win.prf` / `pref-tk-x11.prf`), and verified `58/58` TNB hooks and headless startup smoke test (`12 .raw` files).
+
+## [v0.3.3-beta] — 2026-12-17
+
+### Shared UI / All Variants
+- Fixed truncation of long town/wilderness names in the bottom-right status bar depth label (`tk/main-window.tcl`: `NSMainWindow::DisplayDepth` now expands `-width` dynamically to fit text wider than 12 characters while keeping `-width 12` for shorter depth strings).
+- Added a **Reset** button to the Point Buy birth screen (`tk/birth.tcl`: `NSBirth::PointReset`) to reset all stat purchases back to 0 points spent in one click.
+
+### CthAngbandTk 4.1.0r3
+- **Playtest Fixes:**
+  - Wired Mindcrafting / Psionic powers (`P`, `variant/CthAngbandTk/src/cmd5.c:get_mindcraft_power`) into `Bind_Choose(KEYWORD_CHOOSE_MINDCRAFT)` and `INKEY_MINDCRAFT` so available powers are automatically listed in the Choice Window (and Recall Window in list mode) just like spellbooks/spells (`m`), with `*` toggling `NSMindcraftWindow` and displaying CthAngband's **Skill %** and **Chi** (`src/common/interp2.c`, `tk/mindcraft-window.tcl`, `tk/recall.tcl`).
+  - Unified **Hedge Magic Cantrips (`h`)**, **Shaman Spirits & Spirit Favours (`p`)**, and **Racial & Mutation Powers (`U`)** to list inline in the **Choice Window** (and Recall in list mode) just like spellbooks/spells (`m`), instead of spawning a separate popup window (`cth_choice_show()`/`cth_choice_hide()` in `tnb-cth.c`, `cmd2.c`, `cmd5.c`, `tk/angband.tcl`, `tk/choice-window.tcl`, `tk/recall.tcl`, `tk/info-window.tcl`), with hover-to-Recall details/lore and `*` still toggling the full multi-column popup (Temple `z` initiation inside a store still uses the modal popup over the store).
+  - Exposed CthAngband's **Chi** (`cchi`/`mchi`) pool via `angband player chi` and `<Py-chi>` (`src/common/tnb.h`, `src/common/bind.c`, `src/common/interp1.c`, `variant/CthAngbandTk/src/xtra1.c`), initialized `p_ptr->cchi = p_ptr->mchi` (with `PU_MANA`) at character birth (`src/common/birth-tnb.c`), and added a **CH** bar to the Progress/Misc HUD (`tk/progress-canvas.tcl`, `tk/progress-window.tcl`, `tk/misc-window.tcl`, `tk/main-window.tcl`, `tk/value-manager.tcl`, `tk/msgs/misc-win/en.msg`) and a **CH** readout to the Character Sheet (`tk/charinfo-canvas.tcl`, also hiding the unused blank **Title** row for `CTHANGBANDTK`).
+  - Fixed Micro Map / Big Map panning across full dungeon levels (`variant/CthAngbandTk/src/generate.c`): `generate_cave()` now updates `g_cave_hgt = cur_hgt` and `g_cave_wid = cur_wid` and calls `angtk_cave_generated()` on every level transition so `[angband cave height/width]` is no longer stuck at the starting town's smaller dimensions (`44×66`), restoring left-click-drag panning on the Micro Map and full scrollbar range on the Big Map (`M`).
+
+### AnimebandTk 0.6.1r3
+- **Playtest Fixes:**
+  - Updated `generate_cave()` (`variant/AnimebandTk/src/generate.c`) to set `g_cave_hgt = DUNGEON_HGT` and `g_cave_wid = DUNGEON_WID` before `angtk_cave_generated()`, ensuring Micro Map drag-panning and Big Map (`M`) scrollbars cover the full dungeon level after leaving town.
+
+### OAngbandTk 1.1.0r3
+- **Playtest Fixes:**
+  - Wired `g_cave_hgt = DUNGEON_HGT`, `g_cave_wid = DUNGEON_WID`, and `angtk_cave_generated()` at the end of `generate_cave()` (`variant/OAngbandTk/src/generate.c`), fixing Micro Map drag-panning, Big Map (`M`) scrollbars, and per-level door/wall grid metadata across level transitions.
+
+### ZAngbandTk 2.6.2r3
+- **Playtest Fixes:**
+  - Updated `generate_cave()` (`variant/ZAngbandTk/src/generate.c`) to set `g_cave_hgt = max_hgt - min_hgt` and `g_cave_wid = max_wid - min_wid` before `angtk_cave_generated()`, keeping Micro Map drag-panning and Big Map (`M`) scrollbars synchronized with the active level's dimensions.
+
 ## [v0.3.2-beta] — 2026-12-16
 
 ### Shared UI / All Variants

@@ -40,7 +40,7 @@ proc variant {args} {
 
 	foreach name $args {
 		if {$::DEBUG} {
-			set variantList [list ANGBANDTK ANIMEBANDTK CTHANGBANDTK KANGBANDTK OANGBANDTK ZANGBANDTK]
+			set variantList [list ANGBANDTK ANIMEBANDTK CTHANGBANDTK D11ANGBANDTK DISCBANDTK DRANGBANDTK EYANGBANDTK KANGBANDTK OANGBANDTK ZANGBANDTK]
 			if {[lsearch -exact $variantList $name] == -1} {
 				tk_messageBox -message "unknown variant \"$name\""
 			}
@@ -51,7 +51,19 @@ proc variant {args} {
 		if {$Angband(variant) eq "ANIMEBANDTK" && $name eq "ANGBANDTK"} {
 			return 1
 		}
+		if {$Angband(variant) eq "D11ANGBANDTK" && $name eq "ANGBANDTK"} {
+			return 1
+		}
+		if {$Angband(variant) eq "EYANGBANDTK" && $name eq "ANGBANDTK"} {
+			return 1
+		}
+		if {$Angband(variant) eq "DRANGBANDTK" && $name eq "ANGBANDTK"} {
+			return 1
+		}
 		if {$Angband(variant) eq "CTHANGBANDTK" && $name eq "ZANGBANDTK"} {
+			return 1
+		}
+		if {$Angband(variant) eq "DISCBANDTK" && $name eq "ZANGBANDTK"} {
 			return 1
 		}
 	}
@@ -835,6 +847,14 @@ proc HandleArgv {} {
 	# Assume no savefile
 	set savefile ""
 
+	# Automated Borg test-loop defaults
+	Global borg,auto,enabled 0
+	Global borg,auto,seconds 0
+	Global borg,auto,log ""
+	Global borg,auto,summary ""
+	Global borg,auto,detach 1
+	Global borg,auto,done 0
+
 	# Show Setup Window if never done
 	set doSetup [expr {![Value warning,setup]}]
 
@@ -881,6 +901,41 @@ proc HandleArgv {} {
 			}
 			-savefile {
 				set savefile [lindex $argv [incr i]]
+			}
+			-borg {
+				set prefix [lindex $argv [incr i]]
+				Value borg,prefix $prefix
+			}
+			-borg-seconds {
+				set secs [lindex $argv [incr i]]
+				if {[string is integer -strict $secs] && $secs > 0} {
+					Global borg,auto,enabled 1
+					Global borg,auto,seconds $secs
+					set ::env(LDLBORG_AUTO) 1
+					set ::env(LDLBORG_SECONDS) $secs
+				}
+			}
+			-borg-log {
+				set logpath [lindex $argv [incr i]]
+				Global borg,auto,log $logpath
+				set ::env(LDLBORG_LOG) $logpath
+			}
+			-borg-summary {
+				set sumpath [lindex $argv [incr i]]
+				Global borg,auto,summary $sumpath
+				set ::env(LDLBORG_SUMMARY) $sumpath
+			}
+			-borg-detach {
+				set boolean [lindex $argv [incr i]]
+				if {[string is boolean -strict $boolean]} {
+					Global borg,auto,detach [string is true $boolean]
+				}
+			}
+			-borg-save {
+				set boolean [lindex $argv [incr i]]
+				if {[string is boolean -strict $boolean]} {
+					set ::env(LDLBORG_SAVE) [string is true $boolean]
+				}
 			}
 			default {
 			}
@@ -1365,6 +1420,39 @@ Global tclCompiler 0
 	# ANIMEBANDTK
 	}
 
+	if {[variant D11ANGBANDTK]} {
+
+		# Global program name
+		set Angband(name) D11AngbandTk
+
+		# Global copyright blurb
+		set Angband(copy) [mc original-a]
+
+	# D11ANGBANDTK
+	}
+
+	if {[variant EYANGBANDTK]} {
+
+		# Global program name
+		set Angband(name) EyAngbandTk
+
+		# Global copyright blurb
+		set Angband(copy) [mc original-a]
+
+	# EYANGBANDTK
+	}
+
+	if {[variant DRANGBANDTK]} {
+
+		# Global program name
+		set Angband(name) DrangbandTk
+
+		# Global copyright blurb
+		set Angband(copy) [mc original-a]
+
+	# DRANGBANDTK
+	}
+
 	if {[variant KANGBANDTK]} {
 
 		# Global program name
@@ -1416,6 +1504,17 @@ Global tclCompiler 0
 		set Angband(copy) [mc original-z]
 
 	# CTHANGBANDTK
+	}
+
+	if {[variant DISCBANDTK]} {
+
+		# Global program name
+		set Angband(name) DiscbandTk
+
+		# Global copyright blurb
+		set Angband(copy) [mc original-z]
+
+	# DISCBANDTK
 	}
 
 	# The Tk console

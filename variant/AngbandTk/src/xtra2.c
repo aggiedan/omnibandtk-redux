@@ -4058,9 +4058,9 @@ bool target_set_interactive(int mode)
 					int ty, tx, m_idx;
 					char ybuf[4] = "", xbuf[4] = "";
 
-					if (!get_string("y: ", ybuf, 3))
+					if (!get_string("y: ", ybuf, sizeof(ybuf)))
 						break;
-					if (!get_string("x: ", xbuf, 3))
+					if (!get_string("x: ", xbuf, sizeof(xbuf)))
 						break;
 					ty = atoi(ybuf);
 					tx = atoi(xbuf);
@@ -4245,9 +4245,9 @@ bool target_set_interactive(int mode)
 					int ty, tx;
 					char ybuf[4] = "", xbuf[4] = "";
 
-					if (!get_string("y: ", ybuf, 3))
+					if (!get_string("y: ", ybuf, sizeof(ybuf)))
 						break;
-					if (!get_string("x: ", xbuf, 3))
+					if (!get_string("x: ", xbuf, sizeof(xbuf)))
 						break;
 					ty = atoi(ybuf);
 					tx = atoi(xbuf);

@@ -2011,6 +2011,12 @@ proc NSBirth::InitScreen_Points {oop} {
 		pack $label \
 			-side top -anchor n -pady 4
 
+		button $win.content.framePoints.reset \
+			-text [mc "Reset"] -width 9 \
+			-command "NSBirth::PointReset $oop"
+		pack $win.content.framePoints.reset \
+			-side top -anchor n -pady 4
+
 		return
 	}
 
@@ -2051,6 +2057,30 @@ proc NSBirth::PointDelta {oop stat delta} {
 	}]} {
 		bell
 		return
+	}
+
+	PointDisplay $oop
+
+	return
+}
+
+# NSBirth::PointReset --
+#
+#	Reset all point-buy stats back to base (0 points spent).
+#
+# Arguments:
+#	arg1					about arg1
+#
+# Results:
+#	What happened.
+
+proc NSBirth::PointReset {oop} {
+
+	foreach stat [angband info stat_name] {
+		catch {
+			birth points stat $stat 10
+			Info $oop points,$stat 10
+		}
 	}
 
 	PointDisplay $oop
