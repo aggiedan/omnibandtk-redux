@@ -288,6 +288,17 @@ proc NSAbout::InitWindow {} {
 			txt "ZAngband Dev Team" \
 		]
 	}
+	if {[variant FRAZBANDTK]} {
+		set data [list \
+			h1 "FrazbandTk (OmnibandTk Redux v0.3.3-beta)" \
+			txt "Dan Luera" \
+			txt "Tim Baker" \
+			br {} \
+			h1 Frazband \
+			txt "Benjamin Mann" \
+			txt "ZAngband Dev Team" \
+		]
+	}
 	lappend data \
 		br {} \
 		h1 Graphics \

@@ -53,6 +53,9 @@ if {[variant CTHANGBANDTK]} {
 	set Detail(Conjuration) [mc D_Conjuration]
 	set Detail(Necromancy) [mc D_Necromancy]
 }
+if {[variant FRAZBANDTK]} {
+	set Detail(Wizardry) [mc D_Wizardry]
+}
 
 # ZANGBANDTK
 }

@@ -319,8 +319,15 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 	if (known && (o_ptr->xtra1 == OBJECT_XTRA_TYPE_ACTIVATION))
 #endif /* */
 	{
+#if defined(FRAZBANDTK)
+		char act_buf[256];
+		item_activation(o_ptr, act_buf);
+		roll_off("It can be activated for ", k);
+		roll_off(act_buf, FALSE);
+#else
 		roll_off("It can be activated for ", k);
 		roll_off(item_activation(o_ptr), FALSE);
+#endif
 		roll_off(" if it is being worn.", FALSE);
 
 		k = TRUE;

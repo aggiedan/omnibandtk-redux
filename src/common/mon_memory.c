@@ -738,7 +738,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 	if (flags4 & (RF4_XXX2))		vp[vn++] = "do something";
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(FRAZBANDTK)
 	if (flags4 & (RF4_XXX3))		vp[vn++] = "do something";
 #endif /* */
 #if defined(ANIMEBANDTK)
@@ -950,7 +950,12 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #endif /* KANGBANDTK */
 #if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
     if (flags6 & (RF6_S_CYBER)) vp[vn++] = "summon Cyberdemons";
+#if defined(FRAZBANDTK)
+    if (flags4 & (RF4_S_HI_DEMON)) vp[vn++] = "summon greater demons";
+    if (flags6 & (RF6_S_SPECIAL)) vp[vn++] = "summon special monsters";
+#else
     if (flags6 & (RF6_S_AMBERITES))  vp[vn++] = "summon Lords of Amber";
+#endif
 #endif /* ZANGBANDTK */
 	if (flags6 & (RF6_S_UNIQUE))		vp[vn++] = "summon Unique Monsters";
 

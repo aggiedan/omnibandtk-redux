@@ -539,6 +539,8 @@ errr file_character(cptr name, bool full)
 
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(CTHANGBANDTK)
 	(void) sprintf(version, "%d.%d.%d", VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
+#elif defined(FRAZBANDTK)
+	(void) sprintf(version, "%d.%d.%d", NEW_VER_MAJOR, NEW_VER_MINOR, NEW_VER_PATCH);
 #elif defined(ZANGBANDTK)
 	(void) sprintf(version, "%d.%d.%d", FAKE_VER_MAJOR, FAKE_VER_MINOR, FAKE_VER_PATCH);
 #endif /* ZANGBANDTK */

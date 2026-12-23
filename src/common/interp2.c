@@ -2045,6 +2045,9 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				VERSION_MINOR, VERSION_PATCH);
 #elif defined(DISCBANDTK)
 			StaticResult(interp, "0.0.5");
+#elif defined(FRAZBANDTK)
+			FormatResult(interp, "%d.%d.%d", NEW_VER_MAJOR,
+				NEW_VER_MINOR, NEW_VER_PATCH);
 #elif defined(ZANGBANDTK)
 			FormatResult(interp, "%d.%d.%d", FAKE_VER_MAJOR,
 				FAKE_VER_MINOR, FAKE_VER_PATCH);
@@ -2074,6 +2077,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			StaticResult(interp, "CTHANGBANDTK");
 #elif defined(DISCBANDTK)
 			StaticResult(interp, "DISCBANDTK");
+#elif defined(FRAZBANDTK)
+			StaticResult(interp, "FRAZBANDTK");
 #elif defined(ZANGBANDTK)
 			StaticResult(interp, "ZANGBANDTK");
 #endif /* ZANGBANDTK */

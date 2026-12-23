@@ -31,7 +31,6 @@ Use this template when opening a new chat:
 | **Steamband `0.4.1`** | `reference/steamband-0.4.1` | `AngbandTk` |
 | **Gumband `2.3.2`** | `reference/gumband-2.3.2` | `ZAngbandTk` (or `ZAngbandTk-2.4.0`) |
 | **CthAngband `5.0.0`** *(via ArchiveRL by akeley)* | `reference/cthangband-5.0.0` | `CthAngbandTk` / `ZAngbandTk-2.4.0` |
-| **Frazband `0.4.1`** *(via ArchiveRL by akeley)* | `reference/frazband-0.4.1` | `ZAngbandTk` |
 | **Multiband `1.1.4`** *(via ArchiveRL by akeley)* | `reference/multiband-1.1.4` | `AngbandTk` |
 | **PernAngband `5.1.1`** *(via ArchiveRL by akeley)* | `reference/pernangband-5.1.1` | `ZAngbandTk-2.4.0` |
 | **PsiAngband `1.3.0`** *(via ArchiveRL by akeley)* | `reference/psiangband-1.3.0` | `AngbandTk` |

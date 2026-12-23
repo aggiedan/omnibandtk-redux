@@ -122,6 +122,9 @@ if 0 {
 		lappend Angband(tval) TV_LIFE_BOOK TV_SORCERY_BOOK TV_NATURE_BOOK
 		lappend Angband(tval) TV_CHAOS_BOOK TV_DEATH_BOOK TV_TRUMP_BOOK
 		lappend Angband(tval) TV_ARCANE_BOOK TV_GOLD
+		if {[variant FRAZBANDTK]} {
+			lappend Angband(tval) TV_WIZARDRY_BOOK TV_SPELLBOOK TV_SPELL_SCROLL
+		}
 	}
 
 	# Let NSValueManager keep track of colors assigned to each tval.

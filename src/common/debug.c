@@ -360,6 +360,8 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 #endif /* ANGBANDTK, OANGBANDTK */
 #if defined(KANGBANDTK) || defined(CTHANGBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group, pet)) return TCL_ERROR;
+#elif defined(FRAZBANDTK)
+			if (!place_monster_aux(y, x, r_idx, sleep, group, friend, pet, 0, 0)) return TCL_ERROR;
 #elif defined(ZANGBANDTK)
 			if (!place_monster_aux(y, x, r_idx, sleep, group, friend, pet)) return TCL_ERROR;
 #endif /* ZANGBANDTK */

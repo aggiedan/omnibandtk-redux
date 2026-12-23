@@ -188,6 +188,11 @@ t_tval g_tval[] = {
 	TVAL_DESC(TV_DEATH_BOOK),
 	TVAL_DESC(TV_TRUMP_BOOK),
 	TVAL_DESC(TV_ARCANE_BOOK),
+#if defined(FRAZBANDTK)
+	TVAL_DESC(TV_SPELLBOOK),
+	TVAL_DESC(TV_SPELL_SCROLL),
+	TVAL_DESC(TV_WIZARDRY_BOOK),
+#endif /* FRAZBANDTK */
 #endif /* ZANGBANDTK */
 	TVAL_DESC(TV_GOLD),
 	{NULL, 0}
@@ -3462,6 +3467,9 @@ static int GetBookFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, int *bookNum)
 #if defined(CTHANGBANDTK)
 	if (tval != TV_SORCERY_BOOK && tval != TV_CONJURATION_BOOK &&
 		tval != TV_NECROMANCY_BOOK && tval != TV_THAUMATURGY_BOOK)
+#elif defined(FRAZBANDTK)
+	if ((tval < TV_LIFE_BOOK) ||
+		(tval > TV_BOOKS_MAX))
 #elif defined(ZANGBANDTK)
 	if ((tval < TV_LIFE_BOOK) ||
 		(tval > TV_ARCANE_BOOK))

@@ -409,7 +409,11 @@ extern bool point_based;
 #define SPELL_BOOK mp_ptr->spell_book
 #define SPELL_FIRST mp_ptr->spell_first
 #define SPELL_STAT mp_ptr->spell_stat
+#if defined(FRAZBANDTK)
+#define CHEAT_MAX 7
+#else
 #define CHEAT_MAX 6
+#endif
 extern option_type cheat_info[];
 #endif /* */
 

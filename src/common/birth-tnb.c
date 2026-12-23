@@ -1913,6 +1913,15 @@ static void player_wipe(void)
 	/* Wipe the player */
 	(void) WIPE(p_ptr, player_type);
 
+#if defined(FRAZBANDTK)
+	mutate_seed = (u32b)time(NULL);
+	unmutate_seed = (u32b)time(NULL) + 1;
+	difficulty_level = 50;
+	old_magic_user = TRUE;
+	stair_usage = 1;
+	action_usage = 5 * STAIR_MOVE_RATIO;
+#endif /* FRAZBANDTK */
+
 #if defined(ZANGBANDTK)
 #if defined(ZANGBAND_262)
 	/* Restore options into p_ptr->birth[] and p_ptr->options[] */
@@ -2095,7 +2104,7 @@ static void player_wipe(void)
 		/* Hack -- Reset the max counter */
 		if (r_ptr->flags1 & RF1_UNIQUE)
 			r_ptr->max_num = 1;
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(FRAZBANDTK)
 		if (r_ptr->flags3 & RF3_UNIQUE_7)
 			r_ptr->max_num = 7;
 #endif /* ZANGBANDTK */
@@ -3031,6 +3040,7 @@ static void init_quests(int num_random)
 
 			q_ptr->max_num = 1;
 		}
+#if !defined(FRAZBANDTK)
 		else if (quest_r_ptr->flags3 & RF3_UNIQUE_7)
 		{
 			/* Mark uniques */
@@ -3038,6 +3048,7 @@ static void init_quests(int num_random)
 
 			q_ptr->max_num = randint(quest_r_ptr->max_num);
 		}
+#endif /* !FRAZBANDTK */
 		else
 		{
 			q_ptr->max_num =

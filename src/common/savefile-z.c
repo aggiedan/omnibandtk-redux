@@ -678,6 +678,12 @@ static void rd_extra(void)
 	rd_byte(&s_info->prace);
 	rd_byte(&s_info->pclass);
 	rd_byte(&s_info->psex);
+#if defined(FRAZBANDTK)
+	if (s_vers_major >= 3)
+	{
+		strip_bytes(NUM_MAG_ACTIONS * NUM_MAG_TARGETS);
+	}
+#endif /* FRAZBANDTK */
     strip_bytes(3);
 
 	/* Special Race/Class info */
@@ -1089,6 +1095,14 @@ static errr rd_savefile_new_aux(void)
 
 	/* Read RNG state */
 	rd_randomizer();
+
+#if defined(FRAZBANDTK)
+	/* Frazband: mutate_seed, unmutate_seed, difficulty_level, old_magic_user */
+	if (s_vers_major >= 3)
+	{
+		strip_bytes(10);
+	}
+#endif /* FRAZBANDTK */
 
 	/* Then the options */
 	rd_options();

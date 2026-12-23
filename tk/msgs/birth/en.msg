@@ -1014,6 +1014,11 @@ therefore perhaps not recommendable as one's only realm of magic,\
 but it should be a very nice addition to fill up the gaps in the\
 selection of tools spells in another realm."
 
+::msgcat::mcset $loc D_Wizardry\
+"Wizardry is Frazband's classic generalist realm combining offensive\
+elemental spells, teleportation, detection, and dungeon utility\
+for versatile mages."
+
 ::msgcat::mcset $loc D_Trump\
 "Trump magic seems an independent source of power, although\
 its supposed association with Chaos magic has been mentioned in\

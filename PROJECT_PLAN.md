@@ -65,7 +65,7 @@
 - [ ] **CthAngband `5.0.0`** (`reference/cthangband-5.0.0/`, via **ArchiveRL**) — later Cthangband 5.x release
 - [x] **Discband `0.0.5`** (`variant/DiscbandTk/`, Zangband `2.4.0` + Joel Kleitman's Discworld files from [`lspace.org/games/discband`](https://www.lspace.org/games/discband/)) — Discworld-themed Zangband `2.4.0` variant (ported atop `ZAngbandTk-2.4.0` with full tileset, audio, and TNB hook parity)
 - [x] **Drangband `2.9.9`** (`variant/DrangbandTk/`, from **ArchiveRL** + [`AngbandPlus/tree/DrAngband`](https://github.com/NickMcConnell/AngbandPlus/tree/DrAngband)) — dragon-themed Angband variant (ported with 10 playable dragon races, Pixie/Yeek, Wizard class, `tnb-drang.c` adapter, and full `58/58` TNB hook parity)
-- [ ] **Frazband `0.4.1`** (`reference/frazband-0.4.1/`, via **ArchiveRL**) — Zangband `2.6.2`-based variant by Benjamin Mann
+- [x] **Frazband `0.4.1`** (`variant/FrazbandTk/`, via **ArchiveRL**) — Zangband `2.6.2`-based variant by Benjamin Mann (ported atop `ZAngbandTk` with new magic system, Wizardry realm, difficulty levels, improved monster AI/groups, savefile metadata parser, and full TNB hook parity)
 - [ ] **Multiband `1.1.4`** (`reference/multiband-1.1.4/`, via **ArchiveRL**) — multi-classing Angband variant
 - [ ] **PernAngband `5.1.1`** (`reference/pernangband-5.1.1/`, via **ArchiveRL**) — DarkGod's Pern/Tolkien variant (predecessor to ToME)
 - [ ] **PsiAngband `1.3.0`** (`reference/psiangband-1.3.0/`, via **ArchiveRL**) — psionics-focused Angband variant (`Psiband`)

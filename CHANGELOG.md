@@ -5,6 +5,11 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### FrazbandTk 0.4.1r1
+- **New Variant Port:** Ported **Frazband `0.4.1`** (Benjamin Mann's Zangband `2.6.2`-based variant featuring the new magic system, Wizardry realm, difficulty levels, improved monster AI/groups, and Sauron/Morgoth main quests, archived via **ArchiveRL**) into `variant/FrazbandTk/`:
+  - Three-way merged all `ZAngbandTk` (`2.6.2`) TNB hooks onto Frazband `0.4.1` (`ZANGBANDTK` + `ZANGBAND_262` + `FRAZBANDTK`, with `tnb-z262.c`), wired Frazband-specific `src/common/` adapters (`birth-tnb.c`, `debug.c`, `describe.c`, `file_character.c`, `interp1.c`, `interp2.c`, `mon_memory.c`, `r_info.c`, `savefile-z.c`, `tnb.h`) for `TV_WIZARDRY_BOOK`/`TV_SPELLBOOK`/`TV_SPELL_SCROLL`, `RF3_PLANT`/`RF4_S_HI_DEMON`/`RF6_S_SPECIAL`, 2-arg `item_activation()`, 9-arg `place_monster_aux()`, `CHEAT_MAX=7`, Frazband birth initializers, and Frazband savefile metadata parsing.
+  - Registered `FRAZBANDTK` and the `Wizardry` realm across `tk/init-startup.tcl`, `tk/value-manager.tcl`, `tk/color.tcl`, `tk/birth.tcl`, `tk/about.tcl`, and `tk/msgs/birth/en.msg`, added Tk keymap preferences (`pref-tk-win.prf` / `pref-tk-x11.prf`) and `newmagic.txt` in `variant/FrazbandTk/tk/doc/contents`, and verified clean `.raw` generation (`5 .raw` files) and all-variant smoke tests.
+
 ### LDLBorg & Directed AI Borg Evolution
 - **LDLBorg (`ldl293` & `ldl410`):**
   - Forked and adapted Dr. Andrew White's `apw292` APWBorg into **LDLBorg (`ldl293`)** for **AngbandTk `2.9.3`** (`variant/AngbandTk/borg/ldl293/`, selectable alongside classic `apw292` under **Options → Borg**), and added initial **LDLBorg (`ldl410`)** support for **CthAngbandTk `4.1.0`** (`variant/CthAngbandTk/borg/ldl410/` + `variant/CthAngbandTk/angband.def`).

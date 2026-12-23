@@ -251,6 +251,11 @@ if 1 {
 		Manage TV_NATURE_BOOK [Get TERM_L_GREEN]
 		Manage TV_SORCERY_BOOK [Get TERM_L_BLUE]
 		Manage TV_TRUMP_BOOK [Get TERM_ORANGE]
+		if {[variant FRAZBANDTK]} {
+			Manage TV_WIZARDRY_BOOK [Get TERM_VIOLET]
+			Manage TV_SPELLBOOK [Get TERM_L_BLUE]
+			Manage TV_SPELL_SCROLL [Get TERM_WHITE]
+		}
 	}
 
 	Manage show_icons 1
@@ -1172,6 +1177,12 @@ if {[variant CTHANGBANDTK]} {
 		"Arcane Book" "-tval TV_ARCANE_BOOK" \
 		"Figurine" "-tval TV_FIGURINE" \
 		"Statue" "-tval TV_STATUE"
+	if {[variant FRAZBANDTK]} {
+		lappend data \
+			"Wizardry Book" "-tval TV_WIZARDRY_BOOK" \
+			"Spellbook" "-tval TV_SPELLBOOK" \
+			"Spell Scroll" "-tval TV_SPELL_SCROLL"
+	}
 }
 if {[variant EYANGBANDTK]} {
 	lappend data \
