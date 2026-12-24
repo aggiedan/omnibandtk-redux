@@ -6,11 +6,13 @@ In-game changelogs are also available under **Help → Changes** in each variant
 ## [Unreleased]
 
 ### Project Plan & Reference Audit
-- Updated `PROJECT_PLAN.md` to schedule side-by-side **Angband `3.0.9`** (`AngbandTk-3.0.9`) in Wave 2 and move **BAngband** after the `3.0.9` port.
-- Audited all 12 unported reference sources currently staged in `reference/` (excluding `angband-2.9.2` baseline):
-  - **Ready Wave 1 pure-C drop-ins:** `ericangband-2.8.3` (`2.8.3`), `multiband-1.1.4` (`2.9.2`), `zangband-2.2.8` (ZAngband `2.2.8`), `cthangband-5.0.0` (flat dir, `5.0.0`).
-  - **Wave 2 / EyAngband / 3.0.x pure-C:** `eband` (`3.0.9ef2`), `fayangband-1.1.1` (EyAngband-style `cmd-*.c`), `friendband-0.0.1` (`Unangband 0.6.6` base), `fangband` (`FAangband 1.4.4`).
-  - **Lua-embedded (Wave 4 / ZAngband 2.7+):** `pernangband-5.1.1`, `zangband-2.7.4c`, `zangband-2.7.5-pre1`.
+- Updated `PROJECT_PLAN.md` to schedule side-by-side **Angband `3.0.9`** (`AngbandTk-3.0.9`) in Wave 2, move **BAngband** after the `3.0.9` port, and reclassify staged references based on local-LLM source inspection.
+- Audited all 15 unported reference sources currently staged in `reference/` (excluding `angband-2.9.2` baseline):
+  - **Wave 1 pure-C drop-ins:** `ericangband-2.8.3` (`2.8.3`), `multiband-1.1.4` (`2.9.2`), `zangband-2.2.8` (ZAngband `2.2.8`), `cthangband-5.0.0` (flat dir, `5.0.0`), `fayangband-1.1.1` (EyAngband-style `cmd-*.c`).
+  - **Wave 2 (3.0.x pure-C):** `eband` (`3.0.9ef2`), `friendband-0.0.1` (`Unangband 0.6.6` base), `posband-0.9.9` (`PosBand 0.9.9a1`, Vanilla `3.0.3` / `NPPAngband 0.3.1` pure-C with monster possession & gzip savefiles; reclassified from Wave 3).
+  - **Wave 3 (Hengband → PosChengband dynasty):** `poschengband-7.3.5` (`7.3.5`, `212` C / `70` H files, `84` edit files, dynamic equipment slots & custom `c-str`/`c-vec` containers).
+  - **Wave 4 (Lua-embedded):** `pernangband-5.1.1`, `zangband-2.7.4c`, `zangband-2.7.5-pre1`.
+  - **Wave 5 (modernized 3.x/4.x C):** `fangband` (`FAangband 1.4.4`, `109` C / `94` H files), `ponyband-0.3.0` (`FAangband 1.2.6` fork, `104` C / `89` H files; reclassified from Wave 1).
   - **Pre-2.7 Moria-era C:** `bangband` (no `defines.h` or `lib/edit/*.txt`, classic `create.c`/`creature.c` layout).
 
 ### PsiAngbandTk 1.3.0r1
