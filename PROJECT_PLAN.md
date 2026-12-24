@@ -42,7 +42,7 @@
 ## Phase 3: Variant Collection Expansion & Playtesting *(Current Focus)*
 *Goal: Expand OmnibandTk Redux into a comprehensive museum and launcher of classic Angband variants—ordered progressively from Nick McConnell's [`AngbandPlus`](http://nickmcconnell.github.io/AngbandPlus/) catalog plus ArchiveRL/upstream checkpoints. Preserve each variant's authentic mechanics and credit individual authors/licenses in `LICENSE.md`, `README.md`, and in-game docs.*
 
-### Completed Phase 3 Ports *(13 New + 4 Core = 17 Playable Variants)*
+### Completed Phase 3 Ports *(14 New + 4 Core = 18 Playable Variants)*
 
 | Variant | Version | Baseline / Source | Highlights |
 | :--- | :--- | :--- | :--- |
@@ -56,6 +56,7 @@
 | **EyAngbandTk** | `0.5.2` | Angband `2.9.x` (`AngbandPlus`) | Revamped magic, traps, alchemy, `INVEN_MUSIC` slot, `*-ey.c` adapters |
 | **FrazbandTk** | `0.4.1` | ZAngband `2.6.2` (`ArchiveRL`) | New magic system, Wizardry realm, difficulty levels, improved AI |
 | **GumbandTk** | `2.3.2` | ZAngband (`AngbandPlus`) | 23 races, 14 classes, 7 magic realms, psyche, `58/58` hooks |
+| **PsiAngbandTk** | `1.3.0` | Angband `2.9.2` (`ArchiveRL`) | Psionicist class, Psionic Foci, trap kits, Bookstore, force walls, `58/58` hooks, `ldl130` |
 | **SangbandTk** | `1.0.2` | Angband `3.0.x` (`AngbandPlus`) | Classless 36-skill / 65-talent system, `58/58` hooks (**3.0.x anchor**) |
 | **SteambandTk** | `0.4.1` | Angband `2.9.x` (`AngbandPlus`) | Victorian steampunk, 25 races, 225 skills, 18 new `TV_*`, `*-steam.c` |
 | **ZAngbandTk-2.4.0** | `2.4.0r7` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint |
@@ -70,7 +71,7 @@
 | Wave | Focus | Anchor / Baseline | Scope |
 | :---: | :--- | :--- | :--- |
 | **1** | Immediate Drop-Ins | Existing 2.8.3/2.9.3, OAngband, ZAngband, CthAngband, EyAngband adapters | Side-by-side Angband `2.8.3` + staged & classic forks |
-| **2** | 3.0.x Pure-C Variants | `SangbandTk 1.0.2` *(complete)* | 6 post-2.9.3 pure-C variants |
+| **2** | 3.0.x Pure-C Variants | `SangbandTk 1.0.2` *(complete)* | Side-by-side Angband `3.0.9` + 7 post-2.9.3 pure-C variants |
 | **3** | Hengband → PosChengband Dynasty | New `HengbandTk` C-to-Tk bridge | 11 variants (highest-ROI new trunk) |
 | **4** | PernAngband → ToME 2 (Lua T-Engine) | `ZAngbandTk-2.4.0` + `reference/pernangband-5.1.1/` | 8 variants (incremental Lua-to-Tcl bridge) |
 | **5** | Modernized 3.1+ / 4.x C Codebases | New modern-Angband adapter (`struct player`/`chunk`) | 4+ modern variants *(aligns with Phase 4 Track A)* |
@@ -84,9 +85,9 @@
 - **Vanilla 2.7.x – 2.9.x Sub-Tree** *(Template: `AngbandTk 2.9.3` / `D11AngbandTk` / `DrangbandTk`)*
   - [x] **Angband `2.8.3`** *(side-by-side `AngbandTk-2.8.3`)* — classic 2.8.3 milestone & drop-in baseline for 2.8.x forks
   - [ ] **Multiband `1.1.4`** *(staged: `reference/multiband-1.1.4/`)* — multi-classing Angband variant
-  - [ ] **PsiAngband `1.3.0`** *(staged: `reference/psiangband-1.3.0/`)* — psionics-focused variant (`Psiband`)
+  - [x] **PsiAngband `1.3.0`** *(ported to `variant/PsiAngbandTk/`)* — psionics-focused variant (`Psiband`) with Psionicist class, Psionic Foci, trap kits, Bookstore, `58/58` hooks, `ldl130`
   - [ ] **2.8.x / 2.9.x Drop-Ins:**
-    - `BAngband` (2.8.3), `eband`, `EricAngband`, `FAngband` (early 2.8.x), `FayAngband`, `FFVIIband` (2.8.3), `Friendband`
+    - `eband`, `EricAngband`, `FAngband` (early 2.8.x), `FayAngband`, `FFVIIband` (2.8.3), `Friendband`
     - `Gerband`, `Goingband` (2.8.3v4), `GSN2band` (2.9.1), `GWAngband` (2.8.3v3), `Ingband` (2.8.3), `Jackalband`, `Jackband`, `JLE patched Angband` (2.8.3)
     - `Minimal`, `MJBand`, `Neoband`, `NewAngband`, `NewArtAngband`, `NTAngband`, `NuAngband`, `PAngband`, `PCAngband`, `PrfnoffAngband`, `PziAngband`
     - `QAngband`, `QuAngband`, `Questband`, `Quickband`, `RandomBand`, `Rangband`, `RobertAngband`, `SBFband`, `STAngband`, `TeamAngband`, `TinyAngband`, `Weird`, `Yin-YAngband`
@@ -115,6 +116,8 @@
 - [ ] **Unangband** — Vanilla 3.0.x *(complex terrain/ecology; strong stress test for 3.0.x TNB hooks)*
 - [ ] **Ironband** — Vanilla 3.0.x
 - [ ] **Chocolate Angband** — Vanilla 3.0.x / 3.1.x
+- [ ] **Angband `3.0.9`** *(side-by-side `AngbandTk-3.0.9`)* — classic 3.0.9 milestone & drop-in baseline for 3.0.9 forks
+- [ ] **BAngband** — Vanilla 3.0.9 fork *(port after `Angband 3.0.9`)*
 
 ---
 

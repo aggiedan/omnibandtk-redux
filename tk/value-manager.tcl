@@ -201,6 +201,10 @@ if 1 {
 		Manage TV_MAGIC_BOOK [Get TERM_L_RED]
 		Manage TV_PRAYER_BOOK [Get TERM_L_GREEN]
 	}
+	if {[variant PSIANGBANDTK]} {
+		Manage TV_PSI_BOOK [Get TERM_VIOLET]
+		Manage TV_TRAPKIT [Get TERM_L_UMBER]
+	}
 	if {[variant EYANGBANDTK]} {
 		Manage TV_BLUNT [Get TERM_WHITE]
 		Manage TV_BODY_ARMOR [Get TERM_SLATE]
@@ -1227,6 +1231,11 @@ if {[variant SANGBANDTK]} {
 	lappend data \
 		"Prayer Book" "-tval TV_PRAYER_BOOK" \
 		"Magic Book" "-tval TV_MAGIC_BOOK" 
+}
+if {[variant PSIANGBANDTK]} {
+	lappend data \
+		"Psionic Focus" "-tval TV_PSI_BOOK" \
+		"Trap Kit" "-tval TV_TRAPKIT"
 }
 if {[variant ANIMEBANDTK]} {
 	lappend data \

@@ -222,6 +222,12 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		}
 	}
 
+	if {[variant PSIANGBANDTK]} {
+		switch -- $playerClass {
+			Psionicist {set playerClass Mage}
+		}
+	}
+
 	if {[catch {
 
 		# Check each line of the file

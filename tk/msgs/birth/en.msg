@@ -1382,6 +1382,10 @@ if {[variant EASYBANDTK]} {
 ::msgcat::mcset $loc D_Snip "A lovable furry ball with low experience requirements and natural resistance to elemental attacks."
 }
 
+if {[variant PSIANGBANDTK]} {
+::msgcat::mcset $loc D_Psionicist "A master of mental disciplines who channels psionic foci for telepathy, telekinesis, psychoportation, and metapsionics."
+}
+
 # Misc prompts in the character info window
 ::msgcat::mcset $loc prompt-name "Enter a name for your character:"
 ::msgcat::mcset $loc prompt-finish "Type 's' to restart, Escape to accept"

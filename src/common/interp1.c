@@ -157,6 +157,10 @@ t_tval g_tval[] = {
 #if !defined(EYANGBANDTK) && !defined(STEAMBANDTK)
 	TVAL_DESC(TV_PRAYER_BOOK),
 #endif
+#if defined(PSIANGBANDTK)
+	TVAL_DESC(TV_PSI_BOOK),
+	TVAL_DESC(TV_TRAPKIT),
+#endif
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 #if defined(SANGBANDTK)
 	TVAL_DESC(TV_COMPONENT),
@@ -2624,6 +2628,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #elif defined(ANGBANDTK)
 				case TV_MAGIC_BOOK: t = "spell"; break;
 				case TV_PRAYER_BOOK: t = "prayer"; break;
+#if defined(PSIANGBANDTK)
+				case TV_PSI_BOOK: t = "power"; break;
+#endif
 				default: t = NULL;
 #endif /* ANGBANDTK */
 #if defined(KANGBANDTK)
@@ -3615,6 +3622,9 @@ static int GetBookFromObj(Tcl_Interp *interp, Tcl_Obj *objPtr, int *bookNum)
 	/* Verify the tval */
 #if defined(EYANGBANDTK) || defined(STEAMBANDTK)
 	if (tval != TV_MAGIC_BOOK)
+#elif defined(PSIANGBANDTK)
+	if ((tval < TV_MAGIC_BOOK) ||
+		(tval > TV_PSI_BOOK))
 #elif defined(ANGBANDTK)
 	if ((tval < TV_MAGIC_BOOK) ||
 		(tval > TV_PRAYER_BOOK))
@@ -3787,6 +3797,9 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 			/* Get the sval */
 			sval = k_info[k_idx].sval;
+#if defined(PSIANGBANDTK)
+			if (k_info[k_idx].tval == TV_PSI_BOOK) sval /= 3;
+#endif
 
 			/* Scan arguments for options */
 			for (i = 3; i < objC; )
@@ -3999,6 +4012,9 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 			/* Get the sval */
 			sval = k_info[k_idx].sval;
+#if defined(PSIANGBANDTK)
+			if (k_info[k_idx].tval == TV_PSI_BOOK) sval /= 3;
+#endif
 
 #if defined(EYANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 			return TCL_ERROR;
@@ -4170,6 +4186,9 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 			/* Get the sval */
 			sval = k_info[k_idx].sval;
+#if defined(PSIANGBANDTK)
+			if (k_info[k_idx].tval == TV_PSI_BOOK) sval /= 3;
+#endif
 
 			/* Find the first spell in the book */
 #if defined(EYANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
@@ -4366,6 +4385,9 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 			/* Get the sval */
 			sval = k_info[k_idx].sval;
+#if defined(PSIANGBANDTK)
+			if (k_info[k_idx].tval == TV_PSI_BOOK) sval /= 3;
+#endif
 
 			/* Get the realm */
 #if defined(CTHANGBANDTK)
@@ -4567,6 +4589,9 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 
 			/* Get the sval */
 			sval = k_info[k_idx].sval;
+#if defined(PSIANGBANDTK)
+			if (k_info[k_idx].tval == TV_PSI_BOOK) sval /= 3;
+#endif
 
 			/* Get the realm */
 #if defined(CTHANGBANDTK)

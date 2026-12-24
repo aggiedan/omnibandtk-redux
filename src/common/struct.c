@@ -1096,7 +1096,7 @@ static t_field struct_player_class[] =
 { FIELD_DESC(title, player_template), FLD_STRINGPTR, EDIT_NO},
 { FIELD_DESC(c_adj, player_template), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
 #else
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(EASYBANDTK)) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(EASYBANDTK) && !defined(PSIANGBANDTK)) || defined(KANGBANDTK)
 { FIELD_DESC(name, player_class), FLD_INT32U, EDIT_NO},
 #else
 { FIELD_DESC(title, player_class), FLD_STRINGPTR, EDIT_NO},
@@ -2719,7 +2719,7 @@ void struct_init(void)
 	type.elem = (unsigned char *) race_info;
 	type.elem_size = sizeof(player_race);
 	type.max = 1;
-#elif (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(EASYBANDTK)) || defined(KANGBANDTK)
+#elif (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(EASYBANDTK) && !defined(PSIANGBANDTK)) || defined(KANGBANDTK)
 	type.elem = (unsigned char *) c_info;
 	type.elem_size = sizeof(player_class);
 	type.max = z_info->c_max;

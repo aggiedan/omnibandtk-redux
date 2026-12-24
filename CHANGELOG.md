@@ -5,6 +5,19 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Project Plan & Reference Audit
+- Updated `PROJECT_PLAN.md` to schedule side-by-side **Angband `3.0.9`** (`AngbandTk-3.0.9`) in Wave 2 and move **BAngband** after the `3.0.9` port.
+- Audited all 12 unported reference sources currently staged in `reference/` (excluding `angband-2.9.2` baseline):
+  - **Ready Wave 1 pure-C drop-ins:** `ericangband-2.8.3` (`2.8.3`), `multiband-1.1.4` (`2.9.2`), `zangband-2.2.8` (ZAngband `2.2.8`), `cthangband-5.0.0` (flat dir, `5.0.0`).
+  - **Wave 2 / EyAngband / 3.0.x pure-C:** `eband` (`3.0.9ef2`), `fayangband-1.1.1` (EyAngband-style `cmd-*.c`), `friendband-0.0.1` (`Unangband 0.6.6` base), `fangband` (`FAangband 1.4.4`).
+  - **Lua-embedded (Wave 4 / ZAngband 2.7+):** `pernangband-5.1.1`, `zangband-2.7.4c`, `zangband-2.7.5-pre1`.
+  - **Pre-2.7 Moria-era C:** `bangband` (no `defines.h` or `lib/edit/*.txt`, classic `create.c`/`creature.c` layout).
+
+### PsiAngbandTk 1.3.0r1
+- **New Variant Port:** Ported **PsiAngband `1.3.0`** (Aram Harrow, Matthias Kurzke, Jonathan Ellis, and Mawende's psionics-focused Angband `2.9.2`-based variant featuring the `Psionicist` class, Psionic Foci (`TV_PSI_BOOK`), monster trap kits (`TV_TRAPKIT`, `p` command), Bookstore (`STORE_BOOK`, 9 stores), force walls (`FEAT_FORCE_WALL`), `TR1_SENSING`, psionic resistances/metapsionics, and psionic monster attacks, archived via `ArchiveRL`) into `variant/PsiAngbandTk/` (`psiangbandtk_library`, `version.txt` = `1.3.0r1`):
+  - Three-way merged all `EasybandTk` (`2.9.2`) TNB hooks onto PsiAngband `1.3.0`, added `variant/PsiAngbandTk/src/tnb-psi.c` (`psi_sound_bridge()`, `r_info_flags`, `sense_chance()`, `macro_delete()`, `store_cost()`, `init_translate_visuals()`), wired Tk Book/Choice window hooks in `cmd5.c` and Psionic Focus `sval / 3` mapping in `src/common/interp1.c`, and added `PSIANGBANDTK` guards in shared `src/common/` (`tnb.h`, `sound.h`, `birth-tnb.c`, `interp1.c`, `interp2.c`, `mon_memory.c`, `r_info.c`, `struct.c`).
+  - Registered `PSIANGBANDTK` across `tk/init-startup.tcl`, `tk/value-manager.tcl` (`TV_PSI_BOOK`, `TV_TRAPKIT`), `tk/config/adamNN-common`, `tk/config/dg32-common` (`Psionicist` class icon), and `tk/msgs/birth/en.msg` (`D_Psionicist`), added `FEAT_FORCE_WALL` (`64`) to `tk/config/feature`, wired all `58/58` TNB engine hooks (`0` config warnings) and modular **LDLBorg (`ldl130`)** (`variant/PsiAngbandTk/borg/ldl130/` + `scripts/borg-loop.ps1`), and verified clean `.raw` generation (`11 .raw` files) and all-variant smoke tests.
+
 ### EasybandTk 2.3.0r1
 - **New Variant Port:** Ported **Easyband `2.3.0`** (Andres Zanzani's beginner-friendly Angband `2.9.2`-based variant featuring the `PowPlayer` and `Snip` races, auto-squelch (`squelch.c`), Blood of Life (`allow_one_death`), quick commands (`K` Identify, `J` Cure All, `^T` Time detection), expanded monster spells/flags (`RF3_HURT_*`, `RF4_ARROW_5`, `RF4_BR_WATE`, `RF6_BA_LITE`, `RF6_BA_WIND`, `RF6_BR_WIND`, `RF6_DOOR`, `RF6_S_ANIMALS`, `RBM_EXPLODE`), and extra bows/scrolls/staves) into `variant/EasybandTk/` (`easybandtk_library`, `version.txt` = `2.3.0r1`):
   - Added `variant/EasybandTk/src/tnb-easy.c` (`easy_sound_bridge()`, `r_info_flags`, `sense_chance()`, `macro_delete()`, `store_cost()`) and wired `EASYBANDTK` guards in shared `src/common/` (`tnb.h`, `sound.h`, `birth-tnb.c`, `file_character.c`, `interp1.c`, `interp2.c`, `mon_memory.c`, `r_info.c`, `struct.c`) for 2.9.2's `class_info[]`/`magic_info[]`, 1-arg `look_mon_desc()`/`sound()`, 2-arg `identify_random_gen()`, and Easyband's custom `RF4_*`/`RF6_*`/`RBM_EXPLODE` monster flags while preserving `2.9.2` savefile/edit compatibility.

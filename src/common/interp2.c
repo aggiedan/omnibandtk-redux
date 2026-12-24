@@ -2044,6 +2044,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			StaticResult(interp, "2.8.3");
 #elif defined(EASYBANDTK)
 			StaticResult(interp, "2.3.0");
+#elif defined(PSIANGBANDTK)
+			StaticResult(interp, "1.3.0");
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			FormatResult(interp, "%d.%d.%d", version_major,
 				version_minor, version_patch);
@@ -2082,6 +2084,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			StaticResult(interp, "SANGBANDTK");
 #elif defined(EASYBANDTK)
 			StaticResult(interp, "EASYBANDTK");
+#elif defined(PSIANGBANDTK)
+			StaticResult(interp, "PSIANGBANDTK");
 #elif defined(ANGBANDTK)
 			StaticResult(interp, "ANGBANDTK");
 #endif /* ANGBANDTK */
@@ -2775,7 +2779,7 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			{
 #if defined(ZANGBAND_262)
 				predict_score_tnb(&the_score);
-#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(EASYBANDTK) || defined(GUMBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
+#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(EASYBANDTK) || defined(PSIANGBANDTK) || defined(GUMBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 				WIPE(&the_score, high_score);
 #else
 				predict_score(&the_score);

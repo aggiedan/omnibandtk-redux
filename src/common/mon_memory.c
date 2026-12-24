@@ -748,10 +748,16 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #if defined(EASYBANDTK)
 	if (flags4 & (RF4_ARROW_5))		vp[vn++] = "fire a volley of arrows";
 	if (flags4 & (RF4_BR_WATE))		vp[vn++] = "breathe water";
+#elif defined(PSIANGBANDTK)
+	if (flags4 & (RF4_P_BLAST))		vp[vn++] = "blast minds";
+	if (flags4 & (RF4_P_CRUSH))		vp[vn++] = "crush minds";
+	if (flags4 & (RF4_M_WRACK))		vp[vn++] = "wrack minds";
+	if (flags4 & (RF4_P_WAVE))		vp[vn++] = "emit psionic waves";
+	if (flags4 & (RF4_BOULDER))		vp[vn++] = "throw a boulder";
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	if (flags4 & (RF4_XXX2))		vp[vn++] = "do something";
 #endif /* ANGBANDTK, KANGBANDTK */
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(FRAZBANDTK) && !defined(GUMBANDTK) && !defined(EASYBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(FRAZBANDTK) && !defined(GUMBANDTK) && !defined(EASYBANDTK) && !defined(PSIANGBANDTK)
 	if (flags4 & (RF4_XXX3))		vp[vn++] = "do something";
 #endif /* */
 #if defined(GUMBANDTK)
@@ -759,7 +765,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #endif
 #if defined(ANIMEBANDTK)
 	if (flags4 & (RF4_BULLET))		vp[vn++] = "fire a gun";
-#elif defined(ANGBANDTK) || defined(KANGBANDTK)
+#elif (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(PSIANGBANDTK)
 	if (flags4 & (RF4_XXX4))		vp[vn++] = "do something";
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
@@ -809,13 +815,15 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	if (flags4 & (RF4_BR_SHAR))		vp[vn++] = "shards";
 	if (flags4 & (RF4_BR_PLAS))		vp[vn++] = "plasma";
 	if (flags4 & (RF4_BR_WALL))		vp[vn++] = "force";
+#if !defined(PSIANGBANDTK)
 	if (flags4 & (RF4_BR_MANA))		vp[vn++] = "mana";
+#endif
 #if defined(ANIMEBANDTK)
 	if (flags4 & (RF4_BR_RADI))		vp[vn++] = "radiation";
 	if (flags4 & (RF4_XXX6))		vp[vn++] = "something";
 	if (flags4 & (RF4_XXX7))		vp[vn++] = "something";
 	if (flags4 & (RF4_XXX8))		vp[vn++] = "something";
-#elif defined(ANGBANDTK) || defined(KANGBANDTK)
+#elif (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(PSIANGBANDTK)
 	if (flags4 & (RF4_XXX5))		vp[vn++] = "something";
 	if (flags4 & (RF4_XXX6))		vp[vn++] = "something";
 	if (flags4 & (RF4_XXX7))		vp[vn++] = "something";
@@ -951,6 +959,9 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	if (flags6 & (RF6_S_HELLBLADES))	vp[vn++] = "summon hellblades";
 	if (flags6 & (RF6_S_SCUMDOG))		vp[vn++] = "summon scumdogs";
 	if (flags6 & (RF6_S_WRAITH))		vp[vn++] = "summon Ring Wraiths";
+#elif defined(PSIANGBANDTK)
+	if (flags6 & (RF6_S_ANIMAL))		vp[vn++] = "summon an animal";
+	if (flags6 & (RF6_S_ANIMALS))		vp[vn++] = "summon animals";
 #else
 	if (flags6 & (RF6_S_ANT))		vp[vn++] = "summon ants";
 #endif

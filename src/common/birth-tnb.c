@@ -2455,6 +2455,15 @@ static const byte player_init[MAX_CLASS][3][2] =
 		{ TV_PRAYER_BOOK, 0 },
 		{ TV_SWORD, SV_BROAD_SWORD },
 		{ TV_SCROLL, SV_SCROLL_PROTECTION_FROM_EVIL }
+#if defined(PSIANGBANDTK)
+	},
+
+	{
+		/* Psionicist */
+		{ TV_PSI_BOOK, 0 },
+		{ TV_SWORD, SV_DAGGER },
+		{ TV_PSI_BOOK, 15 }
+#endif
 #if defined(KANGBANDTK)
 	},
 
@@ -3662,7 +3671,7 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 	birth_ptr->stage = BIRTH_REALM_1;
 #else
 	p_ptr->pclass = class;
-#if defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(EASYBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(EASYBANDTK) || defined(PSIANGBANDTK)
 	cp_ptr = &class_info[p_ptr->pclass];
 	mp_ptr = &magic_info[p_ptr->pclass];
 #elif defined(EYANGBANDTK) || defined(STEAMBANDTK)

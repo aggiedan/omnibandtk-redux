@@ -1,6 +1,6 @@
 # Licensing and Attribution
 
-This repository (`omnibandtk-redux`) preserves and modernizes Tim Baker's **OmnibandTk** multi-variant Tcl/Tk graphical frontend—built atop the archived **angbandplus-omnibandtk** distribution—along with era-specific variant sources (**AngbandTk**, **AngbandTk-2.8.3**, **AnimebandTk**, **CthAngbandTk**, **D11AngbandTk**, **DiscbandTk**, **DrangbandTk**, **EasybandTk**, **EyAngbandTk**, **FrazbandTk**, **GumbandTk**, **KAngbandTk**, **OAngbandTk**, **SangbandTk**, **SteambandTk**, **ZAngbandTk**, and **ZAngbandTk-2.4.0**). Because this project combines legacy roguelike codebases, upstream community updates, third-party libraries, graphical/audio assets, and new build/modernization work, different components are governed by their respective licenses below.
+This repository (`omnibandtk-redux`) preserves and modernizes Tim Baker's **OmnibandTk** multi-variant Tcl/Tk graphical frontend—built atop the archived **angbandplus-omnibandtk** distribution—along with era-specific variant sources (**AngbandTk**, **AngbandTk-2.8.3**, **AnimebandTk**, **CthAngbandTk**, **D11AngbandTk**, **DiscbandTk**, **DrangbandTk**, **EasybandTk**, **EyAngbandTk**, **FrazbandTk**, **GumbandTk**, **KAngbandTk**, **OAngbandTk**, **PsiAngbandTk**, **SangbandTk**, **SteambandTk**, **ZAngbandTk**, and **ZAngbandTk-2.4.0**). Because this project combines legacy roguelike codebases, upstream community updates, third-party libraries, graphical/audio assets, and new build/modernization work, different components are governed by their respective licenses below.
 
 ---
 
@@ -38,7 +38,7 @@ The C and Tcl/Tk source files written by Tim Baker (`OmnibandTk/`, `AngbandTk/`,
 > Copyright © Joseph W. Dixon and R. Dan Henry (Gumband 2.3.2; archived via Nick McConnell's `AngbandPlus`)  
 > Copyright © 2001 Emily Fu (Multiband 1.1.4; reference source archived via **ArchiveRL — the classic roguelike archive by akeley**)  
 > Copyright © Nicolas "DarkGod" Casalini and contributors (PernAngband 5.1.1; reference source archived via **ArchiveRL — the classic roguelike archive by akeley**)  
-> Copyright © Aram Harrow, Matthias Kurzke, and Jonathan Ellis (PsiAngband / Psiband 1.0.0–1.3.0; reference source archived via **ArchiveRL — the classic roguelike archive by akeley**)  
+> Copyright © Aram Harrow, Matthias Kurzke, Jonathan Ellis, and Mawende (PsiAngband / Psiband 1.0.0–1.3.0; archived via **ArchiveRL — the classic roguelike archive by akeley**)  
 > Copyright © Chris Petit, Michael Gorse, Julian Lighton, Leon Marrick, and Joshua Middendorf (Sangband 1.0.2; archived via Nick McConnell's `AngbandPlus`)  
 > Copyright © Courtney Campbell (Steamband 0.4.1; archived via Nick McConnell's `AngbandPlus`)  
 > Copyright © Andrew White (APWBorg)  

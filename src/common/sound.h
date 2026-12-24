@@ -233,6 +233,10 @@ extern void ang283_sound_bridge(int val);
 extern void easy_sound_bridge(int val);
 #define sound(val) easy_sound_bridge(val)
 #endif
+#if defined(PSIANGBANDTK) && !defined(TNB_SOUND_C)
+extern void psi_sound_bridge(int val);
+#define sound(val) psi_sound_bridge(val)
+#endif
 #if 0
 extern void sound_play_aux(SoundData snd_data, SoundId snd_id, int chan);
 extern void sound_play(SoundId snd_id);

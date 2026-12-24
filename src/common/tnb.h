@@ -158,6 +158,22 @@
 #define mp_ptr_spell_type mp_ptr->spell_type
 #define verify_mana 0
 #define ANGBAND_DIR_PREF ANGBAND_DIR_USER
+#elif defined(PSIANGBANDTK)
+#ifndef O_NAME_MAX
+#define O_NAME_MAX 80
+#endif
+#define MAX_VALID_R_IDX (MAX_R_IDX - 1)
+#define CLASS_NAME(i) (class_info[i].title)
+#define PLAYER_TITLE() (player_title[p_ptr->pclass][(p_ptr->lev - 1) / 5])
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define mp_ptr_spell_type mp_ptr->spell_type
+#define verify_mana 0
+#define TR1_SEARCH TR1_SENSING
+#define RBE_UN_BONUS RBE_DISEN
+#define RBE_UN_POWER RBE_DR_CHARGE
 #elif defined(EYANGBANDTK)
 #define m_list mon_list
 #define l_list lr_list

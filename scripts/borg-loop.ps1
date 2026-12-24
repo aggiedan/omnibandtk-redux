@@ -80,6 +80,7 @@ if ($Build) {
         "GumbandTk"        = "gumbandtk_library"
         "KAngbandTk"       = "kangband_library"
         "OAngbandTk"       = "oangband_library"
+        "PsiAngbandTk"     = "psiangbandtk_library"
         "SangbandTk"       = "sangbandtk_library"
         "SteambandTk"      = "steambandtk_library"
         "ZAngbandTk"       = "zangband_library"

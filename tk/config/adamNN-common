@@ -28,7 +28,7 @@ proc IconCfg::LoadCommon {} {
 	}
 
 	# Assign ascii-type icons to everything because not everything has an icon.
-	if {[variant ANIMEBANDTK D11ANGBANDTK DRANGBANDTK EASYBANDTK EYANGBANDTK OANGBANDTK SANGBANDTK STEAMBANDTK ZANGBANDTK]} {
+	if {[variant ANIMEBANDTK D11ANGBANDTK DRANGBANDTK EASYBANDTK EYANGBANDTK OANGBANDTK PSIANGBANDTK SANGBANDTK STEAMBANDTK ZANGBANDTK]} {
 
 		NSConfig::SourceOne ascii-common 1
 		LoadCommon
@@ -125,6 +125,11 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 	# Map Drangband classes which don't have graphics
 	if {[variant DRANGBANDTK]} {
 		set mapClass(Wizard) Mage
+	}
+
+	# Map PsiAngband classes which don't have graphics
+	if {[variant PSIANGBANDTK]} {
+		set mapClass(Psionicist) Mage
 	}
 
 	# Map Gumband classes which don't have graphics
