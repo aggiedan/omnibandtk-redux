@@ -68,6 +68,7 @@ if ($Build) {
 
     $variantTargetMap = @{
         "AngbandTk"        = "angband_library"
+        "AngbandTk-2.8.3"  = "angbandtk283_library"
         "AnimebandTk"      = "animeband_library"
         "CthAngbandTk"     = "cthangbandtk_library"
         "D11AngbandTk"     = "d11angbandtk_library"

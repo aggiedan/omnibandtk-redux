@@ -42,10 +42,11 @@
 ## Phase 3: Variant Collection Expansion & Playtesting *(Current Focus)*
 *Goal: Expand OmnibandTk Redux into a comprehensive museum and launcher of classic Angband variants—ordered progressively from Nick McConnell's [`AngbandPlus`](http://nickmcconnell.github.io/AngbandPlus/) catalog plus ArchiveRL/upstream checkpoints. Preserve each variant's authentic mechanics and credit individual authors/licenses in `LICENSE.md`, `README.md`, and in-game docs.*
 
-### Completed Phase 3 Ports *(11 New + 4 Core = 15 Playable Variants)*
+### Completed Phase 3 Ports *(12 New + 4 Core = 16 Playable Variants)*
 
 | Variant | Version | Baseline / Source | Highlights |
 | :--- | :--- | :--- | :--- |
+| **AngbandTk-2.8.3** | `2.8.3r1` | Angband `2.8.3` | Side-by-side classic Vanilla Angband `2.8.3` checkpoint & 2.8.x drop-in baseline (`58/58` hooks, `ldl283`) |
 | **AnimebandTk** | `0.6.1` | Angband `2.9.3` (`AngbandPlus`) | Anime-themed variant, custom races/classes/items |
 | **CthAngbandTk** | `4.1.0` | ZAngband (`AngbandPlus`) | Lovecraftian skill-based engine, 27 skills, 13 templates, Skills tab |
 | **D11AngbandTk** | `1.1.0` | Angband `2.9.3` (`AngbandPlus`) | Underdark theme, Drow/Drider powers, Quick Spells, backpack artifact |
@@ -56,7 +57,7 @@
 | **GumbandTk** | `2.3.2` | ZAngband (`AngbandPlus`) | 23 races, 14 classes, 7 magic realms, psyche, `58/58` hooks |
 | **SangbandTk** | `1.0.2` | Angband `3.0.x` (`AngbandPlus`) | Classless 36-skill / 65-talent system, `58/58` hooks (**3.0.x anchor**) |
 | **SteambandTk** | `0.4.1` | Angband `2.9.x` (`AngbandPlus`) | Victorian steampunk, 25 races, 225 skills, 18 new `TV_*`, `*-steam.c` |
-| **ZAngbandTk-2.4.0** | `2.4.0r6` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint |
+| **ZAngbandTk-2.4.0** | `2.4.0r7` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint |
 
 - [x] Automated headless smoke tests & hook auditing (`scripts/smoke_test.ps1 -All` + `scripts/import_variant.py --audit-hooks`)
 - [x] 15-variant collection & modular LDLBorg milestone → tag **`v0.4.0-beta`**
@@ -80,7 +81,7 @@
 *Fork directly off wired engines; porting is mostly `k_info`/`r_info` parsing, birth options, and light `tnb-*.c` adjustments.*
 
 - **Vanilla 2.7.x – 2.9.x Sub-Tree** *(Template: `AngbandTk 2.9.3` / `D11AngbandTk` / `DrangbandTk`)*
-  - [ ] **Angband `2.8.3`** *(side-by-side `AngbandTk-2.8.3`)* — classic 2.8.3 milestone & drop-in baseline for 2.8.x forks
+  - [x] **Angband `2.8.3`** *(side-by-side `AngbandTk-2.8.3`)* — classic 2.8.3 milestone & drop-in baseline for 2.8.x forks
   - [ ] **Multiband `1.1.4`** *(staged: `reference/multiband-1.1.4/`)* — multi-classing Angband variant
   - [ ] **PsiAngband `1.3.0`** *(staged: `reference/psiangband-1.3.0/`)* — psionics-focused variant (`Psiband`)
   - [ ] **2.8.x / 2.9.x Drop-Ins:**

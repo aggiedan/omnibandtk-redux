@@ -32,7 +32,6 @@ failed experiments. Humans may edit or prune this file at any time.
 - [insight 2026-12-23] Enhancing item valuation strategies is crucial for both melee and caster classes, especially for late-scaling classes like Mages.
 - [insight 2026-12-23] Consistent target selection is crucial for sustained high performance.
 - [insight 2026-12-23] Enhancing item valuation strategies, especially for late-scaling classes like Mages, is crucial for higher scores.
-- [2026-12-22 12:03] D02 KEPT (candidate 332 vs champion 270 (needs > +32); files src/borg4.c): Implement a probabilistic danger model that weights each monster by its likelihood of acting before the borg, considering factors like speed, line of sight, and awake/asleep state, and treat the result as a distribution rather than a single pessimistic number.
 - [2026-12-22 12:19] D06 KEPT (candidate 668 vs champion 337 (needs > +40); files borg.prf): Enhance item valuation by prioritizing gear that increases depth and kills, while also considering the player's current level and depth.
 - [2026-12-22 12:42] D06 REVERTED (candidate 397 vs champion 451 (needs > +54)): Enhance item valuation by slightly adjusting the weight of gear that increases depth and kills, while also considering the player's current level and depth.
 - [2026-12-22 13:07] D06 KEPT (candidate 793 vs champion 529 (needs > +64); files borg.prf): Enhance item valuation by slightly adjusting the weight of gear that increases depth and kills, while also considering the player's current level and depth.

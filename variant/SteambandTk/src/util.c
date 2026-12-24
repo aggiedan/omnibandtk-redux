@@ -2526,7 +2526,17 @@ void move_cursor(int row, int col)
 static void msg_flush(int x)
 {
 	byte a = TERM_L_BLUE;
-	
+
+#ifdef ALLOW_BORG
+	/* Auto-clear -more- prompts when Borg is active or in automated Borg mode */
+	if (inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL)
+	{
+		Term_erase(0, 0, 255);
+		prompt_erase();
+		return;
+	}
+#endif
+
 	if ((skip_msgs == FALSE))
 	{
 		/* Pause for response */

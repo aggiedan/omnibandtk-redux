@@ -1025,7 +1025,7 @@ function Get-EvoComboTable($Ledger, [int]$Window = 500) {
     $recentObs = if ($Window -gt 0 -and $obs.Count -gt $Window) {
         @($obs | Sort-Object time | Select-Object -Last $Window)
     } else {
-        @($obs)
+        $obs.ToArray()
     }
 
     $table = @{}

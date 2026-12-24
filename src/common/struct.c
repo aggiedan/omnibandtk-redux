@@ -1096,7 +1096,7 @@ static t_field struct_player_class[] =
 { FIELD_DESC(title, player_template), FLD_STRINGPTR, EDIT_NO},
 { FIELD_DESC(c_adj, player_template), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
 #else
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283)) || defined(KANGBANDTK)
 { FIELD_DESC(name, player_class), FLD_INT32U, EDIT_NO},
 #else
 { FIELD_DESC(title, player_class), FLD_STRINGPTR, EDIT_NO},
@@ -1177,13 +1177,13 @@ extern cptr p_info_flags_sp[];
 #endif
 
 t_field struct_player_race[] = {
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
 { FIELD_DESC(name, player_race), FLD_INT32U, EDIT_NO},
 #if !defined(EYANGBANDTK)
 { FIELD_DESC(text, player_race), FLD_INT32U, EDIT_NO},
 #endif
 #endif
-#if defined(ZANGBANDTK) || defined(DRANGBANDTK) || defined(SANGBANDTK)
+#if defined(ZANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(SANGBANDTK)
 {FIELD_DESC(title, player_race), FLD_STRINGPTR, EDIT_NO},
 #endif
 {FIELD_DESC(r_adj, player_race), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
@@ -1246,7 +1246,7 @@ t_field struct_player_race[] = {
 #if defined(OANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
 {FIELD_DESC(choice, player_race), FLD_INT16U, EDIT_CALLBACK, 0, 0, struct_get_player_race_choice},
 #endif
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283)) || defined(KANGBANDTK) || defined(OANGBANDTK)
 {FIELD_DESC(flags1, player_race), FLD_FLAGS32, EDIT_NO, 0, 0, k_info_flags1},
 {FIELD_DESC(flags2, player_race), FLD_FLAGS32, EDIT_NO, 0, 0, k_info_flags2},
 {FIELD_DESC(flags3, player_race), FLD_FLAGS32, EDIT_NO, 0, 0, k_info_flags3},
@@ -2473,7 +2473,7 @@ int struct_info_monster_type(Tcl_Interp *interp, StructType *typePtr,
 
 		case 3: /* look_mon_desc */
 		{
-#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK)
+#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(GUMBANDTK)
 			resultObjPtr = ExtToUtf_NewStringObj(look_mon_desc(m_idx), -1);
 #else
 			char m_desc[80];
@@ -2719,7 +2719,7 @@ void struct_init(void)
 	type.elem = (unsigned char *) race_info;
 	type.elem_size = sizeof(player_race);
 	type.max = 1;
-#elif (defined(ANGBANDTK) && !defined(DRANGBANDTK)) || defined(KANGBANDTK)
+#elif (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283)) || defined(KANGBANDTK)
 	type.elem = (unsigned char *) c_info;
 	type.elem_size = sizeof(player_class);
 	type.max = z_info->c_max;

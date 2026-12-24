@@ -225,6 +225,10 @@ extern void ey_sound_bridge(int val);
 extern void drang_sound_bridge(int val);
 #define sound(val) drang_sound_bridge(val)
 #endif
+#if defined(ANGBANDTK283) && !defined(TNB_SOUND_C)
+extern void ang283_sound_bridge(int val);
+#define sound(val) ang283_sound_bridge(val)
+#endif
 #if 0
 extern void sound_play_aux(SoundData snd_data, SoundId snd_id, int chan);
 extern void sound_play(SoundId snd_id);

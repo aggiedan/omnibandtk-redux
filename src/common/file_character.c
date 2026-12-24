@@ -560,7 +560,7 @@ errr file_character(cptr name, bool full)
 
 	replace_sym("name", op_ptr_full_name, FALSE);
 	replace_sym("sex", sp_ptr->title, FALSE);
-#if defined(DRANGBANDTK) || defined(SANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(SANGBANDTK)
 	replace_sym("race", rp_ptr->title, FALSE);
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	replace_sym("race", p_name + rp_ptr->name, FALSE);
@@ -1161,8 +1161,8 @@ errr file_character(cptr name, bool full)
 				op_ptr->opt_adult[i] ? "yes" : "no ", options_birth[i].text);
 		}
 	}
-#elif defined(DRANGBANDTK)
-	/* No separate OPT_ADULT block in DrAngband 2.9.9 */
+#elif defined(DRANGBANDTK) || defined(ANGBANDTK283)
+	/* No separate OPT_ADULT block in Angband 2.8.3 / DrAngband 2.9.9 */
 #else
 	for (i = OPT_ADULT; i < OPT_MAX; i++)
 	{

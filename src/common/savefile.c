@@ -1365,7 +1365,7 @@ errr angtk_savefile_info(char *filename, char *varName)
 			ExtToUtf_SetArrayValueString(varName, "class",
 				(char *) CLASS_NAME(s_info->pclass));
 			ExtToUtf_SetArrayValueString(varName, "race",
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
 				(char *) race_info[s_info->prace].title);
 #else
 				(char *) p_name + p_info[s_info->prace].name);

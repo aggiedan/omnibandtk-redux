@@ -1336,8 +1336,8 @@ static bool verify_borg_mode(void)
 {
     static int verify = 1;
 
-    /* Ask first time */
-    if (verify && verify_special)
+    /* Ask first time (skip interactive confirmation during automated Borg runs) */
+    if (verify && verify_special && !getenv("LDLBORG_AUTO"))
     {
         /* Mention effects */
         msg_print("You are about to use the dangerous, unsupported, borg commands!");

@@ -1341,7 +1341,7 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
 	/* Assume the chart is not complete */
 	bool chart_complete = FALSE;
 
-#if defined(DRANGBANDTK) || defined(SANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(SANGBANDTK)
 	(void) chart; (void) chart_checked; (void) buf;
 	return;
 #else
@@ -1409,7 +1409,7 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
  */
 static void validate_bg(void)
 {
-#if defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(SANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(SANGBANDTK)
 	return;
 #else
 	int i, race;
@@ -1567,6 +1567,32 @@ static void get_history(void)
 		strcat(buf, drang_bg[i].info);
 		social_class += (int) (drang_bg[i].bonus) - 50;
 		chart = drang_bg[i].next;
+	}
+#elif defined(ANGBANDTK283)
+	switch (p_ptr->prace)
+	{
+		case RACE_HUMAN:
+		case RACE_DUNADAN: chart = 1; break;
+		case RACE_HALF_ELF: chart = 4; break;
+		case RACE_ELF:
+		case RACE_HIGH_ELF: chart = 7; break;
+		case RACE_HOBBIT: chart = 10; break;
+		case RACE_GNOME: chart = 13; break;
+		case RACE_DWARF: chart = 16; break;
+		case RACE_HALF_ORC: chart = 19; break;
+		case RACE_HALF_TROLL: chart = 22; break;
+		default: chart = 0; break;
+	}
+	while (chart)
+	{
+		i = 0;
+		roll = randint(100);
+		while ((i < ang283_bg_count) && ((chart != ang283_bg[i].chart) || (roll > ang283_bg[i].roll)))
+			i++;
+		if (i >= ang283_bg_count) break;
+		strcat(buf, ang283_bg[i].info);
+		social_class += (int) (ang283_bg[i].bonus) - 50;
+		chart = ang283_bg[i].next;
 	}
 #elif defined(SANGBANDTK)
 	my_strcpy(buf, "Started the adventure of a lifetime.", sizeof(buf));
@@ -3180,7 +3206,7 @@ void player_birth(void)
 	}
 #endif /* */
 
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
 	message_add(" ");
 	message_add("  ");
 	message_add("====================");
@@ -3636,7 +3662,7 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 	birth_ptr->stage = BIRTH_REALM_1;
 #else
 	p_ptr->pclass = class;
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
 	cp_ptr = &class_info[p_ptr->pclass];
 	mp_ptr = &magic_info[p_ptr->pclass];
 #elif defined(EYANGBANDTK) || defined(STEAMBANDTK)
@@ -3718,7 +3744,7 @@ objcmd_birth_done_options(ClientData clientData, Tcl_Interp *interp, int objc, T
 	init_options(OPT_FLAG_BIRTH | OPT_FLAG_SERVER | OPT_FLAG_PLAYER);
 #endif /* ZANGBAND_262 */
 
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
 	(void) i;
 #elif defined(EYANGBANDTK)
 	for (i = 0; i < OPT_BIRTH; i++)

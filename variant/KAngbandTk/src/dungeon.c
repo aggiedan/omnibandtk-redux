@@ -1750,8 +1750,8 @@ extern void do_cmd_debug(void);
  */
 static bool verify_borg_mode(void)
 {
-	/* Ask first time */
-	if (verify_special && !(p_ptr->noscore & 0x0010))
+	/* Ask first time (skip interactive confirmation during automated Borg runs) */
+	if (verify_special && !(p_ptr->noscore & 0x0010) && !getenv("LDLBORG_AUTO"))
 	{
 		/* Mention effects */
 		msg_print

@@ -3,6 +3,18 @@
 All notable changes to **OmnibandTk Redux** are documented in this file.
 In-game changelogs are also available under **Help → Changes** in each variant (`variant/*/tk/doc/changes.html`) and in `tk/doc/change-log.txt`.
 
+## [Unreleased]
+
+### AngbandTk-2.8.3 2.8.3r1
+- **New Side-by-Side Classic Variant Port:** Ported **Vanilla Angband `2.8.3`** (Ben Harrison's classic pre-2.9.x milestone) as side-by-side `variant/AngbandTk-2.8.3/` (`angbandtk283_library`, `version.txt` = `2.8.3r1`), serving as both an era-selectable Vanilla checkpoint alongside `AngbandTk 2.9.3r1` and a drop-in baseline for 2.8.x variants:
+  - Added `variant/AngbandTk-2.8.3/src/tnb-283.c` (`ang283_sound_bridge()`, `ang283_bg[]` 10-race birth history table, compat option bools) and wired `ANGBANDTK283` guards in shared `src/common/` (`tnb.h`, `sound.h`, `birth-tnb.c`, `file_character.c`, `interp1.c`, `interp2.c`, `mon_memory.c`, `r_info.c`, `savefile.c`, `setting.c`, `struct.c`) for 2.8.3's static `race_info[]`/`class_info[]`/`magic_info[]`/`player_title[][]`, embedded monster lore (`r_info[n].r_*`), static `MAX_*` limits, `p_ptr->cheat[]`, `high_score`, and 1-arg `look_mon_desc()` / `sound()`.
+  - Wired all `58/58` TNB engine hooks across `z-term.c`, `init2.c`, `generate.c`, `cave.c`, `dungeon.c`, `xtra1.c`, `util.c`, `object1.c`, `cmd2.c`, `cmd3.c`, `cmd4.c`, `files.c`, `store.c`, `spells1.c`, and `xtra2.c` (with `0` tile/feature config warnings), added Tk keymap preferences (`pref-tk-win.prf` / `pref-tk-x11.prf`) into `lib/user/pref.prf`, and wired modular **LDLBorg (`ldl283`)** (`variant/AngbandTk-2.8.3/borg/ldl283/` + `scripts/borg-loop.ps1`).
+
+### LDLBorg Automated Startup & `-more-` Prompt Parity (12 Variants)
+- Added `LDLBORG_AUTO` confirmation bypass in `enter_borg_mode()` / `verify_borg_mode()` (`src/dungeon.c`) and `inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL` auto-flush in `msg_flush()` (`src/util.c`) across all 12 remaining variants (matching `AngbandTk`, `CthAngbandTk`, and `D11AngbandTk`), preventing the borg from stalling on the initial "The game will not be scored if you use borg commands" `-more-` / confirmation prompt:
+  - `AnimebandTk 0.6.1r4`, `DiscbandTk 0.0.5r2`, `DrangbandTk 2.9.9r2`, `EyAngbandTk 0.5.2r2`, `FrazbandTk 0.4.1r2`, `GumbandTk 2.3.2r2`, `KAngbandTk 2.9.3r2`, `OAngbandTk 1.1.0r4`, `SangbandTk 1.0.2r2`, `SteambandTk 0.4.1r2`, `ZAngbandTk 2.6.2r4`, `ZAngbandTk-2.4.0 2.4.0r7`.
+- Fixed Windows PowerShell 5.1 `ArgumentException` (`@($obs)` on `Generic.List[object]`) in `scripts/borg-evo/BorgEvo.ps1` (`Get-EvoComboTable`) when running on a variant with `<= 500` ledger records.
+
 ## [v0.4.0-beta] — 2026-12-23
 
 ### SangbandTk 1.0.2r1

@@ -2703,6 +2703,16 @@ static void msg_flush(int x)
 {
 	byte a = TERM_L_BLUE;
 
+#ifdef ALLOW_BORG
+	/* Auto-clear -more- prompts when Borg is active or in automated Borg mode */
+	if (inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL)
+	{
+		Term_erase(0, 0, 255);
+		prompt_erase(); /* TNB */
+		return;
+	}
+#endif
+
 	/* Hack -- fake monochrome */
 	if (!use_color /*|| ironman_moria*/) a = TERM_WHITE;
 

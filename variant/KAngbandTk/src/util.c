@@ -2601,7 +2601,11 @@ static void msg_flush(int x)
 	byte a = TERM_L_BLUE;
 
 #if 1 /* BUG -- TNB */
-	if (auto_more)
+	if (auto_more
+#ifdef ALLOW_BORG
+		|| inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL
+#endif
+	)
 	{
 		/* Clear the line */
 		Term_erase(0, 0, 255);

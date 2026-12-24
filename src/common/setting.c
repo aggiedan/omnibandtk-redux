@@ -214,7 +214,7 @@ static int SettingProc_hitpoint_warn(SettingParam *param)
 	return TCL_OK;
 }
 
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
 #define cheat_variable(i) p_ptr->cheat[i]
 #elif defined(EYANGBANDTK)
 #define cheat_variable(i) op_ptr->opt_cheat[i]
@@ -251,7 +251,7 @@ static int SettingProc_cheat(SettingParam *param)
 				return TCL_ERROR;
 			}
 			cheat_variable(index) = value;
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
 			if (p_ptr->cheat[index])
 			{
 				p_ptr->noscore |= (1 << index);
@@ -566,7 +566,7 @@ void settings_init(void)
 		setting.data = (void *) &op_ptr->opt_squelch[i];
 		Setting_Add(g_setting, &setting);
 	}
-#elif defined(DRANGBANDTK)
+#elif defined(DRANGBANDTK) || defined(ANGBANDTK283)
 	for (i = 0; i < OPT_MAX; i++)
 	{
 		setting.name = option_text[i];
@@ -581,8 +581,13 @@ void settings_init(void)
 	}
 	for (i = 0; i < CHEAT_MAX; i++)
 	{
+#if defined(ANGBANDTK283)
+		setting.name = ang283_cheat_text[i];
+		setting.desc = ang283_cheat_desc[i];
+#else
 		setting.name = drang_cheat_text[i];
 		setting.desc = drang_cheat_desc[i];
+#endif
 		setting.proc = SettingProc_cheat;
 		setting.data = (void *) i;
 		Setting_Add(g_setting, &setting);
@@ -593,7 +598,11 @@ void settings_init(void)
 			FALSE, FALSE, FALSE, FALSE, FALSE, FALSE
 		};
 		static struct { cptr name; cptr desc; bool *var; } drang_compat[] = {
+#if defined(ANGBANDTK283)
+			{"easy_floor", "Display floor stacks in a list", &ang283_easy_floor},
+#else
 			{"easy_floor", "Display floor stacks in a list", &drang_easy_floor},
+#endif
 			{"auto_more", "Automatically clear '-more-' prompts", &drang_compat_val[0]},
 			{"verify_mana", "Verify spell cast with insufficient mana", &drang_compat_val[1]},
 			{"easy_ring", "Easy ring wearing", &drang_compat_val[2]},
@@ -602,7 +611,9 @@ void settings_init(void)
 			{"easy_sense", "Easy item sensing", &drang_compat_val[5]},
 			{"pickup_similar", "Pick up items similar to those in pack", &drang_compat_val[6]},
 			{"remember_recall", "Remember Word of Recall depth", &drang_compat_val[7]},
+#if !defined(ANGBANDTK283)
 			{"smart_learn", "Monsters learn from their mistakes", &drang_compat_val[8]},
+#endif
 			{"smart_monsters", "Monsters behave stupidly", &drang_compat_val[9]},
 			{"smart_packs", "Monsters act smarter in groups", &drang_compat_val[10]},
 			{"verify_destroy_junk", "Verify destruction of worthless items", &drang_compat_val[11]},
@@ -1012,7 +1023,7 @@ void settings_init(void)
 	Setting_Add(g_setting, &setting);
 #endif /* ZANGBANDTK */
 
-#if !defined(ZANGBAND_262) && !defined(EYANGBANDTK) && !defined(DRANGBANDTK)
+#if !defined(ZANGBAND_262) && !defined(EYANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283)
 	for (i = 0; i < CHEAT_MAX; i++)
 	{
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)

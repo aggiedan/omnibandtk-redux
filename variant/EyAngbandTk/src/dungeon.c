@@ -1105,9 +1105,9 @@ static void process_world(void)
  */
 static bool verify_borg_mode(void)
 {
-	/* Ask first time */
+	/* Ask first time (skip interactive confirmation during automated Borg runs) */
 #ifndef BORG_TK
-	if (verify_special && !(p_ptr->noscore & 0x0010))
+	if (verify_special && !(p_ptr->noscore & 0x0010) && !getenv("LDLBORG_AUTO"))
 #else
 	if (FALSE)
 #endif

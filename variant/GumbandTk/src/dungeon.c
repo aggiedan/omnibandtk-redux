@@ -1491,18 +1491,21 @@ extern void do_cmd_debug(void);
  */
 static bool enter_borg_mode(void)
 {
-	/* Ask first time */
+	/* Ask first time (skip interactive confirmation during automated Borg runs) */
 	if (!(noscore & 0x0010))
 	{
-		/* Mention effects */
-		msg_print("The borg commands are for debugging and experimenting.");
-		msg_print("The game will not be scored if you use borg commands.");
-		msg_print(NULL);
-
-		/* Verify request */
-		if (!get_check("Are you sure you want to use borg commands? "))
+		if (!getenv("LDLBORG_AUTO"))
 		{
-			return (FALSE);
+			/* Mention effects */
+			msg_print("The borg commands are for debugging and experimenting.");
+			msg_print("The game will not be scored if you use borg commands.");
+			msg_print(NULL);
+
+			/* Verify request */
+			if (!get_check("Are you sure you want to use borg commands? "))
+			{
+				return (FALSE);
+			}
 		}
 
 		/* Mark savefile */

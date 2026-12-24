@@ -1747,8 +1747,8 @@ static bool verify_debug_mode(void)
  */
 static bool verify_borg_mode(void)
 {
-	/* Ask first time */
-	if (!cheat_borg)
+	/* Ask first time (skip interactive confirmation during automated Borg runs) */
+	if (!cheat_borg && !getenv("LDLBORG_AUTO"))
 	{
 		/* Mention effects */
 		msg_print("You are about to use the potentially dangerous borg commands!");

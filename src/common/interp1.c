@@ -2232,7 +2232,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_RACE: /* race */
-#if defined(DRANGBANDTK) || defined(SANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(SANGBANDTK)
 			StaticResult(interp, (char *) rp_ptr->title);
 #elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 			StaticResult(interp, (char *) p_name + rp_ptr->name);
@@ -2545,6 +2545,10 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			{
 #if defined(DRANGBANDTK)
 				if (SetArrayValueLong(t, (char *) drang_cheat_text[i],
+					(p_ptr->cheat[i] != 0)) != TCL_OK)
+				{
+#elif defined(ANGBANDTK283)
+				if (SetArrayValueLong(t, (char *) ang283_cheat_text[i],
 					(p_ptr->cheat[i] != 0)) != TCL_OK)
 				{
 #elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
@@ -4742,7 +4746,7 @@ static void init_keyword_misc(void)
 	C_MAKE(keyword_race, MAX_P_IDX + 1, cptr);
 	for (i = 0; i < MAX_P_IDX; i++)
 	{
-#if defined(DRANGBANDTK) || defined(SANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(SANGBANDTK)
 		keyword_race[i] = (char *) race_info[i].title;
 #elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 		keyword_race[i] = (char *) p_name + p_info[i].name;
@@ -5170,7 +5174,7 @@ objcmd_store(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			Tcl_Free(buffer);
 			break;
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
 		case IDX_OWNERNAME: /* ownername */
 			ExtToUtf_SetResult(interp,
 				(char *) b_name + storedata.ot_ptr->owner_name);
@@ -5181,7 +5185,7 @@ objcmd_store(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 				(char *) p_name + p_info[storedata.ot_ptr->owner_race].name);
 			break;
 #endif
-#if defined(ZANGBANDTK) || defined(DRANGBANDTK) || defined(SANGBANDTK)
+#if defined(ZANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(SANGBANDTK)
 		case IDX_OWNERNAME: /* ownername */
 			ExtToUtf_SetResult(interp,
 				(char *) storedata.ot_ptr->owner_name);
@@ -6195,7 +6199,7 @@ void angtk_examine(int y, int x, char *out_val)
 			monster_desc(m_name, m_ptr, 0x08);
 
 			/* Describe */
-#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK)
+#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(GUMBANDTK)
 			strcpy(m_desc, look_mon_desc(cave_m_idx(y, x)));
 #else
 			look_mon_desc(m_desc, cave_m_idx(y, x));

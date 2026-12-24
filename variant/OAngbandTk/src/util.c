@@ -2315,6 +2315,16 @@ static void msg_flush(int x)
 {
 	byte a = TERM_L_BLUE;
 
+#ifdef ALLOW_BORG
+	/* Auto-clear -more- prompts when Borg is active or in automated Borg mode */
+	if (inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL)
+	{
+		Term_erase(0, 0, 255);
+		prompt_erase(); /* TNB */
+		return;
+	}
+#endif
+
 	/* Pause for response */
 	Term_putstr(x, 0, -1, a, "-more-");
 	g_prompt_attr = a; /* TNB */

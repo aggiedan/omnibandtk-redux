@@ -1239,7 +1239,7 @@ bad_index:
 	return TCL_ERROR;
 }
 
-#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK) || defined(SANGBANDTK)
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(GUMBANDTK) || defined(SANGBANDTK)
 
 int floor_y = -1, floor_x = -1;
 
@@ -2040,6 +2040,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			StaticResult(interp, "1.1.0");
 #elif defined(DRANGBANDTK)
 			StaticResult(interp, "2.9.9");
+#elif defined(ANGBANDTK283)
+			StaticResult(interp, "2.8.3");
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			FormatResult(interp, "%d.%d.%d", version_major,
 				version_minor, version_patch);
@@ -2769,7 +2771,7 @@ objcmd_highscore(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			{
 #if defined(ZANGBAND_262)
 				predict_score_tnb(&the_score);
-#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
+#elif defined(OANGBANDTK) || defined(ANIMEBANDTK) || defined(CTHANGBANDTK) || defined(EYANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(GUMBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
 				WIPE(&the_score, high_score);
 #else
 				predict_score(&the_score);
@@ -3064,7 +3066,7 @@ objcmd_inkey_other(ClientData clientData, Tcl_Interp *interp, int objc,
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(OANGBANDTK) || defined(ZANGBANDTK)
 
-#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(GUMBANDTK) || defined(SANGBANDTK)
+#if defined(ALLOW_EASY_FLOOR) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(GUMBANDTK) || defined(SANGBANDTK)
 
 		if (easy_floor)
 		{

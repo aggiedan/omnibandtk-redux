@@ -85,6 +85,17 @@
 #define easy_floor drang_easy_floor
 #define ANGBAND_DIR_PREF ANGBAND_DIR_USER
 #define verify_mana 0
+#elif defined(ANGBANDTK283)
+#ifndef A_MAX
+#define A_MAX 6
+#endif
+#define p_ptr_point_based ang283_point_based
+#define p_ptr_auto_roller ang283_auto_roller
+#define p_ptr_maximize p_ptr->maximize
+#define p_ptr_preserve p_ptr->preserve
+#define easy_floor ang283_easy_floor
+#define ANGBAND_DIR_PREF ANGBAND_DIR_USER
+#define verify_mana 0
 #elif defined(STEAMBANDTK)
 #define p_ptr_point_based 0
 #define p_ptr_auto_roller 0
@@ -118,7 +129,7 @@
 #define p_ptr_preserve adult_preserve
 #endif /* DRANGBANDTK */
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
 #ifndef O_NAME_MAX
 #define O_NAME_MAX 80
 #endif
@@ -234,7 +245,7 @@
 	(cave_m_idx[y][x] < 0)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
 #define MAX_A_IDX z_info->a_max
 #define MAX_F_IDX z_info->f_max
 #define MAX_K_IDX z_info->k_max
@@ -245,7 +256,7 @@
 #define MAX_P_IDX z_info->p_max
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
 #define race_info p_info
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
@@ -437,7 +448,7 @@ extern bool point_based;
  * ZAngband has monster_race. In addition, OAngband has
  * removed the "r_" prefix before field names.
  */
-#if defined(DRANGBANDTK)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
 #define LORE_NTH(n) r_info[n]
 #define LORE_TYPE monster_race
 #define LF(f) r_##f
@@ -568,7 +579,7 @@ extern void spell_info(char *p, int spell, int realm);
 #endif
 #endif /* ZANGBANDTK */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
 extern void look_mon_desc(char *buf, int m_idx);
 #endif /* */
 
