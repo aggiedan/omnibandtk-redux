@@ -42,7 +42,7 @@
 ## Phase 3: Variant Collection Expansion & Playtesting *(Current Focus)*
 *Goal: Expand OmnibandTk Redux into a comprehensive museum and launcher of classic Angband variants—ordered progressively from Nick McConnell's [`AngbandPlus`](http://nickmcconnell.github.io/AngbandPlus/) catalog plus ArchiveRL/upstream checkpoints. Preserve each variant's authentic mechanics and credit individual authors/licenses in `LICENSE.md`, `README.md`, and in-game docs.*
 
-### Completed Phase 3 Ports *(12 New + 4 Core = 16 Playable Variants)*
+### Completed Phase 3 Ports *(13 New + 4 Core = 17 Playable Variants)*
 
 | Variant | Version | Baseline / Source | Highlights |
 | :--- | :--- | :--- | :--- |
@@ -52,6 +52,7 @@
 | **D11AngbandTk** | `1.1.0` | Angband `2.9.3` (`AngbandPlus`) | Underdark theme, Drow/Drider powers, Quick Spells, backpack artifact |
 | **DiscbandTk** | `0.0.5` | ZAngband `2.4.0` (`lspace.org`) | Discworld-themed variant ported atop `ZAngbandTk-2.4.0` |
 | **DrangbandTk** | `2.9.9` | Angband `2.9.x` (`ArchiveRL`/`AngbandPlus`) | 10 playable dragon races, breath weapons, 6 ring slots, `58/58` hooks |
+| **EasybandTk** | `2.3.0` | Angband `2.9.2` | Beginner-friendly variant, `PowPlayer`/`Snip` races, auto-squelch, `58/58` hooks, `ldl230` |
 | **EyAngbandTk** | `0.5.2` | Angband `2.9.x` (`AngbandPlus`) | Revamped magic, traps, alchemy, `INVEN_MUSIC` slot, `*-ey.c` adapters |
 | **FrazbandTk** | `0.4.1` | ZAngband `2.6.2` (`ArchiveRL`) | New magic system, Wizardry realm, difficulty levels, improved AI |
 | **GumbandTk** | `2.3.2` | ZAngband (`AngbandPlus`) | 23 races, 14 classes, 7 magic realms, psyche, `58/58` hooks |
@@ -85,7 +86,7 @@
   - [ ] **Multiband `1.1.4`** *(staged: `reference/multiband-1.1.4/`)* — multi-classing Angband variant
   - [ ] **PsiAngband `1.3.0`** *(staged: `reference/psiangband-1.3.0/`)* — psionics-focused variant (`Psiband`)
   - [ ] **2.8.x / 2.9.x Drop-Ins:**
-    - `BAngband` (2.8.3), `Easyband`, `eband`, `EricAngband`, `FAngband` (early 2.8.x), `FayAngband`, `FFVIIband` (2.8.3), `Friendband`
+    - `BAngband` (2.8.3), `eband`, `EricAngband`, `FAngband` (early 2.8.x), `FayAngband`, `FFVIIband` (2.8.3), `Friendband`
     - `Gerband`, `Goingband` (2.8.3v4), `GSN2band` (2.9.1), `GWAngband` (2.8.3v3), `Ingband` (2.8.3), `Jackalband`, `Jackband`, `JLE patched Angband` (2.8.3)
     - `Minimal`, `MJBand`, `Neoband`, `NewAngband`, `NewArtAngband`, `NTAngband`, `NuAngband`, `PAngband`, `PCAngband`, `PrfnoffAngband`, `PziAngband`
     - `QAngband`, `QuAngband`, `Questband`, `Quickband`, `RandomBand`, `Rangband`, `RobertAngband`, `SBFband`, `STAngband`, `TeamAngband`, `TinyAngband`, `Weird`, `Yin-YAngband`

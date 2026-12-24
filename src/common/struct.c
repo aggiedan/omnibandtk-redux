@@ -1096,7 +1096,7 @@ static t_field struct_player_class[] =
 { FIELD_DESC(title, player_template), FLD_STRINGPTR, EDIT_NO},
 { FIELD_DESC(c_adj, player_template), FLD_CALLBACK, EDIT_CALLBACK, 0, 0, struct_get_player_RC_X_adj},
 #else
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283)) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(EASYBANDTK)) || defined(KANGBANDTK)
 { FIELD_DESC(name, player_class), FLD_INT32U, EDIT_NO},
 #else
 { FIELD_DESC(title, player_class), FLD_STRINGPTR, EDIT_NO},
@@ -2473,7 +2473,7 @@ int struct_info_monster_type(Tcl_Interp *interp, StructType *typePtr,
 
 		case 3: /* look_mon_desc */
 		{
-#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(GUMBANDTK)
+#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(EASYBANDTK) || defined(GUMBANDTK)
 			resultObjPtr = ExtToUtf_NewStringObj(look_mon_desc(m_idx), -1);
 #else
 			char m_desc[80];
@@ -2719,7 +2719,7 @@ void struct_init(void)
 	type.elem = (unsigned char *) race_info;
 	type.elem_size = sizeof(player_race);
 	type.max = 1;
-#elif (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283)) || defined(KANGBANDTK)
+#elif (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(EASYBANDTK)) || defined(KANGBANDTK)
 	type.elem = (unsigned char *) c_info;
 	type.elem_size = sizeof(player_class);
 	type.max = z_info->c_max;

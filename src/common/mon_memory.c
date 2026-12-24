@@ -745,10 +745,13 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	/* Collect inate attacks */
 	vn = 0;
 	if (flags4 & (RF4_SHRIEK))		vp[vn++] = "shriek for help";
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(EASYBANDTK)
+	if (flags4 & (RF4_ARROW_5))		vp[vn++] = "fire a volley of arrows";
+	if (flags4 & (RF4_BR_WATE))		vp[vn++] = "breathe water";
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 	if (flags4 & (RF4_XXX2))		vp[vn++] = "do something";
 #endif /* ANGBANDTK, KANGBANDTK */
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(FRAZBANDTK) && !defined(GUMBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(FRAZBANDTK) && !defined(GUMBANDTK) && !defined(EASYBANDTK)
 	if (flags4 & (RF4_XXX3))		vp[vn++] = "do something";
 #endif /* */
 #if defined(GUMBANDTK)
@@ -891,7 +894,13 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	if (flags6 & (RF6_XXX1))		vp[vn++] = "do something";
 #endif /* ANGBANDTK, KANGBANDTK */
 	if (flags6 & (RF6_HEAL))		vp[vn++] = "heal-self";
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if defined(EASYBANDTK)
+	if (flags6 & (RF6_BA_LITE))		vp[vn++] = "invoke starbursts";
+	if (flags6 & (RF6_BA_WIND))		vp[vn++] = "produce wind balls";
+	if (flags6 & (RF6_BR_WIND))		vp[vn++] = "breathe wind";
+	if (flags6 & (RF6_DOOR))		vp[vn++] = "create doors";
+	if (flags6 & (RF6_S_ANIMALS))	vp[vn++] = "summon animals";
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 	if (flags6 & (RF6_XXX2))		vp[vn++] = "do something";
 #endif
 #if defined(ZANGBANDTK)
@@ -901,7 +910,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #endif
 	if (flags6 & (RF6_BLINK))		vp[vn++] = "blink-self";
 	if (flags6 & (RF6_TPORT))		vp[vn++] = "teleport-self";
-#if !defined(GUMBANDTK)
+#if !defined(GUMBANDTK) && !defined(EASYBANDTK)
 	if (flags6 & (RF6_XXX3))		vp[vn++] = "do something";
 	if (flags6 & (RF6_XXX4))		vp[vn++] = "do something";
 #endif
@@ -910,7 +919,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 	if (flags6 & (RF6_TELE_LEVEL))	vp[vn++] = "teleport level";
 #if defined(ANIMEBANDTK)
 	if (flags6 & (RF6_DIVINE_COMEDY))	vp[vn++] = "invoke a Divine Comedy";
-#elif !defined(GUMBANDTK)
+#elif !defined(GUMBANDTK) && !defined(EASYBANDTK)
 	if (flags6 & (RF6_XXX5))		vp[vn++] = "do something";
 #endif
 	if (flags6 & (RF6_DARKNESS))		vp[vn++] = "create darkness";
@@ -1365,7 +1374,9 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(GUMBANDTK)
 			case RBM_MOAN:	p = "moan"; break;
 #endif /* */
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(EASYBANDTK)
+			case RBM_EXPLODE:	p = "explode"; break;
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			case RBM_XXX5:	break;
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(OANGBANDTK)

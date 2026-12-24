@@ -215,6 +215,13 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 		}
 	}
 
+	if {[variant EASYBANDTK]} {
+		switch -- $playerRace {
+			PowPlayer {set playerRace Half-Troll}
+			Snip {set playerRace Hobbit}
+		}
+	}
+
 	if {[catch {
 
 		# Check each line of the file

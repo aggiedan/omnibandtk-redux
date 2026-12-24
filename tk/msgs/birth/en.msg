@@ -1377,6 +1377,11 @@ if {[variant STEAMBANDTK]} {
 ::msgcat::mcset $loc D_Naturalist "Observant field scientists who study monsters, flora, and survival in the wild unknown."
 }
 
+if {[variant EASYBANDTK]} {
+::msgcat::mcset $loc D_PowPlayer "A fierce, aggressive space-born race with immense physical power and an unquenchable thirst for battle."
+::msgcat::mcset $loc D_Snip "A lovable furry ball with low experience requirements and natural resistance to elemental attacks."
+}
+
 # Misc prompts in the character info window
 ::msgcat::mcset $loc prompt-name "Enter a name for your character:"
 ::msgcat::mcset $loc prompt-finish "Type 's' to restart, Escape to accept"

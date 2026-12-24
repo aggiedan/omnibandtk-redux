@@ -1064,7 +1064,11 @@ errr file_character(cptr name, bool full)
 
 #if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 			/* Describe random object attributes */
+#if defined(EASYBANDTK)
+			info_length = identify_random_gen(o_ptr, info);
+#else
 			info_length = identify_random_gen(o_ptr, info, 128);
+#endif
 
 			/* Write it */
 			for (k = 0; k < info_length; k++)
@@ -1107,7 +1111,11 @@ errr file_character(cptr name, bool full)
 
 #if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 			/* Describe random object attributes */
+#if defined(EASYBANDTK)
+			info_length = identify_random_gen(o_ptr, info);
+#else
 			info_length = identify_random_gen(o_ptr, info, 128);
+#endif
 
 			/* Write it */
 			for (k = 0; k < info_length; k++)
@@ -1138,7 +1146,11 @@ errr file_character(cptr name, bool full)
 
 #if !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 			/* Describe random object attributes */
+#if defined(EASYBANDTK)
+			info_length = identify_random_gen(o_ptr, info);
+#else
 			info_length = identify_random_gen(o_ptr, info, 128);
+#endif
 
 			/* Write it */
 			for (k = 0; k < info_length; k++)

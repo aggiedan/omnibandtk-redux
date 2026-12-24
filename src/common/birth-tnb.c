@@ -3662,7 +3662,7 @@ objcmd_birth_class(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj 
 	birth_ptr->stage = BIRTH_REALM_1;
 #else
 	p_ptr->pclass = class;
-#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
+#if defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(EASYBANDTK)
 	cp_ptr = &class_info[p_ptr->pclass];
 	mp_ptr = &magic_info[p_ptr->pclass];
 #elif defined(EYANGBANDTK) || defined(STEAMBANDTK)

@@ -143,6 +143,21 @@
 #define SPELL_STAT mp_ptr->spell_stat
 #define SPELL_WEIGHT mp_ptr->spell_weight
 #define mp_ptr_spell_type mp_ptr->spell_type
+#elif defined(EASYBANDTK)
+#ifndef O_NAME_MAX
+#define O_NAME_MAX 80
+#endif
+#define STORE_HOME 7
+#define MAX_VALID_R_IDX (MAX_R_IDX - 1)
+#define CLASS_NAME(i) (class_info[i].title)
+#define PLAYER_TITLE() (player_title[p_ptr->pclass][(p_ptr->lev - 1) / 5])
+#define SPELL_BOOK mp_ptr->spell_book
+#define SPELL_FIRST mp_ptr->spell_first
+#define SPELL_STAT mp_ptr->spell_stat
+#define SPELL_WEIGHT mp_ptr->spell_weight
+#define mp_ptr_spell_type mp_ptr->spell_type
+#define verify_mana 0
+#define ANGBAND_DIR_PREF ANGBAND_DIR_USER
 #elif defined(EYANGBANDTK)
 #define m_list mon_list
 #define l_list lr_list
@@ -579,7 +594,7 @@ extern void spell_info(char *p, int spell, int realm);
 #endif
 #endif /* ZANGBANDTK */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
+#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(EASYBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
 extern void look_mon_desc(char *buf, int m_idx);
 #endif /* */
 

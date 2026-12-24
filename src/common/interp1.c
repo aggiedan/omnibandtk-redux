@@ -6199,7 +6199,7 @@ void angtk_examine(int y, int x, char *out_val)
 			monster_desc(m_name, m_ptr, 0x08);
 
 			/* Describe */
-#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(GUMBANDTK)
+#if defined(ZANGBAND_262) || defined(OANGBANDTK) || defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(EASYBANDTK) || defined(GUMBANDTK)
 			strcpy(m_desc, look_mon_desc(cave_m_idx(y, x)));
 #else
 			look_mon_desc(m_desc, cave_m_idx(y, x));

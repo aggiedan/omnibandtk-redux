@@ -74,6 +74,7 @@ if ($Build) {
         "D11AngbandTk"     = "d11angbandtk_library"
         "DiscbandTk"       = "discbandtk_library"
         "DrangbandTk"      = "drangbandtk_library"
+        "EasybandTk"       = "easybandtk_library"
         "EyAngbandTk"      = "eyangbandtk_library"
         "FrazbandTk"       = "frazbandtk_library"
         "GumbandTk"        = "gumbandtk_library"

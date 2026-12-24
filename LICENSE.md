@@ -1,6 +1,6 @@
 # Licensing and Attribution
 
-This repository (`omnibandtk-redux`) preserves and modernizes Tim Baker's **OmnibandTk** multi-variant Tcl/Tk graphical frontend—built atop the archived **angbandplus-omnibandtk** distribution—along with era-specific variant sources (**AngbandTk**, **AnimebandTk**, **CthAngbandTk**, **D11AngbandTk**, **DiscbandTk**, **DrangbandTk**, **EyAngbandTk**, **FrazbandTk**, **GumbandTk**, **KAngbandTk**, **OAngbandTk**, **SangbandTk**, **SteambandTk**, **ZAngbandTk**, and **ZAngbandTk-2.4.0**). Because this project combines legacy roguelike codebases, upstream community updates, third-party libraries, graphical/audio assets, and new build/modernization work, different components are governed by their respective licenses below.
+This repository (`omnibandtk-redux`) preserves and modernizes Tim Baker's **OmnibandTk** multi-variant Tcl/Tk graphical frontend—built atop the archived **angbandplus-omnibandtk** distribution—along with era-specific variant sources (**AngbandTk**, **AngbandTk-2.8.3**, **AnimebandTk**, **CthAngbandTk**, **D11AngbandTk**, **DiscbandTk**, **DrangbandTk**, **EasybandTk**, **EyAngbandTk**, **FrazbandTk**, **GumbandTk**, **KAngbandTk**, **OAngbandTk**, **SangbandTk**, **SteambandTk**, **ZAngbandTk**, and **ZAngbandTk-2.4.0**). Because this project combines legacy roguelike codebases, upstream community updates, third-party libraries, graphical/audio assets, and new build/modernization work, different components are governed by their respective licenses below.
 
 ---
 
@@ -32,6 +32,7 @@ The C and Tcl/Tk source files written by Tim Baker (`OmnibandTk/`, `AngbandTk/`,
 > Copyright © 2001 Stefan "Dunkelelf" Jurisch (D11Angband 1.1.0; archived via Nick McConnell's `AngbandPlus`)  
 > Copyright © Joel Kleitman (Discband 0.0.5 — Discworld-themed Zangband 2.4.0 modification; archived at `https://www.lspace.org/games/discband/`)  
 > Copyright © 1998–2001 Aaron Mandelbaum, Tom Morton, and Dr. Andrew White (DrAngband 2.1–2.9.9; archived via **ArchiveRL — the classic roguelike archive by akeley** and Nick McConnell's `AngbandPlus` `DrAngband` branch)  
+> Copyright © Andres Zanzani and contributors (Easyband 2.3.0; GNU GPL / Angband-derived)  
 > Copyright © Eytan Zweig (EyAngband 0.5.2; archived via Nick McConnell's `AngbandPlus`)  
 > Copyright © Benjamin Mann (Frazband 0.4.1; archived via **ArchiveRL — the classic roguelike archive by akeley**)  
 > Copyright © Joseph W. Dixon and R. Dan Henry (Gumband 2.3.2; archived via Nick McConnell's `AngbandPlus`)  
