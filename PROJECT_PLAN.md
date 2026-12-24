@@ -74,7 +74,7 @@
 | **2** | 3.0.x Pure-C Variants | `SangbandTk 1.0.2` *(complete)* | Side-by-side Angband `3.0.9` + 10 post-2.9.3 pure-C variants |
 | **3** | Hengband → PosChengband Dynasty | New `HengbandTk` C-to-Tk bridge | 11 variants (highest-ROI new trunk) |
 | **4** | Lua-Embedded Variants (PernAngband → ToME 2 & ZAngband 2.7+) | `ZAngbandTk-2.4.0` + `reference/pernangband-5.1.1/` | 10+ variants (incremental Lua-to-Tcl bridge) |
-| **5** | Modernized 3.1+ / 4.x C Codebases | New modern-Angband adapter (`struct player`/`chunk`) | 6+ modern variants *(aligns with Phase 4 Track A)* |
+| **5** | Modernized 3.1+ / 4.x C Codebases | New modern-Angband adapter (`struct player`/`chunk`) | 7+ modern variants *(aligns with Phase 4 Track A)* |
 | **6** | Heavy Custom-UI Standalone Forks | Custom Tcl windows | 2 variants (`Sil`, `Sil-Q`) |
 
 ---
@@ -85,11 +85,14 @@
 - **Vanilla 2.7.x – 2.9.x Sub-Tree** *(Template: `AngbandTk 2.9.3` / `D11AngbandTk` / `DrangbandTk`)*
   - [x] **Angband `2.8.3`** *(side-by-side `AngbandTk-2.8.3`)* — classic 2.8.3 milestone & drop-in baseline for 2.8.x forks
   - [ ] **EricAngband `2.8.3`** *(staged: `reference/ericangband-2.8.3/`)* — pure-C `2.8.3` drop-in with built-in borg sources
+  - [ ] **Goingband `2.8.3`** *(staged: `reference/goingband-2.8.3/`)* — pure-C `2.8.3` drop-in
+  - [ ] **GWAngband `2.8.3v3`** *(staged: `reference/gwangband-2.8.3/`)* — pure-C `2.8.3` drop-in
+  - [ ] **Ingband `0.2.0`** *(staged: `reference/ingband-0.2.0/`)* — pure-C `2.8.2`/`2.8.3` drop-in
+  - [ ] **JLE Angband `2.9.3`** *(staged: `reference/jleangband-2.9.3/`)* — pure-C `2.9.3` drop-in (`13` edit files)
   - [ ] **Multiband `1.1.4`** *(staged: `reference/multiband-1.1.4/`)* — multi-classing Angband `2.9.2` variant
   - [x] **PsiAngband `1.3.0`** *(ported to `variant/PsiAngbandTk/`)* — psionics-focused variant (`Psiband`) with Psionicist class, Psionic Foci, trap kits, Bookstore, `58/58` hooks, `ldl130`
   - [ ] **2.8.x / 2.9.x Drop-Ins:**
-    - `FFVIIband` (2.8.3), `Gerband`, `Goingband` (2.8.3v4), `GSN2band` (2.9.1), `GWAngband` (2.8.3v3), `Ingband` (2.8.3), `Jackalband`, `Jackband`, `JLE patched Angband` (2.8.3)
-    - `Minimal`, `MJBand`, `Neoband`, `NewAngband`, `NewArtAngband`, `NTAngband`, `NuAngband`, `PAngband`, `PCAngband`, `PrfnoffAngband`, `PziAngband`
+    - `Jackband`, `Minimal`, `MJBand`, `Neoband`, `NewAngband`, `NewArtAngband`, `NTAngband`, `NuAngband`, `PAngband`, `PCAngband`, `PrfnoffAngband`, `PziAngband`
     - `QAngband`, `QuAngband`, `Questband`, `Quickband`, `RandomBand`, `Rangband`, `RobertAngband`, `SBFband`, `STAngband`, `TeamAngband`, `TinyAngband`, `Weird`, `Yin-YAngband`
 
 - **OAngband Sub-Tree** *(Template: `OAngbandTk 1.1.0`)*
@@ -98,7 +101,7 @@
 - **ZAngband 2.1.x – 2.6.x & CthAngband Sub-Trees** *(Template: `ZAngbandTk`, `GumbandTk`, `CthAngbandTk`)*
   - [ ] **ZAngband `2.2.8`** *(staged: `reference/zangband-2.2.8/`)* → **GSNband `2.1`**
   - [ ] **CthAngband `5.0.0`** *(staged: `reference/cthangband-5.0.0/` — flat dir layout, capitalized filenames)* → **Hellband `0.8.8`**, **sCthangband**, **CatHAngband**
-  - [ ] **Other Pure-C ZAngband Forks:** `Anquestria`, `Borgband`, `Diabloband`, `Dungeon City`, `DvEband`, `Kamband`, `SillyBand`, `Smutiband`, `Touhou Angband`, `XBand`
+  - [ ] **Other Pure-C ZAngband Forks:** `Anquestria`, `Borgband`, `Diabloband`, `Dungeon City`, `DvEband`, `Kamband`, `SillyBand`, `Touhou Angband`, `XBand`
 
 - **EyAngband Sub-Tree** *(Template: `EyAngbandTk 0.5.2`)*
   - [ ] **FayAngband `1.1.1`** *(staged: `reference/fayangband-1.1.1/`)* — EyAngband-style `cmd-*.c` pure-C fork ("Tough but Fairy": proficiencies, critical wounds, tactical range)
@@ -139,20 +142,20 @@
 
 - [ ] **ZAngband `2.7.4c` / `2.7.5-pre1`** *(staged: `reference/zangband-2.7.4c/`, `reference/zangband-2.7.5-pre1/` — embedded Lua)* → **PrfnoffZangband**, **Z+Angband**, **Zceband**
 - [ ] **PernAngband `5.1.1`** *(staged: `reference/pernangband-5.1.1/`)* — build atop `ZAngbandTk-2.4.0`
-- [ ] **Flavorband** — forks from PernAngband `5.0.1`
 - [ ] **ToME `2.3.x`** — evolved directly from PernAngband 5.x
 - [ ] **ToME 2 Forks:** `Conglomoband`, `ToME-ah`, `ToME-SX`, `TFork`, `FuryBand` (ToME 2 + Theme + T-Plus)
 
 ---
 
-#### Wave 5: Modernized 3.1+ / 4.x C Codebases *(6+ Variants)*
+#### Wave 5: Modernized 3.1+ / 4.x C Codebases *(7+ Variants)*
 *Uses heavily refactored modern Angband C (`ui-*.c`, `z-rand.c`, restructured `struct player` / `struct chunk`); requires a dedicated modern-Angband adapter.*
 
 - [ ] **Angband (`3.1+` / `4.x`)** & **Angband64** / **Angband65** / **Angband-tr**
+- [ ] **Jackalband `0.1.1`** *(staged: `reference/jackalband-0.1.1/`)* — forked from `Angband 4.2.0` (`190` C / `178` H files, reworked blows & weapon weights)
 - [ ] **FAangband `1.4.4`** *(staged: `reference/fangband/`)* — modern 3.x OAngband/FAangband C codebase (`109` C / `94` H files)
   - [ ] **Ponyband `0.3.0`** *(staged: `reference/ponyband-0.3.0/`)* — forked from `FAangband 1.2.6` (`104` C / `89` H files, modern 3.x C codebase)
 - [ ] **Xygos** — modern Angband 4.x sci-fi fork by Nick McConnell
-- [ ] **Cryptband** & **AlexAngband** — later 3.x / 4.x forks
+- [ ] **AlexAngband** — later 3.x / 4.x fork
 
 ---
 

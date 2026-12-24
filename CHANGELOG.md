@@ -6,14 +6,14 @@ In-game changelogs are also available under **Help → Changes** in each variant
 ## [Unreleased]
 
 ### Project Plan & Reference Audit
-- Updated `PROJECT_PLAN.md` to schedule side-by-side **Angband `3.0.9`** (`AngbandTk-3.0.9`) in Wave 2, move **BAngband** after the `3.0.9` port, and reclassify staged references based on local-LLM source inspection.
-- Audited all 15 unported reference sources currently staged in `reference/` (excluding `angband-2.9.2` baseline):
-  - **Wave 1 pure-C drop-ins:** `ericangband-2.8.3` (`2.8.3`), `multiband-1.1.4` (`2.9.2`), `zangband-2.2.8` (ZAngband `2.2.8`), `cthangband-5.0.0` (flat dir, `5.0.0`), `fayangband-1.1.1` (EyAngband-style `cmd-*.c`).
-  - **Wave 2 (3.0.x pure-C):** `eband` (`3.0.9ef2`), `friendband-0.0.1` (`Unangband 0.6.6` base), `posband-0.9.9` (`PosBand 0.9.9a1`, Vanilla `3.0.3` / `NPPAngband 0.3.1` pure-C with monster possession & gzip savefiles; reclassified from Wave 3).
-  - **Wave 3 (Hengband → PosChengband dynasty):** `poschengband-7.3.5` (`7.3.5`, `212` C / `70` H files, `84` edit files, dynamic equipment slots & custom `c-str`/`c-vec` containers).
-  - **Wave 4 (Lua-embedded):** `pernangband-5.1.1`, `zangband-2.7.4c`, `zangband-2.7.5-pre1`.
-  - **Wave 5 (modernized 3.x/4.x C):** `fangband` (`FAangband 1.4.4`, `109` C / `94` H files), `ponyband-0.3.0` (`FAangband 1.2.6` fork, `104` C / `89` H files; reclassified from Wave 1).
-  - **Pre-2.7 Moria-era C:** `bangband` (no `defines.h` or `lib/edit/*.txt`, classic `create.c`/`creature.c` layout).
+- Updated `PROJECT_PLAN.md` to schedule side-by-side **Angband `3.0.9`** (`AngbandTk-3.0.9`) in Wave 2, move **BAngband** after the `3.0.9` port, remove lost/unavailable variants (`FFVIIband`, `Gerband`, `GSN2band`, `Smutiband`, `Flavorband`, `Cryptband`), and reclassify staged references based on local-LLM source inspection.
+- Audited all 20 unported reference sources currently staged in `reference/` (excluding `angband-2.9.2` baseline):
+  - **Wave 1 pure-C drop-ins (9):** `ericangband-2.8.3` (`2.8.3`), `goingband-2.8.3` (`2.8.3`), `gwangband-2.8.3` (`2.8.3v3`), `ingband-0.2.0` (`2.8.2`/`2.8.3`), `jleangband-2.9.3` (`2.9.3`), `multiband-1.1.4` (`2.9.2`), `zangband-2.2.8` (ZAngband `2.2.8`), `cthangband-5.0.0` (flat dir, `5.0.0`), `fayangband-1.1.1` (EyAngband-style `cmd-*.c`).
+  - **Wave 2 (3.0.x pure-C, 3):** `eband` (`3.0.9ef2`), `friendband-0.0.1` (`Unangband 0.6.6` base), `posband-0.9.9` (`PosBand 0.9.9a1`, Vanilla `3.0.3` / `NPPAngband 0.3.1` pure-C with monster possession & gzip savefiles; reclassified from Wave 3).
+  - **Wave 3 (Hengband → PosChengband dynasty, 1):** `poschengband-7.3.5` (`7.3.5`, `212` C / `70` H files, `84` edit files, dynamic equipment slots & custom `c-str`/`c-vec` containers).
+  - **Wave 4 (Lua-embedded, 3):** `pernangband-5.1.1`, `zangband-2.7.4c`, `zangband-2.7.5-pre1`.
+  - **Wave 5 (modernized 3.x/4.x C, 3):** `fangband` (`FAangband 1.4.4`, `109` C / `94` H files), `ponyband-0.3.0` (`FAangband 1.2.6` fork, `104` C / `89` H files; reclassified from Wave 1), `jackalband-0.1.1` (`Angband 4.2.0` fork, `190` C / `178` H files; reclassified from Wave 1).
+  - **Pre-2.7 Moria-era C (1):** `bangband` (no `defines.h` or `lib/edit/*.txt`, classic `create.c`/`creature.c` layout).
 
 ### PsiAngbandTk 1.3.0r1
 - **New Variant Port:** Ported **PsiAngband `1.3.0`** (Aram Harrow, Matthias Kurzke, Jonathan Ellis, and Mawende's psionics-focused Angband `2.9.2`-based variant featuring the `Psionicist` class, Psionic Foci (`TV_PSI_BOOK`), monster trap kits (`TV_TRAPKIT`, `p` command), Bookstore (`STORE_BOOK`, 9 stores), force walls (`FEAT_FORCE_WALL`), `TR1_SENSING`, psionic resistances/metapsionics, and psionic monster attacks, archived via `ArchiveRL`) into `variant/PsiAngbandTk/` (`psiangbandtk_library`, `version.txt` = `1.3.0r1`):
