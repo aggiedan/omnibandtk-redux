@@ -3852,8 +3852,10 @@ objcmd_birth_get_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl
 	p_ptr->muta2 = 0;
 	p_ptr->muta3 = 0;
 
+#if TNB_HAS_Z_SUBSYSTEMS
 	/* Initialize the virtues */
 	get_virtues();
+#endif
 
 #endif /* ZANGBANDTK */
 

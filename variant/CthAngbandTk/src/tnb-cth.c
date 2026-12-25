@@ -9,13 +9,6 @@
 bool easy_floor = FALSE;
 bool point_based = FALSE;
 
-cptr keyword_term_color[16] = {
-	"TERM_DARK", "TERM_WHITE", "TERM_SLATE", "TERM_ORANGE",
-	"TERM_RED", "TERM_GREEN", "TERM_BLUE", "TERM_UMBER",
-	"TERM_L_DARK", "TERM_L_WHITE", "TERM_VIOLET", "TERM_YELLOW",
-	"TERM_L_RED", "TERM_L_GREEN", "TERM_L_BLUE", "TERM_L_UMBER"
-};
-
 extern cptr r_info_flags1[];
 extern cptr r_info_flags2[];
 extern cptr r_info_flags3[];
@@ -53,10 +46,6 @@ void k_info_reset(void)
 		k_ptr->tried = FALSE;
 		k_ptr->aware = FALSE;
 	}
-}
-
-void get_virtues(void)
-{
 }
 
 bool create_named_art(int a_idx, int y, int x)
@@ -135,13 +124,6 @@ int racial_chance(s16b min_level, int use_stat, int difficulty)
 	return (int)(((long)sum * 100L) / ((long)stat * (long)(difficulty / 2 > 0 ? difficulty / 2 : 1)));
 }
 
-int objcmd_building(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
-{
-	(void) clientData; (void) objc; (void) objv;
-	Tcl_SetObjResult(interp, Tcl_NewListObj(0, NULL));
-	return TCL_OK;
-}
-
 void town_illuminate(bool daytime)
 {
 	int y, x;
@@ -174,20 +156,6 @@ bool item_tester_hook_cast(object_type *o_ptr)
 bool item_tester_hook_study(object_type *o_ptr)
 {
 	return item_tester_hook_cast(o_ptr);
-}
-
-void macro_delete(int n)
-{
-	int i;
-	if (n < 0 || n >= macro__num) return;
-	string_free(macro__pat[n]);
-	string_free(macro__act[n]);
-	for (i = n; i < macro__num - 1; i++)
-	{
-		macro__pat[i] = macro__pat[i + 1];
-		macro__act[i] = macro__act[i + 1];
-	}
-	macro__num--;
 }
 
 void player_place(int y, int x)

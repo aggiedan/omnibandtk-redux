@@ -9,5 +9,6 @@
 #define TNB_HAS_SKILLS          1
 #define TNB_HAS_CLASSLESS_SKILLS 1
 #define TNB_HAS_VERIFY_MANA     0
+#define TNB_CUSTOM_SENSE_CHANCE 1
 
 #endif /* _INCLUDE_TNB_CONFIG_H_ */

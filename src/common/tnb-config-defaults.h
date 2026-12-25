@@ -153,4 +153,29 @@
 #define TNB_HAS_VERIFY_MANA 1
 #endif
 
+/* 1 if variant defines its own keyword_term_color[16] in engine sources */
+#ifndef TNB_CUSTOM_KEYWORD_TERM_COLOR
+#define TNB_CUSTOM_KEYWORD_TERM_COLOR 0
+#endif
+
+/* 1 if variant defines its own macro_delete(int) in engine sources */
+#ifndef TNB_CUSTOM_MACRO_DELETE
+#define TNB_CUSTOM_MACRO_DELETE 0
+#endif
+
+/* 1 if variant defines its own store_cost(object_type *) in engine sources */
+#ifndef TNB_CUSTOM_STORE_COST
+#define TNB_CUSTOM_STORE_COST 0
+#endif
+
+/* 1 if variant defines its own item_tester_hook_cast() and item_tester_hook_study() */
+#ifndef TNB_CUSTOM_SPELL_BOOK_HOOKS
+#define TNB_CUSTOM_SPELL_BOOK_HOOKS 0
+#endif
+
+/* 1 if variant defines its own sense_chance(int *, int *) */
+#ifndef TNB_CUSTOM_SENSE_CHANCE
+#define TNB_CUSTOM_SENSE_CHANCE 0
+#endif
+
 #endif /* _INCLUDE_TNB_CONFIG_DEFAULTS_H_ */

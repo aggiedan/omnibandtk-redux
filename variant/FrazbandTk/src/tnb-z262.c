@@ -88,13 +88,6 @@ cptr tnb_field_name(int ry, int rx)
 	return NULL;
 }
 
-cptr keyword_term_color[16] = {
-	"TERM_DARK", "TERM_WHITE", "TERM_SLATE", "TERM_ORANGE",
-	"TERM_RED", "TERM_GREEN", "TERM_BLUE", "TERM_UMBER",
-	"TERM_L_DARK", "TERM_L_WHITE", "TERM_VIOLET", "TERM_YELLOW",
-	"TERM_L_RED", "TERM_L_GREEN", "TERM_L_BLUE", "TERM_L_UMBER"
-};
-
 bool artifact_p(const object_type *o_ptr)
 {
 	return ((o_ptr->flags3 & TR3_INSTA_ART) != 0);
@@ -229,25 +222,6 @@ bool object_squelch_p(object_type *o_ptr)
 	return FALSE;
 }
 
-bool item_tester_hook_cast(const object_type *o_ptr)
-{
-	if (p_ptr->realm1 && (o_ptr->tval == p_ptr->realm1 + TV_LIFE_BOOK - 1)) return TRUE;
-	if (p_ptr->realm2 && (o_ptr->tval == p_ptr->realm2 + TV_LIFE_BOOK - 1)) return TRUE;
-	return FALSE;
-}
-
-bool item_tester_hook_study(const object_type *o_ptr)
-{
-	return item_tester_hook_cast(o_ptr);
-}
-
-char *store_cost(object_type *o_ptr)
-{
-	static char buf[32];
-	sprintf(buf, "%ld", (long)object_value(o_ptr));
-	return buf;
-}
-
 void target_set_location(int y, int x)
 {
 	p_ptr->target_who = -1;
@@ -269,50 +243,4 @@ void target_set_monster(int m_idx)
 	{
 		p_ptr->target_set = FALSE;
 	}
-}
-
-void macro_delete(int index)
-{
-	int i;
-	if (index < 0 || index >= macro__num) return;
-	for (i = index; i < macro__num - 1; i++)
-	{
-		macro__pat[i] = macro__pat[i + 1];
-		macro__act[i] = macro__act[i + 1];
-		macro__cmd[i] = macro__cmd[i + 1];
-	}
-	macro__num--;
-}
-
-bool sense_chance(int *mage, int *warrior)
-{
-	int chance = p_ptr->lev;
-	int bonus;
-
-	if (p_ptr->stat_use[A_INT] > 18)
-	{
-		bonus = p_ptr->stat_use[A_INT] - 18;
-		chance += 15 + bonus / 20;
-	}
-	else
-	{
-		chance += p_ptr->stat_use[A_INT] - 8;
-	}
-
-	if (p_ptr->stat_use[A_WIS] > 18)
-	{
-		bonus = p_ptr->stat_use[A_WIS] - 18;
-		chance += 15 + bonus / 20;
-	}
-	else
-	{
-		chance += p_ptr->stat_use[A_WIS] - 8;
-	}
-
-	if (chance < 0) chance = 0;
-	if (chance > 100) chance = 100;
-
-	*mage = chance;
-	*warrior = chance;
-	return (p_ptr->lev >= 20) ? TRUE : FALSE;
 }

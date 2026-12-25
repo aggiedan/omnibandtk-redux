@@ -5891,23 +5891,10 @@ static CommandInit commandInit[] = {
 		{1, "floor", 0, 0, (char *) NULL, objcmd_floor, (ClientData) 0},
 		{1, "system", 0, 0, (char *) NULL, objcmd_system, (ClientData) 0},
 		{1, "keycount", 0, 0, (char *) NULL, objcmd_keycount, (ClientData) 0},
-#if defined(KANGBANDTK)
+#if TNB_HAS_BUILDINGS
 		{1, "building", 0, 0, (char *) NULL, objcmd_building, (ClientData) 0},
-#endif /* KANGBANDTK */
+#endif /* TNB_HAS_BUILDINGS */
 #if defined(ZANGBANDTK)
-#if defined(EYANGBANDTK)
-			for (i = 0; i < OPT_CHEAT; i++)
-			{
-				if (!options_cheat[i].text) continue;
-				if (SetArrayValueLong(t, (char *) options_cheat[i].text,
-					(op_ptr->opt_score[i] != 0)) != TCL_OK)
-				{
-					return TCL_ERROR;
-				}
-			}
-#elif !defined(ZANGBAND_262)
-		{1, "building", 0, 0, (char *) NULL, objcmd_building, (ClientData) 0},
-#endif
 		{1, "mindcraft", 0, 0, (char *) NULL, objcmd_mindcraft, (ClientData) 0},
 		{1, "power", 0, 0, (char *) NULL, objcmd_power, (ClientData) 0},
 #endif /* ZANGBANDTK */
