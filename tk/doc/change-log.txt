@@ -3211,3 +3211,15 @@ Added the Character Window Skills tab (NSCharacterWindow::hook_skills) to
 SteambandTk, backed by `angband player skills` in src/common/interp1.c
 displaying active Steamband skill ranks out of SK_MAX_POWER (20).
 .stop
+
+.date Fri Dec 25 10:05:00 -0600 2026
+.type code
+Completed the capability-based frontend refactor across all 18 variants:
+introduced per-variant tnb-config.h capability macros with shared defaults in
+src/common/tnb-config-defaults.h, unified src/common/setting.c with
+TNB_OPT_STYLE and on-demand compat registration, consolidated 10 sound bridges
+into tnb_sound_bridge() and shared adapter helpers into src/common/util-tnb.c
+(fixing a latent GumbandTk store_cost() mismatch), and consolidated 17 copies
+of borg_probe.h plus 16 modular LDLBorg sources into src/common/borg_probe.h
+and src/common/borg_ldl_core.h.
+.stop

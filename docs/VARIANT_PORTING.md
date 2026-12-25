@@ -70,9 +70,14 @@ Replace ASCII `Term_putch` dungeon drawing with icon/tile rendering:
 
 ---
 
-## 4. Shared Bridge (`src/common/`) Variant Touchpoints
+## 4. Shared Bridge (`src/common/`) Capability Macros & Variant Touchpoints
 
-When upgrading a variant's internal structs or adding a **brand-new variant**, almost all variant-specific `#ifdef` logic in `src/common/` is concentrated in these 8 files:
+Every variant declares its engine capabilities in `variant/<Name>/src/tnb-config.h`, included before `src/common/tnb-config-defaults.h` via `src/common/tnb.h`:
+- **Capability macros** (`TNB_SOUND_1ARG`, `TNB_OPT_STYLE`, `TNB_HAS_BUILDINGS`, `TNB_HAS_Z_SUBSYSTEMS`, `TNB_HAS_Z262_AREA`, `TNB_HAS_SKILLS`, `TNB_LORE_IN_R_INFO`, `TNB_LORE_NO_R_PREFIX`, `TNB_STATIC_RACE_INFO`, `TNB_STATIC_CLASS_INFO`, `TNB_CUSTOM_*`, `TNB_SPELL_BOOK_EXPR`) drive shared behavior across `src/common/` instead of compound `#if defined(VARIANT1) || defined(VARIANT2)` chains.
+- **Shared defaults:** `src/common/sound.c` provides `tnb_sound_bridge()` for 1-arg `sound()` engines, `src/common/util-tnb.c` provides default `keyword_term_color`, `macro_delete`, `store_cost`, `item_tester_hook_cast`/`study`, and `sense_chance` (overridable via `TNB_CUSTOM_*`), and `src/common/setting.c` auto-registers missing compat options dynamically via `tnb_compat_defaults[]`.
+- **Feature-flag guards:** Monster/object flags in `r_info.c` / `mon_memory.c` use `#ifdef RF*` rather than variant names wherever possible.
+
+When upgrading a variant's internal structs or adding a **brand-new variant**, remaining variant-specific `#ifdef` logic in `src/common/` is concentrated in these 8 files:
 
 | File | `#ifdef` Count | What It Adapts |
 | :--- | :---: | :--- |
@@ -107,8 +112,8 @@ Variant-specific overrides (like `savefile-z.c` / `wor-z.c` for ZAngband, or `mo
    ```
 2. Register `variant/<NewVariantTk>` in `variant/CMakeLists.txt` and root `CMakeLists.txt`'s `FOREACH (_variant ...)` install loop.
 3. Wire the 9 `Bind_*` and 28 `angtk_*` hooks into the engine's `cave.c`, `xtra1.c`, `xtra2.c`, `dungeon.c`, `files.c`, `generate.c`, `init2.c`, `store.c`, `util.c`, `object1.c`, `spells*.c`, `z-term.c`, and `tnb-<short>.c`.
-4. Add variant-specific struct/flag/option adapters in `src/common/` (inheriting `ANGBANDTK` or `ZANGBANDTK` plus `-D<NEWVARIANTTK>`), and update `tk/init-startup.tcl`, `tk/value-manager.tcl`, `tk/config/adamNN-common`, `tk/config/dg32-common`, and `tk/msgs/birth/en.msg`.
-5. **Wire LDLBorg (mandatory for every new variant — see Section 7):** Copy the closest sibling borg into `variant/<NewVariantTk>/borg/ldl<ver>/`, enable `ALLOW_BORG`, `BORG_TK`, `-Wl,--export-all-symbols` (or `angband.def`), and `ADD_SUBDIRECTORY (borg)` in `variant/<NewVariantTk>/CMakeLists.txt`, and register `<NewVariantTk>` in `scripts/borg-loop.ps1`'s `$variantTargetMap`.
+4. Add `variant/<NewVariantTk>/src/tnb-config.h` (declaring capability macros such as `TNB_SOUND_1ARG`, `TNB_OPT_STYLE`, `TNB_HAS_SKILLS`, `TNB_CUSTOM_*`), add any remaining variant-specific struct/flag adapters in `src/common/` (inheriting `ANGBANDTK` or `ZANGBANDTK` plus `-D<NEWVARIANTTK>`), and update `tk/init-startup.tcl`, `tk/value-manager.tcl`, `tk/config/adamNN-common`, `tk/config/dg32-common`, and `tk/msgs/birth/en.msg`.
+5. **Wire LDLBorg (after core playtesting — see Section 7):** Create a thin macro adapter `variant/<NewVariantTk>/borg/ldl<ver>/src/borg_<short>.c` that `#include`s `src/common/borg_ldl_core.h`, enable `ALLOW_BORG`, `BORG_TK`, `-Wl,--export-all-symbols` (or `angband.def`), and `ADD_SUBDIRECTORY (borg)` in `variant/<NewVariantTk>/CMakeLists.txt`, and register `<NewVariantTk>` in `scripts/borg-loop.ps1`'s `$variantTargetMap`.
 6. Iterate with `--target <target>_library borg_ldl<ver>` and verify startup (including `.txt` → `.raw` parsing) via [`scripts/smoke_test.ps1`](../scripts/smoke_test.ps1) and `python scripts/import_variant.py --name <NewVariantTk> --audit-hooks`:
    ```powershell
    .\scripts\smoke_test.ps1 <NewVariantTk> -CleanRaw
@@ -239,13 +244,12 @@ Before scaffolding a fresh modular borg for a variant — especially when adding
 * `ldl<ver>/borg.info` — Author & Description (auto-discovered by `NSBorg` and `scripts/borg-ui.ps1`).
 * `ldl<ver>/borg.prf` — tunable thresholds and flags (`heal_hp_pct`, `escape_hp_pct`, `borg_plays_risky`, etc.).
 * `ldl<ver>/evo-anchors.json` — maps shared directives `D01`–`D13` in `scripts/borg-evo/directives.md` to this borg's C function names and declares its `action_keys`.
-* `ldl<ver>/src/borg_<short>.c` — modular AI + automated runner hooks (`LDLBORG_RESPAWN`, `LDLBORG_LEDGER`, `LDLBORG_POWERS_LOG`, `summary.json`).
+* `ldl<ver>/src/borg_<short>.c` — thin 7–20 line macro adapter defining variant overrides (`BORG_VARIANT_LABEL`, `BORG_ACTION_KEYS`, `BORG_PY`/`PX`/`DEPTH`, `BORG_FEAT`/`MIDX`/`OIDX`, etc.) and `#include "borg_ldl_core.h"` from `src/common/` (which provides the shared modular AI, `borg_probe.h` integration, and automated runner hooks `LDLBORG_RESPAWN`, `LDLBORG_LEDGER`, `LDLBORG_POWERS_LOG`, `summary.json`).
 
-### D. Empirical Probing for Variant-Specific Actions (`borg_probe.h`)
-Rather than hardcoding every racial/class power across variants, copy `scripts/borg-evo/borg_probe.h` into `ldl<ver>/src/`:
-1. Wire the 4 callbacks (`keypress`, `read_screen_line` via `Term_what`, `get_state`, `get_last_msg` via `message_str(0)`).
-2. Call `borg_probe_init(&ops, "<action_keys>")` with the variant's special-action menu keys (e.g., `"U"` for Drangband/EyAngband/ZAngband, `"UPh"` for CthAngband, `"O]"` for OAngband, `"UPhxO"` for Animeband).
-3. Call `borg_probe_tick()` at the start of `borg_think()`. On birth/level-up it scrapes the in-game power menus, safely probes unprobed abilities (with a hard `ESC` bailout on unexpected prompts), logs observations to `LDLBORG_POWERS_LOG` (`powers-observed.jsonl`), and exposes `borg_use_power(name, dir)` for `D13` evolution.
+### D. Empirical Probing for Variant-Specific Actions (`src/common/borg_probe.h`)
+Rather than hardcoding every racial/class power across variants, `src/common/borg_ldl_core.h` automatically includes `src/common/borg_probe.h` (custom borgs like `CthAngbandTk`'s `borg_cth.c` can also `#include "borg_probe.h"` directly):
+1. Set `BORG_ACTION_KEYS` in `borg_<short>.c` to the variant's special-action menu keys (e.g., `"U"` for Drangband/EyAngband/ZAngband, `"UPh"` for CthAngband, `"O]"` for OAngband, `"UPhxO"` for Animeband).
+2. `borg_ldl_core.h` wires the 4 probe callbacks (`keypress`, `read_screen_line` via `Term_what`, `get_state`, `get_last_msg` via `message_str(0)`) and calls `borg_probe_tick()` at the start of `borg_think()`. On birth/level-up it scrapes the in-game power menus, safely probes unprobed abilities (with a hard `ESC` bailout on unexpected prompts), logs observations to `LDLBORG_POWERS_LOG` (`powers-observed.jsonl`), and exposes `borg_use_power(name, dir)` for `D13` evolution.
 
 ### E. Cross-Variant Evolution & UI Launcher
 * Each non-default variant automatically uses an isolated state folder (`borg-runs/evo-state-<Variant>-<Borg>/`), while sharing read-only strategic principles via `scripts/borg-evo/shared-knowledge.md` (sanitized to exclude raw C symbols and item IDs) and cross-variant directive prioritization in `scripts/borg-meta.ps1`.

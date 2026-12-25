@@ -5,6 +5,16 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Capability-Based Frontend Refactor & Shared LDLBorg Core
+- **Per-Variant Capability Config (`tnb-config.h` + `src/common/tnb-config-defaults.h`):**
+  - Added explicit `variant/<Name>/src/tnb-config.h` capability headers for all 18 variants and centralized defaults in `src/common/tnb-config-defaults.h`, replacing 56 compound `#if defined(...)` variant-name chains across 15 `src/common/*.c` files with capability macros (`TNB_HAS_BUILDINGS`, `TNB_HAS_Z_SUBSYSTEMS`, `TNB_HAS_Z262_AREA`, `TNB_HAS_SKILLS`, `TNB_SOUND_1ARG`, `TNB_OPT_STYLE`, etc.) and converting ~60 monster-flag guards in `r_info.c` / `mon_memory.c` to `#ifdef RF*`.
+- **Unified Settings, Sound Bridge & Shared Adapter Helpers:**
+  - Replaced per-variant `*_compat[]` option tables in `src/common/setting.c` with `TNB_OPT_STYLE`, a single shared `tnb_compat_defaults[]` table, and dynamic on-demand auto-registration in `Setting_FromObj()`.
+  - Consolidated 10 duplicated `*_sound_bridge()` functions into a single `tnb_sound_bridge()` in `src/common/sound.c` + `src/common/sound.h`.
+  - Moved duplicated `keyword_term_color[16]`, `macro_delete()`, `store_cost()`, `item_tester_hook_cast()`, `item_tester_hook_study()`, and `sense_chance()` helpers from 13 `variant/*/src/tnb-*.c` files into `src/common/util-tnb.c` (guarded by `TNB_CUSTOM_*` macros), removed dead `objcmd_building()`/`get_virtues()` stubs, and fixed a latent `store_cost()` return-type mismatch bug in `GumbandTk`.
+- **Shared LDLBorg Core (`src/common/borg_probe.h` + `src/common/borg_ldl_core.h`):**
+  - Consolidated 17 identical per-variant `borg_probe.h` copies into `src/common/borg_probe.h` and extracted the shared 750-line modular LDLBorg core into `src/common/borg_ldl_core.h`, shrinking 16 variant `borg_*.c` files into 7–20 line macro adapters (removing ~21,500 lines of duplication across the repository and fixing copy-pasted `"AngbandTk 2.8.3"` version strings in `EasybandTk` and `PsiAngbandTk`).
+
 ### SangbandTk Interactive Skill Advancement Dialog & SteambandTk Skills Tab
 - **SangbandTk (`1.0.2r2`):**
   - Enabled the **Character Window → Skills** tab (`NSCharacterWindow::hook_skills` in `tk/character-window.tcl`) backed by `angband player skills` in `src/common/interp1.c`, with an **Advance Skills (`S`)...** toolbar button.
