@@ -691,7 +691,7 @@ long angtk_roff(int r_idx, char *buffer)
 #else
 		else if (flags3 & (RF3_ORC)) roff2(" orc");
 #endif
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
         else if (flags3 & (RF3_AMBERITE)) roff2(" Amberite");
         else if (flags2 & (RF2_QUANTUM)) roff2(" quantum creature");
 #endif /* ZANGBANDTK */
@@ -1703,7 +1703,7 @@ long angtk_roff(int r_idx, char *buffer)
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			case RBM_XXX3:	break;
 #endif /* ANGBANDTK, KANGBANDTK */
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 			case RBM_EXPLODE:	p = "explode"; break;
 #endif /* ZANGBANDTK */
 			case RBM_GAZE:	p = "gaze"; break;
@@ -1781,7 +1781,7 @@ long angtk_roff(int r_idx, char *buffer)
 			case RBE_EXP_40:	q = "lower experience"; break;
 			case RBE_EXP_80:	q = "lower experience"; break;
 #endif /* */
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 			case RBE_DISEASE:	q = "disease"; break;
 			case RBE_TIME: q = "time"; break;
 			case RBE_EXP_VAMP: q = "drain life force"; break;

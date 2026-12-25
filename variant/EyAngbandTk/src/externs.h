@@ -800,9 +800,9 @@ extern void bell(cptr reason);
 #ifndef USE_SOUND /* TNB */
 extern void sound(int val);
 #else
-extern void tnb_sound_bridge(int val);
-#ifndef TNB_SOUND_C
-#define sound(val) tnb_sound_bridge(val)
+extern void ldl_sound_bridge(int val);
+#ifndef LDL_SOUND_C
+#define sound(val) ldl_sound_bridge(val)
 #endif
 #endif /* USE_SOUND -- TNB */
 extern s16b quark_add(cptr str);

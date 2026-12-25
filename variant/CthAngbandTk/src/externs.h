@@ -877,9 +877,9 @@ extern void bell(void);
 #ifndef ALLOW_SOUND /* TNB */
 extern void sound(int num);
 #else
-extern void tnb_sound_bridge(int val);
-#ifndef TNB_SOUND_C
-#define sound(val) tnb_sound_bridge(val)
+extern void ldl_sound_bridge(int val);
+#ifndef LDL_SOUND_C
+#define sound(val) ldl_sound_bridge(val)
 #endif
 #endif /* ALLOW_SOUND -- TNB */
 extern void move_cursor(int row, int col);

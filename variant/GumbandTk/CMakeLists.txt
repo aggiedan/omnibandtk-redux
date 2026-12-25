@@ -13,7 +13,7 @@ SET (variant_SRCS
     ${d}init2.c ${d}load1.c ${d}load2.c ${d}melee1.c ${d}melee2.c ${d}mindcrft.c
     ${d}monster1.c ${d}monster2.c ${d}mutation.c ${d}object1.c ${d}object2.c ${d}quest.c
     ${d}save.c ${d}spells1.c ${d}spells2.c ${d}spells3.c ${d}store.c ${d}tables.c
-    ${d}tnb-gum.c ${d}util.c ${d}variable.c ${d}wizard1.c ${d}wizard2.c ${d}xtra1.c ${d}xtra2.c
+    ${d}ldl-gum.c ${d}util.c ${d}variable.c ${d}wizard1.c ${d}wizard2.c ${d}xtra1.c ${d}xtra2.c
     ${d}z-form.c ${d}z-rand.c ${d}z-term.c ${d}z-util.c ${d}z-virt.c
 )
 

@@ -33,7 +33,7 @@ shared OmnibandTk frontend (<code>src/common/</code>) for the 2.6.2
 architecture.
 </li>
 <li>
-Added a scrolling wilderness coordinate adapter (<code>tnb_area()</code>) to
+Added a scrolling wilderness coordinate adapter (<code>ldl_area()</code>) to
 map OmnibandTk's 0-based <code>144&times;144</code> display grid onto Zangband
 2.6.2's scrolling world coordinates, added <code>angtk_wild_moved()</code> in
 <code>move_wild()</code> to rebuild the tile/map grid and seamlessly recenter
@@ -59,7 +59,7 @@ wheel support across all scrollable UI panes.
 </li>
 <li>
 Mapped Zangband 2.6.2's field-based stores, buildings, locked doors, glyphs,
-and visible traps (<code>tnb_field_feat()</code> / <code>tnb_field_name()</code>)
+and visible traps (<code>ldl_field_feat()</code> / <code>ldl_field_name()</code>)
 to OmnibandTk tile icons and tooltips, and wired the Tk Store Window hooks
 (<code>storedata</code>, <code>angband_display store show/hide</code>) into
 <code>store.c</code>.

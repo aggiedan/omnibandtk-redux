@@ -14,7 +14,7 @@ SET (variant_SRCS
     ${d}loadsave.c ${d}mon_memory-sang.c ${d}monattk.c ${d}monmove.c ${d}monster1.c ${d}monster2.c ${d}obj_make.c
     ${d}object1.c ${d}object2.c ${d}quest.c ${d}r_info-sang.c ${d}randart.c ${d}savefile-sang.c
     ${d}skills.c ${d}spells1.c ${d}spells2.c ${d}spells3.c ${d}store.c ${d}tables.c ${d}talents.c
-    ${d}tnb-sang.c ${d}traps.c ${d}util.c ${d}variable.c ${d}wizard1.c ${d}wizard2.c ${d}xtra1.c ${d}xtra2.c
+    ${d}ldl-sang.c ${d}traps.c ${d}util.c ${d}variable.c ${d}wizard1.c ${d}wizard2.c ${d}xtra1.c ${d}xtra2.c
     ${d}z-file.c ${d}z-form.c ${d}z-rand.c ${d}z-term.c ${d}z-util.c ${d}z-virt.c
 )
 

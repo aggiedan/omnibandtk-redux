@@ -1274,7 +1274,7 @@ extern errr init_script(void);
 #endif /* USE_SCRIPT */
 
 /* TNB extensions */
-extern cave_type *tnb_area(int ry, int rx);
+extern cave_type *ldl_area(int ry, int rx);
 extern cptr mut1_desc[], mut2_desc[], mut3_desc[];
 extern u16b message__next;
 extern bool verify_mana;

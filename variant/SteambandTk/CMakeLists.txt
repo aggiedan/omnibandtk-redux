@@ -13,7 +13,7 @@ SET (variant_SRCS
     ${d}init1.c ${d}init2.c ${d}level.c ${d}load2.c ${d}mon_memory-steam.c ${d}monattk.c ${d}monmove.c
     ${d}monster1.c ${d}monster2.c ${d}mspells1.c ${d}mutation.c ${d}object1.c ${d}object2.c
     ${d}pet.c ${d}quest.c ${d}r_info-steam.c ${d}save.c ${d}savefile-steam.c ${d}skills.c ${d}spells1.c ${d}spells2.c
-    ${d}spells3.c ${d}store.c ${d}tables.c ${d}tnb-steam.c ${d}util.c ${d}variable.c ${d}wizard1.c
+    ${d}spells3.c ${d}store.c ${d}tables.c ${d}ldl-steam.c ${d}util.c ${d}variable.c ${d}wizard1.c
     ${d}wizard2.c ${d}xtra1.c ${d}xtra2.c ${d}z-form.c ${d}z-rand.c ${d}z-term.c
     ${d}z-util.c ${d}z-virt.c
 )

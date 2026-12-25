@@ -3244,3 +3244,12 @@ across 10 variants, EyAngbandTk town vault & sound table OOB crashes,
 ZAngbandTk/FrazbandTk/GumbandTk birth/dump/reload bugs, KAngbandTk duplicate
 save checksum, and birth/flavor/equipment/dungeon-hook bugs across Phase-3 ports.
 .stop
+
+.date Fri Dec 25 12:43:00 -0600 2026
+.type code
+Renamed all 32 newly created OmnibandTk Redux files (ldl-config-defaults.h,
+variant/*/src/ldl-config.h, variant/*/src/ldl-*.c) and 38 new capability macros
+and helper functions from tnb/TNB to ldl/LDL so the tnb/TNB prefix remains
+strictly attributed to Tim Baker's original files and macros. Rebuilt all 18
+variants and verified 18/18 -Deep smoke tests PASS.
+.stop

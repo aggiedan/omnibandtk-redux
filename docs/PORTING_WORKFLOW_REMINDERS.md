@@ -13,7 +13,7 @@ Use this template when opening a new chat:
 
 > Port **\<VariantName\> \<Version\>** from `reference/<folder>/` into `variant/<VariantTk>/` following `docs/VARIANT_PORTING.md`.
 > 1. Run `python scripts/import_variant.py --name <VariantTk> --ref reference/<folder> --base <AngbandTk|ZAngbandTk> --version <ver>r1` first.
-> 2. Add `variant/<VariantTk>/src/tnb-config.h` capability macros, wire the TNB hooks, any remaining `src/common/` guards, and Tcl UI entries (`init-startup.tcl`, `value-manager.tcl`, `adamNN-common`, `dg32-common`, `tk/msgs/birth/en.msg`).
+> 2. Add `variant/<VariantTk>/src/ldl-config.h` capability macros, wire the TNB hooks, any remaining `src/common/` guards, and Tcl UI entries (`init-startup.tcl`, `value-manager.tcl`, `adamNN-common`, `dg32-common`, `tk/msgs/birth/en.msg`).
 > 3. Defer modular **LDLBorg** (`borg_ldl_core.h` thin adapter) until after the core port passes playtesting, or wire it following `docs/VARIANT_PORTING.md` Section 7.
 > 4. Iterate using `--target <target>_library borg_ldl<ver>` only, then verify with `python scripts/import_variant.py --name <VariantTk> --audit-hooks` and `.\scripts\smoke_test.ps1 <VariantTk>`.
 > 5. Once passing, do one full `cmake --build --preset mingw32` + `cmake --install build-out`, update `CHANGELOG.md`, `tk/doc/change-log.txt`, `LICENSE.md`, `README.md`, and `PROJECT_PLAN.md`, and commit.
@@ -23,6 +23,7 @@ Use this template when opening a new chat:
 - **Iterate on one target only:** Build `cmake --build --preset mingw32 --target <variant>_library` and copy just `build-out/variant/<Name>/angband.dll` to `install-out/variant/<Name>/angband.dll` until the smoke test passes. Save the full all-variants build + install for the final verification step.
 - **Use `scripts/smoke_test.ps1 <VariantTk>`:** Don't write inline PowerShell test loops — the script handles `tk/config/variant`, timeout, cleanup, and `install-out/errors.txt` automatically.
 - **Inherit the base macro (`ANGBANDTK` or `ZANGBANDTK`):** Define both the base macro and the new variant macro (e.g. `ANGBANDTK` + `EYANGBANDTK`) so shared `src/common/` and `tk/` code works automatically without duplicating hundreds of `#ifdef`s.
+- **Attribution naming (`ldl-`/`LDL_` for new resources):** Keep existing Tim Baker `tnb`/`TNB` names when modifying original files, but name all newly created files, macros, and helpers with `ldl-` / `ldl_` / `LDL_` (`ldl-config.h`, `ldl-<short>.c`, `LDL_*`).
 - **Batch playtest bugs together:** When playtesting a newly ported variant, jot down 3–5 issues and send them in one message rather than one message per minor visual tweak.
 
 ## 4. Next Up in the Roadmap (See `PROJECT_PLAN.md` for Full Waves 1–6)

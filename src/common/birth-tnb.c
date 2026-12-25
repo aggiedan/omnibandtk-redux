@@ -3014,7 +3014,7 @@ static void player_outfit(void)
 
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 
 	int i, tv, sv;
 
@@ -3211,7 +3211,7 @@ void player_birth(void)
 	initialize_random_artifacts();
 #endif /* */
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	/* Create a note file if that option is set */
 	if (take_notes)
 	{
@@ -3856,7 +3856,7 @@ objcmd_birth_get_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl
 	p_ptr->muta2 = 0;
 	p_ptr->muta3 = 0;
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	/* Initialize the virtues */
 	get_virtues();
 #endif

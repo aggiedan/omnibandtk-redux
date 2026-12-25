@@ -75,7 +75,7 @@ struct SettingGroup
 };
 
 
-#if TNB_HAS_AUTOSAVE_FREQ
+#if LDL_HAS_AUTOSAVE_FREQ
 
 /* Setting callback for autosave_freq */
 static int SettingProc_autosave_freq(SettingParam *param)
@@ -106,7 +106,7 @@ static int SettingProc_autosave_freq(SettingParam *param)
 	return TCL_OK;
 }
 
-#endif /* TNB_HAS_AUTOSAVE_FREQ */
+#endif /* LDL_HAS_AUTOSAVE_FREQ */
 
 /* Setting callback for misc boolean options */
 int SettingProc_bool(SettingParam *param)
@@ -214,17 +214,17 @@ static int SettingProc_hitpoint_warn(SettingParam *param)
 	return TCL_OK;
 }
 
-#if TNB_OPT_STYLE == TNB_OPT_STYLE_283
+#if LDL_OPT_STYLE == LDL_OPT_STYLE_283
 #define cheat_variable(i) p_ptr->cheat[i]
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_EY
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_EY
 #define cheat_variable(i) op_ptr->opt_cheat[i]
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_OP_PTR
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_OP_PTR
 #define cheat_variable(i) op_ptr->opt[OPT_CHEAT+i]
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_Z262
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_Z262
 #define cheat_variable(i) p_ptr->options[i]
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_Z240
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_Z240
 #define cheat_variable(i) (*cheat_info[i].o_var)
-#endif /* TNB_OPT_STYLE */
+#endif /* LDL_OPT_STYLE */
 
 /* Setting callback for cheating options */
 static int SettingProc_cheat(SettingParam *param)
@@ -248,27 +248,27 @@ static int SettingProc_cheat(SettingParam *param)
 				return TCL_ERROR;
 			}
 			cheat_variable(index) = value;
-#if TNB_OPT_STYLE == TNB_OPT_STYLE_283
+#if LDL_OPT_STYLE == LDL_OPT_STYLE_283
 			if (p_ptr->cheat[index])
 			{
 				p_ptr->noscore |= (1 << index);
 			}
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_EY
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_EY
 			if (op_ptr->opt_cheat[index])
 			{
 				op_ptr->opt_score[index] = TRUE;
 			}
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_OP_PTR
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_OP_PTR
 			if (op_ptr->opt[OPT_CHEAT+index])
 			{
 				op_ptr->opt[OPT_SCORE+index] = TRUE;
 			}
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_Z262
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_Z262
 			if (value) p_ptr->noscore |= 0x00FF;
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_Z240
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_Z240
 			noscore |= (cheat_info[index].o_set * 256 +
 				cheat_info[index].o_bit);
-#endif /* TNB_OPT_STYLE */
+#endif /* LDL_OPT_STYLE */
 			Bind_Setting(param->setting->detail, value);
 			break;
 	}
@@ -276,13 +276,13 @@ static int SettingProc_cheat(SettingParam *param)
 	return TCL_OK;
 }
 
-#if TNB_OPT_STYLE == TNB_OPT_STYLE_Z262
+#if LDL_OPT_STYLE == LDL_OPT_STYLE_Z262
 #define option_variable(i) option_info[i].o_val
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_Z240
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_Z240
 #define option_variable(i) (*option_info[i].o_var)
 #else
 #define option_variable(i) op_ptr->opt[i]
-#endif /* TNB_OPT_STYLE */
+#endif /* LDL_OPT_STYLE */
 
 /* Setting callback for regular boolean options */
 int SettingProc_opt(SettingParam *param)
@@ -559,7 +559,7 @@ void settings_init(void)
 	/* Allocate the game settings master */
 	g_setting = Setting_Init(g_interp);
 
-#if TNB_OPT_STYLE == TNB_OPT_STYLE_EY
+#if LDL_OPT_STYLE == LDL_OPT_STYLE_EY
 	for (i = 0; i < OPT_NORMAL; i++)
 	{
 		if (!options[i].text) continue;
@@ -596,7 +596,7 @@ void settings_init(void)
 		setting.data = (void *) &op_ptr->opt_squelch[i];
 		Setting_Add(g_setting, &setting);
 	}
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_283
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_283
 	for (i = 0; i < OPT_MAX; i++)
 	{
 		setting.name = option_text[i];
@@ -644,7 +644,7 @@ void settings_init(void)
 			Setting_Add(g_setting, &setting);
 		}
 	}
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_OP_PTR
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_OP_PTR
 	for (i = 0; i < OPT_MAX; i++)
 	{
 		if ((i >= OPT_CHEAT) && (i < OPT_CHEAT + CHEAT_MAX))
@@ -660,8 +660,8 @@ void settings_init(void)
 		/* Add this setting */
 		Setting_Add(g_setting, &setting);
 	}
-#elif TNB_OPT_STYLE == TNB_OPT_STYLE_Z262 || TNB_OPT_STYLE == TNB_OPT_STYLE_Z240
-#if TNB_OPT_STYLE == TNB_OPT_STYLE_Z262
+#elif LDL_OPT_STYLE == LDL_OPT_STYLE_Z262 || LDL_OPT_STYLE == LDL_OPT_STYLE_Z240
+#if LDL_OPT_STYLE == LDL_OPT_STYLE_Z262
 	for (i = 0; i < OPT_MAX && option_info[i].o_desc; i++)
 #else
 	for (i = 0; option_info[i].o_desc; i++)
@@ -678,7 +678,7 @@ void settings_init(void)
 		/* Add this setting */
 		Setting_Add(g_setting, &setting);
 	}
-#endif /* TNB_OPT_STYLE */
+#endif /* LDL_OPT_STYLE */
 
 	setting.name = "delay_factor";
 	setting.desc = "Base delay factor";
@@ -807,7 +807,7 @@ void settings_init(void)
 #endif /* OANGBANDTK */
 
 #if defined(ZANGBANDTK)
-#if TNB_OPT_STYLE == TNB_OPT_STYLE_Z262
+#if LDL_OPT_STYLE == LDL_OPT_STYLE_Z262
 	{
 		static struct { cptr name; cptr desc; void *var; } z262_real_vars[] = {
 			{ "autosave_l", "Autosave when entering new levels", (void *) &autosave_l },
@@ -847,7 +847,7 @@ void settings_init(void)
 	setting.proc = SettingProc_bool;
 	setting.data = (void *) &autosave_t;
 	Setting_Add(g_setting, &setting);
-#endif /* TNB_OPT_STYLE_Z262 */
+#endif /* LDL_OPT_STYLE_Z262 */
 
 	setting.name = "autosave_freq";
 	setting.desc = "Timed autosave frequency";
@@ -856,10 +856,10 @@ void settings_init(void)
 	Setting_Add(g_setting, &setting);
 #endif /* ZANGBANDTK */
 
-#if TNB_OPT_STYLE == TNB_OPT_STYLE_OP_PTR || TNB_OPT_STYLE == TNB_OPT_STYLE_Z240
+#if LDL_OPT_STYLE == LDL_OPT_STYLE_OP_PTR || LDL_OPT_STYLE == LDL_OPT_STYLE_Z240
 	for (i = 0; i < CHEAT_MAX; i++)
 	{
-#if TNB_OPT_STYLE == TNB_OPT_STYLE_OP_PTR
+#if LDL_OPT_STYLE == LDL_OPT_STYLE_OP_PTR
 		setting.name = option_text[OPT_CHEAT+i];
 		setting.desc = option_desc[OPT_CHEAT+i];
 #else
@@ -874,7 +874,7 @@ void settings_init(void)
 
 		Setting_Add(g_setting, &setting);
 	}
-#endif /* TNB_OPT_STYLE_OP_PTR || TNB_OPT_STYLE_Z240 */
+#endif /* LDL_OPT_STYLE_OP_PTR || LDL_OPT_STYLE_Z240 */
 
 	/*
 	 * Unified fallback table for shared Tk UI options not natively exposed
@@ -882,7 +882,7 @@ void settings_init(void)
 	 * ensuring keyword_setting[] and <Setting-*> bindings always work.
 	 */
 	{
-		static struct { cptr name; cptr desc; bool val; } tnb_compat_defaults[] = {
+		static struct { cptr name; cptr desc; bool val; } ldl_compat_defaults[] = {
 			{ "adult_maximize", "Maximize advantages and disadvantages", TRUE },
 			{ "adult_preserve", "Preserve artifacts", TRUE },
 			{ "alert_failure", "Alert user to various failures", FALSE },
@@ -1016,14 +1016,14 @@ void settings_init(void)
 			{ NULL, NULL, FALSE }
 		};
 		int j, dummy_idx;
-		for (j = 0; tnb_compat_defaults[j].name; j++)
+		for (j = 0; ldl_compat_defaults[j].name; j++)
 		{
-			if (Setting_FindByName(g_setting, (char *) tnb_compat_defaults[j].name, &dummy_idx) == TCL_OK)
+			if (Setting_FindByName(g_setting, (char *) ldl_compat_defaults[j].name, &dummy_idx) == TCL_OK)
 				continue;
-			setting.name = tnb_compat_defaults[j].name;
-			setting.desc = tnb_compat_defaults[j].desc;
+			setting.name = ldl_compat_defaults[j].name;
+			setting.desc = ldl_compat_defaults[j].desc;
 			setting.proc = SettingProc_bool;
-			setting.data = (void *) &tnb_compat_defaults[j].val;
+			setting.data = (void *) &ldl_compat_defaults[j].val;
 			Setting_Add(g_setting, &setting);
 		}
 		Tcl_ResetResult(g_interp);

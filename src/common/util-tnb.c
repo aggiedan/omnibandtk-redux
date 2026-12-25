@@ -877,10 +877,10 @@ void aim_dir_finish(void)
 }
 
 /*
- * Default shared adapter helpers (overridable per variant via tnb-config.h).
+ * Default shared adapter helpers (overridable per variant via ldl-config.h).
  */
 
-#if !TNB_CUSTOM_KEYWORD_TERM_COLOR
+#if !LDL_CUSTOM_KEYWORD_TERM_COLOR
 cptr keyword_term_color[16] = {
 	"TERM_DARK", "TERM_WHITE", "TERM_SLATE", "TERM_ORANGE",
 	"TERM_RED", "TERM_GREEN", "TERM_BLUE", "TERM_UMBER",
@@ -889,12 +889,12 @@ cptr keyword_term_color[16] = {
 };
 #endif
 
-#if !TNB_CUSTOM_MACRO_DELETE
+#if !LDL_CUSTOM_MACRO_DELETE
 void macro_delete(int n)
 {
 	int i;
 	if (n < 0 || n >= macro__num) return;
-#if TNB_HAS_Z262_AREA
+#if LDL_HAS_Z262_AREA
 	for (i = n; i < macro__num - 1; i++)
 	{
 		macro__pat[i] = macro__pat[i + 1];
@@ -914,7 +914,7 @@ void macro_delete(int n)
 }
 #endif
 
-#if !TNB_CUSTOM_STORE_COST
+#if !LDL_CUSTOM_STORE_COST
 char *store_cost(object_type *o_ptr)
 {
 #ifdef STORE_HOME
@@ -924,11 +924,11 @@ char *store_cost(object_type *o_ptr)
 }
 #endif
 
-#if !TNB_CUSTOM_SPELL_BOOK_HOOKS
+#if !LDL_CUSTOM_SPELL_BOOK_HOOKS
 bool item_tester_hook_cast(const object_type *o_ptr)
 {
-#ifdef TNB_SPELL_BOOK_EXPR
-	return (o_ptr->tval == (TNB_SPELL_BOOK_EXPR));
+#ifdef LDL_SPELL_BOOK_EXPR
+	return (o_ptr->tval == (LDL_SPELL_BOOK_EXPR));
 #elif defined(ZANGBANDTK)
 	if (p_ptr->realm1 && (o_ptr->tval == p_ptr->realm1 + TV_LIFE_BOOK - 1)) return TRUE;
 	if (p_ptr->realm2 && (o_ptr->tval == p_ptr->realm2 + TV_LIFE_BOOK - 1)) return TRUE;
@@ -944,7 +944,7 @@ bool item_tester_hook_study(const object_type *o_ptr)
 }
 #endif
 
-#if !TNB_CUSTOM_SENSE_CHANCE
+#if !LDL_CUSTOM_SENSE_CHANCE
 bool sense_chance(int *mage, int *warrior)
 {
 	int chance = p_ptr->lev;

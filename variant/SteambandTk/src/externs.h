@@ -878,10 +878,10 @@ extern errr macro_init(void);
 extern void flush(void);
 extern char inkey(void);
 extern void bell(cptr reason);
-#if defined(STEAMBANDTK) && !defined(TNB_SOUND_C)
-extern void tnb_sound_bridge(int val);
-#define sound(val) tnb_sound_bridge(val)
-#elif !defined(TNB_SOUND_C)
+#if defined(STEAMBANDTK) && !defined(LDL_SOUND_C)
+extern void ldl_sound_bridge(int val);
+#define sound(val) ldl_sound_bridge(val)
+#elif !defined(LDL_SOUND_C)
 extern void sound(int val);
 #endif
 extern s16b quark_add(cptr str);

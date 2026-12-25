@@ -22,8 +22,8 @@
 #endif /* */
 
 /* Per-variant capability overrides and family defaults */
-#include <tnb-config.h>
-#include "tnb-config-defaults.h"
+#include <ldl-config.h>
+#include "ldl-config-defaults.h"
 
 /*
  * Hack -- The Borg in AngbandTk requires that we export some stuff.
@@ -295,7 +295,7 @@ extern void sang_tk_do_cmd_skills(void);
 	(cave_m_idx[y][x] < 0)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
-#if TNB_HAS_Z_INFO && !defined(SANGBANDTK)
+#if LDL_HAS_Z_INFO && !defined(SANGBANDTK)
 #define MAX_A_IDX z_info->a_max
 #define MAX_F_IDX z_info->f_max
 #define MAX_K_IDX z_info->k_max
@@ -304,11 +304,11 @@ extern void sang_tk_do_cmd_skills(void);
 #define MAX_R_IDX z_info->r_max
 #define MAX_V_IDX z_info->v_max
 #define MAX_P_IDX z_info->p_max
-#endif /* TNB_HAS_Z_INFO */
+#endif /* LDL_HAS_Z_INFO */
 
-#if !TNB_STATIC_RACE_INFO
+#if !LDL_STATIC_RACE_INFO
 #define race_info p_info
-#endif /* !TNB_STATIC_RACE_INFO */
+#endif /* !LDL_STATIC_RACE_INFO */
 
 #if defined(OANGBANDTK)
 #define OPT_ADULT OPT_adult_start
@@ -366,10 +366,10 @@ extern bool easy_floor;
 #define DUNGEON_WID MAX_WID
 #if defined(ZANGBAND_262)
 #define DUNGEON_HGT 144
-#define cave_feat(y,x) (tnb_area((y),(x))->feat)
-#define cave_info(y,x) (tnb_area((y),(x))->info)
-#define cave_m_idx(y,x) (tnb_area((y),(x))->m_idx)
-#define cave_o_idx(y,x) (tnb_area((y),(x))->o_idx)
+#define cave_feat(y,x) (ldl_area((y),(x))->feat)
+#define cave_info(y,x) (ldl_area((y),(x))->info)
+#define cave_m_idx(y,x) (ldl_area((y),(x))->m_idx)
+#define cave_o_idx(y,x) (ldl_area((y),(x))->o_idx)
 #define in_bounds_test(y,x) in_bounds2((y) + min_hgt, (x) + min_wid)
 #define in_bounds_fully_test(y,x) in_bounds((y) + min_hgt, (x) + min_wid)
 #define p_ptr_depth p_ptr->depth
@@ -409,7 +409,7 @@ extern bool easy_floor;
 #define p_ptr_equip_cnt p_ptr->equip_cnt
 #define player_is_here(y,x) \
 	((((y) + min_hgt) == p_ptr->py) && (((x) + min_wid) == p_ptr->px))
-#define tnb_player_can_see_bold(y,x) \
+#define ldl_player_can_see_bold(y,x) \
 	player_can_see_bold((y) + min_hgt, (x) + min_wid)
 #define STORE_HOME BUILD_STORE_HOME
 #else /* Zangband 2.4.0 */
@@ -489,24 +489,24 @@ extern bool point_based;
 #define get_user_inscription(o) o->inscription
 #endif
 #endif /* ZANGBANDTK */
-#ifndef tnb_player_can_see_bold
-#define tnb_player_can_see_bold(y,x) player_can_see_bold((y), (x))
+#ifndef ldl_player_can_see_bold
+#define ldl_player_can_see_bold(y,x) player_can_see_bold((y), (x))
 #endif
 
 /*
  * Monster lore storage layout:
- * - TNB_LORE_IN_R_INFO: lore lives inside r_info[n] (monster_race)
+ * - LDL_LORE_IN_R_INFO: lore lives inside r_info[n] (monster_race)
  * - Otherwise: lore lives in l_list[n] (monster_lore)
- * - TNB_LORE_NO_R_PREFIX: lore fields omit the "r_" prefix
+ * - LDL_LORE_NO_R_PREFIX: lore fields omit the "r_" prefix
  */
-#if TNB_LORE_IN_R_INFO
+#if LDL_LORE_IN_R_INFO
 #define LORE_NTH(n) r_info[n]
 #define LORE_TYPE monster_race
 #else
 #define LORE_NTH(n) l_list[n]
 #define LORE_TYPE monster_lore
 #endif
-#if TNB_LORE_NO_R_PREFIX
+#if LDL_LORE_NO_R_PREFIX
 #define LF(f) f
 #else
 #define LF(f) r_##f
@@ -579,13 +579,13 @@ extern char **r_info_flags[10];
 extern int r_info_flags_max;
 extern cptr k_info_flags1[], k_info_flags2[], k_info_flags3[];
 extern cptr r_info_flags1[], r_info_flags2[], r_info_flags3[],
-#if TNB_HAS_R_FLAGS_789
+#if LDL_HAS_R_FLAGS_789
 	r_info_flags4[], r_info_flags5[], r_info_flags6[], r_info_flags7[],
 	r_info_flags8[], r_info_flags9[];
 #else
 	r_info_flags4[], r_info_flags5[], r_info_flags6[];
-#endif /* TNB_HAS_R_FLAGS_789 */
-#if TNB_HAS_Z_SUBSYSTEMS
+#endif /* LDL_HAS_R_FLAGS_789 */
+#if LDL_HAS_Z_SUBSYSTEMS
 /* racial.c */
 extern int racial_chance(s16b min_level, int use_stat, int difficulty);
 
@@ -593,11 +593,11 @@ extern int racial_chance(s16b min_level, int use_stat, int difficulty);
 extern void spell_info(char *p, int spell, int realm);
 #elif defined(GUMBANDTK)
 extern void spell_info(char *p, int spell, int realm);
-#endif /* TNB_HAS_Z_SUBSYSTEMS */
+#endif /* LDL_HAS_Z_SUBSYSTEMS */
 
-#if TNB_HAS_LOOK_MON_DESC
+#if LDL_HAS_LOOK_MON_DESC
 extern void look_mon_desc(char *buf, int m_idx);
-#endif /* TNB_HAS_LOOK_MON_DESC */
+#endif /* LDL_HAS_LOOK_MON_DESC */
 
 #if defined(OANGBANDTK)
 extern int *artifact_normal, *artifact_special;
@@ -846,7 +846,7 @@ extern cptr inkey_options;
 /* r_info.c */
 extern long angtk_roff(int r_idx, char *buffer);
 
-#if TNB_HAS_BUILDINGS
+#if LDL_HAS_BUILDINGS
 
 typedef struct _buildingdata {
 	bool inside;
@@ -856,7 +856,7 @@ typedef struct _buildingdata {
 
 extern _buildingdata g_buildingdata;
 
-#endif /* TNB_HAS_BUILDINGS */
+#endif /* LDL_HAS_BUILDINGS */
 
 /* store.c */
 typedef struct _storedata {
@@ -872,7 +872,7 @@ extern _storedata *_imp__storedata;
 ANG_EXTERN _storedata storedata;
 #endif
 extern int dump_object_info_store(char *varName, object_type *o_ptr, int index);
-#if TNB_STORE_WILL_BUY_NONCONST
+#if LDL_STORE_WILL_BUY_NONCONST
 extern bool store_will_buy(object_type *o_ptr);
 #else
 extern bool store_will_buy(const object_type *o_ptr);

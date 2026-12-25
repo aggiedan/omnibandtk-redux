@@ -5,6 +5,10 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Attribution Naming Convention (`ldl-` / `LDL_` for New OmnibandTk Redux Resources)
+- Renamed all 32 newly created `tnb-*` files (`src/common/ldl-config-defaults.h`, 18 × `variant/*/src/ldl-config.h`, and 13 × `variant/*/src/ldl-*.c`) and 38 new `tnb_*`/`TNB_*` capability macros and helper functions (`LDL_HAS_*`, `LDL_OPT_STYLE*`, `LDL_CUSTOM_*`, `LDL_SOUND_1ARG`, `ldl_sound_bridge()`, `ldl_compat_defaults[]`, `ldl_area()`, `ldl_field_feat()`, etc.) to the **`ldl-` / `ldl_` / `LDL_`** prefix so `tnb` / `TNB` remains strictly attributed to Tim Baker's original files and macros (`tnb.h`, `birth-tnb.c`, `main-tnb.c`, `util-tnb.c`, `TNB_BACKUP`, `TNB_SOUND`, `TNB_SQUELCH`, `TNB_STORE_PROMPTS`, `#ifdef TNB`).
+- Documented the attribution naming convention in `docs/VARIANT_PORTING.md` and `docs/PORTING_WORKFLOW_REMINDERS.md`, rebuilt all 1,159 targets, and re-verified 18/18 `-Deep` lifecycle smoke tests PASS.
+
 ### Deep Lifecycle Smoke Testing (`-Deep`) & 18-Variant Gameplay/Save/Reload Bugfix Pass
 - **Headless Deep Lifecycle Harness (`scripts/smoke_test.ps1 -Deep`):**
   - Added `-Deep` mode to `scripts/smoke_test.ps1` (backed by `OMNIBAND_SMOKE_MODE` hooks in `tk/init-startup.tcl`, `tk/birth.tcl`, `tk/init-other.tcl`, `tk/angband.tcl`, and `tk/bgerror.tcl`) that exercises the full **birth wizard → move/search (`turn` advance) → character dump (`file_character`) → save & quit (`Ctrl+X`) → `savefile_info` → reload & live cave verification** cycle across all 18 variants (`18/18 PASS` in both `-Deep` and fast startup modes).

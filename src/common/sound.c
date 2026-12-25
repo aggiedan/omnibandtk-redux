@@ -10,7 +10,7 @@
  * included in all such copies.
  */
 
-#define TNB_SOUND_C
+#define LDL_SOUND_C
 #include <tcl.h>
 #include "angband.h"
 #include "tnb.h"
@@ -2982,12 +2982,12 @@ void sound_exit(void)
 	sound_hook_exit();
 }
 
-#if TNB_SOUND_1ARG
+#if LDL_SOUND_1ARG
 /*
  * Shared 1-argument sound() bridge for variants that call sound(SOUND_*)
  * or sound(MSG_*) instead of Tim Baker's 3-argument sound(group, index, mode).
  */
-void tnb_sound_bridge(int val)
+void ldl_sound_bridge(int val)
 {
 	int snd = -1;
 
@@ -3108,5 +3108,5 @@ void tnb_sound_bridge(int val)
 		sound(SNDGRP_EVENT, snd, 0);
 	}
 }
-#endif /* TNB_SOUND_1ARG */
+#endif /* LDL_SOUND_1ARG */
 

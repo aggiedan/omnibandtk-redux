@@ -548,7 +548,7 @@ static void ExpandPy(QE_ExpandArgs *args)
 			switch (args->which)
 			{
 				case 'a': /* advance */
-#if TNB_HAS_SKILLS
+#if LDL_HAS_SKILLS
 					expadv = 999999999;
 #else
 					if (p_ptr->lev >= PY_MAX_LEVEL)
@@ -572,7 +572,7 @@ static void ExpandPy(QE_ExpandArgs *args)
 					return;
 
 				case 'm': /* max_exp */
-#if TNB_HAS_SKILLS
+#if LDL_HAS_SKILLS
 					QE_ExpandNumber(p_ptr->exp, args->result);
 #else
 					QE_ExpandNumber(p_ptr->max_exp, args->result);

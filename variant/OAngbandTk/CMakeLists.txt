@@ -14,7 +14,7 @@ SET (variant_SRCS
     ${d}info.c ${d}init1.c ${d}init2.c ${d}load1.c ${d}load2.c ${d}monattk.c
     ${d}monmove.c ${d}monster1.c ${d}monster2.c ${d}object1.c ${d}object2.c
     ${d}randart.c ${d}save.c ${d}spells1.c ${d}spells2.c ${d}squelch.c
-    ${d}store.c ${d}tables.c ${d}tnb-o110.c ${d}util.c ${d}variable.c ${d}wizard1.c
+    ${d}store.c ${d}tables.c ${d}ldl-o110.c ${d}util.c ${d}variable.c ${d}wizard1.c
     ${d}wizard2.c ${d}xtra1.c ${d}xtra2.c ${d}z-form.c ${d}z-rand.c
     ${d}z-term.c ${d}z-util.c ${d}z-virt.c
 )

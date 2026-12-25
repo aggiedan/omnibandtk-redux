@@ -11,7 +11,7 @@
  */
 
 #include <tcl.h>
-#define TNB_SOUND_C
+#define LDL_SOUND_C
 #include "angband.h"
 #include "tnb.h"
 #include "interp.h"
@@ -693,7 +693,7 @@ static void init_stuff(void)
 	validate_dir(ANGBAND_DIR_PREF);
 #endif /* ZANGBANDTK */
 	validate_dir(ANGBAND_DIR_SAVE);
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	validate_dir(ANGBAND_DIR_SCRIPT);
 #endif /* ZANGBANDTK */
 	validate_dir(ANGBAND_DIR_USER);
@@ -1047,7 +1047,7 @@ static void init_stuff(int argc, char **argv)
 	validate_dir(ANGBAND_DIR_PREF);
 #endif /* ZANGBANDTK */
 	validate_dir(ANGBAND_DIR_SAVE);
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	validate_dir(ANGBAND_DIR_SCRIPT);
 #endif /* ZANGBANDTK */
 	validate_dir(ANGBAND_DIR_USER);

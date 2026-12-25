@@ -793,7 +793,7 @@ errr file_character(cptr name, bool full)
 	replace_sym("melee", format("(%+d,%+d)", tohit, todam), TRUE);
 #endif
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	replace_sym("fskl", format("%d", (int) tohit), TRUE);
 	if (todam > 0)
 	{
@@ -846,7 +846,7 @@ errr file_character(cptr name, bool full)
 #endif
 #endif
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	replace_sym("sskl", format("%d", (int) tohit), TRUE);
 	if (todam > 0)
 	{
@@ -959,7 +959,7 @@ errr file_character(cptr name, bool full)
 		fprintf(fff, "%s\n", p);
 	}
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	fprintf(fff, "\n\n  [Miscellaneous information]\n");
 	fprintf(fff, "\n Autoscum:           %s", ironman_autoscum ? "ALWAYS" : (auto_scum ? "ON" : "OFF"));
 	fprintf(fff, "\n Small Levels:       %s",
@@ -1189,7 +1189,7 @@ errr file_character(cptr name, bool full)
 
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if TNB_HAS_Z_SUBSYSTEMS && !defined(ZANGBAND_262)
+#if LDL_HAS_Z_SUBSYSTEMS && !defined(ZANGBAND_262)
 
 	/* Print all homes in the different towns */
 	for (j = 1; j < max_towns; j++)

@@ -210,9 +210,9 @@ extern void sound_exit(void);
 extern void sound_done(int chan);
 #undef sound
 extern void sound(int group, int index, int mode);
-#if TNB_SOUND_1ARG && !defined(TNB_SOUND_C)
-extern void tnb_sound_bridge(int val);
-#define sound(val) tnb_sound_bridge(val)
+#if LDL_SOUND_1ARG && !defined(LDL_SOUND_C)
+extern void ldl_sound_bridge(int val);
+#define sound(val) ldl_sound_bridge(val)
 #endif
 #if 0
 extern void sound_play_aux(SoundData snd_data, SoundId snd_id, int chan);

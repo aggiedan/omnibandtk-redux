@@ -97,7 +97,7 @@ t_tval g_tval[] = {
 	TVAL_DESC(TV_SPIKE),
 	TVAL_DESC(TV_CHEST),
 #endif
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	TVAL_DESC(TV_FIGURINE),
 	TVAL_DESC(TV_STATUE),
 #if defined(ZANGBAND_262)
@@ -753,7 +753,7 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 
 	/* Check Home(s) */
 	for (i = 1; i < max_towns; i++)
@@ -993,7 +993,7 @@ static char *state_state(void)
 	}
 
 	/* Searching */
-#if TNB_HAS_SKILLS
+#if LDL_HAS_SKILLS
 	else if (p_ptr->sneaking)
 #else
 	else if (p_ptr->searching)
@@ -1034,7 +1034,7 @@ static char *state_speed(void)
 	int n = p_ptr->pspeed;
 
 	/* Hack -- Visually "undo" the Search Mode Slowdown */
-#if TNB_HAS_SKILLS
+#if LDL_HAS_SKILLS
 	if (p_ptr->sneaking) n += 10;
 #else
 	if (p_ptr->searching) n += 10;
@@ -1159,7 +1159,7 @@ static char *state_winner(void)
 	}
 
 	/* Winner */
-#if TNB_HAS_SKILLS
+#if LDL_HAS_SKILLS
 	else if (p_ptr_total_winner)
 #else
 	else if (p_ptr_total_winner || (p_ptr->lev > PY_MAX_LEVEL))
@@ -2084,7 +2084,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_EXP: /* exp */
-#if TNB_HAS_SKILLS
+#if LDL_HAS_SKILLS
 			FormatResult(interp, "%ld %ld %ld", p_ptr->exp,
 				p_ptr->exp, 999999999L);
 #else
@@ -5891,9 +5891,9 @@ static CommandInit commandInit[] = {
 		{1, "floor", 0, 0, (char *) NULL, objcmd_floor, (ClientData) 0},
 		{1, "system", 0, 0, (char *) NULL, objcmd_system, (ClientData) 0},
 		{1, "keycount", 0, 0, (char *) NULL, objcmd_keycount, (ClientData) 0},
-#if TNB_HAS_BUILDINGS
+#if LDL_HAS_BUILDINGS
 		{1, "building", 0, 0, (char *) NULL, objcmd_building, (ClientData) 0},
-#endif /* TNB_HAS_BUILDINGS */
+#endif /* LDL_HAS_BUILDINGS */
 #if defined(ZANGBANDTK)
 		{1, "mindcraft", 0, 0, (char *) NULL, objcmd_mindcraft, (ClientData) 0},
 		{1, "power", 0, 0, (char *) NULL, objcmd_power, (ClientData) 0},
@@ -6433,7 +6433,7 @@ void angtk_examine(int y, int x, char *out_val)
 #ifdef ALLOW_EASY_SENSE
 
 				/* Option: Make item sensing easy */
-				if (easy_sense && tnb_player_can_see_bold(y, x))
+				if (easy_sense && ldl_player_can_see_bold(y, x))
 				{
 					/* Sense the object */
 					(void) sense_object(o_ptr);
@@ -6462,7 +6462,7 @@ void angtk_examine(int y, int x, char *out_val)
 				 */
 
 				/* Option: Make item sensing easy */
-				if (easy_sense && tnb_player_can_see_bold(y, x))
+				if (easy_sense && ldl_player_can_see_bold(y, x))
 				{
 					int i;
 
@@ -6513,7 +6513,7 @@ void angtk_examine(int y, int x, char *out_val)
 #ifdef ALLOW_EASY_SENSE
 
 			/* Option: Make item sensing easy */
-			if (easy_sense && tnb_player_can_see_bold(y, x))
+			if (easy_sense && ldl_player_can_see_bold(y, x))
 			{
 				/* Sense the object */
 				(void) sense_object(o_ptr);
@@ -6535,7 +6535,7 @@ void angtk_examine(int y, int x, char *out_val)
 	/* Get feature */
 	feat = cave_feat(y, x);
 
-#if TNB_HAS_Z_SUBSYSTEMS && !TNB_HAS_Z262_AREA
+#if LDL_HAS_Z_SUBSYSTEMS && !LDL_HAS_Z262_AREA
 	if (cave[y][x].mimic)
 	{
 		feat = cave[y][x].mimic;
@@ -6548,7 +6548,7 @@ void angtk_examine(int y, int x, char *out_val)
 #endif
 
 	/* Require knowledge about grid, or ability to see grid */
-	if (!(cave_info(y, x) & (CAVE_MARK)) && !tnb_player_can_see_bold(y, x))
+	if (!(cave_info(y, x) & (CAVE_MARK)) && !ldl_player_can_see_bold(y, x))
 	{
 		/* Forget feature */
 		feat = FEAT_NONE;
@@ -6556,8 +6556,8 @@ void angtk_examine(int y, int x, char *out_val)
 #if defined(ZANGBAND_262)
 	else
 	{
-		extern cptr tnb_field_name(int ry, int rx);
-		cptr fname = tnb_field_name(y, x);
+		extern cptr ldl_field_name(int ry, int rx);
+		cptr fname = ldl_field_name(y, x);
 		if (fname && fname[0])
 		{
 			s3 = (is_a_vowel(fname[0])) ? "an " : "a ";
@@ -6590,7 +6590,7 @@ void angtk_examine(int y, int x, char *out_val)
 		}
 #endif /* KANGBANDTK */
 
-#if TNB_HAS_Z_SUBSYSTEMS && !TNB_HAS_Z262_AREA
+#if LDL_HAS_Z_SUBSYSTEMS && !LDL_HAS_Z262_AREA
 		/* Hack -- special handling for building doors */
 		if ((feat >= FEAT_BLDG_HEAD) && (feat <= FEAT_BLDG_TAIL))
 		{
@@ -6626,7 +6626,7 @@ void angtk_examine(int y, int x, char *out_val)
 		/* Pick proper indefinite article */
 		s3 = (is_a_vowel(name[0])) ? "an " : "a ";
 
-#if TNB_HAS_BUILDINGS
+#if LDL_HAS_BUILDINGS
 		/* Hack -- special introduction for store & building doors -KMW- */
 		if (((feat >= FEAT_SHOP_HEAD) && (feat <= FEAT_SHOP_TAIL)) ||
 			((feat >= FEAT_BLDG_HEAD) & (feat <= FEAT_BLDG_TAIL)))
@@ -6674,7 +6674,7 @@ void angtk_examine(int y, int x, char *out_val)
 		}
 #endif /* KANGBANDTK */
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 		/* "You see dirt." */
 		if (feat == FEAT_DIRT)
 		{

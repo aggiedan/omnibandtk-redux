@@ -363,7 +363,7 @@ objcmd_debug(ClientData dummy, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv
 				if (cave_feat(y, x) == FEAT_MINOR_GLYPH) continue;
 #endif
 #elif defined(ZANGBAND_262)
-				if (field_is_type(&tnb_area(y, x)->fld_idx, FTYPE_MISC)) continue;
+				if (field_is_type(&ldl_area(y, x)->fld_idx, FTYPE_MISC)) continue;
 #endif
 #if defined(ZANGBANDTK) && !defined(GUMBANDTK)
 				/* ... nor on the Pattern */

@@ -70,9 +70,9 @@
 *Pause new variant ports until the shared frontend, tooling, tilesets, and all 18 existing ports are hardened and playtested. This prevents `#ifdef` collapse and copy-paste debt from compounding across the remaining ~90 variants.*
 
 1. **Capability-Based Frontend Refactor (`src/common/` & `tk/`):**
-   - [x] Introduce per-variant `tnb-config.h` capability macros (`TNB_SOUND_1ARG`, `TNB_LORE_IN_R_INFO`, `TNB_LORE_NO_R_PREFIX`, `TNB_HAS_SKILLS`, `TNB_STATIC_RACE_INFO`, `TNB_STATIC_CLASS_INFO`, `TNB_HAS_BUILDINGS`, `TNB_HAS_Z_SUBSYSTEMS`, `TNB_OPT_STYLE`, etc.) + `src/common/tnb-config-defaults.h`, replacing compound variant-name `#if defined(...)` chains across 15 `src/common/*.c` files, `tnb.h`, `sound.h`, and converting flag-existence guards in `r_info.c` / `mon_memory.c` to `#ifdef RF*`
-   - [x] Consolidate remaining shared adapter helpers (`macro_delete`, `store_cost`, `sense_chance`, `keyword_term_color`, `item_tester_hook_cast`/`study`) into `src/common/util-tnb.c` defaults (guarded by `TNB_CUSTOM_*` macros), fix `GumbandTk` `store_cost()` signature mismatch, remove dead `objcmd_building`/`get_virtues` stubs, and consolidate 10 duplicated `*_sound_bridge` functions into shared `tnb_sound_bridge()` in `src/common/sound.c`
-   - [x] Update `src/common/setting.c` to use `TNB_OPT_STYLE`, a single unified `tnb_compat_defaults[]` table, and dynamic on-demand auto-registration in `Setting_FromObj()` instead of per-variant `*_compat[]` tables
+   - [x] Introduce per-variant `ldl-config.h` capability macros (`LDL_SOUND_1ARG`, `LDL_LORE_IN_R_INFO`, `LDL_LORE_NO_R_PREFIX`, `LDL_HAS_SKILLS`, `LDL_STATIC_RACE_INFO`, `LDL_STATIC_CLASS_INFO`, `LDL_HAS_BUILDINGS`, `LDL_HAS_Z_SUBSYSTEMS`, `LDL_OPT_STYLE`, etc.) + `src/common/ldl-config-defaults.h`, replacing compound variant-name `#if defined(...)` chains across 15 `src/common/*.c` files, `tnb.h`, `sound.h`, and converting flag-existence guards in `r_info.c` / `mon_memory.c` to `#ifdef RF*`
+   - [x] Consolidate remaining shared adapter helpers (`macro_delete`, `store_cost`, `sense_chance`, `keyword_term_color`, `item_tester_hook_cast`/`study`) into `src/common/util-tnb.c` defaults (guarded by `LDL_CUSTOM_*` macros), fix `GumbandTk` `store_cost()` signature mismatch, remove dead `objcmd_building`/`get_virtues` stubs, and consolidate 10 duplicated `*_sound_bridge` functions into shared `ldl_sound_bridge()` in `src/common/sound.c`
+   - [x] Update `src/common/setting.c` to use `LDL_OPT_STYLE`, a single unified `ldl_compat_defaults[]` table, and dynamic on-demand auto-registration in `Setting_FromObj()` instead of per-variant `*_compat[]` tables
    - [x] Consolidate shared LDLBorg scaffold boilerplate (`src/common/borg_probe.h` and `src/common/borg_ldl_core.h`, eliminating 17 duplicate `borg_probe.h` copies and shrinking 16 variant `borg_*.c` files to thin macro adapters; defer wiring LDLBorg on new ports until after playtesting)
 2. **Tileset Assignment Audit & Remapping (13 Phase-3 Ports):**
    - [x] Add a `*-assign` vs. `r_info`/`k_info`/`f_info` (and `monster`/`object`/`terrain`) index-drift checker and multi-donor name/symbol auto-mapper (`--audit-tiles` / `--remap-tiles`) to `scripts/import_variant.py` (integrated into `--audit-hooks`)
@@ -103,7 +103,7 @@
 ---
 
 #### Wave 1: Immediate Drop-Ins *(Exact Existing Baselines)*
-*Fork directly off wired engines; porting is mostly `k_info`/`r_info` parsing, birth options, and light `tnb-*.c` adjustments. Numbered `#1`–`#51` in recommended Wave 1 order (sorted easiest-first within each sub-tree).*
+*Fork directly off wired engines; porting is mostly `k_info`/`r_info` parsing, birth options, and light `ldl-*.c` adjustments. Numbered `#1`–`#51` in recommended Wave 1 order (sorted easiest-first within each sub-tree).*
 
 - **Vanilla 2.7.x – 2.9.x Sub-Tree** *(Template: `AngbandTk-2.8.3` / `AngbandTk 2.9.3` / `D11AngbandTk` / `DrangbandTk`)*
   - [x] **Angband `2.8.3`** *(side-by-side `AngbandTk-2.8.3`)* — classic 2.8.3 milestone & drop-in baseline for 2.8.x forks

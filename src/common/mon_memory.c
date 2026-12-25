@@ -625,7 +625,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #else
 		else if (flags3 & (RF3_ORC)) roff_lappend("type", "orc");
 #endif
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
         else if (flags3 & (RF3_AMBERITE)) roff_lappend("type", "Amberite");
         else if (flags2 & (RF2_QUANTUM)) roff_lappend("type", "quantum creature");
 #endif /* ZANGBANDTK */
@@ -1392,7 +1392,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			case RBM_XXX3:	break;
 #endif /* ANGBANDTK, KANGBANDTK */
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 			case RBM_EXPLODE:	p = "explode"; break;
 #endif /* ZANGBANDTK */
 			case RBM_GAZE:	p = "gaze"; break;
@@ -1470,7 +1470,7 @@ void MonsterMemoryToArray(int r_idx, Tcl_Obj *objPtr)
 			case RBE_EXP_40:	q = "lower experience"; break;
 			case RBE_EXP_80:	q = "lower experience"; break;
 #endif /* */
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 			case RBE_DISEASE:	q = "disease"; break;
 			case RBE_TIME: q = "time"; break;
 			case RBE_EXP_VAMP: q = "drain life force"; break;

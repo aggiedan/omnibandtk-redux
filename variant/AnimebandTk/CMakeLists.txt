@@ -12,7 +12,7 @@ SET (variant_SRCS
     ${d}cave.c ${d}cmd1.c ${d}cmd2.c ${d}cmd3.c ${d}cmd4.c ${d}cmd5.c 
     ${d}cmd6.c ${d}dungeon.c ${d}files.c ${d}generate.c ${d}init1.c ${d}init2.c ${d}load2.c
     ${d}melee1.c ${d}melee2.c ${d}monster1.c ${d}monster2.c ${d}object1.c ${d}object2.c ${d}randart.c
-    ${d}save.c ${d}spells1.c ${d}spells2.c ${d}store.c ${d}tables.c ${d}tnb-anime.c ${d}util.c ${d}variable.c 
+    ${d}save.c ${d}spells1.c ${d}spells2.c ${d}store.c ${d}tables.c ${d}ldl-anime.c ${d}util.c ${d}variable.c 
     ${d}wizard1.c ${d}wizard2.c ${d}xtra1.c ${d}xtra2.c ${d}z-form.c ${d}z-rand.c ${d}z-term.c 
     ${d}z-util.c ${d}z-virt.c
 )

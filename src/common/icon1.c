@@ -315,12 +315,12 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 
 #if defined(ZANGBAND_262)
 	{
-		extern int tnb_field_feat(int ry, int rx);
-		int ffeat = tnb_field_feat(y, x);
+		extern int ldl_field_feat(int ry, int rx);
+		int ffeat = ldl_field_feat(y, x);
 		if (ffeat) feat = ffeat;
 	}
 #else
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	/* Apply "mimic" field */
 	if (cave[y][x].mimic)
 		feat = cave[y][x].mimic;
@@ -930,7 +930,7 @@ bool is_wall(int y, int x)
 {
 	int f_idx = cave_feat(y, x);
 
-#if TNB_HAS_Z_SUBSYSTEMS && !TNB_HAS_Z262_AREA
+#if LDL_HAS_Z_SUBSYSTEMS && !LDL_HAS_Z262_AREA
 	/* Apply "mimic" field */
 	if (cave[y][x].mimic)
 		f_idx = cave[y][x].mimic;
@@ -953,7 +953,7 @@ bool is_door(int y, int x)
 {
 	int f_idx = cave_feat(y, x);
 
-#if TNB_HAS_Z_SUBSYSTEMS && !TNB_HAS_Z262_AREA
+#if LDL_HAS_Z_SUBSYSTEMS && !LDL_HAS_Z262_AREA
 	/* Apply "mimic" field */
 	if (cave[y][x].mimic)
 		f_idx = cave[y][x].mimic;
@@ -966,7 +966,7 @@ bool is_door(int y, int x)
 	if (f_idx == FEAT_OPEN || f_idx == FEAT_BROKEN)
 		return TRUE;
 #if defined(ZANGBAND_262)
-	if (field_is_type(&tnb_area(y, x)->fld_idx, FTYPE_DOOR))
+	if (field_is_type(&ldl_area(y, x)->fld_idx, FTYPE_DOOR))
 		return TRUE;
 #elif defined(EYANGBANDTK)
 	if (f_idx == FEAT_CLOSED)
@@ -1491,12 +1491,12 @@ void set_grid_assign(int y, int x)
 
 #if defined(ZANGBAND_262)
 	{
-		extern int tnb_field_feat(int ry, int rx);
-		int ffeat = tnb_field_feat(y, x);
+		extern int ldl_field_feat(int ry, int rx);
+		int ffeat = ldl_field_feat(y, x);
 		if (ffeat) feat = ffeat;
 	}
 #else
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	/* Apply "mimic" field */
 	if (cave[y][x].mimic)
 		feat = cave[y][x].mimic;

@@ -1047,9 +1047,9 @@ extern char inkey(int allow_mouse);
 extern void msg_add(cptr msg);
 extern void bell(cptr reason);
 #if defined(SANGBANDTK)
-#if !defined(TNB_SOUND_C)
-extern void tnb_sound_bridge(int val);
-#define sound(val) tnb_sound_bridge(val)
+#if !defined(LDL_SOUND_C)
+extern void ldl_sound_bridge(int val);
+#define sound(val) ldl_sound_bridge(val)
 #endif
 #else
 extern void sound(int num);

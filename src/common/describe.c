@@ -333,7 +333,7 @@ long angtk_describe_object(object_type *o_ptr, char *buf, bool in_store)
 		k = TRUE;
 	}
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if LDL_HAS_Z_SUBSYSTEMS
 	/* Figurines, a hack */
 	if (o_ptr->tval == TV_FIGURINE)
 	{
