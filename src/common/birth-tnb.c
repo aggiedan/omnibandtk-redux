@@ -1409,7 +1409,7 @@ static void validate_bg_aux(int chart, bool chart_checked[], char *buf)
  */
 static void validate_bg(void)
 {
-#if defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(SANGBANDTK)
+#if defined(CTHANGBANDTK) || defined(DRANGBANDTK) || defined(ANGBANDTK283) || defined(SANGBANDTK) || defined(ZANGBAND_262) || defined(GUMBANDTK)
 	return;
 #else
 	int i, race;
@@ -2137,7 +2137,11 @@ static void player_wipe(void)
 #endif /* ZANGBANDTK */
 
 	/* Clear the inventory */
+#if defined(EYANGBANDTK)
+	for (i = 0; i < INVEN_MAX; i++)
+#else
 	for (i = 0; i < INVEN_TOTAL; i++)
+#endif
 	{
 		object_wipe(&inventory[i]);
 	}
@@ -2396,7 +2400,7 @@ static void player_wipe(void)
 #endif /* ZANGBANDTK */
 }
 
-#if !defined(CTHANGBANDTK) && !defined(EYANGBANDTK) && !defined(GUMBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
+#if !defined(CTHANGBANDTK) && !defined(D11ANGBANDTK) && !defined(EYANGBANDTK) && !defined(GUMBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 /*
  * Each player starts out with a few items, given as tval/sval pairs.
  * In addition, he always has some food and a few torches.
@@ -4391,6 +4395,7 @@ objcmd_birth_race(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *
 	p_ptr->prace = race;
 	rp_ptr = &race_info[p_ptr->prace];
 #if defined(EYANGBANDTK)
+	if (rp_ptr->special > 0)
 	{
 		int j;
 		for (j = 0; j < RACE_SPECIAL_LEVELS; j++)

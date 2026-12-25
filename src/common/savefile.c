@@ -508,6 +508,9 @@ static errr rd_extra(void)
 	/* Special Race/Class info */
 	rd_byte(&tmp8u);
 	rd_byte(&tmp8u);
+#if defined(EASYBANDTK)
+	rd_byte(&tmp8u); /* allow_one_death */
+#endif
 
 	/* Age/Height/Weight */
 	rd_s16b(&s_info->age);
@@ -956,13 +959,22 @@ static errr rd_savefile_new_aux(void)
 	xor_byte = 0; rd_byte(&s_vers_patch);
 	xor_byte = 0; rd_byte(&s_vers_extra);
 
+#if defined(EASYBANDTK)
+	/* Easyband 2.3.x uses Angband 2.9.3 savefile format */
+	s_vers_major = 2;
+	s_vers_minor = 9;
+	s_vers_patch = 3;
+#endif
+
 dbwin("version %d.%d.%d\n", s_vers_major, s_vers_minor, s_vers_patch);
 
 	/* Ignore non-savefiles */
+#if !defined(EASYBANDTK)
 	if (newer_than(VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH))
 	{
 		return (1);
 	}
+#endif
 
 	/* Ignore "obsolete" versions */
 	if (older_than(MIN_VERS_MAJOR, MIN_VERS_MINOR, MIN_VERS_PATCH, 0))
@@ -1226,6 +1238,9 @@ dbwin("total_artifacts=%d random_artifacts=%d\n", total_artifacts, random_artifa
 	if (rd_extra()) return (25);
 
 dbwin("player name %s\n", s_info->full_name);
+
+	/* All character metadata needed by angtk_savefile_info() is now populated */
+	return (0);
 
 	/* Read the inventory */
 	if (rd_inventory())

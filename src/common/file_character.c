@@ -1189,7 +1189,7 @@ errr file_character(cptr name, bool full)
 
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if TNB_HAS_Z_SUBSYSTEMS
+#if TNB_HAS_Z_SUBSYSTEMS && !defined(ZANGBAND_262)
 
 	/* Print all homes in the different towns */
 	for (j = 1; j < max_towns; j++)

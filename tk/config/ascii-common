@@ -126,7 +126,7 @@ proc IconCfg::LoadCommon {{font ""}} {
 		set d_attr [angband k_info set $k_idx d_attr]
 		set index [icon ascii index ascii $d_char]
 		set ascii [expr {$d_attr + $attr(object)}]
-		assign set object $k_idx "icon ascii $index $ascii"
+		catch {assign set object $k_idx "icon ascii $index $ascii"}
 	}
 
 	if 0 {

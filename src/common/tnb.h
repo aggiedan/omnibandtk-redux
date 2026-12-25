@@ -248,6 +248,10 @@ extern void sang_tk_do_cmd_skills(void);
 #define SPELL_WEIGHT (mp_ptr->spell_weight)
 #define mp_ptr_spell_type 0
 #else
+#if defined(D11ANGBANDTK)
+#undef MAX_CLASS
+#define MAX_CLASS z_info->c_max
+#endif
 #define mp_ptr_spell_type cp_ptr->spell_type
 #define MAX_VALID_R_IDX (MAX_R_IDX - 1)
 #define CLASS_NAME(i) (c_name + c_info[i].name)

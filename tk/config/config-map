@@ -354,25 +354,19 @@ proc ConfigMap::Init {} {
 	symbol new sym.magma.treasure
 	symbol new sym.money
 	symbol new sym.stair
+	symbol new sym.grass
+	symbol new sym.tree
+	symbol new sym.water.shallow
+	symbol new sym.water.deep
+	symbol new sym.lava.shallow
+	symbol new sym.lava.deep
+	symbol new sym.dirt
+	symbol new sym.fog
+	symbol new sym.mountain
+	symbol new sym.chasm
 	if {[variant KANGBANDTK ZANGBANDTK]} {
 		symbol new sym.pet
 		symbol special pet sym.pet
-		symbol new sym.grass
-		symbol new sym.tree
-		symbol new sym.water.shallow
-		symbol new sym.water.deep
-		symbol new sym.lava.shallow
-		symbol new sym.lava.deep
-		symbol new sym.dirt
-		symbol new sym.fog
-		symbol new sym.mountain
-		symbol new sym.chasm
-	}
-	if {[variant OANGBANDTK]} {
-		symbol new sym.grass
-		symbol new sym.tree
-		symbol new sym.water.deep
-		symbol new sym.lava.deep
 	}
 
 	# In "low" detail mode, some symbols are mapped to other symbols

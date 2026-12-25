@@ -1807,9 +1807,14 @@ proc InitOther {} {
 	# of child window is active. This call does nothing under WaveMix.
 	angband sound window [Window main]
 
-	# Show the Tips Window if desired (skip during automated Borg test runs)
-	if {[Value tip,show] && !([info exists ::Global(borg,auto,enabled)] && [Global borg,auto,enabled])} {
+	# Show the Tips Window if desired (skip during automated Borg/Smoke test runs)
+	if {[Value tip,show] && !([info exists ::Global(borg,auto,enabled)] && [Global borg,auto,enabled]) && ![info exists ::env(OMNIBAND_SMOKE_MODE)]} {
 		NSModule::LoadIfNeeded NSTips
+	}
+
+	# Automated headless deep smoke-test hook
+	if {[info exists ::env(OMNIBAND_SMOKE_MODE)]} {
+		::SmokeTest_StartInGame
 	}
 
 	# Automated Borg test-loop startup hook

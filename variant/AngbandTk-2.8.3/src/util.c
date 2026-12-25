@@ -562,7 +562,7 @@ int fd_make(cptr file, int mode)
 #if defined(MACINTOSH) || defined(WINDOWS)
 
 	/* Create the file, fail if exists, write-only, binary */
-	return (open(buf, O_CREAT | O_EXCL | O_WRONLY | O_BINARY));
+	return (open(buf, O_CREAT | O_EXCL | O_WRONLY | O_BINARY, mode));
 
 #else
 

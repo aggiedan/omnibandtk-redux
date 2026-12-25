@@ -1935,6 +1935,7 @@ static void dungeon(void)
 	/* Refresh */
 	Term_fresh();
 	angtk_widget_lock(FALSE); /* TNB */
+	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_ENTER + 1); /* TNB */
 
 	/* Handle delayed death */
 	if (p_ptr->is_dead) return;

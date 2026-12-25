@@ -2817,6 +2817,8 @@ void play_game(bool new_game)
 
 
     /* Attempt to load */
+    if (!new_game)
+        angtk_eval("angband_load", "init", NULL); /* TNB */
     if (!load_player())
     {
         /* Oops */

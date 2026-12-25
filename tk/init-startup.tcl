@@ -459,6 +459,9 @@ proc NSInitStartup::UpgradeTool {} {
 	# Stopped using UpgradeTool in 1.5/2009
 	if {![file exists [CPath lib UpgradeTool main.tcl]]} return
 
+	# Skip interactive UpgradeTool prompt during automated smoke/borg runs
+	if {[info exists ::env(OMNIBAND_SMOKE_MODE)] || [info exists ::env(LDLBORG_AUTO)]} return
+
 	# See if tk\config\value exists. If it does, we assume
 	# UpgradeTool does not need to be used.
 	if {[file exists [PathTk config value]]} return
@@ -960,15 +963,41 @@ proc HandleArgv {} {
 		}
 	}
 
-	# Do this before opening the savefile
-	if {$doSetup} {
+	# Do this before opening the savefile (skip during automated smoke tests)
+	if {$doSetup && ![info exists ::env(OMNIBAND_SMOKE_MODE)]} {
 		update
 		NSUtils::InvokeButton .config
 		Value warning,setup 1
 	}
 
+	if {[info exists ::env(OMNIBAND_SMOKE_MODE)]} {
+		qebind SMOKE_BOOT <Inkey-more> {angband keypress " "}
+		qebind SMOKE_BOOT <Ask-yes_no> {angband keypress y}
+		proc ::tk_messageBox {args} {
+			set msg $args
+			if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+				catch {
+					set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]
+					puts $ch "msgbox=$msg"
+					close $ch
+				}
+			}
+			return "ok"
+		}
+	}
+
 	if {[string length $savefile]} {
 		if {[file exists $savefile]} {
+			if {[info exists ::env(OMNIBAND_SMOKE_MODE)] && $::env(OMNIBAND_SMOKE_MODE) eq "reload_verify"} {
+				if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+					catch { set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]; puts $ch "reload_before_sf"; close $ch }
+				}
+				array unset ::SmokeSaveInfo
+				set ::SmokeSaveOk [expr {![catch {angband game savefile_info $savefile ::SmokeSaveInfo} ::SmokeSaveErr]}]
+				if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+					catch { set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]; puts $ch "reload_after_sf ok=$::SmokeSaveOk"; close $ch }
+				}
+			}
 			# Note: Want this done in the global namespace, because
 			# currently angtk_eval_file() uses the current namespace.
 			# Note: This must be "after idle", otherwise you get the
@@ -976,6 +1005,15 @@ proc HandleArgv {} {
 			# quitting. i.e., you can't call it directly
 			after idle angband game open [list $savefile]
 		}
+	} elseif {[info exists ::env(OMNIBAND_SMOKE_MODE)] && $::env(OMNIBAND_SMOKE_MODE) eq "birth_save_dump"} {
+		if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+			catch {
+				set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]
+				puts $ch "startup_schedule_new"
+				close $ch
+			}
+		}
+		after 250 {angband game new}
 	}
 
 	return
@@ -1145,7 +1183,7 @@ proc InitLoadWindow {} {
 			destroy $window
 		}
 	}
-	image delete Image_PwrdLogo175
+	catch {image delete Image_PwrdLogo175}
 	foreach tag [bind .] {
 		bind . $tag {}
 	}
@@ -1208,18 +1246,38 @@ proc angband_load {action {message ""}} {
 			InitLoadWindow
 		}
 		kill {
-			set win $AngbandPriv(load,win)
-			destroy $win
+			if {[info exists AngbandPriv(load,win)] && [winfo exists $AngbandPriv(load,win)]} {
+				destroy $AngbandPriv(load,win)
+			}
 		}
 		note {
+			if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+				catch {
+					set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]
+					puts $ch "load_note=$message"
+					close $ch
+				}
+			}
+			if {![info exists AngbandPriv(load,win)] || ![winfo exists $AngbandPriv(load,win)]} {
+				InitLoadWindow
+			}
 			set canvas $AngbandPriv(load,win).canvas
 			$canvas itemconfigure message -text $message
 			LoadNote $message
 		}
 		progress {
+			if {![info exists AngbandPriv(load,win)] || ![winfo exists $AngbandPriv(load,win)]} {
+				InitLoadWindow
+			}
 			NSProgress2::SetDoneRatio $AngbandPriv(load,prog) $message
 		}
 		prompt {
+			if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+				catch { set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]; puts $ch "load_prompt=$message"; close $ch }
+			}
+			if {![info exists AngbandPriv(load,win)] || ![winfo exists $AngbandPriv(load,win)]} {
+				InitLoadWindow
+			}
 			set canvas $AngbandPriv(load,win).canvas
 			$canvas itemconfigure message -text $message
 			LoadNote $message

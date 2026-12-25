@@ -3233,3 +3233,14 @@ EyAngbandTk, EasybandTk, GumbandTk, AnimebandTk, DiscbandTk, DrangbandTk,
 PsiAngbandTk, FrazbandTk, D11AngbandTk), eliminating 1,160+ out-of-range
 indices and thousands of drifted monster/object/feature sprite assignments.
 .stop
+
+.date Fri Dec 25 12:05:00 -0600 2026
+.type fix
+Upgraded scripts/smoke_test.ps1 with -Deep headless lifecycle verification
+(birth -> move -> character dump -> save -> savefile_info -> reload) across all
+18 variants (18/18 PASS) and fixed 20+ real gameplay, save, and reload bugs
+discovered during verification, including missing open(..., mode) in fd_make()
+across 10 variants, EyAngbandTk town vault & sound table OOB crashes,
+ZAngbandTk/FrazbandTk/GumbandTk birth/dump/reload bugs, KAngbandTk duplicate
+save checksum, and birth/flavor/equipment/dungeon-hook bugs across Phase-3 ports.
+.stop

@@ -2114,7 +2114,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_HISTORY: /* history */
-#if defined(SANGBANDTK)
+#if defined(SANGBANDTK) || defined(EYANGBANDTK)
 			ExtToUtf_SetResult(interp, p_ptr->history);
 #else
 			buf[0] = '\0';

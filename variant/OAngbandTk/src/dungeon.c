@@ -2923,6 +2923,7 @@ void play_game(bool new_game)
 		if (savefile[0])
 		{
 			(void)Term_clear();
+			angtk_eval("angband_load", "init", NULL); /* TNB */
 			if (!load_player(FALSE))
 			{
 				quit("The savefile could not be loaded.");
@@ -3005,6 +3006,8 @@ void play_game(bool new_game)
 
 	/* Character is now "complete" */
 	character_generated = TRUE;
+	angtk_character_generated(); /* TNB */
+	angtk_eval("angband_load", "done", NULL); /* TNB */
 
 
 	/* Hack -- Decrease "icky" depth */

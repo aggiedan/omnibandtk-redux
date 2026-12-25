@@ -1072,6 +1072,152 @@ proc AutoBorgFinish {reason} {
 	# Exit cleanly without blocking on save/tombstone modals
 	exit 0
 }
+
+proc ::SmokeTest_WriteResult {kvList} {
+	if {![info exists ::env(OMNIBAND_SMOKE_RESULT)] || ![string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+		return
+	}
+	set path $::env(OMNIBAND_SMOKE_RESULT)
+	set parts {}
+	foreach {k v} $kvList {
+		if {[string is integer -strict $v]} {
+			lappend parts "  \"[AutoBorgJsonEscape $k]\": $v"
+		} else {
+			lappend parts "  \"[AutoBorgJsonEscape $k]\": \"[AutoBorgJsonEscape $v]\""
+		}
+	}
+	set json "{\n[join $parts ",\n"]\n}\n"
+	catch {
+		file mkdir [file dirname $path]
+		set ch [open $path w]
+		puts -nonewline $ch $json
+		close $ch
+	}
+}
+
+proc ::SmokeTest_StartInGame {} {
+	set mode $::env(OMNIBAND_SMOKE_MODE)
+	set ::SmokeState(step) 0
+	set ::SmokeState(done) 0
+	if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+		catch { set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]; puts $ch "smoke_start_ingame=$mode"; close $ch }
+	}
+
+	qebind SMOKE <Inkey-more> {angband keypress " "}
+	qebind SMOKE <Ask-yes_no> {angband keypress y}
+
+	if {$mode eq "birth_save_dump"} {
+		qebind SMOKE <Term-inkey> {::SmokeTest_BirthTick}
+		after 300 {::SmokeTest_BirthTick}
+	} elseif {$mode eq "reload_verify"} {
+		qebind SMOKE <Term-inkey> {::SmokeTest_ReloadTick}
+		after 300 {::SmokeTest_ReloadTick}
+	}
+}
+
+proc ::SmokeTest_BirthTick {} {
+	if {$::SmokeState(done)} return
+	set turn 0
+	catch {set turn [angband player turn]}
+	if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+		catch {
+			set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]
+			puts $ch "birth_tick step=$::SmokeState(step) turn=$turn"
+			close $ch
+		}
+	}
+	if {$::SmokeState(step) == 0} {
+		set ::SmokeState(step) 1
+		set ::SmokeState(turn0) $turn
+		set ::SmokeState(cave_hgt) 0
+		set ::SmokeState(cave_wid) 0
+		catch {set ::SmokeState(cave_hgt) [angband cave height]}
+		catch {set ::SmokeState(cave_wid) [angband cave width]}
+		set ::SmokeState(name) ""
+		set ::SmokeState(race) ""
+		set ::SmokeState(class) ""
+		set ::SmokeState(level) 0
+		catch {set ::SmokeState(name) [angband player name]}
+		catch {set ::SmokeState(race) [angband player race]}
+		catch {set ::SmokeState(class) [angband player class]}
+		catch {set ::SmokeState(level) [angband player level]}
+		# Move/search to advance at least 1 turn
+		angband keypress "6s"
+		after 400 {::SmokeTest_BirthTick}
+		return
+	}
+	if {$::SmokeState(step) == 1 && $turn <= $::SmokeState(turn0)} {
+		set ::SmokeState(step) 2
+		angband keypress "s"
+		after 400 {::SmokeTest_BirthTick}
+		return
+	}
+	set ::SmokeState(done) 1
+	set dumpOk 0
+	set dumpErr ""
+	if {[info exists ::env(OMNIBAND_SMOKE_DUMP)] && [string length $::env(OMNIBAND_SMOKE_DUMP)]} {
+		if {![catch {angband game file_character $::env(OMNIBAND_SMOKE_DUMP)} dumpErr]} {
+			set dumpOk [file exists $::env(OMNIBAND_SMOKE_DUMP)]
+		}
+	}
+	::SmokeTest_WriteResult [list \
+		phase "birth_save_dump" \
+		turn0 $::SmokeState(turn0) \
+		turn1 $turn \
+		cave_hgt $::SmokeState(cave_hgt) \
+		cave_wid $::SmokeState(cave_wid) \
+		name $::SmokeState(name) \
+		race $::SmokeState(race) \
+		class $::SmokeState(class) \
+		level $::SmokeState(level) \
+		dump_ok $dumpOk \
+		dump_err $dumpErr \
+	]
+	# Save and quit cleanly via Ctrl-X
+	angband keypress "\030"
+}
+
+proc ::SmokeTest_ReloadTick {} {
+	if {$::SmokeState(done)} return
+	set ::SmokeState(done) 1
+	set turn 0
+	set ch 0
+	set cw 0
+	set name ""
+	set race ""
+	set cls ""
+	set lvl 0
+	catch {set turn [angband player turn]}
+	catch {set ch [angband cave height]}
+	catch {set cw [angband cave width]}
+	catch {set name [angband player name]}
+	catch {set race [angband player race]}
+	catch {set cls [angband player class]}
+	catch {set lvl [angband player level]}
+	set sfOk [expr {[info exists ::SmokeSaveOk] ? $::SmokeSaveOk : 0}]
+	set sfErr [expr {[info exists ::SmokeSaveErr] ? $::SmokeSaveErr : ""}]
+	set sfName [expr {[info exists ::SmokeSaveInfo(name)] ? $::SmokeSaveInfo(name) : ""}]
+	set sfRace [expr {[info exists ::SmokeSaveInfo(race)] ? $::SmokeSaveInfo(race) : ""}]
+	set sfClass [expr {[info exists ::SmokeSaveInfo(class)] ? $::SmokeSaveInfo(class) : ""}]
+	set sfLevel [expr {[info exists ::SmokeSaveInfo(level)] ? $::SmokeSaveInfo(level) : 0}]
+	::SmokeTest_WriteResult [list \
+		phase "reload_verify" \
+		sf_ok $sfOk \
+		sf_err $sfErr \
+		sf_name $sfName \
+		sf_race $sfRace \
+		sf_class $sfClass \
+		sf_level $sfLevel \
+		turn $turn \
+		cave_hgt $ch \
+		cave_wid $cw \
+		name $name \
+		race $race \
+		class $cls \
+		level $lvl \
+	]
+	exit 0
+}
 #
 #	Called by Angband after a level is generated. This is a debug command
 #	which can be used to wait for a level to be created meeting certain

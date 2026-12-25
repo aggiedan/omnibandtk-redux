@@ -225,6 +225,7 @@ proc NSBookMenu::MakeOneBookMenu {oop k_idx} {
 		"NSBookMenu::MenuSelect $oop $k_idx"
 
 	set i 0
+	set entries {}
 
 	# Check each spell in the book
 	foreach spell [angband spell find $k_idx] {

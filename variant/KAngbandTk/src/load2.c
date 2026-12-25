@@ -2154,39 +2154,6 @@ static errr rd_savefile_new_aux(void)
 
 #if 1 /* TNB */
 
-	/* Recent version */
-	if (!older_than(2,8,2))
-	{
-		u32b n_x_check, n_v_check;
-		u32b o_x_check, o_v_check;
-
-		/* Save the checksum */
-		n_v_check = v_check;
-
-		/* Read the old checksum */
-		rd_u32b(&o_v_check);
-
-		/* Verify */
-		if (o_v_check != n_v_check)
-		{
-			note("Invalid checksum");
-			return (-1);
-		}
-
-		/* Save the encoded checksum */
-		n_x_check = x_check;
-
-		/* Read the checksum */
-		rd_u32b(&o_x_check);
-
-		/* Verify */
-		if (o_x_check != n_x_check)
-		{
-			note("Invalid encoded checksum");
-			return (-1);
-		}
-	}
-
 	/* Read savefile extension */
 	if (rd_tnb())
 	{

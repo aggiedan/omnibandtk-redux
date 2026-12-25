@@ -118,6 +118,7 @@ static void note(cptr msg)
 	static int y = 2;
 
 	/* Draw the message */
+	angtk_eval("angband_load", "note", (char *)msg, NULL); /* TNB */
 	prt(msg, y, 0);
 
 	/* Advance one line (wrap if needed) */
@@ -2786,6 +2787,9 @@ static errr rd_savefile_new_aux(void)
 		initialise_quests();
 
 		/* Ask the number of additional quests */
+#ifdef TNB
+		i = 40;
+#else
 		while (1)
 		{
 			put_str(format("Number of additional quest? (<%u) ", MAX_QUESTS + 1), 20, 2);
@@ -2808,6 +2812,7 @@ static errr rd_savefile_new_aux(void)
 			}
 			break;
 		}
+#endif /* TNB */
 
 		/* Set maxnumber of quest */
 		MAX_Q_IDX = i + DEFAULT_QUESTS;

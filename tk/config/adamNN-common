@@ -238,6 +238,7 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 	# Map Gumband races which don't have graphics
 	if {[variant GUMBANDTK]} {
 		set mapRace(Eldren) Elf
+		set mapRace(Oager_Uv) Half-Ogre
 		set mapRace(Oager\ Uv) Half-Ogre
 		set mapRace(Nhadragh) Half-Orc
 		set mapRace(Catfolk) Beastman

@@ -571,7 +571,7 @@ void map_info(int y, int x, byte *ap, char *cp, byte *tap, char *tcp)
 	int floor_num = 0;
 
 	/* Hack -- Assume that "new" means "Adam Bolt Tiles" */
-	bool graf_new = (use_graphics && streq(ANGBAND_GRAF, "new"));
+	bool graf_new = (use_graphics && ANGBAND_GRAF && streq(ANGBAND_GRAF, "new"));
 
 	bool sq_flag = FALSE;
 
@@ -1565,6 +1565,7 @@ void lite_spot(int y, int x)
 	int vy, vx;
 
 	angtk_lite_spot(y, x); /* TNB */
+	return; /* TNB */
 
 	/* Location relative to panel */
 	ky = y - p_ptr->wy;

@@ -78,6 +78,14 @@ proc NSBirth::InitModule {} {
 	global Angband
 	variable Priv
 
+	if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+		catch {
+			set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]
+			puts $ch "birth_init_start"
+			close $ch
+		}
+	}
+
 	package require Tkhtml [TKHTMLVERSION]
 
 	NSModule::AddModuleIfNeeded NSList [CPathTk stdlist.tcl]
@@ -134,6 +142,43 @@ proc NSBirth::InitModule {} {
 	# The Birth Options Window will be loaded if needed
 	NSModule::AddModule NSBirthOptions [CPathTk birth-options.tcl]
 
+	if {[info exists ::env(OMNIBAND_SMOKE_MODE)] && $::env(OMNIBAND_SMOKE_MODE) eq "birth_save_dump"} {
+		after 200 [list NSBirth::SmokeStep $oop]
+	}
+
+	return
+}
+
+proc NSBirth::SmokeStep {oop} {
+	if {![winfo exists [Info $oop win]]} return
+	if {[Info $oop busy]} {
+		after 150 [list NSBirth::SmokeStep $oop]
+		return
+	}
+	set scr [Info $oop screen]
+	if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+		catch {
+			set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]
+			puts $ch "birth_step screen=$scr pb=[Info $oop pointbased] ar=[Info $oop autoroll]"
+			close $ch
+		}
+	}
+	if {$scr eq "RollOne"} {
+		catch {birth name "SmokHero"}
+		NSBirth::Configure $oop Accept
+		return
+	}
+	if {[catch {NSBirth::Next $oop} err]} {
+		if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+			catch {
+				set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]
+				puts $ch "birth_err screen=$scr err=$err"
+				close $ch
+			}
+		}
+		return
+	}
+	after 150 [list NSBirth::SmokeStep $oop]
 	return
 }
 
@@ -257,6 +302,13 @@ proc NSBirth::NSBirth {oop} {
 	Info $oop createOnly 1
 
 	foreach screen $screenList {
+		if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+			catch {
+				set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]
+				puts $ch "birth_create=$screen"
+				close $ch
+			}
+		}
 		Info $oop screen $screen
 		BirthHack $oop
 		InitScreen_$screen $oop
@@ -1007,12 +1059,14 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 			}
 			append string </table>
 
+			set have_r_skills [expr {![catch {struct set player_race $r r_sav}]}]
+			if {$have_r_skills} {
 			foreach skill {sav stl thn thb dis dev fos srh} {
 				set min($skill) 100
 				set max($skill) 0
 				set r1 0
 				foreach race [angband info race_name] {
-					set v [struct set player_race $r1 r_$skill]
+					if {[catch {struct set player_race $r1 r_$skill} v]} break
 					if {$v < $min($skill)} {
 						set min($skill) $v
 					}
@@ -1031,13 +1085,19 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 				append string <td>[mc $label]</td>
 				append string "<td width=12></td>"
 				set rating [struct set player_race $r r_$skill]
-				set rating [expr {int(double($rating - $min($skill)) / ($max($skill) - $min($skill)) * 13)}]
+				set denom [expr {$max($skill) - $min($skill)}]
+				if {$denom <= 0} {
+					set rating 6
+				} else {
+					set rating [expr {int(double($rating - $min($skill)) / $denom * 13)}]
+				}
 				set s [NSCharInfoCanvas::likert $rating 1]
 				set color $NSCharInfoCanvas::likert_color
 				append string "<td align=right><font color=$color>$s</font></td>"
 				append string </tr>
 			}
 			append string </table>
+			}
 
 			append string <h3>[mc "Infravision"]</h3>
 			set infra [struct set player_race $r infra]
@@ -1075,7 +1135,8 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 			}
 			append string <ul>
 			foreach f $flags {
-				foreach flag [struct flags player_race $r $f] {
+				if {[catch {struct flags player_race $r $f} flist]} continue
+				foreach flag $flist {
 					append string <li>[mc $flag]</li>
 				}
 			}
@@ -1092,9 +1153,9 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 			}
 			append string </ul>
 
-			if {![variant CTHANGBANDTK]} {
+			if {![variant CTHANGBANDTK] && ![catch {struct set player_race $r choice} choiceList]} {
 			append string <h3>[mc "Recommended Classes"]</h3>
-			foreach choice [struct set player_race $r choice] {
+			foreach choice $choiceList {
 				set class [lindex [angband info class_name] $choice]
 				regsub -all " " $class * d_class
 				append string [mc $d_class]<br>
@@ -1103,10 +1164,11 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 		}
 
 		class {
-			append string <h3>[mc "Stat Modifiers"]</h3>
 			set c [lsearch -exact [angband info class_name] $value]
+			if {![catch {struct set player_class $c c_adj} adjList]} {
+			append string <h3>[mc "Stat Modifiers"]</h3>
 			append string "<table border=0 cellpadding=0 cellspacing=0>"
-			foreach stat [angband info stat_name] bonus [struct set player_class $c c_adj] {
+			foreach stat [angband info stat_name] bonus $adjList {
 				append string <tr>
 				append string <td>[mc $stat]</td>
 				append string "<td width=12></td>"
@@ -1114,14 +1176,15 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 				append string </tr>
 			}
 			append string </table>
+			}
 
-			if {![variant CTHANGBANDTK]} {
+			if {![variant CTHANGBANDTK] && ![catch {struct set player_class $c c_sav}]} {
 			foreach skill {sav stl thn thb dis dev fos srh} {
 				set min($skill) 100
 				set max($skill) 0
 				set c1 0
 				foreach class [angband info class_name] {
-					set v [struct set player_class $c1 c_$skill]
+					if {[catch {struct set player_class $c1 c_$skill} v]} break
 					if {$v < $min($skill)} {
 						set min($skill) $v
 					}
@@ -1303,6 +1366,10 @@ proc NSBirth::InitScreen_Race {oop} {
 	}
 
 	set row [lsearch $raceList [Info $oop race]]
+	if {$row < 0} {
+		set row 0
+		Info $oop race [lindex $raceList 0]
+	}
 	NSList::Activate $tree "root child $row"
 
 	return 0
@@ -1347,8 +1414,13 @@ set race [Info $oop race]
 set r [lsearch -exact [angband info race_name] $race]
 if {[variant CTHANGBANDTK]} {
 	set choice {0 1 2 3 4 5 6 7 8 9 10 11 12}
-} else {
-	set choice [struct set player_race $r choice]
+} elseif {[variant SANGBANDTK]} {
+	set choice {0}
+} elseif {[catch {struct set player_race $r choice} choice]} {
+	set choice {}
+	for {set ci 0} {$ci < [llength [angband info class_name]]} {incr ci} {
+		lappend choice $ci
+	}
 }
 
 	set classList [lsort -dictionary [angband info class_name]]
@@ -2271,10 +2343,19 @@ WindowPosition $win 2 3
 	}
 
 	# Generate the other character info
+	if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+		catch { set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]; puts $ch "rollone_before_get_player"; close $ch }
+	}
 	birth get_player
+	if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+		catch { set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]; puts $ch "rollone_after_get_player"; close $ch }
+	}
 
 	# Set player-info display...
 	NSPlayer::SetInfo $Priv(playerId)
+	if {[info exists ::env(OMNIBAND_SMOKE_RESULT)] && [string length $::env(OMNIBAND_SMOKE_RESULT)]} {
+		catch { set ch [open "$::env(OMNIBAND_SMOKE_RESULT).trace" a]; puts $ch "rollone_after_setinfo"; close $ch }
+	}
 
 	# ...but clear the name
 	$Priv(canvas) itemconfigure name -text ""
@@ -2837,8 +2918,12 @@ proc NSBirth::Configure {oop stage} {
 		Accept {
 
 			# Choose a place to save it
-			set path [tk_getSaveFile -parent $win -initialdir [Path lib save] \
-				-initialfile [angband player name]]
+			if {[info exists ::env(OMNIBAND_SMOKE_SAVE)] && [string length $::env(OMNIBAND_SMOKE_SAVE)]} {
+				set path $::env(OMNIBAND_SMOKE_SAVE)
+			} else {
+				set path [tk_getSaveFile -parent $win -initialdir [Path lib save] \
+					-initialfile [angband player name]]
+			}
 			update
 
 			# No file chosen, so exit
@@ -3160,19 +3245,19 @@ proc NSBirth::ReadSettings {oop} {
 	set win .
 
 	set fileName [PathTk config birth]
-	if {![file exists $fileName]} {
-		return
-	}
-
-	if {[catch {
-		source $fileName
-	} err]} {
-		set msg "The following error occurred while attempting to "
-		append msg "read\nthe tk/config/birth file:\n\n$err\n\n"
-		append msg "This is not a fatal error but you may need to "
-		append msg "set the\ncharacter-creation options again."
-		tk_messageBox -title "File Error" -icon info -type ok \
-			-parent $win -message $msg
+	if {[file exists $fileName]} {
+		if {[catch {
+			source $fileName
+		} err]} {
+			if {![info exists ::env(OMNIBAND_SMOKE_MODE)]} {
+				set msg "The following error occurred while attempting to "
+				append msg "read\nthe tk/config/birth file:\n\n$err\n\n"
+				append msg "This is not a fatal error but you may need to "
+				append msg "set the\ncharacter-creation options again."
+				tk_messageBox -title "File Error" -icon info -type ok \
+					-parent $win -message $msg
+			}
+		}
 	}
 
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {

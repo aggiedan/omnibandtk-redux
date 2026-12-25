@@ -497,7 +497,9 @@ static t_sound *s_play_list[SND_PLAYLIST_MAX];
 /* Keep track of when to play the sound */
 static u32b *monster_sound_times = NULL;
 
+#ifndef RBM_MAX
 #define RBM_MAX 25
+#endif
 extern cptr r_info_blow_method[];
 
 SoundStubs *soundStubsPtr = NULL;
@@ -2832,32 +2834,31 @@ void sound_init(void)
 	 * XXX Hack -- The keywords for g_sound_mon_spell[] are borrowed
 	 * from the arrays used to parse the r_info.txt file.
 	 */
-	for (i = 0; i < 32; i++)
 	{
-		s = r_info_flags4[i];
-		if (s[0] == 'X' && s[1] == 'X' && s[2] == 'X')
+		int ended = 0;
+		for (i = 0; i < 32; i++)
 		{
-			s = NULL;
+			s = ended ? NULL : r_info_flags4[i];
+			if (!s) { ended = 1; }
+			else if (s[0] == 'X' && s[1] == 'X' && s[2] == 'X') { s = NULL; }
+			*keyword++ = s;
 		}
-		*keyword++ = s;
-	}
-	for (i = 0; i < 32; i++)
-	{
-		s = r_info_flags5[i];
-		if (s[0] == 'X' && s[1] == 'X' && s[2] == 'X')
+		ended = 0;
+		for (i = 0; i < 32; i++)
 		{
-			s = NULL;
+			s = ended ? NULL : r_info_flags5[i];
+			if (!s) { ended = 1; }
+			else if (s[0] == 'X' && s[1] == 'X' && s[2] == 'X') { s = NULL; }
+			*keyword++ = s;
 		}
-		*keyword++ = s;
-	}
-	for (i = 0; i < 32; i++)
-	{
-		s = r_info_flags6[i];
-		if (s[0] == 'X' && s[1] == 'X' && s[2] == 'X')
+		ended = 0;
+		for (i = 0; i < 32; i++)
 		{
-			s = NULL;
+			s = ended ? NULL : r_info_flags6[i];
+			if (!s) { ended = 1; }
+			else if (s[0] == 'X' && s[1] == 'X' && s[2] == 'X') { s = NULL; }
+			*keyword++ = s;
 		}
-		*keyword++ = s;
 	}
 
 #endif /* ANGBANDTK, KANGBANDTK, ZANGBANDTK */
@@ -2872,14 +2873,15 @@ void sound_init(void)
 	g_sound_group[SNDGRP_MONSTER_ATTACK].keyword =
 		(const char **) Tcl_AllocDebug(sizeof(char *) * RBM_MAX);
 	keyword = g_sound_group[SNDGRP_MONSTER_ATTACK].keyword;
-	for (i = 0; i < RBM_MAX; i++)
 	{
-		s = r_info_blow_method[i];
-		if (!s[0] || (s[0] == 'X' && s[1] == 'X' && s[2] == 'X'))
+		int ended = 0;
+		for (i = 0; i < RBM_MAX; i++)
 		{
-			s = NULL;
+			s = ended ? NULL : r_info_blow_method[i];
+			if (!s) { ended = 1; }
+			else if (!s[0] || (s[0] == 'X' && s[1] == 'X' && s[2] == 'X')) { s = NULL; }
+			*keyword++ = s;
 		}
-		*keyword++ = s;
 	}
 
 	/*

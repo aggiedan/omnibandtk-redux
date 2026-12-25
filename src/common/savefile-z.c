@@ -1515,11 +1515,8 @@ static errr rd_savefile_new_aux(void)
 	/* Read the extra stuff */
 	rd_extra();
 
-	/* Zangband 2.6.2 savefiles: we already have all character metadata */
-	if (s_version >= 9)
-	{
-		return (0);
-	}
+	/* All character metadata needed by angtk_savefile_info() is now populated */
+	return (0);
 
 	/* Read the player_hp array */
 	rd_u16b(&tmp16u);

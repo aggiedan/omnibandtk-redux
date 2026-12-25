@@ -315,8 +315,11 @@ proc NSStatus::SetText {status format value} {
 		}
 
 		# Get the text, formatted for this locale
-#		set text [format [mc $format] $value]
-		set text [format $Trans($format) $value]
+		if {[info exists Trans($format)]} {
+			set text [format $Trans($format) $value]
+		} else {
+			set text [format [mc $format] $value]
+		}
 
 		# The text changed
 		if {$text ne $Priv($status,text)} {

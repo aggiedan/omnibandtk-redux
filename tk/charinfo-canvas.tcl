@@ -1201,17 +1201,17 @@ proc NSCharInfoCanvas::Configure {oop} {
 	}
 	if {$doVert != [Info $oop scrollbar,vert]} {
 		if {$doVert} {
-			grid $frame.yscroll
+			catch {grid $frame.yscroll}
 		} else {
-			grid remove $frame.yscroll
+			catch {grid remove $frame.yscroll}
 		}
 		Info $oop scrollbar,vert $doVert
 	}
 	if {$doHorz != [Info $oop scrollbar,horz]} {
 		if {$doHorz} {
-			grid $frame.xscroll
+			catch {grid $frame.xscroll}
 		} else {
-			grid remove $frame.xscroll
+			catch {grid remove $frame.xscroll}
 		}
 		Info $oop scrollbar,horz $doHorz
 	}

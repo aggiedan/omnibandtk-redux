@@ -477,14 +477,22 @@ if {[string match dg32* [Global config,prefix]]} {
 	}
 
 	# Assign an icon to each flavor
+	set pcount [icon count potions]
 	for {set i 0} {$i < $max} {incr i} {
-		flavor assign potion $i -type potions -index $flavor2gif($i)
+		set pidx [expr {$flavor2gif($i) % $pcount}]
+		flavor assign potion $i -type potions -index $pidx
 	}
 
 	# Assign a flavor to each object
-	foreach k_idx [angband k_info find -tval TV_POTION] {
-		set sval [angband k_info set $k_idx sval]
-		assign set object $k_idx "flavor potion $sval"
+	set pfcount [flavor count potion]
+	set pot_tval [expr {[variant STEAMBANDTK] ? "TV_TONIC" : "TV_POTION"}]
+	if {![catch {angband k_info find -tval $pot_tval} pot_list]} {
+		foreach k_idx $pot_list {
+			set sval [angband k_info set $k_idx sval]
+			if {$pfcount > 0} {
+				assign set object $k_idx "flavor potion [expr {$sval % $pfcount}]"
+			}
+		}
 	}
 
 # David E. Gervais
@@ -515,11 +523,16 @@ foreach flavor $flavor_name {
 		incr i
 	}
 	# Assign flavor to each object.
-	foreach k_idx [angband k_info find -tval $gif_tval($flavor)] {
-		set sval [angband k_info set $k_idx sval]
-#		if {$attrib(insta_art)} continue
-		if {$flavor eq "mushroom" && ($sval >= 32)} continue
-		assign set object $k_idx "flavor $flavor $sval"
+	set fcount [flavor count $flavor]
+	if {![catch {angband k_info find -tval $gif_tval($flavor)} k_list]} {
+		foreach k_idx $k_list {
+			set sval [angband k_info set $k_idx sval]
+#			if {$attrib(insta_art)} continue
+			if {$flavor eq "mushroom" && ($sval >= 32)} continue
+			if {$fcount > 0} {
+				assign set object $k_idx "flavor $flavor [expr {$sval % $fcount}]"
+			}
+		}
 	}
 }
 

@@ -1409,6 +1409,8 @@ int objcmd_vault_tocave(ClientData clientData, Tcl_Interp * interp, int objc,
 			byte feat;
 
 			PlaneDataGet(vaultPtr, y + qy, x + qx, VLT_PLANE_FEAT, &feat);
+			if (feat == 0 || feat >= MAX_F_IDX)
+				feat = FEAT_PERM_SOLID;
 			cave_info(y + qy, x + qx) = 0;
 			cave_set_feat(y + qy, x + qx, feat);
 
@@ -2086,6 +2088,8 @@ int vault_apply_feat(int y, int x)
 		for (x2 = 0; x2 < vaultPtr->width; x2++)
 		{
 			PlaneDataGet(vaultPtr, y2 + y, x2 + x, VLT_PLANE_FEAT, &feat);
+			if (feat == 0 || feat >= MAX_F_IDX)
+				feat = FEAT_PERM_SOLID;
 			cave_info(y2 + y, x2 + x) = 0;
 			cave_set_feat(y2 + y, x2 + x, feat);
 		}

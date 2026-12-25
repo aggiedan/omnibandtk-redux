@@ -35,7 +35,7 @@ cptr r_info_flags3[] = {
 	"NO_CUT", "NO_CALM", NULL
 };
 
-cptr r_info_flags4[] = {
+cptr r_info_flags4[33] = {
 	"EVIL", "CHAOTIC", "UNDEAD", "DEMON", "DRAGON", "ANIMAL",
 	"PLANT", "FAERY", "LYCANTHROPE", "HUMANOID", "PERSON",
 	"WARRIOR", "MAGE", "PRIEST", "ROGUE", "MALE", "FEMALE",
@@ -68,10 +68,10 @@ cptr r_info_s_flags3[] = {
 	"S_HI_UNDEAD", "S_HI_DRAGON", "S_WRAITH", "S_UNIQUE", NULL
 };
 
-cptr r_info_flags5[] = { NULL };
-cptr r_info_flags6[] = { NULL };
+cptr r_info_flags5[33] = { NULL };
+cptr r_info_flags6[33] = { NULL };
 
-cptr r_info_blow_method[] = {
+cptr r_info_blow_method[26] = {
 	"NONE", "HIT", "TOUCH", "PUNCH", "KICK", "CLAW", "BITE", "STING",
 	"BUTT", "CRUSH", "ENGULF", "CRAWL", "DROOL", "SPIT", "GAZE",
 	"WAIL", "SPORE", "BEG", "INSULT", "MOAN", "GRAB", "KISS", NULL

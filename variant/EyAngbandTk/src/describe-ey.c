@@ -198,7 +198,20 @@ int objcmd_equipinfo(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Ob
 		Tcl_WrongNumArgs(interp, 2, objv, "index varName");
 		return TCL_ERROR;
 	}
-	if (Tcl_GetIntFromObj(interp, objv[2], &index) != TCL_OK) return TCL_ERROR;
+	if (Tcl_GetIntFromObj(interp, objv[2], &index) != TCL_OK)
+	{
+		Tcl_ResetResult(interp);
+		if (Tcl_GetIndexFromObj(interp, objv[2], keyword_slot,
+			"slot", 0, &index) != TCL_OK)
+		{
+			return TCL_ERROR;
+		}
+		index += INVEN_WIELD;
+	}
+	else if (index >= 0 && index < (INVEN_TOTAL - INVEN_WIELD))
+	{
+		index += INVEN_WIELD;
+	}
 	if (index < INVEN_WIELD || index >= INVEN_TOTAL)
 	{
 		FormatResult(interp, "invalid equipment index \"%d\"", index);
@@ -212,6 +225,15 @@ int objcmd_equipinfo(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Ob
 	{
 		SetArrayValueLong(varName, "k_idx", 0);
 		SetArrayValueString(varName, "name", "(nothing)");
+		SetArrayValueLong(varName, "known", 0);
+		SetArrayValueLong(varName, "to_h", 0);
+		SetArrayValueLong(varName, "to_d", 0);
+		SetArrayValueLong(varName, "to_a", 0);
+		SetArrayValueLong(varName, "ac", 0);
+		SetArrayValueLong(varName, "number", 0);
+		SetArrayValueLong(varName, "weight", 0);
+		SetArrayValueString(varName, "tval", "TV_NONE");
+		SetArrayValueLong(varName, "sval", 0);
 		return TCL_OK;
 	}
 	return DumpObjectInfo(o_ptr, varName);

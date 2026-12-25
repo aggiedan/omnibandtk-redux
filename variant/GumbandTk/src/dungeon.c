@@ -3049,7 +3049,6 @@ void play_game(bool new_game)
 		/* Oops */
 		quit("broken savefile");
 	}
-	if (!new_game) angtk_eval("angband_load", "done", NULL); /* TNB */
 
 	/* Nothing loaded */
 	if (!character_loaded)
@@ -3191,6 +3190,7 @@ void play_game(bool new_game)
 	/* Character is now "complete" */
 	character_generated = TRUE;
 	angtk_character_generated(); /* TNB */
+	angtk_eval("angband_load", "done", NULL); /* TNB */
 
 	/* Hack -- Character is no longer "icky" */
 	character_icky = FALSE;

@@ -28,6 +28,19 @@ proc bgerror {err} {
 
 	set info $errorInfo
 
+	if {![catch {open [Path errors.txt] a} fileId]} {
+		catch {
+			puts $fileId "***** $Angband(name) $Angband(vers)"
+			puts $fileId $info
+			puts $fileId ""
+		}
+		close $fileId
+	}
+
+	if {[info exists ::env(OMNIBAND_SMOKE_MODE)]} {
+		exit 1
+	}
+
 	set parent [focus]
 	if {![winfo exists $parent] || ![winfo ismapped $parent]} {
 		set parent .
@@ -39,20 +52,6 @@ proc bgerror {err} {
 	append message "Error details have been written to errors.txt."
 	tk_messageBox -title "Error in $Angband(name)" \
 		-message $message -icon info -parent $parent
-
-	if {[catch {open [Path errors.txt] a} fileId]} {
-		tk_messageBox -icon error -title Error \
-			-message "Couldn't open [Path errors.txt]"
-		return
-	}
-
-	catch {
-		puts $fileId "***** $Angband(name) $Angband(vers)"
-		puts $fileId $info
-		puts $fileId ""
-	}
-
-	close $fileId
 
 	return
 }
@@ -74,6 +73,19 @@ proc HandleError {err {prompt ""}} {
 
 	set stack $errorInfo
 
+	if {![catch {open [CPath errors.txt] a} fileId]} {
+		catch {
+			puts $fileId "***** $Angband(name) $Angband(vers)"
+			puts $fileId $stack
+			puts $fileId ""
+		}
+		close $fileId
+	}
+
+	if {[info exists ::env(OMNIBAND_SMOKE_MODE)]} {
+		exit 1
+	}
+
 	if {[string length $prompt]} {
 		set message "$prompt:\n\n$err\n\n"
 	} else {
@@ -88,20 +100,6 @@ proc HandleError {err {prompt ""}} {
 	}
 	set answer [tk_messageBox -title "Error in $Angband(name)" \
 		-message $message -type $type -icon error]
-
-	if {[catch {open [CPath errors.txt] a} fileId]} {
-		if {$::DEBUG} {
-			tk_messageBox -icon error -title Error \
-				-message "Couldn't open [Path errors.txt]\n$fileId"
-		}
-	} else {
-		catch {
-			puts $fileId "***** $Angband(name) $Angband(vers)"
-			puts $fileId $stack
-			puts $fileId ""
-		}
-		close $fileId
-	}
 
 	if {$answer eq "no"} return
 
