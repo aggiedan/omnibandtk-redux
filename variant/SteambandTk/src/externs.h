@@ -879,8 +879,8 @@ extern void flush(void);
 extern char inkey(void);
 extern void bell(cptr reason);
 #if defined(STEAMBANDTK) && !defined(TNB_SOUND_C)
-extern void steam_sound_bridge(int val);
-#define sound(val) steam_sound_bridge(val)
+extern void tnb_sound_bridge(int val);
+#define sound(val) tnb_sound_bridge(val)
 #elif !defined(TNB_SOUND_C)
 extern void sound(int val);
 #endif

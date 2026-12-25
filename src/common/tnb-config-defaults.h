@@ -1,0 +1,156 @@
+/* File: tnb-config-defaults.h */
+
+/*
+ * Purpose: Default capability macro definitions for OmnibandTk variants.
+ *
+ * Each variant provides its own variant/<Name>/src/tnb-config.h (included
+ * before this file via #include <tnb-config.h> in tnb.h) to declare only
+ * the capabilities that differ from its base engine family defaults.
+ */
+
+#ifndef _INCLUDE_TNB_CONFIG_DEFAULTS_H_
+#define _INCLUDE_TNB_CONFIG_DEFAULTS_H_
+
+/* Option / cheat storage styles (TNB_OPT_STYLE) */
+#define TNB_OPT_STYLE_OP_PTR 1  /* op_ptr->opt[i], op_ptr->opt[OPT_CHEAT+i] (Angband 2.9.x, K, O, Sang, Steam) */
+#define TNB_OPT_STYLE_283    2  /* op_ptr->opt[i], p_ptr->cheat[i] (Angband 2.8.3, Drangband) */
+#define TNB_OPT_STYLE_EY     3  /* options[] / options_birth[] / options_cheat[] / options_squelch[] (EyAngband) */
+#define TNB_OPT_STYLE_Z240   4  /* (*option_info[i].o_var), (*cheat_info[i].o_var) (ZAngband 2.4.0, Cth, Gum, Disc) */
+#define TNB_OPT_STYLE_Z262   5  /* option_info[i].o_val, p_ptr->options[i] (ZAngband 2.6.2, Frazband) */
+
+/* 1 if variant engine calls 1-argument sound(int val) instead of 3-arg sound() */
+#ifndef TNB_SOUND_1ARG
+#define TNB_SOUND_1ARG 0
+#endif
+
+/* 1 if monster lore is stored inside r_info[n] instead of separate l_list[n] */
+#ifndef TNB_LORE_IN_R_INFO
+#if defined(ZANGBANDTK)
+#define TNB_LORE_IN_R_INFO 1
+#else
+#define TNB_LORE_IN_R_INFO 0
+#endif
+#endif
+
+/* 1 if monster_lore fields omit the r_ prefix (e.g. OAngband, Sangband) */
+#ifndef TNB_LORE_NO_R_PREFIX
+#if defined(OANGBANDTK)
+#define TNB_LORE_NO_R_PREFIX 1
+#else
+#define TNB_LORE_NO_R_PREFIX 0
+#endif
+#endif
+
+/* 1 if engine provides look_mon_desc(char *buf, int m_idx) */
+#ifndef TNB_HAS_LOOK_MON_DESC
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#define TNB_HAS_LOOK_MON_DESC 1
+#else
+#define TNB_HAS_LOOK_MON_DESC 0
+#endif
+#endif
+
+/* 1 if r_info_flags7[], r_info_flags8[], r_info_flags9[] exist */
+#ifndef TNB_HAS_R_FLAGS_789
+#if defined(ZANGBANDTK)
+#define TNB_HAS_R_FLAGS_789 1
+#else
+#define TNB_HAS_R_FLAGS_789 0
+#endif
+#endif
+
+/* 1 if z_info->a_max / f_max / k_max / m_max / o_max / r_max / v_max exist */
+#ifndef TNB_HAS_Z_INFO
+#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#define TNB_HAS_Z_INFO 1
+#else
+#define TNB_HAS_Z_INFO 0
+#endif
+#endif
+
+/* 1 if race table uses static race_info[] + MAX_RACES instead of p_info[] + z_info->p_max */
+#ifndef TNB_STATIC_RACE_INFO
+#if defined(ZANGBANDTK)
+#define TNB_STATIC_RACE_INFO 1
+#else
+#define TNB_STATIC_RACE_INFO 0
+#endif
+#endif
+
+/* 1 if class table uses static class_info[] + player_title[][] instead of c_info[]/c_name/c_text */
+#ifndef TNB_STATIC_CLASS_INFO
+#if defined(ZANGBANDTK)
+#define TNB_STATIC_CLASS_INFO 1
+#else
+#define TNB_STATIC_CLASS_INFO 0
+#endif
+#endif
+
+/* 1 if variant has a skill-based character progression UI (CthAngband, Sangband) */
+#ifndef TNB_HAS_SKILLS
+#define TNB_HAS_SKILLS 0
+#endif
+
+/* 1 if variant is classless (Sangband) */
+#ifndef TNB_HAS_CLASSLESS_SKILLS
+#define TNB_HAS_CLASSLESS_SKILLS 0
+#endif
+
+/* 1 if variant uses town buildings (g_buildingdata: KAngband, ZAngband 2.4.0, Discband) */
+#ifndef TNB_HAS_BUILDINGS
+#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262))
+#define TNB_HAS_BUILDINGS 1
+#else
+#define TNB_HAS_BUILDINGS 0
+#endif
+#endif
+
+/* 1 if variant has full ZAngband subsystems (mutations, mindcraft, powers, pets, wilderness, quests) */
+#ifndef TNB_HAS_Z_SUBSYSTEMS
+#if defined(ZANGBANDTK)
+#define TNB_HAS_Z_SUBSYSTEMS 1
+#else
+#define TNB_HAS_Z_SUBSYSTEMS 0
+#endif
+#endif
+
+/* 1 if variant uses ZAngband 2.6.2 area(y,x) + min_hgt/min_wid coordinates */
+#ifndef TNB_HAS_Z262_AREA
+#if defined(ZANGBAND_262)
+#define TNB_HAS_Z262_AREA 1
+#else
+#define TNB_HAS_Z262_AREA 0
+#endif
+#endif
+
+/* Option / cheat storage style */
+#ifndef TNB_OPT_STYLE
+#if defined(ZANGBAND_262)
+#define TNB_OPT_STYLE TNB_OPT_STYLE_Z262
+#elif defined(ZANGBANDTK)
+#define TNB_OPT_STYLE TNB_OPT_STYLE_Z240
+#else
+#define TNB_OPT_STYLE TNB_OPT_STYLE_OP_PTR
+#endif
+#endif
+
+/* 1 if store_will_buy() takes non-const object_type * */
+#ifndef TNB_STORE_WILL_BUY_NONCONST
+#define TNB_STORE_WILL_BUY_NONCONST 0
+#endif
+
+/* 1 if autosave_freq variable exists */
+#ifndef TNB_HAS_AUTOSAVE_FREQ
+#if defined(OANGBANDTK) || defined(ZANGBANDTK)
+#define TNB_HAS_AUTOSAVE_FREQ 1
+#else
+#define TNB_HAS_AUTOSAVE_FREQ 0
+#endif
+#endif
+
+/* 1 if verify_mana option variable exists in engine */
+#ifndef TNB_HAS_VERIFY_MANA
+#define TNB_HAS_VERIFY_MANA 1
+#endif
+
+#endif /* _INCLUDE_TNB_CONFIG_DEFAULTS_H_ */

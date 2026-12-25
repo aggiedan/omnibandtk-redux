@@ -57,12 +57,31 @@
 | **FrazbandTk** | `0.4.1` | ZAngband `2.6.2` (`ArchiveRL`) | New magic system, Wizardry realm, difficulty levels, improved AI |
 | **GumbandTk** | `2.3.2` | ZAngband (`AngbandPlus`) | 23 races, 14 classes, 7 magic realms, psyche, `58/58` hooks |
 | **PsiAngbandTk** | `1.3.0` | Angband `2.9.2` (`ArchiveRL`) | Psionicist class, Psionic Foci, trap kits, Bookstore, force walls, `58/58` hooks, `ldl130` |
-| **SangbandTk** | `1.0.2` | Angband `3.0.x` (`AngbandPlus`) | Classless 36-skill / 65-talent system, `58/58` hooks (**3.0.x anchor**) |
+| **SangbandTk** | `1.0.2` | Angband `3.0.x` (`AngbandPlus`) | Classless 36-skill / 65-talent system, `58/58` hooks *(classless 3.0.x outlier; `Angband 3.0.9b` is the true 3.0.x anchor)* |
 | **SteambandTk** | `0.4.1` | Angband `2.9.x` (`AngbandPlus`) | Victorian steampunk, 25 races, 225 skills, 18 new `TV_*`, `*-steam.c` |
 | **ZAngbandTk-2.4.0** | `2.4.0r7` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint |
 
 - [x] Automated headless smoke tests & hook auditing (`scripts/smoke_test.ps1 -All` + `scripts/import_variant.py --audit-hooks`)
 - [x] 15-variant collection & modular LDLBorg milestone → tag **`v0.4.0-beta`**
+
+---
+
+### Pre-Port #19 Gate: Architecture Hardening, Tileset Parity & Playtesting *(Active Priority)*
+*Pause new variant ports until the shared frontend, tooling, tilesets, and all 18 existing ports are hardened and playtested. This prevents `#ifdef` collapse and copy-paste debt from compounding across the remaining ~90 variants.*
+
+1. **Capability-Based Frontend Refactor (`src/common/` & `tk/`):**
+   - [x] Introduce per-variant `tnb-config.h` capability macros (`TNB_SOUND_1ARG`, `TNB_LORE_IN_R_INFO`, `TNB_LORE_NO_R_PREFIX`, `TNB_HAS_SKILLS`, `TNB_STATIC_RACE_INFO`, `TNB_STATIC_CLASS_INFO`, `TNB_HAS_BUILDINGS`, `TNB_HAS_Z_SUBSYSTEMS`, `TNB_OPT_STYLE`, etc.) + `src/common/tnb-config-defaults.h`, replacing compound variant-name `#if defined(...)` chains across 15 `src/common/*.c` files, `tnb.h`, `sound.h`, and converting flag-existence guards in `r_info.c` / `mon_memory.c` to `#ifdef RF*`
+   - [ ] Consolidate remaining shared adapter helpers (`macro_delete`, `store_cost`, `sense_chance`, `keyword_term_color`, `item_tester_hook_cast`/`study`) into `src/common/` defaults and replace silent stubs left in `tnb-psi.c`, `tnb-drang.c`, `tnb-ey.c`, `tnb-steam.c`, `tnb-gum.c`, and `tnb-sang.c` *(10 duplicated `*_sound_bridge` functions consolidated into shared `tnb_sound_bridge()` in `src/common/sound.c`)*
+   - [x] Update `src/common/setting.c` to use `TNB_OPT_STYLE`, a single unified `tnb_compat_defaults[]` table, and dynamic on-demand auto-registration in `Setting_FromObj()` instead of per-variant `*_compat[]` tables
+   - [ ] Consolidate shared LDLBorg scaffold boilerplate so future borg updates don't require editing 17 variant copies (and defer wiring LDLBorg on new ports until after playtesting)
+2. **Tileset Assignment Audit & Remapping (13 Phase-3 Ports):**
+   - [ ] Add a `*-assign` vs. `r_info`/`k_info`/`f_info` index-drift checker (and name-based auto-mapper) to `scripts/import_variant.py --audit-hooks`
+   - [ ] Remap copied vanilla `*-assign` tilesets for divergent variants first (`SteambandTk`, `SangbandTk`, `EyAngbandTk`, `AnimebandTk`, `DiscbandTk`, `GumbandTk`, `DrangbandTk`, `PsiAngbandTk`, `FrazbandTk`), then verify close drop-ins (`AngbandTk-2.8.3`, `D11AngbandTk`, `EasybandTk`)
+3. **Deepen Automated Verification (`scripts/smoke_test.ps1`):**
+   - [ ] Upgrade headless smoke tests from startup/exit-only to a full **birth → move/step → save → reload → character dump** cycle per variant (catching cave dimension, savefile parser, option, and birth bugs automatically)
+4. **Structured Playtest Pass Across All 18 Variants:**
+   - [ ] Playtest all lightly tested `r1`/`r2` Phase-3 ports (`AngbandTk-2.8.3`, `D11AngbandTk`, `DiscbandTk`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `FrazbandTk`, `GumbandTk`, `PsiAngbandTk`, `SangbandTk`, `SteambandTk`) covering birth/point-buy, town/stores, dungeon transitions (`g_cave_hgt`/`wid`), spells/skills/powers, save/load, and death/tombstone
+   - [ ] Tag stabilized 18-variant checkpoint → **`v0.5.0-beta`** before resuming Wave 1 / Wave 2 ports
 
 ---
 
@@ -75,7 +94,7 @@
 | Wave | Focus | Anchor / Baseline | Scope |
 | :---: | :--- | :--- | :--- |
 | **1** | Immediate Drop-Ins | Existing 2.8.3/2.9.3, OAngband, ZAngband, CthAngband, EyAngband adapters | Side-by-side Angband `2.8.3` + staged & classic forks |
-| **2** | 3.0.x Pure-C Variants | `SangbandTk 1.0.2` *(complete)* | Side-by-side Angband `3.0.9` + 10 post-2.9.3 pure-C variants |
+| **2** | 3.0.x Pure-C Variants | New `AngbandTk-3.0.9` (`3.0.9b`) anchor *(do first in Wave 2)* | Side-by-side Angband `3.0.9` + 10 post-2.9.3 pure-C variants |
 | **3** | Hengband → PosChengband Dynasty | New `HengbandTk` C-to-Tk bridge | 11 variants (highest-ROI new trunk) |
 | **4** | Lua-Embedded Variants (PernAngband → ToME 2 & ZAngband 2.7+) | `ZAngbandTk-2.4.0` + `reference/pernangband-5.1.1/` | 10+ variants (incremental Lua-to-Tcl bridge) |
 | **5** | Modernized 3.1+ / 4.x C Codebases | New modern-Angband adapter (`struct player`/`chunk`) | 7+ modern variants *(aligns with Phase 4 Track A)* |
@@ -149,15 +168,15 @@
 
 ---
 
-#### Wave 2: 3.0.x Pure-C Variants *(Unlocked by `SangbandTk`)*
-*`Sangband 1.0.2` already provides the 3.0.x `p_ptr`/`op_ptr` and squelch hooks. Numbered `#1`–`#11` in recommended Wave 2 order.*
+#### Wave 2: 3.0.x Pure-C Variants *(Anchor: `Angband 3.0.9b`)*
+*Port Vanilla `Angband 3.0.9b` first as the clean 3.0.x/3.1.x anchor (`SangbandTk 1.0.2` is a classless custom-skill outlier and should not be used as a general 3.0.x template). Numbered `#1`–`#11` in recommended Wave 2 order.*
 
-- [x] **Sangband `1.0.2`** *(3.0.x anchor — completed in `variant/SangbandTk/`)*
-- [ ] **#1 `[2/10]` Chocolate Angband `2.8.2`** *(staged: `reference/chocolateangband/`)* — Vanilla `2.8.2` pure-C drop-in (`51` C / `15` H, `6` edit files); classic-feel streamlined Angband
-- [ ] **#2 `[3/10]` GilAngband `0.1.0`** *(staged: `reference/gilangband/`)* — Vanilla `3.0.5` pure-C fork (`63` C / `19` H, `13` edit files); Monster Lite + squelch *(lightest 3.0.x testbed)*
-- [ ] **#3 `[4/10]` Ironband** *(staged: `reference/ironband/`)* — Vanilla `3.0.x` pure-C fork (`67` C / `19` H, `15` edit files); ironman-focused dungeon crawl with no town/recall
-- [ ] **#4 `[5/10]` Angband `3.0.9b`** *(staged: `reference/angband-3.0.9b/`, side-by-side `AngbandTk-3.0.9`)* — Vanilla `3.0.9b` pure-C anchor (`88` C / `39` H, `cmd-*`/`ui-*`, `14` edit files); **highest-ROI anchor—unlocks 12+ `3.0.9`/`3.1.x` forks**
-- [ ] **#5 `[4/10]` eband `3.0.9ef2`** *(staged: `reference/eband/`)* — Vanilla `3.0.9` pure-C fork (`83` C / `28` H; *→ `[2/10]` after `#4 Angband 3.0.9b`*)
+- [x] **Sangband `1.0.2`** *(completed in `variant/SangbandTk/` — classless 3.0.x outlier)*
+- [ ] **#1 `[5/10]` Angband `3.0.9b`** *(staged: `reference/angband-3.0.9b/`, side-by-side `AngbandTk-3.0.9`)* — Vanilla `3.0.9b` pure-C anchor (`88` C / `39` H, `cmd-*`/`ui-*`, `14` edit files); **highest-ROI anchor—unlocks 12+ `3.0.9`/`3.1.x` forks**
+- [ ] **#2 `[2/10]` Chocolate Angband `2.8.2`** *(staged: `reference/chocolateangband/`)* — Vanilla `2.8.2` pure-C drop-in (`51` C / `15` H, `6` edit files); classic-feel streamlined Angband
+- [ ] **#3 `[3/10]` GilAngband `0.1.0`** *(staged: `reference/gilangband/`)* — Vanilla `3.0.5` pure-C fork (`63` C / `19` H, `13` edit files); Monster Lite + squelch *(lightest 3.0.x testbed)*
+- [ ] **#4 `[4/10]` Ironband** *(staged: `reference/ironband/`)* — Vanilla `3.0.x` pure-C fork (`67` C / `19` H, `15` edit files); ironman-focused dungeon crawl with no town/recall
+- [ ] **#5 `[4/10]` eband `3.0.9ef2`** *(staged: `reference/eband/`)* — Vanilla `3.0.9` pure-C fork (`83` C / `28` H; *→ `[2/10]` after `#1 Angband 3.0.9b`*)
 - [ ] **#6 `[5/10]` DaJAngband `1.3.5`** *(staged: `reference/dajangband/`)* — Vanilla `3.0.x` pure-C fork (`63` C / `24` H, `18` edit files); heavily expanded classes, spells, alchemy, and monster behavior
 - [ ] **#7 `[6/10]` Posband `0.9.9`** *(staged: `reference/posband-0.9.9/`)* — Vanilla `3.0.3` / `NPPAngband 0.3.1` pure-C fork (`51` C / `17` H, `cmd-*.c`, monster possession & gzip savefiles)
 - [ ] **#8 `[6/10]` Unangband `0.7.0-pre1`** *(staged: `reference/unangband/`)* — Vanilla `3.0.x` pure-C fork (`63` C / `23` H, `25` edit files); complex terrain, ecology, and quests

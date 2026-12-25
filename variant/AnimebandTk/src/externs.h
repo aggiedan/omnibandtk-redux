@@ -715,9 +715,9 @@ extern void bell(cptr reason);
 #ifndef ALLOW_SOUND	/* TNB */
 extern void sound(int val);
 #else
-extern void anime_sound_bridge(int val);
+extern void tnb_sound_bridge(int val);
 #ifndef TNB_SOUND_C
-#define sound(val) anime_sound_bridge(val)
+#define sound(val) tnb_sound_bridge(val)
 #endif
 #endif /* ALLOW_SOUND -- TNB */
 extern s16b quark_add(cptr str);

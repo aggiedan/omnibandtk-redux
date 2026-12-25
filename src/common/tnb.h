@@ -21,6 +21,10 @@
 #error "you must pass -DxANGBANDTK to the compiler"
 #endif /* */
 
+/* Per-variant capability overrides and family defaults */
+#include <tnb-config.h>
+#include "tnb-config-defaults.h"
+
 /*
  * Hack -- The Borg in AngbandTk requires that we export some stuff.
  * Other variants don't need to export symbols from the EXE.
@@ -287,7 +291,7 @@ extern void sang_tk_do_cmd_skills(void);
 	(cave_m_idx[y][x] < 0)
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
+#if TNB_HAS_Z_INFO && !defined(SANGBANDTK)
 #define MAX_A_IDX z_info->a_max
 #define MAX_F_IDX z_info->f_max
 #define MAX_K_IDX z_info->k_max
@@ -296,11 +300,11 @@ extern void sang_tk_do_cmd_skills(void);
 #define MAX_R_IDX z_info->r_max
 #define MAX_V_IDX z_info->v_max
 #define MAX_P_IDX z_info->p_max
-#endif /* ANGBANDTK, KANGBANDTK */
+#endif /* TNB_HAS_Z_INFO */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(SANGBANDTK)) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if !TNB_STATIC_RACE_INFO
 #define race_info p_info
-#endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
+#endif /* !TNB_STATIC_RACE_INFO */
 
 #if defined(OANGBANDTK)
 #define OPT_ADULT OPT_adult_start
@@ -486,31 +490,21 @@ extern bool point_based;
 #endif
 
 /*
- * Angband, KAngband and OAngband have monster_lore, while
- * ZAngband has monster_race. In addition, OAngband has
- * removed the "r_" prefix before field names.
+ * Monster lore storage layout:
+ * - TNB_LORE_IN_R_INFO: lore lives inside r_info[n] (monster_race)
+ * - Otherwise: lore lives in l_list[n] (monster_lore)
+ * - TNB_LORE_NO_R_PREFIX: lore fields omit the "r_" prefix
  */
-#if defined(DRANGBANDTK) || defined(ANGBANDTK283)
+#if TNB_LORE_IN_R_INFO
 #define LORE_NTH(n) r_info[n]
 #define LORE_TYPE monster_race
-#define LF(f) r_##f
-#elif (defined(ANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
+#else
 #define LORE_NTH(n) l_list[n]
 #define LORE_TYPE monster_lore
-#define LF(f) r_##f
 #endif
-#if defined(OANGBANDTK) || defined(SANGBANDTK)
-#define LORE_NTH(n) l_list[n]
-#define LORE_TYPE monster_lore
+#if TNB_LORE_NO_R_PREFIX
 #define LF(f) f
-#endif
-#if defined(ZANGBANDTK)
-#define SPELL_WEIGHT mp_ptr->spell_weight
-#define SPELL_BOOK mp_ptr->spell_book
-#define SPELL_FIRST mp_ptr->spell_first
-#define SPELL_STAT mp_ptr->spell_stat
-#define LORE_NTH(n) r_info[n]
-#define LORE_TYPE monster_race
+#else
 #define LF(f) r_##f
 #endif
 #define DECLARE_LORE(v) LORE_TYPE *v
@@ -552,17 +546,6 @@ extern bool point_based;
 
 #include "dbwin.h"
 #include "sound.h"
-#if defined(GUMBANDTK) && defined(ALLOW_SOUND) && !defined(TNB_SOUND_C)
-#define sound(val) gum_sound_bridge(val)
-#endif
-#if defined(STEAMBANDTK) && !defined(TNB_SOUND_C)
-extern void steam_sound_bridge(int val);
-#define sound(val) steam_sound_bridge(val)
-#endif
-#if defined(SANGBANDTK) && !defined(TNB_SOUND_C)
-extern void sang_sound_bridge(int val);
-#define sound(val) sang_sound_bridge(val)
-#endif
 
 #define PU_MAP_INFO 0x04000000L	/* Update g_grid[] */
 
@@ -571,10 +554,6 @@ extern void sang_sound_bridge(int val);
 #define CHEAT_MAX 6
 #endif /* */
 #if defined(ZANGBANDTK)
-#define SPELL_WEIGHT mp_ptr->spell_weight
-#define SPELL_BOOK mp_ptr->spell_book
-#define SPELL_FIRST mp_ptr->spell_first
-#define SPELL_STAT mp_ptr->spell_stat
 #if defined(FRAZBANDTK)
 #define CHEAT_MAX 7
 #else
@@ -588,10 +567,6 @@ extern bool sense_chance(int *mage, int *warrior);
 
 /* files.c */
 #if defined(ZANGBANDTK)
-#define SPELL_WEIGHT mp_ptr->spell_weight
-#define SPELL_BOOK mp_ptr->spell_book
-#define SPELL_FIRST mp_ptr->spell_first
-#define SPELL_STAT mp_ptr->spell_stat
 extern void player_flags(u32b *f1, u32b *f2, u32b *f3);
 #endif
 
@@ -600,30 +575,25 @@ extern char **r_info_flags[10];
 extern int r_info_flags_max;
 extern cptr k_info_flags1[], k_info_flags2[], k_info_flags3[];
 extern cptr r_info_flags1[], r_info_flags2[], r_info_flags3[],
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
-	r_info_flags4[], r_info_flags5[], r_info_flags6[];
-#endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
-#if defined(ZANGBANDTK)
-#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
-	r_info_flags4[], r_info_flags5[], r_info_flags6[];
-#if defined(GUMBANDTK)
-extern void spell_info(char *p, int spell, int realm);
-#endif
-#else
+#if TNB_HAS_R_FLAGS_789
 	r_info_flags4[], r_info_flags5[], r_info_flags6[], r_info_flags7[],
 	r_info_flags8[], r_info_flags9[];
-
+#else
+	r_info_flags4[], r_info_flags5[], r_info_flags6[];
+#endif /* TNB_HAS_R_FLAGS_789 */
+#if TNB_HAS_Z_SUBSYSTEMS
 /* racial.c */
 extern int racial_chance(s16b min_level, int use_stat, int difficulty);
 
 /* spells3.c */
 extern void spell_info(char *p, int spell, int realm);
-#endif
-#endif /* ZANGBANDTK */
+#elif defined(GUMBANDTK)
+extern void spell_info(char *p, int spell, int realm);
+#endif /* TNB_HAS_Z_SUBSYSTEMS */
 
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283) && !defined(EASYBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
+#if TNB_HAS_LOOK_MON_DESC
 extern void look_mon_desc(char *buf, int m_idx);
-#endif /* */
+#endif /* TNB_HAS_LOOK_MON_DESC */
 
 #if defined(OANGBANDTK)
 extern int *artifact_normal, *artifact_special;
@@ -872,7 +842,7 @@ extern cptr inkey_options;
 /* r_info.c */
 extern long angtk_roff(int r_idx, char *buffer);
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK))
+#if TNB_HAS_BUILDINGS
 
 typedef struct _buildingdata {
 	bool inside;
@@ -882,7 +852,7 @@ typedef struct _buildingdata {
 
 extern _buildingdata g_buildingdata;
 
-#endif /* KANGBANDTK, ZANGBAND 2.4.0 */
+#endif /* TNB_HAS_BUILDINGS */
 
 /* store.c */
 typedef struct _storedata {
@@ -898,7 +868,7 @@ extern _storedata *_imp__storedata;
 ANG_EXTERN _storedata storedata;
 #endif
 extern int dump_object_info_store(char *varName, object_type *o_ptr, int index);
-#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
+#if TNB_STORE_WILL_BUY_NONCONST
 extern bool store_will_buy(object_type *o_ptr);
 #else
 extern bool store_will_buy(const object_type *o_ptr);

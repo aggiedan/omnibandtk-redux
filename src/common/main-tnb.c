@@ -693,7 +693,7 @@ static void init_stuff(void)
 	validate_dir(ANGBAND_DIR_PREF);
 #endif /* ZANGBANDTK */
 	validate_dir(ANGBAND_DIR_SAVE);
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 	validate_dir(ANGBAND_DIR_SCRIPT);
 #endif /* ZANGBANDTK */
 	validate_dir(ANGBAND_DIR_USER);
@@ -1047,7 +1047,7 @@ static void init_stuff(int argc, char **argv)
 	validate_dir(ANGBAND_DIR_PREF);
 #endif /* ZANGBANDTK */
 	validate_dir(ANGBAND_DIR_SAVE);
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 	validate_dir(ANGBAND_DIR_SCRIPT);
 #endif /* ZANGBANDTK */
 	validate_dir(ANGBAND_DIR_USER);

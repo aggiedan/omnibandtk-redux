@@ -629,9 +629,9 @@ extern void bell(cptr reason);
 #ifndef ALLOW_SOUND /* TNB */
 extern void sound(int val);
 #else
-extern void ang283_sound_bridge(int val);
+extern void tnb_sound_bridge(int val);
 #ifndef TNB_SOUND_C
-#define sound(val) ang283_sound_bridge(val)
+#define sound(val) tnb_sound_bridge(val)
 #endif
 #endif /* ALLOW_SOUND -- TNB */
 extern bool ang283_point_based;

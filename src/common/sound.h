@@ -210,32 +210,9 @@ extern void sound_exit(void);
 extern void sound_done(int chan);
 #undef sound
 extern void sound(int group, int index, int mode);
-#if defined(ANIMEBANDTK) && !defined(TNB_SOUND_C)
-#define sound(val) anime_sound_bridge(val)
-#endif
-#if defined(CTHANGBANDTK) && !defined(TNB_SOUND_C)
-extern void cth_sound_bridge(int val);
-#define sound(val) cth_sound_bridge(val)
-#endif
-#if defined(EYANGBANDTK) && !defined(TNB_SOUND_C)
-extern void ey_sound_bridge(int val);
-#define sound(val) ey_sound_bridge(val)
-#endif
-#if defined(DRANGBANDTK) && !defined(TNB_SOUND_C)
-extern void drang_sound_bridge(int val);
-#define sound(val) drang_sound_bridge(val)
-#endif
-#if defined(ANGBANDTK283) && !defined(TNB_SOUND_C)
-extern void ang283_sound_bridge(int val);
-#define sound(val) ang283_sound_bridge(val)
-#endif
-#if defined(EASYBANDTK) && !defined(TNB_SOUND_C)
-extern void easy_sound_bridge(int val);
-#define sound(val) easy_sound_bridge(val)
-#endif
-#if defined(PSIANGBANDTK) && !defined(TNB_SOUND_C)
-extern void psi_sound_bridge(int val);
-#define sound(val) psi_sound_bridge(val)
+#if TNB_SOUND_1ARG && !defined(TNB_SOUND_C)
+extern void tnb_sound_bridge(int val);
+#define sound(val) tnb_sound_bridge(val)
 #endif
 #if 0
 extern void sound_play_aux(SoundData snd_data, SoundId snd_id, int chan);

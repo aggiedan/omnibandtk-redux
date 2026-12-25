@@ -3010,7 +3010,7 @@ static void player_outfit(void)
 
 #endif /* ANGBANDTK, KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 
 	int i, tv, sv;
 
@@ -3207,7 +3207,7 @@ void player_birth(void)
 	initialize_random_artifacts();
 #endif /* */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 	/* Create a note file if that option is set */
 	if (take_notes)
 	{

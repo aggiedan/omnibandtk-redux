@@ -283,7 +283,7 @@ long angtk_roff(int r_idx, char *buffer)
 
 	/* Assume some "obvious" flags */
 	if (r_ptr->flags1 & (RF1_UNIQUE)) flags1 |= (RF1_UNIQUE);
-#if !defined(CTHANGBANDTK)
+#ifdef RF1_QUESTOR
 	if (r_ptr->flags1 & (RF1_QUESTOR)) flags1 |= (RF1_QUESTOR);
 #endif
 	if (r_ptr->flags1 & (RF1_MALE)) flags1 |= (RF1_MALE);
@@ -324,7 +324,7 @@ long angtk_roff(int r_idx, char *buffer)
 #endif /* */
 
 		/* Know "forced" flags */
-#if !defined(CTHANGBANDTK)
+#ifdef RF1_FORCE_DEPTH
 		if (r_ptr->flags1 & (RF1_FORCE_DEPTH)) flags1 |= (RF1_FORCE_DEPTH);
 #endif
 		if (r_ptr->flags1 & (RF1_FORCE_MAXHP)) flags1 |= (RF1_FORCE_MAXHP);
@@ -691,7 +691,7 @@ long angtk_roff(int r_idx, char *buffer)
 #else
 		else if (flags3 & (RF3_ORC)) roff2(" orc");
 #endif
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
         else if (flags3 & (RF3_AMBERITE)) roff2(" Amberite");
         else if (flags2 & (RF2_QUANTUM)) roff2(" quantum creature");
 #endif /* ZANGBANDTK */
@@ -865,41 +865,51 @@ long angtk_roff(int r_idx, char *buffer)
 	/* Collect inate attacks */
 	vn = 0;
 	if (flags4 & (RF4_SHRIEK))		vp[vn++] = "shriek for help";
-#if defined(EASYBANDTK)
+#ifdef RF4_ARROW_5
 	if (flags4 & (RF4_ARROW_5))		vp[vn++] = "fire a volley of arrows";
+#endif
+#ifdef RF4_BR_WATE
 	if (flags4 & (RF4_BR_WATE))		vp[vn++] = "breathe water";
-#elif defined(PSIANGBANDTK)
+#endif
+#ifdef RF4_P_BLAST
 	if (flags4 & (RF4_P_BLAST))		vp[vn++] = "blast minds";
+#endif
+#ifdef RF4_P_CRUSH
 	if (flags4 & (RF4_P_CRUSH))		vp[vn++] = "crush minds";
+#endif
+#ifdef RF4_M_WRACK
 	if (flags4 & (RF4_M_WRACK))		vp[vn++] = "wrack minds";
+#endif
+#ifdef RF4_P_WAVE
 	if (flags4 & (RF4_P_WAVE))		vp[vn++] = "emit psionic waves";
+#endif
+#ifdef RF4_BOULDER
 	if (flags4 & (RF4_BOULDER))		vp[vn++] = "throw a boulder";
-#elif defined(ANGBANDTK) || defined(KANGBANDTK)
+#endif
+#ifdef RF4_XXX2
 	if (flags4 & (RF4_XXX2))		vp[vn++] = "do something";
-#endif /* ANGBANDTK, KANGBANDTK */
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(FRAZBANDTK) && !defined(GUMBANDTK) && !defined(EASYBANDTK) && !defined(PSIANGBANDTK)
+#endif
+#ifdef RF4_XXX3
 	if (flags4 & (RF4_XXX3))		vp[vn++] = "do something";
-#endif /* */
-#if defined(GUMBANDTK)
+#endif
+#ifdef RF4_ARROW_FIRE
 	if (flags4 & (RF4_ARROW_FIRE))	vp[vn++] = "fire a flaming arrow";
 #endif
-#if defined(ANIMEBANDTK)
+#ifdef RF4_BULLET
 	if (flags4 & (RF4_BULLET))		vp[vn++] = "fire a gun";
-#elif (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(PSIANGBANDTK)
+#endif
+#ifdef RF4_XXX4
 	if (flags4 & (RF4_XXX4))		vp[vn++] = "do something";
-#endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
+#endif
+#ifdef RF4_ROCKET
     if (flags4 & (RF4_ROCKET))		vp[vn++] = "shoot a rocket";
-#endif /* ZANGBANDTK */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
-	if (flags4 & (RF4_ARROW_1))		vp[vn++] = "fire an arrow";
-	if (flags4 & (RF4_ARROW_2))		vp[vn++] = "fire arrows";
-#endif /* */
+#endif
 #if defined(OANGBANDTK)
-	if (flags4 & (RF4_BOULDER))		vp[vn++] = "throw a boulder";
-	if (flags4 & (RF4_ARROW_5))		vp[vn++] = "fire a seeker arrow";
 	if (flags4 & (RF4_ARROW_1))		vp[vn++] = "fire a little arrow";
 	if (flags4 & (RF4_ARROW_2))		vp[vn++] = "fire an arrow";
+#else
+	if (flags4 & (RF4_ARROW_1))		vp[vn++] = "fire an arrow";
+	if (flags4 & (RF4_ARROW_2))		vp[vn++] = "fire arrows";
 #endif /* OANGBANDTK */
 	if (flags4 & (RF4_ARROW_3))		vp[vn++] = "fire a missile";
 	if (flags4 & (RF4_ARROW_4))		vp[vn++] = "fire missiles";
@@ -948,20 +958,24 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags4 & (RF4_BR_SHAR))		vp[vn++] = "shards";
 	if (flags4 & (RF4_BR_PLAS))		vp[vn++] = "plasma";
 	if (flags4 & (RF4_BR_WALL))		vp[vn++] = "force";
-#if !defined(PSIANGBANDTK)
+#ifdef RF4_BR_MANA
 	if (flags4 & (RF4_BR_MANA))		vp[vn++] = "mana";
 #endif
-#if defined(ANIMEBANDTK)
+#ifdef RF4_BR_RADI
 	if (flags4 & (RF4_BR_RADI))		vp[vn++] = "radiation";
-	if (flags4 & (RF4_XXX6))		vp[vn++] = "something";
-	if (flags4 & (RF4_XXX7))		vp[vn++] = "something";
-	if (flags4 & (RF4_XXX8))		vp[vn++] = "something";
-#elif (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(PSIANGBANDTK)
+#endif
+#ifdef RF4_XXX5
 	if (flags4 & (RF4_XXX5))		vp[vn++] = "something";
+#endif
+#ifdef RF4_XXX6
 	if (flags4 & (RF4_XXX6))		vp[vn++] = "something";
+#endif
+#ifdef RF4_XXX7
 	if (flags4 & (RF4_XXX7))		vp[vn++] = "something";
+#endif
+#ifdef RF4_XXX8
 	if (flags4 & (RF4_XXX8))		vp[vn++] = "something";
-#endif /* ANGBANDTK, KANGBANDTK */
+#endif
 #if defined(ZANGBANDTK)
     if (flags4 & (RF4_BR_NUKE))  vp[vn++] = "toxic waste";
     if (flags4 & (RF4_BR_DISI))  vp[vn++] = "disintegration";
@@ -1045,79 +1059,88 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags6 & (RF6_XXX1))		vp[vn++] = "do something";
 #endif /* ANGBANDTK, KANGBANDTK */
 	if (flags6 & (RF6_HEAL))		vp[vn++] = "heal-self";
-#if defined(EASYBANDTK)
+#ifdef RF6_BA_LITE
 	if (flags6 & (RF6_BA_LITE))		vp[vn++] = "invoke starbursts";
+#endif
+#ifdef RF6_BA_WIND
 	if (flags6 & (RF6_BA_WIND))		vp[vn++] = "produce wind balls";
+#endif
+#ifdef RF6_BR_WIND
 	if (flags6 & (RF6_BR_WIND))		vp[vn++] = "breathe wind";
+#endif
+#ifdef RF6_DOOR
 	if (flags6 & (RF6_DOOR))		vp[vn++] = "create doors";
-	if (flags6 & (RF6_S_ANIMALS))	vp[vn++] = "summon animals";
-#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#endif
+#ifdef RF6_XXX2
 	if (flags6 & (RF6_XXX2))		vp[vn++] = "do something";
 #endif
-#if defined(ZANGBANDTK)
-#if !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#ifdef RF6_INVULNER
 	if (flags6 & (RF6_INVULNER))	vp[vn++] = "make invulnerable";
-#endif
 #endif
 	if (flags6 & (RF6_BLINK))		vp[vn++] = "blink-self";
 	if (flags6 & (RF6_TPORT))		vp[vn++] = "teleport-self";
-#if !defined(GUMBANDTK) && !defined(EASYBANDTK)
+#ifdef RF6_XXX3
 	if (flags6 & (RF6_XXX3))		vp[vn++] = "do something";
+#endif
+#ifdef RF6_XXX4
 	if (flags6 & (RF6_XXX4))		vp[vn++] = "do something";
 #endif
 	if (flags6 & (RF6_TELE_TO))		vp[vn++] = "teleport to";
 	if (flags6 & (RF6_TELE_AWAY))		vp[vn++] = "teleport away";
 	if (flags6 & (RF6_TELE_LEVEL))	vp[vn++] = "teleport level";
-#if defined(ANIMEBANDTK)
+#ifdef RF6_DIVINE_COMEDY
 	if (flags6 & (RF6_DIVINE_COMEDY))	vp[vn++] = "invoke a Divine Comedy";
-#elif !defined(GUMBANDTK) && !defined(EASYBANDTK)
+#endif
+#ifdef RF6_XXX5
 	if (flags6 & (RF6_XXX5))		vp[vn++] = "do something";
 #endif
 	if (flags6 & (RF6_DARKNESS))		vp[vn++] = "create darkness";
 	if (flags6 & (RF6_TRAPS))		vp[vn++] = "create traps";
 	if (flags6 & (RF6_FORGET))		vp[vn++] = "cause amnesia";
-#if defined(OANGBANDTK)
-	if (flags6 & (RF6_BA_LITE))		vp[vn++] = "invoke starbursts";
-	if (flags6 & (RF6_S_KIN))		vp[vn++] = "summon simmilar creatures";
-	if (flags6 & (RF6_S_HI_DEMON))	vp[vn++] = "summon greater demons";
-#endif /* */
-#if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283)) || defined(KANGBANDTK)
+#ifdef RF6_S_KIN
 	if (flags6 & (RF6_S_KIN))		vp[vn++] = "summon similar monsters";
-#endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#endif
+#ifdef RF6_RAISE_DEAD
 	if (flags6 & (RF6_RAISE_DEAD))      vp[vn++] = "raise dead";
-#endif /* ZANGBANDTK */
+#endif
 	if (flags6 & (RF6_S_MONSTER))		vp[vn++] = "summon a monster";
 	if (flags6 & (RF6_S_MONSTERS))	vp[vn++] = "summon monsters";
-#if defined(ZANGBANDTK)
-    if (flags6 & (RF6_S_KIN))  vp[vn++] = "summon aid";
-#endif /* ZANGBANDTK */
-#if defined(ANIMEBANDTK)
+#ifdef RF6_S_GOON
 	if (flags6 & (RF6_S_GOON))		vp[vn++] = "summon goons";
-#elif defined(GUMBANDTK)
+#endif
+#ifdef RF6_S_ANIMAL
 	if (flags6 & (RF6_S_ANIMAL))		vp[vn++] = "summon an animal";
+#endif
+#ifdef RF6_S_ANIMALS
 	if (flags6 & (RF6_S_ANIMALS))		vp[vn++] = "summon animals";
+#endif
+#ifdef RF6_S_ELEMENTAL
 	if (flags6 & (RF6_S_ELEMENTAL))		vp[vn++] = "summon elementals";
+#endif
+#ifdef RF6_S_GIANT
 	if (flags6 & (RF6_S_GIANT))		vp[vn++] = "summon giants";
+#endif
+#ifdef RF6_S_HELLBLADES
 	if (flags6 & (RF6_S_HELLBLADES))	vp[vn++] = "summon hellblades";
+#endif
+#ifdef RF6_S_SCUMDOG
 	if (flags6 & (RF6_S_SCUMDOG))		vp[vn++] = "summon scumdogs";
-	if (flags6 & (RF6_S_WRAITH))		vp[vn++] = "summon Ring Wraiths";
-#elif defined(PSIANGBANDTK)
-	if (flags6 & (RF6_S_ANIMAL))		vp[vn++] = "summon an animal";
-	if (flags6 & (RF6_S_ANIMALS))		vp[vn++] = "summon animals";
-#else
+#endif
+#ifdef RF6_S_ANT
 	if (flags6 & (RF6_S_ANT))		vp[vn++] = "summon ants";
 #endif
 	if (flags6 & (RF6_S_SPIDER))		vp[vn++] = "summon spiders";
 	if (flags6 & (RF6_S_HOUND))		vp[vn++] = "summon hounds";
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
+#ifdef RF6_S_HYDRA
 	if (flags6 & (RF6_S_HYDRA))		vp[vn++] = "summon hydras";
-#endif /* */
-#if defined(OANGBANDTK)
+#endif
+#ifdef RF6_XXX9
 	if (flags6 & (RF6_XXX9))		vp[vn++] = "do something";
+#endif
+#ifdef RF6_XXX10
 	if (flags6 & (RF6_XXX10))		vp[vn++] = "do something";
-#endif /* */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
+#endif
+#ifdef RF6_S_ANGEL
 	if (flags6 & (RF6_S_ANGEL))		vp[vn++] = "summon an angel";
 #endif
 	if (flags6 & (RF6_S_DEMON))		vp[vn++] = "summon a demon";
@@ -1125,24 +1148,24 @@ long angtk_roff(int r_idx, char *buffer)
 	if (flags6 & (RF6_S_DRAGON))		vp[vn++] = "summon a dragon";
 	if (flags6 & (RF6_S_HI_UNDEAD))	vp[vn++] = "summon Greater Undead";
 	if (flags6 & (RF6_S_HI_DRAGON))	vp[vn++] = "summon Ancient Dragons";
-#if defined(ANGBANDTK)
-#if !defined(DRANGBANDTK) && !defined(ANGBANDTK283)
+#ifdef RF6_S_HI_DEMON
 	if (flags6 & (RF6_S_HI_DEMON))		vp[vn++] = "summon Greater Demons";
 #endif
-	if (flags6 & (RF6_S_WRAITH))		vp[vn++] = "summon Ring Wraiths";
-#endif /* ANGBANDTK */
-#if defined(KANGBANDTK)
-	if (flags6 & (RF6_S_WRAITH))		vp[vn++] = "summon Ring Wraiths";
-#endif /* KANGBANDTK */
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK)
-    if (flags6 & (RF6_S_CYBER)) vp[vn++] = "summon Cyberdemons";
-#if defined(FRAZBANDTK)
-    if (flags4 & (RF4_S_HI_DEMON)) vp[vn++] = "summon greater demons";
-    if (flags6 & (RF6_S_SPECIAL)) vp[vn++] = "summon special monsters";
-#elif !defined(GUMBANDTK)
-    if (flags6 & (RF6_S_AMBERITES))  vp[vn++] = "summon Lords of Amber";
+#ifdef RF4_S_HI_DEMON
+	if (flags4 & (RF4_S_HI_DEMON))		vp[vn++] = "summon Greater Demons";
 #endif
-#endif /* ZANGBANDTK */
+#ifdef RF6_S_WRAITH
+	if (flags6 & (RF6_S_WRAITH))		vp[vn++] = "summon Ring Wraiths";
+#endif
+#ifdef RF6_S_CYBER
+	if (flags6 & (RF6_S_CYBER))		vp[vn++] = "summon Cyberdemons";
+#endif
+#ifdef RF6_S_SPECIAL
+	if (flags6 & (RF6_S_SPECIAL))		vp[vn++] = "summon special monsters";
+#endif
+#ifdef RF6_S_AMBERITES
+	if (flags6 & (RF6_S_AMBERITES))		vp[vn++] = "summon Lords of Amber";
+#endif
 	if (flags6 & (RF6_S_UNIQUE))		vp[vn++] = "summon Unique Monsters";
 
 	/* Describe spells */
@@ -1680,7 +1703,7 @@ long angtk_roff(int r_idx, char *buffer)
 #elif defined(ANGBANDTK) || defined(KANGBANDTK)
 			case RBM_XXX3:	break;
 #endif /* ANGBANDTK, KANGBANDTK */
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 			case RBM_EXPLODE:	p = "explode"; break;
 #endif /* ZANGBANDTK */
 			case RBM_GAZE:	p = "gaze"; break;
@@ -1758,7 +1781,7 @@ long angtk_roff(int r_idx, char *buffer)
 			case RBE_EXP_40:	q = "lower experience"; break;
 			case RBE_EXP_80:	q = "lower experience"; break;
 #endif /* */
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 			case RBE_DISEASE:	q = "disease"; break;
 			case RBE_TIME: q = "time"; break;
 			case RBE_EXP_VAMP: q = "drain life force"; break;

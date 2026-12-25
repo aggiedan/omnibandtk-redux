@@ -1392,7 +1392,7 @@ int objcmd_vault_tocave(ClientData clientData, Tcl_Interp * interp, int objc,
 
 			/* Create "solid" perma-wall */
 			cave_set_feat(y, x, FEAT_PERM_SOLID);
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS && !TNB_HAS_Z262_AREA
 			/* Hack -- Cancel the wilderness mimicry */
 			cave[y][x].mimic = 0;
 #endif /* ZANGBAND 2.4.0 */
@@ -2121,7 +2121,7 @@ int vault_icon(int y, int x, bool test_feat, t_assign assign[ICON_LAYER_MAX])
 	{
 		int feat2 = cave_feat(y, x);
 
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS && !TNB_HAS_Z262_AREA
 		/* Apply "mimic" field */
 		if (cave[y][x].mimic)
 			feat2 = cave[y][x].mimic;

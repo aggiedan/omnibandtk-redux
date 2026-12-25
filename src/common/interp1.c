@@ -97,7 +97,7 @@ t_tval g_tval[] = {
 	TVAL_DESC(TV_SPIKE),
 	TVAL_DESC(TV_CHEST),
 #endif
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 	TVAL_DESC(TV_FIGURINE),
 	TVAL_DESC(TV_STATUE),
 #if defined(ZANGBAND_262)
@@ -753,7 +753,7 @@ int angtk_find_artifact(int a_idx, object_type *o_ptr)
 
 #endif /* ANGBANDTK, KANGBANDTK, OANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 
 	/* Check Home(s) */
 	for (i = 1; i < max_towns; i++)
@@ -993,7 +993,7 @@ static char *state_state(void)
 	}
 
 	/* Searching */
-#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
+#if TNB_HAS_SKILLS
 	else if (p_ptr->sneaking)
 #else
 	else if (p_ptr->searching)
@@ -1034,7 +1034,7 @@ static char *state_speed(void)
 	int n = p_ptr->pspeed;
 
 	/* Hack -- Visually "undo" the Search Mode Slowdown */
-#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
+#if TNB_HAS_SKILLS
 	if (p_ptr->sneaking) n += 10;
 #else
 	if (p_ptr->searching) n += 10;
@@ -1159,7 +1159,7 @@ static char *state_winner(void)
 	}
 
 	/* Winner */
-#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
+#if TNB_HAS_SKILLS
 	else if (p_ptr_total_winner)
 #else
 	else if (p_ptr_total_winner || (p_ptr->lev > PY_MAX_LEVEL))
@@ -2084,7 +2084,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			break;
 
 		case IDX_EXP: /* exp */
-#if defined(CTHANGBANDTK) || defined(SANGBANDTK)
+#if TNB_HAS_SKILLS
 			FormatResult(interp, "%ld %ld %ld", p_ptr->exp,
 				p_ptr->exp, 999999999L);
 #else
@@ -6548,7 +6548,7 @@ void angtk_examine(int y, int x, char *out_val)
 	/* Get feature */
 	feat = cave_feat(y, x);
 
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS && !TNB_HAS_Z262_AREA
 	if (cave[y][x].mimic)
 	{
 		feat = cave[y][x].mimic;
@@ -6603,7 +6603,7 @@ void angtk_examine(int y, int x, char *out_val)
 		}
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS && !TNB_HAS_Z262_AREA
 		/* Hack -- special handling for building doors */
 		if ((feat >= FEAT_BLDG_HEAD) && (feat <= FEAT_BLDG_TAIL))
 		{
@@ -6639,7 +6639,7 @@ void angtk_examine(int y, int x, char *out_val)
 		/* Pick proper indefinite article */
 		s3 = (is_a_vowel(name[0])) ? "an " : "a ";
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK))
+#if TNB_HAS_BUILDINGS
 		/* Hack -- special introduction for store & building doors -KMW- */
 		if (((feat >= FEAT_SHOP_HEAD) && (feat <= FEAT_SHOP_TAIL)) ||
 			((feat >= FEAT_BLDG_HEAD) & (feat <= FEAT_BLDG_TAIL)))
@@ -6687,7 +6687,7 @@ void angtk_examine(int y, int x, char *out_val)
 		}
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 		/* "You see dirt." */
 		if (feat == FEAT_DIRT)
 		{

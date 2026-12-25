@@ -2980,3 +2980,131 @@ void sound_exit(void)
 	sound_hook_exit();
 }
 
+#if TNB_SOUND_1ARG
+/*
+ * Shared 1-argument sound() bridge for variants that call sound(SOUND_*)
+ * or sound(MSG_*) instead of Tim Baker's 3-argument sound(group, index, mode).
+ */
+void tnb_sound_bridge(int val)
+{
+	int snd = -1;
+
+	if (!use_sound) return;
+
+	switch (val)
+	{
+#if defined(MSG_HIT)
+		case MSG_HIT:             snd = SND_ATTACK_HIT; break;
+		case MSG_MISS:            snd = SND_ATTACK_MISS; break;
+		case MSG_FLEE:            snd = SND_STATE_AFRAID; break;
+		case MSG_DROP:            snd = SND_PACK_DROP; break;
+		case MSG_KILL:            snd = SND_MONSTER_DEATH; break;
+		case MSG_LEVEL:           snd = SND_EXPER_LEVEL_UP; break;
+		case MSG_DEATH:           snd = SND_CHARACTER_DEATH; break;
+		case MSG_STUDY:           snd = SND_SPELL_LEARN; break;
+		case MSG_TELEPORT:        snd = SND_SPELL_TELEPORT; break;
+		case MSG_SHOOT:           snd = SND_ATTACK_BOW; break;
+		case MSG_QUAFF:           snd = SND_USE_POTION; break;
+#ifdef MSG_ZAP
+		case MSG_ZAP:             snd = SND_USE_ROD; break;
+#endif
+#ifdef MSG_WALK
+		case MSG_WALK:            snd = SND_WALK; break;
+#endif
+		case MSG_TPOTHER:         snd = SND_MONSTER_TELEPORT; break;
+		case MSG_HITWALL:         snd = SND_ACTION_FAILED; break;
+		case MSG_EAT:             snd = SND_USE_FOOD; break;
+#ifdef MSG_STORE1
+		case MSG_STORE1:
+		case MSG_STORE2:          snd = SND_STORE_SELL_BAD; break;
+		case MSG_STORE3:
+		case MSG_STORE4:          snd = SND_STORE_SELL_GOOD; break;
+#endif
+#ifdef MSG_STORE_ANGRY
+		case MSG_STORE_ANGRY:     snd = SND_STORE_SELL_BAD; break;
+#endif
+#ifdef MSG_STORE
+		case MSG_STORE:           snd = SND_STORE_SELL_GOOD; break;
+#endif
+#ifdef MSG_STORE_HAPPY
+		case MSG_STORE_HAPPY:     snd = SND_STORE_SELL_GOOD; break;
+#endif
+		case MSG_DIG:             snd = SND_TUNNEL_GRANITE; break;
+		case MSG_OPENDOOR:        snd = SND_OPEN; break;
+		case MSG_SHUTDOOR:        snd = SND_CLOSE; break;
+		case MSG_TPLEVEL:         snd = SND_DEPTH_JUMP; break;
+#ifdef MSG_BELL
+		case MSG_BELL:            snd = SND_ACTION_FAILED; break;
+#endif
+#ifdef MSG_FAIL
+		case MSG_FAIL:            snd = SND_ACTION_FAILED; break;
+#endif
+#ifdef MSG_DISARM_FAIL
+		case MSG_DISARM_FAIL:     snd = SND_ACTION_FAILED; break;
+#endif
+#ifdef MSG_NOTHING_TO_OPEN
+		case MSG_NOTHING_TO_OPEN: snd = SND_ACTION_FAILED; break;
+#endif
+#ifdef MSG_LOCKPICK_FAIL
+		case MSG_LOCKPICK_FAIL:   snd = SND_ACTION_FAILED; break;
+#endif
+#ifdef MSG_STAIRS
+		case MSG_STAIRS:          snd = SND_DEPTH_DOWN; break;
+#endif
+#ifdef MSG_STAIRS_UP
+		case MSG_STAIRS_UP:       snd = SND_DEPTH_UP; break;
+#endif
+#ifdef MSG_STAIRS_DOWN
+		case MSG_STAIRS_DOWN:     snd = SND_DEPTH_DOWN; break;
+#endif
+#ifdef MSG_HITPOINT_WARN
+		case MSG_HITPOINT_WARN:   snd = SND_WARN_HITPOINT; break;
+#endif
+#elif defined(SOUND_HIT)
+		case SOUND_HIT:       snd = SND_ATTACK_HIT; break;
+		case SOUND_MISS:      snd = SND_ATTACK_MISS; break;
+		case SOUND_FLEE:      snd = SND_STATE_AFRAID; break;
+		case SOUND_DROP:      snd = SND_PACK_DROP; break;
+		case SOUND_KILL:      snd = SND_MONSTER_DEATH; break;
+		case SOUND_LEVEL:     snd = SND_EXPER_LEVEL_UP; break;
+		case SOUND_DEATH:     snd = SND_CHARACTER_DEATH; break;
+		case SOUND_STUDY:     snd = SND_SPELL_LEARN; break;
+		case SOUND_TELEPORT:  snd = SND_SPELL_TELEPORT; break;
+		case SOUND_SHOOT:     snd = SND_ATTACK_BOW; break;
+		case SOUND_QUAFF:     snd = SND_USE_POTION; break;
+		case SOUND_ZAP:       snd = SND_USE_ROD; break;
+		case SOUND_WALK:      snd = SND_WALK; break;
+		case SOUND_TPOTHER:   snd = SND_MONSTER_TELEPORT; break;
+		case SOUND_HITWALL:   snd = SND_ACTION_FAILED; break;
+		case SOUND_EAT:       snd = SND_USE_FOOD; break;
+		case SOUND_STORE1:
+		case SOUND_STORE2:    snd = SND_STORE_SELL_BAD; break;
+		case SOUND_STORE3:
+		case SOUND_STORE4:    snd = SND_STORE_SELL_GOOD; break;
+		case SOUND_DIG:       snd = SND_TUNNEL_GRANITE; break;
+		case SOUND_OPENDOOR:  snd = SND_OPEN; break;
+		case SOUND_SHUTDOOR:  snd = SND_CLOSE; break;
+		case SOUND_TPLEVEL:   snd = SND_DEPTH_JUMP; break;
+#ifdef SOUND_SCROLL
+		case SOUND_SCROLL:    snd = SND_USE_SCROLL; break;
+#endif
+#ifdef SOUND_BUY
+		case SOUND_BUY:       snd = SND_STORE_BUY; break;
+#endif
+#ifdef SOUND_SELL
+		case SOUND_SELL:      snd = SND_STORE_SELL; break;
+#endif
+#ifdef SOUND_WARN
+		case SOUND_WARN:      snd = SND_WARN_HITPOINT; break;
+#endif
+#endif /* MSG_HIT / SOUND_HIT */
+		default: break;
+	}
+
+	if (snd >= 0)
+	{
+		sound(SNDGRP_EVENT, snd, 0);
+	}
+}
+#endif /* TNB_SOUND_1ARG */
+

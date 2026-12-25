@@ -1048,8 +1048,8 @@ extern void msg_add(cptr msg);
 extern void bell(cptr reason);
 #if defined(SANGBANDTK)
 #if !defined(TNB_SOUND_C)
-extern void sang_sound_bridge(int val);
-#define sound(val) sang_sound_bridge(val)
+extern void tnb_sound_bridge(int val);
+#define sound(val) tnb_sound_bridge(val)
 #endif
 #else
 extern void sound(int num);

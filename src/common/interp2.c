@@ -208,7 +208,7 @@ objcmd_building(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CO
 
 #endif /* KANGBANDTK */
 
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(ZANGBAND_262) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK))
+#if TNB_HAS_BUILDINGS
 
 /* This is an information block set in building.c */
 _buildingdata g_buildingdata = {0};
@@ -688,7 +688,7 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 				return TCL_ERROR;
 			}
 #endif /* KANGBANDTK */
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 #if defined(ZANGBAND_262)
 			if (SetArrayValueLong(varName, "special", tnb_area(y, x)->fld_idx) != TCL_OK)
 			{
@@ -777,7 +777,7 @@ objcmd_cave(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 		{
 			/* Hack -- Update the global now */
 			g_daytime = !p_ptr_depth &&
-#if defined(KANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK))
+#if defined(KANGBANDTK) || TNB_HAS_Z_SUBSYSTEMS
 				!p_ptr->inside_quest &&
 #endif
 				((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2));
@@ -2313,7 +2313,7 @@ void race_legends(void)
 
 #endif /* KANGBANDTK */
 
-#if defined(ZANGBANDTK) && !defined(CTHANGBANDTK) && !defined(GUMBANDTK)
+#if TNB_HAS_Z_SUBSYSTEMS
 
 static bool highscore_tester_class(high_score *the_score)
 {
