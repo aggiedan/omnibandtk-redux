@@ -173,7 +173,11 @@ One 63 2 4 1
 Feat none 63
 
 Group monster
+One 138 2 1 0
 One 188 2 0 0
+One 238 2 0 0
+One 318 2 0 0
+One 382 2 0 0
 One 388 2 0 0
 
 Group object
@@ -185,4 +189,3 @@ Group bolt
 Group ammo
 Effect arrow 2 0
 Effect bolt 2 0
-

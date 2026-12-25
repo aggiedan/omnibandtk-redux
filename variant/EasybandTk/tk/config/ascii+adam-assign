@@ -56,7 +56,7 @@ One 19 2 6 27
 Feat none 1
 One 20 2 6 29
 Feat none 1
-One 21 2 6 30
+One 21 2 6 29
 Feat none 1
 One 22 2 6 26
 Feat none 1
@@ -144,8 +144,14 @@ One 63 2 3 18
 Feat icon 63
 
 Group monster
-One 188 2 0 0
-One 388 2 0 0
+One 173 2 1 0
+One 232 2 0 0
+One 288 2 0 0
+One 295 2 0 0
+One 399 2 0 0
+One 465 2 0 0
+One 481 2 0 0
+One 483 2 0 0
 
 Group object
 
@@ -212,4 +218,3 @@ Effect disenchant 6 372
 Group ammo
 Effect arrow 2 0
 Effect bolt 2 0
-

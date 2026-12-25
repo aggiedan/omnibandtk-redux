@@ -55,7 +55,7 @@ One 19 2 5 27
 Feat none 1
 One 20 2 5 29
 Feat none 1
-One 21 2 5 30
+One 21 2 5 29
 Feat none 1
 One 22 2 5 26
 Feat none 1
@@ -127,7 +127,7 @@ One 55 3 2
 Feat tint 55
 One 56 2 3 4
 Feat icon 56
-One 57 0 3
+One 57 2 3 4
 Feat icon 57
 One 58 2 3 4
 Feat icon 58
@@ -143,7 +143,12 @@ One 63 2 3 4
 Feat icon 63
 
 Group monster
+One 138 2 1 0
 One 188 2 0 0
+One 238 2 0 0
+One 318 2 0 0
+One 325 2 0 0
+One 382 2 0 0
 One 388 2 0 0
 
 Group object
@@ -207,4 +212,3 @@ Effect nexus 5 400
 Effect nether 5 380
 Effect chaos 5 392
 Effect disenchant 5 372
-

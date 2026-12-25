@@ -64,33 +64,19 @@ One 6 2 26 21
 Feat tint 6
 One 7 2 26 22
 Feat tint 7
-One 8 2 29 3
-Feat none 8
-One 9 2 29 4
-Feat none 9
-One 10 2 29 5
-Feat none 10
-One 11 2 29 6
-Feat none 11
-One 12 2 29 7
-Feat none 12
-One 13 2 29 8
-Feat none 13
-One 14 2 29 27
-Feat none 14
-One 15 2 29 23
-Feat none 15
+One 15 2 10 41
+Feat none 1
 One 16 2 10 38
 Feat none 1
 One 17 2 10 36
 Feat none 1
-One 18 2 10 37
+One 18 2 10 36
 Feat none 1
-One 19 2 10 62
+One 19 2 10 36
 Feat none 1
 One 20 2 10 39
 Feat none 1
-One 21 2 10 40
+One 21 2 10 39
 Feat none 1
 One 22 2 10 35
 Feat none 1
@@ -98,17 +84,17 @@ One 23 2 10 35
 Feat none 1
 One 24 2 10 33
 Feat none 1
-One 25 2 10 57
+One 25 2 10 33
 Feat none 1
-One 26 2 10 58
+One 26 2 10 33
 Feat none 1
-One 27 2 10 60
+One 27 2 10 33
 Feat none 1
 One 28 2 10 61
 Feat none 1
-One 29 2 10 59
+One 29 2 10 61
 Feat none 1
-One 30 2 10 56
+One 30 2 10 61
 Feat none 1
 One 31 2 10 61
 Feat none 1
@@ -162,20 +148,40 @@ One 55 2 26 60
 Feat icon 55
 One 56 0 0
 Feat icon 56
-One 57 2 26 27
+One 57 0 0
 Feat icon 57
-One 58 2 26 27
+One 58 0 0
 Feat icon 58
-One 59 2 26 27
+One 59 0 0
 Feat icon 59
 One 60 2 26 63
 Feat icon 60
-One 61 2 26 27
+One 61 2 26 63
 Feat icon 61
-One 62 2 26 27
+One 62 2 26 63
 Feat icon 62
-One 63 2 26 27
+One 63 2 26 63
 Feat icon 63
+One 64 2 26 27
+Feat icon 64
+One 81 2 29 3
+Feat none 81
+One 82 2 29 4
+Feat none 82
+One 83 2 29 5
+Feat none 83
+One 84 2 29 6
+Feat none 84
+One 85 2 29 7
+Feat none 85
+One 86 2 29 8
+Feat none 86
+One 87 2 29 27
+Feat none 87
+One 88 2 29 23
+Feat none 88
+One 89 2 29 9
+Feat none 89
 
 Group monster
 One 1 2 14 0
@@ -254,7 +260,7 @@ One 73 2 16 26
 One 74 2 20 20
 One 75 2 19 21
 One 76 2 24 0
-One 77 2 7 6
+One 77 2 7 3
 One 78 2 19 14
 One 79 2 18 1
 One 80 2 23 2
@@ -266,12 +272,12 @@ One 85 2 19 6
 One 86 2 20 21
 One 87 2 19 22
 One 88 2 17 89
-One 89 2 7 7
-One 90 2 7 8
-One 91 2 7 9
+One 89 2 7 2
+One 90 2 7 0
+One 91 2 7 1
 One 92 2 17 71
 One 93 2 19 2
-One 94 2 7 10
+One 94 2 7 4
 One 95 2 10 8
 One 96 2 16 19
 One 97 2 19 23
@@ -280,8 +286,8 @@ One 99 2 18 53
 One 100 2 16 36
 One 101 2 19 5
 One 102 2 19 15
-One 103 2 18 18
-One 104 2 22 9
+One 103 2 18 12
+One 104 2 22 13
 One 105 2 17 82
 One 106 2 23 27
 One 107 2 23 22
@@ -291,11 +297,11 @@ One 110 2 24 1
 One 111 2 24 2
 One 112 2 24 3
 One 113 2 18 57
-One 114 2 7 11
+One 114 2 7 4
 One 115 2 22 13
 One 116 2 17 73
 One 117 2 23 62
-One 118 2 7 12
+One 118 2 7 5
 One 119 2 16 37
 One 120 2 21 24
 One 121 2 7 13
@@ -309,7 +315,7 @@ One 128 2 15 2
 One 129 2 15 3
 One 130 2 15 4
 One 131 2 15 5
-One 132 2 20 3
+One 132 2 20 7
 One 133 2 24 4
 One 134 2 19 24
 One 135 2 18 52
@@ -378,8 +384,8 @@ One 197 2 20 38
 One 198 2 18 54
 One 199 2 21 11
 One 200 2 20 14
-One 201 2 16 39
-One 202 2 16 6
+One 201 2 16 36
+One 202 2 16 4
 One 203 2 19 58
 One 204 2 21 1
 One 205 2 21 33
@@ -425,8 +431,8 @@ One 244 2 17 40
 One 245 2 19 45
 One 246 2 16 7
 One 247 2 21 14
-One 248 2 24 15
-One 249 2 24 16
+One 248 2 24 16
+One 249 2 24 15
 One 250 2 19 3
 One 251 2 10 76
 One 252 2 21 36
@@ -459,16 +465,16 @@ One 278 2 21 47
 One 279 2 21 48
 One 280 2 20 23
 One 281 2 20 39
-One 282 2 22 20
+One 282 2 22 21
 One 283 2 20 4
 One 284 2 24 22
 One 285 2 19 57
-One 286 2 18 47
+One 286 2 21 72
 One 287 2 16 16
 One 288 2 23 12
 One 289 2 17 54
 One 290 2 24 23
-One 291 2 22 21
+One 291 2 22 20
 One 292 2 10 11
 One 293 2 21 49
 One 294 2 19 59
@@ -483,11 +489,11 @@ One 302 2 19 36
 One 303 2 7 21
 One 304 2 24 25
 One 305 2 7 22
-One 306 2 16 10
+One 306 2 24 11
 One 307 2 24 26
 One 308 2 20 8
 One 309 2 21 50
-One 310 2 20 24
+One 310 2 20 22
 One 311 2 17 55
 One 312 2 22 27
 One 313 2 8 3
@@ -515,7 +521,7 @@ One 334 2 21 51
 One 335 2 21 52
 One 336 2 7 24
 One 337 2 23 10
-One 338 2 23 55
+One 338 2 23 30
 One 339 2 15 41
 One 340 2 15 42
 One 341 2 15 45
@@ -530,7 +536,7 @@ One 349 2 18 27
 One 350 2 17 56
 One 351 2 18 26
 One 352 2 18 40
-One 353 2 20 40
+One 353 2 20 39
 One 354 2 7 25
 One 355 2 24 31
 One 356 2 23 16
@@ -551,7 +557,7 @@ One 370 2 18 31
 One 371 2 18 39
 One 372 2 15 12
 One 373 2 20 61
-One 374 2 20 7
+One 374 2 20 3
 One 375 2 15 18
 One 376 2 21 34
 One 377 2 23 6
@@ -576,7 +582,7 @@ One 395 2 24 34
 One 396 2 18 25
 One 397 2 18 33
 One 398 2 18 3
-One 399 2 22 24
+One 399 2 22 25
 One 400 2 21 40
 One 401 2 21 41
 One 402 2 15 21
@@ -592,7 +598,7 @@ One 411 2 15 24
 One 412 2 15 25
 One 413 2 19 10
 One 414 2 23 11
-One 415 2 17 58
+One 415 2 17 57
 One 416 2 24 36
 One 417 2 23 19
 One 418 2 16 30
@@ -613,7 +619,7 @@ One 432 2 21 57
 One 433 2 21 16
 One 434 2 19 40
 One 435 2 7 30
-One 436 2 7 31
+One 436 2 7 5
 One 437 2 7 32
 One 438 2 21 35
 One 439 2 20 12
@@ -627,18 +633,18 @@ One 446 2 15 44
 One 447 2 16 31
 One 448 2 16 44
 One 449 2 24 41
-One 450 2 16 9
+One 450 2 16 4
 One 451 2 23 15
 One 452 2 16 32
 One 453 2 24 42
 One 454 2 24 43
-One 455 2 17 57
+One 455 2 17 54
 One 456 2 16 33
 One 457 2 24 44
 One 458 2 16 34
 One 459 2 19 11
-One 460 2 23 5
-One 461 2 20 63
+One 460 2 23 0
+One 461 2 20 61
 One 462 2 15 31
 One 463 2 15 38
 One 464 2 24 45
@@ -681,8 +687,8 @@ One 500 2 21 31
 One 501 2 21 32
 One 502 2 21 44
 One 503 2 21 45
-One 504 2 24 59
-One 505 2 24 60
+One 504 2 19 33
+One 505 2 23 50
 One 506 2 15 32
 One 507 2 22 4
 One 508 2 24 61
@@ -694,37 +700,99 @@ One 513 2 24 65
 One 514 2 24 66
 One 515 2 23 4
 One 516 2 24 67
-One 517 2 22 25
+One 517 2 22 10
 One 518 2 19 62
 One 519 2 15 35
 One 520 2 15 36
 One 521 2 15 37
 One 522 2 24 68
-One 523 2 24 69
+One 523 2 15 31
 One 524 2 23 19
-One 525 2 22 5
+One 525 2 22 1
 One 526 2 22 6
 One 527 2 22 7
 One 528 2 24 70
-One 529 2 24 71
+One 529 2 19 6
 One 530 2 24 72
 One 531 2 19 77
 One 532 2 24 73
-One 533 2 24 74
-One 534 2 24 75
+One 533 2 22 5
+One 534 2 22 1
 One 535 2 24 76
 One 536 2 24 77
-One 537 2 19 44
+One 537 2 19 43
 One 538 2 24 78
 One 539 2 24 79
 One 540 2 24 80
 One 541 2 24 81
-One 542 2 24 82
-One 543 2 24 83
-One 544 2 24 84
+One 542 2 24 70
+One 543 2 18 72
+One 544 2 24 83
 One 545 2 24 85
 One 546 2 17 95
 One 547 2 18 71
+One 548 2 16 26
+One 549 2 18 19
+One 550 2 19 2
+One 551 2 20 0
+One 552 2 22 26
+One 553 2 19 0
+One 554 2 17 69
+One 555 2 15 47
+One 556 2 10 1
+One 557 2 23 18
+One 558 2 23 14
+One 559 2 20 12
+One 560 2 20 12
+One 561 2 20 12
+One 562 2 20 12
+One 563 2 22 28
+One 564 2 22 28
+One 565 2 22 28
+One 566 2 22 28
+One 567 2 16 39
+One 568 2 24 85
+One 569 2 16 39
+One 570 2 24 80
+One 571 2 24 85
+One 572 2 16 33
+One 573 2 16 54
+One 574 2 15 9
+One 575 2 15 14
+One 576 2 15 27
+One 577 2 15 25
+One 578 2 15 28
+One 579 2 15 30
+One 580 2 7 4
+One 581 2 7 5
+One 582 2 7 4
+One 583 2 7 19
+One 584 2 21 16
+One 585 2 21 13
+One 586 2 21 13
+One 587 2 21 17
+One 588 2 19 10
+One 589 2 19 12
+One 590 2 21 65
+One 591 2 21 65
+One 592 2 18 49
+One 593 2 18 46
+One 594 2 24 86
+One 595 2 24 87
+One 596 2 21 41
+One 597 2 21 9
+One 598 2 20 12
+One 599 2 23 26
+One 600 2 20 48
+One 601 2 20 9
+One 602 2 21 72
+One 603 2 18 47
+One 694 2 7 26
+One 695 2 7 26
+One 696 2 7 26
+One 697 2 7 26
+One 698 2 24 11
+One 700 2 24 61
 
 Group object
 One 21 2 5 4
@@ -734,8 +802,6 @@ One 24 2 5 5
 One 25 2 5 6
 One 26 2 5 0
 One 27 2 5 1
-One 28 2 2 0
-One 29 2 2 0
 One 30 2 13 1
 One 31 2 13 14
 One 32 2 13 11
@@ -838,18 +904,16 @@ One 128 2 3 90
 One 129 2 3 29
 One 130 2 3 93
 One 131 2 3 89
-One 170 2 2 0
+One 138 0 10
+One 154 0 24
+One 166 0 10
 One 173 0 3
 One 174 0 4
 One 175 0 6
 One 176 0 1
 One 177 0 2
-One 178 2 2 0
-One 179 2 2 0
 One 180 0 36
 One 181 0 7
-One 182 2 2 0
-One 183 2 2 0
 One 184 0 8
 One 185 0 9
 One 186 0 10
@@ -861,8 +925,6 @@ One 191 0 37
 One 192 0 35
 One 193 0 39
 One 194 0 22
-One 195 2 2 0
-One 196 2 2 0
 One 197 0 28
 One 198 0 40
 One 199 0 41
@@ -871,7 +933,7 @@ One 201 0 34
 One 202 0 24
 One 203 0 21
 One 204 0 38
-One 205 2 2 0
+One 205 0 42
 One 206 0 15
 One 207 0 23
 One 208 0 27
@@ -887,125 +949,85 @@ One 217 0 17
 One 218 0 16
 One 219 0 20
 One 220 0 19
-One 221 0 42
-One 268 2 2 0
-One 293 2 2 0
-One 299 2 2 0
-One 330 2 9 0
-One 331 2 9 1
-One 332 2 9 2
-One 333 2 9 3
-One 334 2 9 9
-One 335 2 9 10
-One 336 2 9 11
-One 337 2 9 12
-One 338 2 10 0
-One 339 2 10 1
-One 340 2 10 2
-One 341 2 10 3
-One 342 2 10 4
-One 343 2 10 5
-One 344 2 10 6
-One 345 2 10 24
-One 346 2 10 26
-One 347 2 10 25
-One 348 2 10 23
-One 349 2 10 22
-One 350 2 2 0
-One 378 2 2 0
-One 379 2 9 4
-One 380 2 9 5
-One 381 2 9 6
-One 382 2 9 7
-One 383 2 9 8
-One 384 2 9 13
-One 385 2 9 14
-One 386 2 9 15
-One 387 2 9 16
-One 388 2 9 17
-One 389 2 10 34
-One 390 2 10 42
-One 391 2 10 43
-One 392 2 10 44
-One 393 2 10 49
-One 394 2 10 50
-One 395 2 10 45
-One 396 2 10 47
-One 397 2 10 46
-One 398 2 10 48
-One 399 2 2 0
-One 400 2 3 59
-One 401 2 3 57
-One 402 2 3 58
-One 403 2 3 60
-One 404 2 3 61
-One 405 2 3 68
-One 406 2 3 64
-One 407 2 3 66
-One 408 2 3 62
-One 409 2 3 63
-One 410 2 3 65
-One 411 2 3 67
-One 412 2 3 69
-One 413 2 2 0
-One 414 2 2 0
-One 423 2 2 0
-One 424 2 2 0
-One 425 2 2 0
-One 426 2 2 0
-One 427 2 2 0
-One 428 2 2 0
-One 429 2 2 0
-One 430 2 2 0
-One 431 2 2 0
-One 432 2 2 0
-One 433 2 2 0
-One 434 2 2 0
-One 435 2 2 0
-One 436 2 2 0
-One 437 2 2 0
-One 438 2 2 0
-One 439 2 2 0
-One 440 2 2 0
-One 441 2 2 0
-One 442 2 2 0
-One 443 2 2 0
-One 444 2 2 0
-One 445 2 2 0
-One 446 2 2 0
-One 447 2 2 0
-One 448 2 2 0
-One 449 2 2 0
-One 450 2 2 0
-One 451 2 2 0
-One 452 2 2 0
-One 453 2 2 0
-One 454 2 2 0
-One 455 2 2 0
-One 456 2 2 0
-One 457 2 2 0
-One 458 2 2 0
-One 459 2 2 0
-One 460 2 2 0
-One 461 2 2 0
-One 462 2 2 0
-One 463 2 2 0
-One 464 2 2 0
-One 465 2 2 0
-One 466 2 2 0
-One 467 2 2 0
-One 468 2 2 0
-One 469 2 2 0
-One 470 2 2 0
-One 471 2 2 0
-One 472 2 2 0
-One 473 2 2 0
-One 474 2 2 0
-One 475 2 2 0
-One 476 2 2 0
-One 477 2 2 0
-One 478 2 2 0
-One 479 2 2 0
+One 263 0 34
+One 276 0 7
+One 288 0 38
+One 308 0 10
+One 311 0 7
+One 312 0 42
+One 318 0 34
+One 321 0 28
+One 322 0 36
+One 327 0 27
+One 328 0 23
+One 335 2 9 0
+One 336 2 9 1
+One 337 2 9 2
+One 338 2 9 3
+One 339 2 9 9
+One 340 2 9 10
+One 341 2 9 11
+One 342 2 9 12
+One 343 2 10 0
+One 344 2 10 1
+One 345 2 10 2
+One 346 2 10 3
+One 347 2 10 4
+One 348 2 10 5
+One 349 2 10 6
+One 350 2 10 24
+One 351 2 10 26
+One 352 2 10 25
+One 353 2 10 23
+One 354 2 10 22
+One 355 0 28
+One 360 0 7
+One 382 2 9 4
+One 383 2 9 5
+One 384 2 9 6
+One 385 2 9 7
+One 386 2 9 8
+One 387 2 9 13
+One 388 2 9 14
+One 389 2 9 15
+One 390 2 9 16
+One 391 2 9 17
+One 392 2 9 27
+One 393 2 9 27
+One 394 2 9 27
+One 395 2 9 27
+One 396 2 9 27
+One 397 2 9 27
+One 398 2 9 27
+One 399 2 9 27
+One 400 2 9 27
+One 401 2 9 27
+One 402 2 9 27
+One 403 2 9 27
+One 404 2 9 27
+One 405 2 9 27
+One 406 2 9 27
+One 407 2 9 27
+One 408 2 9 27
+One 409 2 9 27
+One 410 2 3 57
+One 411 2 3 58
+One 412 2 3 59
+One 413 2 3 60
+One 414 2 3 61
+One 415 2 3 68
+One 416 2 3 64
+One 417 2 3 62
+One 418 2 3 63
+One 419 2 3 66
+One 420 2 3 65
+One 421 2 3 67
+One 422 2 3 69
+One 430 2 13 52
+One 431 2 13 49
+One 432 2 13 51
+One 474 2 13 49
+One 475 2 13 51
 One 480 2 10 7
 One 481 2 10 7
 One 482 2 10 7
@@ -1030,14 +1052,17 @@ One 500 2 10 51
 One 501 2 10 52
 One 502 2 10 53
 One 503 2 8 38
-One 504 2 8 31
+One 504 2 8 38
 One 505 2 8 37
 One 506 2 8 21
 One 507 2 8 21
-One 508 2 8 22
-One 509 2 8 19
-One 510 2 8 20
-One 511 2 8 23
+One 508 2 8 21
+One 509 2 8 21
+One 510 2 8 21
+One 511 2 8 21
+One 512 2 2 0
+One 513 2 8 38
+One 514 2 10 53
 
 Group ball
 Effect arrow 4 70
@@ -1102,4 +1127,3 @@ Effect disenchant 4 44
 Group ammo
 Effect arrow 4 108
 Effect bolt 4 116
-

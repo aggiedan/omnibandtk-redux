@@ -47,66 +47,24 @@ Type bolt
 Group feature
 One 1 2 4 3
 Feat none 1
-One 2 2 4 3
-Feat none 2
-One 3 2 13 1
-Feat none 3
-One 4 2 14 0
+One 4 2 4 6
 Feat none 4
-One 5 2 14 0
+One 5 2 4 7
 Feat none 5
-One 6 2 4 6
+One 6 2 14 0
 Feat none 6
-One 7 2 4 7
+One 7 2 14 0
 Feat none 7
-One 8 2 14 2
+One 8 2 4 6
 Feat none 8
-One 9 2 5 4
+One 9 2 4 7
 Feat none 9
-One 10 2 4 4
+One 10 2 7 0
 Feat none 10
-One 11 2 8 0
+One 11 2 9 0
 Feat none 11
-One 12 2 9 0
+One 12 2 8 0
 Feat none 12
-One 13 2 7 0
-Feat none 13
-One 14 2 11 0
-Feat none 14
-One 15 2 13 0
-Feat none 15
-One 16 2 4 8
-Feat none 16
-One 17 2 5 9
-Feat none 17
-One 18 2 5 9
-Feat none 18
-One 19 2 5 9
-Feat none 19
-One 20 2 6 1
-Feat none 20
-One 21 2 6 1
-Feat none 21
-One 22 2 10 0
-Feat none 22
-One 23 2 10 0
-Feat none 23
-One 24 2 7 1
-Feat none 24
-One 25 2 7 1
-Feat none 25
-One 26 2 7 1
-Feat none 26
-One 27 2 7 1
-Feat none 27
-One 28 2 8 1
-Feat none 28
-One 29 2 8 1
-Feat none 29
-One 30 2 8 1
-Feat none 30
-One 31 2 8 1
-Feat none 31
 One 32 2 14 1
 Feat none 32
 One 33 2 14 1
@@ -171,10 +129,36 @@ One 62 2 4 1
 Feat none 62
 One 63 2 4 1
 Feat none 63
+One 64 2 4 1
+Feat none 64
+One 65 2 4 1
+Feat none 65
+One 84 2 14 2
+Feat none 84
+One 85 2 5 4
+Feat none 85
+One 86 2 4 4
+Feat none 86
+One 87 2 8 0
+Feat none 87
+One 88 2 9 0
+Feat none 88
+One 89 2 7 0
+Feat none 89
+One 90 2 6 2
+Feat none 90
+One 91 2 13 0
+Feat none 91
+One 92 2 6 2
+Feat none 92
 
 Group monster
-One 188 2 0 0
-One 388 2 0 0
+One 143 2 1 0
+One 265 2 0 0
+One 287 2 0 0
+One 303 2 0 0
+One 417 2 0 0
+One 478 2 0 0
 
 Group object
 
@@ -185,4 +169,3 @@ Group bolt
 Group ammo
 Effect arrow 2 0
 Effect bolt 2 0
-

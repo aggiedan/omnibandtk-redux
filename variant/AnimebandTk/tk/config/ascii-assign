@@ -171,9 +171,75 @@ One 62 2 4 1
 Feat none 62
 One 63 2 4 1
 Feat none 63
+One 64 2 4 4
+Feat none 64
+One 65 2 8 1
+Feat none 65
+One 66 2 6 2
+Feat none 66
+One 67 2 7 1
+Feat none 67
+One 68 2 7 1
+Feat none 68
+One 69 2 7 1
+Feat none 69
+One 70 2 7 1
+Feat none 70
+One 71 2 7 1
+Feat none 71
+One 72 2 7 1
+Feat none 72
+One 73 2 7 1
+Feat none 73
+One 74 2 7 1
+Feat none 74
+One 75 2 7 1
+Feat none 75
+One 76 2 7 1
+Feat none 76
+One 77 2 7 1
+Feat none 77
+One 78 2 7 1
+Feat none 78
+One 79 2 7 1
+Feat none 79
+One 80 2 7 1
+Feat none 80
+One 81 2 7 1
+Feat none 81
+One 82 2 7 1
+Feat none 82
+One 83 2 7 1
+Feat none 83
+One 84 2 7 1
+Feat none 84
+One 85 2 7 1
+Feat none 85
+One 86 2 7 1
+Feat none 86
+One 87 2 7 1
+Feat none 87
+One 88 2 7 1
+Feat none 88
+One 89 2 6 0
+Feat none 89
+One 90 2 6 0
+Feat none 90
+One 91 2 9 1
+Feat none 91
+One 92 2 4 3
+Feat none 92
+One 93 2 6 0
+Feat none 93
+One 94 2 6 0
+Feat none 94
+One 99 2 7 1
+Feat none 99
 
 Group monster
-One 188 2 0 0
+One 238 2 0 0
+One 318 2 0 0
+One 382 2 0 0
 One 388 2 0 0
 
 Group object
@@ -185,4 +251,3 @@ Group bolt
 Group ammo
 Effect arrow 2 0
 Effect bolt 2 0
-

@@ -56,7 +56,7 @@ One 19 2 6 27
 Feat none 1
 One 20 2 6 29
 Feat none 1
-One 21 2 6 30
+One 21 2 6 29
 Feat none 1
 One 22 2 6 26
 Feat none 1
@@ -142,9 +142,75 @@ One 62 2 3 18
 Feat icon 62
 One 63 2 3 18
 Feat icon 63
+One 64 2 3 31
+Feat none 64
+One 65 2 3 27
+Feat none 65
+One 66 2 3 32
+Feat none 66
+One 67 2 6 24
+Feat none 1
+One 68 2 6 24
+Feat none 1
+One 69 2 6 24
+Feat none 1
+One 70 2 6 24
+Feat none 1
+One 71 2 6 24
+Feat none 1
+One 72 2 6 24
+Feat none 1
+One 73 2 6 24
+Feat none 1
+One 74 2 6 24
+Feat none 1
+One 75 2 6 24
+Feat none 1
+One 76 2 6 24
+Feat none 1
+One 77 2 6 24
+Feat none 1
+One 78 2 6 24
+Feat none 1
+One 79 2 6 24
+Feat none 1
+One 80 2 6 24
+Feat none 1
+One 81 2 6 24
+Feat none 1
+One 82 2 6 24
+Feat none 1
+One 83 2 6 24
+Feat none 1
+One 84 2 6 24
+Feat none 1
+One 85 2 6 24
+Feat none 1
+One 86 2 6 24
+Feat none 1
+One 87 2 6 49
+Feat none 1
+One 88 2 6 49
+Feat none 1
+One 89 2 3 15
+Feat icon 89
+One 90 2 6 111
+Feat none 1
+One 91 2 3 15
+Feat icon 91
+One 92 2 3 15
+Feat icon 92
+One 93 2 3 15
+Feat icon 93
+One 94 2 3 15
+Feat icon 94
+One 99 2 6 49
+Feat none 1
 
 Group monster
-One 188 2 0 0
+One 238 2 0 0
+One 318 2 0 0
+One 382 2 0 0
 One 388 2 0 0
 
 Group object
@@ -212,4 +278,3 @@ Effect disenchant 6 372
 Group ammo
 Effect arrow 2 0
 Effect bolt 2 0
-

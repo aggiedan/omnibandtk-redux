@@ -79,33 +79,33 @@ One 16 2 4 8
 Feat none 16
 One 17 2 5 9
 Feat none 17
-One 18 2 5 9
+One 18 2 7 1
 Feat none 18
-One 19 2 5 9
+One 19 2 10 0
 Feat none 19
-One 20 2 6 1
+One 20 2 8 1
 Feat none 20
 One 21 2 6 1
 Feat none 21
-One 22 2 10 0
+One 22 2 7 1
 Feat none 22
-One 23 2 10 0
+One 23 2 14 4
 Feat none 23
-One 24 2 7 1
+One 24 2 6 1
 Feat none 24
-One 25 2 7 1
+One 25 2 12 8
 Feat none 25
-One 26 2 7 1
+One 26 2 12 8
 Feat none 26
-One 27 2 7 1
+One 27 2 12 8
 Feat none 27
-One 28 2 8 1
+One 28 2 12 8
 Feat none 28
-One 29 2 8 1
+One 29 2 12 8
 Feat none 29
-One 30 2 8 1
+One 30 2 12 8
 Feat none 30
-One 31 2 8 1
+One 31 2 12 8
 Feat none 31
 One 32 2 14 1
 Feat none 32
@@ -173,7 +173,11 @@ One 63 2 4 1
 Feat none 63
 
 Group monster
+One 138 2 1 0
 One 188 2 0 0
+One 238 2 0 0
+One 318 2 0 0
+One 382 2 0 0
 One 388 2 0 0
 
 Group object
@@ -185,4 +189,3 @@ Group bolt
 Group ammo
 Effect arrow 2 0
 Effect bolt 2 0
-

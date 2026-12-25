@@ -64,33 +64,19 @@ One 6 2 26 18
 Feat tint 6
 One 7 2 26 19
 Feat tint 7
-One 8 2 29 3
-Feat none 8
-One 9 2 29 4
-Feat none 9
-One 10 2 29 5
-Feat none 10
-One 11 2 29 6
-Feat none 11
-One 12 2 29 7
-Feat none 12
-One 13 2 29 8
-Feat none 13
-One 14 2 29 27
-Feat none 14
-One 15 2 29 23
-Feat none 15
+One 15 2 10 41
+Feat none 1
 One 16 2 10 38
 Feat none 1
 One 17 2 10 36
 Feat none 1
-One 18 2 10 37
+One 18 2 10 36
 Feat none 1
-One 19 2 10 62
+One 19 2 10 36
 Feat none 1
 One 20 2 10 39
 Feat none 1
-One 21 2 10 40
+One 21 2 10 39
 Feat none 1
 One 22 2 10 35
 Feat none 1
@@ -98,17 +84,17 @@ One 23 2 10 35
 Feat none 1
 One 24 2 10 33
 Feat none 1
-One 25 2 10 57
+One 25 2 10 33
 Feat none 1
-One 26 2 10 58
+One 26 2 10 33
 Feat none 1
-One 27 2 10 60
+One 27 2 10 33
 Feat none 1
 One 28 2 10 61
 Feat none 1
-One 29 2 10 59
+One 29 2 10 61
 Feat none 1
-One 30 2 10 56
+One 30 2 10 61
 Feat none 1
 One 31 2 10 61
 Feat none 1
@@ -162,23 +148,47 @@ One 55 2 26 60
 Feat icon 55
 One 56 0 0
 Feat icon 56
-One 57 2 26 27
+One 57 0 0
 Feat icon 57
-One 58 2 26 27
+One 58 0 0
 Feat icon 58
-One 59 2 26 27
+One 59 0 0
 Feat icon 59
 One 60 2 26 66
 Feat icon 60
-One 61 2 26 27
+One 61 2 26 66
 Feat icon 61
-One 62 2 26 27
+One 62 2 26 66
 Feat icon 62
-One 63 2 26 27
+One 63 2 26 66
 Feat icon 63
+One 64 2 26 27
+Feat icon 64
+One 81 2 29 3
+Feat none 81
+One 82 2 29 4
+Feat none 82
+One 83 2 29 5
+Feat none 83
+One 84 2 29 6
+Feat none 84
+One 85 2 29 7
+Feat none 85
+One 86 2 29 8
+Feat none 86
+One 87 2 29 27
+Feat none 87
+One 88 2 29 23
+Feat none 88
+One 89 2 29 9
+Feat none 89
 
 Group monster
+One 138 2 1 0
 One 188 2 0 0
+One 238 2 0 0
+One 318 2 0 0
+One 382 2 0 0
 One 388 2 0 0
 
 Group object
@@ -246,4 +256,3 @@ Effect disenchant 4 44
 Group ammo
 Effect arrow 2 0
 Effect bolt 2 0
-

@@ -17,134 +17,78 @@ Type ascii
 Group feature
 One 1 2 3 0
 Feat icon 1
-One 2 2 3 0
-Feat icon 1
-One 3 2 5 31
-Feat none 1
+One 2 3 1
+Feat none 2
+One 3 3 0
+Feat none 3
 One 4 0 1
 Feat icon 1
 One 5 0 1
 Feat icon 1
-One 6 3 1
-Feat none 6
-One 7 3 0
-Feat none 7
-One 8 2 4 24
-Feat none 8
-One 9 2 4 25
-Feat none 9
-One 10 2 4 26
-Feat none 10
-One 11 2 4 27
-Feat none 11
-One 12 2 4 28
-Feat none 12
-One 13 2 4 29
-Feat none 13
-One 14 2 4 30
-Feat none 14
-One 15 2 4 31
-Feat none 15
-One 16 2 5 28
-Feat none 1
-One 17 2 5 27
-Feat none 1
-One 18 2 5 27
-Feat none 1
-One 19 2 5 27
-Feat none 1
-One 20 2 5 29
-Feat none 1
-One 21 2 5 30
-Feat none 1
-One 22 2 5 26
-Feat none 1
-One 23 2 5 26
-Feat none 1
-One 24 2 5 24
-Feat none 1
-One 25 2 5 24
-Feat none 1
-One 26 2 5 24
-Feat none 1
-One 27 2 5 24
-Feat none 1
-One 28 2 5 25
-Feat none 1
-One 29 2 5 25
-Feat none 1
-One 30 2 5 25
-Feat none 1
-One 31 2 5 25
-Feat none 1
-One 32 0 0
+One 6 0 0
 Feat icon 1
-One 33 0 0
-Feat icon 1
-One 34 0 0
-Feat icon 1
-One 35 0 0
-Feat icon 1
-One 36 0 0
-Feat icon 1
-One 37 0 0
-Feat icon 1
-One 38 0 0
-Feat icon 1
-One 39 0 0
-Feat icon 1
-One 40 0 0
-Feat icon 1
-One 41 0 0
-Feat icon 1
-One 42 0 0
-Feat icon 1
-One 43 0 0
-Feat icon 1
-One 44 0 0
-Feat icon 1
-One 45 0 0
-Feat icon 1
-One 46 0 0
-Feat icon 1
-One 47 0 0
-Feat icon 1
-One 48 2 3 4
-Feat icon 48
-One 49 2 3 16
-Feat icon 49
-One 50 0 2
-Feat icon 50
-One 51 0 2
-Feat icon 51
-One 52 0 2
-Feat icon 52
-One 53 0 2
-Feat icon 53
-One 54 3 2
-Feat tint 54
-One 55 3 2
-Feat tint 55
-One 56 2 3 4
-Feat icon 56
-One 57 0 3
-Feat icon 57
-One 58 2 3 4
-Feat icon 58
-One 59 2 3 4
-Feat icon 59
-One 60 2 3 4
-Feat icon 60
-One 61 2 3 4
-Feat icon 61
-One 62 2 3 4
-Feat icon 62
-One 63 2 3 4
-Feat icon 63
+One 7 2 4 48
+Feat icon 7
+One 8 2 4 48
+Feat icon 8
+One 16 2 3 4
+Feat icon 16
+One 17 2 3 16
+Feat icon 17
+One 18 0 2
+Feat icon 18
+One 19 0 2
+Feat icon 19
+One 20 0 2
+Feat icon 20
+One 21 0 2
+Feat icon 21
+One 22 3 2
+Feat tint 22
+One 23 3 2
+Feat tint 23
+One 24 2 3 4
+Feat icon 24
+One 25 2 3 4
+Feat icon 25
+One 26 2 3 4
+Feat icon 26
+One 27 2 3 4
+Feat icon 27
+One 28 2 3 4
+Feat icon 28
+One 29 2 3 4
+Feat icon 29
+One 30 2 3 4
+Feat icon 30
+One 31 2 3 4
+Feat icon 31
+One 32 2 4 24
+Feat none 32
+One 33 2 4 25
+Feat none 33
+One 34 2 4 26
+Feat none 34
+One 35 2 4 27
+Feat none 35
+One 36 2 4 28
+Feat none 36
+One 37 2 4 29
+Feat none 37
+One 38 2 4 30
+Feat none 38
+One 39 2 4 31
+Feat none 39
+One 40 2 4 32
+Feat none 40
 
 Group monster
-One 188 2 0 0
-One 388 2 0 0
+One 222 2 0 0
+One 264 2 0 0
+One 383 2 0 0
+One 385 2 0 0
+One 389 2 0 0
+One 456 2 0 0
 
 Group object
 
@@ -207,4 +151,3 @@ Effect nexus 5 400
 Effect nether 5 380
 Effect chaos 5 392
 Effect disenchant 5 372
-

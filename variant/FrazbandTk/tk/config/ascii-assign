@@ -123,34 +123,6 @@ One 32 2 18 2
 Feat none 32
 One 33 2 4 1
 Feat none 33
-One 34 2 18 2
-Feat none 34
-One 35 2 18 2
-Feat none 35
-One 36 2 18 2
-Feat none 36
-One 37 2 18 2
-Feat none 37
-One 38 2 18 2
-Feat none 38
-One 39 2 18 2
-Feat none 39
-One 40 2 18 2
-Feat none 40
-One 41 2 18 2
-Feat none 41
-One 42 2 18 2
-Feat none 42
-One 43 2 18 2
-Feat none 43
-One 44 2 18 2
-Feat none 44
-One 45 2 18 2
-Feat none 45
-One 46 2 18 2
-Feat none 46
-One 47 2 18 2
-Feat none 47
 One 48 2 4 1
 Feat none 48
 One 49 2 4 7
@@ -189,13 +161,13 @@ One 65 2 4 3
 Feat none 65
 One 66 2 17 1
 Feat none 66
-One 67 2 9 1
+One 67 2 17 1
 Feat none 67
 One 68 2 17 1
 Feat none 68
-One 69 2 9 1
+One 69 2 17 1
 Feat none 69
-One 70 2 12 3
+One 70 2 17 1
 Feat none 70
 One 71 2 12 3
 Feat none 71
@@ -263,22 +235,6 @@ One 102 2 4 1
 Feat none 102
 One 103 2 4 1
 Feat none 103
-One 104 2 2 0
-Feat none 104
-One 105 2 2 0
-Feat none 105
-One 106 2 2 0
-Feat none 106
-One 107 2 2 0
-Feat none 107
-One 108 2 2 0
-Feat none 108
-One 109 2 2 0
-Feat none 109
-One 110 2 2 0
-Feat none 110
-One 111 2 2 0
-Feat none 111
 One 112 2 4 1
 Feat none 112
 One 113 2 17 0
@@ -287,30 +243,6 @@ One 114 2 17 0
 Feat none 114
 One 115 2 16 0
 Feat none 115
-One 116 2 2 0
-Feat none 116
-One 117 2 2 0
-Feat none 117
-One 118 2 2 0
-Feat none 118
-One 119 2 2 0
-Feat none 119
-One 120 2 2 0
-Feat none 120
-One 121 2 2 0
-Feat none 121
-One 122 2 2 0
-Feat none 122
-One 123 2 2 0
-Feat none 123
-One 124 2 2 0
-Feat none 124
-One 125 2 2 0
-Feat none 125
-One 126 2 2 0
-Feat none 126
-One 127 2 2 0
-Feat none 127
 One 128 2 16 0
 Feat none 128
 One 129 2 16 0
@@ -331,59 +263,20 @@ One 136 2 17 0
 Feat none 136
 One 137 2 17 0
 Feat none 137
-One 138 2 13 0
-Feat none 138
-One 139 2 10 1
-Feat none 139
-One 140 2 4 4
-Feat none 140
-One 141 2 17 2
-Feat none 141
-One 142 2 17 2
-Feat none 142
-One 143 2 17 2
-Feat none 143
-One 144 2 17 2
-Feat none 144
-One 145 2 17 2
-Feat none 145
-One 146 2 17 2
-Feat none 146
-One 147 2 17 2
-Feat none 147
-One 148 2 17 2
-Feat none 148
-One 149 2 17 2
-Feat none 149
-One 150 2 17 2
-Feat none 150
-One 151 2 17 2
-Feat none 151
-One 152 2 17 2
-Feat none 152
-One 153 2 17 2
-Feat none 153
-One 154 2 17 2
-Feat none 154
-One 155 2 17 2
-Feat none 155
-One 156 2 17 2
-Feat none 156
-One 157 2 17 2
-Feat none 157
-One 158 2 17 2
-Feat none 158
-One 159 2 17 2
-Feat none 159
 
 Group monster
 One 144 2 1 0
+One 182 2 1 0
 One 247 2 0 0
 One 333 2 0 0
+One 337 2 0 0
 One 393 2 0 0
+One 464 2 0 0
+One 559 2 0 0
 One 565 2 0 0
 One 567 2 0 0
-One 868 2 0 0
+One 845 2 0 0
+One 848 2 0 0
 
 Group object
 
@@ -394,4 +287,3 @@ Group bolt
 Group ammo
 Effect arrow 2 0
 Effect bolt 2 0
-

@@ -75,8 +75,8 @@
    - [x] Update `src/common/setting.c` to use `TNB_OPT_STYLE`, a single unified `tnb_compat_defaults[]` table, and dynamic on-demand auto-registration in `Setting_FromObj()` instead of per-variant `*_compat[]` tables
    - [x] Consolidate shared LDLBorg scaffold boilerplate (`src/common/borg_probe.h` and `src/common/borg_ldl_core.h`, eliminating 17 duplicate `borg_probe.h` copies and shrinking 16 variant `borg_*.c` files to thin macro adapters; defer wiring LDLBorg on new ports until after playtesting)
 2. **Tileset Assignment Audit & Remapping (13 Phase-3 Ports):**
-   - [ ] Add a `*-assign` vs. `r_info`/`k_info`/`f_info` index-drift checker (and name-based auto-mapper) to `scripts/import_variant.py --audit-hooks`
-   - [ ] Remap copied vanilla `*-assign` tilesets for divergent variants first (`SteambandTk`, `SangbandTk`, `EyAngbandTk`, `AnimebandTk`, `DiscbandTk`, `GumbandTk`, `DrangbandTk`, `PsiAngbandTk`, `FrazbandTk`), then verify close drop-ins (`AngbandTk-2.8.3`, `D11AngbandTk`, `EasybandTk`)
+   - [x] Add a `*-assign` vs. `r_info`/`k_info`/`f_info` (and `monster`/`object`/`terrain`) index-drift checker and multi-donor name/symbol auto-mapper (`--audit-tiles` / `--remap-tiles`) to `scripts/import_variant.py` (integrated into `--audit-hooks`)
+   - [x] Remap copied vanilla `*-assign` tilesets across all 11 divergent Phase-3 ports (`SteambandTk`, `SangbandTk`, `EyAngbandTk`, `EasybandTk`, `GumbandTk`, `AnimebandTk`, `DiscbandTk`, `DrangbandTk`, `PsiAngbandTk`, `FrazbandTk`, `D11AngbandTk`) and verify `AngbandTk-2.8.3` (`0` drifted/stale) + 18/18 smoke tests PASS
 3. **Deepen Automated Verification (`scripts/smoke_test.ps1`):**
    - [ ] Upgrade headless smoke tests from startup/exit-only to a full **birth → move/step → save → reload → character dump** cycle per variant (catching cave dimension, savefile parser, option, and birth bugs automatically)
 4. **Structured Playtest Pass Across All 18 Variants:**

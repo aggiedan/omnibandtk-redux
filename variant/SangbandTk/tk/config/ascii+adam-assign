@@ -18,66 +18,24 @@ Type ascii
 Group feature
 One 1 2 3 0
 Feat icon 1
-One 2 2 3 0
-Feat icon 2
-One 3 2 6 31
+One 4 2 6 22
 Feat none 1
-One 4 2 3 22
+One 5 2 6 27
 Feat none 1
-One 5 2 3 23
+One 6 2 3 22
 Feat none 1
-One 6 2 6 22
+One 7 2 3 23
 Feat none 1
-One 7 2 6 23
+One 8 2 6 22
 Feat none 1
-One 8 2 3 24
-Feat none 8
-One 9 2 3 25
-Feat none 9
-One 10 2 3 26
-Feat none 10
-One 11 2 3 27
-Feat none 11
-One 12 2 3 28
-Feat none 12
-One 13 2 3 29
-Feat none 13
-One 14 2 3 30
-Feat none 14
-One 15 2 3 31
-Feat none 15
-One 16 2 6 28
+One 9 2 6 23
 Feat none 1
-One 17 2 6 27
-Feat none 1
-One 18 2 6 27
-Feat none 1
-One 19 2 6 27
-Feat none 1
-One 20 2 6 29
-Feat none 1
-One 21 2 6 30
-Feat none 1
-One 22 2 6 26
-Feat none 1
-One 23 2 6 26
-Feat none 1
-One 24 2 6 24
-Feat none 1
-One 25 2 6 24
-Feat none 1
-One 26 2 6 24
-Feat none 1
-One 27 2 6 24
-Feat none 1
-One 28 2 6 25
-Feat none 1
-One 29 2 6 25
-Feat none 1
-One 30 2 6 25
-Feat none 1
-One 31 2 6 25
-Feat none 1
+One 10 2 3 59
+Feat icon 10
+One 11 2 3 48
+Feat icon 11
+One 12 2 3 39
+Feat icon 12
 One 32 2 3 21
 Feat none 1
 One 33 2 3 21
@@ -142,10 +100,36 @@ One 62 2 3 18
 Feat icon 62
 One 63 2 3 18
 Feat icon 63
+One 64 2 3 3
+Feat icon 64
+One 65 2 3 3
+Feat icon 65
+One 84 2 3 24
+Feat none 84
+One 85 2 3 25
+Feat none 85
+One 86 2 3 26
+Feat none 86
+One 87 2 3 27
+Feat none 87
+One 88 2 3 28
+Feat none 88
+One 89 2 3 29
+Feat none 89
+One 90 2 3 32
+Feat none 90
+One 91 2 3 31
+Feat none 91
+One 92 2 3 31
+Feat none 92
 
 Group monster
-One 188 2 0 0
-One 388 2 0 0
+One 143 2 1 0
+One 265 2 0 0
+One 287 2 0 0
+One 303 2 0 0
+One 417 2 0 0
+One 478 2 0 0
 
 Group object
 
@@ -212,4 +196,3 @@ Effect disenchant 6 372
 Group ammo
 Effect arrow 2 0
 Effect bolt 2 0
-

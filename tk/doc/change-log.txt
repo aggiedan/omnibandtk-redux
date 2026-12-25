@@ -3223,3 +3223,13 @@ into tnb_sound_bridge() and shared adapter helpers into src/common/util-tnb.c
 of borg_probe.h plus 16 modular LDLBorg sources into src/common/borg_probe.h
 and src/common/borg_ldl_core.h.
 .stop
+
+.date Fri Dec 25 10:20:00 -0600 2026
+.type fix
+Added tileset index-drift auditing (--audit-tiles) and multi-donor name/symbol
+remapping (--remap-tiles) to scripts/import_variant.py and remapped all
+*-assign tileset files across 11 Phase-3 variants (SteambandTk, SangbandTk,
+EyAngbandTk, EasybandTk, GumbandTk, AnimebandTk, DiscbandTk, DrangbandTk,
+PsiAngbandTk, FrazbandTk, D11AngbandTk), eliminating 1,160+ out-of-range
+indices and thousands of drifted monster/object/feature sprite assignments.
+.stop

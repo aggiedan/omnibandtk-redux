@@ -29,22 +29,8 @@ One 6 3 1
 Feat none 6
 One 7 3 0
 Feat none 7
-One 8 2 4 24
-Feat none 8
-One 9 2 4 25
-Feat none 9
-One 10 2 4 26
-Feat none 10
-One 11 2 4 27
-Feat none 11
-One 12 2 4 28
-Feat none 12
-One 13 2 4 29
-Feat none 13
-One 14 2 4 30
-Feat none 14
-One 15 2 4 31
-Feat none 15
+One 15 2 5 31
+Feat none 1
 One 16 2 5 28
 Feat none 1
 One 17 2 5 27
@@ -55,7 +41,7 @@ One 19 2 5 27
 Feat none 1
 One 20 2 5 29
 Feat none 1
-One 21 2 5 30
+One 21 2 5 29
 Feat none 1
 One 22 2 5 26
 Feat none 1
@@ -127,7 +113,7 @@ One 55 3 2
 Feat tint 55
 One 56 2 3 4
 Feat icon 56
-One 57 0 3
+One 57 2 3 4
 Feat icon 57
 One 58 2 3 4
 Feat icon 58
@@ -141,9 +127,34 @@ One 62 2 3 4
 Feat icon 62
 One 63 2 3 4
 Feat icon 63
+One 64 2 4 51
+Feat icon 64
+One 81 2 4 24
+Feat none 81
+One 82 2 4 25
+Feat none 82
+One 83 2 4 26
+Feat none 83
+One 84 2 4 27
+Feat none 84
+One 85 2 4 28
+Feat none 85
+One 86 2 4 29
+Feat none 86
+One 87 2 4 30
+Feat none 87
+One 88 2 4 31
+Feat none 88
+One 89 2 4 32
+Feat none 89
 
 Group monster
+One 138 2 1 0
 One 188 2 0 0
+One 238 2 0 0
+One 318 2 0 0
+One 325 2 0 0
+One 382 2 0 0
 One 388 2 0 0
 
 Group object
@@ -207,4 +218,3 @@ Effect nexus 5 400
 Effect nether 5 380
 Effect chaos 5 392
 Effect disenchant 5 372
-

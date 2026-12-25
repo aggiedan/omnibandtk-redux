@@ -5,6 +5,10 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Tileset Assignment Audit & Remapping (11 Phase-3 Ports)
+- Added `--audit-tiles` and `--remap-tiles` (plus `--all` support and `--audit-hooks` integration) to `scripts/import_variant.py`, parsing both `terrain`/`object`/`monster.txt` and `f_info`/`k_info`/`r_info.txt` (including `EasybandTk`'s auto-incrementing `N:<name>` and `G:::w` colon-symbol syntax) against a 6-donor canonical sprite atlas (`AngbandTk`, `ZAngbandTk`, `ZAngbandTk-2.4.0`, `KAngbandTk`, `OAngbandTk`, `CthAngbandTk`).
+- Remapped all `*-assign` tileset files (`dg32`, `dg32+iso`, `adam`, `adam+orig`, `original32`, `ascii*`) across 11 Phase-3 variants (`SteambandTk`, `SangbandTk`, `EyAngbandTk`, `EasybandTk`, `GumbandTk`, `AnimebandTk`, `DiscbandTk`, `DrangbandTk`, `PsiAngbandTk`, `FrazbandTk`, `D11AngbandTk`), eliminating 1,160+ out-of-range entries and thousands of drifted/stale monster, object, and feature sprite collisions (e.g., swapped staircases in `SteambandTk`/`EyAngbandTk`/`SangbandTk`, shifted monster tables in `EasybandTk`/`GumbandTk`/`SangbandTk`/`EyAngbandTk`), and verified `AngbandTk-2.8.3` (`0` drifted/stale) and 18/18 smoke tests PASS.
+
 ### Capability-Based Frontend Refactor & Shared LDLBorg Core
 - **Per-Variant Capability Config (`tnb-config.h` + `src/common/tnb-config-defaults.h`):**
   - Added explicit `variant/<Name>/src/tnb-config.h` capability headers for all 18 variants and centralized defaults in `src/common/tnb-config-defaults.h`, replacing 56 compound `#if defined(...)` variant-name chains across 15 `src/common/*.c` files with capability macros (`TNB_HAS_BUILDINGS`, `TNB_HAS_Z_SUBSYSTEMS`, `TNB_HAS_Z262_AREA`, `TNB_HAS_SKILLS`, `TNB_SOUND_1ARG`, `TNB_OPT_STYLE`, etc.) and converting ~60 monster-flag guards in `r_info.c` / `mon_memory.c` to `#ifdef RF*`.
