@@ -1203,6 +1203,17 @@ resist light, and wield unpredictable powers."
 high dexterity, stealth, and searching skill. Resistant to poison, they can\
 dance with unexpected results when cornered, kupo!"
 
+::msgcat::mcset $loc D_Sentai\
+"Sentais are balanced heroes who excel in ranged combat with extra shots\
+and are adept at piloting mechas. By taunting and posing in battle they\
+build meter to unleash special powers like Pyrotechnics, Heroism, Giant\
+Swing, and Summon Mecha, though they dramatically spark for double damage\
+when struck."
+::msgcat::mcset $loc D_Cosplayer\
+"Cosplayers start with weak base stats, but require only half the usual\
+experience to advance. By crafting and wearing monster Costumes (using\
+the 'U' command), they mimic creatures to gain their abilities, while also\
+enjoying improved pseudo-ID and mecha piloting skill."
 ::msgcat::mcset $loc D_Student\
 "A Student is a magical class that starts weak in combat and general skills\
 but grows tremendously powerful later on. Using Charisma-based mana,\
@@ -1306,22 +1317,23 @@ if {[variant EYANGBANDTK]} {
 
 if {[variant DRANGBANDTK]} {
 ::msgcat::mcset $loc D_Pixie "Small, agile, and magically inclined, with natural stealth and levitation."
-::msgcat::mcset $loc {D_Crystal Dragon} "A shimmering dragon with crystalline scales, shard breath, and six ring slots instead of armor."
-::msgcat::mcset $loc {D_Copper Dragon} "A clever metallic dragon with copper scales, acid breath, and six ring slots instead of armor."
-::msgcat::mcset $loc {D_Bronze Dragon} "A stalwart metallic dragon with bronze scales, confusion breath, and six ring slots instead of armor."
-::msgcat::mcset $loc {D_Gold Dragon} "A radiant dragon with golden scales, sound breath, and six ring slots instead of armor."
-::msgcat::mcset $loc {D_Pseudo Dragon} "A small, nimble dragon with flight, magical breath attacks, and six ring slots instead of armor."
-::msgcat::mcset $loc {D_Multi-Hued Dragon} "A legendary chromatic dragon wielding elemental breaths and six ring slots instead of armor."
-::msgcat::mcset $loc {D_Red Dragon} "A fierce dragon with crimson scales, fiery breath, and six ring slots instead of armor."
-::msgcat::mcset $loc {D_White Dragon} "A frost-scaled dragon with chilling cold breath and six ring slots instead of armor."
-::msgcat::mcset $loc {D_Blue Dragon} "A storm-scaled dragon with crackling lightning breath and six ring slots instead of armor."
-::msgcat::mcset $loc {D_Green Dragon} "A venomous dragon with emerald scales, toxic poison breath, and six ring slots instead of armor."
+::msgcat::mcset $loc D_Yeek "A puny and embarrassing race. Yeeks are weak, ugly, and unintelligent, but they are quick to learn and fight best in large groups."
+::msgcat::mcset $loc D_Crystal*Dragon "A shimmering dragon with crystalline scales, shard breath, and six ring slots instead of armor."
+::msgcat::mcset $loc D_Copper*Dragon "A clever metallic dragon with copper scales, acid breath, and six ring slots instead of armor."
+::msgcat::mcset $loc D_Bronze*Dragon "A stalwart metallic dragon with bronze scales, confusion breath, and six ring slots instead of armor."
+::msgcat::mcset $loc D_Gold*Dragon "A radiant dragon with golden scales, sound breath, and six ring slots instead of armor."
+::msgcat::mcset $loc D_Pseudo*Dragon "A small, nimble dragon with flight, magical breath attacks, and six ring slots instead of armor."
+::msgcat::mcset $loc D_Multi-Hued*Dragon "A legendary chromatic dragon wielding elemental breaths and six ring slots instead of armor."
+::msgcat::mcset $loc D_Red*Dragon "A fierce dragon with crimson scales, fiery breath, and six ring slots instead of armor."
+::msgcat::mcset $loc D_White*Dragon "A frost-scaled dragon with chilling cold breath and six ring slots instead of armor."
+::msgcat::mcset $loc D_Blue*Dragon "A storm-scaled dragon with crackling lightning breath and six ring slots instead of armor."
+::msgcat::mcset $loc D_Green*Dragon "A venomous dragon with emerald scales, toxic poison breath, and six ring slots instead of armor."
 ::msgcat::mcset $loc D_Wizard "An arcane spellcaster with deep mastery of magic and powerful offensive spells."
 }
 
 if {[variant GUMBANDTK]} {
 ::msgcat::mcset $loc D_Eldren "Eldren are the ancient and wise guardians of the land."
-::msgcat::mcset $loc {D_Oager Uv} "Oager Uv are fierce and powerful beings of the wild."
+::msgcat::mcset $loc D_Oager*Uv "Oager Uv are fierce and powerful beings of the wild."
 ::msgcat::mcset $loc D_Nhadragh "Nhadragh are cunning and elusive tricksters of the night."
 ::msgcat::mcset $loc D_Catfolk "Catfolk are agile and stealthy hunters of the forest."
 ::msgcat::mcset $loc D_Sidhi "Sidhi are graceful and ethereal beings of arcane power."
@@ -1355,9 +1367,9 @@ if {[variant STEAMBANDTK]} {
 ::msgcat::mcset $loc D_Scandinavian "Hardy and resilient northerners with great vigor and a fearless spirit of exploration."
 ::msgcat::mcset $loc D_Arabic "Masters of trade, astronomy, and lore with sharp intellect and graceful agility."
 ::msgcat::mcset $loc D_Brownie "Small, nimble household spirits with a love for mischief and a natural knack for tinkering."
-::msgcat::mcset $loc {D_Daoine Sidhe} "Noble, otherworldly fae with deep arcane affinity and timeless grace."
-::msgcat::mcset $loc {D_Seelie Fae} "Graceful and ethereal creatures of light and beauty closely attuned to the natural world."
-::msgcat::mcset $loc {D_Unseelie Fae} "Mysterious and unpredictable creatures of shadow drawn to chaos and dark magic."
+::msgcat::mcset $loc D_Daoine*Sidhe "Noble, otherworldly fae with deep arcane affinity and timeless grace."
+::msgcat::mcset $loc D_Seelie*Fae "Graceful and ethereal creatures of light and beauty closely attuned to the natural world."
+::msgcat::mcset $loc D_Unseelie*Fae "Mysterious and unpredictable creatures of shadow drawn to chaos and dark magic."
 ::msgcat::mcset $loc D_Automaton "Clockwork mechanical beings built for precision, endurance, and tireless service."
 ::msgcat::mcset $loc D_Steam-Mecha "Heavy steam-powered cybernetic constructs outfitted with interchangeable mechanical limbs."
 ::msgcat::mcset $loc D_Djinn "Elemental spirits of smoke and fire wielding potent magic and boundless freedom."
@@ -1367,13 +1379,15 @@ if {[variant STEAMBANDTK]} {
 ::msgcat::mcset $loc D_Troll "Massive, regenerating brutes built for sheer survival in the deepest caverns."
 ::msgcat::mcset $loc D_Ghost "Spectral remnants of the past able to pass through solid walls and chill the living."
 ::msgcat::mcset $loc D_Goblin "Small, sly, and mischievous subterranean dwellers who thrive in darkness and trickery."
-::msgcat::mcset $loc {D_Old One} "Ancient, inscrutable beings of cosmic knowledge and terrible eldritch power."
+::msgcat::mcset $loc D_Old*One "Ancient, inscrutable beings of cosmic knowledge and terrible eldritch power."
+::msgcat::mcset $loc Dashing*Hussar "Dashing Hussar"
+::msgcat::mcset $loc D_Adventurer "Adventurers are thrill-seeking all-around fighters with superior physical attributes and unmatched combat skill. They can specialize in a weapon class, blaze trails with keen searching, or train in toughness and stealth to resist the elements."
 ::msgcat::mcset $loc D_Officer "Disciplined and honorable soldiers trained in firearms, tactics, and battlefield leadership."
 ::msgcat::mcset $loc D_Aesthete "Refined and cultured arcanists who channel beauty, philosophy, and esoteric magic."
 ::msgcat::mcset $loc D_Engineer "Practical and industrious inventors who master steamware, mechanisms, and clockwork devices."
 ::msgcat::mcset $loc D_Medium "Sensitive mystics attuned to the spirit world, mental powers, and psychic communion."
-::msgcat::mcset $loc {D_Dashing Hussar} "Bold, charismatic cavalrymen who charge fearlessly into danger with saber and pistol."
-::msgcat::mcset $loc {D_Gentleman/Lady} "Refined Victorian socialites combining charm, worldly education, and versatile skills."
+::msgcat::mcset $loc D_Dashing*Hussar "Bold, charismatic cavalrymen who charge fearlessly into danger with saber and pistol."
+::msgcat::mcset $loc D_Gentleman/Lady "Refined Victorian socialites combining charm, worldly education, and versatile skills."
 ::msgcat::mcset $loc D_Naturalist "Observant field scientists who study monsters, flora, and survival in the wild unknown."
 }
 
@@ -1383,6 +1397,7 @@ if {[variant EASYBANDTK]} {
 }
 
 if {[variant PSIANGBANDTK]} {
+::msgcat::mcset $loc D_Kobold "Kobolds are small, dog-headed subterranean humanoids with exceptional infravision and intrinsic resistance to poison. Nimble and sturdy despite their low intelligence, small hit dice, and mistrust in town, they make capable warriors, rangers, rogues, or priests."
 ::msgcat::mcset $loc D_Psionicist "A master of mental disciplines who channels psionic foci for telepathy, telekinesis, psychoportation, and metapsionics."
 }
 

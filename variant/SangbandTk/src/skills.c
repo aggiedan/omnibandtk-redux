@@ -17,6 +17,22 @@
 
 #include "angband.h"
 
+#ifdef SANGBANDTK
+extern bool sang_tk_confirm(cptr msg);
+extern char sang_tk_choose_realm(bool cannot_magic, bool cannot_prayers);
+extern void sang_tk_do_cmd_skills(void);
+#ifdef ALLOW_BORG
+extern char (*inkey_hack)(int flush_first);
+#endif
+static bool sang_tk_skills_active = FALSE;
+static char sang_tk_last_msg[512] = "";
+static bool sang_tk_must_accept = FALSE;
+static int sang_tk_old_exp = 0;
+static byte sang_tk_old_oath = 0;
+static byte sang_tk_old_realm = 0;
+static byte sang_tk_old_power = 0;
+#endif
+
 
 /*
  * Special limits on skills.  A "warrior" is a character that has taken the
@@ -361,6 +377,14 @@ static cptr realm_user_desc(void)
  */
 static void skill_msg(int attr, const char *msg)
 {
+#ifdef SANGBANDTK
+	if (sang_tk_skills_active)
+	{
+		(void)attr;
+		my_strcpy(sang_tk_last_msg, msg ? msg : "", sizeof(sang_tk_last_msg));
+		return;
+	}
+#endif
 	/* Clear part of line, position cursor */
 	(void)Term_erase(0, 0, 55);
 	(void)Term_gotoxy(2, 0);
@@ -387,6 +411,15 @@ static void erase_skill_comment(void)
  */
 static void skill_comment(int attr, const char *msg)
 {
+#ifdef SANGBANDTK
+	if (sang_tk_skills_active)
+	{
+		(void)attr;
+		if (msg && msg[0])
+			my_strcpy(sang_tk_last_msg, msg, sizeof(sang_tk_last_msg));
+		return;
+	}
+#endif
 	/* Erase message */
 	erase_skill_comment();
 
@@ -1088,6 +1121,14 @@ static bool can_raise_skill_confirm(int warning)
 		default:  return (TRUE);
 	}
 
+#ifdef SANGBANDTK
+	if (sang_tk_skills_active)
+	{
+		accept = sang_tk_confirm(warn_text);
+		if (!accept) skill_msg(TERM_WHITE, "Cancelled.");
+		return (accept);
+	}
+#endif
 
 	/* Warning */
 	skill_comment(TERM_L_BLUE, warn_text);
@@ -1757,6 +1798,13 @@ static int adv_skill(int skill, bool pay_exp)
 	/* Note maximum level reached */
 	if (cost == -1)
 	{
+#ifdef SANGBANDTK
+		if (sang_tk_skills_active)
+		{
+			skill_msg(TERM_WHITE, "You have raised this skill to the maximum.");
+			return (-1);
+		}
+#endif
 		prt("You have raised this skill to the maximum.", 1, 2);
 		pause_for(250);
 		return (-1);
@@ -1765,6 +1813,13 @@ static int adv_skill(int skill, bool pay_exp)
 	/* Note too expensive */
 	if ((pay_exp) && (cost > p_ptr->exp))
 	{
+#ifdef SANGBANDTK
+		if (sang_tk_skills_active)
+		{
+			skill_msg(TERM_WHITE, "You do not have enough unspent experience to raise this skill.");
+			return (-1);
+		}
+#endif
 		prt("You do not have enough unspent experience to raise this skill.", 1, 2);
 		pause_for(250);
 		return (-1);
@@ -2839,6 +2894,16 @@ static bool realm_check(int realm)
 	prt("", 0, 0);
 	skill_msg(TERM_WHITE, format("Choose %s, and forfeit all %s? [y/n] ", realm_text, lost_skill));
 
+#ifdef SANGBANDTK
+	if (sang_tk_skills_active)
+	{
+		if (sang_tk_confirm(format("Choose %s, and forfeit all %s?", realm_text, lost_skill)))
+			return (TRUE);
+		skill_msg(TERM_WHITE, "Cancelled.");
+		return (FALSE);
+	}
+#endif
+
 	/* Ask until we get a clear answer */
 	while (TRUE)
 	{
@@ -2872,6 +2937,22 @@ static bool choose_realm(void)
 {
 	char ch;
 
+#ifdef SANGBANDTK
+	if (sang_tk_skills_active)
+	{
+		if (cannot_learn_magic && cannot_learn_prayers)
+		{
+			skill_msg(TERM_WHITE, "You can learn no magic.");
+			ch = 0;
+		}
+		else
+		{
+			ch = sang_tk_choose_realm(cannot_learn_magic, cannot_learn_prayers);
+		}
+	}
+	else
+#endif
+	{
 	/* May pick a realm */
 	skill_msg(TERM_WHITE, "You may pick a realm of magic.");
 	(void)inkey(ALLOW_CLICK);
@@ -2902,6 +2983,7 @@ static bool choose_realm(void)
 
 	/* Get command */
 	ch = inkey(FALSE);
+	}
 
 
 	switch (ch)
@@ -3017,6 +3099,14 @@ void do_cmd_skills(void)
 		message(MSG_L_BLUE, 0, "You have won the game!  You need learn nothing more!");
 		return;
 	}
+
+#ifdef SANGBANDTK
+	if (!inkey_hack)
+	{
+		sang_tk_do_cmd_skills();
+		return;
+	}
+#endif
 
 
 	/* Save the screen, use the standard display, and center the view */
@@ -3355,3 +3445,184 @@ void do_cmd_skills(void)
 	/* Handle stuff */
 	handle_stuff();
 }
+
+#ifdef SANGBANDTK
+void sang_tk_skills_begin(void)
+{
+	int i;
+	for (i = 0; i < NUM_SKILLS; i++)
+	{
+		old_pskills[i].cur = p_ptr->pskills[i].cur;
+		old_pskills[i].max = p_ptr->pskills[i].max;
+	}
+	sang_tk_old_exp = p_ptr->exp;
+	sang_tk_old_oath = p_ptr->oath;
+	sang_tk_old_realm = p_ptr->realm;
+	sang_tk_old_power = (byte) calc_max_power();
+	sang_tk_must_accept = FALSE;
+	sang_tk_last_msg[0] = '\0';
+	sang_tk_skills_active = TRUE;
+	selected = p_ptr->lastadv;
+}
+
+int sang_tk_skills_raise(int skill)
+{
+	bool pay;
+	int advance;
+
+	if (skill < 0 || skill >= NUM_SK_USED) return -1;
+	selected = skill;
+	sang_tk_last_msg[0] = '\0';
+
+	pay = (p_ptr->pskills[skill].max < old_pskills[skill].max) ? FALSE : TRUE;
+	advance = adv_skill(skill, pay);
+
+	if (advance < 0)
+	{
+		if (!sang_tk_last_msg[0])
+			skill_msg(TERM_WHITE, "You cannot raise this skill further.");
+		return -1;
+	}
+	if (advance == 0)
+	{
+		if (!sang_tk_last_msg[0])
+			skill_msg(TERM_WHITE, "Cancelled.");
+		return 0;
+	}
+
+	if ((skill == S_MAGIC) && (old_pskills[S_MAGIC].max == 0 && p_ptr->pskills[S_MAGIC].max == 1))
+	{
+		if (!choose_realm())
+			return 0;
+	}
+	else if (skill == S_PIETY)
+	{
+		p_ptr->pskills[S_DOMINION].cur = 0;
+		p_ptr->pskills[S_DOMINION].max = 0;
+	}
+	else if (skill == S_DOMINION)
+	{
+		p_ptr->pskills[S_PIETY].cur = 0;
+		p_ptr->pskills[S_PIETY].max = 0;
+	}
+
+	p_ptr->lastadv = (byte) skill;
+	return 1;
+}
+
+int sang_tk_skills_fix(int skill)
+{
+	int count = 0;
+	if (skill < 0 || skill >= NUM_SK_USED) return 0;
+	selected = skill;
+	sang_tk_last_msg[0] = '\0';
+	while (p_ptr->pskills[skill].cur < p_ptr->pskills[skill].max)
+	{
+		if (adv_skill(skill, TRUE) <= 0)
+		{
+			if (!sang_tk_last_msg[0])
+				skill_msg(TERM_WHITE, "You cannot raise this skill further.");
+			break;
+		}
+		count++;
+	}
+	return count;
+}
+
+int sang_tk_skills_reduce(int skill)
+{
+	bool refund;
+	if (skill < 0 || skill >= NUM_SK_USED) return 0;
+	selected = skill;
+	sang_tk_last_msg[0] = '\0';
+	refund = (p_ptr->pskills[skill].max > old_pskills[skill].max) ? TRUE : FALSE;
+	if (reduce_skill(skill, refund))
+	{
+		if (p_ptr->exp > sang_tk_old_exp) p_ptr->exp = sang_tk_old_exp;
+		return 1;
+	}
+	return 0;
+}
+
+int sang_tk_skills_commit(bool accept)
+{
+	int i;
+	byte old_ten_power, ten_power;
+	char buf[30];
+
+	if (!accept && sang_tk_must_accept)
+	{
+		skill_msg(realm_color(), "Once taken, an Oath is binding!");
+		return 0;
+	}
+
+	if (!accept)
+	{
+		for (i = 0; i < NUM_SKILLS; i++)
+		{
+			p_ptr->pskills[i].cur = old_pskills[i].cur;
+			p_ptr->pskills[i].max = old_pskills[i].max;
+		}
+		p_ptr->exp = sang_tk_old_exp;
+		if (p_ptr->realm != sang_tk_old_realm)
+		{
+			p_ptr->realm = sang_tk_old_realm;
+			mp_ptr = &magic_info[p_ptr->realm];
+		}
+		calc_power();
+	}
+
+	sang_tk_skills_active = FALSE;
+	message_flush();
+
+	old_ten_power = (byte) (sang_tk_old_power / 10);
+	ten_power = (byte) (calc_max_power() / 10);
+	if (old_ten_power < ten_power)
+	{
+		strnfmt(buf, sizeof(buf), "Reached power %d", ten_power * 10);
+		history_add(buf, HISTORY_GAIN_POWER, 0);
+	}
+
+	if ((p_ptr->barehand == S_KARATE) &&
+		(p_ptr->pskills[S_WRESTLING].cur > 3 * p_ptr->pskills[S_KARATE].cur))
+	{
+		do_cmd_barehanded();
+	}
+	if ((p_ptr->barehand == S_WRESTLING) &&
+		(p_ptr->pskills[S_KARATE].cur > 3 * p_ptr->pskills[S_WRESTLING].cur))
+	{
+		do_cmd_barehanded();
+	}
+
+	if (get_skill(S_MAGIC, 0, 100) == 0)
+	{
+		p_ptr->realm = 0;
+		mp_ptr = &magic_info[NONE];
+	}
+
+	if (rp_ptr)
+	{
+		p_ptr->notice |= (PN_COMBINE | PN_REORDER);
+		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_TORCH | PU_MONSTERS);
+		p_ptr->redraw |= (PR_MAP);
+		p_ptr->window |= (PW_OVERHEAD | PW_CMDLIST);
+		handle_stuff();
+	}
+	return 1;
+}
+
+cptr sang_tk_skills_message(void)
+{
+	return sang_tk_last_msg;
+}
+
+bool sang_tk_skills_must_accept(void)
+{
+	return sang_tk_must_accept;
+}
+
+cptr sang_tk_realm_desc(void)
+{
+	return realm_desc();
+}
+#endif /* SANGBANDTK */

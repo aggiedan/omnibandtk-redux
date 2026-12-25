@@ -118,6 +118,17 @@
 #define OPT_CHEAT OPT_CHEAT_HEADER
 #define OPT_SCORE OPT_CHEAT_HEADER
 #define OPT_ADULT OPT_BIRTH
+extern void sang_tk_skills_begin(void);
+extern int sang_tk_skills_raise(int skill);
+extern int sang_tk_skills_fix(int skill);
+extern int sang_tk_skills_reduce(int skill);
+extern int sang_tk_skills_commit(bool accept);
+extern cptr sang_tk_skills_message(void);
+extern bool sang_tk_skills_must_accept(void);
+extern cptr sang_tk_realm_desc(void);
+extern bool sang_tk_confirm(cptr msg);
+extern char sang_tk_choose_realm(bool cannot_magic, bool cannot_prayers);
+extern void sang_tk_do_cmd_skills(void);
 #else
 #define p_ptr_point_based adult_point_based
 #define p_ptr_auto_roller adult_auto_roller

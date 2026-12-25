@@ -259,30 +259,50 @@ def extract_table_names(tables_c: Path, array_name: str) -> list:
     return names
 
 
-def check_birth_msgs(races: list, classes: list, base_macro: str, macro: str):
+def check_birth_msgs(races: list, classes: list, base_macro: str, macro: str) -> list:
     msg_path = ROOT / "tk" / "msgs" / "birth" / "en.msg"
     if not msg_path.exists():
-        return
+        return []
     active = set()
-    in_block = ""
+    stack = [True]
     for ln in read_text(msg_path).splitlines():
-        m = re.match(r"^\s*if\s*\{\[variant\s+([^\]]+)\]\}\s*\{", ln)
+        s = ln.strip()
+        m = re.match(r"^if\s*\{\[variant\s+([^\]]+)\]\}\s*\{", s)
         if m:
-            in_block = m.group(1)
+            variants = m.group(1).split()
+            cond = (base_macro in variants) or (macro in variants)
+            stack.append(stack[-1] and cond)
             continue
-        if in_block and re.match(r"^\s*\}\s*$", ln):
-            in_block = ""
+        if re.match(r"^\}\s*else\s*\{", s):
+            prev = stack.pop()
+            stack.append((stack[-1] if stack else True) and (not prev))
             continue
-        if not in_block or base_macro in in_block or macro in in_block:
-            km = re.search(r"mcset\s+\$loc\s+(D_[^\s\\]+)", ln)
+        if s == "}":
+            if len(stack) > 1:
+                stack.pop()
+            continue
+        if stack[-1]:
+            km = re.match(r"^::msgcat::mcset\s+\$loc\s+(?:\{([^}]+)\}|([^\s\\]+))", s)
             if km:
-                active.add(km.group(1))
+                key = km.group(1) or km.group(2)
+                active.add(key)
+    issues = []
     miss_r = [r for r in races if ("D_" + r.replace(" ", "*")) not in active]
     miss_c = [c for c in classes if ("D_" + c.replace(" ", "*")) not in active]
+    miss_lbl = [c for c in classes if " " in c and c.replace(" ", "*") not in active]
     if miss_r:
-        print(f"  MISSING tk/msgs/birth/en.msg (races, {len(miss_r)}): {', '.join(miss_r)}")
+        msg = f"MISSING tk/msgs/birth/en.msg (races, {len(miss_r)}): {', '.join(miss_r)}"
+        print(f"  {msg}")
+        issues.append(msg)
     if miss_c:
-        print(f"  MISSING tk/msgs/birth/en.msg (classes, {len(miss_c)}): {', '.join(miss_c)}")
+        msg = f"MISSING tk/msgs/birth/en.msg (classes, {len(miss_c)}): {', '.join(miss_c)}"
+        print(f"  {msg}")
+        issues.append(msg)
+    if miss_lbl:
+        msg = f"MISSING tk/msgs/birth/en.msg display labels (classes with spaces): {', '.join(miss_lbl)}"
+        print(f"  {msg}")
+        issues.append(msg)
+    return issues
 
 
 def print_report(name: str, ref_dir: Path, base_name: str, version: str, macro: str):
@@ -349,7 +369,11 @@ def print_report(name: str, ref_dir: Path, base_name: str, version: str, macro: 
     if edit_dir.exists():
         edits = sorted(f.name for f in edit_dir.iterdir() if f.suffix == ".txt")
         print(f"\n[lib/edit] ({len(edits)}): {', '.join(edits)}")
-        races = extract_edit_names(edit_dir / "p_race.txt") or extract_table_names(ref_src / "tables.c", "race_info")
+        races = (
+            extract_edit_names(edit_dir / "p_race.txt")
+            or extract_edit_names(edit_dir / "p_info.txt")
+            or extract_table_names(ref_src / "tables.c", "race_info")
+        )
         classes = (
             extract_edit_names(edit_dir / "p_class.txt")
             or extract_table_names(ref_src / "tables.c", "class_info")
@@ -528,6 +552,35 @@ def audit_hooks(name: str) -> int:
         if f'"{name}"' not in borg_loop_txt:
             missing.append(("LDLBorg", "borg-loop.ps1", f"Register {name} in scripts/borg-loop.ps1 $variantTargetMap", f'"{name}"'))
 
+    # Birth description audit against tk/msgs/birth/en.msg
+    birth_warnings = []
+    v_edit = ROOT / "variant" / name / "lib" / "edit"
+    v_races = (
+        extract_edit_names(v_edit / "p_race.txt")
+        or extract_edit_names(v_edit / "p_info.txt")
+        or extract_table_names(src_dir / "tables.c", "race_info")
+    )
+    if name == "SangbandTk":
+        v_classes = ["Adventurer"]
+    else:
+        v_classes = (
+            extract_edit_names(v_edit / "p_class.txt")
+            or extract_table_names(src_dir / "tables.c", "class_info")
+            or extract_table_names(src_dir / "tables.c", "template_info")
+        )
+    v_macro = re.sub(r"[^A-Z0-9]", "", name.upper())
+    if v_macro.startswith("ANGBANDTK"):
+        v_macro = "ANGBANDTK"
+    elif v_macro.startswith("ZANGBANDTK"):
+        v_macro = "ZANGBANDTK"
+    v_base = "ZANGBANDTK" if re.search(r"\bZANGBANDTK\b", cmake_txt) else (
+        "KANGBANDTK" if re.search(r"\bKANGBANDTK\b", cmake_txt) else (
+            "OANGBANDTK" if re.search(r"\bOANGBANDTK\b", cmake_txt) else "ANGBANDTK"
+        )
+    )
+    if v_races or v_classes:
+        birth_warnings = check_birth_msgs(v_races, v_classes, v_base, v_macro)
+
     print(f"Hooks wired: {passed}/{len(HOOK_CHECKS)}")
     if missing:
         print("\nMISSING HOOKS:")
@@ -543,7 +596,10 @@ def audit_hooks(name: str) -> int:
     elif (ROOT / "variant" / name / "tk" / "config").exists():
         print("All tk/config/*-assign and feature indices are within defines.h bounds.")
 
-    return 1 if (missing or assign_warnings) else 0
+    if not birth_warnings and (v_races or v_classes):
+        print(f"All birth descriptions present in tk/msgs/birth/en.msg ({len(v_races)} races, {len(v_classes)} classes).")
+
+    return 1 if (missing or assign_warnings or birth_warnings) else 0
 
 
 def main():

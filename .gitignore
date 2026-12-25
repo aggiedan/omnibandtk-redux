@@ -4,6 +4,7 @@ build-out/
 dist/
 install-out/
 out/
+tk/config/variant
 
 # Borg evolution runs & logs
 borg-runs/

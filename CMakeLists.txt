@@ -308,7 +308,10 @@ ADD_SUBDIRECTORY (src)
 ADD_SUBDIRECTORY (variant)
 
 # Stage runtime assets, Tcl/Tk runtime, and variant data for a self-contained install tree
-INSTALL (DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tk" DESTINATION .)
+INSTALL (DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tk" DESTINATION .
+	PATTERN "config/variant" EXCLUDE
+)
+INSTALL (CODE "file(REMOVE \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/tk/config/variant\")")
 INSTALL (DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/lib" DESTINATION .)
 
 IF (WIN32)

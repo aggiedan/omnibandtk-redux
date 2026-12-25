@@ -39,7 +39,7 @@ proc NSCharacterWindow::InitModule {} {
 	set Priv(hook) {}
 	lappend Priv(hook) info
 	lappend Priv(hook) flag
-	if {[variant CTHANGBANDTK]} {
+	if {[variant CTHANGBANDTK SANGBANDTK STEAMBANDTK]} {
 		lappend Priv(hook) skills
 	}
 	if {[variant ZANGBANDTK]} {
@@ -645,7 +645,7 @@ proc NSCharacterWindow::hook_flag {oop message args} {
 	return
 }
 
-if {[variant CTHANGBANDTK]} {
+if {[variant CTHANGBANDTK SANGBANDTK STEAMBANDTK]} {
 
 proc NSCharacterWindow::hook_skills {oop message args} {
 
@@ -658,11 +658,25 @@ proc NSCharacterWindow::hook_skills {oop message args} {
 				-yscrollcommand "$frame.yscroll set"
 			scrollbar $frame.yscroll -orient vertical -command "$c yview"
 
-			grid rowconfig $frame 0 -weight 1 -minsize 0
-			grid columnconfig $frame 0 -weight 1 -minsize 0
-			grid columnconfig $frame 1 -weight 0 -minsize 0
-			grid $c -row 0 -column 0 -sticky news
-			grid $frame.yscroll -row 0 -column 1 -sticky ns
+			if {[variant SANGBANDTK]} {
+				frame $frame.toolbar -background "#1a1a22" -padx 8 -pady 4
+				button $frame.toolbar.manage -text "Advance Skills (S)..." \
+					-command "angband keypress S"
+				pack $frame.toolbar.manage -side left
+				grid $frame.toolbar -row 0 -column 0 -columnspan 2 -sticky ew
+				grid rowconfig $frame 0 -weight 0 -minsize 0
+				grid rowconfig $frame 1 -weight 1 -minsize 0
+				grid columnconfig $frame 0 -weight 1 -minsize 0
+				grid columnconfig $frame 1 -weight 0 -minsize 0
+				grid $c -row 1 -column 0 -sticky news
+				grid $frame.yscroll -row 1 -column 1 -sticky ns
+			} else {
+				grid rowconfig $frame 0 -weight 1 -minsize 0
+				grid columnconfig $frame 0 -weight 1 -minsize 0
+				grid columnconfig $frame 1 -weight 0 -minsize 0
+				grid $c -row 0 -column 0 -sticky news
+				grid $frame.yscroll -row 0 -column 1 -sticky ns
+			}
 
 			Info $oop hook,skills,canvas $c
 			return $frame
@@ -726,8 +740,16 @@ proc NSCharacterWindow::hook_skills {oop message args} {
 						-fill $barColor -outline ""
 				}
 
-				# Percentage label
-				if {$val < $maxVal} {
+				# Percentage / rank label
+				if {[variant STEAMBANDTK]} {
+					if {$val < $maxVal} {
+						set pctTxt "${val}/${maxVal}"
+						set pctColor "#ffaa00"
+					} else {
+						set pctTxt [format "%2d/%d" $val $ceil]
+						set pctColor [expr {$val > 0 ? "#aaffaa" : "#666666"}]
+					}
+				} elseif {$val < $maxVal} {
 					set pctTxt "${val}/${maxVal}%"
 					set pctColor "#ffaa00"
 				} else {

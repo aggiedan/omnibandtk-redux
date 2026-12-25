@@ -5,8 +5,38 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### SangbandTk Interactive Skill Advancement Dialog & SteambandTk Skills Tab
+- **SangbandTk (`1.0.2r2`):**
+  - Enabled the **Character Window → Skills** tab (`NSCharacterWindow::hook_skills` in `tk/character-window.tcl`) backed by `angband player skills` in `src/common/interp1.c`, with an **Advance Skills (`S`)...** toolbar button.
+  - Built a native interactive Tk **Skill Advancement** dialog (`tk/sang-skills.tcl`, `NSSangSkills::Open`) hooked directly into `do_cmd_skills()` (`variant/SangbandTk/src/skills.c`) via `angband player sang_skills <list|status|begin|raise|fix|reduce|commit>`: displays unspent XP, current/max power, realm/oath status, all 27 active skills with progress bars and XP costs, `+1%` / `+5%` / `-1%` / `Fix` controls, keyboard shortcuts (`+`, `-`, `!`, arrows, `Enter`, `Esc`), native Tk warning confirmations (`can_raise_skill_confirm` / `realm_check`), and a Tk Magic Realm picker (`choose_realm`).
+- **SteambandTk (`0.4.1r2`):**
+  - Enabled the **Character Window → Skills** tab (`NSCharacterWindow::hook_skills` in `tk/character-window.tcl`) backed by `angband player skills` in `src/common/interp1.c`, displaying active `p_ptr->skills[]` ranks against `SK_MAX_POWER` (`20`).
+
+### Build & Install Cleanup
+- Excluded `tk/config/variant` from `CMakeLists.txt` install staging and added an `INSTALL (CODE ...)` step to remove any stale `tk/config/variant` from `install-out/` on rebuild (and ignored `tk/config/variant` in `.gitignore`), ensuring a fresh install always opens the variant chooser instead of launching a sticky default variant.
+
+### All-Variant Birth & Options Setting Audit (10 Variants)
+- Audited `NSBirth`, `NSBirthOptions`, and all 11 pages of `NSOptions::GetPage` across all 18 ported variants and fixed every missing setting in `src/common/setting.c`:
+  - **SangbandTk (`1.0.2r2`):** Aliased Sangband's native `op_ptr->opt[]` options (`birth_auto_roller` → `OPT_birth_autoroll`, `birth_ironman` → `OPT_ironman_play`, `smart_cheat` → `OPT_birth_smart_cheat`, `auto_haggle` → `OPT_never_haggle`, `floor_query_flag` → `OPT_query_floor`, `view_perma_grids` → `OPT_remember_seen_grids`, `view_torch_grids` → `OPT_torch_light`, `hilite_player` → `OPT_highlight_player`) and registered remaining `ANGBANDTK` birth/options compat booleans.
+  - **SteambandTk (`0.4.1r2`):** Registered 19 missing `ANGBANDTK` birth/options compat booleans (`birth_point_based`, `birth_auto_roller`, `birth_maximize`, `birth_rand_artifacts`, and 15 `NSOptions` settings).
+  - **AngbandTk-2.8.3 (`2.8.3r1`) & DrangbandTk (`2.9.9r2`):** Wired `birth_point_based` and `birth_auto_roller` to `ang283_*` / `drang_*` variables and registered the remaining 6 `birth_*` compat booleans.
+  - **GumbandTk (`2.3.2r2`):** Wired `easy_floor`, `point_based`, and `autoroller` to their real `tnb-gum.c` variables and registered 25 missing `ZANGBANDTK` birth/options compat booleans.
+  - **PsiAngbandTk (`1.3.0r1`) & EasybandTk (`2.3.0r1`):** Registered `birth_rand_artifacts` (commented out via `#if 0` in PsiAngband) plus 6 missing `NSOptions` compat booleans (`remember_recall`, `pickup_similar`, `easy_sense`, `verify_destroy_junk`, `verify_mana`, `easy_ring`).
+  - **EyAngbandTk (`0.5.2r2`):** Added missing `birth_rand_artifacts`, `smart_monsters`, `smart_packs`, and `cheat_xtra` to `ey_compat[]`.
+  - **FrazbandTk (`0.4.1r2`):** Added missing `munchkin_death` to `z262_compat[]`.
+  - **OAngbandTk (`1.1.0r4`):** Aliased `cheat_peek` to `SettingProc_cheat` index `0` (`OPT_cheat_peek`, compensating for upstream Oangband 1.1.0's `"cheat_peak"` typo in `tables.c`).
+
+### Birth Descriptions Audit & Porting Auditor
+- Audited all 18 ported variants against active `[variant ...]` blocks in `tk/msgs/birth/en.msg` and fixed 21 missing or space-broken race/class descriptions across 5 variants:
+  - **AnimebandTk:** Added missing `D_Sentai` and `D_Cosplayer` class descriptions.
+  - **DrangbandTk:** Added missing `D_Yeek` race description and fixed all 10 dragon race keys (`{D_* Dragon}` → `D_*Dragon` with `*` replacing spaces so `tk/birth.tcl`'s `[mc D_$race]` lookup matches at runtime).
+  - **GumbandTk:** Fixed `{D_Oager Uv}` → `D_Oager*Uv`.
+  - **PsiAngbandTk:** Added missing `D_Kobold` race description.
+  - **SteambandTk:** Added missing `D_Adventurer` class description, fixed `{D_Daoine Sidhe}`, `{D_Seelie Fae}`, `{D_Unseelie Fae}`, `{D_Old One}`, and `{D_Dashing Hussar}` to use `*` instead of spaces, normalized `{D_Gentleman/Lady}` → `D_Gentleman/Lady`, and added `Dashing*Hussar` display label for Recommended Classes.
+- Updated `docs/VARIANT_PORTING.md` (Sections E & F) with the `*` space-encoding and multi-word class display label rules, and upgraded `scripts/import_variant.py --audit-hooks` to automatically verify `tk/msgs/birth/en.msg` (including `p_info.txt`, nested `if/else` variant blocks, braced keys, and multi-word class labels) on every port audit.
+
 ### Project Plan & Reference Audit
-- Updated `PROJECT_PLAN.md` to schedule side-by-side **Angband `3.0.9`** (`AngbandTk-3.0.9`) in Wave 2, move **BAngband** after the `3.0.9` port, remove lost/unavailable variants (`FFVIIband`, `Gerband`, `GSN2band`, `Smutiband`, `Flavorband`, `Cryptband`), and reclassify staged references based on local-LLM source inspection.
+- Updated `PROJECT_PLAN.md` to schedule side-by-side **Angband `3.0.9`** (`AngbandTk-3.0.9`) in Wave 2, move **BAngband** after the `3.0.9` port, remove lost/unavailable variants (`FFVIIband`, `Gerband`, `GSN2band`, `Smutiband`, `Flavorband`, `Cryptband`), and reclassify staged references based on source inspection.
 - Audited all 20 unported reference sources currently staged in `reference/` (excluding `angband-2.9.2` baseline):
   - **Wave 1 pure-C drop-ins (9):** `ericangband-2.8.3` (`2.8.3`), `goingband-2.8.3` (`2.8.3`), `gwangband-2.8.3` (`2.8.3v3`), `ingband-0.2.0` (`2.8.2`/`2.8.3`), `jleangband-2.9.3` (`2.9.3`), `multiband-1.1.4` (`2.9.2`), `zangband-2.2.8` (ZAngband `2.2.8`), `cthangband-5.0.0` (flat dir, `5.0.0`), `fayangband-1.1.1` (EyAngband-style `cmd-*.c`).
   - **Wave 2 (3.0.x pure-C, 3):** `eband` (`3.0.9ef2`), `friendband-0.0.1` (`Unangband 0.6.6` base), `posband-0.9.9` (`PosBand 0.9.9a1`, Vanilla `3.0.3` / `NPPAngband 0.3.1` pure-C with monster possession & gzip savefiles; reclassified from Wave 3).

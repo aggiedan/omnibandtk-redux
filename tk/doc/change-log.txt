@@ -3158,3 +3158,56 @@ FrazbandTk 0.4.1r1, GumbandTk 2.3.2r1, SteambandTk 0.4.1r1, and SangbandTk
 1.0.2r1), modular LDLBorg across all 15 variants, Directed AI Borg Evolution
 tooling, and updated About/Help/changelog documentation.
 .stop
+
+.date Thu Dec 24 16:50:00 -0600 2026
+.type fix
+Audited all 18 ported variants against tk/msgs/birth/en.msg and fixed 21
+missing or space-broken race/class birth descriptions across AnimebandTk
+(D_Sentai, D_Cosplayer), DrangbandTk (D_Yeek and all 10 Dragon races),
+GumbandTk (D_Oager*Uv), PsiAngbandTk (D_Kobold), and SteambandTk
+(D_Adventurer, multi-word race/class keys, and Dashing*Hussar label).
+.stop
+
+.date Thu Dec 24 17:09:00 -0600 2026
+.type fix
+.variant SangbandTk
+Fixed character birth error (unknown setting "birth_auto_roller") in
+SangbandTk by adding SANGBANDTK option aliases (birth_auto_roller ->
+OPT_birth_autoroll, birth_ironman -> OPT_ironman_play, smart_cheat,
+auto_haggle, floor_query_flag, view_perma_grids, view_torch_grids,
+hilite_player) and ANGBANDTK birth/options compat settings in
+src/common/setting.c.
+.stop
+
+.date Thu Dec 24 22:57:00 -0600 2026
+.type fix
+Excluded tk/config/variant from CMake install staging and removed any stale
+tk/config/variant from install-out/ during cmake --install so rebuilding the
+install tree never leaves a default variant pre-selected.
+.stop
+
+.date Thu Dec 24 23:14:00 -0600 2026
+.type fix
+Audited NSBirth, NSBirthOptions, and all 11 pages of NSOptions across all 18
+variants and added missing setting aliases/compat booleans in
+src/common/setting.c for AngbandTk-2.8.3, DrangbandTk, EasybandTk, EyAngbandTk,
+FrazbandTk, GumbandTk, OAngbandTk (cheat_peek alias for upstream cheat_peak
+typo), PsiAngbandTk (birth_rand_artifacts + options), and SteambandTk.
+.stop
+
+.date Thu Dec 24 23:27:00 -0600 2026
+.type feature
+.variant SangbandTk
+Added the Character Window Skills tab (NSCharacterWindow::hook_skills) and
+native interactive Tk Skill Advancement dialog (tk/sang-skills.tcl, hooked
+into do_cmd_skills() on 'S') to SangbandTk, supporting XP spending (+1%/+5%),
+reduction (-1%), Fix (!), Tk warning confirmations, and Tk Magic Realm selection.
+.stop
+
+.date Fri Dec 25 02:48:00 -0600 2026
+.type feature
+.variant SteambandTk
+Added the Character Window Skills tab (NSCharacterWindow::hook_skills) to
+SteambandTk, backed by `angband player skills` in src/common/interp1.c
+displaying active Steamband skill ranks out of SK_MAX_POWER (20).
+.stop

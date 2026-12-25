@@ -593,16 +593,27 @@ void settings_init(void)
 		Setting_Add(g_setting, &setting);
 	}
 	{
-		static bool drang_compat_val[13] = {
+		static bool drang_compat_val[19] = {
 			FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
-			FALSE, FALSE, FALSE, FALSE, FALSE, FALSE
+			FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
+			TRUE, TRUE, FALSE, FALSE, FALSE, FALSE
 		};
 		static struct { cptr name; cptr desc; bool *var; } drang_compat[] = {
 #if defined(ANGBANDTK283)
 			{"easy_floor", "Display floor stacks in a list", &ang283_easy_floor},
+			{"birth_point_based", "Generate character using a point system", &ang283_point_based},
+			{"birth_auto_roller", "Generate character using autoroller", &ang283_auto_roller},
 #else
 			{"easy_floor", "Display floor stacks in a list", &drang_easy_floor},
+			{"birth_point_based", "Generate character using a point system", &drang_point_based},
+			{"birth_auto_roller", "Generate character using autoroller", &drang_auto_roller},
 #endif
+			{"birth_maximize", "Maximize advantages and disadvantages", &drang_compat_val[13]},
+			{"birth_preserve", "Preserve artifacts", &drang_compat_val[14]},
+			{"birth_ironman", "Play in Ironman mode", &drang_compat_val[15]},
+			{"birth_no_stores", "Restrict the use of stores/home", &drang_compat_val[16]},
+			{"birth_no_artifacts", "Restrict creation of artifacts", &drang_compat_val[17]},
+			{"birth_rand_artifacts", "Randomize some of the artifacts", &drang_compat_val[18]},
 			{"auto_more", "Automatically clear '-more-' prompts", &drang_compat_val[0]},
 			{"verify_mana", "Verify spell cast with insufficient mana", &drang_compat_val[1]},
 			{"easy_ring", "Easy ring wearing", &drang_compat_val[2]},
@@ -773,6 +784,10 @@ void settings_init(void)
 			{ "confirm_stairs", "Prompt before exiting a dungeon level", FALSE },
 			{ "wear_confirm", "Confirm before putting on known cursed items", TRUE },
 			{ "verify_leave_quest", "Verify leaving a quest level", TRUE },
+			{ "birth_rand_artifacts", "Randomize some of the artifacts", FALSE },
+			{ "smart_monsters", "Monsters learn from their mistakes", FALSE },
+			{ "smart_packs", "Monsters act smarter in groups", FALSE },
+			{ "cheat_xtra", "Peek into something else", FALSE },
 			{ NULL, NULL, FALSE }
 		};
 		int j, dummy_idx;
@@ -789,6 +804,207 @@ void settings_init(void)
 		Tcl_ResetResult(g_interp);
 	}
 #endif /* EYANGBANDTK */
+
+#if defined(SANGBANDTK)
+	{
+		static struct { cptr name; cptr desc; int opt; } sang_aliases[] = {
+			{ "birth_auto_roller", "Generate character using autoroller", OPT_birth_autoroll },
+			{ "birth_ironman", "Play in Ironman mode", OPT_ironman_play },
+			{ "smart_cheat", "Monsters exploit your weaknesses", OPT_birth_smart_cheat },
+			{ "auto_haggle", "Auto-haggle in stores", OPT_never_haggle },
+			{ "floor_query_flag", "Prompt for floor item selection", OPT_query_floor },
+			{ "view_perma_grids", "Map remembers all perma-lit grids", OPT_remember_seen_grids },
+			{ "view_torch_grids", "Map remembers all torch-lit grids", OPT_torch_light },
+			{ "hilite_player", "Hilite the player with the cursor", OPT_highlight_player },
+			{ NULL, NULL, 0 }
+		};
+		static struct { cptr name; cptr desc; bool val; } sang_compat[] = {
+			{ "birth_point_based", "Generate character using a point system", FALSE },
+			{ "birth_maximize", "Maximize advantages and disadvantages", TRUE },
+			{ "adult_maximize", "Maximize advantages and disadvantages", TRUE },
+			{ "birth_preserve", "Preserve artifacts", TRUE },
+			{ "adult_preserve", "Preserve artifacts", TRUE },
+			{ "birth_rand_artifacts", "Randomize some of the artifacts", FALSE },
+			{ "expand_look", "Expand the power of the look command", TRUE },
+			{ "expand_list", "Expand the power of the list commands", TRUE },
+			{ "always_repeat", "Repeat obvious commands", TRUE },
+			{ "easy_floor", "Display floor stacks in a list", FALSE },
+			{ "easy_open", "Open/close/disarm without direction", TRUE },
+			{ "easy_alter", "Open/close/disarm without direction", TRUE },
+			{ "auto_scum", "Auto-scum for good levels", FALSE },
+			{ "dungeon_align", "Generate dungeons with aligned rooms", TRUE },
+			{ "dungeon_stair", "Generate dungeons with connected stairs", TRUE },
+			{ "remember_recall", "Remember deepest dungeon depth", TRUE },
+			{ "flow_by_sound", "Monsters track by sound", FALSE },
+			{ "flow_by_smell", "Monsters track by smell", FALSE },
+			{ "smart_learn", "Monsters learn from their mistakes", FALSE },
+			{ "smart_monsters", "Monsters learn from their mistakes", FALSE },
+			{ "smart_packs", "Monsters act smarter in groups", FALSE },
+			{ "pickup_similar", "Pick up items similar to those in pack", FALSE },
+			{ "easy_sense", "Automatically sense objects", TRUE },
+			{ "carry_query_flag", "Prompt before picking things up", FALSE },
+			{ "auto_more", "Automatically clear -more- prompts", FALSE },
+			{ "alert_failure", "Alert user to various failures", FALSE },
+			{ "verify_destroy_junk", "Verify destruction of junk", FALSE },
+			{ "verify_special", "Verify use of special commands", TRUE },
+			{ "verify_mana", "Verify mana before casting", TRUE },
+			{ "easy_ring", "Easy ring wearing", TRUE },
+			{ "show_details", "Show details in certain sub-windows", TRUE },
+			{ "show_choices", "Show choices in certain sub-windows", FALSE },
+			{ "run_use_corners", "When running, use corners", TRUE },
+			{ "disturb_near", "Disturb whenever viewable monster moves", TRUE },
+			{ "disturb_other", "Disturb whenever various things happen", FALSE },
+			{ "view_reduce_lite", "Reduce lite-radius when running", FALSE },
+			{ "avoid_abort", "Avoid checking for user abort", FALSE },
+			{ "fresh_before", "Flush output before every command", TRUE },
+			{ "compress_savefile", "Compress messages in savefiles", TRUE },
+			{ "other_query_flag", "Prompt for various information", FALSE },
+			{ "auto_destroy", "No query to destroy known worthless items", FALSE },
+			{ "cheat_peek", "Peek into object creation", FALSE },
+			{ "cheat_hear", "Peek into monster creation", FALSE },
+			{ "cheat_room", "Peek into dungeon creation", FALSE },
+			{ "cheat_xtra", "Peek into something else", FALSE },
+			{ "cheat_live", "Allow player to avoid death", FALSE },
+			{ NULL, NULL, FALSE }
+		};
+		int j, dummy_idx;
+		for (j = 0; sang_aliases[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) sang_aliases[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = sang_aliases[j].name;
+			setting.desc = sang_aliases[j].desc;
+			setting.proc = SettingProc_opt;
+			setting.data = (void *) sang_aliases[j].opt;
+			Setting_Add(g_setting, &setting);
+		}
+		for (j = 0; sang_compat[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) sang_compat[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = sang_compat[j].name;
+			setting.desc = sang_compat[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) &sang_compat[j].val;
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
+	}
+#endif /* SANGBANDTK */
+
+#if defined(STEAMBANDTK)
+	{
+		static struct { cptr name; cptr desc; bool val; } steam_compat[] = {
+			{ "birth_point_based", "Generate character using a point system", FALSE },
+			{ "birth_auto_roller", "Generate character using autoroller", FALSE },
+			{ "birth_maximize", "Maximize advantages and disadvantages", TRUE },
+			{ "birth_rand_artifacts", "Randomize some of the artifacts", FALSE },
+			{ "always_repeat", "Repeat obvious commands", TRUE },
+			{ "auto_scum", "Auto-scum for good levels", FALSE },
+			{ "remember_recall", "Remember deepest dungeon depth", TRUE },
+			{ "flow_by_sound", "Monsters track by sound", FALSE },
+			{ "flow_by_smell", "Monsters track by smell", FALSE },
+			{ "smart_learn", "Monsters learn from their mistakes", FALSE },
+			{ "smart_monsters", "Monsters learn from their mistakes", FALSE },
+			{ "smart_packs", "Monsters act smarter in groups", FALSE },
+			{ "pickup_similar", "Pick up items similar to those in pack", FALSE },
+			{ "stack_force_notes", "Merge inscriptions when stacking", TRUE },
+			{ "stack_force_costs", "Merge discounts when stacking", TRUE },
+			{ "easy_sense", "Automatically sense objects", TRUE },
+			{ "verify_destroy_junk", "Verify destruction of junk", FALSE },
+			{ "verify_mana", "Verify mana before casting", TRUE },
+			{ "easy_ring", "Easy ring wearing", TRUE },
+			{ NULL, NULL, FALSE }
+		};
+		int j, dummy_idx;
+		for (j = 0; steam_compat[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) steam_compat[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = steam_compat[j].name;
+			setting.desc = steam_compat[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) &steam_compat[j].val;
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
+	}
+#endif /* STEAMBANDTK */
+
+#if defined(EASYBANDTK) || defined(PSIANGBANDTK)
+	{
+		static struct { cptr name; cptr desc; bool val; } v292_compat[] = {
+			{ "birth_rand_artifacts", "Randomize some of the artifacts", FALSE },
+			{ "remember_recall", "Remember deepest dungeon depth", TRUE },
+			{ "pickup_similar", "Pick up items similar to those in pack", FALSE },
+			{ "easy_sense", "Automatically sense objects", TRUE },
+			{ "verify_destroy_junk", "Verify destruction of junk", FALSE },
+			{ "verify_mana", "Verify mana before casting", TRUE },
+			{ "easy_ring", "Easy ring wearing", TRUE },
+			{ NULL, NULL, FALSE }
+		};
+		int j, dummy_idx;
+		for (j = 0; v292_compat[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) v292_compat[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = v292_compat[j].name;
+			setting.desc = v292_compat[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) &v292_compat[j].val;
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
+	}
+#endif /* EASYBANDTK || PSIANGBANDTK */
+
+#if defined(GUMBANDTK)
+	{
+		static struct { cptr name; cptr desc; bool *var; bool val; } gum_compat[] = {
+			{ "easy_floor", "Display floor stacks in a list", &easy_floor, FALSE },
+			{ "point_based", "Generate character using a point system", &point_based, FALSE },
+			{ "autoroller", "Use autoroller for character creation", &autoroller, TRUE },
+			{ "maximize_mode", "Maximize advantages and disadvantages", NULL, TRUE },
+			{ "preserve_mode", "Preserve artifacts", NULL, TRUE },
+			{ "ironman_shops", "Ironman shops", NULL, FALSE },
+			{ "ironman_small_levels", "Ironman small levels", NULL, FALSE },
+			{ "ironman_downward", "Ironman downward", NULL, FALSE },
+			{ "ironman_autoscum", "Ironman autoscum", NULL, FALSE },
+			{ "ironman_hard_quests", "Ironman hard quests", NULL, FALSE },
+			{ "ironman_empty_levels", "Ironman empty levels", NULL, FALSE },
+			{ "ironman_rooms", "Ironman rooms", NULL, FALSE },
+			{ "ironman_nightmare", "Ironman nightmare", NULL, FALSE },
+			{ "lite_town", "Use lite town", NULL, FALSE },
+			{ "vanilla_town", "Use vanilla town", NULL, FALSE },
+			{ "terrain_streams", "Terrain streams", NULL, FALSE },
+			{ "munchkin_death", "Allow player to avoid death", NULL, FALSE },
+			{ "easy_alter", "Open/disarm/tunnel by walking into grid", NULL, TRUE },
+			{ "use_command", "Allow unified use command", NULL, FALSE },
+			{ "always_small_levels", "Always create unusually small dungeon levels", NULL, FALSE },
+			{ "pillar_tunnels", "Create tunnels with pillars", NULL, FALSE },
+			{ "remember_recall", "Remember deepest dungeon depth", NULL, TRUE },
+			{ "pickup_similar", "Pick up items similar to those in pack", NULL, FALSE },
+			{ "easy_sense", "Automatically sense objects", NULL, TRUE },
+			{ "confirm_wear", "Confirm before putting on known cursed items", NULL, TRUE },
+			{ "verify_mana", "Verify mana before casting", NULL, TRUE },
+			{ "take_notes", "Allow taking notes", NULL, FALSE },
+			{ "auto_notes", "Automatically take notes", NULL, FALSE },
+			{ NULL, NULL, NULL, FALSE }
+		};
+		int j, dummy_idx;
+		for (j = 0; gum_compat[j].name; j++)
+		{
+			if (Setting_FindByName(g_setting, (char *) gum_compat[j].name, &dummy_idx) == TCL_OK)
+				continue;
+			setting.name = gum_compat[j].name;
+			setting.desc = gum_compat[j].desc;
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) (gum_compat[j].var ? gum_compat[j].var : &gum_compat[j].val);
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
+	}
+#endif /* GUMBANDTK */
 
 #if defined(ANIMEBANDTK)
 	{
@@ -935,6 +1151,15 @@ void settings_init(void)
 			setting.data = (void *) &o110_compat[j].val;
 			Setting_Add(g_setting, &setting);
 		}
+		if (Setting_FindByName(g_setting, "cheat_peek", &dummy_idx) != TCL_OK)
+		{
+			setting.name = "cheat_peek";
+			setting.desc = "Cheat: Peek into object creation";
+			setting.proc = SettingProc_cheat;
+			setting.data = (void *) 0;
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
 	}
 #endif /* OANGBANDTK */
 
@@ -977,6 +1202,7 @@ void settings_init(void)
 			{ "testing_carry", "Allow monsters to carry objects", TRUE },
 			{ "view_reduce_lite", "Reduce lite-radius when running", FALSE },
 			{ "view_reduce_view", "Reduce view-radius in town", FALSE },
+			{ "munchkin_death", "Allow player to avoid death", FALSE },
 			{ NULL, NULL, FALSE }
 		};
 		int j, dummy_idx;

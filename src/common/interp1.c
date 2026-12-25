@@ -1865,6 +1865,12 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		"skills", "chi",
 #endif /* CTHANGBANDTK */
 #endif /* ZANGBANDTK */
+#if defined(SANGBANDTK)
+		"skills", "sang_skills",
+#endif /* SANGBANDTK */
+#if defined(STEAMBANDTK)
+		"skills",
+#endif /* STEAMBANDTK */
 		NULL};
 	enum {IDX_ABILITY, IDX_AGE, IDX_ARMOR_CLASS,
 		IDX_BLOWS_PER_ROUND, IDX_ICON, IDX_CLASS, IDX_DEPTH, IDX_DIED_FROM,
@@ -1890,6 +1896,12 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		, IDX_SKILLS, IDX_CHI
 #endif /* CTHANGBANDTK */
 #endif /* ZANGBANDTK */
+#if defined(SANGBANDTK)
+		IDX_SKILLS, IDX_SANG_SKILLS
+#endif /* SANGBANDTK */
+#if defined(STEAMBANDTK)
+		IDX_SKILLS
+#endif /* STEAMBANDTK */
 		} option;
 	int index;
 
@@ -2889,10 +2901,176 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #endif /* CTHANGBANDTK */
 
 #endif /* ZANGBANDTK */
+#if defined(SANGBANDTK)
+		case IDX_SKILLS: /* skills */
+		{
+			Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+			for (i = 0; i < NUM_SKILLS; i++)
+			{
+				Tcl_Obj *entry;
+				if (!skill_info[i].name || !skill_info[i].name[0])
+					continue;
+				entry = Tcl_NewListObj(0, NULL);
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewStringObj(skill_info[i].name, -1));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj((int) p_ptr->pskills[i].cur));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj((int) p_ptr->pskills[i].max));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj(100));
+				Tcl_ListObjAppendElement(interp, res, entry);
+			}
+			Tcl_SetObjResult(interp, res);
+			break;
+		}
+
+		case IDX_SANG_SKILLS: /* sang_skills <list|status|begin|raise|fix|reduce|commit> */
+		{
+			static char *subOptions[] = {
+				"list", "status", "begin", "raise", "fix", "reduce", "commit", NULL
+			};
+			int subIdx, skIdx, rc;
+			if (objc < 4)
+			{
+				Tcl_WrongNumArgs(interp, 3, objv, "subcommand ?arg?");
+				return TCL_ERROR;
+			}
+			if (Tcl_GetIndexFromObj(interp, objv[3], subOptions, "subcommand", 0, &subIdx) != TCL_OK)
+				return TCL_ERROR;
+			switch (subIdx)
+			{
+				case 0: /* list */
+				{
+					Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+					for (i = 0; i < NUM_SK_USED; i++)
+					{
+						Tcl_Obj *entry = Tcl_NewListObj(0, NULL);
+						s32b cost = rp_ptr ? adv_cost(i, TRUE) : 0;
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(i));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewStringObj(skill_info[i].name, -1));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewStringObj(skill_info[i].desc ? skill_info[i].desc : "", -1));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj((int) p_ptr->pskills[i].cur));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj((int) p_ptr->pskills[i].max));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj((int) cost));
+						Tcl_ListObjAppendElement(interp, res, entry);
+					}
+					Tcl_SetObjResult(interp, res);
+					break;
+				}
+				case 1: /* status */
+				{
+					Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj((int) p_ptr->exp));
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj((int) p_ptr->exp));
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj((int) p_ptr->power));
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj((int) calc_max_power()));
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewStringObj(sang_tk_realm_desc(), -1));
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj(sang_tk_skills_must_accept() ? 1 : 0));
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewStringObj(sang_tk_skills_message(), -1));
+					Tcl_SetObjResult(interp, res);
+					break;
+				}
+				case 2: /* begin */
+					sang_tk_skills_begin();
+					break;
+				case 3: /* raise <idx> */
+					if (objc < 5 || Tcl_GetIntFromObj(interp, objv[4], &skIdx) != TCL_OK)
+						return TCL_ERROR;
+					rc = sang_tk_skills_raise(skIdx);
+					Tcl_SetObjResult(interp, Tcl_NewIntObj(rc));
+					break;
+				case 4: /* fix <idx> */
+					if (objc < 5 || Tcl_GetIntFromObj(interp, objv[4], &skIdx) != TCL_OK)
+						return TCL_ERROR;
+					rc = sang_tk_skills_fix(skIdx);
+					Tcl_SetObjResult(interp, Tcl_NewIntObj(rc));
+					break;
+				case 5: /* reduce <idx> */
+					if (objc < 5 || Tcl_GetIntFromObj(interp, objv[4], &skIdx) != TCL_OK)
+						return TCL_ERROR;
+					rc = sang_tk_skills_reduce(skIdx);
+					Tcl_SetObjResult(interp, Tcl_NewIntObj(rc));
+					break;
+				case 6: /* commit <0|1> */
+				{
+					int accept = 1;
+					if (objc >= 5 && Tcl_GetBooleanFromObj(interp, objv[4], &accept) != TCL_OK)
+						return TCL_ERROR;
+					rc = sang_tk_skills_commit(accept ? TRUE : FALSE);
+					Tcl_SetObjResult(interp, Tcl_NewIntObj(rc));
+					break;
+				}
+			}
+			break;
+		}
+#endif /* SANGBANDTK */
+#if defined(STEAMBANDTK)
+		case IDX_SKILLS: /* skills */
+		{
+			Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+			for (i = 0; i < N_SKILLS; i++)
+			{
+				Tcl_Obj *entry;
+				int ceilVal;
+				if (!p_ptr->skills[i].name || !p_ptr->skills[i].name[0])
+					continue;
+				if (p_ptr->skills[i].skill_max <= 0 && p_ptr->skills[i].skill_rank <= 0)
+					continue;
+				ceilVal = (p_ptr->skills[i].skill_rank > SK_MAX_POWER) ? p_ptr->skills[i].skill_rank : SK_MAX_POWER;
+				entry = Tcl_NewListObj(0, NULL);
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewStringObj(p_ptr->skills[i].name, -1));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj((int) p_ptr->skills[i].skill_rank));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj((int) p_ptr->skills[i].skill_max));
+				Tcl_ListObjAppendElement(interp, entry,
+					Tcl_NewIntObj(ceilVal));
+				Tcl_ListObjAppendElement(interp, res, entry);
+			}
+			Tcl_SetObjResult(interp, res);
+			break;
+		}
+#endif /* STEAMBANDTK */
 	}
 
 	return TCL_OK;
 }
+
+#if defined(SANGBANDTK)
+bool sang_tk_confirm(cptr msg)
+{
+	Tcl_Obj *cmd = Tcl_NewListObj(0, NULL);
+	int res = 0;
+	Tcl_IncrRefCount(cmd);
+	Tcl_ListObjAppendElement(g_interp, cmd, Tcl_NewStringObj("NSSangSkills::Confirm", -1));
+	Tcl_ListObjAppendElement(g_interp, cmd, Tcl_NewStringObj(msg ? msg : "", -1));
+	if (Tcl_EvalObjEx(g_interp, cmd, TCL_EVAL_GLOBAL) == TCL_OK)
+		Tcl_GetBooleanFromObj(g_interp, Tcl_GetObjResult(g_interp), &res);
+	Tcl_DecrRefCount(cmd);
+	return res ? TRUE : FALSE;
+}
+
+char sang_tk_choose_realm(bool cannot_magic, bool cannot_prayers)
+{
+	char buf[128];
+	const char *str;
+	strnfmt(buf, sizeof(buf), "NSSangSkills::ChooseRealm %d %d",
+		cannot_magic ? 1 : 0, cannot_prayers ? 1 : 0);
+	if (Tcl_EvalEx(g_interp, buf, -1, TCL_EVAL_GLOBAL) != TCL_OK)
+		return 0;
+	str = Tcl_GetStringResult(g_interp);
+	return (str && str[0]) ? str[0] : 0;
+}
+
+void sang_tk_do_cmd_skills(void)
+{
+	Tcl_EvalEx(g_interp,
+		"if {![llength [info procs ::NSSangSkills::Open]]} { source [CPathTk sang-skills.tcl] }; ::NSSangSkills::Open",
+		-1, TCL_EVAL_GLOBAL);
+}
+#endif /* SANGBANDTK */
 
 #if defined(ZANGBANDTK)
 
