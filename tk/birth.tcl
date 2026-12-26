@@ -227,8 +227,19 @@ proc NSBirth::NSBirth {oop} {
 	Info $oop maximize 0
 	Info $oop preserve 0
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
-		Info $oop autoroll [Setting birth_auto_roller]
-		Info $oop pointbased [Setting birth_point_based]
+		if {[variant STEAMBANDTK]} {
+			Setting birth_auto_roller 0
+			Setting birth_point_based 0
+			Info $oop autoroll 0
+			Info $oop pointbased 0
+		} elseif {[variant SANGBANDTK]} {
+			Info $oop autoroll [Setting birth_auto_roller]
+			Setting birth_point_based 0
+			Info $oop pointbased 0
+		} else {
+			Info $oop autoroll [Setting birth_auto_roller]
+			Info $oop pointbased [Setting birth_point_based]
+		}
 		Info $oop maximize [Setting birth_maximize]
 		Info $oop preserve [Setting birth_preserve]
 		foreach stat [angband info stat_name] {
@@ -3212,12 +3223,22 @@ proc NSBirth::ReadSettingAux {keyword value} {
 	if {[variant ANGBANDTK KANGBANDTK]} {
 		switch -- $keyword {
 			birth_auto_roller {
-				Setting $keyword $value
-				Info $oop autoroll [string is true $value]
+				if {[variant STEAMBANDTK]} {
+					Setting $keyword 0
+					Info $oop autoroll 0
+				} else {
+					Setting $keyword $value
+					Info $oop autoroll [string is true $value]
+				}
 			}
 			birth_point_based {
-				Setting $keyword $value
-				Info $oop pointbased [string is true $value]
+				if {[variant STEAMBANDTK SANGBANDTK]} {
+					Setting $keyword 0
+					Info $oop pointbased 0
+				} else {
+					Setting $keyword $value
+					Info $oop pointbased [string is true $value]
+				}
 			}
 			birth_maximize -
 			birth_preserve -
@@ -3239,12 +3260,22 @@ proc NSBirth::ReadSettingAux {keyword value} {
 	if {[variant OANGBANDTK]} {
 		switch -- $keyword {
 			birth_auto_roller {
-				Setting $keyword $value
-				Info $oop autoroll [string is true $value]
+				if {[variant STEAMBANDTK]} {
+					Setting $keyword 0
+					Info $oop autoroll 0
+				} else {
+					Setting $keyword $value
+					Info $oop autoroll [string is true $value]
+				}
 			}
 			birth_point_based {
-				Setting $keyword $value
-				Info $oop pointbased [string is true $value]
+				if {[variant STEAMBANDTK SANGBANDTK]} {
+					Setting $keyword 0
+					Info $oop pointbased 0
+				} else {
+					Setting $keyword $value
+					Info $oop pointbased [string is true $value]
+				}
 			}
 			birth_maximize -
 			birth_preserve {

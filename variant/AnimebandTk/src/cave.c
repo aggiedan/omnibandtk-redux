@@ -1049,6 +1049,13 @@ void move_cursor_relative(int y, int x)
 	unsigned ky, kx;
 	unsigned vy, vx;
 
+	/* Move graphical targeting cursor in OmnibandTk -- LDL */
+	if (character_generated && (inkey_flags == INKEY_TARGET) && in_bounds(y, x))
+	{
+		Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+		Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
+	}
+
 	/* Location relative to panel */
 	ky = (unsigned)(y - p_ptr->wy);
 

@@ -1076,6 +1076,13 @@ void move_cursor_relative(int y, int x)
 	int ky, kx;
 	term *old = Term;
 
+	/* Move graphical targeting cursor in OmnibandTk -- LDL */
+	if (character_generated && (inkey_flags == INKEY_TARGET) && in_bounds(y, x))
+	{
+		Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+		Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
+	}
+
 	/* Y Location relative to panel */
 	ky = y - p_ptr->wy;
 
@@ -3074,6 +3081,12 @@ void forget_view(void)
 		/* Clear "CAVE_VIEW", "CAVE_SEEN", and "CAVE_FIRE" flags */
 		info &= ~(CAVE_VIEW | CAVE_SEEN | CAVE_INFR | CAVE_FIRE);
 
+		if (g_grid[GRID_Y(g)][GRID_X(g)].dark == GRID_LITE_TORCH)
+		{
+			angtk_wipe_spot(GRID_Y(g), GRID_X(g));
+		}
+		g_grid[GRID_Y(g)][GRID_X(g)].dark = GRID_LITE_DARK; /* LDL */
+
 		/* Save cave info */
 		fast_cave_info[g] = info;
 	}
@@ -3104,6 +3117,7 @@ void forget_view(void)
 	{
 		/* Mark as "CAVE_SEEN" */
 		info |= (CAVE_SEEN);
+		angtk_view_floor(py, px, info, 1); /* LDL */
 	}
 
 	/* Perma-lit or temporarily lit grid */
@@ -3111,6 +3125,7 @@ void forget_view(void)
 	{
 		/* Mark as "CAVE_SEEN" */
 		info |= (CAVE_SEEN);
+		angtk_view_floor(py, px, info, 0); /* LDL */
 	}
 
 	/* Save cave info */
@@ -3241,6 +3256,7 @@ void forget_view(void)
 						{
 							/* Mark as "CAVE_SEEN" */
 							info |= (CAVE_SEEN);
+							angtk_wipe_spot(GRID_Y(g), GRID_X(g)); /* LDL */
 						}
 
 						/* Perma-lit or temporarily lit grids */
@@ -3273,6 +3289,8 @@ void forget_view(void)
 							info |= (CAVE_INFR);
 						}
 
+						angtk_view_wall(GRID_Y(g), GRID_X(g), info, p->d < radius); /* LDL */
+
 						/* Save in array */
 						fast_view_g[fast_view_n++] = g;
 					}
@@ -3304,6 +3322,7 @@ void forget_view(void)
 						{
 							/* Mark as "CAVE_SEEN" */
 							info |= (CAVE_SEEN);
+							angtk_wipe_spot(GRID_Y(g), GRID_X(g)); /* LDL */
 						}
 
 						/* Perma-lit or temporarily lit grids */
@@ -3317,6 +3336,7 @@ void forget_view(void)
 							info |= (CAVE_INFR);
 						}
 
+						angtk_view_floor(GRID_Y(g), GRID_X(g), info, p->d < radius); /* LDL */
 
 						/* Save in array */
 						fast_view_g[fast_view_n++] = g;
@@ -3344,6 +3364,7 @@ void forget_view(void)
 			/* Grid cannot be "CAVE_SEEN" */
 			fast_cave_info[g] &= ~(CAVE_SEEN);
 			fast_cave_info[g] &= ~(CAVE_INFR);
+			g_grid[GRID_Y(g)][GRID_X(g)].dark = GRID_LITE_DARK; /* LDL */
 		}
 	}
 

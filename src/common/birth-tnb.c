@@ -981,6 +981,26 @@ static void get_stats(void)
 
 	int dice[18];
 
+#if defined(STEAMBANDTK)
+	/* Steamband 0.4.1 stat generation: r_adj and c_adj are stat-growth dice sides */
+	for (i = 0; i < A_MAX; i++)
+	{
+		int totalside = rp_ptr->r_adj[i] + cp_ptr->c_adj[i];
+		int roll1 = Rand_normal(totalside, 2);
+		int roll2 = Rand_normal(totalside, 2);
+		int roll3 = Rand_normal(totalside, 2);
+		int statroll = (roll1 * 3) + (roll2 * 3) + (roll3 * 3);
+		if (statroll < 1) statroll = 1;
+		if (statroll > 700) statroll = 700;
+		p_ptr->stat_max[i] = statroll;
+		p_ptr->stat_cur[i] = statroll;
+		p_ptr->stat_birth[i] = statroll;
+		birth_ptr->stat_use[i] = statroll;
+	}
+	(void)j; (void)bonus; (void)dice;
+	return;
+#endif /* STEAMBANDTK */
+
 	/* Using point-based generation */
 	if (p_ptr_point_based)
 	{
@@ -2174,6 +2194,31 @@ static void player_wipe(void)
 
 #endif /* ANGBANDTK, OANGBANDTK */
 
+#if defined(STEAMBANDTK)
+	/* Reset guild/vault quests and restore fixed quests on rebirth */
+	for (i = 0; i < z_info->q_max; i++)
+	{
+		if ((q_info[i].type == QUEST_FIXED) || (q_info[i].type == QUEST_FIXED_U))
+		{
+			q_info[i].active_level = q_info[i].base_level;
+			q_info[i].cur_num = 0;
+			q_info[i].started = FALSE;
+		}
+		else
+		{
+			q_info[i].type = 0;
+			q_info[i].active_level = 0;
+			q_info[i].base_level = 0;
+			q_info[i].reward = 0;
+			q_info[i].mon_idx = 0;
+			q_info[i].cur_num = 0;
+			q_info[i].max_num = 0;
+			q_info[i].started = FALSE;
+		}
+	}
+	p_ptr->cur_quest = 0;
+#endif /* STEAMBANDTK */
+
 #if defined(KANGBANDTK)
 
 	/* Start with no quests */
@@ -2899,6 +2944,10 @@ static void player_outfit(void)
 #endif
 	i_ptr->number = rand_range(3, 7);
 	i_ptr->pval = rand_range(3, 7) * 500;
+#if defined(STEAMBANDTK)
+	i_ptr->flags_pval2 |= (TR_PVAL_LIGHT);
+	i_ptr->pval2 = 2;
+#endif
 	object_aware(i_ptr);
 	object_known(i_ptr);
 	(void)inven_carry(i_ptr);

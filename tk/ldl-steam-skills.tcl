@@ -7,6 +7,7 @@ namespace eval ::NSSteamSkills {
 	set Priv(tab) 1
 	set Priv(train) 0
 	set Priv(selected) -1
+	set Priv(recalled) -1
 	set Priv(items) {}
 	set Priv(done) 0
 }
@@ -17,6 +18,7 @@ proc ::NSSteamSkills::Open {{train 0}} {
 	set Priv(train) $train
 	set Priv(tab) 1
 	set Priv(selected) -1
+	set Priv(recalled) -1
 	set Priv(done) 0
 
 	if {[winfo exists $win]} {
@@ -118,7 +120,17 @@ proc ::NSSteamSkills::SetTab {tab} {
 	variable Priv
 	set Priv(tab) $tab
 	set Priv(selected) -1
+	set Priv(recalled) -1
 	Refresh
+}
+
+proc ::NSSteamSkills::Recall {idx {force 0}} {
+	variable Priv
+	if {!$force && $Priv(recalled) == $idx} return
+	if {![info exists Priv(row,$idx)]} return
+	set Priv(recalled) $idx
+	lassign $Priv(row,$idx) name rank maxv raisev desc
+	NSRecall::RecallSteamSkill $idx $name $rank $maxv $raisev $desc $Priv(train)
 }
 
 proc ::NSSteamSkills::NextTab {} {
@@ -238,14 +250,16 @@ proc ::NSSteamSkills::Refresh {} {
 	# Populate skill rows
 	set c $win.body.c
 	$c delete all
+	array unset Priv row,*
 	set rows [angband player ldl_steam_skills list $Priv(tab)]
 	set Priv(items) {}
 
 	set y 8
 	set rowH 24
 	foreach entry $rows {
-		lassign $entry idx name rank maxv cost
+		lassign $entry idx name rank maxv raisev desc
 		lappend Priv(items) $idx
+		set Priv(row,$idx) [list $name $rank $maxv $raisev $desc]
 	}
 	if {$Priv(selected) < 0 || [lsearch -exact $Priv(items) $Priv(selected)] < 0} {
 		if {[llength $Priv(items)]} {
@@ -261,7 +275,7 @@ proc ::NSSteamSkills::Refresh {} {
 	}
 
 	foreach entry $rows {
-		lassign $entry idx name rank maxv raisev
+		lassign $entry idx name rank maxv raisev desc
 		set maxPow 20
 		set isLocked [expr {$maxv == -2}]
 		set cap [expr {$isLocked ? 0 : ($raisev + 2)}]
@@ -341,6 +355,7 @@ proc ::NSSteamSkills::Refresh {} {
 		$c create text 522 [expr {$y + 11}] -anchor w \
 			-text $capTxt -fill $capCol -font {Helvetica 9} -tags [list row_$idx]
 
+		$c bind row_$idx <Enter> [list NSSteamSkills::Recall $idx]
 		$c bind row_$idx <Button-1> [list NSSteamSkills::Select $idx]
 		if {!$isLocked} {
 			$c bind row_$idx <Double-Button-1> [list NSSteamSkills::SelectAndRaise $idx]
@@ -350,4 +365,7 @@ proc ::NSSteamSkills::Refresh {} {
 	}
 
 	$c configure -scrollregion [list 0 0 610 [expr {$y + 8}]]
+	if {$Priv(selected) >= 0} {
+		Recall $Priv(selected) 1
+	}
 }

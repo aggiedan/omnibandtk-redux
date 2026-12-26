@@ -115,8 +115,16 @@ proc NSBirthOptions::CloseModule {} {
 	}
 
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
-		BirthObj Info autoroll [angband setting set birth_auto_roller]
-		BirthObj Info pointbased [angband setting set birth_point_based]
+		if {[variant STEAMBANDTK]} {
+			BirthObj Info autoroll 0
+			BirthObj Info pointbased 0
+		} elseif {[variant SANGBANDTK]} {
+			BirthObj Info autoroll [angband setting set birth_auto_roller]
+			BirthObj Info pointbased 0
+		} else {
+			BirthObj Info autoroll [angband setting set birth_auto_roller]
+			BirthObj Info pointbased [angband setting set birth_point_based]
+		}
 	}
 	if {[variant ZANGBANDTK]} {
 		BirthObj Info autoroll [angband setting set autoroller]
@@ -840,6 +848,39 @@ proc NSBirthOptions::GetPage {page} {
 		switch -- $page {
 
 			Birth {
+				if {[variant STEAMBANDTK]} {
+					return {
+						birth_preserve
+						birth_ironman
+						birth_no_stores
+						birth_no_artifacts
+					}
+				}
+				if {[variant SANGBANDTK]} {
+					return {
+						birth_auto_roller
+						birth_no_stores
+						birth_no_artifacts
+					}
+				}
+				if {[variant EYANGBANDTK]} {
+					return {
+						birth_point_based
+						birth_auto_roller
+						birth_preserve
+						birth_ironman
+						birth_no_stores
+						birth_no_artifacts
+					}
+				}
+				if {[variant ANGBANDTK283 DRANGBANDTK]} {
+					return {
+						birth_point_based
+						birth_auto_roller
+						birth_maximize
+						birth_preserve
+					}
+				}
 				lappend optionList \
 					birth_point_based \
 					birth_auto_roller
@@ -868,6 +909,23 @@ proc NSBirthOptions::GetPage {page} {
 		switch -- $page {
 
 			Birth {
+				if {[variant CTHANGBANDTK GUMBANDTK]} {
+					return {
+						point_based
+						autoroller
+						maximize_mode
+						preserve_mode
+					}
+				}
+				if {[variant FRAZBANDTK]} {
+					return {
+						point_based
+						autoroller
+						maximize_mode
+						preserve_mode
+						terrain_streams
+					}
+				}
 				return {
 					point_based
 					autoroller

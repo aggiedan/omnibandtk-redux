@@ -1921,7 +1921,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		"skills", "sang_skills",
 #endif /* SANGBANDTK */
 #if defined(STEAMBANDTK)
-		"skills", "ldl_steam_skills",
+		"skills", "ldl_steam_skills", "ldl_steam_building",
 #endif /* STEAMBANDTK */
 		NULL};
 	enum {IDX_ABILITY, IDX_AGE, IDX_ARMOR_CLASS,
@@ -1952,7 +1952,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		IDX_SKILLS, IDX_SANG_SKILLS
 #endif /* SANGBANDTK */
 #if defined(STEAMBANDTK)
-		IDX_SKILLS, IDX_LDL_STEAM_SKILLS
+		IDX_SKILLS, IDX_LDL_STEAM_SKILLS, IDX_LDL_STEAM_BUILDING
 #endif /* STEAMBANDTK */
 		} option;
 	int index;
@@ -3133,6 +3133,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj((int) p_ptr->skills[i].skill_rank));
 						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj((int) p_ptr->skills[i].skill_max));
 						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj((int) p_ptr->skills[i].skill_raise));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewStringObj(skills[i].description ? skills[i].description : "", -1));
 						Tcl_ListObjAppendElement(interp, res, entry);
 					}
 				}
@@ -3181,6 +3182,155 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 						Tcl_ListObjAppendElement(interp, res, Tcl_NewStringObj(skills[ids[k]].name, -1));
 				}
 				Tcl_SetObjResult(interp, res);
+			}
+			break;
+		}
+		case IDX_LDL_STEAM_BUILDING: /* ldl_steam_building <library_info|library_take|library_return|steamware_info|steamware_research|steamware_install> */
+		{
+			static char *subOptions[] = {
+				"library_info", "library_take", "library_return",
+				"steamware_info", "steamware_research", "steamware_install", NULL
+			};
+			int subIdx;
+			extern void ldl_steam_guild_check_rewards(void);
+			extern int ldl_steam_guild_list(char labels[][40], int max_items);
+			extern cptr ldl_steam_guild_take(int item);
+			extern cptr ldl_steam_library_return_book(int idx);
+			extern cptr ldl_steam_wetware_race_block(void);
+			extern void ldl_steam_wetware_part_state(int part, int *cur_level, int *time_rem, int *inst_level);
+			extern cptr ldl_steam_wetware_research(int part);
+			extern cptr ldl_steam_wetware_install(int part);
+
+			if (objC < 3)
+			{
+				Tcl_WrongNumArgs(interp, infoCmd->depth + 2, objv, "subcommand ?args?");
+				return TCL_ERROR;
+			}
+			if (Tcl_GetIndexFromObj(interp, objV[2], subOptions, "subcommand", 0, &subIdx) != TCL_OK)
+				return TCL_ERROR;
+
+			if (subIdx == 0) /* library_info */
+			{
+				Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+				Tcl_Obj *qlist = Tcl_NewListObj(0, NULL);
+				Tcl_Obj *blist = Tcl_NewListObj(0, NULL);
+				char qlabels[8][40];
+				int qcnt, k;
+				cptr rep;
+
+				ldl_steam_guild_check_rewards();
+
+				switch (p_ptr->fame / 5)
+				{
+					case 0: rep = "poor"; break;
+					case 1: case 2: case 3: rep = "fair"; break;
+					case 4: case 5: case 6: rep = "good"; break;
+					case 7: case 8: rep = "very good"; break;
+					case 9: case 10: rep = "excellent"; break;
+					case 11: case 12: case 13: rep = "superb"; break;
+					case 14: case 15: case 16: case 17: rep = "heroic"; break;
+					default: rep = "legendary"; break;
+				}
+				Tcl_ListObjAppendElement(interp, res, Tcl_NewStringObj(rep, -1));
+				Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj((int)p_ptr->fame));
+
+				if (p_ptr->cur_quest)
+				{
+					extern cptr ldl_steam_guild_current_quest(void);
+					cptr qdesc = ldl_steam_guild_current_quest();
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewStringObj(qdesc ? qdesc : "", -1));
+				}
+				else
+				{
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewStringObj("", -1));
+				}
+
+				qcnt = ldl_steam_guild_list(qlabels, 8);
+				for (k = 0; k < qcnt; k++)
+					Tcl_ListObjAppendElement(interp, qlist, Tcl_NewStringObj(qlabels[k], -1));
+				Tcl_ListObjAppendElement(interp, res, qlist);
+
+				for (k = 0; k < INVEN_PACK; k++)
+				{
+					if (inventory[k].k_idx && inventory[k].tval == TV_BOOK)
+					{
+						char o_name[120];
+						Tcl_Obj *bentry = Tcl_NewListObj(0, NULL);
+						object_desc(o_name, &inventory[k], TRUE, 3);
+						Tcl_ListObjAppendElement(interp, bentry, Tcl_NewIntObj(k));
+						Tcl_ListObjAppendElement(interp, bentry, Tcl_NewStringObj(o_name, -1));
+						Tcl_ListObjAppendElement(interp, blist, bentry);
+					}
+				}
+				Tcl_ListObjAppendElement(interp, res, blist);
+				{
+					extern int ldl_steam_guild_current_mon(void);
+					Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj(ldl_steam_guild_current_mon()));
+				}
+				Tcl_SetObjResult(interp, res);
+			}
+			else if (subIdx == 1) /* library_take <idx> */
+			{
+				int qidx = 0;
+				if (objC < 4 || Tcl_GetIntFromObj(interp, objV[3], &qidx) != TCL_OK)
+					return TCL_ERROR;
+				Tcl_SetObjResult(interp, Tcl_NewStringObj(ldl_steam_guild_take(qidx), -1));
+			}
+			else if (subIdx == 2) /* library_return <inven_idx> */
+			{
+				int inv = 0;
+				if (objC < 4 || Tcl_GetIntFromObj(interp, objV[3], &inv) != TCL_OK)
+					return TCL_ERROR;
+				Tcl_SetObjResult(interp, Tcl_NewStringObj(ldl_steam_library_return_book(inv), -1));
+			}
+			else if (subIdx == 3) /* steamware_info */
+			{
+				Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+				Tcl_Obj *plist = Tcl_NewListObj(0, NULL);
+				cptr blk = ldl_steam_wetware_race_block();
+				int k;
+
+				Tcl_ListObjAppendElement(interp, res, Tcl_NewLongObj((long)p_ptr->au));
+				Tcl_ListObjAppendElement(interp, res, Tcl_NewStringObj(blk, -1));
+
+				for (k = 0; k < MAX_STEAMWARE_PARTS; k++)
+				{
+					int lvl = 0, rem = 0, ilvl = -1;
+					Tcl_Obj *entry = Tcl_NewListObj(0, NULL);
+					part_data *next_ptr = NULL;
+					part_data *inst_ptr = NULL;
+
+					ldl_steam_wetware_part_state(k, &lvl, &rem, &ilvl);
+					if (lvl >= 0 && lvl < 4) next_ptr = &wares[k].data[lvl];
+					if (ilvl >= 0 && ilvl < 4) inst_ptr = &wares[k].data[ilvl];
+
+					Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(k));
+					Tcl_ListObjAppendElement(interp, entry, Tcl_NewStringObj(next_ptr ? next_ptr->name : "", -1));
+					Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(lvl));
+					Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(next_ptr ? (int)next_ptr->cost : 0));
+					Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(next_ptr ? (int)(next_ptr->research_time + 1000) : 0));
+					Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(rem));
+					Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(inst_ptr ? 1 : 0));
+					Tcl_ListObjAppendElement(interp, entry, Tcl_NewStringObj(inst_ptr ? inst_ptr->name : "", -1));
+					Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(inst_ptr ? (int)inst_ptr->install_price : 0));
+					Tcl_ListObjAppendElement(interp, plist, entry);
+				}
+				Tcl_ListObjAppendElement(interp, res, plist);
+				Tcl_SetObjResult(interp, res);
+			}
+			else if (subIdx == 4) /* steamware_research <idx> */
+			{
+				int pidx = 0;
+				if (objC < 4 || Tcl_GetIntFromObj(interp, objV[3], &pidx) != TCL_OK)
+					return TCL_ERROR;
+				Tcl_SetObjResult(interp, Tcl_NewStringObj(ldl_steam_wetware_research(pidx), -1));
+			}
+			else if (subIdx == 5) /* steamware_install <idx> */
+			{
+				int pidx = 0;
+				if (objC < 4 || Tcl_GetIntFromObj(interp, objV[3], &pidx) != TCL_OK)
+					return TCL_ERROR;
+				Tcl_SetObjResult(interp, Tcl_NewStringObj(ldl_steam_wetware_install(pidx), -1));
 			}
 			break;
 		}

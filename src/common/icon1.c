@@ -472,8 +472,8 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 			angtk_view_wall(y, x, info, torch);
 		}
 	}
-#elif defined(CTHANGBANDTK)
-	/* Update Tk lighting level from CthAngband CAVE_LITE / CAVE_VIEW / CAVE_GLOW */
+#elif defined(CTHANGBANDTK) || defined(GUMBANDTK)
+	/* Update Tk lighting level from CthAngband/Gumband CAVE_LITE / CAVE_VIEW / CAVE_GLOW */
 	{
 		int torch = (info & CAVE_LITE) ? 1 : 0;
 		if (cave_floor_bold(y, x))
@@ -816,11 +816,11 @@ void get_display_info(int y, int x, t_display *displayPtr)
 		}
 	}
 
-	/* In the Town */
+	/* In the Town (daytime): keep in-LOS grids at full daylight,
+	 * but still dim grids out of line-of-sight so LOS is visible. */
 	if (daytime)
 	{
-		/* Use bright light */
-		dark = 0;
+		dark = (gridPtr->dark == GRID_LITE_DARK) ? GRID_LITE_DARK : GRID_LITE_TORCH;
 	}
 
 	/*

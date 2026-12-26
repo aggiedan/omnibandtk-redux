@@ -4069,6 +4069,26 @@ void do_cmd_store(void)
 	storedata.st_ptr = st_ptr;
 	storedata.ot_ptr = ot_ptr;
 	angtk_widget_lock(TRUE);
+	if (store_num == STORE_LIBRARY || store_num == STORE_WETWARE)
+	{
+		char cmd[256];
+		strnfmt(cmd, sizeof(cmd),
+			"if {![llength [info procs ::NSSteamBuildings::Open]]} { uplevel #0 [list source [CPathTk ldl-steam-buildings.tcl]] }; ::NSSteamBuildings::Open %s",
+			(store_num == STORE_LIBRARY) ? "library" : "steamware");
+		angtk_eval("eval", cmd, NULL);
+		p_ptr->energy_use = 100;
+		p_ptr->command_new = 0;
+		p_ptr->command_see = FALSE;
+		message_flush();
+		character_icky--;
+		storedata.shopping = FALSE;
+		angtk_widget_lock(FALSE);
+		Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1);
+		p_ptr->update |= (PU_UPDATE_VIEW | PU_MONSTERS | PU_BONUS);
+		p_ptr->redraw |= (PR_MAP | PR_GOLD | PR_LEVEL | PR_STATS);
+		handle_stuff();
+		return;
+	}
 	angtk_eval("angband_display", "store", "show", NULL);
 #endif /* TNB */
 
@@ -4455,5 +4475,178 @@ void store_init(int which)
 	{
 		object_wipe(&st_ptr->stock[k]);
 	}
+}
+
+/*
+ * OmnibandTk Redux: Native Library & Steamware Lab helpers
+ */
+cptr ldl_steam_library_return_book(int idx)
+{
+	object_type *o_ptr;
+	s32b price;
+	int gain;
+	static char msgbuf[160];
+
+	if (idx < 0 || idx >= INVEN_PACK) return "Invalid inventory slot.";
+	o_ptr = &inventory[idx];
+	if (!o_ptr->k_idx || o_ptr->tval != TV_BOOK) return "That is not a book.";
+
+	store_num = STORE_LIBRARY;
+	st_ptr = &store[store_num];
+	ot_ptr = &b_info[(store_num * z_info->b_max) + st_ptr->owner];
+
+	price = price_item(o_ptr, ot_ptr->min_inflate, TRUE);
+	if (price < 1) price = 1;
+	gain = randint((int)price);
+	p_ptr->free_skpts += gain;
+
+	inven_item_increase(idx, -1);
+	inven_item_optimize(idx);
+	p_ptr->update |= (PU_BONUS);
+	p_ptr->redraw |= (PR_LEVEL);
+	update_stuff();
+	redraw_stuff();
+
+	strnfmt(msgbuf, sizeof(msgbuf),
+		"You return the book for safekeeping and gain %d skill point%s!",
+		gain, (gain == 1) ? "" : "s");
+	msg_print(msgbuf);
+	return msgbuf;
+}
+
+cptr ldl_steam_wetware_race_block(void)
+{
+	if (p_ptr->prace == RACE_GHOST)
+		return "Ack! I'm haunted! I can't put steamware in a body that isn't there!";
+	if ((p_ptr->prace == RACE_AUTOMATA) || (p_ptr->prace == RACE_STEAM_MECHA))
+		return "Silly robot! Steamware is for fleshbags! Try the Machinist Shop instead.";
+	if (p_ptr->prace == RACE_OLD_ONE)
+		return "No way am I working for you! MY BRAIN IS MELTING!!!!";
+	if (p_ptr->prace == RACE_DJINN)
+		return "I can't make anything to go in your body! Maybe you should find a lamp!";
+	return "";
+}
+
+void ldl_steam_wetware_part_state(int part, int *cur_level, int *time_rem, int *inst_level)
+{
+	int lvl = 0, rem = 0, ilvl = -1;
+
+	switch (part)
+	{
+		case SW_EYES:
+			lvl = p_ptr->eyes_level;
+			rem = p_ptr->eyes_research;
+			ilvl = lvl - 1;
+			if ((ilvl == 0 && (p_ptr->muta6 & MUT6_ALPHA_EYES)) ||
+			    (ilvl == 1 && (p_ptr->muta6 & MUT6_BETA_EYES)) ||
+			    (ilvl == 2 && (p_ptr->muta6 & MUT6_GAMMA_EYES)) ||
+			    (ilvl == 3 && (p_ptr->muta6 & MUT6_DELTA_EYES)))
+				ilvl = -1;
+			break;
+		case SW_WIRED_REFLEX:
+			lvl = p_ptr->reflex_level;
+			rem = p_ptr->reflex_research;
+			ilvl = lvl - 1;
+			if ((ilvl == 0 && (p_ptr->muta6 & MUT6_ALPHA_REFLEX)) ||
+			    (ilvl == 1 && (p_ptr->muta6 & MUT6_BETA_REFLEX)) ||
+			    (ilvl == 2 && (p_ptr->muta6 & MUT6_GAMMA_REFLEX)) ||
+			    (ilvl == 3 && (p_ptr->muta6 & MUT6_DELTA_REFLEX)))
+				ilvl = -1;
+			break;
+		case SW_DERMAL_PLATE:
+			lvl = p_ptr->plate_level;
+			rem = p_ptr->plate_research;
+			ilvl = lvl - 1;
+			if ((ilvl == 0 && (p_ptr->muta6 & MUT6_ALPHA_PLATING)) ||
+			    (ilvl == 1 && (p_ptr->muta6 & MUT6_BETA_PLATING)) ||
+			    (ilvl == 2 && (p_ptr->muta6 & MUT6_GAMMA_PLATING)) ||
+			    (ilvl == 3 && (p_ptr->muta6 & MUT6_DELTA_PLATING)))
+				ilvl = -1;
+			break;
+		case SW_FURNACE_CORE:
+			lvl = p_ptr->core_level;
+			rem = p_ptr->core_research;
+			ilvl = lvl - 1;
+			if ((ilvl == 0 && (p_ptr->muta6 & MUT6_ALPHA_CORE)) ||
+			    (ilvl == 1 && (p_ptr->muta6 & MUT6_BETA_CORE)) ||
+			    (ilvl == 2 && (p_ptr->muta6 & MUT6_GAMMA_CORE)) ||
+			    (ilvl == 3 && (p_ptr->muta6 & MUT6_DELTA_CORE)))
+				ilvl = -1;
+			break;
+		case SW_SPURS:
+			lvl = p_ptr->spur_level;
+			rem = p_ptr->spur_research;
+			ilvl = lvl - 1;
+			if ((ilvl == 0 && (p_ptr->muta4 & MUT4_ALPHA_SPURS)) ||
+			    (ilvl == 1 && (p_ptr->muta4 & MUT4_BETA_SPURS)) ||
+			    (ilvl == 2 && (p_ptr->muta4 & MUT4_GAMMA_SPURS)) ||
+			    (ilvl == 3 && (p_ptr->muta4 & MUT4_DELTA_SPURS)))
+				ilvl = -1;
+			break;
+	}
+
+	if (cur_level) *cur_level = lvl;
+	if (time_rem) *time_rem = rem;
+	if (inst_level) *inst_level = ilvl;
+}
+
+cptr ldl_steam_wetware_research(int part)
+{
+	int lvl, rem, ilvl;
+	part_data *s_ptr;
+	static char msgbuf[160];
+	cptr blk = ldl_steam_wetware_race_block();
+
+	if (blk[0]) return blk;
+	if (part < 0 || part >= MAX_STEAMWARE_PARTS) return "Invalid steamware part.";
+
+	ldl_steam_wetware_part_state(part, &lvl, &rem, &ilvl);
+	if (rem > 0) return "I am still researching the current level!";
+	if (lvl >= 4) return "I have completed all the research I can do on that!";
+
+	s_ptr = &wares[part].data[lvl];
+	if (p_ptr->au < s_ptr->cost) return "You lack the gold!";
+
+	if (part == SW_EYES) p_ptr->eyes_research = s_ptr->research_time + rand_int(2000);
+	else if (part == SW_WIRED_REFLEX) p_ptr->reflex_research = s_ptr->research_time + rand_int(2000);
+	else if (part == SW_DERMAL_PLATE) p_ptr->plate_research = s_ptr->research_time + rand_int(2000);
+	else if (part == SW_FURNACE_CORE) p_ptr->core_research = s_ptr->research_time + rand_int(2000);
+	else if (part == SW_SPURS) p_ptr->spur_research = s_ptr->research_time + rand_int(2000);
+
+	p_ptr->au -= s_ptr->cost;
+	store_prt_gold();
+
+	strnfmt(msgbuf, sizeof(msgbuf), "You paid %ld gold for research on %s.",
+		(long)s_ptr->cost, s_ptr->name);
+	msg_print(msgbuf);
+	return msgbuf;
+}
+
+cptr ldl_steam_wetware_install(int part)
+{
+	int lvl, rem, ilvl;
+	part_data *s_ptr;
+	static char msgbuf[160];
+	cptr blk = ldl_steam_wetware_race_block();
+
+	if (blk[0]) return blk;
+	if (part < 0 || part >= MAX_STEAMWARE_PARTS) return "Invalid steamware part.";
+
+	ldl_steam_wetware_part_state(part, &lvl, &rem, &ilvl);
+	if (ilvl < 0 || ilvl >= 4) return "Nothing ready to install for that part.";
+
+	s_ptr = &wares[part].data[ilvl];
+	if (p_ptr->au < s_ptr->install_price) return "You lack the gold!";
+
+	gain_random_mutation(200 + (part * 4) + ilvl);
+	p_ptr->au -= s_ptr->install_price;
+	store_prt_gold();
+	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA);
+	update_stuff();
+
+	strnfmt(msgbuf, sizeof(msgbuf), "You paid %ld gold and had %s installed!",
+		(long)s_ptr->install_price, s_ptr->name);
+	msg_print(msgbuf);
+	return msgbuf;
 }
 

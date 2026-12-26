@@ -94,6 +94,7 @@ proc NSKnowledge::NSKnowledge {oop} {
 
 	Info $oop group,current -1
 	Info $oop member,current -1
+	Info $oop member,hover -1
 
 	# Info about selected group & member for each hook
 	foreach hook $Priv(hook) {
@@ -274,6 +275,10 @@ proc NSKnowledge::InitWindow {oop} {
 	# Do something when a selected member is clicked.
 	NSList::OnClick $tree \
 		"NSKnowledge::Click_Member $oop %r"
+
+	# Populate the Recall Window on mouse hover over member rows
+	bind $tree <Motion> "NSKnowledge::Motion_Member $oop %x %y"
+	bind $tree <Leave> "NSKnowledge::Info $oop member,hover -1"
 
 	Info $oop member,tree $tree
 
@@ -854,6 +859,69 @@ proc NSKnowledge::SelectionChanged_Member {oop tree count select deselect} {
 	return
 }
 
+# NSKnowledge::Motion_Member --
+#
+#	Populate the Recall Window when hovering over a member row (monsters,
+#	uniques, artifacts, objects, home items, pets, quests).
+#
+proc NSKnowledge::Motion_Member {oop x y} {
+
+	set tree [Info $oop member,tree]
+	set id [$tree identify $x $y]
+	if {![llength $id] || [lindex $id 0] ne "item"} {
+		Info $oop member,hover -1
+		return
+	}
+	set item [lindex $id 1]
+	set row [NSList::Item2Row $tree $item]
+	if {$row == [Info $oop member,hover]} return
+	Info $oop member,hover $row
+
+	switch -- [Info $oop hook] {
+		monster {
+			set index [lindex [Info $oop member,match] $row]
+			if {$index ne ""} {
+				NSRecall::RecallMonster $index
+			}
+		}
+		artifact {
+			set index [lindex [Info $oop member,match] $row]
+			if {$index ne ""} {
+				NSRecall::RecallArtifact $index
+			}
+		}
+		object {
+			set index [lindex [Info $oop member,match] $row]
+			if {$index ne ""} {
+				NSRecall::RecallObjectKind $index
+			}
+		}
+		home {
+			set grp [Info $oop group,current]
+			if {$grp >= 0} {
+				set town [lindex [Info $oop group,match] $grp]
+				if {$town ne ""} {
+					NSRecall::RecallObject home $row $town
+				}
+			}
+		}
+		pet {
+			set r_idx [lindex [Info $oop member,r_match] $row]
+			if {$r_idx ne ""} {
+				NSRecall::RecallMonster $r_idx
+			}
+		}
+		quest {
+			set q_idx [lindex [Info $oop member,match] $row]
+			if {$q_idx ne ""} {
+				NSRecall::RecallQuest $q_idx
+			}
+		}
+	}
+
+	return
+}
+
 # NSKnowledge::SetList_Group --
 #
 #	Set the group list.
@@ -874,6 +942,7 @@ proc NSKnowledge::SetList_Group {oop} {
 
 	# Clear the list
 	NSList::Clear $tree
+	Info $oop member,hover -1
 
 	# Call hook to set the group list
 	CallHook $oop set_list_group
@@ -905,6 +974,7 @@ proc NSKnowledge::SetList_Member {oop group} {
 
 	# Clear the list
 	NSList::Clear $tree
+	Info $oop member,hover -1
 
 	Info $oop member,current -1
 

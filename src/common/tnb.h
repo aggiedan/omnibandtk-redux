@@ -101,14 +101,18 @@
 #define ANGBAND_DIR_PREF ANGBAND_DIR_USER
 #define verify_mana 0
 #elif defined(STEAMBANDTK)
-#define p_ptr_point_based 0
-#define p_ptr_auto_roller 0
+extern bool ldl_point_based;
+extern bool ldl_auto_roller;
+#define p_ptr_point_based ldl_point_based
+#define p_ptr_auto_roller ldl_auto_roller
 #define p_ptr_maximize 1
 #define p_ptr_preserve adult_preserve
 #define verify_mana 0
 #elif defined(SANGBANDTK)
-#define p_ptr_point_based 0
-#define p_ptr_auto_roller 0
+extern bool ldl_point_based;
+extern bool ldl_auto_roller;
+#define p_ptr_point_based ldl_point_based
+#define p_ptr_auto_roller ldl_auto_roller
 #define p_ptr_maximize 1
 #define p_ptr_preserve 1
 #define verify_mana 0

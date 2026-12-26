@@ -1177,17 +1177,15 @@ if {[variant SANGBANDTK]} {
 		"Polearm" "-tval TV_POLEARM" \
 		"Hafted Weapon" "-tval TV_HAFTED" \
 		"Blunt Weapon" "-tval TV_BLUNT" \
-		"Gun" "-tval TV_GUN" \
+		"Firearm" "-tval TV_GUN" \
 		"Ammunition" "-tval TV_AMMO -tval TV_BULLET -tval TV_SHOT" \
 		"Legwear" "-tval TV_LEG" \
-		"Crown" "-tval TV_CROWN" \
-		"Helm" "-tval TV_HELM" \
+		"Headgear" "-tval TV_HELM" \
 		"Gloves" "-tval TV_GLOVES" \
-		"Boots" "-tval TV_BOOTS" \
+		"Footwear" "-tval TV_BOOTS" \
 		"Cloak" "-tval TV_CLOAK" \
-		"Dragon Scale Mail" "-tval TV_DRAG_ARMOR" \
-		"Hard Armor" "-tval TV_HARD_ARMOR" \
-		"Soft Armor" "-tval TV_SOFT_ARMOR" \
+		"Suits & Uniforms" "-tval TV_HARD_ARMOR" \
+		"Coats & Vests" "-tval TV_SOFT_ARMOR" \
 		"Mecha Part" "-tval TV_MECHA_TORSO -tval TV_MECHA_HEAD -tval TV_MECHA_ARMS -tval TV_MECHA_FEET" \
 		"Ring" "-tval TV_RING" \
 		"Amulet" "-tval TV_AMULET" \
@@ -1197,7 +1195,8 @@ if {[variant SANGBANDTK]} {
 		"Ray Gun" "-tval TV_RAY" \
 		"Tool" "-tval TV_TOOL" \
 		"Apparatus" "-tval TV_APPARATUS" \
-		"Book" "-tval TV_MAGIC_BOOK -tval TV_BOOK -tval TV_TEXT" \
+		"Spellbook" "-tval TV_MAGIC_BOOK" \
+		"Library Book" "-tval TV_BOOK -tval TV_TEXT" \
 	]
 } elseif {[variant EYANGBANDTK]} {
 	set data [list \
@@ -1295,6 +1294,13 @@ if {[variant EYANGBANDTK]} {
 		"Digging Tool" "-tval TV_DIGGING" \
 		"Food" "-tval TV_FOOD" \
 		"Gold" "-tval TV_GOLD"
+} elseif {[variant STEAMBANDTK]} {
+	lappend data \
+		"Spikes" "-tval TV_SPIKE" \
+		"Digging Tool" "-tval TV_DIGGING" \
+		"Chest/Bag" "-tval TV_CHEST" \
+		"Food" "-tval TV_FOOD" \
+		"Treasure" "-tval TV_GOLD"
 } elseif {[variant GUMBANDTK]} {
 	lappend data \
 		"Spikes" "-tval TV_SPIKE" \
@@ -1319,100 +1325,144 @@ Global groups,k_info $data
 Global groups,a_info $data
 
 set data {}
-lappend data \
-	"Ancient Dragons" "-d_char D"
-if {[variant ANGBANDTK KANGBANDTK ZANGBANDTK]} {
+if {[variant STEAMBANDTK]} {
+	set data [list \
+		"Aliens" "-d_char A" \
+		"Animated Objects" "-d_char o" \
+		"Automatons" "-d_char a" \
+		"Birds" "-d_char i" \
+		"Chickens" "-d_char k" \
+		"Constructs" "-d_char C" \
+		"Dinosaurs" "-d_char d" \
+		"Elementals" "-d_char E" \
+		"Equipment/Terminals" "-d_char e" \
+		"Felines" "-d_char f" \
+		"Ghosts" "-d_char G" \
+		"Giant Humanoids" "-d_char P" \
+		"Hounds/Canines" "-d_char Z" \
+		"Humans" "-d_char p" \
+		"Hybrids" "-d_char H" \
+		"Insects" "-d_char I" \
+		"Large Beast-men" "-d_char B" \
+		"Large Dinosaurs" "-d_char D" \
+		"Major Demons" "-d_char U" \
+		"Mechanical Chickens" "-d_char K" \
+		"Minor Demons" "-d_char u" \
+		"Monkeys/Apes" "-d_char M" \
+		"Plants" "-d_char n" \
+		"Playing Cards" "-d_char c" \
+		"Quadrupeds" "-d_char q" \
+		"Reptiles/Amphibians" "-d_char R" \
+		"Rodents" "-d_char r" \
+		"Small Beast-men" "-d_char b" \
+		"Small Humanoids" "-d_char h" \
+		"Snakes" "-d_char J" \
+		"Spiders" "-d_char S" \
+		"Townspeople" "-d_char t" \
+		"Trees" "-d_char T" \
+		"Vampires/Revenants" "-d_char V" \
+		"Vortices/Portals" "-d_char v" \
+		"Wights/Wraiths" "-d_char W" \
+		"Worms" "-d_char w" \
+		"Zombies/Mummies" "-d_char z" \
+		"Uniques" "-unique yes" \
+	]
+} else {
 	lappend data \
-		"Angelic Beings" "-d_char A" \
-}
-lappend data \
-	"Birds" "-d_char B" \
-	"Canines" "-d_char C" \
-	"Creeping Coins" "-d_char $" \
-	"Demihumans" "-d_char h" \
-	"Dragons" "-d_char d" \
-	"Elementals" "-d_char E"
-if {[variant OANGBANDTK ZANGBANDTK]} {
+		"Ancient Dragons" "-d_char D"
+	if {[variant ANGBANDTK KANGBANDTK ZANGBANDTK]} {
+		lappend data \
+			"Angelic Beings" "-d_char A" \
+	}
 	lappend data \
-		"Energy Ball" "-d_char *"
-}
-lappend data \
-	"Eyes/Beholders" "-d_char e" \
-	"Felines" "-d_char f" \
-	"Ghosts" "-d_char G" \
-	"Giant Ants" "-d_char a" \
-	"Giant Bats" "-d_char b" \
-	"Giant Centipedes" "-d_char c" \
-	"Giant Dragon Flies" "-d_char F"
-if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
+		"Birds" "-d_char B" \
+		"Canines" "-d_char C" \
+		"Creeping Coins" "-d_char $" \
+		"Demihumans" "-d_char h" \
+		"Dragons" "-d_char d" \
+		"Elementals" "-d_char E"
+	if {[variant OANGBANDTK ZANGBANDTK]} {
+		lappend data \
+			"Energy Ball" "-d_char *"
+	}
 	lappend data \
-		"Giant Lice" "-d_char l"
-}
-lappend data \
-	"Giants" "-d_char P" \
-	"Golems" "-d_char g" \
-	"Humans" "-d_char p" \
-	"Hybrids" "-d_char H"
-if {[variant ANGBANDTK KANGBANDTK ZANGBANDTK]} {
+		"Eyes/Beholders" "-d_char e" \
+		"Felines" "-d_char f" \
+		"Ghosts" "-d_char G" \
+		"Giant Ants" "-d_char a" \
+		"Giant Bats" "-d_char b" \
+		"Giant Centipedes" "-d_char c" \
+		"Giant Dragon Flies" "-d_char F"
+	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
+		lappend data \
+			"Giant Lice" "-d_char l"
+	}
 	lappend data \
-		"Hydras" "-d_char M"
-}
-lappend data \
-	"Icky Things" "-d_char i" \
-	"Jellies" "-d_char j" \
-	"Killer Beetles" "-d_char K" \
-	"Kobolds" "-d_char k" \
-	"Lichs" "-d_char L" \
-	"Major Demons" "-d_char U" \
-	"Minor Demons" "-d_char u" \
-	"Molds" "-d_char m" \
-	"Multiplying Insects" "-d_char I"
-if {[variant OANGBANDTK]} {
+		"Giants" "-d_char P" \
+		"Golems" "-d_char g" \
+		"Humans" "-d_char p" \
+		"Hybrids" "-d_char H"
+	if {[variant ANGBANDTK KANGBANDTK ZANGBANDTK]} {
+		lappend data \
+			"Hydras" "-d_char M"
+	}
 	lappend data \
-		"Mummies" "-d_char M"
-}
-lappend data \
-	"Mushroom Patches" "-d_char ," \
-	"Nagas" "-d_char n" \
-	"Ogres" "-d_char O" \
-	"Orcs" "-d_char o" \
-	"Quadropeds" "-d_char q" \
-	"Quylthulgs" "-d_char Q" \
-	"Reptiles/Amphibians" "-d_char R" \
-	"Rodents" "-d_char r" \
-	"Scorpions/Spiders" "-d_char S" \
-	"Skeletons" "-d_char s" \
-	"Snakes" "-d_char J" \
-	"Townspeople" "-d_char t"
-if {[variant ANGBANDTK KANGBANDTK]} {
+		"Icky Things" "-d_char i" \
+		"Jellies" "-d_char j" \
+		"Killer Beetles" "-d_char K" \
+		"Kobolds" "-d_char k" \
+		"Lichs" "-d_char L" \
+		"Major Demons" "-d_char U" \
+		"Minor Demons" "-d_char u" \
+		"Molds" "-d_char m" \
+		"Multiplying Insects" "-d_char I"
+	if {[variant OANGBANDTK]} {
+		lappend data \
+			"Mummies" "-d_char M"
+	}
 	lappend data \
-		"Tricksters" "-d_char !?=."
-}
-if {[variant OANGBANDTK]} {
+		"Mushroom Patches" "-d_char ," \
+		"Nagas" "-d_char n" \
+		"Ogres" "-d_char O" \
+		"Orcs" "-d_char o" \
+		"Quadropeds" "-d_char q" \
+		"Quylthulgs" "-d_char Q" \
+		"Reptiles/Amphibians" "-d_char R" \
+		"Rodents" "-d_char r" \
+		"Scorpions/Spiders" "-d_char S" \
+		"Skeletons" "-d_char s" \
+		"Snakes" "-d_char J" \
+		"Townspeople" "-d_char t"
+	if {[variant ANGBANDTK KANGBANDTK]} {
+		lappend data \
+			"Tricksters" "-d_char !?=."
+	}
+	if {[variant OANGBANDTK]} {
+		lappend data \
+			"Tricksters" "-d_char !?=.#|~"
+	}
+	if {[variant ZANGBANDTK]} {
+		lappend data \
+			"Tricksters" "-d_char !?=.#|>(+&"
+	}
 	lappend data \
-		"Tricksters" "-d_char !?=.#|~"
-}
-if {[variant ZANGBANDTK]} {
+		"Trolls" "-d_char T" \
+		"Vampires" "-d_char V" \
+		"Vortices" "-d_char v"
+	if {[variant ZANGBANDTK]} {
+		lappend data \
+			"Water Dwellers" "-d_char ~"
+	}
 	lappend data \
-		"Tricksters" "-d_char !?=.#|>(+&"
+		"Wights/Wraiths" "-d_char W" \
+		"Worms/Worm Masses" "-d_char w" \
+		"Xorns/Xarens" "-d_char X" \
+		"Yeeks" "-d_char y" \
+		"Yeti" "-d_char Y" \
+		"Zephyr Hounds" "-d_char Z" \
+		"Zombies/Mummies" "-d_char z" \
+		"Uniques" "-unique yes"
 }
-lappend data \
-	"Trolls" "-d_char T" \
-	"Vampires" "-d_char V" \
-	"Vortices" "-d_char v"
-if {[variant ZANGBANDTK]} {
-	lappend data \
-		"Water Dwellers" "-d_char ~"
-}
-lappend data \
-	"Wights/Wraiths" "-d_char W" \
-	"Worms/Worm Masses" "-d_char w" \
-	"Xorns/Xarens" "-d_char X" \
-	"Yeeks" "-d_char y" \
-	"Yeti" "-d_char Y" \
-	"Zephyr Hounds" "-d_char Z" \
-	"Zombies/Mummies" "-d_char z" \
-	"Uniques" "-unique yes"
 Global groups,r_info $data
 unset data
 

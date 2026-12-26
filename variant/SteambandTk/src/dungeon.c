@@ -3101,6 +3101,19 @@ static void dungeon(void)
 	/* Clear */
 	Term_clear();
 
+#if 1 /* LDL */
+	{
+		int y, x;
+		for (y = 0; y < DUNGEON_HGT; y++)
+		{
+			for (x = 0; x < DUNGEON_WID; x++)
+			{
+				g_grid[y][x].dark = GRID_LITE_DARK;
+			}
+		}
+		g_daytime = (!p_ptr->depth && ((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2)));
+	}
+#endif /* LDL */
 
 	/* Update stuff */
 	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA | PU_SPELLS);

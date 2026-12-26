@@ -157,6 +157,11 @@ int SettingProc_allow_animation(SettingParam *param)
 }
 
 /* Setting callback for delay_factor */
+#if defined(STEAMBANDTK) || defined(SANGBANDTK)
+bool ldl_point_based = FALSE;
+bool ldl_auto_roller = FALSE;
+#endif
+
 static int SettingProc_delay_factor(SettingParam *param)
 {
 	Tcl_Interp *interp = param->interp;
@@ -660,6 +665,28 @@ void settings_init(void)
 		/* Add this setting */
 		Setting_Add(g_setting, &setting);
 	}
+#if defined(STEAMBANDTK) || defined(SANGBANDTK)
+	{
+		int dummy_idx;
+		if (Setting_FindByName(g_setting, "birth_point_based", &dummy_idx) != TCL_OK)
+		{
+			setting.name = "birth_point_based";
+			setting.desc = "Generate character using a point system";
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) &ldl_point_based;
+			Setting_Add(g_setting, &setting);
+		}
+		if (Setting_FindByName(g_setting, "birth_auto_roller", &dummy_idx) != TCL_OK)
+		{
+			setting.name = "birth_auto_roller";
+			setting.desc = "Generate character using autoroller";
+			setting.proc = SettingProc_bool;
+			setting.data = (void *) &ldl_auto_roller;
+			Setting_Add(g_setting, &setting);
+		}
+		Tcl_ResetResult(g_interp);
+	}
+#endif
 #elif LDL_OPT_STYLE == LDL_OPT_STYLE_Z262 || LDL_OPT_STYLE == LDL_OPT_STYLE_Z240
 #if LDL_OPT_STYLE == LDL_OPT_STYLE_Z262
 	for (i = 0; i < OPT_MAX && option_info[i].o_desc; i++)

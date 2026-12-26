@@ -1770,6 +1770,7 @@ void note_spot(int y, int x)
 			{
 				/* Memorize */
 				cave_info[y][x] |= (CAVE_MARK);
+				angtk_feat_known(y, x); /* LDL */
 			}
 		}
 
@@ -1778,6 +1779,7 @@ void note_spot(int y, int x)
 		{
 			/* Memorize */
 			cave_info[y][x] |= (CAVE_MARK);
+			angtk_feat_known(y, x); /* LDL */
 		}
 	}
 }
@@ -2816,6 +2818,9 @@ void forget_view(void)
 		/* Clear "CAVE_VIEW", "CAVE_SEEN", and "CAVE_FIRE" flags */
 		fast_cave_info[g] &= ~(CAVE_VIEW | CAVE_SEEN | CAVE_FIRE);
 
+		/* Reset Tk lighting state */
+		g_grid[y][x].dark = GRID_LITE_DARK; /* LDL */
+
 		/* Clear "CAVE_LITE" flag */
 		/* fast_cave_info[g] &= ~(CAVE_LITE); */
 
@@ -2964,6 +2969,12 @@ void update_view(void)
 		/* Clear "CAVE_VIEW", "CAVE_SEEN", and "CAVE_FIRE" flags */
 		info &= ~(CAVE_VIEW | CAVE_SEEN | CAVE_FIRE);
 
+		if (g_grid[GRID_Y(g)][GRID_X(g)].dark == GRID_LITE_TORCH)
+		{
+			angtk_wipe_spot(GRID_Y(g), GRID_X(g));
+		}
+		g_grid[GRID_Y(g)][GRID_X(g)].dark = GRID_LITE_DARK; /* LDL */
+
 		/* Save cave info */
 		fast_cave_info[g] = info;
 	}
@@ -2994,6 +3005,7 @@ void update_view(void)
 	{
 		/* Mark as "CAVE_SEEN" */
 		info |= (CAVE_SEEN);
+		angtk_view_floor(py, px, info, 1); /* LDL */
 	}
 
 	/* Perma-lit grid */
@@ -3001,6 +3013,7 @@ void update_view(void)
 	{
 		/* Mark as "CAVE_SEEN" */
 		info |= (CAVE_SEEN);
+		angtk_view_floor(py, px, info, 0); /* LDL */
 	}
 
 	/* Save cave info */
@@ -3127,6 +3140,7 @@ void update_view(void)
 						{
 							/* Mark as "CAVE_SEEN" */
 							info |= (CAVE_SEEN);
+							angtk_wipe_spot(GRID_Y(g), GRID_X(g)); /* LDL */
 						}
 
 						/* Perma-lit grids */
@@ -3151,6 +3165,8 @@ void update_view(void)
 								info |= (CAVE_SEEN);
 							}
 						}
+
+						angtk_view_wall(GRID_Y(g), GRID_X(g), info, p->d < radius); /* LDL */
 
 						/* Save in array */
 						fast_view_g[fast_view_n++] = g;
@@ -3183,6 +3199,7 @@ void update_view(void)
 						{
 							/* Mark as "CAVE_SEEN" */
 							info |= (CAVE_SEEN);
+							angtk_wipe_spot(GRID_Y(g), GRID_X(g)); /* LDL */
 						}
 
 						/* Perma-lit grids */
@@ -3191,6 +3208,8 @@ void update_view(void)
 							/* Mark as "CAVE_SEEN" */
 							info |= (CAVE_SEEN);
 						}
+
+						angtk_view_floor(GRID_Y(g), GRID_X(g), info, p->d < radius); /* LDL */
 
 						/* Save in array */
 						fast_view_g[fast_view_n++] = g;
@@ -3217,6 +3236,7 @@ void update_view(void)
 
 			/* Grid cannot be "CAVE_SEEN" */
 			fast_cave_info[g] &= ~(CAVE_SEEN);
+			g_grid[GRID_Y(g)][GRID_X(g)].dark = GRID_LITE_DARK; /* LDL */
 		}
 	}
 

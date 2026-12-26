@@ -24,6 +24,11 @@
 
 proc cnv_stat {val} {
 
+	if {[variant STEAMBANDTK]} {
+		if {$val > 999} { return 999 }
+		return $val
+	}
+
 	# Above 18
 	if {$val > 18} {
 
@@ -52,6 +57,11 @@ proc cnv_stat {val} {
 #	What happened.
 
 proc cnv_stat_disp {val} {
+
+	if {[variant STEAMBANDTK]} {
+		if {$val > 999} { return 999 }
+		return $val
+	}
 
 	# Above 18
 	if {$val > 18} {

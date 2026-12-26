@@ -4697,6 +4697,11 @@ bool target_set_interactive(int mode)
 	/* Start near the player */
 	m = 0;
 
+#if 1 /* LDL */
+	Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+	inkey_flags = (INKEY_TARGET);
+#endif
+
 	/* Interact */
 	while (!done)
 	{
@@ -5030,6 +5035,10 @@ bool target_set_interactive(int mode)
 	/* Redraw stuff */
 	redraw_stuff();
 
+#if 1 /* LDL */
+	inkey_flags = 0;
+	Bind_Cursor(KEYWORD_CURSOR_HIDE + 1, 0, 0);
+#endif
 
 	/* Failure to set target */
 	if (!p_ptr->target_set) return (FALSE);

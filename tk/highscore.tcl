@@ -789,14 +789,36 @@ proc NSHighScore::SetList {oop} {
 			}
 		# KANGBANDTK
 		}
-		if {[string is integer $dcur]} {
-			if {[Setting depth_in_feet]} {
-				set dcur "[expr {$dcur * 50}]'"
+		if {[variant STEAMBANDTK]} {
+			if {[string is integer $dcur] && $dcur > 0} {
+				if {$dcur == 51} {
+					set dcur "Surface"
+				} elseif {$dcur > 51} {
+					set dcur [expr {[Setting depth_in_feet] ? "[expr {($dcur - 51) * 50}]'" : "Lab [expr {$dcur - 51}]"}]
+				} else {
+					set dcur [expr {[Setting depth_in_feet] ? "[expr {2550 - ($dcur * 50)}]'" : [expr {51 - $dcur}]}]
+				}
 			}
-		}
-		set dmax $highscore(max_dun)
-		if {[Setting depth_in_feet]} {
-			set dmax "[expr {$dmax * 50}]'"
+			set dmax $highscore(max_dun)
+			if {[string is integer $dmax] && $dmax > 0} {
+				if {$dmax == 51} {
+					set dmax "Surface"
+				} elseif {$dmax > 51} {
+					set dmax [expr {[Setting depth_in_feet] ? "[expr {($dmax - 51) * 50}]'" : "Lab [expr {$dmax - 51}]"}]
+				} else {
+					set dmax [expr {[Setting depth_in_feet] ? "[expr {2550 - ($dmax * 50)}]'" : [expr {51 - $dmax}]}]
+				}
+			}
+		} else {
+			if {[string is integer $dcur]} {
+				if {[Setting depth_in_feet]} {
+					set dcur "[expr {$dcur * 50}]'"
+				}
+			}
+			set dmax $highscore(max_dun)
+			if {[Setting depth_in_feet]} {
+				set dmax "[expr {$dmax * 50}]'"
+			}
 		}
 		set depth $dcur
 		if {$highscore(cur_dun) ne $highscore(max_dun)} {

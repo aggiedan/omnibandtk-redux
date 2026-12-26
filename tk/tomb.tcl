@@ -268,9 +268,19 @@ proc NSTomb::TombWindow {} {
 		$center [incr y $fontHeight] \
 		-text [format [mc "AU: %s"] [angband player gold]] \
 		{*}$args
+	set tombDepth [angband player depth]
+	if {[variant STEAMBANDTK] && $tombDepth > 0} {
+		if {$tombDepth == 51} {
+			set tombDepth "Surface"
+		} elseif {$tombDepth > 51} {
+			set tombDepth "Lab [expr {$tombDepth - 51}]"
+		} else {
+			set tombDepth [expr {51 - $tombDepth}]
+		}
+	}
 	$c create text \
 		$center [incr y $fontHeight] \
-		-text [format [mc "Killed on Level %s"] [angband player depth]] \
+		-text [format [mc "Killed on Level %s"] $tombDepth] \
 		{*}$args
 	$c create text \
 		$center [incr y $fontHeight] -text $died_from \

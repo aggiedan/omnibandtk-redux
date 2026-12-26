@@ -1468,19 +1468,16 @@ proc NSInventory2::SetList_Equipment {oop} {
 			# Get info about the item
 			angband equipment info $item attrib
 
-			if {[variant OANGBANDTK CTHANGBANDTK]} {
-
-				# Fiddle with quiver / belt pouch items
-				if {$item > 11} {
-
-					# Sum the weights of displayed items
-					incr weight [expr {$attrib(weight) * $attrib(number)}]
-
-					continue
-				}
-			}
-	
 			set slot [lindex [Info $oop slot_names] $item]
+			if {$slot eq ""} {
+
+				# Extra equipment slots beyond the 12 paper-doll boxes
+				# (e.g., OAngband quiver, CthAngband belt, Steamband loaded gun,
+				# EyAngband music, Drangband extra rings)
+				incr weight [expr {$attrib(weight) * $attrib(number)}]
+
+				continue
+			}
 			set display($slot) 1
 
 			# Get the icon

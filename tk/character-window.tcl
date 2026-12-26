@@ -733,7 +733,7 @@ proc NSCharacterWindow::hook_skills {oop message args} {
 						continue
 					}
 					foreach entry $rows {
-						lassign $entry sidx name rank maxv raisev
+						lassign $entry sidx name rank maxv raisev desc
 						set isLocked [expr {$maxv == -2}]
 						set cap [expr {$isLocked ? 0 : ($raisev + 2)}]
 						if {$cap > $maxPow} { set cap $maxPow }
@@ -752,29 +752,32 @@ proc NSCharacterWindow::hook_skills {oop message args} {
 							set barCol "#446699"
 						}
 
+						set rtag srow_$sidx
+						$c create rectangle 12 $y 610 [expr {$y + $rowH - 2}] \
+							-fill [$c cget -background] -outline "" -tags [list $rtag]
 						$c create text 20 [expr {$y + 11}] -anchor w -text $name \
-							-fill $fg -font $font
+							-fill $fg -font $font -tags [list $rtag]
 
 						set bx1 255
 						set bx2 415
 						set by1 [expr {$y + 5}]
 						set by2 [expr {$y + 17}]
 						$c create rectangle $bx1 $by1 $bx2 $by2 -fill "#0a0a10" \
-							-outline [expr {$isLocked ? "#262634" : "#383850"}]
+							-outline [expr {$isLocked ? "#262634" : "#383850"}] -tags [list $rtag]
 						if {!$isLocked && $cap > 0} {
 							set capX [expr {$bx1 + int(($bx2 - $bx1) * (double($cap) / double($maxPow)))}]
-							$c create rectangle $bx1 $by1 $capX $by2 -fill "#1d2438" -outline ""
+							$c create rectangle $bx1 $by1 $capX $by2 -fill "#1d2438" -outline "" -tags [list $rtag]
 						}
 						if {!$isLocked && $maxv > 0} {
 							set frac [expr {double($maxv) / double($maxPow)}]
 							if {$frac > 1.0} { set frac 1.0 }
 							set fillX [expr {$bx1 + int(($bx2 - $bx1) * $frac)}]
-							$c create rectangle $bx1 $by1 $fillX $by2 -fill $barCol -outline ""
+							$c create rectangle $bx1 $by1 $fillX $by2 -fill $barCol -outline "" -tags [list $rtag]
 						}
 						if {!$isLocked && $cap > 0 && $cap < $maxPow} {
 							set capX [expr {$bx1 + int(($bx2 - $bx1) * (double($cap) / double($maxPow)))}]
 							$c create line $capX [expr {$by1 - 1}] $capX [expr {$by2 + 1}] \
-								-fill "#ffd27f" -width 2
+								-fill "#ffd27f" -width 2 -tags [list $rtag]
 						}
 
 						if {$isLocked} {
@@ -788,7 +791,7 @@ proc NSCharacterWindow::hook_skills {oop message args} {
 							set rankCol "#d8e0ff"
 						}
 						$c create text 428 [expr {$y + 11}] -anchor w \
-							-text $rankTxt -fill $rankCol -font {Courier 10}
+							-text $rankTxt -fill $rankCol -font {Courier 10} -tags [list $rtag]
 
 						if {$isLocked} {
 							set capTxt "Unavailable"
@@ -804,7 +807,9 @@ proc NSCharacterWindow::hook_skills {oop message args} {
 							set capCol "#ffd27f"
 						}
 						$c create text 512 [expr {$y + 11}] -anchor w \
-							-text $capTxt -fill $capCol -font {Helvetica 9}
+							-text $capTxt -fill $capCol -font {Helvetica 9} -tags [list $rtag]
+
+						$c bind $rtag <Enter> [list NSRecall::RecallSteamSkill $sidx $name $rank $maxv $raisev $desc 0]
 
 						incr y $rowH
 					}

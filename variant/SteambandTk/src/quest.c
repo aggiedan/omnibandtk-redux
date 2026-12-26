@@ -1619,3 +1619,138 @@ void quest_fail(void)
 	/* Disturb */
 	if (disturb_minor) disturb(0,0);
 }
+
+/*
+ * OmnibandTk Redux: Native Library/Guild dialog helpers
+ */
+void ldl_steam_guild_check_rewards(void)
+{
+	int i, j;
+	bool do_reward;
+
+	for (i = 0; i < z_info->q_max; i++)
+	{
+		do_reward = FALSE;
+
+		if ((q_info[i].type == QUEST_GUILD) || (q_info[i].type == QUEST_UNIQUE))
+		{
+			if (q_info[i].active_level) continue;
+			if (!q_info[i].reward) continue;
+			do_reward = TRUE;
+			p_ptr->fame += randint(4);
+			p_ptr->cur_quest = 0;
+		}
+		else if (q_info[i].type == QUEST_VAULT)
+		{
+			if (!q_info[i].reward) continue;
+			j = quest_item_slot();
+			if (j == -1) continue;
+			do_reward = TRUE;
+			p_ptr->fame += 5;
+			q_info[i].active_level = 0;
+			p_ptr->cur_quest = 0;
+			inven_item_increase(j, -1);
+			inven_item_optimize(j);
+		}
+
+		if (do_reward)
+		{
+			object_level = q_info[i].base_level;
+			grant_reward(q_info[i].reward);
+			notice_stuff();
+			handle_stuff();
+			object_level = p_ptr->depth;
+			q_info[i].reward = 0;
+		}
+	}
+}
+
+int ldl_steam_guild_list(char labels[][40], int max_items)
+{
+	int j, n = 0;
+
+	if (p_ptr->cur_quest) return 0;
+
+	for (j = 0; j < GUILD_QUESTS && n < max_items; j++)
+	{
+		if (guild[j] <= 2)
+			strcpy(labels[n], "An easy quest.");
+		else if (guild[j] <= 5)
+			strcpy(labels[n], "A moderate quest.");
+		else
+			strcpy(labels[n], "A difficult quest.");
+		n++;
+	}
+
+	if ((p_ptr->fame % GUILD_FAME_SPECIAL == 7) && n < max_items)
+	{
+		strcpy(labels[n], "A special quest.");
+		n++;
+	}
+
+	avail_quest = n;
+	return n;
+}
+
+cptr ldl_steam_guild_take(int item)
+{
+	int i, qlev, num;
+	int slot = 0;
+	bool found = FALSE;
+
+	if (p_ptr->cur_quest)
+		return "Finish your current quest first!";
+
+	if (item < 0 || item >= avail_quest)
+		return "Illegal guild quest choice!";
+
+	if (!p_ptr->max_depth) qlev = 1 + randint(3);
+	else qlev = p_ptr->max_depth + 2 + rand_int(2);
+
+	if (qlev >= 51)
+		return "You have completely conquered the dungeon!";
+
+	for (i = 0; i < z_info->q_max; i++)
+	{
+		if ((q_info[i].type == QUEST_FIXED) || (q_info[i].type == QUEST_FIXED_U))
+		{
+			if (q_info[i].active_level == qlev)
+				return "A greater task lies before you!";
+		}
+		found = TRUE;
+		slot = i;
+	}
+
+	if (found || slot)
+	{
+		if (item < GUILD_QUESTS)
+		{
+			num = damroll(4, 4) + 1 + (p_ptr->fame / 30);
+			if (!place_mon_quest(slot, qlev, num, guild[item]))
+				return "Could not generate a quest right now.";
+		}
+		else if (!place_vault_quest(slot, qlev))
+		{
+			return "Could not generate a special quest right now.";
+		}
+		return "";
+	}
+
+	return "You can't accept any more quests!";
+}
+
+cptr ldl_steam_guild_current_quest(void)
+{
+	if (!p_ptr->cur_quest) return "";
+	return describe_quest(p_ptr->cur_quest, QMODE_FULL);
+}
+
+int ldl_steam_guild_current_mon(void)
+{
+	int q_idx;
+	if (!p_ptr->cur_quest) return 0;
+	q_idx = quest_num(p_ptr->cur_quest);
+	if (q_idx < 0 || q_idx >= z_info->q_max) return 0;
+	if (q_info[q_idx].type == QUEST_VAULT) return 0;
+	return (int)q_info[q_idx].mon_idx;
+}

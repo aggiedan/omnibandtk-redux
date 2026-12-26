@@ -5,6 +5,26 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Playtest Pass #3 Fixes (LOS/Lighting, Look Cursor, Steamband Buildings/Stats/Categories & Multi-Variant Parity)
+- **LOS & Lighting Across All 18 Variants:**
+  - Wired `angtk_view_floor()`, `angtk_view_wall()`, `angtk_wipe_spot()`, and `GRID_LITE_DARK` resets in `cave.c:update_view()` across 7 `CAVE_SEEN` variants (`SteambandTk`, `AngbandTk-2.8.3`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `PsiAngbandTk`, `SangbandTk`), plus added `GUMBANDTK` to `src/common/icon1.c`'s `CAVE_LITE` lighting block.
+  - Updated daytime town rendering in `src/common/icon1.c` and `src/common/widget-iso.c` so out-of-LOS grids behind buildings/walls remain dimmed (`GRID_LITE_DARK`) while in-LOS grids stay bright daylight across all 18 variants.
+  - Strengthened Adam Bolt floor darkening (`icon dark feature 0`) in `tk/config/adamNN.cfg` from `0.9 0.8` to `0.78 0.55` for clear torch vs. lit-room vs. out-of-LOS contrast.
+- **Look (`l`) Cursor Highlighting (9 Variants):** Wired `Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, ...)` and `Bind_Track(KEYWORD_TRACK_GRID + 1, ...)` in `SteambandTk/src/xtra2.c` and in `cave.c:move_cursor_relative()` for `AngbandTk-2.8.3`, `AnimebandTk` (plus `INKEY_TARGET`/Show/Hide in `xtra2.c`), `CthAngbandTk`, `EasybandTk`, `EyAngbandTk`, `GumbandTk`, `PsiAngbandTk`, and `SangbandTk`.
+- **Native SteambandTk Library, Steamware Lab & Entrance Dialog (`tk/ldl-steam-buildings.tcl`):**
+  - Built native Tk dialogs (`::NSSteamBuildings::Open`) for `STORE_LIBRARY` (guild quests, rewards, returning books) and `STORE_WETWARE` (researching/installing steamware) backed by `variant/SteambandTk/src/quest.c`, `store.c`, and `src/common/interp1.c` (`ldl_steam_building`), with Recall Window hover descriptions.
+  - Converted UTF-16LE `variant/SteambandTk/lib/file/entrance.txt` to UTF-8 and routed `do_cmd_special_message()` (`variant/SteambandTk/src/cmd-util.c`) to a single styled Tk modal (`::NSSteamBuildings::ShowFile`).
+- **SteambandTk Stats, Torches, Rebirth, Death Save, Depth & Categories:**
+  - Ported Steamband's real `get_stats()` (`0..700` natural scale) and rebirth quest reset into `src/common/birth-tnb.c`, fixed starting torches (`TR_PVAL_LIGHT`/`pval2 = 2` + pre-fix savefile repair in `load2.c`), and formatted Steamband's plain `0..999` stat scale in `tk/misc.tcl`.
+  - Fixed `variant/SteambandTk/src/files.c:close_game()` to save the dead character (`save_player()`, `death_time`, `death_knowledge()`), and formatted Steamband's inverted dungeon depths (`0`=Town, `1..50`=`51-d`, `51`=Surface, `>51`=Lab) across `tk/choose-game.tcl`, `tk/main-window.tcl`, `tk/highscore.tcl`, and `tk/tomb.tcl`.
+  - Replaced generic Angband creature (`groups,r_info`) and object/artifact (`groups,k_info`/`groups,a_info`) category names with Steamband-only categories in `tk/value-manager.tcl` and `tk/msgs/know/en.msg`.
+  - Added Recall Window skill hover descriptions (`NSRecall::RecallSteamSkill`), fixed `Critical Shot` typo (`skills.c`), and normalized literal `\n` escapes in `tk/recall.tcl`.
+- **Shared UI & Birth Options Parity (All 18 Variants):**
+  - Added hover-to-recall (`NSKnowledge::Motion_Member`) on Knowledge member lists in `tk/knowledge.tcl`.
+  - Generalized `tk/inventory2.tcl` (`SetList_Equipment`) to skip extra equipment slots >11 (e.g. Steamband `INVEN_LOADEDGUN`) without crashing while summing weight.
+  - Audited all 18 variants' `tables.c` birth options and updated `tk/birth-options.tcl`, `tk/birth.tcl`, `src/common/setting.c`, and `src/common/tnb.h` so each variant only exposes birth options its developers enabled (disabling point-buy/autoroller in `SteambandTk`, point-buy in `SangbandTk`, etc.).
+  - Documented recurring multi-variant porting pitfalls in `docs/VARIANT_PORTING.md` and `docs/PORTING_WORKFLOW_REMINDERS.md`; marked `SteambandTk` `B`, `T`, `G`, `S`, `X` complete in `docs/PLAYTEST_CHECKLIST.md`.
+
 ### Playtest Pass #2 Fixes (SteambandTk Skills/Town/Sheet, Dynamic Messages & Multi-Variant Hooks)
 - **Modal Display Screen `inkey()` Wait Fix (4 Variants):** Inserted 23 missing `(void) inkey();` waits between `angband_display ... show` and `hide` (`player`, `message`, `options`, `knowledge`, `help`, `map`) across `SteambandTk`, `EasybandTk`, `EyAngbandTk`, and `PsiAngbandTk`, plus removed immediate `hide` on `tomb`/`highscore` in `EyAngbandTk/src/files.c`, fixing screens like Character Sheet (`C`) closing immediately on open.
 - **Native Town Store Entrances (3 Variants):** Skipped generic Angband `town.vlt` (`FEAT_SHOP_HEAD=0x08`) in `tk/config.tcl` (`ReadTownVault`), `tk/config/dg32.cfg`, and `tk/config/dg32+iso.cfg` for `SteambandTk`, `PsiAngbandTk`, and `SangbandTk` (matching `EyAngbandTk`) so native town store entrances render and can be entered; added missing feature `73` (`Steamware Lab`) icon across all 4 SteambandTk assign files.

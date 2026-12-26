@@ -3294,3 +3294,23 @@ specialization lockout warnings, upgraded the Character Window Skills tab to
 match, and improved birth wizard recommended-class highlight contrast (bright
 green vs gray45 on dark listBG).
 .stop
+
+.date Sat Dec 26 17:00:00 -0600 2026
+.type fix
+Playtest Pass #3 fixes across SteambandTk and all 18 variants: wired LOS and
+lighting (angtk_view_floor/wall/wipe_spot, GRID_LITE_DARK resets, GumbandTk
+CAVE_LITE) across 8 variants plus daytime town out-of-LOS dimming in icon1.c
+and widget-iso.c and stronger Adam Bolt floor contrast (adamNN.cfg); wired
+Look (l) cursor highlighting (Bind_Cursor/Bind_Track) across 9 variants; built
+native Tk Library/Guild, Steamware Lab, and Special Message dialogs
+(tk/ldl-steam-buildings.tcl) and converted Steamband entrance.txt from UTF-16LE
+to UTF-8; fixed SteambandTk get_stats() natural 0..700 scale, plain 0..999
+stat display, starting torch light radius (with load2.c repair), rebirth quest
+reset, death save in close_game(), inverted depth display across picker/HUD/
+highscores/tombstone, skill hover descriptions in Recall Window, literal \n
+normalization in tk/recall.tcl, and Steamband-only creature/object/artifact
+categories (tk/value-manager.tcl); added hover-to-recall in tk/knowledge.tcl;
+guarded >12 equipment slots in tk/inventory2.tcl; audited all 18 variants'
+birth options in tk/birth-options.tcl and setting.c; updated porting guides
+and marked SteambandTk B/T/G/S/X complete in docs/PLAYTEST_CHECKLIST.md.
+.stop

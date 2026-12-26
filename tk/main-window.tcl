@@ -3428,6 +3428,25 @@ proc NSMainWindow::DisplayDepth {label depth} {
 			}
 		}
 	}
+	if {[variant STEAMBANDTK]} {
+		if {$depth == 0} {
+			set depthStr [mc Town]
+		} elseif {$depth == 51} {
+			set depthStr "Surface"
+		} elseif {$depth > 51} {
+			if {[Setting depth_in_feet]} {
+				set depthStr [format [mc "%d feet"] [expr {($depth - 51) * 50}]]
+			} else {
+				set depthStr [format "Lab Lv %d" [expr {$depth - 51}]]
+			}
+		} else {
+			if {[Setting depth_in_feet]} {
+				set depthStr [format [mc "%d feet"] [expr {2550 - ($depth * 50)}]]
+			} else {
+				set depthStr [format [mc "Level %d"] [expr {51 - $depth}]]
+			}
+		}
+	}
 	if {[variant OANGBANDTK]} {
 		if {$depth == 0} {
 			set depthStr [mc Town]

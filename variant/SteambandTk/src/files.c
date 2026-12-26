@@ -4928,6 +4928,14 @@ void close_game(void)
 	if (p_ptr->is_dead)
 	{
 #if 1 /* TNB */
+		/* Save dead player (marks savefile dead and preserves monster memory) */
+		if (!save_player())
+		{
+			angtk_eval("tk_messageBox", "-icon", "error", "-message",
+				"Death save failed!", "-title", "Save Error", NULL);
+		}
+		(void)time(&death_time);
+		death_knowledge();
 		angtk_eval("angband_display", "tomb", "show", NULL);
 		enter_score();
 		angtk_eval("angband_display", "highscore", "show", NULL);

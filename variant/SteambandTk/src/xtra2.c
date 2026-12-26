@@ -3915,6 +3915,10 @@ void target_set_monster(int m_idx)
 		p_ptr->target_row = 0;
 		p_ptr->target_col = 0;
 	}
+#if 1 /* LDL */
+	target_state |= TARGET_STATE_CHANGE;
+	target_vis = p_ptr->target_set;
+#endif
 }
 
 
@@ -3942,6 +3946,11 @@ void target_set_location(int y, int x)
 		p_ptr->target_row = 0;
 		p_ptr->target_col = 0;
 	}
+#if 1 /* LDL */
+	target_state |= TARGET_STATE_CHANGE;
+	target_vis = p_ptr->target_set && (((y == p_ptr->py) &&
+		(x == p_ptr->px)) || projectable(p_ptr->py, p_ptr->px, y, x, 0));
+#endif
 }
 
 
@@ -4260,9 +4269,12 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 				sprintf(out_val, "%s%s%s%s [%s] (%d:%d)", s1, s2, s3, name, info, y, x);
 			else
 				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
-			prt(out_val, 0, 0);
-			move_cursor_relative(y, x);
+			prompt_print(out_val);
+			Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+			Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
+			inkey_flags = INKEY_TARGET;
 			query = inkey();
+			inkey_flags = 0;
 
 			/* Stop on everything but "return" */
 			if ((query != '\n') && (query != '\r')) break;
@@ -4365,13 +4377,14 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 							        s1, s2, s3, m_name, buf, attitude, info);
 						}
 
-						prt(out_val, 0, 0);
-
-						/* Place cursor */
-						move_cursor_relative(y, x);
+						prompt_print(out_val);
+						Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+						Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
 
 						/* Command */
+						inkey_flags = INKEY_TARGET;
 						query = inkey();
+						inkey_flags = 0;
 					}
 
 					/* Normal commands */
@@ -4420,9 +4433,12 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 						sprintf(out_val, "%s%s%s%s [%s] (%d:%d)", s1, s2, s3, o_name, info, y, x);
 					else
 						sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
-					prt(out_val, 0, 0);
-					move_cursor_relative(y, x);
+					prompt_print(out_val);
+					Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+					Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
+					inkey_flags = INKEY_TARGET;
 					query = inkey();
+					inkey_flags = 0;
 
 					/* Stop on everything but "return"/"space" */
 					if ((query != '\n') && (query != '\r') && (query != ' ')) break;
@@ -4477,9 +4493,12 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 					else
 						sprintf(out_val, "%s%s%sa pile of %d objects [r,%s]",
 							s1, s2, s3, floor_num, info);
-					prt(out_val, 0, 0);
-					move_cursor_relative(y, x);
+					prompt_print(out_val);
+					Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+					Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
+					inkey_flags = INKEY_TARGET;
 					query = inkey();
+					inkey_flags = 0;
 
 					/* Display objects */
 					if (query == 'r')
@@ -4551,9 +4570,12 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 					sprintf(out_val, "%s%s%s%s [%s] (%d:%d)", s1, s2, s3, o_name, info, y, x);
 				else
 					sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
-				prt(out_val, 0, 0);
-				move_cursor_relative(y, x);
+				prompt_print(out_val);
+				Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+				Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
+				inkey_flags = INKEY_TARGET;
 				query = inkey();
+				inkey_flags = 0;
 
 				/* Stop on everything but "return"/"space" */
 				if ((query != '\n') && (query != '\r') && (query != ' ')) break;
@@ -4611,9 +4633,12 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 				sprintf(out_val, "%s%s%s%s [%s] (%d:%d)", s1, s2, s3, name, info, y, x);
 			else
 				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
-			prt(out_val, 0, 0);
-			move_cursor_relative(y, x);
+			prompt_print(out_val);
+			Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x);
+			Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x);
+			inkey_flags = INKEY_TARGET;
 			query = inkey();
+			inkey_flags = 0;
 
 			/* Stop on everything but "return"/"space" */
 			if ((query != '\n') && (query != '\r') && (query != ' ')) break;
@@ -5037,7 +5062,7 @@ bool target_set_interactive(u16b mode)
 	temp_n = 0;
 
 	/* Clear the top line */
-	prt("", 0, 0);
+	prompt_erase();
 
 	/* Recenter the map around the player */
 	verify_panel();

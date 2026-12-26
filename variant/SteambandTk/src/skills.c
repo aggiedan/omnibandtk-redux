@@ -301,8 +301,8 @@ player_skills skills[N_SKILLS] = {
 
 	/* 95 */
 	{"Critical Shot", -2, -2, -2, 0, 2, 
-		"Critical shot allows you to strike devestating critical attacks with your firearm.\
-		It increases botht he frequency and power of your criticals."},
+		"Critical shot allows you to strike devastating critical attacks with your firearm.\
+		It increases both the frequency and power of your criticals."},
 	{"Accurate Shot", -2, -2, -2, 0, 2, 
 		"Accurate shot greatly increases the accuracy of your firearm attack."},
 	{"Vicious Shot", -2, -2, -2, 0, 2, 

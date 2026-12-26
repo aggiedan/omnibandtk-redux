@@ -519,8 +519,36 @@ proc NSChooseGame::ModalLoop {oop} {
 
 		# We have complete info about this savefile
 		} else {
-			set other [format [mc choose-savefile] $attrib(lev) $attrib(race) \
-				$attrib(class) $attrib(depth) $attrib(max_depth)]
+			if {[variant STEAMBANDTK]} {
+				set dcur $attrib(depth)
+				set dmax $attrib(max_depth)
+				if {$dcur == 0} {
+					set dcurStr "Town"
+				} elseif {$dcur == 51} {
+					set dcurStr "Surface"
+				} elseif {$dcur > 51} {
+					set dcurStr "Lab [expr {$dcur - 51}]"
+				} else {
+					set dcurStr "Lev [expr {51 - $dcur}]"
+				}
+				if {$dmax == 0} {
+					set dmaxStr "Town"
+				} elseif {$dmax == 51} {
+					set dmaxStr "Surface"
+				} elseif {$dmax > 51} {
+					set dmaxStr "Lab [expr {$dmax - 51}]"
+				} else {
+					set dmaxStr "Lev [expr {51 - $dmax}]"
+				}
+				if {$dcur == 0 && $dmax == 0} {
+					set other "Level $attrib(lev) $attrib(race) $attrib(class), Town"
+				} else {
+					set other "Level $attrib(lev) $attrib(race) $attrib(class), Depth $dcurStr/$dmaxStr"
+				}
+			} else {
+				set other [format [mc choose-savefile] $attrib(lev) $attrib(race) \
+					$attrib(class) $attrib(depth) $attrib(max_depth)]
+			}
 			lappend savefileInfo [list $attrib(name) $path $attrib(version) \
 				$other $attrib(is_dead)]
 			puts -nonewline $fileId "\"$file\" [file mtime $path]\

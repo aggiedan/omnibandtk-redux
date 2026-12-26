@@ -2672,17 +2672,31 @@ void do_cmd_load_screen(void)
 */
 void do_cmd_special_message(cptr path, cptr file)
 {
-
 	char buf[1024];
-	
+
 	path_build(buf, 1024, path, file);
-	
+
+#if 1 /* LDL */
+	{
+		char cmd[1280];
+		char *p;
+		/* Normalize backslashes for Tcl list quoting */
+		for (p = buf; *p; p++)
+		{
+			if (*p == '\\') *p = '/';
+		}
+		strnfmt(cmd, sizeof(cmd),
+			"if {![llength [info procs ::NSSteamBuildings::ShowFile]]} { uplevel #0 [list source [CPathTk ldl-steam-buildings.tcl]] }; ::NSSteamBuildings::ShowFile {Special Message} {%s}",
+			buf);
+		angtk_eval("eval", cmd, NULL);
+	}
+#else
 	screen_save();
 	
 	show_file(buf, "Special Message", 0, 0);
 	
 	screen_load();
-
+#endif
 }
 
 

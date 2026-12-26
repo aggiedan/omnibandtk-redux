@@ -15,13 +15,21 @@ Use this template when opening a new chat:
 > 1. Run `python scripts/import_variant.py --name <VariantTk> --ref reference/<folder> --base <AngbandTk|ZAngbandTk> --version <ver>r1` first.
 > 2. Add `variant/<VariantTk>/src/ldl-config.h` capability macros, wire the TNB hooks, any remaining `src/common/` guards, and Tcl UI entries (`init-startup.tcl`, `value-manager.tcl`, `adamNN-common`, `dg32-common`, `tk/msgs/birth/en.msg`).
 > 3. Defer modular **LDLBorg** (`borg_ldl_core.h` thin adapter) until after the core port passes playtesting, or wire it following `docs/VARIANT_PORTING.md` Section 7.
-> 4. Iterate using `--target <target>_library borg_ldl<ver>` only, then verify with `python scripts/import_variant.py --name <VariantTk> --audit-hooks` and `.\scripts\smoke_test.ps1 <VariantTk>`.
+> 4. Iterate using `--target <target>_library borg_ldl<ver>` only, then verify with `python scripts/import_variant.py --name <VariantTk> --audit-hooks` and `.\scripts\smoke_test.ps1 -Variant <VariantTk> -Deep`.
 > 5. Once passing, do one full `cmake --build --preset mingw32` + `cmake --install build-out`, update `CHANGELOG.md`, `tk/doc/change-log.txt`, `LICENSE.md`, `README.md`, and `PROJECT_PLAN.md`, and commit.
 
 ## 3. Token-Saving Rules During a Port
 - **Use `scripts/import_variant.py` first:** It scaffolds `variant/<Name>/` and prints `VERSION_*`, macro diffs (`TV_*`, `RF*`, `TR1_*`, `RBM_*`, `FEAT_*`), races/classes, and TNB hook line numbers in **one** command.
 - **Iterate on one target only:** Build `cmake --build --preset mingw32 --target <variant>_library` and copy just `build-out/variant/<Name>/angband.dll` to `install-out/variant/<Name>/angband.dll` until the smoke test passes. Save the full all-variants build + install for the final verification step.
-- **Use `scripts/smoke_test.ps1 <VariantTk>`:** Don't write inline PowerShell test loops — the script handles `tk/config/variant`, timeout, cleanup, and `install-out/errors.txt` automatically.
+- **Use `scripts/smoke_test.ps1 -Variant <VariantTk> -Deep`:** Don't write inline PowerShell test loops — the script handles `tk/config/variant`, birth, movement, dump, save/reload, `savefile_info`, timeout, cleanup, and `install-out/errors.txt` automatically.
+- **Leverage local LLMs (`local-coder` MCP):** Route bulk file analysis (`analyze_local_file` in ~200–350 line chunks), code summarization, and boilerplate generation to the local RTX 4070 LLM whenever practical.
+- **Pre-playtest top-6 recurring hook check:** Before handing a new port to manual playtesting, explicitly verify:
+  1. `KEYWORD_DUNGEON_ENTER` in `dungeon.c:dungeon()` (prevents black main/micromap after birth).
+  2. `angtk_view_floor` / `angtk_view_wall` / `GRID_LITE_DARK` in `cave.c:update_view()` (or `icon1.c` for `CAVE_LITE` engines) so LOS & lighting work.
+  3. `Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, ...)` + `Bind_Track(KEYWORD_TRACK_GRID + 1, ...)` in `cave.c:move_cursor_relative()` (when `inkey_flags == INKEY_TARGET`) so Look (`l`) highlights tiles.
+  4. `(void) inkey();` between every `angband_display ... show` and `hide` (so `C`, `^P`, `=`, `~`, `?`, `M` don't close immediately).
+  5. `display_inventory()` calls `angband_display store show`, `store_prt_gold()` fires `KEYWORD_PY_GOLD`, and `object1.c` packs `(allow << 8) | show` in `Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, ...)`.
+  6. Skip generic `town.vlt` in `tk/config.tcl` & `dg32*.cfg` if `FEAT_SHOP_HEAD != 0x08`, and use `ldl_message_width()` in `util.c`.
 - **Inherit the base macro (`ANGBANDTK` or `ZANGBANDTK`):** Define both the base macro and the new variant macro (e.g. `ANGBANDTK` + `EYANGBANDTK`) so shared `src/common/` and `tk/` code works automatically without duplicating hundreds of `#ifdef`s.
 - **Attribution naming (`ldl-`/`LDL_` for new resources):** Keep existing Tim Baker `tnb`/`TNB` names when modifying original files, but name all newly created files, macros, and helpers with `ldl-` / `ldl_` / `LDL_` (`ldl-config.h`, `ldl-<short>.c`, `LDL_*`).
 - **Batch playtest bugs together:** When playtesting a newly ported variant, jot down 3–5 issues and send them in one message rather than one message per minor visual tweak.

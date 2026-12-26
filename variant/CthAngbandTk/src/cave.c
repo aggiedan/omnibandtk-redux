@@ -1136,6 +1136,13 @@ void map_info(int y, int x, byte *ap, char *cp)
  */
 void move_cursor_relative(int row, int col)
 {
+	/* Move graphical targeting cursor in OmnibandTk -- LDL */
+	if (character_generated && (inkey_flags == INKEY_TARGET) && in_bounds(row, col))
+	{
+		Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, row, col);
+		Bind_Track(KEYWORD_TRACK_GRID + 1, 0, row, col);
+	}
+
 	/* Real co-ords convert to screen positions */
 	row -= panel_row_prt;
 	col -= panel_col_prt;

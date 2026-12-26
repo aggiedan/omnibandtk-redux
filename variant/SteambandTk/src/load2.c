@@ -1757,6 +1757,20 @@ static errr rd_savefile_new_aux(void)
 		return (-1);
 	}
 
+	/* Repair pre-fix starting torches created without TR_PVAL_LIGHT / pval2 */
+	for (i = 0; i < INVEN_TOTAL; i++)
+	{
+		object_type *o_ptr = &inventory[i];
+		if (o_ptr->k_idx && o_ptr->tval == TV_LITE && o_ptr->sval == SV_LITE_TORCH)
+		{
+			if (!(o_ptr->flags_pval2 & (TR_PVAL_LIGHT)) || o_ptr->pval2 <= 0)
+			{
+				o_ptr->flags_pval2 |= (TR_PVAL_LIGHT);
+				o_ptr->pval2 = 2;
+			}
+		}
+	}
+
 
 	/* Read the stores */
 	rd_u16b(&tmp16u);

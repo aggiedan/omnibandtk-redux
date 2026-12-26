@@ -533,6 +533,64 @@ proc NSRecall::RecallArtifact {a_idx} {
 	return
 }
 
+if {[variant STEAMBANDTK]} {
+
+# NSRecall::RecallSteamSkill --
+#
+#	Show description and status of a Steamband skill in the Recall Window.
+#
+proc NSRecall::RecallSteamSkill {idx name rank maxv raisev desc {train 0}} {
+
+	if {![Value recall,show]} return
+
+	set oop [Global recall,oop]
+	if {[Info $oop hook] ne ""} return
+
+	set icon {icon none 0}
+	set isLocked [expr {$maxv == -2}]
+	set maxPow 20
+	set cap [expr {$isLocked ? 0 : ($raisev + 2)}]
+	if {$cap > $maxPow} { set cap $maxPow }
+
+	# Collapse embedded tabs/newlines from C multi-line string literals
+	regsub -all {\s+} [string trim $desc] " " cleanDesc
+
+	if {$isLocked} {
+		set color "#995566"
+		set status "\$(#995566)Unavailable (locked out by a competing specialization)\$(/)"
+	} elseif {$maxv >= $maxPow} {
+		set color "#66ee99"
+		set status [format "Rank: %d / 20  (MAX)" $maxv]
+	} else {
+		set color [Value TERM_L_BLUE]
+		if {$rank < $maxv} {
+			set status [format "Rank: %d (%d) / 20   Cap: %d" $rank $maxv $cap]
+		} else {
+			set status [format "Rank: %d / 20   Cap: %d" $maxv $cap]
+		}
+	}
+
+	set memory $cleanDesc
+	if {$memory ne ""} {
+		append memory "\n\n"
+	}
+	append memory $status
+
+	if {!$isLocked && !$train} {
+		set conflicts [angband player ldl_steam_skills conflicts $idx]
+		if {[llength $conflicts]} {
+			append memory "\n\$(#ffd27f)Warning: Advancing this skill will lock out: [join $conflicts {, }]\$(/)"
+		}
+	}
+
+	SetText $oop $icon $color $name $memory
+
+	return
+}
+
+# STEAMBANDTK
+}
+
 if {[variant ZANGBANDTK]} {
 
 # NSRecall::RecallMindcraft --
@@ -1302,6 +1360,8 @@ proc NSRecall::SetText {oop icon color title text} {
 
 	# Insert text if any
 	set text [string trim $text]
+	# Convert literal "\n" sequences (used in Steamband monster/artifact/object D: lines) to real newlines
+	regsub -all {[ \t]*\\n[ \t]*} $text "\n" text
 if 1 {
 	if {[string length $text]} {
 		set color ""

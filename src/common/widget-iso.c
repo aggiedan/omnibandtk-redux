@@ -1104,11 +1104,11 @@ void iso_wtd(Widget *widgetPtr, int y, int x, t_display *wtd)
 		}
 	}
 
-	/* In the Town */
+	/* In the Town (daytime): keep in-LOS grids at full daylight,
+	 * but still dim grids out of line-of-sight so LOS is visible. */
 	if (daytime)
 	{
-		/* Use bright light */
-		dark = 0;
+		dark = (gridPtr->dark == GRID_LITE_DARK) ? GRID_LITE_DARK : GRID_LITE_TORCH;
 	}
 
 #if 0
