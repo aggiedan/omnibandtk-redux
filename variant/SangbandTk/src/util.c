@@ -2119,6 +2119,7 @@ static void msg_print_aux(u16b type, cptr msg)
 
 	/* Obtain the size */
 	(void)Term_get_size(&w, &h);
+	w = ldl_message_width(); /* LDL */
 
 	/* Hack -- Reset */
 	if (!msg_flag) message_column = 0;

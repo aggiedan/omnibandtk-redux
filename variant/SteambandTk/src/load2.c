@@ -853,6 +853,22 @@ static errr rd_extra(void)
 	for (i = 0; i < N_SKILLS; i++) rd_s16b(&p_ptr->skills[i].skill_max);
 	for (i = 0; i < N_SKILLS; i++) rd_s16b(&p_ptr->skills[i].skill_raise);
 	for (i = 0; i < N_SKILLS; i++) rd_s16b(&p_ptr->skills[i].skill_type);
+	for (i = 0; i < N_SKILLS; i++)
+	{
+		p_ptr->skills[i].name = skills[i].name;
+		p_ptr->skills[i].description = skills[i].description;
+		/* Repair pre-fix savefiles created before skills[] template copy at birth */
+		if (p_ptr->skills[i].skill_type == 0)
+		{
+			p_ptr->skills[i].skill_type = skills[i].skill_type;
+			if (p_ptr->skills[i].skill_max == 0 && p_ptr->skills[i].skill_rank == 0)
+			{
+				p_ptr->skills[i].skill_rank = -2;
+				p_ptr->skills[i].skill_max = -2;
+				p_ptr->skills[i].skill_raise = -2;
+			}
+		}
+	}
 
 	/* read the resistances */
 	for (i = 0; i < RS_MAX; i++) rd_s16b(&p_ptr->tim_res[i]);

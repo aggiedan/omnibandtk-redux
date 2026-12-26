@@ -1623,6 +1623,7 @@ static void display_inventory(void)
 		/* Indicate the "current page" */
 		put_str(format("(Page %d)", store_top/12 + 1), 5, 20);
 	}
+	angtk_eval("angband_display", "store", "show", NULL); /* LDL */
 }
 
 

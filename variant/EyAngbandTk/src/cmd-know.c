@@ -33,6 +33,7 @@ void do_cmd_display_character(void)
 
 	/* TNB: Use Tk Character Sheet window */
 	angtk_eval("angband_display", "player", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "player", "hide", NULL);
 	return;
 
@@ -158,6 +159,7 @@ void do_cmd_messages(void)
 
 	/* TNB: Use Tk Message History window */
 	angtk_eval("angband_display", "message", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "message", "hide", NULL);
 	return;
 
@@ -1645,6 +1647,7 @@ void do_cmd_knowledge(void)
 
 	/* TNB: Use Tk Knowledge window */
 	angtk_eval("angband_display", "knowledge", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "knowledge", "hide", NULL);
 	return;
 

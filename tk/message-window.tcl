@@ -296,6 +296,9 @@ proc NSMessageWindow::InitDisplay {parent} {
 	bind $text <Double-ButtonPress-1> {
 		DoUnderlyingCommand ^p
 	}
+	bind $text <Configure> {
+		NSMessageWindow::UpdateWidth %W
+	}
 
 	NSStatusText::StatusText $text [Global main,statusBar] [mc status-message]
 
@@ -384,7 +387,32 @@ proc NSMessageWindow::ValueChanged_font_message {} {
 	$text configure -font [Value font,message]
 	update idletasks
 	wm geometry $win [winfo reqwidth $win]x[winfo reqheight $win]
+	NSMessageWindow::UpdateWidth $text
 
+	return
+}
+
+# NSMessageWindow::UpdateWidth --
+#
+#	Track the current character column capacity of the message bar
+#	so C's ldl_message_width() wraps messages to match the window width.
+#
+proc NSMessageWindow::UpdateWidth {text} {
+
+	if {![winfo exists $text]} return
+	set w [winfo width $text]
+	if {$w <= 1} return
+	set cw [font measure [$text cget -font] "0"]
+	if {$cw <= 0} {
+		set cw 8
+	}
+	set cols [expr {$w / $cw}]
+	if {$cols < 40} {
+		set cols 40
+	} elseif {$cols > 240} {
+		set cols 240
+	}
+	set ::Global(message,cols) $cols
 	return
 }
 

@@ -1889,6 +1889,7 @@ bool show_file(cptr name, cptr what, int line, int mode)
 	/* TNB: Use Tk help viewer instead of blocking ASCII pager */
 	(void) name; (void) what; (void) line; (void) mode;
 	angtk_eval("angband_display", "help", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "help", "hide", NULL);
 	return TRUE;
 #if 0 /* TNB */
@@ -3027,11 +3028,9 @@ void close_game(void)
 	{
 		/* TNB: Show Tk tombstone and highscore dialogs */
 		angtk_eval("angband_display", "tomb", "show", NULL);
-		angtk_eval("angband_display", "tomb", "hide", NULL);
+		if (!exit_skip_save) do_cmd_save_game();
 		enter_score(time(NULL));
 		angtk_eval("angband_display", "highscore", "show", NULL);
-		angtk_eval("angband_display", "highscore", "hide", NULL);
-		if (!exit_skip_save) do_cmd_save_game();
 	}
 
 	/* Still alive */

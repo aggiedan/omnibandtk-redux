@@ -2677,6 +2677,7 @@ static int message_column = 0;
 static void msg_print_aux(u16b type, cptr msg)
 {
 	int n;
+	int ldl_mw = ldl_message_width() - 8;
 	char *t;
 	char buf[1024];
 	byte color = TERM_WHITE;
@@ -2690,7 +2691,7 @@ static void msg_print_aux(u16b type, cptr msg)
 	n = (msg ? strlen(msg) : 0);
 
 	/* Hack -- flush when requested or needed */
-	if (message_column && (!msg || ((message_column + n) > 72)))
+	if (message_column && (!msg || ((message_column + n) > ldl_mw)))
 	{
 		/* Flush */
 		msg_flush(message_column);
@@ -2751,17 +2752,17 @@ static void msg_print_aux(u16b type, cptr msg)
 		color = TERM_WHITE;
 
 	/* Split message */
-	while (n > 72)
+	while (n > ldl_mw)
 	{
 		char oops;
 
 		int check, split;
 
 		/* Default split */
-		split = 72;
+		split = ldl_mw;
 
 		/* Find the "best" split point */
-		for (check = 40; check < 72; check++)
+		for (check = ldl_mw / 2; check < ldl_mw; check++)
 		{
 			/* Found a valid split point */
 			if (t[check] == ' ')

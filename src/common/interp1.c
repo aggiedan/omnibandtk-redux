@@ -1921,7 +1921,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		"skills", "sang_skills",
 #endif /* SANGBANDTK */
 #if defined(STEAMBANDTK)
-		"skills",
+		"skills", "ldl_steam_skills",
 #endif /* STEAMBANDTK */
 		NULL};
 	enum {IDX_ABILITY, IDX_AGE, IDX_ARMOR_CLASS,
@@ -1952,7 +1952,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		IDX_SKILLS, IDX_SANG_SKILLS
 #endif /* SANGBANDTK */
 #if defined(STEAMBANDTK)
-		IDX_SKILLS
+		IDX_SKILLS, IDX_LDL_STEAM_SKILLS
 #endif /* STEAMBANDTK */
 		} option;
 	int index;
@@ -2039,14 +2039,19 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			ability[6].rating = p_ptr->skill[SK_DIS];
 			ability[7].rating = p_ptr->skill[SK_DEV];
 #elif defined(STEAMBANDTK)
-			ability[0].rating = p_ptr->lev * 3;
-			ability[1].rating = p_ptr->lev * 3;
-			ability[2].rating = p_ptr->skill_sav;
-			ability[3].rating = p_ptr->skill_stl;
-			ability[4].rating = p_ptr->lev * 2;
-			ability[5].rating = p_ptr->lev * 2;
-			ability[6].rating = p_ptr->lev * 2;
-			ability[7].rating = p_ptr->lev * 2;
+			{
+				extern void ldl_steam_abilities(int out[8]);
+				int ab[8];
+				ldl_steam_abilities(ab);
+				ability[0].rating = ab[0];
+				ability[1].rating = ab[1];
+				ability[2].rating = ab[2];
+				ability[3].rating = ab[3];
+				ability[4].rating = ab[4];
+				ability[5].rating = ab[5];
+				ability[6].rating = ab[6];
+				ability[7].rating = ab[7];
+			}
 #elif defined(SANGBANDTK)
 			ability[0].rating = p_ptr->skill_thn;
 			ability[1].rating = p_ptr->skill_thb;
@@ -3065,14 +3070,14 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 			{
 				Tcl_Obj *entry;
 				int ceilVal;
-				if (!p_ptr->skills[i].name || !p_ptr->skills[i].name[0])
+				if (!skills[i].name || !skills[i].name[0])
 					continue;
 				if (p_ptr->skills[i].skill_max <= 0 && p_ptr->skills[i].skill_rank <= 0)
 					continue;
 				ceilVal = (p_ptr->skills[i].skill_rank > SK_MAX_POWER) ? p_ptr->skills[i].skill_rank : SK_MAX_POWER;
 				entry = Tcl_NewListObj(0, NULL);
 				Tcl_ListObjAppendElement(interp, entry,
-					Tcl_NewStringObj(p_ptr->skills[i].name, -1));
+					Tcl_NewStringObj(skills[i].name, -1));
 				Tcl_ListObjAppendElement(interp, entry,
 					Tcl_NewIntObj((int) p_ptr->skills[i].skill_rank));
 				Tcl_ListObjAppendElement(interp, entry,
@@ -3082,6 +3087,101 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 				Tcl_ListObjAppendElement(interp, res, entry);
 			}
 			Tcl_SetObjResult(interp, res);
+			break;
+		}
+		case IDX_LDL_STEAM_SKILLS: /* ldl_steam_skills <status|list|raise|stat_gain|conflicts> */
+		{
+			static char *subOptions[] = {"status", "list", "raise", "stat_gain", "conflicts", NULL};
+			int subIdx;
+			if (objC < 3)
+			{
+				Tcl_WrongNumArgs(interp, infoCmd->depth + 2, objv, "subcommand ?args?");
+				return TCL_ERROR;
+			}
+			if (Tcl_GetIndexFromObj(interp, objV[2], subOptions, "subcommand", 0, &subIdx) != TCL_OK)
+				return TCL_ERROR;
+			if (subIdx == 0) /* status */
+			{
+				Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+				Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj((int) p_ptr->free_skpts));
+				Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj((int) p_ptr->free_sgain));
+				Tcl_ListObjAppendElement(interp, res, Tcl_NewLongObj((long) p_ptr->au));
+				Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj((int) p_ptr->lev));
+				Tcl_SetObjResult(interp, res);
+			}
+			else if (subIdx == 1) /* list <tab> */
+			{
+				extern bool ldl_steam_skill_locked(int skill);
+				int tab = 1, pass;
+				Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+				if (objC >= 4) (void) Tcl_GetIntFromObj(interp, objV[3], &tab);
+				/* Pass 0: active skills; Pass 1: locked-out starting skills */
+				for (pass = 0; pass < 2; pass++)
+				{
+					for (i = 0; i < N_SKILLS; i++)
+					{
+						Tcl_Obj *entry;
+						bool is_locked;
+						if (!skills[i].name || !skills[i].name[0]) continue;
+						if (p_ptr->skills[i].skill_type != tab) continue;
+						is_locked = (p_ptr->skills[i].skill_max == -2);
+						if (pass == 0 && is_locked) continue;
+						if (pass == 1 && (!is_locked || !ldl_steam_skill_locked(i))) continue;
+						entry = Tcl_NewListObj(0, NULL);
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(i));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewStringObj(skills[i].name, -1));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj((int) p_ptr->skills[i].skill_rank));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj((int) p_ptr->skills[i].skill_max));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj((int) p_ptr->skills[i].skill_raise));
+						Tcl_ListObjAppendElement(interp, res, entry);
+					}
+				}
+				Tcl_SetObjResult(interp, res);
+			}
+			else if (subIdx == 2) /* raise <idx> <train> */
+			{
+				int sidx = 0, train = 0;
+				if (objC < 4 || Tcl_GetIntFromObj(interp, objV[3], &sidx) != TCL_OK)
+					return TCL_ERROR;
+				if (objC >= 5) (void) Tcl_GetIntFromObj(interp, objV[4], &train);
+				if (sidx >= 0 && sidx < N_SKILLS && p_ptr->skills[sidx].skill_max > -2)
+				{
+					if (train) skill_max_up(sidx);
+					else skill_up(sidx);
+					p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA);
+					p_ptr->redraw |= (PR_LEVEL | PR_GOLD);
+					update_stuff();
+					redraw_stuff();
+				}
+			}
+			else if (subIdx == 3) /* stat_gain */
+			{
+				if (p_ptr->free_sgain > 0)
+				{
+					p_ptr->free_sgain -= 1;
+					for (i = 0; i < A_MAX; i++) (void) inc_stat(i);
+					msg_print("You feel more powerful!");
+					p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA);
+					p_ptr->redraw |= (PR_STATS | PR_LEVEL);
+					update_stuff();
+					redraw_stuff();
+				}
+			}
+			else if (subIdx == 4) /* conflicts <idx> */
+			{
+				extern int ldl_steam_skill_conflicts(int skill, int out_ids[], int max_out);
+				int sidx = 0, ids[16], cnt, k;
+				Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+				if (objC < 4 || Tcl_GetIntFromObj(interp, objV[3], &sidx) != TCL_OK)
+					return TCL_ERROR;
+				cnt = ldl_steam_skill_conflicts(sidx, ids, 16);
+				for (k = 0; k < cnt; k++)
+				{
+					if (skills[ids[k]].name && skills[ids[k]].name[0])
+						Tcl_ListObjAppendElement(interp, res, Tcl_NewStringObj(skills[ids[k]].name, -1));
+				}
+				Tcl_SetObjResult(interp, res);
+			}
 			break;
 		}
 #endif /* STEAMBANDTK */

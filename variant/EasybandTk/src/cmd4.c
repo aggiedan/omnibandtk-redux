@@ -99,6 +99,7 @@ void do_cmd_change_name(void)
 {
 #if 1 /* TNB */
 	angtk_eval("angband_display", "player", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "player", "hide", NULL);
 	return;
 #endif /* TNB */
@@ -213,6 +214,7 @@ void do_cmd_messages(void)
 {
 #if 1 /* TNB */
 	angtk_eval("angband_display", "message", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "message", "hide", NULL);
 	return;
 #endif /* TNB */
@@ -854,6 +856,7 @@ void do_cmd_options(void)
 {
 #if 1 /* TNB */
 	angtk_eval("angband_display", "options", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "options", "hide", NULL);
 	return;
 #endif /* TNB */
@@ -3023,6 +3026,7 @@ void do_cmd_knowledge(void)
 {
 #if 1 /* TNB */
 	angtk_eval("angband_display", "knowledge", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "knowledge", "hide", NULL);
 	return;
 #endif /* TNB */

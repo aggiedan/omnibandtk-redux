@@ -148,6 +148,13 @@ int DumpObjectInfo(object_type *o_ptr, char *varName)
 	SetArrayValueLong(varName, "number", o_ptr->number);
 	SetArrayValueLong(varName, "weight", o_ptr->weight);
 	SetArrayValueLong(varName, "known", known);
+	SetArrayValueLong(varName, "to_h", o_ptr->to_h);
+	SetArrayValueLong(varName, "to_d", o_ptr->to_d);
+	SetArrayValueLong(varName, "to_a", o_ptr->to_a);
+	SetArrayValueLong(varName, "ac", o_ptr->ac);
+	SetArrayValueLong(varName, "dd", o_ptr->dd);
+	SetArrayValueLong(varName, "ds", o_ptr->ds);
+	SetArrayValueLong(varName, "pval", o_ptr->pval);
 	SetArrayValueLong(varName, "activate", o_ptr->activate ? 1 : 0);
 	SetArrayValueLong(varName, "timeout", o_ptr->timeout);
 	SetArrayValueLong(varName, "artifact", (o_ptr->artifact_index && known) ? 1 : 0);

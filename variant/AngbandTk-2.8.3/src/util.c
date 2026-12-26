@@ -2245,6 +2245,7 @@ void msg_print(cptr msg)
 	static int p = 0;
 
 	int n;
+	int ldl_mw = ldl_message_width() - 8;
 
 	char *t;
 
@@ -2289,17 +2290,17 @@ void msg_print(cptr msg)
 	t = buf;
 
 	/* Split message */
-	while (n > 72)
+	while (n > ldl_mw)
 	{
 		char oops;
 
 		int check, split;
 
 		/* Default split */
-		split = 72;
+		split = ldl_mw;
 
 		/* Find the "best" split point */
-		for (check = 40; check < 72; check++)
+		for (check = ldl_mw / 2; check < ldl_mw; check++)
 		{
 			/* Found a valid split point */
 			if (t[check] == ' ') split = check;

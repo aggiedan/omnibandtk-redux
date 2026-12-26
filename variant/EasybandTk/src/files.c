@@ -2790,6 +2790,7 @@ void do_cmd_help(void)
 {
 #if 1 /* TNB */
 	angtk_eval("angband_display", "help", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "help", "hide", NULL);
 #else /* TNB */
 	/* Save screen */

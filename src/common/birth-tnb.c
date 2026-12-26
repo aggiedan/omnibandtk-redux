@@ -2946,6 +2946,10 @@ static void player_outfit(void)
 	{
 		const start_item *e_ptr;
 #if defined(STEAMBANDTK)
+		for (i = 0; i < N_SKILLS; i++)
+		{
+			p_ptr->skills[i] = skills[i];
+		}
 		skill_raceinit();
 		skill_classinit();
 		skill_cleanup();

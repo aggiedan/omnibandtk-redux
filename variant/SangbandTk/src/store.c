@@ -1912,6 +1912,7 @@ static void display_inventory(void)
 		/* Indicate the "current page" */
 		put_str(format("(Page %d)", store_top / lines + 1), 5, 20);
 	}
+	angtk_eval("angband_display", "store", "show", NULL); /* LDL */
 }
 
 /*
@@ -1925,6 +1926,7 @@ static void store_prt_gold(void)
 
 	(void)strnfmt(out_val, sizeof(out_val), "%9ld", (long)p_ptr->au);
 	prt(out_val, Term->rows - 5, 68);
+	Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1); /* LDL */
 }
 
 static void store_prt_invest(void)

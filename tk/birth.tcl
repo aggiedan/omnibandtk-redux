@@ -1471,12 +1471,17 @@ if {[variant CTHANGBANDTK]} {
 }
 
 	set classList [lsort -dictionary [angband info class_name]]
+	set hasRestriction [expr {[llength $choice] < [llength $classList]}]
 	foreach class $classList {
-set fill ""
-set c [lsearch -exact [angband info class_name] $class]
-if {[lsearch -integer $choice $c] == -1} {
-	set fill gray70
-}
+		set fill ""
+		if {$hasRestriction} {
+			set c [lsearch -exact [angband info class_name] $class]
+			if {[lsearch -integer $choice $c] == -1} {
+				set fill gray45
+			} else {
+				set fill [Value TERM_L_GREEN]
+			}
+		}
 		InfoListAppend $oop [mc $class] $class $class $fill
 	}
 

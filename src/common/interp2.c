@@ -875,6 +875,25 @@ error:
  *--------------------------------------------------------------
  */
 
+/*
+ * Resolve an equipment slot name (or integer) into a 0-based offset from INVEN_WIELD,
+ * supporting standard Angband slot aliases (INVEN_BOW/INVEN_ARM) on SteambandTk.
+ */
+static int ldl_get_slot_index(Tcl_Interp *interp, Tcl_Obj *objPtr, int *i_idx)
+{
+	if (Tcl_GetIntFromObj(interp, objPtr, i_idx) == TCL_OK)
+		return TCL_OK;
+	Tcl_ResetResult(interp);
+#if defined(STEAMBANDTK)
+	{
+		const char *s = Tcl_GetString(objPtr);
+		if (streq(s, "INVEN_BOW")) { *i_idx = INVEN_GUN - INVEN_WIELD; return TCL_OK; }
+		if (streq(s, "INVEN_ARM")) { *i_idx = INVEN_LEG - INVEN_WIELD; return TCL_OK; }
+	}
+#endif
+	return Tcl_GetIndexFromObj(interp, objPtr, keyword_slot, "slot", 0, i_idx);
+}
+
 int
 objcmd_equipment(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
 {
@@ -1055,14 +1074,9 @@ objcmd_equipment(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			}
 
 			/* Get a numerical index or slot name */
-			if (Tcl_GetIntFromObj(interp, objV[2], &i_idx) != TCL_OK)
+			if (ldl_get_slot_index(interp, objV[2], &i_idx) != TCL_OK)
 			{
-				Tcl_ResetResult(interp);
-				if (Tcl_GetIndexFromObj(interp, objV[2],
-					keyword_slot, "slot", 0, &i_idx) != TCL_OK)
-				{
-					return TCL_ERROR;
-				}
+				return TCL_ERROR;
 			}
 			if ((i_idx < 0) || (i_idx >= (INVEN_TOTAL - INVEN_WIELD)))
 			{
@@ -1090,14 +1104,9 @@ objcmd_equipment(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			}
 
 			/* Get a numerical index or slot name */
-			if (Tcl_GetIntFromObj(interp, objV[2], &i_idx) != TCL_OK)
+			if (ldl_get_slot_index(interp, objV[2], &i_idx) != TCL_OK)
 			{
-				Tcl_ResetResult(interp);
-				if (Tcl_GetIndexFromObj(interp, objV[2],
-					keyword_slot, "slot", 0, &i_idx) != TCL_OK)
-				{
-					return TCL_ERROR;
-				}
+				return TCL_ERROR;
 			}
 			if ((i_idx < 0) || (i_idx >= (INVEN_TOTAL - INVEN_WIELD)))
 			{
@@ -1122,14 +1131,9 @@ objcmd_equipment(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			}
 
 			/* Get a numerical index or slot name */
-			if (Tcl_GetIntFromObj(interp, objV[2], &i_idx) != TCL_OK)
+			if (ldl_get_slot_index(interp, objV[2], &i_idx) != TCL_OK)
 			{
-				Tcl_ResetResult(interp);
-				if (Tcl_GetIndexFromObj(interp, objV[2],
-					keyword_slot, "slot", 0, &i_idx) != TCL_OK)
-				{
-					return TCL_ERROR;
-				}
+				return TCL_ERROR;
 			}
 			if ((i_idx < 0) || (i_idx >= (INVEN_TOTAL - INVEN_WIELD)))
 			{
@@ -1159,14 +1163,9 @@ objcmd_equipment(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *C
 			}
 
 			/* Get a numerical index or slot name */
-			if (Tcl_GetIntFromObj(interp, objV[2], &i_idx) != TCL_OK)
+			if (ldl_get_slot_index(interp, objV[2], &i_idx) != TCL_OK)
 			{
-				Tcl_ResetResult(interp);
-				if (Tcl_GetIndexFromObj(interp, objV[2],
-					keyword_slot, "slot", 0, &i_idx) != TCL_OK)
-				{
-					return TCL_ERROR;
-				}
+				return TCL_ERROR;
 			}
 
 			/* Verify i_idx */

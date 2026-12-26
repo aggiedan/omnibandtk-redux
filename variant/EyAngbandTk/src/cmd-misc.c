@@ -1496,6 +1496,7 @@ void do_cmd_view_map(void)
 {
 	/* TNB: Use Tk overhead map viewer */
 	angtk_eval("angband_display", "map", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "map", "hide", NULL);
 	return;
 }

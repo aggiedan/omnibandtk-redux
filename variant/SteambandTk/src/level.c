@@ -18,6 +18,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h"
 
 
 static void do_raise_stats(void)
@@ -56,6 +57,18 @@ static void do_raise_stats(void)
 /* This screen handles gaining stats, and adding points to skills */
 void do_cmd_gain_level(bool train)
 {
+#if 1 /* LDL: Native Tk skill & stat advancement dialog */
+	char cmd[256];
+	strnfmt(cmd, sizeof(cmd),
+		"if {![llength [info procs ::NSSteamSkills::Open]]} { source [CPathTk ldl-steam-skills.tcl] }; NSSteamSkills::Open %d",
+		train ? 1 : 0);
+	angtk_eval("eval", cmd, NULL);
+	p_ptr->redraw |= (PR_LEVEL | PR_STATS | PR_GOLD);
+	p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA);
+	update_stuff();
+	redraw_stuff();
+	return;
+#endif
 	char ch;
 	int i;
 	cptr prompt, p;

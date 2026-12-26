@@ -709,6 +709,10 @@ proc NSConfig::ReadTownVault {} {
 	# Vault ID of unique town vault
 	Global vault,town 0
 
+	# Variants whose FEAT_SHOP_HEAD differs from Angband 2.9.3 (0x08) must use
+	# their native C-generated town instead of the generic Angband town.vlt
+	if {[variant EYANGBANDTK PSIANGBANDTK SANGBANDTK STEAMBANDTK]} return
+
 	# ZAngbandTk: only if vanilla_town is set. The vaults for the other
 	# towns are read by the ".cfg" file.
 	if {[variant ZANGBANDTK] && ![angband setting set vanilla_town]} return

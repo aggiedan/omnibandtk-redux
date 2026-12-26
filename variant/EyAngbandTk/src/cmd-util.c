@@ -753,6 +753,7 @@ void do_cmd_options(void)
 {
 	/* TNB: Use Tk Options window */
 	angtk_eval("angband_display", "options", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "options", "hide", NULL);
 	return;
 }

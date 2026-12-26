@@ -1597,6 +1597,10 @@ static void display_inventory(void)
 {
 	int i, k;
 
+#if 1 /* TNB */
+	angtk_eval("angband_display", "store", "show", NULL);
+#endif /* TNB */
+
 	/* Display the next 12 items */
 	for (k = 0; k < 12; k++)
 	{
@@ -1631,6 +1635,10 @@ static void display_inventory(void)
 static void store_prt_gold(void)
 {
 	char out_val[64];
+
+#if 1 /* TNB */
+	Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1);
+#endif /* TNB */
 
 	prt("Gold Remaining: ", 19, 53);
 

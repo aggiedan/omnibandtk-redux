@@ -3273,3 +3273,24 @@ completed 16-color flavor fallbacks in tk/config/config-flavor, remapped 408
 out-of-range adam-assign entries across 7 Angband-family variants, and refined
 SteambandTk object and monster icon/ASCII assignments.
 .stop
+
+.date Fri Dec 25 23:14:00 -0600 2026
+.type fix
+Playtest Pass #2 fixes across SteambandTk, SangbandTk, EyAngbandTk, and all 18
+variants: inserted 23 missing inkey() waits on modal angband_display screens
+across SteambandTk/EasybandTk/EyAngbandTk/PsiAngbandTk (fixing Character Sheet
+and other screens closing immediately), skipped generic Angband town.vlt for
+SteambandTk/PsiAngbandTk/SangbandTk so native town stores render and can be
+entered (plus Steamware Lab icon), added immediate Store/Home display_inventory
+and gold refresh hooks across 9 variants, implemented dynamic message bar width
+wrapping (ldl_message_width) across all 18 variants, fixed DumpObjectInfo()
+to_h/to_d/to_a/ac/dd/ds/pval fields in describe-{steam,ey,sang}.c and
+SteambandTk INVEN_BOW/INVEN_ARM slot aliases in interp2.c, fixed SteambandTk
+birth skills[] template initialization (with automatic pre-fix savefile repair
+in load2.c), wired real Steamband ability ratings (ldl_steam_abilities), built
+the native Tk Steamband Skill & Stat Advancement dialog (tk/ldl-steam-skills.tcl)
+with out-of-20 cap bars, dimmed Unavailable locked-out skills, and targeted
+specialization lockout warnings, upgraded the Character Window Skills tab to
+match, and improved birth wizard recommended-class highlight contrast (bright
+green vs gray45 on dark listBG).
+.stop

@@ -3533,6 +3533,112 @@ void skill_cleanup()
 	 }
 }
 
+/*
+ * Return TRUE if a disabled skill (skill_max == -2) was originally granted
+ * by the player's race or class and later locked out by a mutually-exclusive
+ * specialization choice (ignoring skill_cleanup duplicate tiers).
+ */
+bool ldl_steam_skill_locked(int skill)
+{
+	int i;
+	bool in_start = FALSE;
+
+	if (skill < 0 || skill >= N_SKILLS) return FALSE;
+	if (p_ptr->skills[skill].skill_max != -2) return FALSE;
+
+	/* Ignore duplicate tier skills removed by skill_cleanup() */
+	if (skill == SK_DISARM_NORM || skill == SK_DISARM_POOR ||
+	    skill == SK_DEVICE_NORM || skill == SK_DEVICE_POOR ||
+	    skill == SK_STEALTH_NORM || skill == SK_STEALTH_POOR ||
+	    skill == SK_SEARCHING_NORM || skill == SK_SEARCHING_POOR)
+		return FALSE;
+
+	for (i = 0; i < RACE_SKILL_MAX; i++)
+	{
+		if (race_skills_new[p_ptr->prace][i] == skill)
+		{
+			in_start = TRUE;
+			break;
+		}
+	}
+	if (!in_start)
+	{
+		for (i = 0; i < CLASS_SKILL_MAX; i++)
+		{
+			if (class_skills_new[p_ptr->pclass][i] == skill)
+			{
+				in_start = TRUE;
+				break;
+			}
+		}
+	}
+	return in_start;
+}
+
+/*
+ * Populate out_ids with currently active skills (skill_max > 0) that will be
+ * permanently locked out if `skill` is raised from rank 1 to rank 2 right now.
+ * Returns the number of active conflicting skills (0 if no prompt is needed).
+ */
+int ldl_steam_skill_conflicts(int skill, int out_ids[], int max_out)
+{
+	static const int grp_strike[] = { SK_CRIT_STRIKE, SK_POWER_STRIKE, -1 };
+	static const int grp_melee[]  = { SK_HAFTED, SK_BLUNT, SK_AXES, SK_DAGGER, SK_SWORD, SK_POLEARM, -1 };
+	static const int grp_ranged[] = { SK_PISTOL, SK_RIFLE, SK_SHOTGUN, -1 };
+	static const int grp_lore[]   = { SK_FIRE_LORE, SK_WIND_LORE, SK_WATER_LORE, SK_EARTH_LORE, -1 };
+	static const int grp_gadget[] = { SK_UTILITY_BANDOLIER, SK_CLOCKWORK_CHASSIS, SK_CLOCKWORK_CARBINE, SK_VELOCIPEDE, SK_ANALYTIC_ENGINE, -1 };
+	const int *groups[] = { grp_strike, grp_melee, grp_ranged, grp_lore, NULL };
+	int g, i, count = 0;
+
+	if (skill < 0 || skill >= N_SKILLS) return 0;
+	if (p_ptr->free_skpts < 1) return 0;
+	if (p_ptr->skills[skill].skill_max != 1) return 0;
+	if (!can_raise_skill(skill)) return 0;
+
+	/* Symmetric mutually-exclusive groups */
+	for (g = 0; groups[g] != NULL; g++)
+	{
+		bool found = FALSE;
+		for (i = 0; groups[g][i] >= 0; i++)
+		{
+			if (groups[g][i] == skill) { found = TRUE; break; }
+		}
+		if (!found) continue;
+		for (i = 0; groups[g][i] >= 0 && count < max_out; i++)
+		{
+			int other = groups[g][i];
+			if (other != skill && p_ptr->skills[other].skill_max > 0)
+			{
+				out_ids[count++] = other;
+			}
+		}
+		return count;
+	}
+
+	/* Asymmetric Detective's Kit vs Gadgets */
+	if (skill == SK_DETECTIVES_KIT)
+	{
+		for (i = 0; grp_gadget[i] >= 0 && count < max_out; i++)
+		{
+			int other = grp_gadget[i];
+			if (p_ptr->skills[other].skill_max > 0)
+				out_ids[count++] = other;
+		}
+		return count;
+	}
+	for (i = 0; grp_gadget[i] >= 0; i++)
+	{
+		if (grp_gadget[i] == skill)
+		{
+			if (p_ptr->skills[SK_DETECTIVES_KIT].skill_max > 0 && count < max_out)
+				out_ids[count++] = SK_DETECTIVES_KIT;
+			return count;
+		}
+	}
+
+	return 0;
+}
+
 
 /* 
  * A function perhaps to determine whether or not another skill meets 

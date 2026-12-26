@@ -1590,6 +1590,7 @@ void do_cmd_view_map(void)
 {
 #if 1 /* TNB */
 	angtk_eval("angband_display", "map", "show", NULL);
+	(void) inkey();
 	angtk_eval("angband_display", "map", "hide", NULL);
 	return;
 #endif /* TNB */

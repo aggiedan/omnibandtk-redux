@@ -2614,6 +2614,9 @@ static void msg_print_aux(u16b type, cptr msg)
 
 	/* Obtain the size */
 	(void)Term_get_size(&w, &h);
+#if 1 /* LDL: dynamically wrap to Tk message bar width */
+	w = ldl_message_width();
+#endif
 
 	/* Hack -- Reset */
 	if (!msg_flag) message_column = 0;
@@ -2695,6 +2698,11 @@ static void msg_print_aux(u16b type, cptr msg)
 
 		/* Display part of the message */
 		Term_putstr(0, 0, split, color, t);
+#if 1 /* LDL */
+		g_prompt_attr = color;
+		prompt_print(t);
+		g_prompt_attr = TERM_WHITE;
+#endif
 
 		/* Flush it */
 		msg_flush(split + 1);
@@ -2710,7 +2718,8 @@ static void msg_print_aux(u16b type, cptr msg)
 	}
 
 	/* Display the tail of the message */
-	Term_putstr(message_column, 0, n, color, t);
+	if (message_column < Term->wid)
+		Term_putstr(message_column, 0, n, color, t);
 #if 1 /* TNB */
 	g_prompt_attr = color;
 	if (message_column == 0)
@@ -2720,7 +2729,9 @@ static void msg_print_aux(u16b type, cptr msg)
 		prompt_append(" ");
 		prompt_append(t);
 	}
+	g_prompt_attr = TERM_WHITE;
 	sound_flush();
+	Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_MESSAGE + 1);
 #endif /* TNB */
 
 	/* Remember the message */

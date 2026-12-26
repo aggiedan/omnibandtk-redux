@@ -535,6 +535,26 @@ proc NSCharacterWindow::CallHook {oop message args} {
 	return [uplevel #0 NSCharacterWindow::hook_[Info $oop hook] $oop $message $args]
 }
 
+proc NSCharacterWindow::ScrollCanvas {c delta} {
+	if {[winfo exists $c]} {
+		$c yview scroll [expr {-$delta / 120 * 3}] units
+	}
+}
+
+# NSCharacterWindow::OpenSteamSkills --
+#
+#	Open Steamband's native Tk skill advancement dialog directly from the
+#	Skills tab without closing the Character window, then refresh the tab.
+#
+proc NSCharacterWindow::OpenSteamSkills {oop} {
+	if {![llength [info procs ::NSSteamSkills::Open]]} {
+		uplevel #0 [list source [CPathTk ldl-steam-skills.tcl]]
+	}
+	::NSSteamSkills::Open 0
+	CallHook $oop display
+	return
+}
+
 # NSCharacterWindow::SetHook --
 #
 #	Set the hook.
@@ -658,10 +678,15 @@ proc NSCharacterWindow::hook_skills {oop message args} {
 				-yscrollcommand "$frame.yscroll set"
 			scrollbar $frame.yscroll -orient vertical -command "$c yview"
 
-			if {[variant SANGBANDTK]} {
+			if {[variant SANGBANDTK STEAMBANDTK]} {
 				frame $frame.toolbar -background "#1a1a22" -padx 8 -pady 4
-				button $frame.toolbar.manage -text "Advance Skills (S)..." \
-					-command "angband keypress S"
+				if {[variant SANGBANDTK]} {
+					button $frame.toolbar.manage -text "Advance Skills (S)..." \
+						-command "angband keypress \x1bS"
+				} else {
+					button $frame.toolbar.manage -text "Advance Skills (G)..." \
+						-command "NSCharacterWindow::OpenSteamSkills $oop"
+				}
 				pack $frame.toolbar.manage -side left
 				grid $frame.toolbar -row 0 -column 0 -columnspan 2 -sticky ew
 				grid rowconfig $frame 0 -weight 0 -minsize 0
@@ -679,12 +704,115 @@ proc NSCharacterWindow::hook_skills {oop message args} {
 			}
 
 			Info $oop hook,skills,canvas $c
+			bind $c <MouseWheel> [list NSCharacterWindow::ScrollCanvas $c %D]
 			return $frame
 		}
 		display {
 			set c [Info $oop hook,skills,canvas]
 			$c delete all
 			set font [Value font,knowledge]
+			if {[variant STEAMBANDTK]} {
+				set y 10
+				set rowH 24
+				set maxPow 20
+				set tabNames {
+					1 "General / Racial / Class"
+					2 "Melee / Ranged / Combat"
+					3 "Spells / Items / Other"
+				}
+				foreach {tab title} $tabNames {
+					set rows [angband player ldl_steam_skills list $tab]
+					$c create text 14 [expr {$y + 10}] -anchor w -text $title \
+						-fill "#a8c0ff" -font {Helvetica 10 bold}
+					$c create line 14 [expr {$y + 20}] 610 [expr {$y + 20}] -fill "#30364c"
+					incr y 26
+					if {![llength $rows]} {
+						$c create text 22 [expr {$y + 10}] -anchor w -text "(None)" \
+							-fill "#666677" -font $font
+						incr y $rowH
+						continue
+					}
+					foreach entry $rows {
+						lassign $entry sidx name rank maxv raisev
+						set isLocked [expr {$maxv == -2}]
+						set cap [expr {$isLocked ? 0 : ($raisev + 2)}]
+						if {$cap > $maxPow} { set cap $maxPow }
+						set canRaise [expr {!$isLocked && $maxv < $cap && $maxv < $maxPow}]
+						if {$isLocked} {
+							set fg "#606072"
+							set barCol "#2a2a36"
+						} elseif {$maxv >= $maxPow} {
+							set fg "#66ee99"
+							set barCol "#44cc88"
+						} elseif {$canRaise} {
+							set fg "#ffffff"
+							set barCol "#5599ff"
+						} else {
+							set fg "#8890a4"
+							set barCol "#446699"
+						}
+
+						$c create text 20 [expr {$y + 11}] -anchor w -text $name \
+							-fill $fg -font $font
+
+						set bx1 255
+						set bx2 415
+						set by1 [expr {$y + 5}]
+						set by2 [expr {$y + 17}]
+						$c create rectangle $bx1 $by1 $bx2 $by2 -fill "#0a0a10" \
+							-outline [expr {$isLocked ? "#262634" : "#383850"}]
+						if {!$isLocked && $cap > 0} {
+							set capX [expr {$bx1 + int(($bx2 - $bx1) * (double($cap) / double($maxPow)))}]
+							$c create rectangle $bx1 $by1 $capX $by2 -fill "#1d2438" -outline ""
+						}
+						if {!$isLocked && $maxv > 0} {
+							set frac [expr {double($maxv) / double($maxPow)}]
+							if {$frac > 1.0} { set frac 1.0 }
+							set fillX [expr {$bx1 + int(($bx2 - $bx1) * $frac)}]
+							$c create rectangle $bx1 $by1 $fillX $by2 -fill $barCol -outline ""
+						}
+						if {!$isLocked && $cap > 0 && $cap < $maxPow} {
+							set capX [expr {$bx1 + int(($bx2 - $bx1) * (double($cap) / double($maxPow)))}]
+							$c create line $capX [expr {$by1 - 1}] $capX [expr {$by2 + 1}] \
+								-fill "#ffd27f" -width 2
+						}
+
+						if {$isLocked} {
+							set rankTxt "  -- / 20"
+							set rankCol "#606072"
+						} elseif {$rank < $maxv} {
+							set rankTxt [format "%2d(%2d)/20" $rank $maxv]
+							set rankCol "#ffaa00"
+						} else {
+							set rankTxt [format "%2d / 20" $maxv]
+							set rankCol "#d8e0ff"
+						}
+						$c create text 428 [expr {$y + 11}] -anchor w \
+							-text $rankTxt -fill $rankCol -font {Courier 10}
+
+						if {$isLocked} {
+							set capTxt "Unavailable"
+							set capCol "#995566"
+						} elseif {$maxv >= $maxPow} {
+							set capTxt "MAX"
+							set capCol "#66ee99"
+						} elseif {$maxv >= $cap} {
+							set capTxt [format "At Cap (%d)" $cap]
+							set capCol "#8890a4"
+						} else {
+							set capTxt [format "Cap: %2d" $cap]
+							set capCol "#ffd27f"
+						}
+						$c create text 512 [expr {$y + 11}] -anchor w \
+							-text $capTxt -fill $capCol -font {Helvetica 9}
+
+						incr y $rowH
+					}
+					incr y 10
+				}
+				$c configure -scrollregion [list 0 0 620 [expr {$y + 10}]]
+				return
+			}
 			set skills [angband player skills]
 			set total [llength $skills]
 			set half [expr {($total + 1) / 2}]

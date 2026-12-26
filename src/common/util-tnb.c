@@ -979,3 +979,25 @@ bool sense_chance(int *mage, int *warrior)
 }
 #endif
 
+/*
+ * Return the current character column capacity of the Tk message bar,
+ * updated dynamically via NSMessageWindow::UpdateWidth on <Configure>.
+ */
+int ldl_message_width(void)
+{
+	const char *s;
+	int cols = 80;
+
+	if (g_interp)
+	{
+		s = Tcl_GetVar2(g_interp, "Global", "message,cols", TCL_GLOBAL_ONLY);
+		if (s && s[0])
+		{
+			cols = atoi(s);
+			if (cols < 40) cols = 40;
+			if (cols > 240) cols = 240;
+		}
+	}
+	return cols;
+}
+

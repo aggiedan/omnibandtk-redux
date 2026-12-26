@@ -1079,6 +1079,7 @@ extern void prompt_format(cptr fmt, ...);
 extern void prompt_append(cptr str);
 extern void prompt_open(cptr str);
 extern void prompt_update(cptr str);
+extern int ldl_message_width(void);
 extern void any_more(cptr prompt);
 
 extern int ExtToUtf_SetArrayValueString(char *varName, char *field, char *value);
