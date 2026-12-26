@@ -2825,6 +2825,8 @@ static void dungeon(void)
 
 	/* Leave "xtra" mode */
 	character_xtra = FALSE;
+	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_ENTER + 1);
+	angtk_cave_changed();
 	angtk_widget_lock(FALSE); /* TNB */
 	Bind_Position(0, 0, 0, py, px); /* TNB */
 

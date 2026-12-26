@@ -930,7 +930,11 @@ proc NSDebugAlloc::hook_monster {oop message args} {
 					-backwards -unique no {*}$findSpec]
 
 				# Get the icon
-				set icon [angband r_info info [lindex $match 0] icon]
+				if {[llength $match]} {
+					set icon [angband r_info info [lindex $match 0] icon]
+				} else {
+					set icon "icon none 0"
+				}
 
 				set item [NSList::NewItem $tree]
 				NSList::SetIcon $tree $item $icon

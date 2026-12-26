@@ -3253,3 +3253,23 @@ and helper functions from tnb/TNB to ldl/LDL so the tnb/TNB prefix remains
 strictly attributed to Tim Baker's original files and macros. Rebuilt all 18
 variants and verified 18/18 -Deep smoke tests PASS.
 .stop
+
+.date Fri Dec 25 20:25:00 -0600 2026
+.type fix
+Playtest Pass #1 fixes across SteambandTk, SangbandTk, and shared UI/tilesets:
+added missing KEYWORD_DUNGEON_ENTER hooks across 7 variants (fixing black main
+and micromap windows), fixed Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, ...) in
+object1.c across 6 variants (SteambandTk, DrangbandTk, EasybandTk, EyAngbandTk,
+PsiAngbandTk, SangbandTk) so Wear/Wield and get_item() prompts populate the
+Choice/Inventory window, switched Quit Without Saving to angband game abort
+-noask across all 18 variants, added string-only g_tval_alias[] mappings in
+src/common/interp1.c (fixing unknown tval "TV_POTION" in SteambandTk and
+related EyAngband/Gumband queries), fixed SteambandTk savefile-steam.c off-by-2
+is_dead offset and stray angband_load init window, fixed SangbandTk Dunadan and
+Druedain accent escapes and classless birth screen skip, polished tk/birth.tcl
+(multi-word race fallback, friendly flag labels, None/bulleted/sorted/hidden
+Recommended Classes), guarded empty monster groups in tk/debug-alloc.tcl,
+completed 16-color flavor fallbacks in tk/config/config-flavor, remapped 408
+out-of-range adam-assign entries across 7 Angband-family variants, and refined
+SteambandTk object and monster icon/ASCII assignments.
+.stop

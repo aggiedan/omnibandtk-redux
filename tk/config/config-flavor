@@ -61,16 +61,13 @@ if {[string match adam* [Global config,prefix]]} {
 			L_WHITE WHITE \
 			L_DARK DARK \
 			GREEN L_BLUE \
+			L_GREEN L_BLUE \
+			BLUE L_BLUE \
 			ORANGE YELLOW \
 			RED VIOLET \
+			L_RED VIOLET \
+			MULTI VIOLET \
 		]
-
-		if {[variant OANGBANDTK]} {
-			array set convert_amulet [list \
-				L_GREEN L_BLUE \
-				BLUE L_BLUE \
-			]
-		}
 		
 		set gif_mushroom [list \
 			WHITE SLATE D_SLATE DARK L_UMBER \
@@ -82,7 +79,9 @@ if {[string match adam* [Global config,prefix]]} {
 			L_WHITE WHITE \
 			L_DARK D_SLATE \
 			YELLOW L_UMBER \
+			ORANGE L_UMBER \
 			L_RED RED \
+			MULTI VIOLET \
 		]
 		
 		set gif_potion [list \
@@ -106,6 +105,7 @@ if {[string match adam* [Global config,prefix]]} {
 		array set convert_ring [list \
 			L_WHITE WHITE \
 			L_DARK DARK \
+			MULTI VIOLET \
 		]
 		
 		set gif_rod [list \
@@ -116,18 +116,14 @@ if {[string match adam* [Global config,prefix]]} {
 		array set convert_rod [list \
 			L_WHITE WHITE \
 			L_DARK D_SLATE \
+			L_GREEN L_BLUE \
+			BLUE L_BLUE \
+			ORANGE RED \
+			GREEN L_BLUE \
+			VIOLET RED \
+			L_RED RED \
+			MULTI VIOLET \
 		]
-
-		if {[variant OANGBANDTK]} {
-			array set convert_rod [list \
-				L_GREEN L_BLUE \
-				BLUE L_BLUE \
-				ORANGE RED \
-				GREEN L_BLUE \
-				VIOLET RED \
-				L_RED RED \
-			]
-		}
 		
 		set gif_staff [list \
 			L_UMBER UMBER RED GREEN YELLOW \
@@ -136,16 +132,17 @@ if {[string match adam* [Global config,prefix]]} {
 		
 		array set convert_staff [list \
 			L_WHITE SLATE \
+			L_GREEN GREEN \
+			WHITE SLATE \
+			L_RED RED \
+			L_DARK D_SLATE \
+			DARK D_SLATE \
+			BLUE SLATE \
+			L_BLUE SLATE \
+			ORANGE YELLOW \
+			VIOLET RED \
+			MULTI RED \
 		]
-
-		if {[variant OANGBANDTK]} {
-			array set convert_staff [list \
-				L_GREEN GREEN \
-				WHITE SLATE \
-				L_RED RED \
-				L_DARK D_SLATE \
-			]
-		}
 		
 		set gif_wand [list \
 			WHITE SLATE D_SLATE DARK L_UMBER \
@@ -155,18 +152,14 @@ if {[string match adam* [Global config,prefix]]} {
 		array set convert_wand [list \
 			L_WHITE WHITE \
 			L_DARK D_SLATE \
+			L_GREEN L_BLUE \
+			BLUE L_BLUE \
+			ORANGE RED \
+			GREEN L_BLUE \
+			VIOLET RED \
+			L_RED RED \
+			MULTI VIOLET \
 		]
-		
-		if {[variant OANGBANDTK]} {
-			array set convert_wand [list \
-				L_GREEN L_BLUE \
-				BLUE L_BLUE \
-				ORANGE RED \
-				GREEN L_BLUE \
-				VIOLET RED \
-				L_RED RED \
-			]
-		}
 		
 		# First gif image for each flavor
 		set gif_start(amulet) [expr {5 * 32 + 8}]
@@ -301,6 +294,9 @@ if {[string match dg32* [Global config,prefix]]} {
 	
 	array set convert_amulet [list \
 		L_WHITE WHITE \
+		DARK L_DARK \
+		D_SLATE SLATE \
+		MULTI VIOLET \
 	]
 	
 	set gif_mushroom [list \
@@ -343,15 +339,11 @@ if {[string match dg32* [Global config,prefix]]} {
 		VIOLET L_BLUE \
 		BLUE L_BLUE \
 		L_RED RED \
+		L_GREEN L_BLUE \
+		GREEN L_BLUE \
+		ORANGE RED \
+		MULTI L_BLUE \
 	]
-
-	if {[variant OANGBANDTK]} {
-		array set convert_rod [list \
-			L_GREEN L_BLUE \
-			GREEN L_BLUE \
-			ORANGE RED \
-		]
-	}
 	
 	set gif_staff [list \
 		L_UMBER UMBER RED GREEN YELLOW \
@@ -360,16 +352,17 @@ if {[string match dg32* [Global config,prefix]]} {
 	
 	array set convert_staff [list \
 		L_WHITE SLATE \
+		L_GREEN GREEN \
+		WHITE SLATE \
+		L_RED RED \
+		L_DARK D_SLATE \
+		DARK D_SLATE \
+		BLUE SLATE \
+		L_BLUE SLATE \
+		ORANGE YELLOW \
+		VIOLET RED \
+		MULTI RED \
 	]
-
-	if {[variant OANGBANDTK]} {
-		array set convert_staff [list \
-			L_GREEN GREEN \
-			WHITE SLATE \
-			L_RED RED \
-			L_DARK D_SLATE \
-		]
-	}
 	
 	set gif_wand [list \
 		WHITE SLATE D_SLATE DARK L_UMBER \
@@ -382,15 +375,11 @@ if {[string match dg32* [Global config,prefix]]} {
 		VIOLET L_BLUE \
 		BLUE L_BLUE \
 		L_RED RED \
+		L_GREEN L_BLUE \
+		GREEN L_BLUE \
+		ORANGE RED \
+		MULTI L_BLUE \
 	]
-	
-	if {[variant OANGBANDTK]} {
-		array set convert_wand [list \
-			L_GREEN L_BLUE \
-			GREEN L_BLUE \
-			ORANGE RED \
-		]
-	}
 
 	# First gif image for each flavor
 	set gif_start(amulet) 24
@@ -509,6 +498,8 @@ set gif_tval(staff) TV_STAFF
 set gif_tval(wand) TV_WAND
 
 foreach flavor $flavor_name {
+	# Steamband Ray Guns (TV_RAY) use ASCII characters rather than wand tiles
+	if {[variant STEAMBANDTK] && $flavor eq "wand"} continue
 	# Assign icon to each flavor.
 	set i 0
 	foreach color [set color_$flavor] {

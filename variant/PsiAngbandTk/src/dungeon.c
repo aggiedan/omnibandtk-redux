@@ -2656,6 +2656,12 @@ static void dungeon(void)
 	/* Window stuff */
 	window_stuff();
 
+	/* Fire <Dungeon-enter> and unlock widgets */
+	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_ENTER + 1);
+	angtk_cave_changed();
+	Bind_Position(0, 0, 0, p_ptr->py, p_ptr->px);
+	angtk_widget_lock(FALSE);
+
 	/* Refresh */
 	Term_fresh();
 

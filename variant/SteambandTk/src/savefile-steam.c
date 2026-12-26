@@ -223,9 +223,9 @@ static errr rd_savefile_steam_aux(void)
 	rd_s16b(&steam_sf->max_depth);
 	steam_sf->depth = steam_sf->max_depth;
 
-	/* 8 + sc(2) + 2 + old_rest(2) + 39*s16b(78) + 4(old food/prot) + 11*byte(11)
+	/* 8 + sc(2) + 2 + 41*s16b(82) + 11*byte(11)
 	 * + 6*u32b mutations(24) + 40 + 12 + 2*u32b seeds(8) + 3*u16b special(6) */
-	strip_bytes(8 + 2 + 2 + 2 + 4 + 39 * 2 + 11 + 24 + 40 + 12 + 8 + 6);
+	strip_bytes(8 + 2 + 2 + 41 * 2 + 11 + 24 + 40 + 12 + 8 + 6);
 
 	rd_byte(&steam_sf->is_dead);
 	strip_bytes(1 + 4); /* feeling + old_turn */

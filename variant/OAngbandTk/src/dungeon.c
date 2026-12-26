@@ -2723,9 +2723,11 @@ static void dungeon(void)
 	/* Handle maintenance of the dungeon screen. */
 	(void) dungeon_maintenance(TRUE, FALSE);
 
-	/* TNB: refresh widgets and recenter on player */
+	/* TNB: fire <Dungeon-enter>, refresh widgets and recenter on player */
+	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_ENTER + 1);
 	angtk_cave_changed();
 	Bind_Position(0, 0, 0, p_ptr->py, p_ptr->px);
+	angtk_widget_lock(FALSE);
 	sound_flush();
 
 	/* Handle delayed death */

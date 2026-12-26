@@ -3151,7 +3151,10 @@ static void dungeon(void)
 #if 1 /* TNB */
 	g_daytime = (!p_ptr->depth && ((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2)));
 	p_ptr->update |= (PU_MAP_INFO);
+	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_ENTER + 1);
+	angtk_cave_changed();
 	Bind_Position(0, p_ptr->py, p_ptr->px, p_ptr->py, p_ptr->px);
+	angtk_widget_lock(FALSE);
 #endif /* TNB */
 
 	/* Combine / Reorder the pack */
@@ -3547,7 +3550,6 @@ void play_game(bool new_game)
 
 #if 1 /* TNB */
 	angtk_character_generated();
-	angtk_eval("angband_load", "init", NULL);
 #endif /* TNB */
 
 	/* Hack -- Decrease "icky" depth */

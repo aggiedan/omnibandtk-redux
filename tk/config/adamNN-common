@@ -306,11 +306,11 @@ proc IconCfg::AutoAssignCharacterIcon {} {
 
 	# Map Sangband races which don't have graphics
 	if {[variant SANGBANDTK]} {
-		set {mapRace(D['u]nadan)} Dunadan
+		set mapRace(Dunadan) Dunadan
 		set mapRace(Dark-Elf) Elf
 		set mapRace(Giant) Half-Troll
 		set mapRace(Ent) Half-Troll
-		set {mapRace(Dr['u]edain)} Human
+		set mapRace(Druedain) Human
 		set mapRace(Beorning) Human
 	}
 

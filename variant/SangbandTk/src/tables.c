@@ -1394,7 +1394,7 @@ player_race race_info[MAX_RACES] =
 	},
 
 	{
-		"D['u]nadan",  /* Dunadan */
+		"Dunadan",  /* Dunadan */
 		{ 1,  1,  3,  2,  3,  2 },
 		  5,  3, 10,  1, 10,  4,  2,  2,
 		 13,
@@ -1454,7 +1454,7 @@ player_race race_info[MAX_RACES] =
 	},
 
 	{
-		"Dr['u]edain",
+		"Druedain",
 		{ 0, -2,  1,  0,  1, -2 },
 		  0, -2,  0,  0,  2,  0,  0,  0,
 		 12,

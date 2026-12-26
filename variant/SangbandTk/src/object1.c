@@ -4556,14 +4556,21 @@ bool get_item(int *cp, cptr pmt, cptr str, int mode)
 		prt(tmp_val, 0, 0);
 
 #if 1 /* TNB */
-		inkey_flags = (INKEY_ITEM);
-		Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 0, TRUE);
-#endif /* TNB */
+		{
+			int ldl_cw = (p_ptr->command_wrk == USE_EQUIP) ? 1 :
+				(p_ptr->command_wrk == USE_FLOOR) ? 2 : 0;
+			int ldl_allow = (allow_inven ? USE_INVEN : 0) |
+				(allow_equip ? USE_EQUIP : 0) |
+				(allow_floor ? USE_FLOOR : 0);
+			inkey_flags = (INKEY_ITEM);
+			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, ldl_cw | (ldl_allow << 8), TRUE);
+			which = inkey(FALSE);
+			inkey_flags = 0;
+			Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, ldl_cw, FALSE);
+		}
+#else
 		/* Get a key */
 		which = inkey(FALSE);
-#if 1 /* TNB */
-		inkey_flags = 0;
-		Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, 0, FALSE);
 #endif /* TNB */
 
 		/* Parse it */

@@ -1133,32 +1133,75 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 			if {[variant ZANGBANDTK]} {
 				set flags {}
 			}
-			append string <ul>
+			set attrItems {}
 			foreach f $flags {
 				if {[catch {struct flags player_race $r $f} flist]} continue
 				foreach flag $flist {
-					append string <li>[mc $flag]</li>
+					set flabel [mc $flag]
+					if {$flabel eq $flag && [regexp {^[A-Z0-9_]+$} $flag]} {
+						set flabel [string totitle [string map {_ " "} [string tolower $flag]]]
+					}
+					lappend attrItems $flabel
 				}
 			}
 			if {[variant ZANGBANDTK]} {
 				foreach info [ZGetRaceAttributes $value] {
 					lassign $info flag level
-					if {$level == 0} {
-						append string <li>[mc $flag]</li>
-					} else {
-						set fmt [format [mc attribute] [mc $flag] $level]
-						append string <li>$fmt</li>
+					set flabel [mc $flag]
+					if {$flabel eq $flag && [regexp {^[A-Z0-9_]+$} $flag]} {
+						set flabel [string totitle [string map {_ " "} [string tolower $flag]]]
 					}
+					if {$level == 0} {
+						lappend attrItems $flabel
+					} else {
+						set fmt [format [mc attribute] $flabel $level]
+						lappend attrItems $fmt
+					}
+				}
+			}
+			append string <ul>
+			if {[llength $attrItems] == 0} {
+				append string <li>[mc None]</li>
+			} else {
+				foreach item $attrItems {
+					append string <li>$item</li>
 				}
 			}
 			append string </ul>
 
-			if {![variant CTHANGBANDTK] && ![catch {struct set player_race $r choice} choiceList]} {
+			if {![variant CTHANGBANDTK] && ![variant SANGBANDTK] && ![catch {struct set player_race $r choice} choiceList]} {
+			set numClasses [llength [angband info class_name]]
+			set hasRec 0
+			set numRaces [llength [angband info race_name]]
+			for {set ri 0} {$ri < $numRaces} {incr ri} {
+				if {![catch {struct set player_race $ri choice} rChoices]} {
+					if {[llength $rChoices] < $numClasses} {
+						set hasRec 1
+						break
+					}
+				}
+			}
+			if {$hasRec} {
 			append string <h3>[mc "Recommended Classes"]</h3>
+			set recClasses {}
 			foreach choice $choiceList {
 				set class [lindex [angband info class_name] $choice]
 				regsub -all " " $class * d_class
-				append string [mc $d_class]<br>
+				set label [mc $d_class]
+				if {$label eq $d_class} {
+					set label $class
+				}
+				lappend recClasses $label
+			}
+			append string <ul>
+			if {[llength $recClasses] == 0} {
+				append string <li>[mc None]</li>
+			} else {
+				foreach label [lsort -dictionary $recClasses] {
+					append string <li>$label</li>
+				}
+			}
+			append string </ul>
 			}
 			}
 		}
@@ -1362,7 +1405,11 @@ proc NSBirth::InitScreen_Race {oop} {
 	set raceList [lsort -dictionary [angband info race_name]]
 	foreach race $raceList {
 		regsub -all " " $race * d_race
-		InfoListAppend $oop [mc $d_race] $race $race
+		set label [mc $d_race]
+		if {$label eq $d_race} {
+			set label $race
+		}
+		InfoListAppend $oop $label $race $race
 	}
 
 	set row [lsearch $raceList [Info $oop race]]
@@ -2594,7 +2641,19 @@ proc NSBirth::Next {oop} {
 		switch [Info $oop screen] {
 
 			Gender {set nextScreen Race}
-			Race {set nextScreen Class}
+			Race {
+				if {[llength [angband info class_name]] <= 1} {
+					if {[Info $oop pointbased]} {
+						set nextScreen Points
+					} elseif {[Info $oop autoroll]} {
+						set nextScreen AutoRoll
+					} else {
+						set nextScreen RollOne
+					}
+				} else {
+					set nextScreen Class
+				}
+			}
 			Class {
 				# Note: pointbased > autoroll
 				if {[Info $oop pointbased]} {
@@ -2647,7 +2706,19 @@ proc NSBirth::Next {oop} {
 		switch [Info $oop screen] {
 
 			Gender {set nextScreen Race}
-			Race {set nextScreen Class}
+			Race {
+				if {[llength [angband info class_name]] <= 1} {
+					if {[Info $oop pointbased]} {
+						set nextScreen Points
+					} elseif {[Info $oop autoroll]} {
+						set nextScreen AutoRoll
+					} else {
+						set nextScreen RollOne
+					}
+				} else {
+					set nextScreen Class
+				}
+			}
 			Class {
 				# Note: pointbased > autoroll
 				if {[Info $oop pointbased]} {
@@ -2745,8 +2816,20 @@ proc NSBirth::Back {oop} {
 
 			Race {set prevScreen Gender}
 			Class {set prevScreen Race}
-			AutoRoll {set prevScreen Class}
-			Points {set prevScreen Class}
+			AutoRoll {
+				if {[llength [angband info class_name]] <= 1} {
+					set prevScreen Race
+				} else {
+					set prevScreen Class
+				}
+			}
+			Points {
+				if {[llength [angband info class_name]] <= 1} {
+					set prevScreen Race
+				} else {
+					set prevScreen Class
+				}
+			}
 			RollOne {}
 		}
 	# ANGBANDTK

@@ -2408,6 +2408,8 @@ static void dungeon(void)
 	g_daytime = ((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2)) ? TRUE : FALSE;
 	p_ptr->update |= (PU_MAP_INFO);
 	update_stuff();
+	Bind_Generic(EVENT_DUNGEON, KEYWORD_DUNGEON_ENTER + 1);
+	angtk_cave_changed();
 	Bind_Position(0, 0, 0, p_ptr->py, p_ptr->px);
 	angtk_widget_lock(FALSE);
 

@@ -1475,14 +1475,8 @@ proc NSMainWindow::QuitNoSave {oop} {
 		-message [mc dialog-msg-abort] -parent $win]
 	if {$answer eq "no"} return
 
-	# Check if game is waiting for a command
-	if {[angband inkey_flags] ne "INKEY_CMD"} {
-		angband game abort -noask
-		return
-	}
-
-	# Quit without saving
-	DoUnderlyingCommand ^Ey
+	# Quit without saving directly via game abort (works across all variants)
+	angband game abort -noask
 
 	return
 }

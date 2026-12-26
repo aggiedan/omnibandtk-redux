@@ -246,6 +246,48 @@ t_tval g_tval[] = {
 };
 
 /*
+ * Compatibility aliases populated ONLY into g_tval_str (string -> int) so shared
+ * Tk UI scripts (autobar, knowledge, recall, value-manager, etc.) can query
+ * standard TV_* names without throwing "unknown tval" on variants that renamed
+ * or omitted them, while g_tval_const (int -> string) keeps canonical names.
+ */
+static t_tval g_tval_alias[] = {
+#if defined(STEAMBANDTK)
+	{"TV_POTION", TV_TONIC},
+	{"TV_SCROLL", TV_MECHANISM},
+	{"TV_ROD", TV_APPARATUS},
+	{"TV_WAND", TV_RAY},
+	{"TV_STAFF", TV_TOOL},
+	{"TV_BOW", TV_GUN},
+	{"TV_ARROW", TV_BULLET},
+	{"TV_BOLT", TV_AMMO},
+	{"TV_SHIELD", TV_LEG},
+	{"TV_PRAYER_BOOK", 255},
+#endif
+#if defined(EYANGBANDTK)
+	{"TV_HAFTED", TV_BLUNT},
+	{"TV_HELM", TV_HEADGEAR},
+	{"TV_CROWN", TV_HEADGEAR},
+	{"TV_SOFT_ARMOR", TV_BODY_ARMOR},
+	{"TV_HARD_ARMOR", TV_BODY_ARMOR},
+	{"TV_SKELETON", 255},
+	{"TV_BOTTLE", 255},
+	{"TV_JUNK", 255},
+	{"TV_SPIKE", 255},
+	{"TV_CHEST", 255},
+	{"TV_SHOT", 255},
+	{"TV_BOLT", 255},
+	{"TV_PRAYER_BOOK", 255},
+#endif
+#if defined(GUMBANDTK)
+	{"TV_SKELETON", 255},
+	{"TV_BOTTLE", 255},
+	{"TV_JUNK", 255},
+#endif
+	{NULL, 0}
+};
+
+/*
  * The g_tval_str hash table is used to look up the integer value 
  * of a TV_XXX constant given the textual string.
  */
@@ -293,6 +335,16 @@ static void init_tval_hash(void)
 
 		/* Set the hash table entry with value = TV_XXX integer value */
 		Tcl_SetHashValue(hPtr, g_tval[i].key);
+	}
+
+	/* Populate string-only compatibility aliases */
+	for (i = 0; g_tval_alias[i].key; i++)
+	{
+		hPtr = Tcl_CreateHashEntry(g_tval_str, g_tval_alias[i].key, &new);
+		if (new)
+		{
+			Tcl_SetHashValue(hPtr, g_tval_alias[i].value);
+		}
 	}
 }
 
