@@ -45,13 +45,13 @@ INCLUDE_DIRECTORIES (
     ${DBWIN_HDRS}
 )
 
-ADD_LIBRARY (zangband_library
+ADD_LIBRARY (zangband262_library
     SHARED
     ${OmnibandTk_SOURCE_DIR}/src/common/main-tnb.c
     ${common_SRCS}
     ${variant_SRCS}
 )
-SET_TARGET_PROPERTIES (zangband_library
+SET_TARGET_PROPERTIES (zangband262_library
 	PROPERTIES
 	OUTPUT_NAME angband
 	PREFIX ""
@@ -60,10 +60,10 @@ SET_TARGET_PROPERTIES (zangband_library
 
 
 IF (MINGW OR CYGWIN)
-    SET_TARGET_PROPERTIES (zangband_library PROPERTIES LINK_FLAGS "-Wl,--export-all-symbols")
+    SET_TARGET_PROPERTIES (zangband262_library PROPERTIES LINK_FLAGS "-Wl,--export-all-symbols")
 ENDIF (MINGW OR CYGWIN)
 
-TARGET_LINK_LIBRARIES (zangband_library
+TARGET_LINK_LIBRARIES (zangband262_library
     common
     misc
     ${TCL_LIBRARY}
@@ -73,8 +73,8 @@ TARGET_LINK_LIBRARIES (zangband_library
 )
 
 INSTALL (
-	TARGETS zangband_library
-	RUNTIME DESTINATION variant/ZAngbandTk
+	TARGETS zangband262_library
+	RUNTIME DESTINATION variant/ZAngbandTk-2.6.2
 )
 
 ADD_SUBDIRECTORY (borg)

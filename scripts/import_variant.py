@@ -4,14 +4,14 @@ OmnibandTk Variant Importer & Analyzer
 
 Scaffolds a new variant directory under variant/<Name>/ from a reference source
 tree and prints a compact, token-efficient porting report comparing the new
-variant against its base template (AngbandTk or ZAngbandTk).
+variant against its base template (AngbandTk-2.9.3 or ZAngbandTk-2.6.2).
 
 Examples:
     # Analyze only (no files written):
-    python scripts/import_variant.py --name EyAngbandTk --ref reference/eyangband-0.5.2 --base AngbandTk --version 0.5.2r1 --analyze-only
+    python scripts/import_variant.py --name EyAngbandTk --ref reference/eyangband-0.5.2 --base AngbandTk-2.9.3 --version 0.5.2r1 --analyze-only
 
     # Scaffold variant/EyAngbandTk/ and print porting report:
-    python scripts/import_variant.py --name EyAngbandTk --ref reference/eyangband-0.5.2 --base AngbandTk --version 0.5.2r1
+    python scripts/import_variant.py --name EyAngbandTk --ref reference/eyangband-0.5.2 --base AngbandTk-2.9.3 --version 0.5.2r1
 """
 
 import argparse
@@ -129,7 +129,7 @@ def scaffold_variant(name: str, ref_dir: Path, base_name: str, version: str, mac
     if pref_dst.exists():
         pref_src = base_dir / "lib" / "pref"
         if not (pref_src / "pref-tk-win.prf").exists():
-            pref_src = ROOT / "variant" / "AngbandTk" / "lib" / "pref"
+            pref_src = ROOT / "variant" / "AngbandTk-2.9.3" / "lib" / "pref"
         for pf in ("pref-tk-win.prf", "pref-tk-x11.prf"):
             if (pref_src / pf).exists() and not (pref_dst / pf).exists():
                 shutil.copy2(pref_src / pf, pref_dst / pf)
@@ -623,8 +623,8 @@ def audit_hooks(name: str) -> int:
 
 
 CANONICAL_DONORS = [
-    "AngbandTk",
-    "ZAngbandTk",
+    "AngbandTk-2.9.3",
+    "ZAngbandTk-2.6.2",
     "ZAngbandTk-2.4.0",
     "KAngbandTk",
     "OAngbandTk",
@@ -770,14 +770,14 @@ def detect_base_donor(name: str) -> str:
     cmake = ROOT / "variant" / name / "CMakeLists.txt"
     txt = read_text(cmake) if cmake.exists() else ""
     if re.search(r"\bZANGBAND_262\b", txt):
-        return "ZAngbandTk"
+        return "ZAngbandTk-2.6.2"
     if re.search(r"\bZANGBANDTK\b", txt):
         return "ZAngbandTk-2.4.0"
     if re.search(r"\bKANGBANDTK\b", txt):
         return "KAngbandTk"
     if re.search(r"\bOANGBANDTK\b", txt):
         return "OAngbandTk"
-    return "AngbandTk"
+    return "AngbandTk-2.9.3"
 
 
 def _build_donor_atlas(assign_fname: str, base_donor: str) -> dict:
@@ -1153,7 +1153,7 @@ def main():
     ap.add_argument("--name", help="Target variant folder name, e.g. EyAngbandTk")
     ap.add_argument("--all", action="store_true", help="Run audit/remap across all variants")
     ap.add_argument("--ref", help="Reference source directory, e.g. reference/eyangband-0.5.2")
-    ap.add_argument("--base", default="AngbandTk", help="Base variant template (AngbandTk or ZAngbandTk)")
+    ap.add_argument("--base", default="AngbandTk-2.9.3", help="Base variant template (AngbandTk-2.9.3 or ZAngbandTk-2.6.2)")
     ap.add_argument("--version", help="Version string for version.txt, e.g. 0.5.2r1")
     ap.add_argument("--macro", help="Compile macro (default: uppercase of --name, e.g. EYANGBANDTK)")
     ap.add_argument("--analyze-only", action="store_true", help="Print porting report without creating files")

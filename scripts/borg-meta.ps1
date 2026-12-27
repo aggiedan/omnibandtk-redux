@@ -21,7 +21,7 @@ param(
     [int]$Seconds = 120,
     [int]$Trials = 1,
     [int]$ConfirmTrials = 1,
-    [string]$Variant = "AngbandTk",
+    [string]$Variant = "AngbandTk-2.9.3",
     [string]$Borg = "ldl293",
     [string]$Savefile = "Dan",
     [string]$Model = "qwen2.5-coder:14b",

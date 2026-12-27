@@ -2508,7 +2508,7 @@ void do_cmd_colors(void)
 {
 #if 1 /* TNB */
 
-	msg_print("do_cmd_colors is not implemented yet.");
+	angtk_eval("angband_display", "color", "show", NULL);
 
 #else /* TNB */
 

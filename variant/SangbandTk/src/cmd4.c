@@ -4991,6 +4991,9 @@ static void modify_colors(void)
  */
 void do_cmd_colors(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "color", "show", NULL);
+#else /* TNB */
 	int ch;
 
 	int i;
@@ -5145,6 +5148,7 @@ void do_cmd_colors(void)
 
 	/* Do a complete screen refresh  XXX XXX */
 	do_cmd_redraw();
+#endif /* TNB */
 }
 
 

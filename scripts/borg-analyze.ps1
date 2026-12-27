@@ -157,7 +157,7 @@ if ($UseOllama) {
         if (-not [string]::IsNullOrWhiteSpace($Model)) {
             Write-Host "Querying local Ollama ($Model)..." -ForegroundColor Cyan
             $prompt = @"
-You are an expert C developer maintaining LDLBorg (a fork of APWBorg for Angband 2.9.3 / OmnibandTk Redux in variant/AngbandTk/borg/ldl293/src/borg1.c..borg9.c and borg.prf).
+You are an expert C developer maintaining LDLBorg (a fork of APWBorg for Angband 2.9.3 / OmnibandTk Redux in variant/AngbandTk-2.9.3/borg/ldl293/src/borg1.c..borg9.c and borg.prf).
 
 Analyze the following automated Borg test run digest and provide:
 1. **Behavior Summary**: What the Borg accomplished (turns, exploration, combat, shopping, deaths).

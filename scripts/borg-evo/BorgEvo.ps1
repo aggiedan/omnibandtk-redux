@@ -16,7 +16,7 @@ $script:EvoClasses = @('Warrior','Mage','Priest','Rogue','Ranger','Paladin')
 # ---------------------------------------------------------------------------
 function Get-EvoPaths([string]$RepoRoot, [string]$Variant, [string]$Borg, [string]$StateDir) {
     if ([string]::IsNullOrWhiteSpace($StateDir)) {
-        if ($Variant -eq 'AngbandTk' -and $Borg -eq 'ldl293') {
+        if (($Variant -eq 'AngbandTk-2.9.3' -or $Variant -eq 'AngbandTk') -and $Borg -eq 'ldl293') {
             $StateDir = Join-Path $RepoRoot 'borg-runs\evo-state'
         } else {
             $StateDir = Join-Path $RepoRoot "borg-runs\evo-state-$Variant-$Borg"

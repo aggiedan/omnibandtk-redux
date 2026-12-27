@@ -4,7 +4,7 @@
 
 ## Provenance & Lineage
 - **Original Ben Borg:** Ben Harrison
-- **APWBorg (`apw292`):** Dr. Andrew White (preserved unmodified alongside this fork in `variant/AngbandTk/borg/apw292/`)
+- **APWBorg (`apw292`):** Dr. Andrew White (preserved unmodified alongside this fork in `variant/AngbandTk-2.9.3/borg/apw292/`)
 - **OmnibandTk `BORG_TK` Integration:** Tim Baker
 - **LDLBorg (`ldl293`):** Dan Luera (2026) — adapted from `apw292` for Angband `2.9.3` and ongoing Borg improvements in OmnibandTk Redux.
 

@@ -234,6 +234,12 @@ if {[Global borg,active]} return
 				NSModule::LoadIfNeeded NSChooseMonster
 			}
 
+			color {
+				NSModule::LoadIfNeeded NSColorPreferences
+				NSWindowManager::Display color
+				return
+			}
+
 			displayinfo {
 				NSModule::LoadIfNeeded NSDisplayInfo
 			}

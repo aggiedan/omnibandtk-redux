@@ -44,27 +44,27 @@ INCLUDE_DIRECTORIES (
     ${DBWIN_HDRS}
 )
 
-ADD_LIBRARY (angband_library
+ADD_LIBRARY (angbandtk293_library
     SHARED
     ${OmnibandTk_SOURCE_DIR}/src/common/main-tnb.c
     ${common_SRCS}
     ${variant_SRCS}
 )
 # Clear LINK_INTERFACE_LIBRARIES is so the borg.dll doesn't link with all the stuff angband.dll links with
-SET_TARGET_PROPERTIES (angband_library
+SET_TARGET_PROPERTIES (angbandtk293_library
 	PROPERTIES
 	OUTPUT_NAME angband
 	PREFIX ""
 	LINK_INTERFACE_LIBRARIES ""
 )
 IF (MINGW OR CYGWIN)
-    SET_TARGET_PROPERTIES (angband_library
+    SET_TARGET_PROPERTIES (angbandtk293_library
 		PROPERTIES
 		LINK_FLAGS ${CMAKE_CURRENT_SOURCE_DIR}/angband.def
 	)
 ENDIF (MINGW OR CYGWIN)
 
-TARGET_LINK_LIBRARIES (angband_library
+TARGET_LINK_LIBRARIES (angbandtk293_library
     common
     misc
     ${TCL_LIBRARY}
@@ -74,8 +74,8 @@ TARGET_LINK_LIBRARIES (angband_library
 )
 
 INSTALL (
-	TARGETS angband_library
-	RUNTIME DESTINATION variant/AngbandTk
+	TARGETS angbandtk293_library
+	RUNTIME DESTINATION variant/AngbandTk-2.9.3
 )
 
 ADD_SUBDIRECTORY (borg)

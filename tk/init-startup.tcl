@@ -40,12 +40,15 @@ proc variant {args} {
 
 	foreach name $args {
 		if {$::DEBUG} {
-			set variantList [list ANGBANDTK ANIMEBANDTK CTHANGBANDTK D11ANGBANDTK DISCBANDTK DRANGBANDTK EASYBANDTK EYANGBANDTK FRAZBANDTK GUMBANDTK KANGBANDTK OANGBANDTK PSIANGBANDTK SANGBANDTK STEAMBANDTK ZANGBANDTK]
+			set variantList [list ANGBANDTK ANGBANDTK283 ANIMEBANDTK CTHANGBANDTK D11ANGBANDTK DISCBANDTK DRANGBANDTK EASYBANDTK EYANGBANDTK FRAZBANDTK GUMBANDTK KANGBANDTK OANGBANDTK PSIANGBANDTK SANGBANDTK STEAMBANDTK ZANGBANDTK]
 			if {[lsearch -exact $variantList $name] == -1} {
 				tk_messageBox -message "unknown variant \"$name\""
 			}
 		}
 		if {$name eq $Angband(variant)} {
+			return 1
+		}
+		if {$Angband(variant) eq "ANGBANDTK283" && $name eq "ANGBANDTK"} {
 			return 1
 		}
 		if {$Angband(variant) eq "ANIMEBANDTK" && $name eq "ANGBANDTK"} {

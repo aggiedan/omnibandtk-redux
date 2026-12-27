@@ -3337,3 +3337,17 @@ variants by updating g_grid[y][x].m_idx and o_idx in compact_monsters_aux()
 and compact_objects_aux(), updated porting docs, and reordered playtest tiers
 (Core 4 regression pass first).
 .stop
+
+.date Sun Dec 27 17:25:00 -0600 2026
+.type fix
+Playtest Pass #5 fixes, side-by-side versioned naming & AngbandTk-2.9.3 9/9
+playtest sign-off: renamed variant/AngbandTk -> variant/AngbandTk-2.9.3
+(angbandtk293_library) and variant/ZAngbandTk -> variant/ZAngbandTk-2.6.2
+(zangband262_library) across CMake, porting/borg scripts, and docs so no
+side-by-side variant pair leaves an unversioned "definitive" folder; registered
+ANGBANDTK283 in tk/init-startup.tcl and src/common/interp2.c to fix the birth
+Options "unknown variant" error; added an angband_display color handler
+(NSColorPreferences) in tk/angband.tcl and wired do_cmd_colors() (&) across all
+18 variants; marked AngbandTk-2.9.3 9/9 playtested (borg pending) in
+docs/PLAYTEST_CHECKLIST.md.
+.stop

@@ -2292,6 +2292,9 @@ void do_cmd_visuals(void)
  */
 void do_cmd_colors(void)
 {
+#if 1 /* TNB */
+	angtk_eval("angband_display", "color", "show", NULL);
+#else /* TNB */
 	int i;
 
 	FILE *fff;
@@ -2515,6 +2518,7 @@ void do_cmd_colors(void)
 
 	/* Load screen */
 	screen_load();
+#endif /* TNB */
 }
 
 /*

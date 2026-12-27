@@ -12,7 +12,7 @@ Follow these habits whenever starting a new variant port in OmnibandTk Redux so 
 Use this template when opening a new chat:
 
 > Port **\<VariantName\> \<Version\>** from `reference/<folder>/` into `variant/<VariantTk>/` following `docs/VARIANT_PORTING.md`.
-> 1. Run `python scripts/import_variant.py --name <VariantTk> --ref reference/<folder> --base <AngbandTk|ZAngbandTk> --version <ver>r1` first.
+> 1. Run `python scripts/import_variant.py --name <VariantTk> --ref reference/<folder> --base <AngbandTk-2.9.3|ZAngbandTk-2.6.2> --version <ver>r1` first.
 > 2. Add `variant/<VariantTk>/src/ldl-config.h` capability macros, wire the TNB hooks, any remaining `src/common/` guards, and Tcl UI entries (`init-startup.tcl`, `value-manager.tcl`, `adamNN-common`, `dg32-common`, `tk/msgs/birth/en.msg`).
 > 3. Defer modular **LDLBorg** (`borg_ldl_core.h` thin adapter) until after the core port passes playtesting, or wire it following `docs/VARIANT_PORTING.md` Section 7.
 > 4. Iterate using `--target <target>_library borg_ldl<ver>` only, then verify with `python scripts/import_variant.py --name <VariantTk> --audit-hooks` and `.\scripts\smoke_test.ps1 -Variant <VariantTk> -Deep`.
@@ -39,7 +39,7 @@ Use this template when opening a new chat:
 ## 4. Next Up in the Roadmap (See `PROJECT_PLAN.md` for Full Waves 1–6)
 | Variant | Reference Folder | Recommended `--base` |
 | :--- | :--- | :--- |
-| **Angband `3.0.9b`** *(Wave 2 `#1` anchor)* | `reference/angband-3.0.9b` | `AngbandTk` |
-| **Multiband `1.1.4`** *(Wave 1)* | `reference/multiband-1.1.4` | `AngbandTk` |
+| **Angband `3.0.9b`** *(Wave 2 `#1` anchor)* | `reference/angband-3.0.9b` | `AngbandTk-2.9.3` |
+| **Multiband `1.1.4`** *(Wave 1)* | `reference/multiband-1.1.4` | `AngbandTk-2.9.3` |
 | **CthAngband `5.0.0`** *(Wave 1)* | `reference/cthangband-5.0.0` | `CthAngbandTk` / `ZAngbandTk-2.4.0` |
 | **PernAngband `5.1.1`** *(Wave 4 Lua anchor)* | `reference/pernangband-5.1.1` | `ZAngbandTk-2.4.0` |

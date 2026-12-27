@@ -142,17 +142,17 @@ function Build-UiCommand($Cfg) {
 if ($SelfTest) {
     $vb = Get-UiVariantsAndBorgs
     $dirs = Get-UiDirectives
-    $saves = Get-UiSavefiles 'AngbandTk'
+    $saves = Get-UiSavefiles 'AngbandTk-2.9.3'
     $cmd = Build-UiCommand ([PSCustomObject]@{
-        Mode = 'meta'; Variant = 'AngbandTk'; Borg = 'ldl293'; Savefile = 'Dan'
+        Mode = 'meta'; Variant = 'AngbandTk-2.9.3'; Borg = 'ldl293'; Savefile = 'Dan'
         Model = 'qwen2.5-coder:14b'; OllamaUrl = 'http://127.0.0.1:11434'; NumCtx = 16384
         Cycles = 20; Iterations = 8; MaxMinutes = 0; Seconds = 120; Trials = 1; ConfirmTrials = 1
         MinGainPct = 12; DeathPenalty = 0; RepairAttempts = 3; MaxDeaths = 50
         Directive = '(Auto - weighted)'; Detach = $false; Respawn = $true; Build = $true; UseOllama = $true
     })
     Write-Output "Variants: $(($vb.Keys) -join ', ')"
-    Write-Output "AngbandTk borgs: $(($vb['AngbandTk']) -join ', ')"
-    Write-Output "AngbandTk saves: $($saves -join ', ')"
+    Write-Output "AngbandTk-2.9.3 borgs: $(($vb['AngbandTk-2.9.3']) -join ', ')"
+    Write-Output "AngbandTk-2.9.3 saves: $($saves -join ', ')"
     Write-Output "Directives count: $($dirs.Count)"
     Write-Output "Sample cmd: $cmd"
     return
@@ -232,7 +232,7 @@ $y += 36
 Add-Label 'Variant:' 16 $y 105 | Out-Null
 $cbVariant = Add-Combo 130 $y 195 $true
 foreach ($k in $vbMap.Keys) { [void]$cbVariant.Items.Add($k) }
-if ($cbVariant.Items.Count -eq 0) { [void]$cbVariant.Items.Add('AngbandTk') }
+if ($cbVariant.Items.Count -eq 0) { [void]$cbVariant.Items.Add('AngbandTk-2.9.3') }
 
 Add-Label 'Borg:' 355 $y 65 | Out-Null
 $cbBorg = Add-Combo 425 $y 255 $true
@@ -437,7 +437,7 @@ $refreshModels = {
 
 # Populate initial values
 if ($saved -and $saved.Variant -and $cbVariant.Items.Contains($saved.Variant)) { $cbVariant.SelectedItem = $saved.Variant }
-elseif ($cbVariant.Items.Contains('AngbandTk')) { $cbVariant.SelectedItem = 'AngbandTk' }
+elseif ($cbVariant.Items.Contains('AngbandTk-2.9.3')) { $cbVariant.SelectedItem = 'AngbandTk-2.9.3' }
 else { $cbVariant.SelectedIndex = 0 }
 & $refreshVariantChildren
 & $refreshModels

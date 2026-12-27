@@ -344,7 +344,7 @@ IF (WIN32)
 	ENDIF ()
 ENDIF (WIN32)
 
-FOREACH (_variant AngbandTk AngbandTk-2.8.3 AnimebandTk CthAngbandTk D11AngbandTk DiscbandTk DrangbandTk EasybandTk EyAngbandTk FrazbandTk GumbandTk KAngbandTk OAngbandTk PsiAngbandTk SangbandTk SteambandTk ZAngbandTk ZAngbandTk-2.4.0)
+FOREACH (_variant AngbandTk-2.8.3 AngbandTk-2.9.3 AnimebandTk CthAngbandTk D11AngbandTk DiscbandTk DrangbandTk EasybandTk EyAngbandTk FrazbandTk GumbandTk KAngbandTk OAngbandTk PsiAngbandTk SangbandTk SteambandTk ZAngbandTk-2.4.0 ZAngbandTk-2.6.2)
 	INSTALL (
 		DIRECTORY
 			"${CMAKE_CURRENT_SOURCE_DIR}/variant/${_variant}/lib"

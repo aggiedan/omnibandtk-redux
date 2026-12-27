@@ -5,6 +5,12 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Playtest Pass #5 Fixes (Side-by-Side Versioned Naming, AngbandTk-2.9.3 9/9 Sign-Off & Native `&` Colors)
+- **Side-by-Side Multi-Version Naming:** Renamed `variant/AngbandTk` → `variant/AngbandTk-2.9.3` (`angbandtk293_library`) and `variant/ZAngbandTk` → `variant/ZAngbandTk-2.6.2` (`zangband262_library`) so neither version in a side-by-side pair (`AngbandTk-2.8.3` / `AngbandTk-2.9.3`, `ZAngbandTk-2.4.0` / `ZAngbandTk-2.6.2`) is left unversioned as a "definitive" version. Updated CMake targets, `scripts/import_variant.py`, Borg tooling scripts (`scripts/borg-*.ps1`), and all project docs (`README.md`, `LICENSE.md`, `PROJECT_PLAN.md`, `docs/VARIANT_PORTING.md`, `docs/PORTING_WORKFLOW_REMINDERS.md`, `docs/PLAYTEST_CHECKLIST.md`).
+- **Birth Options `ANGBANDTK283` Fix:** Registered `ANGBANDTK283` in `tk/init-startup.tcl` (`variantList` and `ANGBANDTK` inheritance) and `src/common/interp2.c` (`IDX_VARIANT`), fixing an `unknown variant "ANGBANDTK283"` popup when clicking **Options** on the birth screen in Angband-family variants.
+- **Native `&` (`do_cmd_colors`) Across All 18 Variants:** Added a `color` handler to `angband_display` in `tk/angband.tcl` (`NSColorPreferences`) and wired `do_cmd_colors()` across all 18 variants (`cmd4.c` / `cmd-util.c`) to open the native Tk **Colors** window (replacing `"not implemented yet"` stubs in 5 variants and preventing un-hooked ASCII terminal hangs in the other 13).
+- **AngbandTk-2.9.3 9/9 Playtest Sign-Off:** Marked all 9 playtest categories (`L`/`B`/`T`/`G`/`D`/`C`/`U`/`S`/`X`) complete for **AngbandTk-2.9.3** (`2.9.3r2`, borg pending) in `docs/PLAYTEST_CHECKLIST.md`.
+
 ### Playtest Pass #4 Fixes (SteambandTk 9/9 Sign-Off, Wound Points HUD, 7-Variant Spell Listing & r-Value Bumps)
 - **SteambandTk Wound Points (`WP`) HUD & Birth Fix:**
   - Exposed Steamband's two-pool health system (`p_ptr->cwp`/`p_ptr->mwp`) via `KEYWORD_PY_WP`/`<Py-woundpoints>` (`src/common/tnb.h`, `src/common/bind.c`), `angband player woundpoints` (`src/common/interp1.c`), and `Bind_Generic` hooks in `variant/SteambandTk/src/xtra1.c`.

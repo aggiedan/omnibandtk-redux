@@ -8,7 +8,7 @@ ADD_DEFINITIONS (
 )
 
 INCLUDE_DIRECTORIES (
-    ${COMMONTK}/variant/ZAngbandTk/src
+    ${COMMONTK}/variant/ZAngbandTk-2.6.2/src
     ${COMMONTK}/src/common
     ${COMMONTK}/src/common-dll
 )
@@ -23,20 +23,20 @@ SET_TARGET_PROPERTIES (borg_ldl262 PROPERTIES
 )
 
 TARGET_LINK_LIBRARIES (borg_ldl262
-    zangband_library
+    zangband262_library
 )
 
 INSTALL (
 	TARGETS borg_ldl262
-	RUNTIME DESTINATION variant/ZAngbandTk/borg/ldl262
+	RUNTIME DESTINATION variant/ZAngbandTk-2.6.2/borg/ldl262
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl
-	DESTINATION variant/ZAngbandTk/borg/ldl262
+	DESTINATION variant/ZAngbandTk-2.6.2/borg/ldl262
 )
 
 INSTALL (
 	DIRECTORY data
-	DESTINATION variant/ZAngbandTk/borg/ldl262
+	DESTINATION variant/ZAngbandTk-2.6.2/borg/ldl262
 )

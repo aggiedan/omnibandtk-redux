@@ -8,8 +8,8 @@ A preservation and modernization project reviving **Tim Baker's OmnibandTk** mul
 * **Cross-Platform SDL3 Audio:** Integrated **SDL3 3.4.22** and **SDL3_mixer 3.2.6** (`sound-sdl3.dll` and `music-sdl3.dll`) with built-in WAV, MP3, OGG/Vorbis, FLAC, and MIDI decoding, replacing proprietary BASS completely.
 * **Automated Build System:** Uses **CMake** (`CMakeLists.txt` + `CMakePresets.json`) with out-of-source builds (`build-out/`) and automatic runtime staging (`install-out/`).
 * **All 18 Variants Launch & Play:**
-  * **AngbandTk 2.9.3r2** (`angband.dll` + optional `borg.dll`: classic `apw292` APWBorg and `ldl293` LDLBorg, forked from APWBorg by Dan Luera — updated to Vanilla Angband `2.9.3`)
   * **AngbandTk-2.8.3 2.8.3r2** (`angband.dll` — classic side-by-side Vanilla Angband `2.8.3` checkpoint and 2.8.x drop-in baseline)
+  * **AngbandTk-2.9.3 2.9.3r2** (`angband.dll` + optional `borg.dll`: classic `apw292` APWBorg and `ldl293` LDLBorg, forked from APWBorg by Dan Luera — side-by-side Vanilla Angband `2.9.3`)
   * **AnimebandTk 0.6.1r4** (`angband.dll` — Ernest Huang's anime-themed Angband `2.9.3` variant, archived via `AngbandPlus`)
   * **CthAngbandTk 4.1.0r4** (`angband.dll` — Dean Anderson's Lovecraftian skill-based variant with 27 skills, 13 templates, 4 arcane schools, shaman spirit UI/banners, and Skills progress-bar tab, archived via `AngbandPlus`)
   * **D11AngbandTk 1.1.0r2** (`angband.dll` — Stefan "Dunkelelf" Jurisch's Underdark-themed Angband `2.9.3` variant with Drow/Drider powers, attribute training, customizable Word of Recall depth, Quick Spells, and backpack storage artifact, archived via `AngbandPlus`)
@@ -24,12 +24,12 @@ A preservation and modernization project reviving **Tim Baker's OmnibandTk** mul
   * **PsiAngbandTk 1.3.0r2** (`angband.dll` — Aram Harrow, Matthias Kurzke, Jonathan Ellis, and Mawende's psionics-focused Angband `2.9.2` variant featuring the `Psionicist` class, Psionic Foci, monster trap kits, Bookstore, force walls, and metapsionics, archived via `ArchiveRL`)
   * **SangbandTk 1.0.2r2** (`angband.dll` — Leon Marrick's Skills Angband variant featuring classless 36-skill / 65-talent progression, 14 races including Giant, Ent, Drúedain, and Beorning, 4 magic realms, forging/alchemy/essence infusion, oaths, and quests, archived via `AngbandPlus`)
   * **SteambandTk 0.4.1r3** (`angband.dll` — Courtney Campbell's Victorian steampunk variant featuring 25 races including Automaton and Steam-Mecha, 9 classes, 225 skills, firearms, tonics, mechanisms, steamware, and wound points, archived via `AngbandPlus`)
-  * **ZAngbandTk 2.6.2r4** (`angband.dll` — updated to Zangband `2.6.2` with fields engine and fractal scrolling wilderness)
   * **ZAngbandTk-2.4.0 2.4.0r7** (`angband.dll` — classic side-by-side Zangband `2.4.0` checkpoint)
+  * **ZAngbandTk-2.6.2 2.6.2r4** (`angband.dll` — side-by-side Zangband `2.6.2` with fields engine and fractal scrolling wilderness)
 * **Verified Features:**
   * Boots natively on Windows 11 with 16x16/32x32 tiles, isometric/canvas widgets, HTML help (`Tkhtml 3.0`), tree lists (`TkTreeCtrl 2.2.9`), and persistent window layouts.
   * Full character lifecycle: creation, dungeon exploration, tombstone screen, zipped character record dumps (`TclZip`), and Hall of Fame.
-  * Modular **LDLBorg** (`borg.dll`) automation across all 18 variants (alongside classic `apw292` APWBorg on `AngbandTk`) with optional local-AI-assisted evolution tooling (`scripts/borg-evolve.ps1`, `scripts/borg-meta.ps1`).
+  * Modular **LDLBorg** (`borg.dll`) automation across all 18 variants (alongside classic `apw292` APWBorg on `AngbandTk-2.9.3`) with optional local-AI-assisted evolution tooling (`scripts/borg-evolve.ps1`, `scripts/borg-meta.ps1`).
 
 See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—currently in **Phase 3 (Variant Collection Expansion & Long-Term Playtesting)**, followed by Phase 4 (**Era-Selectable Angband Versions** vs. **64-bit native builds / Tcl 9 readiness**). See [`CHANGELOG.md`](CHANGELOG.md) for a full history of changes, [`docs/VARIANT_PORTING.md`](docs/VARIANT_PORTING.md) for upgrading existing variants or porting new ones, and [`docs/PORTING_WORKFLOW_REMINDERS.md`](docs/PORTING_WORKFLOW_REMINDERS.md) for the quick-start porting workflow.
 
@@ -62,7 +62,7 @@ cd .\install-out
 .\angband.exe
 ```
 
-You can also launch a specific variant directly: `.\angband.exe -variant CthAngbandTk` (or `AngbandTk`, `AngbandTk-2.8.3`, `AnimebandTk`, `D11AngbandTk`, `DiscbandTk`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `FrazbandTk`, `GumbandTk`, `KAngbandTk`, `OAngbandTk`, `PsiAngbandTk`, `SangbandTk`, `SteambandTk`, `ZAngbandTk`, `ZAngbandTk-2.4.0`).
+You can also launch a specific variant directly: `.\angband.exe -variant CthAngbandTk` (or `AngbandTk-2.8.3`, `AngbandTk-2.9.3`, `AnimebandTk`, `D11AngbandTk`, `DiscbandTk`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `FrazbandTk`, `GumbandTk`, `KAngbandTk`, `OAngbandTk`, `PsiAngbandTk`, `SangbandTk`, `SteambandTk`, `ZAngbandTk-2.4.0`, `ZAngbandTk-2.6.2`).
 
 > **Rebuilding third-party dependencies (`deps/`):** Pre-built 32-bit dependencies (`Tcl/Tk 8.6.18`, `zlib 1.4`, `SDL3 3.4.22`, `SDL3_mixer 3.2.6`, `TkTreeCtrl 2.2.9`, and `Tkhtml 3.0`) are already included under `deps/`. If you ever need to rebuild the Tcl/Tk stack from scratch, run `./scripts/build-deps-86-mingw32.sh` from the **MSYS2 MINGW32** shell (requires `make`, `curl`, `unzip`, and `patch`).
 

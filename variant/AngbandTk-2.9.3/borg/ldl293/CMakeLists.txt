@@ -7,7 +7,7 @@ ADD_DEFINITIONS (
 )
 
 INCLUDE_DIRECTORIES (
-    ${COMMONTK}/variant/AngbandTk/src
+    ${COMMONTK}/variant/AngbandTk-2.9.3/src
     ${COMMONTK}/src/common
     ${COMMONTK}/src/common-dll
 )
@@ -27,20 +27,20 @@ SET_TARGET_PROPERTIES (borg_ldl293 PROPERTIES
 )
 
 TARGET_LINK_LIBRARIES (borg_ldl293
-    angband_library
+    angbandtk293_library
 )
 
 INSTALL (
 	TARGETS borg_ldl293
-	RUNTIME DESTINATION variant/AngbandTk/borg/ldl293
+	RUNTIME DESTINATION variant/AngbandTk-2.9.3/borg/ldl293
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl borg-birth.txt
-	DESTINATION variant/AngbandTk/borg/ldl293
+	DESTINATION variant/AngbandTk-2.9.3/borg/ldl293
 )
 
 INSTALL (
 	DIRECTORY data
-	DESTINATION variant/AngbandTk/borg/ldl293
+	DESTINATION variant/AngbandTk-2.9.3/borg/ldl293
 )

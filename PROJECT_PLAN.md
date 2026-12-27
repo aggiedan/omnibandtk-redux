@@ -96,7 +96,7 @@
 | **1** | Immediate Drop-Ins | Existing 2.8.3/2.9.3, OAngband, ZAngband, CthAngband, EyAngband adapters | 40 pure-C classic forks (no Lua, no `ui-*`, zero cross-wave blockers) |
 | **2** | 3.0.x / 3.1.x Pure-C Variants | New `AngbandTk-3.0.9` (`3.0.9b`) anchor *(do first in Wave 2)* | 20 variants: `3.0.9b` + 11 `cmd-*`/`ui-*` forks (Sub-tree 2A) & 8 early `3.0.x` forks (Sub-tree 2B) |
 | **3** | Hengband → PosChengband Dynasty | New `HengbandTk` C-to-Tk bridge | 10 pure-C Hengband-tree variants (highest-ROI new trunk) |
-| **4** | Lua-Embedded Variants (3.0.x Lua, ZAngband 2.7+, PernAngband → ToME 2) | `AlexAngband` testbed + `ZAngbandTk-2.4.0` / `2.6.2` | 13 variants (incremental Lua-to-Tcl bridge) |
+| **4** | Lua-Embedded Variants (3.0.x Lua, ZAngband 2.7+, PernAngband → ToME 2) | `AlexAngband` testbed + `ZAngbandTk-2.4.0` / `ZAngbandTk-2.6.2` | 13 variants (incremental Lua-to-Tcl bridge) |
 | **5** | Modernized 4.x `gamedata` C Codebases | New `Angband 4.2.3` adapter (`struct player`/`struct chunk`) | 4 modern `4.x` variants *(aligns with Phase 4 Track A)* |
 | **6** | Outliers: Heavy Custom-UI, Pre-2.7 Moria-Era & C++ Rewrites | Custom Tcl windows / Moria-era C / C++ bridge | 7 variants (`Sil`/`Sil-Q`, `PCAngband`/`QAngband`/`BAngband`, `NPPAngband 8.0.5`/`ToME-ah`) |
 
@@ -105,7 +105,7 @@
 #### Wave 1: Immediate Drop-Ins *(40 Variants — Exact Existing Baselines)*
 *Fork directly off wired pure-C engines (no Lua, no `3.0.9+` `ui-*` framework); porting is mostly `k_info`/`r_info` parsing, birth options, and light `ldl-*.c` adjustments. Numbered `#1`–`#40` in recommended Wave 1 order (sorted easiest-first within each sub-tree).*
 
-- **Vanilla 2.7.x – 2.9.x Sub-Tree** *(Template: `AngbandTk-2.8.3` / `AngbandTk 2.9.3` / `D11AngbandTk` / `DrangbandTk`)*
+- **Vanilla 2.7.x – 2.9.x Sub-Tree** *(Template: `AngbandTk-2.8.3` / `AngbandTk-2.9.3` / `D11AngbandTk` / `DrangbandTk`)*
   - [x] **Angband `2.8.3`** *(side-by-side `AngbandTk-2.8.3`)* — classic 2.8.3 milestone & drop-in baseline for 2.8.x forks
   - [x] **PsiAngband `1.3.0`** *(ported to `variant/PsiAngbandTk/`)* — psionics-focused variant (`Psiband`) with Psionicist class, Psionic Foci, trap kits, Bookstore, `58/58` hooks, `ldl130`
   - [ ] **#1 `[1/10]` Goingband `2.8.3`** *(staged: `reference/goingband-2.8.3/`)* — pure-C `2.8.3` drop-in (`53` C / `15` H, `6` edit files)
@@ -133,7 +133,7 @@
   - [ ] **#33 `[4/10]` RandomBand `0.4.1`** *(staged: `reference/randomband/`)* — Vanilla `2.8.1` pure-C fork (`81` C / `23` H, `25` edit files); procedural random monsters, items, and artifact generation
   - [ ] **#34 `[4/10]` NTAngband `2.8.1`** *(staged: `reference/ntangband/`)* — Vanilla `2.8.1` pure-C fork (`83` C / `17` H, `38` edit files); expanded 2.8.x variant with extra edit data
 
-- **ZAngband 2.1.x – 2.6.x & CthAngband Sub-Trees** *(Template: `ZAngbandTk`, `GumbandTk`, `CthAngbandTk`)*
+- **ZAngband 2.1.x – 2.6.x & CthAngband Sub-Trees** *(Template: `ZAngbandTk-2.4.0`, `ZAngbandTk-2.6.2`, `GumbandTk`, `CthAngbandTk`)*
   - [ ] **#17 `[1/10]` ZAngband `2.2.8`** *(staged: `reference/zangband-2.2.8/`)* — classic ZAngband `2.2.x` pure-C baseline (`70` C / `21` H, `52` edit files)
   - [ ] **#18 `[2/10]` Zceband** *(staged: `reference/zceband/`)* — ZAngband pure-C fork (`52` C / `34` H, `0` Lua, `6` edit files)
   - [ ] **#19 `[2/10]` PrfnoffZangband** *(staged: `reference/prfnoffzangband/`)* — ZAngband `2.x` pure-C fork (`71` C / `17` H, `0` Lua, `51` edit files)

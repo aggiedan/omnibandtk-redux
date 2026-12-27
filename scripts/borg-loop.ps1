@@ -9,7 +9,7 @@
 param(
     [int]$Seconds = 30,
 
-    [string]$Variant = "AngbandTk",
+    [string]$Variant = "AngbandTk-2.9.3",
 
     [string]$Borg = "ldl293",
 
@@ -67,8 +67,8 @@ if ($Build) {
     }
 
     $variantTargetMap = @{
-        "AngbandTk"        = "angband_library"
         "AngbandTk-2.8.3"  = "angbandtk283_library"
+        "AngbandTk-2.9.3"  = "angbandtk293_library"
         "AnimebandTk"      = "animeband_library"
         "CthAngbandTk"     = "cthangbandtk_library"
         "D11AngbandTk"     = "d11angbandtk_library"
@@ -83,10 +83,10 @@ if ($Build) {
         "PsiAngbandTk"     = "psiangbandtk_library"
         "SangbandTk"       = "sangbandtk_library"
         "SteambandTk"      = "steambandtk_library"
-        "ZAngbandTk"       = "zangband_library"
         "ZAngbandTk-2.4.0" = "zangband240_library"
+        "ZAngbandTk-2.6.2" = "zangband262_library"
     }
-    $variantTarget = if ($variantTargetMap.ContainsKey($Variant)) { $variantTargetMap[$Variant] } else { "angband_library" }
+    $variantTarget = if ($variantTargetMap.ContainsKey($Variant)) { $variantTargetMap[$Variant] } else { "angbandtk293_library" }
     $borgTarget = if ($Borg -eq "apw292") { "borg" } else { "borg_$Borg" }
     Write-Host "[1/4] Building $variantTarget and $borgTarget..." -ForegroundColor Cyan
     & $cmakeExe --build --preset mingw32 --target $variantTarget $borgTarget

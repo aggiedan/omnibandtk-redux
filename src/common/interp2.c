@@ -2085,6 +2085,8 @@ objcmd_game(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
 			StaticResult(interp, "EASYBANDTK");
 #elif defined(PSIANGBANDTK)
 			StaticResult(interp, "PSIANGBANDTK");
+#elif defined(ANGBANDTK283)
+			StaticResult(interp, "ANGBANDTK283");
 #elif defined(ANGBANDTK)
 			StaticResult(interp, "ANGBANDTK");
 #endif /* ANGBANDTK */

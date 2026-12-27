@@ -4,7 +4,7 @@ A two-tier, directive-driven evolution loop for Angband 2.9.3's `ldl293` borg us
 
 ## Architecture
 
-1. **Engine-score reward (`variant/AngbandTk/borg/ldl293/src/borg9.c`)**
+1. **Engine-score reward (`variant/AngbandTk-2.9.3/borg/ldl293/src/borg9.c`)**
    - Reward is the game engine's own `total_points()` (`max_exp + 100 * max_depth`).
    - `run_reward` sums score gained across *every* character played during a run (banking score before each death/respawn) and writes `score`, `score_start`, `run_reward`, `deaths`, `lost_score`, `best_char_score`, and `respawn` to `summary.json`.
    - Every birth, death, winner, and end-of-run snapshot is appended to `borg-runs/evo-state/ledger.jsonl`.
@@ -13,7 +13,7 @@ A two-tier, directive-driven evolution loop for Angband 2.9.3's `ldl293` borg us
 2. **In-place respawn & point-buy birth policy (`borg9.c` + `borg-birth.txt`)**
    - When `-Respawn:$true` (`LDLBORG_RESPAWN=1`, default in `borg-evolve.ps1` / `borg-meta.ps1`), dying rolls a new character *in place* and reuses the same savefile.
    - `borg_bp_point_buy()` exhaustively optimizes the 2.9.3 point-buy pool (48 points, base 10–18, 100 gold per unspent point) over **final stats** (after race + class bonuses) plus the real `blows_table` melee-blow count for the class's starting weapon.
-   - `variant/AngbandTk/borg/ldl293/borg-birth.txt` holds two parts:
+   - `variant/AngbandTk-2.9.3/borg/ldl293/borg-birth.txt` holds two parts:
      - `STATW` / `BLOW` / `MIN` / `GOLD` rules (seed priors that the meta reviewer and `D08` experiments can refine).
      - `# BEGIN AUTO-COMBO ... # END AUTO-COMBO` (rewritten each meta cycle by a UCB-softmax bandit over `log10(1 + score)` from `ledger.jsonl`, so strong race/class combinations get exploited while untried ones still get explored).
 
@@ -37,7 +37,7 @@ A two-tier, directive-driven evolution loop for Angband 2.9.3's `ldl293` borg us
 ## Usage
 
 ```powershell
-# Run the full two-tier evolution loop (default: AngbandTk / ldl293, savefile "Dan")
+# Run the full two-tier evolution loop (default: AngbandTk-2.9.3 / ldl293, savefile "Dan")
 .\scripts\borg-meta.ps1 -Cycles 20 -ItersPerCycle 8 -Seconds 60 -Trials 2
 
 # Use a larger local model and context window
