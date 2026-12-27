@@ -47,34 +47,34 @@ Run each variant through the following 10 checks (~5–10 minutes per variant). 
 
 | Variant | Version | L | B | T | G | D | C | U | S | X | Variant-Specific Watchpoints |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| **SteambandTk** | `0.4.1` | [x] | [x] | [x] | [x] | [ ] | [ ] | [ ] | [x] | [x] | 25 races, 225 skills UI, 18 custom `TV_*` item types, steampunk tileset mapping |
-| **SangbandTk** | `1.0.2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classless birth, 36 skills & 65 talents (`O` menu), skill gain & investment |
-| **EyAngbandTk** | `0.5.2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Town outer walls/layout (no generic town vault), `INVEN_MUSIC` slot, traps/alchemy, sound triggers |
-| **CthAngbandTk** | `4.1.0` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | 13 templates, 27 skills & Skills tab, wilderness/multi-town travel, sanity/corruption |
-| **FrazbandTk** | `0.4.1` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Wizardry realm & new magic system, difficulty selector, Home dump & `validate_bg` |
-| **GumbandTk** | `2.3.2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | 7 magic realms, psyche stat, reload save without pre-2.1.1 upgrade modal hang |
-| **DrangbandTk** | `2.9.9` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | 10 dragon races, breath weapons (`U`), 6 ring equipment slots in Equipment window |
-| **PsiAngbandTk** | `1.3.0` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Psionicist class, Psionic Foci, trap kits, Bookstore building, force walls |
-| **D11AngbandTk** | `1.1.0` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Drow/Drider racial powers, Quick Spells, backpack artifact, `MAX_CLASS` birth list |
-| **EasybandTk** | `2.3.0` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | `PowPlayer` / `Snip` races, auto-squelch options, beginner-friendly town/dungeon |
-| **DiscbandTk** | `0.0.5` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Discworld races/classes, Ankh-Morpork town & wilderness atop `ZAngbandTk-2.4.0` |
+| **SteambandTk** | `0.4.1r3` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | [x] | [x] | 25 races, 225 skills UI, 18 custom `TV_*` item types, steampunk tileset mapping |
+| **SangbandTk** | `1.0.2r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classless birth, 36 skills & 65 talents (`O` menu), skill gain & investment |
+| **EyAngbandTk** | `0.5.2r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Town outer walls/layout (no generic town vault), `INVEN_MUSIC` slot, traps/alchemy, sound triggers |
+| **CthAngbandTk** | `4.1.0r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | 13 templates, 27 skills & Skills tab, wilderness/multi-town travel, sanity/corruption |
+| **FrazbandTk** | `0.4.1r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Wizardry realm & new magic system, difficulty selector, Home dump & `validate_bg` |
+| **GumbandTk** | `2.3.2r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | 7 magic realms, psyche stat, reload save without pre-2.1.1 upgrade modal hang |
+| **DrangbandTk** | `2.9.9r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | 10 dragon races, breath weapons (`U`), 6 ring equipment slots in Equipment window |
+| **PsiAngbandTk** | `1.3.0r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Psionicist class, Psionic Foci, trap kits, Bookstore building, force walls |
+| **D11AngbandTk** | `1.1.0r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Drow/Drider racial powers, Quick Spells, backpack artifact, `MAX_CLASS` birth list |
+| **EasybandTk** | `2.3.0r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | `PowPlayer` / `Snip` races, auto-squelch options, beginner-friendly town/dungeon |
+| **DiscbandTk** | `0.0.5r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Discworld races/classes, Ankh-Morpork town & wilderness atop `ZAngbandTk-2.4.0` |
 
 ### Tier 2 — Side-by-Side Classic Checkpoints
 
 | Variant | Version | L | B | T | G | D | C | U | S | X | Variant-Specific Watchpoints |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| **AngbandTk-2.8.3** | `2.8.3r1` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classic 2.8.3 birth/options, savefile `.new` write/rename, `ldl283` borg |
+| **AngbandTk-2.8.3** | `2.8.3r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classic 2.8.3 birth/options, savefile `.new` write/rename, `ldl283` borg |
 | **ZAngbandTk-2.4.0** | `2.4.0r7` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classic 2.4.0 wilderness/quests, dual-realm casting, save/reload parity |
 
 ### Tier 3 — Core 4 Regression Pass + AnimebandTk
 
 | Variant | Version | L | B | T | G | D | C | U | S | X | Variant-Specific Watchpoints |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| **AnimebandTk** | `0.6.1` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Custom anime races/classes/items, remapped tileset, special powers |
-| **AngbandTk** | `2.9.3r1` | [x] | [x] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Regression after `ldl-config.h` refactor & `fd_make()` fix, `apw292`/`ldl293` borg |
-| **KAngbandTk** | `2.9.3r1` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Plot quests, Arena building, single save checksum verification on reload |
-| **OAngbandTk** | `1.1.0r1` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Point-based autoroll, combat/specialties, item sets, monster traps |
-| **ZAngbandTk** | `2.6.2r1` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Fields engine, scrolling wilderness, torchlight, Home dump & `validate_bg` |
+| **AnimebandTk** | `0.6.1r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Custom anime races/classes/items, remapped tileset, special powers |
+| **AngbandTk** | `2.9.3r2` | [x] | [x] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Regression after `ldl-config.h` refactor & `fd_make()` fix, `apw292`/`ldl293` borg |
+| **KAngbandTk** | `2.9.3r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Plot quests, Arena building, single save checksum verification on reload |
+| **OAngbandTk** | `1.1.0r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Point-based autoroll, combat/specialties, item sets, monster traps |
+| **ZAngbandTk** | `2.6.2r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Fields engine, scrolling wilderness, torchlight, Home dump & `validate_bg` |
 
 ---
 
@@ -122,6 +122,9 @@ Record any bugs found during playtesting below (include exact variant name, erro
 | 36 | SteambandTk (+ 7 variants) | `B` | `Major` | (1) Converted UTF-16LE `variant/SteambandTk/lib/file/entrance.txt` (`FF FE` BOM) to UTF-8 and styled `::NSSteamBuildings::ShowFile` with `[Value font,recall]` to match `NSRecall`/`NSDisplayInfo`. (2) Fixed `cnv_stat`/`cnv_stat_disp` in `tk/misc.tcl` to display Steamband's native `0..999` stat scale instead of `18/xx`; wired real `ldl_point_based`/`ldl_auto_roller` in `src/common/setting.c` + `src/common/tnb.h`; and audited all 18 variants' `tables.c` birth options so `tk/birth-options.tcl` + `tk/birth.tcl` honor each variant's actual enabled birth options (`SteambandTk`, `SangbandTk`, `EyAngbandTk`, `AngbandTk-2.8.3`, `DrangbandTk`, `CthAngbandTk`, `FrazbandTk`, `GumbandTk`). | Fixed |
 | 37 | SteambandTk | `B` / `C` | `Blocker` | `src/common/birth-tnb.c:get_stats()` rolled Steamband stats with Angband's `5+1d3+1d4+1d5` formula (`~8..17`) instead of Steamband's `Rand_normal(r_adj + c_adj, 2) * 3` × 3 formula (`~100..200` on Steamband's `0..700` natural stat scale), leaving every newly rolled Steamband character ~10–15x weaker than intended (`Best 11` instead of `~153`). Ported Steamband's real `get_stats()` into `birth-tnb.c`. | Fixed |
 | 38 | SteambandTk (All) | `T` / `G` / `U` | `Minor` | (1) Normalized literal `\n` escapes in `tk/recall.tcl` (`NSRecall::SetText`) for Steamband recall text. (2) Added hover-to-recall (`NSKnowledge::Motion_Member`) on Knowledge member lists across all 18 variants (`tk/knowledge.tcl`). (3) Replaced generic Angband creature (`groups,r_info`) and object/artifact (`groups,k_info`/`groups,a_info`) category names with Steamband-only categories (`tk/value-manager.tcl`, `tk/msgs/know/en.msg`). (4) Updated daytime town rendering in `src/common/icon1.c` and `src/common/widget-iso.c` so out-of-LOS grids stay dimmed (`GRID_LITE_DARK`) while in-LOS grids stay bright daylight across all 18 variants. | Fixed |
+| 39 | SteambandTk | `B` / `C` / `U` | `Major` | Steamband's Wound Points (`WP`: `p_ptr->cwp`/`p_ptr->mwp`, where `WP < 0` causes death and `WP < max WP` triggers `wheel_of_pain()` wound damage) were not exposed or displayed in the Tk HUD or Character Sheet, and `src/common/birth-tnb.c` left `cwp = 0` on birth rolls (showing `0/8` in red) and hardcoded `5` on birth completion. Added `KEYWORD_PY_WP`/`<Py-woundpoints>` (`src/common/tnb.h`, `src/common/bind.c`), `angband player woundpoints` (`src/common/interp1.c`), `Bind_Generic` hooks (`variant/SteambandTk/src/xtra1.c`), a `WP` bar below `HP` (`tk/progress-canvas.tcl`, `tk/value-manager.tcl`, `tk/msgs/misc-win/en.msg`), a `WP` readout in `tk/charinfo-canvas.tcl`, and full `cwp = mwp` initialization in `src/common/birth-tnb.c`. | Fixed |
+| 40 | SteambandTk | `U` / `D` / `X` | `Minor` | Remaining Steamband inverted-depth inconsistencies: (1) Recall Window monster description (`variant/SteambandTk/src/r_info-steam.c`) printed raw `r_ptr->level * 50, r_ptr->level` (`Depth: 250' (level 5)` instead of `2300' (level 46)`). (2) Recall Window `Level:` header (`tk/recall.tcl`) showed raw `$a(level)`. (3) High Scores (`tk/highscore.tcl`) double-inverted `cur_dun`/`max_dun` even though `variant/SteambandTk/src/files.c` already stores `51 - depth` (`51`=Town, `1..50`=Level, `0`=Surface, `<0`=Lab). Fixed all three. | Fixed |
+| 41 | SteambandTk (+ 6 variants) | `C` / `U` / `G` | `Major` | (1) Casting (`m`) and browsing (`b`) spellbooks could not list spells because `get_spell()` lacked `Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, ...)` / `INKEY_SPELL` / `angband_display book` hooks across 7 variants (`SteambandTk`, `AngbandTk-2.8.3`, `AnimebandTk`, `EasybandTk`, `EyAngbandTk`, `GumbandTk`, `SangbandTk`) and `src/common/interp1.c:objcmd_spell()` (`find`/`info`/`memory`) was stubbed out for `SteambandTk`, `EyAngbandTk`, and `SangbandTk`; wired full hooks and `objcmd_spell` across all 7 variants so spells list in Choice/Book windows and populate Recall Window on hover. (2) Fixed SteambandTk spell blast/beam/bolt visuals (`spells1.c:project()`, plus `op_ptr->delay_factor = 4` in `init2.c`). (3) Fixed SteambandTk stale monster health bar (`xtra1.c` `Bind_Track(KEYWORD_TRACK_HEALTH + 1, ...)`) and `PR_MAP` `angtk_cave_changed()` resync. (4) Fixed SteambandTk Hall of Fame dump/photo record matching (`tk/tomb.tcl` writing `51 - depth` + backward-compatible match in `tk/record.tcl`). | Fixed |
 
 ---
 

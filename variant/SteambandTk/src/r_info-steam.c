@@ -24,7 +24,24 @@ long angtk_roff(int r_idx, char *buffer)
 		p += sprintf(p, "%s\n", r_text + r_ptr->text);
 	}
 
-	p += sprintf(p, "Depth: %d' (level %d).  ", r_ptr->level * 50, r_ptr->level);
+	if (r_ptr->level == 0)
+	{
+		p += sprintf(p, "Found in Town.  ");
+	}
+	else if (r_ptr->level == 51)
+	{
+		p += sprintf(p, "Depth: Surface (level 0).  ");
+	}
+	else if (r_ptr->level > 51)
+	{
+		int lab = r_ptr->level - 51;
+		p += sprintf(p, "Depth: Lab %d' (Lab level %d).  ", lab * 50, lab);
+	}
+	else
+	{
+		int dlev = 51 - r_ptr->level;
+		p += sprintf(p, "Depth: %d' (level %d).  ", dlev * 50, dlev);
+	}
 
 	if (l_ptr->r_tkills || cheat_know)
 	{

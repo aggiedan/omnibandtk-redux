@@ -725,7 +725,19 @@ proc NSRecall::NewMonsterMemory {r_idx} {
 	}
 	# level shows only in town or if we killed one
 	if {[info exists a(level)]} {
-		set level "[CLR TERM_L_WHITE Level:] $a(level)  "
+		set lvlDisp $a(level)
+		if {[variant STEAMBANDTK] && [string is integer -strict $lvlDisp]} {
+			if {$lvlDisp == 0} {
+				set lvlDisp "Town"
+			} elseif {$lvlDisp == 51} {
+				set lvlDisp "Surface"
+			} elseif {$lvlDisp > 51} {
+				set lvlDisp "Lab [expr {$lvlDisp - 51}]"
+			} else {
+				set lvlDisp [expr {51 - $lvlDisp}]
+			}
+		}
+		set level "[CLR TERM_L_WHITE Level:] $lvlDisp  "
 	} else {
 		set level ""
 	}

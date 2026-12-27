@@ -9,6 +9,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* LDL */
 
 
 
@@ -115,15 +116,27 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known)
 	strnfmt(out_val, 78, "(%^ss %c-%c, *=List, ESC=exit) %^s which %s? ",
 	        p, I2A(0), I2A(num - 1), prompt, p);
 
-	/* Get a spell from the user */
-	while (!flag && get_com(out_val, &choice))
 	{
+		int k_idx = lookup_kind(mp_ptr->spell_book, sval);
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, k_idx, TRUE); /* LDL */
+
+	/* Get a spell from the user */
+	while (!flag)
+	{
+		bool com_ok;
+		inkey_flags = (INKEY_SPELL);
+		inkey_book = k_idx;
+		com_ok = get_com(out_val, &choice);
+		inkey_flags = 0;
+		if (!com_ok) break;
+
 		/* Request redraw */
 		if ((choice == ' ') || (choice == '*') || (choice == '?'))
 		{
 			/* Hide the list */
 			if (redraw)
 			{
+				angtk_eval("angband_display", "book", "hide", NULL);
 				/* Load screen */
 				screen_load();
 
@@ -142,6 +155,7 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known)
 
 				/* Display a list of spells */
 				print_spells(spells, num, 1, 20);
+				angtk_eval("angband_display", "book", "show", format("%d", k_idx), NULL);
 			}
 
 			/* Ask again */
@@ -195,6 +209,13 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known)
 
 		/* Stop the loop */
 		flag = TRUE;
+	}
+
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE); /* LDL */
+		if (redraw)
+		{
+			angtk_eval("angband_display", "book", "hide", NULL);
+		}
 	}
 
 

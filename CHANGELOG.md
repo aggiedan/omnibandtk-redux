@@ -5,6 +5,23 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Playtest Pass #4 Fixes (SteambandTk 9/9 Sign-Off, Wound Points HUD, 7-Variant Spell Listing & r-Value Bumps)
+- **SteambandTk Wound Points (`WP`) HUD & Birth Fix:**
+  - Exposed Steamband's two-pool health system (`p_ptr->cwp`/`p_ptr->mwp`) via `KEYWORD_PY_WP`/`<Py-woundpoints>` (`src/common/tnb.h`, `src/common/bind.c`), `angband player woundpoints` (`src/common/interp1.c`), and `Bind_Generic` hooks in `variant/SteambandTk/src/xtra1.c`.
+  - Added a dedicated **`WP`** bar (`#CC5500`) right below **`HP`** in `tk/progress-canvas.tcl` (`tk/value-manager.tcl`, `tk/msgs/misc-win/en.msg`) and a **`WP`** readout in `tk/charinfo-canvas.tcl`.
+  - Fixed `src/common/birth-tnb.c` leaving `cwp = 0` on birth rolls (`0/8` red) and hardcoding `5` on birth completion so new characters start at full `cwp = mwp`.
+- **Spellbook Listing & Recall Across 7 Variants (`KEYWORD_CHOOSE_SPELL`):**
+  - Wired `Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, k_idx, TRUE/FALSE)`, `INKEY_SPELL`/`inkey_book`, and `angband_display book show/hide` in `get_spell()` across `SteambandTk`, `AngbandTk-2.8.3`, `AnimebandTk`, `EasybandTk`, `EyAngbandTk`, `GumbandTk`, and `SangbandTk`.
+  - Replaced `objcmd_spell` (`find`/`info`/`memory`) stubs in `src/common/interp1.c` for `SteambandTk`, `EyAngbandTk`, and `SangbandTk` with real book/spell lookups and Recall Window hover descriptions.
+- **SteambandTk Spell Visuals, Monster Health Bar, Inverted Depth, Hall of Fame & Map Resync:**
+  - Wired `angtk_effect_spell`/`angtk_effect_clear` in `variant/SteambandTk/src/spells1.c:project()` blast loop, switched bolt/blast visibility checks from `panel_contains` to `player_has_los_bold`, and initialized `op_ptr->delay_factor = 4` in `variant/SteambandTk/src/init2.c`.
+  - Added `Bind_Track(KEYWORD_TRACK_HEALTH + 1, p_ptr->health_who, 0, 0)` on `PR_BASIC`/`PR_HEALTH` (fixing stale monster health bar on death) and `angtk_cave_changed()` on `PR_MAP` (`Ctrl-R` resync) in `variant/SteambandTk/src/xtra1.c`.
+  - Fixed remaining Steamband inverted-depth displays in `variant/SteambandTk/src/r_info-steam.c`, `tk/recall.tcl`, and `tk/highscore.tcl` (removing double-inversion of `files.c`'s `51 - depth`).
+  - Fixed Hall of Fame dump/photo linking (`tk/tomb.tcl` writing `51 - depth` into `score.txt` + backward-compatible match in `tk/record.tcl`).
+- **SteambandTk 9/9 Playtest Sign-Off & Variant `r`-Value Bumps:**
+  - Marked all 9 playtest categories (`L`/`B`/`T`/`G`/`D`/`C`/`U`/`S`/`X`) complete for **SteambandTk** (`0.4.1r3`) in `docs/PLAYTEST_CHECKLIST.md` and updated `variant/SteambandTk/tk/doc/changes.html`.
+  - Incremented post-`v0.4.0-beta` `r`-values across `README.md`, `PROJECT_PLAN.md`, and `docs/PLAYTEST_CHECKLIST.md` for all variants modified since `v0.4.0-beta` (`SteambandTk 0.4.1r3`, `AngbandTk 2.9.3r2`, `AngbandTk-2.8.3 2.8.3r2`, `CthAngbandTk 4.1.0r4`, `D11AngbandTk 1.1.0r2`, `EasybandTk 2.3.0r2`, `PsiAngbandTk 1.3.0r2`).
+
 ### Playtest Pass #3 Fixes (LOS/Lighting, Look Cursor, Steamband Buildings/Stats/Categories & Multi-Variant Parity)
 - **LOS & Lighting Across All 18 Variants:**
   - Wired `angtk_view_floor()`, `angtk_view_wall()`, `angtk_wipe_spot()`, and `GRID_LITE_DARK` resets in `cave.c:update_view()` across 7 `CAVE_SEEN` variants (`SteambandTk`, `AngbandTk-2.8.3`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `PsiAngbandTk`, `SangbandTk`), plus added `GUMBANDTK` to `src/common/icon1.c`'s `CAVE_LITE` lighting block.

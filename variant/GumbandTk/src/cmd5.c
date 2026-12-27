@@ -12,6 +12,7 @@
 
 
 #include "angband.h"
+#include "tnb.h" /* LDL */
 
 
 /*
@@ -121,9 +122,20 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known, bool realm_2)
 	strnfmt(out_val, 78, "(%^ss %c-%c, *=List, ESC=exit) %^s which %s? ",
 		p, I2A(0), I2A(num - 1), prompt, p);
 
-	/* Get a spell from the user */
-	while (!flag && get_com(out_val, &choice))
 	{
+		int k_idx = lookup_kind(TV_LIFE_BOOK + use_realm - 1, sval);
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, k_idx, TRUE); /* LDL */
+
+	/* Get a spell from the user */
+	while (!flag)
+	{
+		bool com_ok;
+		inkey_flags = (INKEY_SPELL);
+		inkey_book = k_idx;
+		com_ok = get_com(out_val, &choice);
+		inkey_flags = 0;
+		if (!com_ok) break;
+
 		/* Request redraw */
 		if ((choice == ' ') || (choice == '*') || (choice == '?'))
 		{
@@ -138,6 +150,7 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known, bool realm_2)
 
 				/* Display a list of spells */
 				print_spells(spells, num, 1, 20, use_realm-1);
+				angtk_eval("angband_display", "book", "show", format("%d", k_idx), NULL);
 			}
 
 			/* Hide the list */
@@ -146,6 +159,7 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known, bool realm_2)
 				/* Hide list */
 				redraw = FALSE;
 
+				angtk_eval("angband_display", "book", "hide", NULL);
 				/* Restore the screen */
 				Term_load();
 			}
@@ -201,6 +215,10 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known, bool realm_2)
 
 		/* Stop the loop */
 		flag = TRUE;
+	}
+
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE); /* LDL */
+		if (redraw) angtk_eval("angband_display", "book", "hide", NULL);
 	}
 
 

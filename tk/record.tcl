@@ -1014,6 +1014,12 @@ proc NSRecord::MatchRecordsToScores {scoreList} {
 				# Earlier CthAngbandTk dumps wrote max_lev=50 (p_ptr_max_lev)
 				if {[variant CTHANGBANDTK] && $name eq "max_lev" && $recordArray($name) == 50} continue
 
+				# Earlier SteambandTk dumps wrote raw depth while scores.raw stores (51 - depth)
+				if {[variant STEAMBANDTK] && ($name eq "cur_dun" || $name eq "max_dun") &&
+					[string is integer -strict $recordArray($name)] &&
+					[string is integer -strict $scoreArray($name)] &&
+					(51 - $recordArray($name)) == $scoreArray($name)} continue
+
 				# Compare the fields
 				if {$recordArray($name) ne $scoreArray($name)} {
 

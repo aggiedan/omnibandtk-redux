@@ -3314,3 +3314,22 @@ guarded >12 equipment slots in tk/inventory2.tcl; audited all 18 variants'
 birth options in tk/birth-options.tcl and setting.c; updated porting guides
 and marked SteambandTk B/T/G/S/X complete in docs/PLAYTEST_CHECKLIST.md.
 .stop
+
+.date Sun Dec 27 00:25:00 -0600 2026
+.type fix
+Playtest Pass #4 fixes & SteambandTk 0.4.1r3 9/9 playtest sign-off: exposed
+Steamband Wound Points (WP: cwp/mwp) via KEYWORD_PY_WP / angband player
+woundpoints with a dedicated WP HUD bar in tk/progress-canvas.tcl, Character
+Sheet readout in tk/charinfo-canvas.tcl, and full cwp = mwp birth init in
+birth-tnb.c; wired KEYWORD_CHOOSE_SPELL / INKEY_SPELL / Book Window hooks in
+get_spell() across 7 variants (SteambandTk, AngbandTk-2.8.3, AnimebandTk,
+EasybandTk, EyAngbandTk, GumbandTk, SangbandTk) plus full objcmd_spell
+(find/info/memory) support for SteambandTk, EyAngbandTk, and SangbandTk;
+fixed SteambandTk spell blast/beam/bolt visuals (spells1.c + delay_factor = 4
+in init2.c), stale monster health bar clearing (KEYWORD_TRACK_HEALTH), PR_MAP
+angtk_cave_changed() resync, remaining inverted-depth displays (r_info-steam.c,
+recall.tcl, highscore.tcl), and Hall of Fame dump/photo record matching
+(tomb.tcl + backward-compatible record.tcl); updated SteambandTk changes.html,
+marked SteambandTk 9/9 complete in PLAYTEST_CHECKLIST.md, and incremented
+post-v0.4.0-beta r-values across README.md, PROJECT_PLAN.md, and checklist.
+.stop

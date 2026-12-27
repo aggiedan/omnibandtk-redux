@@ -13,6 +13,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* LDL */
 
 
 /*
@@ -1545,9 +1546,20 @@ static int get_spell(int *sn, cptr prompt, int tval, int sval)
 		print_spells(tval, sval, 1, (Term->cols - 40) / 3);
 	}
 
-	/* Get a spell from the user */
-	while (!flag && get_com(out_val, &choice))
 	{
+		int k_idx = lookup_kind(tval, sval);
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, k_idx, TRUE); /* LDL */
+
+	/* Get a spell from the user */
+	while (!flag)
+	{
+		bool com_ok;
+		inkey_flags = (INKEY_SPELL);
+		inkey_book = k_idx;
+		com_ok = get_com(out_val, &choice);
+		inkey_flags = 0;
+		if (!com_ok) break;
+
 		/* Request redraw */
 		if ((choice == ' ') || (choice == '*') || (choice == '?'))
 		{
@@ -1557,6 +1569,7 @@ static int get_spell(int *sn, cptr prompt, int tval, int sval)
 			/* Hide the list */
 			if (redraw)
 			{
+				angtk_eval("angband_display", "book", "hide", NULL);
 				/* Load screen */
 				screen_load();
 
@@ -1575,6 +1588,7 @@ static int get_spell(int *sn, cptr prompt, int tval, int sval)
 
 				/* Display a list of spells */
 				print_spells(tval, sval, 1, (Term->cols - 40) / 3);
+				angtk_eval("angband_display", "book", "show", format("%d", k_idx), NULL);
 			}
 
 			/* Ask again */
@@ -1630,6 +1644,13 @@ static int get_spell(int *sn, cptr prompt, int tval, int sval)
 
 		/* Stop the loop */
 		flag = TRUE;
+	}
+
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE); /* LDL */
+		if (redraw)
+		{
+			angtk_eval("angband_display", "book", "hide", NULL);
+		}
 	}
 
 
@@ -5838,4 +5859,31 @@ cptr do_spell(int mode, int spell)
 
 	/* Return */
 	return ("");
+}
+
+/* LDL: Non-static accessors for Tcl objcmd_spell */
+s16b ldl_sang_spell_chance(int spell)
+{
+	return spell_chance(spell);
+}
+
+bool ldl_sang_spell_okay(int spell)
+{
+	return spell_okay(spell);
+}
+
+int ldl_sang_spell_mana(int spell)
+{
+	(void)do_spell(SPELL_MANA, spell);
+	return mana_cost;
+}
+
+cptr ldl_sang_spell_info(int spell)
+{
+	return do_spell(SPELL_INFO, spell);
+}
+
+cptr ldl_sang_spell_desc(int spell)
+{
+	return do_spell(SPELL_DESC, spell);
 }

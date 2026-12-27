@@ -251,7 +251,7 @@ proc NSCharInfoCanvas::InitLayout {oop} {
 		set rowX $row1
 		incr row2
 	}
-	if {[variant CTHANGBANDTK]} {
+	if {[variant CTHANGBANDTK STEAMBANDTK]} {
 		incr row2
 	}
 
@@ -266,7 +266,11 @@ proc NSCharInfoCanvas::InitLayout {oop} {
 	}
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
 		lappend labelList \
-			"HP" \
+			"HP"
+		if {[variant STEAMBANDTK]} {
+			lappend labelList "WP"
+		}
+		lappend labelList \
 			"SP"
 	}
 	if {[variant ZANGBANDTK]} {
@@ -394,7 +398,11 @@ proc NSCharInfoCanvas::InitLayout {oop} {
 	}
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
 		lappend tagList \
-			*hp \
+			*hp
+		if {[variant STEAMBANDTK]} {
+			lappend tagList *wp
+		}
+		lappend tagList \
 			*sp
 	}
 	if {[variant ZANGBANDTK]} {
@@ -834,6 +842,21 @@ proc NSCharInfoCanvas::SetInfo {oop} {
 		set fill [Value TERM_L_RED]
 	}
 	$canvas itemconfigure *hp -text "$cur/$max" -fill $fill
+
+	if {[variant STEAMBANDTK]} {
+		# Wound Points
+		set info [angband player woundpoints]
+		set cur [lindex $info 0]
+		set max [lindex $info 1]
+		if {$cur >= $max} {
+			set fill [Value TERM_L_BLUE]
+		} elseif {$cur > ($max * $hitpoint_warn) / 10} {
+			set fill [Value TERM_YELLOW]
+		} else {
+			set fill [Value TERM_L_RED]
+		}
+		$canvas itemconfigure *wp -text "$cur/$max" -fill $fill
+	}
 
 	# Spell Points
 	set info [angband player mana]

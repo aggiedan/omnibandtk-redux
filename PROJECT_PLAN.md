@@ -46,19 +46,19 @@
 
 | Variant | Version | Baseline / Source | Highlights |
 | :--- | :--- | :--- | :--- |
-| **AngbandTk-2.8.3** | `2.8.3r1` | Angband `2.8.3` | Side-by-side classic Vanilla Angband `2.8.3` checkpoint & 2.8.x drop-in baseline (`58/58` hooks, `ldl283`) |
-| **AnimebandTk** | `0.6.1` | Angband `2.9.3` (`AngbandPlus`) | Anime-themed variant, custom races/classes/items |
-| **CthAngbandTk** | `4.1.0` | ZAngband (`AngbandPlus`) | Lovecraftian skill-based engine, 27 skills, 13 templates, Skills tab |
-| **D11AngbandTk** | `1.1.0` | Angband `2.9.3` (`AngbandPlus`) | Underdark theme, Drow/Drider powers, Quick Spells, backpack artifact |
-| **DiscbandTk** | `0.0.5` | ZAngband `2.4.0` (`lspace.org`) | Discworld-themed variant ported atop `ZAngbandTk-2.4.0` |
-| **DrangbandTk** | `2.9.9` | Angband `2.9.x` (`ArchiveRL`/`AngbandPlus`) | 10 playable dragon races, breath weapons, 6 ring slots, `58/58` hooks |
-| **EasybandTk** | `2.3.0` | Angband `2.9.2` | Beginner-friendly variant, `PowPlayer`/`Snip` races, auto-squelch, `58/58` hooks, `ldl230` |
-| **EyAngbandTk** | `0.5.2` | Angband `2.9.x` (`AngbandPlus`) | Revamped magic, traps, alchemy, `INVEN_MUSIC` slot, `*-ey.c` adapters |
-| **FrazbandTk** | `0.4.1` | ZAngband `2.6.2` (`ArchiveRL`) | New magic system, Wizardry realm, difficulty levels, improved AI |
-| **GumbandTk** | `2.3.2` | ZAngband (`AngbandPlus`) | 23 races, 14 classes, 7 magic realms, psyche, `58/58` hooks |
-| **PsiAngbandTk** | `1.3.0` | Angband `2.9.2` (`ArchiveRL`) | Psionicist class, Psionic Foci, trap kits, Bookstore, force walls, `58/58` hooks, `ldl130` |
-| **SangbandTk** | `1.0.2` | Angband `3.0.x` (`AngbandPlus`) | Classless 36-skill / 65-talent system, `58/58` hooks *(classless 3.0.x outlier; `Angband 3.0.9b` is the true 3.0.x anchor)* |
-| **SteambandTk** | `0.4.1` | Angband `2.9.x` (`AngbandPlus`) | Victorian steampunk, 25 races, 225 skills, 18 new `TV_*`, `*-steam.c` |
+| **AngbandTk-2.8.3** | `2.8.3r2` | Angband `2.8.3` | Side-by-side classic Vanilla Angband `2.8.3` checkpoint & 2.8.x drop-in baseline (`58/58` hooks, `ldl283`) |
+| **AnimebandTk** | `0.6.1r4` | Angband `2.9.3` (`AngbandPlus`) | Anime-themed variant, custom races/classes/items |
+| **CthAngbandTk** | `4.1.0r4` | ZAngband (`AngbandPlus`) | Lovecraftian skill-based engine, 27 skills, 13 templates, Skills tab |
+| **D11AngbandTk** | `1.1.0r2` | Angband `2.9.3` (`AngbandPlus`) | Underdark theme, Drow/Drider powers, Quick Spells, backpack artifact |
+| **DiscbandTk** | `0.0.5r2` | ZAngband `2.4.0` (`lspace.org`) | Discworld-themed variant ported atop `ZAngbandTk-2.4.0` |
+| **DrangbandTk** | `2.9.9r2` | Angband `2.9.x` (`ArchiveRL`/`AngbandPlus`) | 10 playable dragon races, breath weapons, 6 ring slots, `58/58` hooks |
+| **EasybandTk** | `2.3.0r2` | Angband `2.9.2` | Beginner-friendly variant, `PowPlayer`/`Snip` races, auto-squelch, `58/58` hooks, `ldl230` |
+| **EyAngbandTk** | `0.5.2r2` | Angband `2.9.x` (`AngbandPlus`) | Revamped magic, traps, alchemy, `INVEN_MUSIC` slot, `*-ey.c` adapters |
+| **FrazbandTk** | `0.4.1r2` | ZAngband `2.6.2` (`ArchiveRL`) | New magic system, Wizardry realm, difficulty levels, improved AI |
+| **GumbandTk** | `2.3.2r2` | ZAngband (`AngbandPlus`) | 23 races, 14 classes, 7 magic realms, psyche, `58/58` hooks |
+| **PsiAngbandTk** | `1.3.0r2` | Angband `2.9.2` (`ArchiveRL`) | Psionicist class, Psionic Foci, trap kits, Bookstore, force walls, `58/58` hooks, `ldl130` |
+| **SangbandTk** | `1.0.2r2` | Angband `3.0.x` (`AngbandPlus`) | Classless 36-skill / 65-talent system, `58/58` hooks *(classless 3.0.x outlier; `Angband 3.0.9b` is the true 3.0.x anchor)* |
+| **SteambandTk** | `0.4.1r3` | Angband `2.9.x` (`AngbandPlus`) | Victorian steampunk, 25 races, 225 skills, 18 new `TV_*`, `*-steam.c` (**9/9 playtest verified**) |
 | **ZAngbandTk-2.4.0** | `2.4.0r7` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint |
 
 - [x] Automated headless smoke tests & hook auditing (`scripts/smoke_test.ps1 -All` + `scripts/import_variant.py --audit-hooks`)

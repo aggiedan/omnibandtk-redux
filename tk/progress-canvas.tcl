@@ -217,6 +217,8 @@ proc NSProgressCanvas::Update_WT {oop} {
 proc NSProgressCanvas::PyAttribs {} {
 	if {[variant CTHANGBANDTK]} {
 		return {hitpoints mana chi food}
+	} elseif {[variant STEAMBANDTK]} {
+		return {hitpoints woundpoints mana food}
 	}
 	return {hitpoints mana food}
 }
@@ -224,6 +226,8 @@ proc NSProgressCanvas::PyAttribs {} {
 proc NSProgressCanvas::BarAttribs {} {
 	if {[variant CTHANGBANDTK]} {
 		return {hitpoints mana chi food weight}
+	} elseif {[variant STEAMBANDTK]} {
+		return {hitpoints woundpoints mana food weight}
 	}
 	return {hitpoints mana food weight}
 }
@@ -231,6 +235,8 @@ proc NSProgressCanvas::BarAttribs {} {
 proc NSProgressCanvas::BarTitles {} {
 	if {[variant CTHANGBANDTK]} {
 		return {HP SP CH FD WT}
+	} elseif {[variant STEAMBANDTK]} {
+		return {HP WP SP FD WT}
 	}
 	return {HP SP FD WT}
 }
@@ -238,6 +244,8 @@ proc NSProgressCanvas::BarTitles {} {
 proc NSProgressCanvas::BarColors {} {
 	if {[variant CTHANGBANDTK]} {
 		return {Red Blue #00AAAA Brown #808000}
+	} elseif {[variant STEAMBANDTK]} {
+		return {Red #CC5500 Blue Brown #808000}
 	}
 	return {Red Blue Brown #808000}
 }
@@ -997,10 +1005,12 @@ proc NSProgressCanvas::CanvasFeedbackCmd {oop info action} {
 		chi -
 		food -
 		hitpoints -
+		woundpoints -
 		mana {
 			set desc(chi) "chi"
 			set desc(food) "food level"
 			set desc(hitpoints) "hit points"
+			set desc(woundpoints) "wound points"
 			set desc(mana) "spell points"
 			set message [format [mc "Your character's %s"] [mc $desc($info)]]
 			set showNumbers [Value progress,showNumbers]

@@ -27,6 +27,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* LDL */
 
 /*
  * Returns mana cost for a spell, Mana cost should not be affected 
@@ -1270,6 +1271,88 @@ static int get_spell(int *sn, cptr prompt, int book, bool allow_all)
 	strnfmt(out_val, 78, "(spells %c-%c, *=List, ESC=exit) %^s which effect? ",
 		I2A(0), I2A(count_spells(book)-1), prompt);
 
+#if 1 /* LDL */
+	{
+		int k_idx = lookup_kind(TV_MAGIC_BOOK, book);
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, k_idx, TRUE);
+
+		/* Get a spell from the user */
+		while (!flag)
+		{
+			bool com_ok;
+			inkey_flags = (INKEY_SPELL);
+			inkey_book = k_idx;
+			com_ok = get_com(out_val, &choice);
+			inkey_flags = 0;
+			if (!com_ok) break;
+
+			okay = TRUE;
+
+			/* Request redraw */
+			if ((choice == ' ') || (choice == '*') || (choice == '?'))
+			{
+				/* Hide the list */
+				if (redraw)
+				{
+					angtk_eval("angband_display", "book", "hide", NULL);
+					screen_load();
+					redraw = FALSE;
+				}
+
+				/* Show the list */
+				else
+				{
+					redraw = TRUE;
+					screen_save();
+					print_spells(book, 1, 2);
+					angtk_eval("angband_display", "book", "show", format("%d", k_idx), NULL);
+				}
+
+				/* Ask again */
+				continue;
+			}
+
+			/* Lowercase */
+			choice = tolower(choice);
+
+			/* Extract request */
+			i = (islower(choice) ? A2I(choice) : -1);
+
+			/* Totally Illegal */
+			if ((i < 0) || (i >= MAX_BOOK_SPELLS))
+			{
+				bell("Illegal spell choice!");
+				continue;
+			}
+
+			/* Convert spellbook number to spell index. */
+			spell = i;
+
+			/* Require "okay" spells */
+			if (!allow_all && !spell_okay(book, spell))
+			{
+				okay = FALSE;
+			}
+
+			if (!okay)
+			{
+				bell("Illegal spell choice!");
+				message_format(MSG_GENERIC, 0, "You may not %s that spell.", prompt);
+				continue;
+			}
+
+			/* Stop the loop */
+			flag = TRUE;
+		}
+
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE);
+		if (redraw)
+		{
+			angtk_eval("angband_display", "book", "hide", NULL);
+			screen_load();
+		}
+	}
+#else
 	/* Get a spell from the user */
 	while (!flag && get_com(out_val, &choice))
 	{
@@ -1353,6 +1436,7 @@ static int get_spell(int *sn, cptr prompt, int book, bool allow_all)
 		/* Load screen */
 		screen_load();
 	}
+#endif /* LDL */
 
 	/* Abort if needed */
 	if (!flag) return (FALSE);
@@ -1364,6 +1448,38 @@ static int get_spell(int *sn, cptr prompt, int book, bool allow_all)
 
 	/* Success */
 	return (TRUE);
+}
+
+/* LDL: Non-static accessors for Tcl objcmd_spell (find/info/memory) */
+s16b ldl_steam_spell_mana(int book, int spell)
+{
+	return spell_mana(book, spell);
+}
+
+s16b ldl_steam_spell_chance(int book, int spell)
+{
+	return spell_chance(book, spell);
+}
+
+bool ldl_steam_spell_okay(int book, int spell)
+{
+	return spell_okay(book, spell);
+}
+
+void ldl_steam_spell_info(char *p, int spell_index)
+{
+	spell_info(p, spell_index);
+}
+
+cptr ldl_steam_spell_desc(int spell_index)
+{
+	int j;
+	for (j = (POW_MAX - 1); j > 0; j--)
+	{
+		if (power_info[j].index == spell_index)
+			return power_info[j].desc;
+	}
+	return NULL;
 }
 
 /*

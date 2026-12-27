@@ -14,6 +14,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* LDL */
 
 /* 
  * Checks to see if the character has access to any spell books 
@@ -776,9 +777,20 @@ static int get_spell(int *sn, int *ss, cptr prompt, int book, bool known, bool a
 	else strnfmt(out_val, sizeof(out_val), "(spells %c-%c, ESC=exit) %^s which spell? ",
 		I2A(0), I2A(count_spells(book)-1), prompt);
 
-	/* Get a spell from the user */
-	while (!flag && get_com(out_val, &choice))
 	{
+		int k_idx = lookup_kind(TV_MAGIC_BOOK, book);
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, k_idx, TRUE); /* LDL */
+
+	/* Get a spell from the user */
+	while (!flag)
+	{
+		bool com_ok;
+		inkey_flags = (INKEY_SPELL);
+		inkey_book = k_idx;
+		com_ok = get_com(out_val, &choice);
+		inkey_flags = 0;
+		if (!com_ok) break;
+
 		okay = TRUE;
 
 		/* Request redraw */
@@ -787,6 +799,7 @@ static int get_spell(int *sn, int *ss, cptr prompt, int book, bool known, bool a
 			/* Hide the list */
 			if (redraw)
 			{
+				angtk_eval("angband_display", "book", "hide", NULL);
 				/* Load screen */
 				screen_load();
 
@@ -805,6 +818,7 @@ static int get_spell(int *sn, int *ss, cptr prompt, int book, bool known, bool a
 
 				/* Display a list of spells */
 				print_spells(book, FALSE, 0, 1, 14);
+				angtk_eval("angband_display", "book", "show", format("%d", k_idx), NULL);
 			}
 
 			/* Ask again */
@@ -863,6 +877,13 @@ static int get_spell(int *sn, int *ss, cptr prompt, int book, bool known, bool a
 		flag = TRUE;
 	}
 
+		Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, 0, FALSE); /* LDL */
+		if (!always_show_lists && redraw)
+		{
+			angtk_eval("angband_display", "book", "hide", NULL);
+		}
+	}
+
 	/* Restore the screen */
 	if (!always_show_lists && redraw)
 	{
@@ -881,6 +902,38 @@ static int get_spell(int *sn, int *ss, cptr prompt, int book, bool known, bool a
 
 	/* Success */
 	return (TRUE);
+}
+
+/* LDL: Non-static accessors for Tcl objcmd_spell */
+s16b ldl_ey_spell_mana(int book, int spell)
+{
+	return spell_mana(book, spell, 0, FALSE);
+}
+
+s16b ldl_ey_spell_chance(int book, int spell)
+{
+	return spell_chance(book, spell, 0, FALSE);
+}
+
+bool ldl_ey_spell_okay(int book, int spell, bool known)
+{
+	return spell_okay(book, spell, known);
+}
+
+void ldl_ey_spell_info(char *p, int spell_index)
+{
+	spell_info(p, spell_index);
+}
+
+cptr ldl_ey_spell_desc(int spell_index)
+{
+	int j;
+	for (j = (POW_MAX - 1); j > 0; j--)
+	{
+		if (power_info[j].index == spell_index)
+			return power_info[j].desc;
+	}
+	return NULL;
 }
 
 /*

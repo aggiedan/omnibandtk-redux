@@ -325,6 +325,7 @@ if 1 {
 	Manage progress,showNumbers 1
 	Manage progress,showMax 0
 	Manage progress,showHP 1
+	Manage progress,showWP 1
 	Manage progress,showSP 1
 	Manage progress,showCH 1
 	Manage progress,showFD 1

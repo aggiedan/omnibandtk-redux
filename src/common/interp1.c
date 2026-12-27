@@ -1921,7 +1921,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		"skills", "sang_skills",
 #endif /* SANGBANDTK */
 #if defined(STEAMBANDTK)
-		"skills", "ldl_steam_skills", "ldl_steam_building",
+		"skills", "woundpoints", "ldl_steam_skills", "ldl_steam_building",
 #endif /* STEAMBANDTK */
 		NULL};
 	enum {IDX_ABILITY, IDX_AGE, IDX_ARMOR_CLASS,
@@ -1952,7 +1952,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		IDX_SKILLS, IDX_SANG_SKILLS
 #endif /* SANGBANDTK */
 #if defined(STEAMBANDTK)
-		IDX_SKILLS, IDX_LDL_STEAM_SKILLS, IDX_LDL_STEAM_BUILDING
+		IDX_SKILLS, IDX_LDL_WOUNDPOINTS, IDX_LDL_STEAM_SKILLS, IDX_LDL_STEAM_BUILDING
 #endif /* STEAMBANDTK */
 		} option;
 	int index;
@@ -3087,6 +3087,12 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 				Tcl_ListObjAppendElement(interp, res, entry);
 			}
 			Tcl_SetObjResult(interp, res);
+			break;
+		}
+		case IDX_LDL_WOUNDPOINTS: /* woundpoints */
+		{
+			double wp_pct = (p_ptr->mwp > 0) ? ((double) p_ptr->cwp / p_ptr->mwp) : 0.0;
+			FormatResult(interp, "%d %d %f", p_ptr->cwp, p_ptr->mwp, wp_pct);
 			break;
 		}
 		case IDX_LDL_STEAM_SKILLS: /* ldl_steam_skills <status|list|raise|stat_gain|conflicts> */
@@ -4350,15 +4356,86 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			/* Return spell list */
 			listObjPtr = Tcl_NewListObj(0, NULL);
 
-#if defined(EYANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
-			(void) sval;
-			(void) flags;
-			(void) learned;
-			(void) spell;
-			(void) i;
-			/* Return the list of spell indexes */
-			Tcl_SetObjResult(interp, listObjPtr);
-			break;
+#if defined(STEAMBANDTK)
+			{
+				extern s16b ldl_steam_spell_mana(int book, int spell);
+				extern bool ldl_steam_spell_okay(int book, int spell);
+				int handicap;
+				(void) flags;
+				(void) learned;
+				(void) spell;
+				if (sval >= 0 && sval < SV_BOOK_MAX)
+				{
+					handicap = cp_ptr->spell_handicap[sval] - 1;
+					for (i = 0; i < MAX_BOOK_SPELLS; i++)
+					{
+						const magic_type *s_ptr = &books[sval].contents[i];
+						bool okay;
+						if (s_ptr->index == 0) continue;
+						if ((s_ptr->slevel + handicap) > MAX_SPELL_SKILL) continue;
+						okay = ldl_steam_spell_okay(sval, i);
+						if (request_known && (okay != (match_known != 0))) continue;
+						if (request_tester && match_tester && !okay) continue;
+						if (request_vmana && match_vmana && okay &&
+							(ldl_steam_spell_mana(sval, i) > p_ptr->csp)) continue;
+						Tcl_ListObjAppendElement(interp, listObjPtr, Tcl_NewIntObj(i));
+					}
+				}
+				Tcl_SetObjResult(interp, listObjPtr);
+				break;
+			}
+#elif defined(EYANGBANDTK)
+			{
+				extern s16b ldl_ey_spell_mana(int book, int spell);
+				extern bool ldl_ey_spell_okay(int book, int spell, bool known);
+				int handicap;
+				bool want_known = (p_ptr->command_cmd != 'G');
+				(void) flags;
+				(void) learned;
+				(void) spell;
+				if (sval >= 0 && sval < SV_BOOK_MAX)
+				{
+					handicap = cp_ptr->spell_handicap[sval] - 1;
+					for (i = 0; i < MAX_BOOK_SPELLS; i++)
+					{
+						const magic_type *s_ptr = &books[sval].contents[i];
+						bool okay;
+						if (s_ptr->index == 0) continue;
+						if ((s_ptr->slevel + handicap) > PY_MAX_LEVEL) continue;
+						okay = ldl_ey_spell_okay(sval, i, want_known);
+						if (request_known && (ldl_ey_spell_okay(sval, i, TRUE) != (match_known != 0))) continue;
+						if (request_tester && match_tester && !okay) continue;
+						if (request_vmana && match_vmana && okay &&
+							(ldl_ey_spell_mana(sval, i) > p_ptr->csp)) continue;
+						Tcl_ListObjAppendElement(interp, listObjPtr, Tcl_NewIntObj(i));
+					}
+				}
+				Tcl_SetObjResult(interp, listObjPtr);
+				break;
+			}
+#elif defined(SANGBANDTK)
+			{
+				extern bool ldl_sang_spell_okay(int spell);
+				extern int ldl_sang_spell_mana(int spell);
+				int first_sp = mp_ptr->book_start_index[sval];
+				int after_sp = mp_ptr->book_start_index[sval + 1];
+				(void) flags;
+				(void) learned;
+				for (spell = first_sp, i = 0; spell < after_sp; spell++, i++)
+				{
+					const magic_type *s_ptr = &mp_ptr->info[spell];
+					bool okay;
+					if (s_ptr->slevel > PY_MAX_POWER) continue;
+					okay = ldl_sang_spell_okay(spell);
+					if (request_known && (okay != (match_known != 0))) continue;
+					if (request_tester && match_tester && !okay) continue;
+					if (request_vmana && match_vmana && okay &&
+						(ldl_sang_spell_mana(spell) > p_ptr->csp)) continue;
+					Tcl_ListObjAppendElement(interp, listObjPtr, Tcl_NewIntObj(i));
+				}
+				Tcl_SetObjResult(interp, listObjPtr);
+				break;
+			}
 #else
 #if defined(ANGBANDTK) || defined(KANGBANDTK)		
 			/* Examine each spell */
@@ -4496,8 +4573,125 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 			if (k_info[k_idx].tval == TV_PSI_BOOK) sval /= 3;
 #endif
 
-#if defined(EYANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
-			return TCL_ERROR;
+#if defined(STEAMBANDTK)
+			{
+				extern s16b ldl_steam_spell_mana(int book, int spell);
+				extern s16b ldl_steam_spell_chance(int book, int spell);
+				extern bool ldl_steam_spell_okay(int book, int spell);
+				extern void ldl_steam_spell_info(char *p, int spell_index);
+				const magic_type *s_ptr;
+				char info[80];
+				const char *comment;
+				int handicap, eff_level;
+				bool okay;
+
+				if (sval < 0 || sval >= SV_BOOK_MAX || spell < 0 || spell >= MAX_BOOK_SPELLS)
+					return TCL_ERROR;
+				s_ptr = &books[sval].contents[spell];
+				if (s_ptr->index == 0)
+					return TCL_ERROR;
+				handicap = cp_ptr->spell_handicap[sval] - 1;
+				eff_level = s_ptr->slevel + handicap;
+				if (eff_level > MAX_SPELL_SKILL)
+					return TCL_ERROR;
+				okay = ldl_steam_spell_okay(sval, spell);
+
+				if (SetArrayValueChar(t, "char", I2A(spell)) != TCL_OK) return TCL_ERROR;
+				if (ExtToUtf_SetArrayValueString(t, "name", (char *) s_ptr->sname) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "level", eff_level) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "mana", ldl_steam_spell_mana(sval, spell)) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "chance", ldl_steam_spell_chance(sval, spell)) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "known", okay ? 1 : 0) != TCL_OK) return TCL_ERROR;
+
+				info[0] = '\0';
+				ldl_steam_spell_info(info, s_ptr->index);
+				if (!okay)
+				{
+					comment = "too high";
+				}
+				else
+				{
+					comment = info;
+					while (*comment == ' ') comment++;
+				}
+				if (ExtToUtf_SetArrayValueString(t, "info", (char *) comment) != TCL_OK) return TCL_ERROR;
+				break;
+			}
+#elif defined(EYANGBANDTK)
+			{
+				extern s16b ldl_ey_spell_mana(int book, int spell);
+				extern s16b ldl_ey_spell_chance(int book, int spell);
+				extern bool ldl_ey_spell_okay(int book, int spell, bool known);
+				extern void ldl_ey_spell_info(char *p, int spell_index);
+				const magic_type *s_ptr;
+				char info[80];
+				const char *comment;
+				int handicap, eff_level;
+				bool known_flag;
+
+				if (sval < 0 || sval >= SV_BOOK_MAX || spell < 0 || spell >= MAX_BOOK_SPELLS)
+					return TCL_ERROR;
+				s_ptr = &books[sval].contents[spell];
+				if (s_ptr->index == 0)
+					return TCL_ERROR;
+				handicap = cp_ptr->spell_handicap[sval] - 1;
+				eff_level = s_ptr->slevel + handicap;
+				if (eff_level > PY_MAX_LEVEL)
+					return TCL_ERROR;
+				known_flag = ldl_ey_spell_okay(sval, spell, TRUE);
+
+				if (SetArrayValueChar(t, "char", I2A(spell)) != TCL_OK) return TCL_ERROR;
+				if (ExtToUtf_SetArrayValueString(t, "name", (char *) s_ptr->sname) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "level", eff_level) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "mana", ldl_ey_spell_mana(sval, spell)) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "chance", ldl_ey_spell_chance(sval, spell)) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "known", known_flag ? 1 : 0) != TCL_OK) return TCL_ERROR;
+
+				info[0] = '\0';
+				ldl_ey_spell_info(info, s_ptr->index);
+				if (!known_flag)
+					comment = "unknown";
+				else
+				{
+					comment = info;
+					while (*comment == ' ') comment++;
+				}
+				if (ExtToUtf_SetArrayValueString(t, "info", (char *) comment) != TCL_OK) return TCL_ERROR;
+				break;
+			}
+#elif defined(SANGBANDTK)
+			{
+				extern s16b ldl_sang_spell_chance(int spell);
+				extern bool ldl_sang_spell_okay(int spell);
+				extern int ldl_sang_spell_mana(int spell);
+				extern cptr ldl_sang_spell_info(int spell);
+				const magic_type *s_ptr;
+				int first_sp = mp_ptr->book_start_index[sval];
+				int after_sp = mp_ptr->book_start_index[sval + 1];
+				int abs_spell = first_sp + spell;
+				const char *comment;
+				bool okay;
+
+				if (abs_spell < first_sp || abs_spell >= after_sp)
+					return TCL_ERROR;
+				s_ptr = &mp_ptr->info[abs_spell];
+				if (s_ptr->slevel > PY_MAX_POWER)
+					return TCL_ERROR;
+				okay = ldl_sang_spell_okay(abs_spell);
+
+				if (SetArrayValueChar(t, "char", I2A(spell)) != TCL_OK) return TCL_ERROR;
+				if (ExtToUtf_SetArrayValueString(t, "name", (char *) s_ptr->sname) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "level", s_ptr->slevel) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "mana", ldl_sang_spell_mana(abs_spell)) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "chance", ldl_sang_spell_chance(abs_spell)) != TCL_OK) return TCL_ERROR;
+				if (SetArrayValueLong(t, "known", okay ? 1 : 0) != TCL_OK) return TCL_ERROR;
+
+				comment = okay ? ldl_sang_spell_info(abs_spell) : "too high";
+				if (!comment) comment = "";
+				while (*comment == ' ') comment++;
+				if (ExtToUtf_SetArrayValueString(t, "info", (char *) comment) != TCL_OK) return TCL_ERROR;
+				break;
+			}
 #else
 			/* Find the first spell in the book */
 #if defined(ANGBANDTK) || defined(KANGBANDTK)		
@@ -4671,9 +4865,51 @@ objcmd_spell(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
 #endif
 
 			/* Find the first spell in the book */
-#if defined(EYANGBANDTK) || defined(STEAMBANDTK) || defined(SANGBANDTK)
-			Tcl_ResetResult(interp);
-			break;
+#if defined(STEAMBANDTK)
+			{
+				extern cptr ldl_steam_spell_desc(int spell_index);
+				cptr desc = NULL;
+				if (sval >= 0 && sval < SV_BOOK_MAX && spell >= 0 && spell < MAX_BOOK_SPELLS)
+				{
+					const magic_type *s_ptr = &books[sval].contents[spell];
+					if (s_ptr->index > 0)
+						desc = ldl_steam_spell_desc(s_ptr->index);
+				}
+				if (desc)
+					ExtToUtf_SetResult(interp, (char *) desc);
+				else
+					Tcl_ResetResult(interp);
+				break;
+			}
+#elif defined(EYANGBANDTK)
+			{
+				extern cptr ldl_ey_spell_desc(int spell_index);
+				cptr desc = NULL;
+				if (sval >= 0 && sval < SV_BOOK_MAX && spell >= 0 && spell < MAX_BOOK_SPELLS)
+				{
+					const magic_type *s_ptr = &books[sval].contents[spell];
+					if (s_ptr->index > 0)
+						desc = ldl_ey_spell_desc(s_ptr->index);
+				}
+				if (desc)
+					ExtToUtf_SetResult(interp, (char *) desc);
+				else
+					Tcl_ResetResult(interp);
+				break;
+			}
+#elif defined(SANGBANDTK)
+			{
+				extern cptr ldl_sang_spell_desc(int spell);
+				int first_sp = mp_ptr->book_start_index[sval];
+				int after_sp = mp_ptr->book_start_index[sval + 1];
+				int abs_spell = first_sp + spell;
+				cptr desc = (abs_spell >= first_sp && abs_spell < after_sp) ? ldl_sang_spell_desc(abs_spell) : NULL;
+				if (desc)
+					ExtToUtf_SetResult(interp, (char *) desc);
+				else
+					Tcl_ResetResult(interp);
+				break;
+			}
 #else
 #if defined(ANGBANDTK) || defined(KANGBANDTK)		
 			first = -1;

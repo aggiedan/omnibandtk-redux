@@ -790,23 +790,31 @@ proc NSHighScore::SetList {oop} {
 		# KANGBANDTK
 		}
 		if {[variant STEAMBANDTK]} {
-			if {[string is integer $dcur] && $dcur > 0} {
+			# Steamband's files.c already stores (51 - depth) in cur_dun/max_dun:
+			# 51 = Town, 1..50 = Dungeon Level 1..50, 0 = Surface, <0 = Lab Lv (-d)
+			if {[string is integer -strict $dcur]} {
 				if {$dcur == 51} {
+					set dcur "Town"
+				} elseif {$dcur == 0} {
 					set dcur "Surface"
-				} elseif {$dcur > 51} {
-					set dcur [expr {[Setting depth_in_feet] ? "[expr {($dcur - 51) * 50}]'" : "Lab [expr {$dcur - 51}]"}]
+				} elseif {$dcur < 0} {
+					set lab [expr {-$dcur}]
+					set dcur [expr {[Setting depth_in_feet] ? "[expr {$lab * 50}]'" : "Lab $lab"}]
 				} else {
-					set dcur [expr {[Setting depth_in_feet] ? "[expr {2550 - ($dcur * 50)}]'" : [expr {51 - $dcur}]}]
+					set dcur [expr {[Setting depth_in_feet] ? "[expr {$dcur * 50}]'" : $dcur}]
 				}
 			}
 			set dmax $highscore(max_dun)
-			if {[string is integer $dmax] && $dmax > 0} {
+			if {[string is integer -strict $dmax]} {
 				if {$dmax == 51} {
+					set dmax "Town"
+				} elseif {$dmax == 0} {
 					set dmax "Surface"
-				} elseif {$dmax > 51} {
-					set dmax [expr {[Setting depth_in_feet] ? "[expr {($dmax - 51) * 50}]'" : "Lab [expr {$dmax - 51}]"}]
+				} elseif {$dmax < 0} {
+					set lab [expr {-$dmax}]
+					set dmax [expr {[Setting depth_in_feet] ? "[expr {$lab * 50}]'" : "Lab $lab"}]
 				} else {
-					set dmax [expr {[Setting depth_in_feet] ? "[expr {2550 - ($dmax * 50)}]'" : [expr {51 - $dmax}]}]
+					set dmax [expr {[Setting depth_in_feet] ? "[expr {$dmax * 50}]'" : $dmax}]
 				}
 			}
 		} else {

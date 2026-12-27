@@ -70,6 +70,9 @@ cptr keyword_py[] = {"hitpoints", "mana", "food", "depth", "exp",
 	"chi",
 #endif /* CTHANGBANDTK */
 #endif /* ZANGBANDTK */
+#if defined(STEAMBANDTK)
+	"woundpoints",
+#endif /* STEAMBANDTK */
 	NULL};
 
 cptr keyword_stat[] = {"strength", "intelligence", "wisdom", "dexterity",
@@ -511,6 +514,26 @@ static void ExpandPy(QE_ExpandArgs *args)
 			chars = "cmf";
 			break;
 #endif /* CTHANGBANDTK */
+#if defined(STEAMBANDTK)
+		case KEYWORD_PY_WP + 1:
+			switch (args->which)
+			{
+				case 'c': /* cwp */
+					QE_ExpandNumber(p_ptr->cwp, args->result);
+					return;
+
+				case 'm': /* mwp */
+					QE_ExpandNumber(p_ptr->mwp, args->result);
+					return;
+
+				case 'f': /* cwp/mwp */
+					if (p_ptr->mwp) number = (double) p_ptr->cwp / p_ptr->mwp;
+					QE_ExpandDouble(number, args->result);
+					return;
+			}
+			chars = "cmf";
+			break;
+#endif /* STEAMBANDTK */
 
 		case KEYWORD_PY_FOOD + 1:
 			switch (args->which)

@@ -1311,6 +1311,9 @@ static errr init_other(void)
 		op_ptr->window_flag[n] = 0L;
 	}
 
+	/* Initialize the delay_factor (matching AngbandTk) */
+	op_ptr->delay_factor = 4; /* LDL */
+
 
 	/*** Pre-allocate space for the "format()" buffer ***/
 

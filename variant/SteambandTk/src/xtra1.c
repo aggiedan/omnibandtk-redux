@@ -3281,6 +3281,7 @@ void redraw_stuff(void)
 	{
 		p_ptr->redraw &= ~(PR_MAP);
 		prt_map();
+		angtk_cave_changed(); /* LDL */
 		Bind_Position(0, p_ptr->py, p_ptr->px, p_ptr->py, p_ptr->px); /* TNB */
 	}
 
@@ -3300,6 +3301,7 @@ void redraw_stuff(void)
 		Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1);
 		Bind_Generic(EVENT_PY, KEYWORD_PY_AC + 1);
 		Bind_Generic(EVENT_PY, KEYWORD_PY_HP + 1);
+		Bind_Generic(EVENT_PY, KEYWORD_PY_WP + 1); /* LDL */
 		Bind_Generic(EVENT_PY, KEYWORD_PY_SP + 1);
 		Bind_Generic(EVENT_PY, KEYWORD_PY_DEPTH + 1);
 		Bind_Generic(EVENT_PY, KEYWORD_PY_FOOD + 1);
@@ -3308,6 +3310,7 @@ void redraw_stuff(void)
 			for (s = 0; s < A_MAX; s++) Bind_Generic(EVENT_STAT, s + 1);
 		}
 		angtk_update_health_bar();
+		Bind_Track(KEYWORD_TRACK_HEALTH + 1, p_ptr->health_who, 0, 0); /* LDL */
 #endif /* TNB */
 	}
 
@@ -3375,6 +3378,7 @@ void redraw_stuff(void)
 		prt_hp();
 		prt_wp();
 		Bind_Generic(EVENT_PY, KEYWORD_PY_HP + 1); /* TNB */
+		Bind_Generic(EVENT_PY, KEYWORD_PY_WP + 1); /* LDL */
 		/*
 		* hack:  DSV:  redraw player, since the player's color
 		*	now indicates approximate health
@@ -3409,6 +3413,7 @@ void redraw_stuff(void)
 		p_ptr->redraw &= ~(PR_HEALTH);
 		health_redraw();
 		angtk_update_health_bar(); /* TNB */
+		Bind_Track(KEYWORD_TRACK_HEALTH + 1, p_ptr->health_who, 0, 0); /* LDL */
 		/*
 		* hack:  DSV:  redraw player, since the player's color
 		*	now indicates approximate health

@@ -12,6 +12,70 @@ of SteambandTk to the next, in reverse-chronological order (most recent
 versions first).
 
 <h1>
+<a name="041r3">
+SteambandTk 0.4.1r3 (OmnibandTk Redux, 2026)
+</a>
+</h1>
+
+<h3>New Features</h3>
+<ul>
+<li>
+Added a native Tk <b>Skill &amp; Stat Advancement</b> dialog (<code>G</code>)
+with out-of-20 rank bars, trainable cap ticks, dimmed <code>Unavailable</code>
+competing specializations, Recall Window skill hover descriptions, and targeted
+lockout confirmation warnings.
+</li>
+<li>
+Added native Tk dialogs for the <b>Library / Guild</b> (quests, rewards, book
+returns), <b>Steamware Lab</b> (research &amp; installation), and first-ascent
+<b>Entrance Special Message</b> (with UTF-8 <code>entrance.txt</code>).
+</li>
+<li>
+Added a dedicated <b>Wound Points (WP)</b> HUD bar right below <b>HP</b> in the
+Progress Window and a <b>WP</b> readout in the Character Sheet, with color
+warnings matching Steamband's <code>wheel_of_pain()</code> threshold.
+</li>
+<li>
+Wired full Steamband spellbook listing and Recall descriptions
+(<code>m</code> Cast, <code>b</code> Browse, Choice Window, and Book Window).
+</li>
+<li>
+Replaced generic Angband monster and object/artifact Knowledge categories with
+Steamband-specific categories (Aliens, Automatons, Beast-men, Dinosaurs,
+Playing Cards, Mechanical Chickens, Firearms, Headgear, Suits &amp; Uniforms,
+Coats &amp; Vests, Spellbooks, Library Books, etc.).
+</li>
+</ul>
+
+<h3>Bug Fixes</h3>
+<ul>
+<li>
+Fixed Steamband birth stat rolling (<code>0..700</code> natural scale), plain
+<code>0..999</code> stat formatting, starting torch light radius (with savefile
+self-repair), full <code>cwp = mwp</code> Wound Points initialization, rebirth
+quest reset, and developer-intended birth options (disabling point-buy and
+autoroller).
+</li>
+<li>
+Fixed LOS &amp; lighting (including daytime town out-of-LOS dimming), Look
+(<code>l</code>) cursor highlighting, spell blast/beam/bolt animations
+(<code>delay_factor = 4</code>), stale monster health bar clearing, and
+<code>PR_MAP</code> / <code>Ctrl-R</code> map resync.
+</li>
+<li>
+Fixed Steamband inverted dungeon depth formatting across the HUD, Open Save
+picker, Recall Window, Tombstone, High Scores, and Hall of Fame record
+matching (<code>dumpNNNN.zip</code> dumps and photos).
+</li>
+<li>
+Fixed native town store entrances, immediate Store/Home refresh, death saving
+in <code>close_game()</code>, Character Sheet equipment/slot aliases,
+<code>&gt;12</code> equipment slot crash, literal <code>\n</code> escapes in
+Recall text, and tileset/ASCII assignments across all 4 tilesets.
+</li>
+</ul>
+
+<h1>
 <a name="041r2">
 SteambandTk 0.4.1r2 (OmnibandTk Redux, 2026)
 </a>

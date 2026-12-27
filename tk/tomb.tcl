@@ -583,10 +583,17 @@ proc NSTomb::DumpScoreFile {filePath} {
 	puts $fileId ".sex [angband player sex]"
 	puts $fileId ".race \"[angband player race]\""
 	puts $fileId ".class \"[angband player class]\""
+	set curDun [angband player depth]
+	set maxDun [angband player max_depth]
+	if {[variant STEAMBANDTK]} {
+		# Steamband's files.c stores (51 - depth) in scores.raw cur_dun/max_dun
+		set curDun [expr {51 - $curDun}]
+		set maxDun [expr {51 - $maxDun}]
+	}
 	puts $fileId ".cur_lev [angband player level]"
-	puts $fileId ".cur_dun [angband player depth]"
+	puts $fileId ".cur_dun $curDun"
 	puts $fileId ".max_lev [angband player max_lev]"
-	puts $fileId ".max_dun [angband player max_depth]"
+	puts $fileId ".max_dun $maxDun"
 	puts $fileId ".how \"[angband player died_from]\""
 	
 	close $fileId

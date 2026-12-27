@@ -98,6 +98,7 @@ set loc en
 ::msgcat::mcset $loc "Hide Max"
 ::msgcat::mcset $loc "Show"
 ::msgcat::mcset $loc showHP "Hit points"
+::msgcat::mcset $loc showWP "Wound points"
 ::msgcat::mcset $loc showSP "Spell points"
 ::msgcat::mcset $loc showCH "Chi"
 ::msgcat::mcset $loc showFD "Food level"

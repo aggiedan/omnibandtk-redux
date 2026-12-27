@@ -3002,7 +3002,9 @@ static void player_outfit(void)
 		skill_raceinit();
 		skill_classinit();
 		skill_cleanup();
-		p_ptr->mwp = 5 + (p_ptr->lev / 2);
+		p_ptr->update |= (PU_BONUS | PU_HP);
+		update_stuff();
+		p_ptr->chp = p_ptr->mhp;
 		p_ptr->cwp = p_ptr->mwp;
 #endif
 		for (i = 0; i < MAX_START_ITEMS; i++)
@@ -3924,6 +3926,9 @@ objcmd_birth_get_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl
 
 	/* Fully healed */
 	p_ptr->chp = p_ptr->mhp;
+#if defined(STEAMBANDTK)
+	p_ptr->cwp = p_ptr->mwp;
+#endif /* STEAMBANDTK */
 
 	/* Fully rested */
 	p_ptr->csp = p_ptr->msp;
@@ -4261,6 +4266,9 @@ objcmd_birth_load_prev(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_
 
 	/* Fully healed */
 	p_ptr->chp = p_ptr->mhp;
+#if defined(STEAMBANDTK)
+	p_ptr->cwp = p_ptr->mwp;
+#endif /* STEAMBANDTK */
 
 	/* Fully rested */
 	p_ptr->csp = p_ptr->msp;

@@ -9035,28 +9035,27 @@ bool project(int who, int rad, int y0, int x0, int y1, int x1, int dam, int typ,
 			if (!blind && !(flg & (PROJECT_HIDE)))
 			{
 				/* Only do visuals if the player can "see" the projection */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
-					u16b p;
-
-					byte a;
-					char c;
-
-					/* Obtain the bolt pict */
-					p = bolt_pict(oy, ox, y, x, typ);
-
-					/* Extract attr/char */
-					a = PICT_A(p);
-					c = PICT_C(p);
-
 					/* Display the visual effects */
-#if 1 /* TNB */
+#if 1 /* TNB / LDL */
 					{
-						int bt = (c == '|') ? 1 : (c == '-') ? 2 : (c == '/') ? 3 : (c == '\\') ? 4 : 0;
-						angtk_effect_spell(y, x, typ, bt);
+						int bt;
+						if (ox == x) bt = 1;
+						else if (oy == y) bt = 2;
+						else if ((y - oy) == (ox - x)) bt = 3;
+						else if ((y - oy) == (x - ox)) bt = 4;
+						else bt = 1;
+						(void) angtk_effect_spell(y, x, typ, bt);
 						Term_fresh();
 						Term_xtra(TERM_XTRA_DELAY, msec);
 						angtk_effect_clear(y, x);
+						Term_fresh();
+						if (flg & (PROJECT_BEAM))
+						{
+							(void) angtk_effect_spell(y, x, typ, 0);
+							Term_fresh();
+						}
 					}
 #else
 					print_rel(c, a, y, x);
@@ -9373,24 +9372,12 @@ bool project(int who, int rad, int y0, int x0, int y1, int x1, int dam, int typ,
 			x = gx[i];
 
 			/* Only do visuals if the player can "see" the blast */
-			if (panel_contains(y, x) && player_has_los_bold(y, x))
+			if (player_has_los_bold(y, x))
 			{
-				u16b p;
-
-				byte a;
-				char c;
-
 				drawn = TRUE;
 
-				/* Obtain the explosion pict */
-				p = bolt_pict(y, x, y, x, typ);
-
-				/* Extract attr/char */
-				a = PICT_A(p);
-				c = PICT_C(p);
-
 				/* Visual effects -- Display */
-				print_rel(c, a, y, x);
+				(void) angtk_effect_spell(y, x, typ, 0);
 			}
 
 			/* Hack -- center the cursor */
@@ -9400,7 +9387,7 @@ bool project(int who, int rad, int y0, int x0, int y1, int x1, int dam, int typ,
 			if ((i == grids - 1) || ((i < grids - 1) && (gd[i + 1] > gd[i])))
 			{
 				/* Flush each radius separately */
-				if (op_ptr->delay_factor) Term_fresh();
+				Term_fresh();
 
 				/* Delay (efficiently) */
 				if (visual || drawn)
@@ -9413,7 +9400,7 @@ bool project(int who, int rad, int y0, int x0, int y1, int x1, int dam, int typ,
 		/* Delay for a while if there are pretty graphics to show */
 		if ((grids > 1) && (visual || drawn))
 		{
-			if (!op_ptr->delay_factor) Term_fresh();
+			Term_fresh();
 			Term_xtra(TERM_XTRA_DELAY, 50 + msec);
 		}
 
@@ -9428,9 +9415,9 @@ bool project(int who, int rad, int y0, int x0, int y1, int x1, int dam, int typ,
 				x = gx[i];
 
 				/* Hack -- Erase if needed */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
-					lite_spot(y, x);
+					angtk_effect_clear(y, x);
 				}
 			}
 
@@ -9438,7 +9425,7 @@ bool project(int who, int rad, int y0, int x0, int y1, int x1, int dam, int typ,
 			move_cursor_relative(y2, x2);
 
 			/* Flush the explosion */
-			if (op_ptr->delay_factor) Term_fresh();
+			Term_fresh();
 		}
 	}
 
