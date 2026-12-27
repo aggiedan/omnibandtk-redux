@@ -43,11 +43,28 @@ Run each variant through the following 10 checks (~5–10 minutes per variant). 
 
 *Columns match the 10-point protocol codes: **L**aunch, **B**irth, **T**own, **G**raphics/Tiles, **D**ungeon, **C**ombat/Powers, **U**I/Audio, **S**ave/Reload, **X**=Death/Tombstone.*
 
-### Tier 1 — Priority Phase-3 Ports *(Lightly Tested `r1`/`r2` — Test First)*
+### Tier 1 — Core 4 Known-Good Regression Pass *(Verify Shared Frontend Baseline First)*
+
+| Variant | Version | L | B | T | G | D | C | U | S | X | Variant-Specific Watchpoints |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
+| **AngbandTk** | `2.9.3r2` | [x] | [x] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Regression after `ldl-config.h` refactor & `fd_make()` fix, `apw292`/`ldl293` borg |
+| **KAngbandTk** | `2.9.3r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Plot quests, Arena building, single save checksum verification on reload |
+| **OAngbandTk** | `1.1.0r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Point-based autoroll, combat/specialties, item sets, monster traps |
+| **ZAngbandTk** | `2.6.2r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Fields engine, scrolling wilderness, torchlight, Home dump & `validate_bg` |
+
+### Tier 2 — Side-by-Side Classic Checkpoints
+
+| Variant | Version | L | B | T | G | D | C | U | S | X | Variant-Specific Watchpoints |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
+| **AngbandTk-2.8.3** | `2.8.3r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classic 2.8.3 birth/options, savefile `.new` write/rename, `ldl283` borg |
+| **ZAngbandTk-2.4.0** | `2.4.0r7` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classic 2.4.0 wilderness/quests, dual-realm casting, save/reload parity |
+
+### Tier 3 — Phase-3 Ports
 
 | Variant | Version | L | B | T | G | D | C | U | S | X | Variant-Specific Watchpoints |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
 | **SteambandTk** | `0.4.1r3` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | [x] | [x] | 25 races, 225 skills UI, 18 custom `TV_*` item types, steampunk tileset mapping |
+| **AnimebandTk** | `0.6.1r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Custom anime races/classes/items, remapped tileset, special powers |
 | **SangbandTk** | `1.0.2r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classless birth, 36 skills & 65 talents (`O` menu), skill gain & investment |
 | **EyAngbandTk** | `0.5.2r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Town outer walls/layout (no generic town vault), `INVEN_MUSIC` slot, traps/alchemy, sound triggers |
 | **CthAngbandTk** | `4.1.0r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | 13 templates, 27 skills & Skills tab, wilderness/multi-town travel, sanity/corruption |
@@ -58,23 +75,6 @@ Run each variant through the following 10 checks (~5–10 minutes per variant). 
 | **D11AngbandTk** | `1.1.0r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Drow/Drider racial powers, Quick Spells, backpack artifact, `MAX_CLASS` birth list |
 | **EasybandTk** | `2.3.0r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | `PowPlayer` / `Snip` races, auto-squelch options, beginner-friendly town/dungeon |
 | **DiscbandTk** | `0.0.5r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Discworld races/classes, Ankh-Morpork town & wilderness atop `ZAngbandTk-2.4.0` |
-
-### Tier 2 — Side-by-Side Classic Checkpoints
-
-| Variant | Version | L | B | T | G | D | C | U | S | X | Variant-Specific Watchpoints |
-| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| **AngbandTk-2.8.3** | `2.8.3r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classic 2.8.3 birth/options, savefile `.new` write/rename, `ldl283` borg |
-| **ZAngbandTk-2.4.0** | `2.4.0r7` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Classic 2.4.0 wilderness/quests, dual-realm casting, save/reload parity |
-
-### Tier 3 — Core 4 Regression Pass + AnimebandTk
-
-| Variant | Version | L | B | T | G | D | C | U | S | X | Variant-Specific Watchpoints |
-| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| **AnimebandTk** | `0.6.1r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Custom anime races/classes/items, remapped tileset, special powers |
-| **AngbandTk** | `2.9.3r2` | [x] | [x] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Regression after `ldl-config.h` refactor & `fd_make()` fix, `apw292`/`ldl293` borg |
-| **KAngbandTk** | `2.9.3r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Plot quests, Arena building, single save checksum verification on reload |
-| **OAngbandTk** | `1.1.0r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Point-based autoroll, combat/specialties, item sets, monster traps |
-| **ZAngbandTk** | `2.6.2r4` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Fields engine, scrolling wilderness, torchlight, Home dump & `validate_bg` |
 
 ---
 
@@ -125,6 +125,7 @@ Record any bugs found during playtesting below (include exact variant name, erro
 | 39 | SteambandTk | `B` / `C` / `U` | `Major` | Steamband's Wound Points (`WP`: `p_ptr->cwp`/`p_ptr->mwp`, where `WP < 0` causes death and `WP < max WP` triggers `wheel_of_pain()` wound damage) were not exposed or displayed in the Tk HUD or Character Sheet, and `src/common/birth-tnb.c` left `cwp = 0` on birth rolls (showing `0/8` in red) and hardcoded `5` on birth completion. Added `KEYWORD_PY_WP`/`<Py-woundpoints>` (`src/common/tnb.h`, `src/common/bind.c`), `angband player woundpoints` (`src/common/interp1.c`), `Bind_Generic` hooks (`variant/SteambandTk/src/xtra1.c`), a `WP` bar below `HP` (`tk/progress-canvas.tcl`, `tk/value-manager.tcl`, `tk/msgs/misc-win/en.msg`), a `WP` readout in `tk/charinfo-canvas.tcl`, and full `cwp = mwp` initialization in `src/common/birth-tnb.c`. | Fixed |
 | 40 | SteambandTk | `U` / `D` / `X` | `Minor` | Remaining Steamband inverted-depth inconsistencies: (1) Recall Window monster description (`variant/SteambandTk/src/r_info-steam.c`) printed raw `r_ptr->level * 50, r_ptr->level` (`Depth: 250' (level 5)` instead of `2300' (level 46)`). (2) Recall Window `Level:` header (`tk/recall.tcl`) showed raw `$a(level)`. (3) High Scores (`tk/highscore.tcl`) double-inverted `cur_dun`/`max_dun` even though `variant/SteambandTk/src/files.c` already stores `51 - depth` (`51`=Town, `1..50`=Level, `0`=Surface, `<0`=Lab). Fixed all three. | Fixed |
 | 41 | SteambandTk (+ 6 variants) | `C` / `U` / `G` | `Major` | (1) Casting (`m`) and browsing (`b`) spellbooks could not list spells because `get_spell()` lacked `Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, ...)` / `INKEY_SPELL` / `angband_display book` hooks across 7 variants (`SteambandTk`, `AngbandTk-2.8.3`, `AnimebandTk`, `EasybandTk`, `EyAngbandTk`, `GumbandTk`, `SangbandTk`) and `src/common/interp1.c:objcmd_spell()` (`find`/`info`/`memory`) was stubbed out for `SteambandTk`, `EyAngbandTk`, and `SangbandTk`; wired full hooks and `objcmd_spell` across all 7 variants so spells list in Choice/Book windows and populate Recall Window on hover. (2) Fixed SteambandTk spell blast/beam/bolt visuals (`spells1.c:project()`, plus `op_ptr->delay_factor = 4` in `init2.c`). (3) Fixed SteambandTk stale monster health bar (`xtra1.c` `Bind_Track(KEYWORD_TRACK_HEALTH + 1, ...)`) and `PR_MAP` `angtk_cave_changed()` resync. (4) Fixed SteambandTk Hall of Fame dump/photo record matching (`tk/tomb.tcl` writing `51 - depth` + backward-compatible match in `tk/record.tcl`). | Fixed |
+| 42 | SteambandTk (+ 12 variants) | `C` / `D` / `G` | `Major` | Monsters (and floor objects) abruptly vanished visually mid-combat and reappeared on `Ctrl-R` or reload because `compact_monsters_aux()` (`monster2.c`) and `compact_objects_aux()` (`object2.c`) moved entries from `i1` to `i2` and wiped `m_list[i1]`/`o_list[i1]` without updating `g_grid[y][x].m_idx` / `g_grid[y][x].o_idx` across 13 variants (`AngbandTk-2.8.3`, `AnimebandTk`, `CthAngbandTk`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `FrazbandTk`, `GumbandTk`, `OAngbandTk`, `PsiAngbandTk`, `SangbandTk`, `SteambandTk`, `ZAngbandTk`), leaving `g_grid` pointing at wiped `r_idx = 0` / `k_idx = 0` slots. Added `g_grid` index updates in all 26 files (matching `AngbandTk`) and rebuilt/installed all variants. | Fixed |
 
 ---
 

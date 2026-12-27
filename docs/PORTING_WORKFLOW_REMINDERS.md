@@ -23,13 +23,15 @@ Use this template when opening a new chat:
 - **Iterate on one target only:** Build `cmake --build --preset mingw32 --target <variant>_library` and copy just `build-out/variant/<Name>/angband.dll` to `install-out/variant/<Name>/angband.dll` until the smoke test passes. Save the full all-variants build + install for the final verification step.
 - **Use `scripts/smoke_test.ps1 -Variant <VariantTk> -Deep`:** Don't write inline PowerShell test loops — the script handles `tk/config/variant`, birth, movement, dump, save/reload, `savefile_info`, timeout, cleanup, and `install-out/errors.txt` automatically.
 - **Leverage local LLMs (`local-coder` MCP):** Route bulk file analysis (`analyze_local_file` in ~200–350 line chunks), code summarization, and boilerplate generation to the local RTX 4070 LLM whenever practical.
-- **Pre-playtest top-6 recurring hook check:** Before handing a new port to manual playtesting, explicitly verify:
+- **Pre-playtest top-8 recurring hook check:** Before handing a new port to manual playtesting, explicitly verify:
   1. `KEYWORD_DUNGEON_ENTER` in `dungeon.c:dungeon()` (prevents black main/micromap after birth).
   2. `angtk_view_floor` / `angtk_view_wall` / `GRID_LITE_DARK` in `cave.c:update_view()` (or `icon1.c` for `CAVE_LITE` engines) so LOS & lighting work.
   3. `Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, ...)` + `Bind_Track(KEYWORD_TRACK_GRID + 1, ...)` in `cave.c:move_cursor_relative()` (when `inkey_flags == INKEY_TARGET`) so Look (`l`) highlights tiles.
   4. `(void) inkey();` between every `angband_display ... show` and `hide` (so `C`, `^P`, `=`, `~`, `?`, `M` don't close immediately).
-  5. `display_inventory()` calls `angband_display store show`, `store_prt_gold()` fires `KEYWORD_PY_GOLD`, and `object1.c` packs `(allow << 8) | show` in `Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, ...)`.
-  6. Skip generic `town.vlt` in `tk/config.tcl` & `dg32*.cfg` if `FEAT_SHOP_HEAD != 0x08`, and use `ldl_message_width()` in `util.c`.
+  5. `display_inventory()` calls `angband_display store show`, `store_prt_gold()` fires `KEYWORD_PY_GOLD`, `object1.c` packs `(allow << 8) | show` in `Bind_Choose(KEYWORD_CHOOSE_ITEM + 1, ...)`, and `cmd5.c:get_spell()` wires `Bind_Choose(KEYWORD_CHOOSE_SPELL + 1, k_idx, ...)` + `INKEY_SPELL` (plus `objcmd_spell` in `interp1.c` if custom).
+  6. `compact_monsters_aux()` (`monster2.c`) and `compact_objects_aux()` (`object2.c`) update `g_grid[y][x].m_idx` / `o_idx` from `i1` to `i2` (prevents monsters/items vanishing mid-combat until `Ctrl-R`).
+  7. `PR_HEALTH`/`PR_BASIC` fires `Bind_Track(KEYWORD_TRACK_HEALTH + 1, p_ptr->health_who, 0, 0)`, `PR_MAP` calls `angtk_cave_changed()`, and `init2.c` initializes `op_ptr->delay_factor = 4`.
+  8. Skip generic `town.vlt` in `tk/config.tcl` & `dg32*.cfg` if `FEAT_SHOP_HEAD != 0x08`, and use `ldl_message_width()` in `util.c`.
 - **Inherit the base macro (`ANGBANDTK` or `ZANGBANDTK`):** Define both the base macro and the new variant macro (e.g. `ANGBANDTK` + `EYANGBANDTK`) so shared `src/common/` and `tk/` code works automatically without duplicating hundreds of `#ifdef`s.
 - **Attribution naming (`ldl-`/`LDL_` for new resources):** Keep existing Tim Baker `tnb`/`TNB` names when modifying original files, but name all newly created files, macros, and helpers with `ldl-` / `ldl_` / `LDL_` (`ldl-config.h`, `ldl-<short>.c`, `LDL_*`).
 - **Batch playtest bugs together:** When playtesting a newly ported variant, jot down 3–5 issues and send them in one message rather than one message per minor visual tweak.

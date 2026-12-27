@@ -16,6 +16,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* LDL */
 
 
 /*
@@ -280,6 +281,8 @@ static void compact_objects_aux(int i1, int i2)
 		{
 			/* Repair */
 			cave_o_idx[y][x] = i2;
+	if (g_grid[y][x].o_idx == i1)
+		g_grid[y][x].o_idx = i2; /* LDL */
 		}
 	}
 
@@ -3867,7 +3870,9 @@ void drop_near(object_type *j_ptr, int chance, int y, int x)
 
 
 	/* Sound */
+#if 0 /* LDL: 3-arg sound() in tnb.h */
 	sound(SOUND_DROP);
+#endif
 
 	/* Mega-Hack -- no message if "dropped" by player */
 	/* Message when an object falls under the player */

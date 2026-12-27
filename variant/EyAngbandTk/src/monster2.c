@@ -9,6 +9,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* LDL */
 
 /*
  * Delete a monster by index.
@@ -115,6 +116,8 @@ static void compact_monsters_aux(int i1, int i2)
 
 	/* Update the cave */
 	cave_m_idx[y][x] = i2;
+	if (g_grid[y][x].m_idx == i1)
+		g_grid[y][x].m_idx = i2; /* LDL */
 
 	/* Repair objects being carried by monster */
 	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx; this_o_idx = next_o_idx)

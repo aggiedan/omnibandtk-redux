@@ -11,6 +11,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* LDL */
 
 cptr horror_desc[MAX_SAN_HORROR] =
 {
@@ -206,6 +207,8 @@ static void compact_monsters_aux(int i1, int i2)
 
 	/* Update the cave */
 	c_ptr->m_idx = i2;
+	if (y >= min_hgt && y < max_hgt && x >= min_wid && x < max_wid && g_grid[y - min_hgt][x - min_wid].m_idx == i1)
+		g_grid[y - min_hgt][x - min_wid].m_idx = i2; /* LDL */
 
 	/* Repair objects being carried by monster */
 	for (this_o_idx = m_ptr->hold_o_idx; this_o_idx; this_o_idx = next_o_idx)

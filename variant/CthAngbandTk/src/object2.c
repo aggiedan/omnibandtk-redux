@@ -299,6 +299,8 @@ static void compact_objects_aux(int i1, int i2)
 		{
 			/* Repair */
 			c_ptr->o_idx = i2;
+	if (g_grid[y][x].o_idx == i1)
+		g_grid[y][x].o_idx = i2; /* LDL */
 		}
 	}
 

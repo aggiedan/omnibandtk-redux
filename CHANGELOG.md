@@ -20,6 +20,8 @@ In-game changelogs are also available under **Help → Changes** in each variant
   - Fixed Hall of Fame dump/photo linking (`tk/tomb.tcl` writing `51 - depth` into `score.txt` + backward-compatible match in `tk/record.tcl`).
 - **SteambandTk 9/9 Playtest Sign-Off & Variant `r`-Value Bumps:**
   - Marked all 9 playtest categories (`L`/`B`/`T`/`G`/`D`/`C`/`U`/`S`/`X`) complete for **SteambandTk** (`0.4.1r3`) in `docs/PLAYTEST_CHECKLIST.md` and updated `variant/SteambandTk/tk/doc/changes.html`.
+  - Fixed disappearing monsters/objects mid-combat across **13 variants** (`AngbandTk-2.8.3`, `AnimebandTk`, `CthAngbandTk`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `FrazbandTk`, `GumbandTk`, `OAngbandTk`, `PsiAngbandTk`, `SangbandTk`, `SteambandTk`, `ZAngbandTk`) by updating `g_grid[y][x].m_idx` / `o_idx` inside `compact_monsters_aux()` (`monster2.c`) and `compact_objects_aux()` (`object2.c`), and documented it in `docs/VARIANT_PORTING.md` and `docs/PORTING_WORKFLOW_REMINDERS.md`.
+  - Reordered `docs/PLAYTEST_CHECKLIST.md` tiers to test Core 4 known-good baselines first (`Tier 1`) → Side-by-Side classic checkpoints (`Tier 2`) → Phase-3 ports (`Tier 3`).
   - Incremented post-`v0.4.0-beta` `r`-values across `README.md`, `PROJECT_PLAN.md`, and `docs/PLAYTEST_CHECKLIST.md` for all variants modified since `v0.4.0-beta` (`SteambandTk 0.4.1r3`, `AngbandTk 2.9.3r2`, `AngbandTk-2.8.3 2.8.3r2`, `CthAngbandTk 4.1.0r4`, `D11AngbandTk 1.1.0r2`, `EasybandTk 2.3.0r2`, `PsiAngbandTk 1.3.0r2`).
 
 ### Playtest Pass #3 Fixes (LOS/Lighting, Look Cursor, Steamband Buildings/Stats/Categories & Multi-Variant Parity)

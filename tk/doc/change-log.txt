@@ -3331,5 +3331,9 @@ angtk_cave_changed() resync, remaining inverted-depth displays (r_info-steam.c,
 recall.tcl, highscore.tcl), and Hall of Fame dump/photo record matching
 (tomb.tcl + backward-compatible record.tcl); updated SteambandTk changes.html,
 marked SteambandTk 9/9 complete in PLAYTEST_CHECKLIST.md, and incremented
-post-v0.4.0-beta r-values across README.md, PROJECT_PLAN.md, and checklist.
+post-v0.4.0-beta r-values across README.md, PROJECT_PLAN.md, and checklist;
+fixed disappearing monsters and floor objects on list compaction across 13
+variants by updating g_grid[y][x].m_idx and o_idx in compact_monsters_aux()
+and compact_objects_aux(), updated porting docs, and reordered playtest tiers
+(Core 4 regression pass first).
 .stop
