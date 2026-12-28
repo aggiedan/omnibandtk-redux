@@ -3252,6 +3252,10 @@ static int highscore_add(high_score *score)
  */
 static void display_scores_aux(int from, int to, int note, high_score *score)
 {
+#if 1 /* TNB */
+	(void)from; (void)to; (void)note; (void)score;
+	return;
+#else /* TNB */
 	int i, j, k, n, attr, place;
 
 	high_score the_score;
@@ -3393,6 +3397,7 @@ static void display_scores_aux(int from, int to, int note, high_score *score)
 		/* Hack -- notice Escape */
 		if (j == ESCAPE) break;
 	}
+#endif /* TNB */
 }
 
 
@@ -3459,8 +3464,12 @@ static errr top_twenty(void)
 	/* No score file */
 	if (highscore_fd < 0)
 	{
+#if 1 /* TNB */
+		angtk_eval("tk_messageBox", "-message", "Score file unavailable.", NULL);
+#else
 		msg_print("Score file unavailable.");
 		msg_print(NULL);
+#endif
 		return (0);
 	}
 
@@ -3468,9 +3477,13 @@ static errr top_twenty(void)
 	/* Wizard-mode pre-empts scoring */
 	if (p_ptr->noscore & 0x000F)
 	{
+#if 1 /* TNB */
+		angtk_eval("tk_messageBox", "-message", "Score not registered for wizards.", NULL);
+#else
 		msg_print("Score not registered for wizards.");
 		msg_print(NULL);
 		display_scores_aux(0, 10, -1, NULL);
+#endif
 		return (0);
 	}
 #endif
@@ -3479,9 +3492,13 @@ static errr top_twenty(void)
 	/* Borg-mode pre-empts scoring */
 	if (p_ptr->noscore & 0x00F0)
 	{
+#if 1 /* TNB */
+		angtk_eval("tk_messageBox", "-message", "Score not registered for borgs.", NULL);
+#else
 		msg_print("Score not registered for borgs.");
 		msg_print(NULL);
 		display_scores_aux(0, 10, -1, NULL);
+#endif
 		return (0);
 	}
 #endif
@@ -3490,9 +3507,13 @@ static errr top_twenty(void)
 	/* Cheaters are not scored */
 	if (p_ptr->noscore & 0xFF00)
 	{
+#if 1 /* TNB */
+		angtk_eval("tk_messageBox", "-icon", "warning", "-message", "Score not registered for cheaters.", NULL);
+#else
 		msg_print("Score not registered for cheaters.");
 		msg_print(NULL);
 		display_scores_aux(0, 10, -1, NULL);
+#endif
 		return (0);
 	}
 #endif
@@ -3500,18 +3521,26 @@ static errr top_twenty(void)
 	/* Interupted */
 	if (!p_ptr->total_winner && streq(p_ptr->died_from, "Interrupting"))
 	{
+#if 1 /* TNB */
+		angtk_eval("tk_messageBox", "-icon", "warning", "-message", "Score not registered due to interruption.", NULL);
+#else
 		msg_print("Score not registered due to interruption.");
 		msg_print(NULL);
 		display_scores_aux(0, 10, -1, NULL);
+#endif
 		return (0);
 	}
 
 	/* Quitter */
 	if (!p_ptr->total_winner && streq(p_ptr->died_from, "Quitting"))
 	{
+#if 1 /* TNB */
+		angtk_eval("tk_messageBox", "-icon", "warning", "-message", "Score not registered due to quitting.", NULL);
+#else
 		msg_print("Score not registered due to quitting.");
 		msg_print(NULL);
 		display_scores_aux(0, 10, -1, NULL);
+#endif
 		return (0);
 	}
 
@@ -3776,8 +3805,6 @@ void close_game(void)
 
 #if 1 /* TNB */
 		angtk_eval("angband_display", "tomb", "show", NULL);
-		(void) inkey();
-		angtk_eval("angband_display", "tomb", "hide", NULL);
 #else
 		/* You are dead */
 		print_tomb();
@@ -3789,8 +3816,12 @@ void close_game(void)
 		/* Save dead player */
 		if (!save_player())
 		{
+#if 1 /* TNB */
+			angtk_eval("tk_messageBox", "-icon", "error", "-message", "Death save failed!", NULL);
+#else
 			msg_print("death save failed!");
 			msg_print(NULL);
+#endif
 		}
 
 		/* Handle score, show Top scores */
@@ -3798,8 +3829,6 @@ void close_game(void)
 
 #if 1 /* TNB */
 		angtk_eval("angband_display", "highscore", "show", NULL);
-		(void) inkey();
-		angtk_eval("angband_display", "highscore", "hide", NULL);
 #endif /* TNB */
 	}
 

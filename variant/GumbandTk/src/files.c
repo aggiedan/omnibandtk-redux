@@ -4763,13 +4763,9 @@ void close_game(void)
 		make_bones();
 
 #if 1 /* TNB */
-		top_twenty();
 		angtk_eval("angband_display", "tomb", "show", NULL);
-		(void) inkey();
-		angtk_eval("angband_display", "tomb", "hide", NULL);
+		top_twenty();
 		angtk_eval("angband_display", "highscore", "show", NULL);
-		(void) inkey();
-		angtk_eval("angband_display", "highscore", "hide", NULL);
 #else
 		/* You are dead */
 		print_tomb();

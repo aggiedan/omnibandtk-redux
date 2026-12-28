@@ -4184,15 +4184,8 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				/* Display "beam" grids */
 				if (flg & (PROJECT_BEAM))
 				{
-					/* Obtain the explosion pict */
-					p = bolt_pict(y, x, y, x, typ);
-
-					/* Extract attr/char */
-					a = PICT_A(p);
-					c = PICT_C(p);
-
 					/* Visual effects */
-					print_rel(c, a, y, x);
+					angtk_effect_spell(y, x, typ, 0); /* TNB */
 				}
 
 				/* Hack -- Activate delay */
@@ -4270,24 +4263,12 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				x = gx[i];
 
 				/* Only do visuals if the player can "see" the blast */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
-					u16b p;
-
-					byte a;
-					char c;
-
 					drawn = TRUE;
 
-					/* Obtain the explosion pict */
-					p = bolt_pict(y, x, y, x, typ);
-
-					/* Extract attr/char */
-					a = PICT_A(p);
-					c = PICT_C(p);
-
 					/* Visual effects -- Display */
-					print_rel(c, a, y, x);
+					angtk_effect_spell(y, x, typ, 0); /* TNB */
 				}
 			}
 
@@ -4315,9 +4296,10 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				x = gx[i];
 
 				/* Hack -- Erase if needed */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
-					lite_spot(y, x);
+					angtk_effect_clear(y, x); /* TNB */
+					if (panel_contains(y, x)) lite_spot(y, x);
 				}
 			}
 

@@ -9,6 +9,7 @@
  */
 
 #include "animeband.h"
+#include "tnb.h"
 
 
 
@@ -4356,40 +4357,23 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 		if (!blind && !(flg & (PROJECT_HIDE)))
 		{
 			/* Only do visuals if the player can "see" the bolt */
-			if (panel_contains(y, x) && player_has_los_bold(y, x))
+			if (player_has_los_bold(y, x))
 			{
-				u16b p;
-
-				byte a;
-				char c;
-
-				/* Obtain the bolt pict */
-				p = bolt_pict(oy, ox, y, x, typ);
-
-				/* Extract attr/char */
-				a = PICT_A(p);
-				c = PICT_C(p);
+				int bt = (y == oy) ? 2 : (x == ox) ? 1 :
+					(((y - oy) * (x - ox) > 0) ? 4 : 3);
 
 				/* Visual effects */
-				print_rel(c, a, y, x);
-				move_cursor_relative(y, x);
+				angtk_effect_spell(y, x, typ, bt); /* TNB */
 				if (fresh_before) Term_fresh();
 				Term_xtra(TERM_XTRA_DELAY, msec);
-				lite_spot(y, x);
+				angtk_effect_clear(y, x); /* TNB */
 				if (fresh_before) Term_fresh();
 
 				/* Display "beam" grids */
 				if (flg & (PROJECT_BEAM))
 				{
-					/* Obtain the explosion pict */
-					p = bolt_pict(y, x, y, x, typ);
-
-					/* Extract attr/char */
-					a = PICT_A(p);
-					c = PICT_C(p);
-
 					/* Visual effects */
-					print_rel(c, a, y, x);
+					angtk_effect_spell(y, x, typ, 0); /* TNB */
 				}
 
 				/* Hack -- Activate delay */
@@ -4470,24 +4454,12 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				x = gx[i];
 
 				/* Only do visuals if the player can "see" the blast */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
-					u16b p;
-
-					byte a;
-					char c;
-
 					drawn = TRUE;
 
-					/* Obtain the explosion pict */
-					p = bolt_pict(y, x, y, x, typ);
-
-					/* Extract attr/char */
-					a = PICT_A(p);
-					c = PICT_C(p);
-
 					/* Visual effects -- Display */
-					print_rel(c, a, y, x);
+					angtk_effect_spell(y, x, typ, 0); /* TNB */
 				}
 			}
 
@@ -4515,9 +4487,10 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				x = gx[i];
 
 				/* Hack -- Erase if needed */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
-					lite_spot(y, x);
+					angtk_effect_clear(y, x); /* TNB */
+					if (panel_contains(y, x)) lite_spot(y, x);
 				}
 			}
 

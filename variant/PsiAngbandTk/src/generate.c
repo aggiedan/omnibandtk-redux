@@ -3198,8 +3198,13 @@ static void build_store(int n, int yy, int xx)
 {
 	int y, x, y0, x0, y1, x1, y2, x2, tmp;
 
+#if 1 /* TNB */
+	int qy = 0;
+	int qx = 0;
+#else /* TNB */
 	int qy = SCREEN_HGT;
 	int qx = SCREEN_WID;
+#endif /* TNB */
 
 
 	/* Find the "center" of the store */
@@ -3290,8 +3295,13 @@ static void town_gen_hack(void)
 {
 	int y, x, k, n;
 
+#if 1 /* TNB */
+	int qy = 0;
+	int qx = 0;
+#else /* TNB */
 	int qy = SCREEN_HGT;
 	int qx = SCREEN_WID;
+#endif /* TNB */
 
 	int rooms[MAX_STORES];
 
@@ -3407,6 +3417,24 @@ static void town_gen(void)
 			cave_set_feat(y, x, FEAT_PERM_SOLID);
 		}
 	}
+
+#if 1 /* TNB */
+	g_cave_hgt = SCREEN_HGT;
+	g_cave_wid = SCREEN_WID;
+	qy = qx = 0;
+
+	/* Boundary walls (see town_illuminate()) */
+	for (x = qx; x < qx + SCREEN_WID; x++)
+	{
+		cave_set_feat(qy, x, FEAT_PERM_EXTRA);
+		cave_set_feat(qy + SCREEN_HGT - 1, x, FEAT_PERM_EXTRA);
+	}
+	for (y = qy; y < qy + SCREEN_HGT; y++)
+	{
+		cave_set_feat(y, qx, FEAT_PERM_EXTRA);
+		cave_set_feat(y, qx + SCREEN_WID - 1, FEAT_PERM_EXTRA);
+	}
+#endif /* TNB */
 
 	/* Then place some floors */
 	for (y = qy+1; y < qy+SCREEN_HGT-1; y++)
@@ -3615,8 +3643,8 @@ void generate_cave(void)
 	old_turn = turn;
 
 	/* TNB */
-	g_cave_hgt = DUNGEON_HGT;
-	g_cave_wid = DUNGEON_WID;
+	g_cave_hgt = p_ptr->depth ? DUNGEON_HGT : SCREEN_HGT;
+	g_cave_wid = p_ptr->depth ? DUNGEON_WID : SCREEN_WID;
 	angtk_cave_generated();
 }
 

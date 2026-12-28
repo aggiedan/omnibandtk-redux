@@ -790,6 +790,10 @@ static errr rd_dungeon(void)
 		return (0);
 	}
 
+	/* Save current depth for angtk_savefile_info() and stop early */
+	s_info->depth = depth;
+	return (0);
+
 	/* Ignore illegal dungeons */
 	if ((ymax != DUNGEON_HGT) || (xmax != DUNGEON_WID))
 	{
@@ -1239,14 +1243,17 @@ dbwin("total_artifacts=%d random_artifacts=%d\n", total_artifacts, random_artifa
 
 dbwin("player name %s\n", s_info->full_name);
 
-	/* All character metadata needed by angtk_savefile_info() is now populated */
-	return (0);
+	/* Dead players have no dungeon section; metadata is complete */
+	if (s_info->is_dead)
+	{
+		return (0);
+	}
 
-	/* Read the inventory */
+	/* Read the inventory (gracefully keep rd_extra metadata if variant format diverges) */
 	if (rd_inventory())
 	{
 		dbwin("Unable to read inventory\n");
-		return (21);
+		return (0);
 	}
 
 #if defined(D11ANGBANDTK)
@@ -1254,7 +1261,7 @@ dbwin("player name %s\n", s_info->full_name);
 	if (rd_inventory())
 	{
 		dbwin("Unable to read backpack\n");
-		return (21);
+		return (0);
 	}
 #endif /* D11ANGBANDTK */
 
@@ -1263,7 +1270,7 @@ dbwin("player name %s\n", s_info->full_name);
 dbwin("number of stores %d\n", tmp16u);
 	for (i = 0; i < tmp16u; i++)
 	{
-		if (rd_store(i)) return (22);
+		if (rd_store(i)) return (0);
 	}
 
 #if defined(KANGBANDTK)
@@ -1274,20 +1281,9 @@ dbwin("number of stores %d\n", tmp16u);
 	}
 #endif /* KANGBANDTK */
 
-	/* I'm not dead yet... */
-	if (!s_info->is_dead)
-	{
-		/* Dead players have no dungeon */
-		if (rd_dungeon())
-		{
-			dbwin("Error reading dungeon data\n");
-			return (34);
-		}
-dbwin("rd_dungeon okay\n");
-
-		/* Read the ghost info */
-		rd_ghost();
-	}
+	/* Read dungeon header for current depth (s_info->depth) */
+	(void) rd_dungeon();
+	return (0);
 
 	/* Save the checksum */
 	n_v_check = v_check;

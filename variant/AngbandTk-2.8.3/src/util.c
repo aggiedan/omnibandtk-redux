@@ -2744,12 +2744,14 @@ bool get_string(cptr prompt, char *buf, int len)
 
 	/* Display prompt */
 	prt(prompt, 0, 0);
+	prompt_open(prompt); /* TNB */
 
 	/* Ask the user for a string */
 	res = askfor_aux(buf, len);
 
 	/* Clear prompt */
 	prt("", 0, 0);
+	prompt_erase(); /* TNB */
 
 	/* Result */
 	return (res);
@@ -3018,6 +3020,7 @@ void request_command(bool shopping)
 
 			/* Begin the input */
 			prt("Count: ", 0, 0);
+			prompt_open("Count: "); /* TNB */
 
 			/* Get a command count */
 			while (1)
@@ -3033,6 +3036,7 @@ void request_command(bool shopping)
 
 					/* Show current count */
 					prt(format("Count: %d", p_ptr->command_arg), 0, 0);
+					prompt_update(format("%d", p_ptr->command_arg)); /* TNB */
 				}
 
 				/* Actual numeric data */
@@ -3057,11 +3061,13 @@ void request_command(bool shopping)
 
 					/* Show current count */
 					prt(format("Count: %d", p_ptr->command_arg), 0, 0);
+					prompt_update(format("%d", p_ptr->command_arg)); /* TNB */
 				}
 
 				/* Exit on "unusable" input */
 				else
 				{
+					prompt_erase(); /* TNB */
 					break;
 				}
 			}

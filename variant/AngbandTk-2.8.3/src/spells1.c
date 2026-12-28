@@ -4100,9 +4100,10 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				x = gx[i];
 
 				/* Hack -- Erase if needed */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
-					lite_spot(y, x);
+					angtk_effect_clear(y, x);
+					if (panel_contains(y, x)) lite_spot(y, x);
 				}
 			}
 

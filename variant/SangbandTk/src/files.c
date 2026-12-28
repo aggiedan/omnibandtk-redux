@@ -6961,17 +6961,9 @@ void close_game(void)
 #if 1 /* TNB */
 		/* Save the game */
 		if (!exit_skip_save) do_cmd_save_game(FALSE);
-		enter_score();
 		angtk_eval("angband_display", "tomb", "show", NULL);
-		inkey_flags = (INKEY_CMD);
-		(void)inkey(FALSE);
-		inkey_flags = 0;
-		angtk_eval("angband_display", "tomb", "hide", NULL);
+		enter_score();
 		angtk_eval("angband_display", "highscore", "show", NULL);
-		inkey_flags = (INKEY_CMD);
-		(void)inkey(FALSE);
-		inkey_flags = 0;
-		angtk_eval("angband_display", "highscore", "hide", NULL);
 #else
 		/* Auxiliary routine */
 		close_game_aux();

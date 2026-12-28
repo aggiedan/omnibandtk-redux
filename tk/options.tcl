@@ -860,7 +860,42 @@ proc NSOptions::SetList {oop page} {
 # Results:
 #	What happened.
 
+proc NSOptions::IsSupported {keyword} {
+
+	switch -- $keyword {
+		ambient_delay -
+		monster_delay -
+		scroll_follow -
+		show_cave_balloon -
+		show_icons -
+		mouse_repeat_delay -
+		mouse_repeat_interval -
+		mouse_repeat_town -
+		autobar_button_size {
+			return 1
+		}
+		show_flavors {
+			if {[variant ZANGBANDTK]} {
+				return [angband setting supported plain_descriptions]
+			}
+		}
+	}
+
+	return [angband setting supported $keyword]
+}
+
 proc NSOptions::GetPage {page} {
+
+	set result {}
+	foreach keyword [GetPageAll $page] {
+		if {[IsSupported $keyword]} {
+			lappend result $keyword
+		}
+	}
+	return $result
+}
+
+proc NSOptions::GetPageAll {page} {
 
 	if {[variant ANGBANDTK KANGBANDTK OANGBANDTK]} {
 		switch -- $page {

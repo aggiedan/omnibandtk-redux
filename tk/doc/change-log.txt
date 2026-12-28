@@ -3351,3 +3351,21 @@ Options "unknown variant" error; added an angband_display color handler
 18 variants; marked AngbandTk-2.9.3 9/9 playtested (borg pending) in
 docs/PLAYTEST_CHECKLIST.md.
 .stop
+
+.date Sun Dec 27 19:35:00 -0600 2026
+.type fix
+Playtest Pass #6 fixes & AngbandTk-2.8.3 9/9 playtest sign-off: deduplicated
+side-by-side versioned picker labels in tk/boot.tcl; ported (0,0) 22x66 town
+bounds and town_illuminate FEAT_PERM_SOLID guard to AngbandTk-2.8.3,
+AnimebandTk, EasybandTk, and PsiAngbandTk (plus fixed swapped SCREEN_WID/HGT
+fallback in interp1.c); added missing angtk_effect_clear() in spells1.c
+explosion erase loop across AngbandTk-2.8.3, DrangbandTk, EasybandTk, and
+PsiAngbandTk and wired full spell visuals in AnimebandTk and EyAngbandTk;
+added is_compat + angband setting supported in setting.c and auto-filtered
+non-functional compat options in tk/options.tcl across all 18 variants;
+restored rd_dungeon() depth reading in savefile.c; fixed get_string()
+prompt_open/erase and Prompt(prefix) guard (AngbandTk-2.8.3 + tk/angband.tcl);
+fixed post-death Character Record / High Scores hang in AngbandTk-2.8.3,
+GumbandTk, and SangbandTk; updated porting docs and marked AngbandTk-2.8.3 9/9
+playtested in docs/PLAYTEST_CHECKLIST.md.
+.stop

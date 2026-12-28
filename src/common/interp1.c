@@ -6801,8 +6801,8 @@ dbwin("g_grid_xtra_init is FALSE\n");
 		g_cave_hgt = dungeon_hgt ? dungeon_hgt : DUNGEON_HGT;
 		g_cave_wid = dungeon_wid ? dungeon_wid : DUNGEON_WID;
 #elif defined(ANGBANDTK)
-		g_cave_hgt = (p_ptr_depth == 0) ? SCREEN_WID : DUNGEON_HGT;
-		g_cave_wid = (p_ptr_depth == 0) ? SCREEN_HGT : DUNGEON_WID;
+		g_cave_hgt = (p_ptr_depth == 0) ? SCREEN_HGT : DUNGEON_HGT;
+		g_cave_wid = (p_ptr_depth == 0) ? SCREEN_WID : DUNGEON_WID;
 #endif /* */
 #if defined(KANGBANDTK)
 		g_cave_hgt = DUNGEON_HGT;

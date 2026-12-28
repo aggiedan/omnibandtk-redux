@@ -673,7 +673,11 @@ proc angband_prompt {action args} {
 		}
 
 		update {
-			set Prompt(new) [concat $Prompt(prefix) $args]
+			if {[info exists Prompt(prefix)]} {
+				set Prompt(new) [concat $Prompt(prefix) $args]
+			} else {
+				set Prompt(new) $args
+			}
 		}
 
 		set {

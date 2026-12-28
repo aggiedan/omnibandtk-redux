@@ -3450,6 +3450,15 @@ void town_illuminate(bool daytime)
 	{
 		for (x = 0; x < DUNGEON_WID; x++)
 		{
+#if 1 /* TNB */
+			/* Grids "outside" the town bounds */
+			if (cave_feat[y][x] == FEAT_PERM_SOLID)
+			{
+				cave_info[y][x] &= ~(CAVE_GLOW);
+				if (view_perma_grids) cave_info[y][x] &= ~(CAVE_MARK);
+			}
+			else
+#endif /* TNB */
 			/* Interesting grids */
 			if (cave_feat[y][x] > FEAT_INVIS)
 			{

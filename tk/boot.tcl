@@ -58,7 +58,11 @@ proc Boot::Boot {} {
 				set ver [string trim [gets $chan]]
 				close $chan
 				if {$ver ne ""} {
-					set label "$name ($ver)"
+					set displayName $name
+					if {[regexp {^(.+)-([0-9][^-]*)$} $name -> base suffix] && [string match "${suffix}*" $ver]} {
+						set displayName $base
+					}
+					set label "$displayName ($ver)"
 				}
 			}
 			lappend Priv(variant,label) $label

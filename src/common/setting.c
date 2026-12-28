@@ -49,6 +49,7 @@ struct SettingType
 	SettingProc proc;
 	void *data;
 	int detail; /* Hack -- quasi-event detail. See Bind_Setting() */
+	bool is_compat; /* TRUE if fallback stub with no native C engine var */
 };
 
 /*
@@ -392,6 +393,7 @@ int Setting_FromObj(SettingGroupToken token, SettingType **settingPtrPtr,
 			setting.desc = node->name;
 			setting.proc = SettingProc_bool;
 			setting.data = (void *) &node->val;
+			setting.is_compat = TRUE;
 			Setting_Add(token, &setting);
 			/* detail = -1 prevents Bind_Setting() from indexing past keyword_setting[] */
 			group->setting[group->count - 1].detail = -1;
@@ -425,6 +427,7 @@ int Setting_Add(SettingGroupToken token, SettingType *data)
 	settingPtr->desc = data->desc;
 	settingPtr->proc = data->proc;
 	settingPtr->data = data->data;
+	settingPtr->is_compat = data->is_compat;
 
 	/* XXX Hack */
 	settingPtr->detail = group->count;
@@ -461,7 +464,7 @@ objcmd_setting(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CON
 	Tcl_Obj *CONST *objV = objv + infoCmd->depth;
 
 	SettingGroupToken token = (SettingGroupToken) infoCmd->clientData;
-	static CONST char *cmdOptions[] = {"default", "desc", "set", NULL};
+	static CONST char *cmdOptions[] = {"default", "desc", "set", "supported", NULL};
 	int index;
 
 	SettingParam param;
@@ -506,6 +509,19 @@ objcmd_setting(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CON
 		    else
 		    	param.cmd = SETTING_GET;
 		    return (*settingPtr->proc)(&param);
+
+		case 3: /* supported */
+		{
+			int settingIndex;
+			if (Setting_FindByName(token, Tcl_GetString(objV[2]), &settingIndex) != TCL_OK)
+			{
+				Tcl_ResetResult(interp);
+				BooleanResult(interp, FALSE);
+				break;
+			}
+			BooleanResult(interp, !((SettingGroup *) token)->setting[settingIndex].is_compat);
+			break;
+		}
 	}
 
 	/* Success */
@@ -556,6 +572,8 @@ void settings_init(void)
 	SettingGroup *group;
 	SettingType setting;
 	int i;
+
+	memset(&setting, 0, sizeof(setting));
 
 #if defined(ZANGBANDTK) && !defined(ZANGBAND_262)
 	verify_option_table();
@@ -1051,6 +1069,7 @@ void settings_init(void)
 			setting.desc = ldl_compat_defaults[j].desc;
 			setting.proc = SettingProc_bool;
 			setting.data = (void *) &ldl_compat_defaults[j].val;
+			setting.is_compat = TRUE;
 			Setting_Add(g_setting, &setting);
 		}
 		Tcl_ResetResult(g_interp);
