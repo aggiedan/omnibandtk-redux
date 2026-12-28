@@ -2302,11 +2302,14 @@ void race_score(int race_num)
  */
 void race_legends(void)
 {
-	int i;
+	highscore_tester_hook = NULL;
+	highscore_tester_param = 0;
+	highscore_predict = FALSE;
 
-	for (i = 0; i < MAX_P_IDX; i++) {
-		race_score(i);
-	}
+	angtk_eval("angband_display", "highscore", "show",
+		"The Greatest Heroes of All Time", "race_legends", NULL);
+
+	any_more(NULL);
 
 	angtk_eval("angband_prompt", "wipe", NULL);
 	angtk_eval("angband_display", "highscore", "hide", NULL);
@@ -2449,13 +2452,16 @@ void race_score(int race_num)
  */
 void race_legends(void)
 {
-	int i;
+	highscore_tester_hook = NULL;
+	highscore_tester_param = 0;
+	highscore_predict = FALSE;
 
-	for (i = 0; i < MAX_P_IDX; i++)
-	{
-		race_score(i);
-	}
+	angtk_eval("angband_display", "highscore", "show",
+		"The Greatest Heroes of All Time", "race_legends", NULL);
 
+	any_more(NULL);
+
+	angtk_eval("angband_prompt", "wipe", NULL);
 	angtk_eval("angband_display", "highscore", "hide", NULL);
 }
 

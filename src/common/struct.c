@@ -1148,29 +1148,34 @@ static t_field struct_player_class[] =
 };
 #endif /* !SANGBANDTK */
 
-#if !defined(CTHANGBANDTK)
 static Tcl_Obj *struct_get_player_race_choice(Tcl_Interp *interp, t_field *info,
 	unsigned char *elem, int elemIndex)
 {
 	byte *data = (byte *) elem + info->fOffset;
 	int i, n = 0;
+#if defined(CTHANGBANDTK)
+	int max_class = MAX_TEMPLATE;
+#else
+	int max_class = MAX_CLASS;
+#endif
 	char buf[128];
-	u16b choice;
+	u32b choice;
 
 	if (info->fLength == 1)
 		choice = *(byte *) data;
-	else
+	else if (info->fLength == 2)
 		choice = *(u16b *) data;
+	else
+		choice = *(u32b *) data;
 
-	for (i = 0; i < MAX_CLASS; i++)
+	for (i = 0; i < max_class; i++)
 	{
-		if (choice & (1L << i))
+		if (choice & (1UL << i))
 			n += sprintf(buf + n, "%d ", i);
 	}
 
 	return Tcl_NewStringObj(buf, n);
 }
-#endif
 
 #if defined(OANGBANDTK)
 extern cptr p_info_flags_sp[];
@@ -1240,11 +1245,12 @@ t_field struct_player_race[] = {
 #else
 #endif
 {FIELD_DESC(infra, player_race), FLD_INT8U, EDIT_NO},
-#if (defined(ANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
-{FIELD_DESC(choice, player_race), FLD_INT8U, EDIT_CALLBACK, 0, 0, struct_get_player_race_choice},
-#endif
-#if defined(OANGBANDTK) || (defined(ZANGBANDTK) && !defined(CTHANGBANDTK))
+#if defined(STEAMBANDTK)
+{FIELD_DESC(choice, player_race), FLD_INT32U, EDIT_CALLBACK, 0, 0, struct_get_player_race_choice},
+#elif defined(EYANGBANDTK) || defined(OANGBANDTK) || defined(ZANGBANDTK)
 {FIELD_DESC(choice, player_race), FLD_INT16U, EDIT_CALLBACK, 0, 0, struct_get_player_race_choice},
+#elif (defined(ANGBANDTK) && !defined(SANGBANDTK)) || defined(KANGBANDTK)
+{FIELD_DESC(choice, player_race), FLD_INT8U, EDIT_CALLBACK, 0, 0, struct_get_player_race_choice},
 #endif
 #if (defined(ANGBANDTK) && !defined(DRANGBANDTK) && !defined(ANGBANDTK283)) || defined(KANGBANDTK) || defined(OANGBANDTK)
 {FIELD_DESC(flags1, player_race), FLD_FLAGS32, EDIT_NO, 0, 0, k_info_flags1},

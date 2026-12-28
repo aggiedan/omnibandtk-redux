@@ -112,6 +112,7 @@ proc NSOptions::NSOptions {oop} {
 	Info $oop ignoreChange 0
 	Info $oop option,current -1
 	Info $oop option,current2 -1
+	Info $oop option,hover -1
 #	Info $oop autosave [Value options,autosave]
 
 	trace variable NSOptions($oop,scale,value) w \
@@ -276,6 +277,9 @@ proc NSOptions::InitWindow {oop} {
 
 	NSList::OnToggle $tree \
 		"NSOptions::Toggle $oop %T %I %r"
+
+	bind $tree <Motion> "NSOptions::Motion_Option $oop %x %y"
+	bind $tree <Leave> "NSOptions::Leave_Option $oop"
 
 	Info $oop option,tree $tree
 
@@ -700,6 +704,7 @@ proc NSOptions::SetOptions {oop page} {
 
 	set win [Info $oop win]
 	set tree [Info $oop option,tree]
+	Info $oop option,hover -1
 
 	foreach widget [Info $oop tempWidget] {
 		destroy $widget
@@ -1425,9 +1430,55 @@ proc NSOptions::EntryTextVarProc {oop name1 name2 op} {
 # Results:
 #	What happened.
 
+proc NSOptions::Motion_Option {oop x y} {
+
+	set tree [Info $oop option,tree]
+	set id [$tree identify $x $y]
+	if {![llength $id] || [lindex $id 0] ne "item"} {
+		if {[Info $oop option,hover] != -1} {
+			Leave_Option $oop
+		}
+		return
+	}
+	set item [lindex $id 1]
+	set row [NSList::Item2Row $tree $item]
+	if {$row == [Info $oop option,hover]} return
+	Info $oop option,hover $row
+
+	set keyword [lindex [Info $oop settings] $row]
+	if {$keyword ne ""} {
+		set win [Info $oop win]
+		$win.statusBar itemconfigure t2 -text $keyword
+		DisplaySettingHelp $oop $keyword
+	}
+
+	return
+}
+
+proc NSOptions::Leave_Option {oop} {
+
+	Info $oop option,hover -1
+	set win [Info $oop win]
+	set current [Info $oop option,current]
+	if {$current >= 0} {
+		set keyword [lindex [Info $oop settings] $current]
+		if {$keyword ne ""} {
+			$win.statusBar itemconfigure t2 -text $keyword
+			DisplaySettingHelp $oop $keyword
+			return
+		}
+	}
+	$win.statusBar itemconfigure t2 -text ""
+	$win.frameHelp.text delete 1.0 end
+
+	return
+}
+
 proc NSOptions::DisplaySettingHelp {oop keyword} {
 
 	set text [Info $oop win].frameHelp.text
+
+	$text delete 1.0 end
 
 	set desc [SettingDesc $keyword]
 	set help [GetSettingHelp $oop $keyword]

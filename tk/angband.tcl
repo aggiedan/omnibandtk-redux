@@ -344,7 +344,13 @@ if {[Global borg,active]} return
 					return
 				}
 				if {[variant KANGBANDTK ZANGBANDTK]} {
-					wm title [Window highscore] [lindex $args 0]
+					set oop [Global highscore,oop]
+					if {[lindex $args 1] eq "race_legends"} {
+						NSHighScore::SetRaceLegends $oop 1
+					} else {
+						NSHighScore::SetRaceLegends $oop 0
+						wm title [Window highscore] [lindex $args 0]
+					}
 					set args {}
 				}
 			}

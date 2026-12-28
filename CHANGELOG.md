@@ -5,6 +5,14 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Playtest Pass #8 Fixes (KAngbandTk 9/9 Sign-Off, Birth/Options UI, Tabbed Race Legends & OAngbandTk Class Fix)
+- **Race/Class Recommendations & Birth Hint (All 18 Variants):** Audited `rp_ptr->choice` across all 18 variants, enabled `player_race.choice` for `CthAngbandTk` (`MAX_TEMPLATE`) and `u32b` width support for `SteambandTk` (`src/common/struct.c`, `tk/birth.tcl`), and added a Class-screen hint (`D_Class_Hint` in `tk/msgs/birth/en.msg`) explaining recommended vs. dimmed classes.
+- **Dynamic Birth Window Wrapping (`tk/birth.tcl`):** Replaced hardcoded `-width 350` on `$win.info` with dynamic width sizing and `<Configure>` tracking so birth instructions use the full dialog width.
+- **Tabbed Library "Race Legends" (`src/common/interp2.c`, `tk/angband.tcl`, `tk/highscore.tcl`):** Replaced step-by-step `any_more` race legend cycling with a single tabbed High Scores window defaulting to the player's race (`SetRaceLegends`/`SelectRaceTab`).
+- **Mouse-Hover Option Help (`tk/options.tcl`, `tk/birth-options.tcl`):** Added `<Motion>`/`<Leave>` hover handlers (`Motion_Option`/`Leave_Option`) so option descriptions update immediately on mouse-over and restore the selected option on leave.
+- **OAngbandTk `IDX_CLASS` Fix (`src/common/interp1.c`):** Added `|| defined(OANGBANDTK)` to `IDX_CLASS` so `[angband player class]` returns `CLASS_NAME(p_ptr->pclass)` instead of casting `u32b title[10]` to `(char *)` (`"J"`), and added a Multiband-ready race/class/title accessor unification to-do to `PROJECT_PLAN.md`.
+- **KAngbandTk 9/9 Playtest Sign-Off:** Marked all 9 playtest categories (`L`/`B`/`T`/`G`/`D`/`C`/`U`/`S`/`X`) complete for **KAngbandTk** (`2.9.3r2`) in `docs/PLAYTEST_CHECKLIST.md`.
+
 ### Playtest Pass #7 Fixes (ZAngbandTk-2.4.0 9/9 Sign-Off & Wilderness LOS Lighting)
 - **ZAngband-Family & Adam Bolt Wilderness LOS Lighting (All 18 Variants):**
   - Removed legacy terminal `view_special_lite`/`view_granite_lite`/`view_bright_lite`/`view_yellow_lite` guards from `angtk_view_floor()` and `angtk_view_wall()` in `src/common/icon1.c` so `tables.c` `FALSE` defaults in ZAngband-family variants can no longer overwrite `tk/init-other.tcl`'s startup lighting settings and disable LOS dimming after birth/load.

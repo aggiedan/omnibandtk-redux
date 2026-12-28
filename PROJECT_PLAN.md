@@ -277,3 +277,13 @@
 
 ## Phase 5: Packaging, Cross-Platform Polish & 1.0 Release
 - [ ] Standalone release packaging, documentation, and final stability pass → tag **`v1.0.0`**
+
+---
+
+## Backlog / Random To-Dos
+- [ ] **Unify Race/Class/Title Accessors Across `src/common/` (Multiband-Ready Refactor)**
+  - [ ] **Unify `CLASS_NAME(i)` / `RACE_NAME(i)` Table Lookups:** Define unconditional accessors in `src/common/tnb.h` driven by `LDL_STATIC_CLASS_INFO` / `LDL_STATIC_RACE_INFO` to replace variant-name `#ifdef` chains across `interp1.c`, `bind.c`, `file_character.c`, `savefile.c`, `savefile-z.c`, and `borg_ldl_core.h`
+  - [ ] **Zero-Arg Player Attribute Macros:** Define overridable `PLAYER_CLASS_NAME()`, `PLAYER_RACE_NAME()`, and `PLAYER_TITLE()` macros (overridable in `ldl-config.h`) so call sites never touch `p_ptr->pclass` directly — cleanly supporting Multiband `1.1.4` (`p_ptr->pclass[]`, `best_class()`), Sangband, and CthAngband
+  - [ ] **Remove Blind `(char *)` Casts:** Replace blind `(char *)` casts on struct fields with `const char *` / typed inline helpers so `u32b` string-table offset mismatches (like OAngband's `"J"` bug) fail at compile time
+  - [ ] **Guard `mapClass` in Tcl Icon Assignment:** Update `tk/config/adamNN-common` to guard `mapClass([angband player class])` with `[info exists ...]` and a safe fallback (supporting combined multiclass strings like `"War/Mag"`)
+  - [ ] **Add Smoke-Test Assertion:** Extend `scripts/smoke_test.ps1` to verify `[angband player class]` and `[angband player race]` against `[angband info class_name]` / `race_name`

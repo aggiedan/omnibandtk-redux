@@ -160,6 +160,7 @@ proc NSBirthOptions::NSBirthOptions {oop} {
 	Info $oop ignoreChange 0
 	Info $oop current -1
 	Info $oop current2 -1
+	Info $oop hover -1
 
 	trace variable NSOptions($oop,scale,value) w \
 		"NSBirthOptions::EntryTextVarProc $oop"
@@ -285,6 +286,9 @@ proc NSBirthOptions::InitWindow {oop} {
 
 	NSList::OnToggle $tree \
 		"NSBirthOptions::Toggle $oop %T %I %r"
+
+	bind $tree <Motion> "NSBirthOptions::Motion_Option $oop %x %y"
+	bind $tree <Leave> "NSBirthOptions::Leave_Option $oop"
 
 	Info $oop tree $tree
 
@@ -642,6 +646,7 @@ proc NSBirthOptions::SetOptions {oop page} {
 		Info $oop radio [Info $oop page]
 		return
 	}
+	Info $oop hover -1
 
 	set win [Info $oop win]
 	set tree [Info $oop tree]
@@ -1166,6 +1171,50 @@ regexp {([^,]+),?(.*)} $settingSpec ignore keyword subval
 #
 # Results:
 #	What happened.
+
+proc NSBirthOptions::Motion_Option {oop x y} {
+
+	set tree [Info $oop tree]
+	set id [$tree identify $x $y]
+	if {![llength $id] || [lindex $id 0] ne "item"} {
+		if {[Info $oop hover] != -1} {
+			Leave_Option $oop
+		}
+		return
+	}
+	set item [lindex $id 1]
+	set row [NSList::Item2Row $tree $item]
+	if {$row == [Info $oop hover]} return
+	Info $oop hover $row
+
+	set keyword [lindex [Info $oop settings] $row]
+	if {$keyword ne ""} {
+		set win [Info $oop win]
+		$win.statusBar itemconfigure t2 -text $keyword
+		DisplaySettingHelp $oop $keyword
+	}
+
+	return
+}
+
+proc NSBirthOptions::Leave_Option {oop} {
+
+	Info $oop hover -1
+	set win [Info $oop win]
+	set current [Info $oop current]
+	if {$current >= 0} {
+		set keyword [lindex [Info $oop settings] $current]
+		if {$keyword ne ""} {
+			$win.statusBar itemconfigure t2 -text $keyword
+			DisplaySettingHelp $oop $keyword
+			return
+		}
+	}
+	$win.statusBar itemconfigure t2 -text ""
+	$win.frameHelp.text delete 1.0 end
+
+	return
+}
 
 proc NSBirthOptions::DisplaySettingHelp {oop settingSpec} {
 

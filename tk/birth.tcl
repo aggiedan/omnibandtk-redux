@@ -329,6 +329,9 @@ proc NSBirth::NSBirth {oop} {
 		pack forget {*}[winfo children $win.content]
 	}
 	$win configure -width $minx -height $miny
+	if {$minx > 40} {
+		$win.info configure -width [expr {$minx - 20}]
+	}
 	grid propagate $win no
 
 	Info $oop createOnly 0
@@ -416,8 +419,12 @@ proc NSBirth::InitWindow {oop} {
 		-font $font
 
 	set label $win.info
+	set infoWidth [expr {[font measure [Value font,knowledge] "0"] * 60}]
+	if {$infoWidth < 480} {
+		set infoWidth 480
+	}
 	message $label \
-		-width 350
+		-width $infoWidth -anchor w -justify left
 
 	set frame $win.content
 	frame $frame \
@@ -455,9 +462,17 @@ proc NSBirth::InitWindow {oop} {
 	grid $win.prompt \
 		-row 0 -column 0 -rowspan 1 -columnspan 1 -sticky w -padx 5 -pady 5
 	grid $win.info \
-		-row 1 -column 0 -rowspan 1 -columnspan 1 -sticky w -padx 10 -pady 5
+		-row 1 -column 0 -rowspan 1 -columnspan 1 -sticky ew -padx 10 -pady 5
 	grid $win.content \
 		-row 2 -column 0 -rowspan 1 -columnspan 1 -sticky news -padx 10 -pady 5
+	bind $win.content <Configure> [list apply {{lbl w} {
+		if {$w > 200} {
+			set cur [$lbl cget -width]
+			if {abs($w - $cur) > 2} {
+				$lbl configure -width $w
+			}
+		}
+	}} $win.info %w]
 	grid $win.divider1 \
 		-row 3 -column 0 -rowspan 1 -columnspan 1 -sticky ew -padx 10
 	grid $win.buttons \
@@ -1180,7 +1195,7 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 			}
 			append string </ul>
 
-			if {![variant CTHANGBANDTK] && ![variant SANGBANDTK] && ![catch {struct set player_race $r choice} choiceList]} {
+			if {![variant SANGBANDTK] && ![catch {struct set player_race $r choice} choiceList]} {
 			set numClasses [llength [angband info class_name]]
 			set hasRec 0
 			set numRaces [llength [angband info race_name]]
@@ -1470,9 +1485,7 @@ proc NSBirth::InitScreen_Class {oop} {
 # Get class choices for player race
 set race [Info $oop race]
 set r [lsearch -exact [angband info race_name] $race]
-if {[variant CTHANGBANDTK]} {
-	set choice {0 1 2 3 4 5 6 7 8 9 10 11 12}
-} elseif {[variant SANGBANDTK]} {
+if {[variant SANGBANDTK]} {
 	set choice {0}
 } elseif {[catch {struct set player_race $r choice} choice]} {
 	set choice {}
@@ -1483,6 +1496,9 @@ if {[variant CTHANGBANDTK]} {
 
 	set classList [lsort -dictionary [angband info class_name]]
 	set hasRestriction [expr {[llength $choice] < [llength $classList]}]
+	if {$hasRestriction} {
+		$win.info configure -text "[mc D_Class] [mc D_Class_Hint]"
+	}
 	foreach class $classList {
 		set fill ""
 		if {$hasRestriction} {

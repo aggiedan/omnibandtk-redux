@@ -121,6 +121,9 @@ proc NSHighScore::NSHighScore {oop} {
 
 	# Assume we will be called from C
 	Info $oop interactive 1
+	Info $oop raceLegends 0
+	Info $oop raceFilter 0
+	Info $oop raceTabsBuilt 0
 
 	Info $oop selection,item ""
 	Info $oop selection,row -1
@@ -325,6 +328,12 @@ proc NSHighScore::InitWindow {oop} {
 	Info $oop tree $tree
 
 	#
+	# Race Legends Tab Bar (hidden unless showing Race Legends)
+	#
+
+	frame $win.frameRaceTabs -borderwidth 0
+
+	#
 	# Statusbar
 	#
 
@@ -335,18 +344,22 @@ proc NSHighScore::InitWindow {oop} {
 	#
 
 	grid rowconfigure $win 0 -weight 0
-	grid rowconfigure $win 1 -weight 1
-	grid rowconfigure $win 2 -weight 0
+	grid rowconfigure $win 1 -weight 0
+	grid rowconfigure $win 2 -weight 1
+	grid rowconfigure $win 3 -weight 0
 	grid columnconfig $win 0 -weight 1
 
 	if {[Platform windows]} {
 		grid $win.divider1 \
 			-row 0 -column 0 -rowspan 1 -columnspan 1 -sticky ew -pady 2
 	}
+	grid $win.frameRaceTabs \
+		-row 1 -column 0 -rowspan 1 -columnspan 1 -sticky ew -padx 4 -pady 2
+	grid remove $win.frameRaceTabs
 	grid $win.frameList \
-		-row 1 -column 0 -rowspan 1 -columnspan 1 -sticky news
+		-row 2 -column 0 -rowspan 1 -columnspan 1 -sticky news
 	grid $win.statusBar \
-		-row 2 -column 0 -rowspan 1 -columnspan 1 -sticky ew
+		-row 3 -column 0 -rowspan 1 -columnspan 1 -sticky ew
 
 	#
 	# KAngbandTk and ZAngbandTk may show the Highscores Window
@@ -632,6 +645,73 @@ proc NSHighScore::MenuInvoke {oop menuId ident} {
 # Results:
 #	What happened.
 
+proc NSHighScore::SetRaceLegends {oop enable} {
+
+	set win [Info $oop win]
+	set frame $win.frameRaceTabs
+
+	Info $oop raceLegends $enable
+
+	if {!$enable} {
+		grid remove $frame
+		return
+	}
+
+	set raceList [angband info race_name]
+	if {![Info $oop raceTabsBuilt]} {
+		set cols 7
+		set ri 0
+		foreach rname $raceList {
+			set row [expr {$ri / $cols}]
+			set col [expr {$ri % $cols}]
+			::tk::radiobutton $frame.r$ri \
+				-indicatoron 0 \
+				-variable ::NSHighScore($oop,raceTab) \
+				-value $ri \
+				-text $rname \
+				-padx 6 -pady 2 \
+				-borderwidth 1 \
+				-relief raised \
+				-offrelief flat \
+				-overrelief raised \
+				-selectcolor #cde2f7 \
+				-takefocus 0 \
+				-command [list NSHighScore::SelectRaceTab $oop $ri 1]
+			grid $frame.r$ri -row $row -column $col -sticky ew -padx 1 -pady 1
+			grid columnconfigure $frame $col -weight 1
+			incr ri
+		}
+		Info $oop raceTabsBuilt 1
+	}
+
+	grid $frame
+
+	set playerRace [angband player race]
+	set idx [lsearch -exact $raceList $playerRace]
+	if {$idx < 0} {
+		set idx 0
+	}
+	SelectRaceTab $oop $idx 0
+
+	return
+}
+
+proc NSHighScore::SelectRaceTab {oop raceIdx {refresh 0}} {
+
+	set raceList [angband info race_name]
+	set rname [lindex $raceList $raceIdx]
+
+	Info $oop raceFilter $raceIdx
+	set ::NSHighScore($oop,raceTab) $raceIdx
+	wm title [Info $oop win] [format "The Greatest Heroes of All Time (%s)" $rname]
+
+	if {$refresh} {
+		SetList $oop
+	}
+
+	return
+}
+
 proc NSHighScore::DisplayCmd {oop message first} {
 
 	global Angband
@@ -639,6 +719,7 @@ proc NSHighScore::DisplayCmd {oop message first} {
 	switch -- $message {
 		preDisplay {
 			if {![Info $oop interactive]} {
+				SetRaceLegends $oop 0
 				wm title [Info $oop win] [format [mc "%s Hall of Fame"] $Angband(name)]
 			}
 			SetList $oop
@@ -966,6 +1047,13 @@ proc NSHighScore::GetTheScores {oop} {
 		set predict 1
 	}
 
+	set raceLegends [Info $oop raceLegends]
+	if {$raceLegends} {
+		set raceIdx [Info $oop raceFilter]
+		set playerRaceIdx [lsearch -exact [angband info race_name] [angband player race]]
+		set predict [expr {$raceIdx == $playerRaceIdx}]
+	}
+
 	# Build the filename
 	set buf [Path lib apex scores.raw]
 
@@ -973,7 +1061,12 @@ proc NSHighScore::GetTheScores {oop} {
 	if {[file exists $buf]} {
 
 		# Read the high scores
-		foreach score [angband highscore find -tester yes] {
+		if {$raceLegends} {
+			set found [angband highscore find -race [Info $oop raceFilter]]
+		} else {
+			set found [angband highscore find -tester yes]
+		}
+		foreach score $found {
 
 			angband highscore info $score highscore
 			set highscore(_index) $score

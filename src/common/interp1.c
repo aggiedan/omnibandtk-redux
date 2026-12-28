@@ -2120,7 +2120,7 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		}
 
 		case IDX_CLASS: /* class */
-#if defined(ANGBANDTK) || defined(KANGBANDTK)
+#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 			StaticResult(interp, (char *) CLASS_NAME(p_ptr->pclass));
 #else
 			StaticResult(interp, (char *) cp_ptr->title);

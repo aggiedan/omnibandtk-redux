@@ -49,6 +49,8 @@ if {[variant OANGBANDTK]} {
 		"Your character's class is like his\
 		or her profession. Each class has special abilities and \
 		weaknesses that make playing them a different challenge."
+::msgcat::mcset $loc D_Class_Hint \
+		"Highlighted classes are recommended for your race; dimmed classes are still playable but intended for experienced players."
 
 #Plot
 ::msgcat::mcset $loc "Choose a plot"
