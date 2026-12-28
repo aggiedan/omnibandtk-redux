@@ -3369,3 +3369,14 @@ fixed post-death Character Record / High Scores hang in AngbandTk-2.8.3,
 GumbandTk, and SangbandTk; updated porting docs and marked AngbandTk-2.8.3 9/9
 playtested in docs/PLAYTEST_CHECKLIST.md.
 .stop
+
+.date Sun Dec 27 21:10:00 -0600 2026
+.type fix
+Playtest Pass #7 fixes & ZAngbandTk-2.4.0 9/9 playtest sign-off: removed legacy
+terminal view_*_lite guards from angtk_view_floor() and angtk_view_wall() in
+src/common/icon1.c so ZAngband-family tables.c FALSE defaults cannot disable Tk
+LOS lighting after birth/load; enabled icon dark feature across all
+[icon count feature] icons in tk/config/adamNN.cfg and asciiNN+adam.cfg so
+wilderness grass/dirt/mountain/water tiles dim properly out of LOS; marked
+ZAngbandTk-2.4.0 9/9 playtested in docs/PLAYTEST_CHECKLIST.md.
+.stop

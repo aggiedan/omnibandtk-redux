@@ -97,54 +97,38 @@ void startup_log(char *fmt, ...)
  */
 void angtk_view_floor(int y, int x, int info, int torch)
 {
-	/* Special lighting effects */
-	if (view_special_lite)
+	/* Handle "blind" */
+	if (p_ptr->blind)
 	{
-		/* Handle "blind" */
-		if (p_ptr->blind)
-		{
-			/* Use "dark gray" */
-			g_grid[y][x].dark = GRID_LITE_DARK;
-		}
+		/* Use "dark gray" */
+		g_grid[y][x].dark = GRID_LITE_DARK;
+	}
 
-		/* Handle "seen" grids */
+	/* Handle "seen" grids */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
-		else if (info & (CAVE_SEEN))
+	else if (info & (CAVE_SEEN))
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
-		else if (info & (CAVE_VIEW))
+	else if (info & (CAVE_VIEW))
 #endif /* ZANGBANDTK */
+	{
+		/* Only lit by "torch" lite */
+		if (torch)
 		{
-			/* Only lit by "torch" lite */
-			if (view_yellow_lite && torch)
-			{
-				/* Use "yellow" */
-				g_grid[y][x].dark = GRID_LITE_TORCH;
-			}
-
-			else
-			{
-				g_grid[y][x].dark = GRID_LITE_NORMAL;
-			}
+			/* Use "yellow" */
+			g_grid[y][x].dark = GRID_LITE_TORCH;
 		}
-
-		/* Handle "dark" grids */
-		else if (!(info & (CAVE_GLOW)))
+		else
 		{
-			/* Use "dark gray" */
-			g_grid[y][x].dark = GRID_LITE_DARK;
-		}
-
-		/* Handle "view_bright_lite" */
-		else if (view_bright_lite)
-		{
-			/* Use "gray" */
-			g_grid[y][x].dark = GRID_LITE_DARK;
+			g_grid[y][x].dark = GRID_LITE_NORMAL;
 		}
 	}
+
+	/* Handle "dark" or out-of-LOS grids */
 	else
 	{
-		g_grid[y][x].dark = GRID_LITE_TORCH;
+		/* Use "dark gray" */
+		g_grid[y][x].dark = GRID_LITE_DARK;
 	}
 }
 
@@ -153,45 +137,36 @@ void angtk_view_floor(int y, int x, int info, int torch)
  */
 void angtk_view_wall(int y, int x, int info, int torch)
 {
-	/* Special lighting effects (walls only) */
-	if (view_granite_lite)
+	/* Handle "blind" */
+	if (p_ptr->blind)
 	{
-		/* Handle "blind" */
-		if (p_ptr->blind)
-		{
-			/* Use "dark gray" */
-			g_grid[y][x].dark = GRID_LITE_DARK;
-		}
+		/* Use "dark gray" */
+		g_grid[y][x].dark = GRID_LITE_DARK;
+	}
 
-		/* Handle "seen" grids */
+	/* Handle "seen" grids */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
-		else if (info & (CAVE_SEEN))
+	else if (info & (CAVE_SEEN))
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
-		else if (info & (CAVE_VIEW))
+	else if (info & (CAVE_VIEW))
 #endif /* ZANGBANDTK */
+	{
+		if (torch)
 		{
-			if (view_yellow_lite && torch)
-			{
-				g_grid[y][x].dark = GRID_LITE_TORCH;
-			}
-
-			else
-			{
-				g_grid[y][x].dark = GRID_LITE_NORMAL;
-			}
+			g_grid[y][x].dark = GRID_LITE_TORCH;
 		}
-
-		/* Handle "view_bright_lite" */
-		else if (view_bright_lite)
+		else
 		{
-			/* Use "gray" */
-			g_grid[y][x].dark = GRID_LITE_DARK;
+			g_grid[y][x].dark = GRID_LITE_NORMAL;
 		}
 	}
+
+	/* Out-of-LOS walls */
 	else
 	{
-		g_grid[y][x].dark = GRID_LITE_TORCH;
+		/* Use "gray" */
+		g_grid[y][x].dark = GRID_LITE_DARK;
 	}
 }
 

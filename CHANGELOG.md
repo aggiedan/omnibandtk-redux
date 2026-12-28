@@ -5,6 +5,12 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Playtest Pass #7 Fixes (ZAngbandTk-2.4.0 9/9 Sign-Off & Wilderness LOS Lighting)
+- **ZAngband-Family & Adam Bolt Wilderness LOS Lighting (All 18 Variants):**
+  - Removed legacy terminal `view_special_lite`/`view_granite_lite`/`view_bright_lite`/`view_yellow_lite` guards from `angtk_view_floor()` and `angtk_view_wall()` in `src/common/icon1.c` so `tables.c` `FALSE` defaults in ZAngband-family variants can no longer overwrite `tk/init-other.tcl`'s startup lighting settings and disable LOS dimming after birth/load.
+  - Updated `tk/config/adamNN.cfg` and `tk/config/asciiNN+adam.cfg` to enable `icon dark feature` across all `1 .. [icon count feature]-1` icons (previously `adamNN.cfg` omitted ZAngband wilderness terrain icons such as Dirt `33`, Mountain `55`, Grass `56`, and Water/Lava `42..65`).
+- **ZAngbandTk-2.4.0 9/9 Playtest Sign-Off:** Marked all 9 playtest categories (`L`/`B`/`T`/`G`/`D`/`C`/`U`/`S`/`X`) complete for **ZAngbandTk-2.4.0** (`2.4.0r7`) in `docs/PLAYTEST_CHECKLIST.md`.
+
 ### Playtest Pass #6 Fixes (AngbandTk-2.8.3 9/9 Sign-Off, Authentic Options Filter, Town Bounds & Savefile Depth)
 - **Choose Variant Picker Deduplication (`tk/boot.tcl`):** Stripped redundant `-<version>` suffixes from picker labels when already prefixed in `version.txt` (e.g., `AngbandTk-2.9.3` displays as `AngbandTk (2.9.3r1)` while keeping exact folder names internally).
 - **`22×66` Town Bounds & Illumination (4 Variants):** Ported Tim Baker's `(0, 0)` `22×66` town bounds (`build_store()`, `town_gen_hack()`, `town_gen()`, `generate_cave()`) and `town_illuminate()` `FEAT_PERM_SOLID` darkening to `AngbandTk-2.8.3`, `AnimebandTk`, `EasybandTk`, and `PsiAngbandTk` (fixing the `66×198` sea of permanent walls around town), and fixed the swapped `SCREEN_WID`/`SCREEN_HGT` fallback in `src/common/interp1.c`.
