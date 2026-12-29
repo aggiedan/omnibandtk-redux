@@ -267,6 +267,9 @@ static void prt_shape(void)
 {
 	char *shapedesc = "";
 
+	Bind_Status(KEYWORD_STATUS_SHAPE + 1); /* TNB */
+	if (character_dungeon) lite_spot(p_ptr->py, p_ptr->px); /* TNB */
+
 	switch (p_ptr->schange)
 	{
 		case SHAPE_MOUSE:
@@ -853,6 +856,8 @@ static void prt_blank(void)
  */
 static void health_redraw(void)
 {
+	Bind_Track(KEYWORD_TRACK_HEALTH + 1, p_ptr->health_who, 0, 0); /* TNB */
+
 	/* Not tracking */
 	if (!p_ptr->health_who)
 	{
@@ -2051,6 +2056,17 @@ static void calc_torch(void)
 	/* Notice changes in the "lite radius" */
 	if (p_ptr->old_lite != p_ptr->cur_lite)
 	{
+#if 1 /* TNB */
+		int y, x, r = MAX(p_ptr->old_lite, p_ptr->cur_lite);
+		for (y = p_ptr->py - r; y <= p_ptr->py + r; y++)
+		{
+			for (x = p_ptr->px - r; x <= p_ptr->px + r; x++)
+			{
+				if (in_bounds(y, x)) angtk_wipe_spot(y, x);
+			}
+		}
+#endif /* TNB */
+
 		/* Update the visuals */
 		p_ptr->update |= (PU_UPDATE_VIEW | PU_MONSTERS);
 

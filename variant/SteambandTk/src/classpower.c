@@ -53,6 +53,13 @@
  */
  
 #include "angband.h"
+
+extern void steam_info_begin_cols(cptr cols_spec);
+extern void steam_info_add_row(char key, int ncols, ...);
+extern void steam_info_show(cptr title);
+extern void steam_hide_term_info(void);
+extern void steam_choice_show(cptr title);
+extern void steam_choice_hide(void);
  
 mind_power mind_powers[10] =
 {
@@ -874,6 +881,29 @@ static int get_class_power(int *sn, int *chnc)
 	/* Build a prompt (accept all spells) */
 	(void)strnfmt(out_val, 78, "(%^ss %c-%c, *=List, @=by name, ESC=exit) Use which? ",
 			p, I2A(0), I2A(num));
+
+	/* Show class powers in Choice window */
+	{
+		int ci, cj = 0;
+		steam_info_begin_cols("{Ability left}");
+		for (ci = 0; ci < MAX_CLASS_POWERS; ci++)
+		{
+			if (ci == CLASS_POWER_BREAK_ONE || ci == CLASS_POWER_BREAK_TWO)
+				cj++;
+			if (mind_ptr->info[ci].min_lev > p_ptr->skills[skill[cj]].skill_rank)
+				continue;
+			mindcraft_info(comment, use_mind, ci);
+			steam_info_add_row(I2A(ci), 1,
+				format("%s (Rank %d, SP %d, Fail %d%%%s)",
+					mind_ptr->info[ci].name,
+					mind_ptr->info[ci].min_lev,
+					mind_ptr->info[ci].mana_cost,
+					chance[ci],
+					comment));
+		}
+		steam_choice_show("Class Powers");
+	}
+
 	/* Get a spell from the user */
 	while (!flag && get_com(out_val, &choice))
 	{
@@ -897,6 +927,7 @@ static int get_class_power(int *sn, int *chnc)
 				put_str("Name", y, x + 4);
 
 				put_str(format("Rank   SP Fail Info"), y, x + 34);
+				steam_info_begin_cols("{Name left} {Rank right} {SP right} {Fail right} {Info left}");
 			
 				j = 0;
 				for (i = 0; i < MAX_CLASS_POWERS; i++)
@@ -921,12 +952,17 @@ static int get_class_power(int *sn, int *chnc)
 						      spell.name, spell.min_lev, spell.mana_cost,
 						      chance[i], comment));
 					prt(psi_desc, y + num2, x + 3);
-					
-					 
+					steam_info_add_row(I2A(i), 5,
+						spell.name,
+						format("%d", spell.min_lev),
+						format("%d", spell.mana_cost),
+						format("%d%%", chance[i]),
+						comment);
 				}
 
 				/* Clear the bottom line */
 				prt("", y + num2 + 1, x);
+				steam_info_show("Class Powers");
 
 			}
 
@@ -938,6 +974,7 @@ static int get_class_power(int *sn, int *chnc)
 
 				/* Restore the screen */
 				screen_load();
+				steam_hide_term_info();
 			}
 
 			/* Redo asking */
@@ -950,7 +987,12 @@ static int get_class_power(int *sn, int *chnc)
 			strcpy(buf, " ");
 			if (!get_string(format("Which %s? ", p), buf, 79))
 			{
-				if (redraw) screen_load();
+				steam_choice_hide();
+				if (redraw)
+				{
+					screen_load();
+					steam_hide_term_info();
+				}
 				return FALSE;
 			}
 
@@ -970,7 +1012,12 @@ static int get_class_power(int *sn, int *chnc)
 				else
 				{
 					msg_print(format("Unknown %s!", p));
-					if (redraw) screen_load();
+					steam_choice_hide();
+					if (redraw)
+					{
+						screen_load();
+						steam_hide_term_info();
+					}
 					return FALSE;
 				}
 			}
@@ -1023,8 +1070,14 @@ static int get_class_power(int *sn, int *chnc)
 		flag = TRUE;
 	}
 
+	steam_choice_hide();
+
 	/* Restore the screen */
-	if (redraw) screen_load();
+	if (redraw)
+	{
+		screen_load();
+		steam_hide_term_info();
+	}
 
 	/* Show choices */
 	/* Update */

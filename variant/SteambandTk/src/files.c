@@ -4397,8 +4397,10 @@ static errr enter_score(void)
 	/* Wizard-mode pre-empts scoring */
 	if (p_ptr->noscore & 0x000F)
 	{
+#if 0 /* TNB - game windows are already closed after tomb; message_flush() deadlocks inkey() */
 		msg_print("Score not registered for wizards.");
 		message_flush();
+#endif
 		score_idx = -1;
 		return (0);
 	}
@@ -4410,8 +4412,10 @@ static errr enter_score(void)
 	/* Borg-mode pre-empts scoring */
 	if (p_ptr->noscore & 0x00F0)
 	{
+#if 0 /* TNB - game windows are already closed after tomb; message_flush() deadlocks inkey() */
 		msg_print("Score not registered for borgs.");
 		message_flush();
+#endif
 		score_idx = -1;
 		return (0);
 	}
@@ -4424,8 +4428,10 @@ static errr enter_score(void)
 	{
 		if (!op_ptr->opt[j]) continue;
 
+#if 0 /* TNB - game windows are already closed after tomb; message_flush() deadlocks inkey() */
 		msg_print("Score not registered for cheaters.");
 		message_flush();
+#endif
 		score_idx = -1;
 		return (0);
 	}
@@ -4435,8 +4441,10 @@ static errr enter_score(void)
 	/* Hack -- Interupted */
 	if (!p_ptr->total_winner && streq(p_ptr->died_from, "Interrupting"))
 	{
+#if 0 /* TNB - game windows are already closed after tomb; message_flush() deadlocks inkey() */
 		msg_print("Score not registered due to interruption.");
 		message_flush();
+#endif
 		score_idx = -1;
 		return (0);
 	}
@@ -4444,8 +4452,10 @@ static errr enter_score(void)
 	/* Hack -- Quitter */
 	if (!p_ptr->total_winner && streq(p_ptr->died_from, "Quitting"))
 	{
+#if 0 /* TNB - game windows are already closed after tomb; message_flush() deadlocks inkey() */
 		msg_print("Score not registered due to quitting.");
 		message_flush();
+#endif
 		score_idx = -1;
 		return (0);
 	}

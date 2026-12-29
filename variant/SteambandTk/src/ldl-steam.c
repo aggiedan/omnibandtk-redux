@@ -2,6 +2,8 @@
 /* Purpose: OmnibandTk adapter glue for Steamband 0.4.1 */
 
 #define LDL_SOUND_C
+#include <stdarg.h>
+#include <tcl.h>
 #include "angband.h"
 #include "tnb.h"
 
@@ -183,4 +185,97 @@ void ldl_steam_abilities(int out[8])
 	out[5] = xsrh;
 	out[6] = xdis;
 	out[7] = xdev;
+}
+
+/*
+ * Structured info / Choice-window helpers for Steamband power lists
+ * (mirrors CthAngbandTk's ldl-cth.c cth_choice / info bridge).
+ */
+static Tcl_DString steam_info_ds;
+static Tcl_DString steam_info_cols_ds;
+static int steam_info_active = 0;
+
+void steam_info_begin_cols(cptr cols_spec)
+{
+	if (steam_info_active)
+	{
+		Tcl_DStringFree(&steam_info_ds);
+		Tcl_DStringFree(&steam_info_cols_ds);
+	}
+	Tcl_DStringInit(&steam_info_ds);
+	Tcl_DStringInit(&steam_info_cols_ds);
+	if (cols_spec && cols_spec[0])
+		Tcl_DStringAppend(&steam_info_cols_ds, cols_spec, -1);
+	steam_info_active = 1;
+}
+
+void steam_info_add_row(char key, int ncols, ...)
+{
+	va_list ap;
+	char keybuf[2];
+	int i;
+
+	if (!steam_info_active) return;
+
+	keybuf[0] = key;
+	keybuf[1] = '\0';
+
+	Tcl_DStringStartSublist(&steam_info_ds);
+	Tcl_DStringAppendElement(&steam_info_ds, keybuf);
+	va_start(ap, ncols);
+	for (i = 0; i < ncols; i++)
+	{
+		cptr val = va_arg(ap, cptr);
+		Tcl_DStringAppendElement(&steam_info_ds, val ? val : "");
+	}
+	va_end(ap);
+	Tcl_DStringEndSublist(&steam_info_ds);
+}
+
+void steam_info_show(cptr title)
+{
+	if (!steam_info_active) return;
+	if (Tcl_DStringLength(&steam_info_cols_ds) > 0)
+	{
+		angtk_eval("angband_display", "info", "show", (char *)title,
+			Tcl_DStringValue(&steam_info_ds),
+			Tcl_DStringValue(&steam_info_cols_ds), NULL);
+	}
+	else
+	{
+		angtk_eval("angband_display", "info", "show", (char *)title,
+			Tcl_DStringValue(&steam_info_ds), NULL);
+	}
+	Tcl_DStringFree(&steam_info_ds);
+	Tcl_DStringFree(&steam_info_cols_ds);
+	steam_info_active = 0;
+}
+
+void steam_hide_term_info(void)
+{
+	angtk_eval("angband_display", "info", "hide", NULL);
+}
+
+void steam_choice_show(cptr title)
+{
+	if (!steam_info_active) return;
+	if (Tcl_DStringLength(&steam_info_cols_ds) > 0)
+	{
+		angtk_eval("angband_display", "cth_choice", "show", (char *)title,
+			Tcl_DStringValue(&steam_info_ds),
+			Tcl_DStringValue(&steam_info_cols_ds), NULL);
+	}
+	else
+	{
+		angtk_eval("angband_display", "cth_choice", "show", (char *)title,
+			Tcl_DStringValue(&steam_info_ds), NULL);
+	}
+	Tcl_DStringFree(&steam_info_ds);
+	Tcl_DStringFree(&steam_info_cols_ds);
+	steam_info_active = 0;
+}
+
+void steam_choice_hide(void)
+{
+	angtk_eval("angband_display", "cth_choice", "hide", NULL);
 }

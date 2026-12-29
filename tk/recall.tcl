@@ -121,6 +121,14 @@ proc NSRecall::NSRecall {oop} {
 	}
 	qeconfigure NSRecall <Track-race> -active no
 
+	if {[variant OANGBANDTK]} {
+		qebind NSRecall <Status-shape> {
+			NSRecall::RecallShape
+		}
+		qeconfigure NSRecall <Status-shape> -active no
+		Info $oop lastShape 0
+	}
+
 	qebind NSRecall <IconCfg> \
 		"NSRecall::IconCfg $oop"
 
@@ -432,11 +440,13 @@ proc NSRecall::DisplayCmd {oop message first args} {
 			qeconfigure NSRecall <Choose> \
 				-active [expr {![Value choicewindow,show]}]
 			qeconfigure NSRecall <Track-race> -active yes
+			if {[variant OANGBANDTK]} { qeconfigure NSRecall <Status-shape> -active yes }
 			Value recall,show 1
 		}
 		postWithdraw {
 			qeconfigure NSRecall <Choose> -active no
 			qeconfigure NSRecall <Track-race> -active no
+			if {[variant OANGBANDTK]} { qeconfigure NSRecall <Status-shape> -active no }
 			SetHook $oop ""
 			Value recall,show 0
 		}
@@ -3294,5 +3304,53 @@ proc NSRecall::IconCfg {oop} {
 
 	Configure $oop
 
+	return
+}
+
+# NSRecall::RecallShape --
+#
+#	Display a description of the current OAngbandTk shapechange in the
+#	Recall Window whenever the player shifts into a non-normal form.
+#
+proc NSRecall::RecallShape {} {
+
+	if {![variant OANGBANDTK]} return
+
+	set oop [Global recall,oop]
+	set schange [struct set player_type 0 schange]
+	set prev [Info $oop lastShape]
+	Info $oop lastShape $schange
+
+	if {$schange == 0 || $schange == $prev} return
+
+	set shapeName [lindex [angband info shape_name] $schange]
+	if {$shapeName eq ""} { set shapeName "Shape $schange" }
+	set lev [angband player lev]
+
+	if {$schange == 11} {
+		set strBonus [expr {1 + ($lev >= 10) + ($lev >= 40)}]
+		set conBonus [expr {($lev >= 20) + ($lev >= 30)}]
+		set acBonus  [expr {5 + ($lev >= 30 ? 10 : 0)}]
+		set hitBonus [expr {5 + ($lev >= 40 ? 5 : 0)}]
+		set damBonus [expr {($lev >= 10 ? 5 : 0) + ($lev >= 20 ? 5 : 0)}]
+
+		set statParts [list "STR +$strBonus"]
+		if {$conBonus > 0} { lappend statParts "CON +$conBonus" }
+		lappend statParts "INT -1" "CHR -1"
+
+		set combatParts [list "AC +$acBonus" "To-Hit +$hitBonus"]
+		if {$damBonus > 0} { lappend combatParts "To-Dam +$damBonus" }
+
+		set text "You assume the form of a bear. Your equipment merges into your body.\n\n"
+		append text "Current Bonuses (Level $lev): [join $statParts {, }]; [join $combatParts {, }].\n"
+		append text "Scaling: +1 STR & +5 Dam at L10; +1 CON & +5 Dam at L20; +1 CON & +10 AC at L30; +1 STR & +5 Hit at L40.\n"
+		append text "Penalties: Magic Device skill halved; Shooting & Throwing -30; Max Mana reduced to 2/3. Cannot wield/remove equipment or set traps.\n"
+		append text "Press ']' again to return to normal form."
+	} else {
+		set text "You assume the form of a [string tolower $shapeName]. Your equipment merges into your body.\n\n"
+		append text "Restrictions: Max Mana reduced to 2/3; cannot wield/remove equipment or set traps. Press ']' to return to normal form."
+	}
+
+	SetText $oop [angband player icon] [Value TERM_L_UMBER] "Shapechange: $shapeName" $text
 	return
 }

@@ -3266,7 +3266,9 @@ bool askfor_aux(char *buf, int len)
 	Term_erase(x, y, len);
 	Term_putstr(x, y, -1, TERM_YELLOW, buf);
 #if 1 /* TNB */
-	prompt_open(buf);
+	g_prompt_attr = TERM_YELLOW;
+	prompt_update(buf);
+	g_prompt_attr = TERM_WHITE;
 #endif /* TNB */
 
 	/* Process input */
@@ -3328,9 +3330,6 @@ bool askfor_aux(char *buf, int len)
 #endif /* TNB */
 	}
 
-#if 1 /* TNB */
-	prompt_erase();
-#endif /* TNB */
 	/* Done */
 	return (ch != ESCAPE);
 }
@@ -3353,12 +3352,18 @@ bool get_string(cptr prompt, char *buf, int len)
 
 	/* Display prompt */
 	prt(prompt, 0, 0);
+#if 1 /* TNB */
+	prompt_open(prompt);
+#endif /* TNB */
 
 	/* Ask the user for a string */
 	res = askfor_aux(buf, len);
 
 	/* Clear prompt */
 	prt("", 0, 0);
+#if 1 /* TNB */
+	prompt_erase();
+#endif /* TNB */
 
 	/* Result */
 	return (res);

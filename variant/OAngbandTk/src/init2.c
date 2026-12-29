@@ -4365,7 +4365,7 @@ static errr init_other(void)
 	}
 
 	/* Initialize the delay_factor */
-	op_ptr->delay_factor = 1;
+	op_ptr->delay_factor = 4;
 
 	/*** Pre-allocate space for the "format()" buffer ***/
 

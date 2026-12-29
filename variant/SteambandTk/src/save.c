@@ -1905,7 +1905,33 @@ bool load_player(void)
 
 			/* Forget turns */
 			turn = old_turn = 0;
-			
+
+			/* Clear ancestor quests so rebirth starts fresh */
+			{
+				int qi;
+				for (qi = 0; qi < z_info->q_max; qi++)
+				{
+					if ((q_info[qi].type == QUEST_FIXED) || (q_info[qi].type == QUEST_FIXED_U))
+					{
+						q_info[qi].active_level = q_info[qi].base_level;
+						q_info[qi].cur_num = 0;
+						q_info[qi].started = FALSE;
+					}
+					else
+					{
+						q_info[qi].type = 0;
+						q_info[qi].active_level = 0;
+						q_info[qi].base_level = 0;
+						q_info[qi].reward = 0;
+						q_info[qi].mon_idx = 0;
+						q_info[qi].cur_num = 0;
+						q_info[qi].max_num = 0;
+						q_info[qi].started = FALSE;
+					}
+				}
+				p_ptr->cur_quest = 0;
+			}
+
 			/* A character once existed on this savefile */
 			character_existed = TRUE;
 

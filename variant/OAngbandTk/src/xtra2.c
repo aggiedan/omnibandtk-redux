@@ -2731,8 +2731,20 @@ bool change_panel(int dy, int dx)
 
 	if (!p_ptr->depth)
 	{
-		x = 65 - wid / 2;
-		y = 75 - hgt / 2;
+#if 1 /* TNB */
+		if ((g_cave_hgt < DUNGEON_HGT) || (g_cave_wid < DUNGEON_WID))
+		{
+			if (y > g_cave_hgt - hgt) y = g_cave_hgt - hgt;
+			if (y < 0) y = 0;
+			if (x > g_cave_wid - wid) x = g_cave_wid - wid;
+			if (x < 0) x = 0;
+		}
+		else
+#endif /* TNB */
+		{
+			x = DUNGEON_WID / 3;
+			y = DUNGEON_HGT / 3;
+		}
 	}
 
 	/* Handle "changes" */
@@ -2792,8 +2804,28 @@ void verify_panel(void)
 	/* Hack - in town  */
 	if (!p_ptr->depth)
 	{
-		prow_min = DUNGEON_HGT/3;
-		pcol_min = DUNGEON_WID/3;
+#if 1 /* TNB */
+		if ((g_cave_hgt < DUNGEON_HGT) || (g_cave_wid < DUNGEON_WID))
+		{
+			max_prow_min = g_cave_hgt - hgt;
+			max_pcol_min = g_cave_wid - wid;
+			if (max_prow_min < 0) max_prow_min = 0;
+			if (max_pcol_min < 0) max_pcol_min = 0;
+
+			prow_min = y - hgt / 2;
+			if (prow_min < 0) prow_min = 0;
+			else if (prow_min > max_prow_min) prow_min = max_prow_min;
+
+			pcol_min = x - wid / 2;
+			if (pcol_min < 0) pcol_min = 0;
+			else if (pcol_min > max_pcol_min) pcol_min = max_pcol_min;
+		}
+		else
+#endif /* TNB */
+		{
+			prow_min = DUNGEON_HGT/3;
+			pcol_min = DUNGEON_WID/3;
+		}
 	}
 
 	else
@@ -3594,8 +3626,8 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 			/* Display a message */
 			sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
 			prt(out_val, 0, 0);
-			move_cursor_relative(y, x);
 			inkey_flags = INKEY_TARGET; /* TNB */
+			move_cursor_relative(y, x);
 			query = inkey();
 			inkey_flags = 0; /* TNB */
 
@@ -3668,10 +3700,10 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 						prt(out_val, 0, 0);
 
 						/* Place cursor */
+						inkey_flags = INKEY_TARGET; /* TNB */
 						move_cursor_relative(y, x);
 
 						/* Command */
-						inkey_flags = INKEY_TARGET; /* TNB */
 						query = inkey();
 						inkey_flags = 0; /* TNB */
 					}
@@ -3718,8 +3750,8 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 					/* Describe the object */
 					sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
 					prt(out_val, 0, 0);
-					move_cursor_relative(y, x);
 					inkey_flags = INKEY_TARGET; /* TNB */
+					move_cursor_relative(y, x);
 					query = inkey();
 					inkey_flags = 0; /* TNB */
 
@@ -3778,10 +3810,10 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 				}
 
 				prt(out_val, 0, 0);
+				inkey_flags = INKEY_TARGET; /* TNB */
 				move_cursor_relative(y, x);
 
 				/* Command */
-				inkey_flags = INKEY_TARGET; /* TNB */
 				query = inkey();
 				inkey_flags = 0; /* TNB */
 
@@ -3799,12 +3831,15 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 
 					/* Prompt */
 					prt("Hit any key to continue", 0, 0);
+					prompt_print("Hit any key to continue"); /* TNB */
 
 					/* Wait */
 					(void) inkey();
 
 					/* Load screen */
 					screen_load();
+					prompt_erase(); /* TNB */
+					angtk_eval("angband_display", "floor", "hide", NULL); /* TNB */
 				}
 				else
 				{
@@ -3843,8 +3878,8 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 				/* Describe the object */
 				sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, o_name, info);
 				prt(out_val, 0, 0);
-				move_cursor_relative(y, x);
 				inkey_flags = INKEY_TARGET; /* TNB */
+				move_cursor_relative(y, x);
 				query = inkey();
 				inkey_flags = 0; /* TNB */
 
@@ -3908,8 +3943,8 @@ static int target_set_interactive_aux(int y, int x, int mode, cptr info)
 			/* Display a message */
 			sprintf(out_val, "%s%s%s%s [%s]", s1, s2, s3, name, info);
 			prt(out_val, 0, 0);
-			move_cursor_relative(y, x);
 			inkey_flags = INKEY_TARGET; /* TNB */
+			move_cursor_relative(y, x);
 			query = inkey();
 			inkey_flags = 0; /* TNB */
 
@@ -4131,6 +4166,9 @@ bool target_set_interactive(int mode)
 		flag = FALSE;
 		mode &= ~TARGET_GRID;
 	}
+
+	/* Ensure panel bounds are current (e.g. after TNB town vault load) */
+	verify_panel();
 
 	/* Prepare the "temp" array */
 	target_set_interactive_prepare(mode);

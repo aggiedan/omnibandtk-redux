@@ -283,6 +283,14 @@ if {[variant OANGBANDTK]} {
 	for {set i 1} {$i < [assign count character]} {incr i} {
 		assign set character $i $assign
 	}
+	# SHAPE_BEAR (11): Bear/beast icon (monster2 40 in dg32)
+	if {[assign count character] > 11} {
+		if {[lsearch -exact [icon gettypes] monster2] != -1 && [icon count monster2] > 40} {
+			assign set character 11 "icon monster2 40"
+		} elseif {[lsearch -exact [icon gettypes] adam] != -1 && [icon count adam] > 754} {
+			assign set character 11 "icon adam 754"
+		}
+	}
 
 # OANGBANDTK
 }

@@ -1300,6 +1300,11 @@ void note_spot(int y, int x)
 				c_ptr->info |= (CAVE_MARK);
 			}
 		}
+
+		if (c_ptr->info & (CAVE_MARK))
+		{
+			angtk_feat_known(y, x); /* TNB */
+		}
 	}
 }
 

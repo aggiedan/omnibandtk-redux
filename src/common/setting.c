@@ -725,6 +725,10 @@ void settings_init(void)
 	}
 #endif /* LDL_OPT_STYLE */
 
+	/* Default base delay factor to 4 across all variants for new characters
+	 * (existing savefiles overwrite this when loaded by load_player()). */
+	op_ptr_delay_factor = 4;
+
 	setting.name = "delay_factor";
 	setting.desc = "Base delay factor";
 	setting.proc = SettingProc_delay_factor;

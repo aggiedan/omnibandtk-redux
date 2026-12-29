@@ -2872,7 +2872,11 @@ bool askfor_aux(char *buf, size_t len)
 	/* Display the default answer */
 	Term_erase(x, y, (int)len);
 	Term_putstr(x, y, -1, TERM_YELLOW, buf);
-	prompt_open(buf); /* TNB */
+#if 1 /* TNB */
+	g_prompt_attr = TERM_YELLOW;
+	prompt_update(buf);
+	g_prompt_attr = TERM_WHITE;
+#endif
 
 	/* Process input */
 	while (!done)
@@ -2931,7 +2935,6 @@ bool askfor_aux(char *buf, size_t len)
 		prompt_update(buf); /* TNB */
 	}
 
-	prompt_erase(); /* TNB */
 	/* Done */
 	return (ch != ESCAPE);
 }
@@ -2953,12 +2956,14 @@ bool get_string(cptr prompt, char *buf, size_t len)
 
 	/* Display prompt */
 	prt(prompt, 0, 0);
+	prompt_open(prompt); /* TNB */
 
 	/* Ask the user for a string */
 	res = askfor_aux(buf, len);
 
 	/* Clear prompt */
 	prt("", 0, 0);
+	prompt_erase(); /* TNB */
 
 	/* Result */
 	return (res);

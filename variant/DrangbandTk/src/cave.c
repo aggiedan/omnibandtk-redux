@@ -972,7 +972,11 @@ void move_cursor_relative(int y, int x)
     unsigned ky, kx;
     unsigned vy, vx;
 
-    Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x); /* TNB */
+    if (character_generated && (inkey_flags == INKEY_TARGET) && in_bounds(y, x))
+    {
+        Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x); /* TNB */
+        Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x); /* TNB */
+    }
 
     /* Location relative to panel */
     ky = (unsigned)(y - p_ptr->wy);
@@ -1105,6 +1109,7 @@ void note_spot(int y, int x)
             {
                 /* Memorize */
                 cave_info[y][x] |= (CAVE_MARK);
+                angtk_feat_known(y, x); /* TNB */
             }
         }
 
@@ -1113,6 +1118,7 @@ void note_spot(int y, int x)
         {
             /* Memorize */
             cave_info[y][x] |= (CAVE_MARK);
+            angtk_feat_known(y, x); /* TNB */
         }
     }
 }

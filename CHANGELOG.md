@@ -5,6 +5,27 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+### Playtest Pass #9 Fixes (OAngbandTk 9/9 Sign-Off, Choose Variant Description Pane, SteambandTk Polish & Cross-Variant Fixes)
+- **Choose Variant Description Pane & Playtested Filter (`tk/boot.tcl`, `PROJECT_PLAN.md`):**
+  - Expanded the `Boot::ChooseVariant` launcher into a resizable side-by-side layout with a clean left variant list (no `Tk` suffix, no `rN` release suffix, untested variants dimmed in grey) and a read-only right description pane updating on hover and selection.
+  - Added gameplay-focused summaries, **Key Features**, upstream **Released** dates, **Lineage** blurbs (omitted for Vanilla Angband and duplicate newer versions), colored Playtested/Untested status, and a **"Show untested variants"** footer checkbox.
+- **OAngbandTk 9/9 Playtest Sign-Off & Engine Fixes:**
+  - **Town Look (`l`) Panel Fix (`OAngbandTk`, `AngbandTk-2.8.3`, `DrangbandTk`):** Updated `verify_panel()` (and `OAngbandTk`'s `change_panel()`) under `#if 1 /* TNB */` so `(0, 0)`-placed `town.vlt` vaults are covered by the look/target scan instead of scanning empty rock at `(22, 66)`, and called `verify_panel()` before `target_set_interactive_prepare()`.
+  - **LOS, Lighting & 10-Turn Dimming Fix (`OAngbandTk`):** Added missing `GRID_LITE_DARK` resets and `angtk_wipe_spot()` calls in `cave.c:update_view()` / `forget_view()` and `xtra1.c:calc_torch()`, and removed a stray `PU_MAP_INFO` + full-map `GRID_LITE_DARK` wipe from `dungeon.c:process_world()` that dimmed the entire map every 10 turns.
+  - **Monster Health Bar (`OAngbandTk`):** Added missing `Bind_Track(KEYWORD_TRACK_HEALTH + 1, p_ptr->health_who, 0, 0)` in `xtra1.c:health_redraw()`.
+  - **Wall Shapes Across 10 Variants (`cave.c:note_spot()`):** Added missing `angtk_feat_known()` calls across `OAngbandTk`, `AngbandTk-2.8.3`, `CthAngbandTk`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `FrazbandTk`, `GumbandTk`, `PsiAngbandTk`, and `ZAngbandTk-2.6.2`.
+  - **Floor Pickup UX (`OAngbandTk`):** Updated `cmd1.c:py_pickup()` to match `AngbandTk-2.9.3` (compact message-line notices, `get_check("Pick up <item>? ")` in the prompt bar, and Choice window for multi-item piles instead of popping up a stuck modal Floor window), and added `prompt_print`/`prompt_erase`/`angband_display floor hide` in `xtra2.c:target_set_interactive_aux()`.
+  - **Permanent Yellow Cursor Fix (`OAngbandTk`, `DrangbandTk`):** Guarded `Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, ...)` in `cave.c:move_cursor_relative()` with `inkey_flags == INKEY_TARGET`.
+  - **Beorning Bear Shapechange & Racial Flags (`OAngbandTk`):** Fixed placeholder `Xxx7`–`Xxx12` racial flags in `ldl-o110.c` (`HARDY`, `HUNGRY`, `DIVINE`, `SHADOW`, `WOODEN`, `BEARSKIN`) + friendly labels in `tk/msgs/charflags/en.msg`; raised `MAX_SHAPE` to `12` (`src/common/tnb.h`), added `"Bear"` to `keyword_shape[]` (`src/common/interp1.c`), assigned a bounds-checked bear/beast tile in `tk/config/adamNN-common` & `dg32-common`, fired `Bind_Status(KEYWORD_STATUS_SHAPE + 1)` in `xtra1.c:prt_shape()`, and added level-scaled `NSRecall::RecallShape` descriptions in `tk/recall.tcl`.
+  - **Immediate Sound Flush (`OAngbandTk`, `FrazbandTk`, `ZAngbandTk-2.6.2`):** Added `sound_flush()` after `process_command()` in `OAngbandTk/src/dungeon.c` and switched `ldl-o110.c` and `ldl-z262.c` sound bridges to mode `0x02`.
+  - Marked all 9 playtest categories (`L`/`B`/`T`/`G`/`D`/`C`/`U`/`S`/`X`) complete for **OAngbandTk** (`1.1.0r4`) in `docs/PLAYTEST_CHECKLIST.md` and `tk/boot.tcl`.
+- **SteambandTk, DrangbandTk & EyAngbandTk Fixes:**
+  - Wired Choice Window + `NSInfoWindow` power listings for SteambandTk `p` (`classpower.c`) and `U` (`mutation.c`) via `ldl-steam.c`, `tk/choice-window.tcl`, and `tk/info-window.tcl`.
+  - Added SteambandTk **Quests** tab to the Knowledge Window (`~`) via `angband player ldl_steam_building quests_list` (`src/common/interp1.c`) and `tk/knowledge.tcl`.
+  - Fixed SteambandTk ancestor quest reset in `save.c` on dead savefile load, post-`Q` Character Record deadlock in `files.c:enter_score()`, and SteambandTk Misc. toolbar/Autobar item tooltips (`tk/misc-toolbar.tcl`, `tk/autobar.tcl`).
+  - Fixed `get_string()`/`askfor_aux()` prompt display in `DrangbandTk/src/util.c` and `EyAngbandTk/src/util.c`.
+- **Standardized `delay_factor = 4` Default (All 18 Variants):** Set `op_ptr_delay_factor = 4` at startup in `src/common/setting.c` (plus `OAngbandTk/src/init2.c`) for new characters across all 18 variants while preserving existing savefile values, and updated `docs/PORTING_WORKFLOW_REMINDERS.md`.
+
 ### Playtest Pass #8 Fixes (KAngbandTk 9/9 Sign-Off, Birth/Options UI, Tabbed Race Legends & OAngbandTk Class Fix)
 - **Race/Class Recommendations & Birth Hint (All 18 Variants):** Audited `rp_ptr->choice` across all 18 variants, enabled `player_race.choice` for `CthAngbandTk` (`MAX_TEMPLATE`) and `u32b` width support for `SteambandTk` (`src/common/struct.c`, `tk/birth.tcl`), and added a Class-screen hint (`D_Class_Hint` in `tk/msgs/birth/en.msg`) explaining recommended vs. dimmed classes.
 - **Dynamic Birth Window Wrapping (`tk/birth.tcl`):** Replaced hardcoded `-width 350` on `$win.info` with dynamic width sizing and `<Configure>` tracking so birth instructions use the full dialog width.

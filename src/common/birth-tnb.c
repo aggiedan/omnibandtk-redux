@@ -2909,8 +2909,256 @@ static void player_outfit(void)
 		}
 	}
 	return;
-#endif /* CTHANGBANDTK */
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#elif defined(STEAMBANDTK)
+	{
+		int i;
+		int social_class_type;
+		bool automata;
+		const start_item *e_ptr;
+		object_type *i_ptr;
+		object_type object_type_body;
+
+		/* Initialize Steamband skills and vital pools */
+		for (i = 0; i < N_SKILLS; i++)
+		{
+			p_ptr->skills[i] = skills[i];
+		}
+		skill_raceinit();
+		skill_classinit();
+		skill_cleanup();
+		p_ptr->update |= (PU_BONUS | PU_HP | PU_MANA);
+		update_stuff();
+		p_ptr->chp = p_ptr->mhp;
+		p_ptr->cwp = p_ptr->mwp;
+		p_ptr->csp = p_ptr->msp;
+
+		/* Calculate social class type */
+		social_class_type = p_ptr->sc / 5;
+
+		/* Determine living state */
+		if ((p_ptr->prace == RACE_AUTOMATA) ||
+			(p_ptr->prace == RACE_STEAM_MECHA))
+		{
+			automata = TRUE;
+		}
+		else automata = FALSE;
+
+		/* Wonderland Mode treats social_class_type as "middle" (type 4) */
+		if (p_ptr->wonderland) social_class_type = 4;
+
+		/* Get local object */
+		i_ptr = &object_type_body;
+		object_prep(i_ptr, lookup_kind(TV_FLASK, 0));
+
+		/* Give the player food (or oil flasks for automata) based on Social Class */
+		switch (social_class_type)
+		{
+			case 1:
+				if (!automata) object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_ONION));
+				i_ptr->number = (byte)rand_range(1, 5);
+				break;
+			case 2: case 3:
+				if (!automata) object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_POTATO));
+				i_ptr->number = (byte)rand_range(2, 5);
+				break;
+			case 4: case 5: case 6: case 7:
+				if (!automata) object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_HADDOCKS));
+				i_ptr->number = (byte)rand_range(2, 6);
+				break;
+			case 17: case 16: case 15: case 14:
+				if (!automata) object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_CHEESE));
+				i_ptr->number = (byte)rand_range(8, 12);
+				break;
+			case 19: case 18:
+				if (!automata) object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_PIGEON_PIE));
+				i_ptr->number = (byte)rand_range(6, 9);
+				break;
+			case 20:
+				if (!automata) object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_MEAT_PIE));
+				i_ptr->number = (byte)rand_range(4, 8);
+				break;
+			default: /* "Middle Class" type 8-13 is default */
+				if (!automata) object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_MEAT_PIE));
+				i_ptr->number = (byte)rand_range(3, 6);
+				break;
+		}
+
+		if (p_ptr->wonderland)
+			i_ptr->number += 5;
+
+		object_aware(i_ptr);
+		object_known(i_ptr);
+		(void)inven_carry(i_ptr);
+
+		/* Start off with lots of ID mechanisms if wonderland */
+		if (p_ptr->wonderland)
+		{
+			i_ptr = &object_type_body;
+			object_prep(i_ptr, lookup_kind(TV_MECHANISM, SV_MECHANISM_IDENTIFY));
+			i_ptr->number = 70;
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			(void)inven_carry(i_ptr);
+		}
+
+		/* Give the player light based on Social Class */
+		if (!p_ptr->wonderland)
+		{
+			i_ptr = &object_type_body;
+			switch (social_class_type)
+			{
+				case 1:
+					object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_TAPER));
+					apply_magic(i_ptr, 0, FALSE, FALSE, FALSE);
+					i_ptr->number = (byte)rand_range(1, 5);
+					i_ptr->pval = rand_range(1, 6) * 150;
+					break;
+				case 2: case 3:
+					object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_CANDLE_TALLOW));
+					apply_magic(i_ptr, 0, FALSE, FALSE, FALSE);
+					i_ptr->number = (byte)rand_range(2, 5);
+					i_ptr->pval = rand_range(1, 6) * 300;
+					break;
+				case 4: case 5: case 6: case 7:
+					object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_CANDLE_WAX));
+					apply_magic(i_ptr, 0, FALSE, FALSE, FALSE);
+					i_ptr->number = (byte)rand_range(2, 6);
+					i_ptr->pval = rand_range(2, 7) * 400;
+					break;
+				case 17: case 16: case 15: case 14:
+					object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
+					apply_magic(i_ptr, 0, FALSE, FALSE, FALSE);
+					i_ptr->number = (byte)rand_range(3, 7);
+					i_ptr->pval = rand_range(6, 9) * 500;
+					break;
+				case 19: case 18:
+					object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_LANTERN));
+					apply_magic(i_ptr, 0, FALSE, FALSE, FALSE);
+					i_ptr->number = 1;
+					i_ptr->pval = rand_range(1, 7) * 400;
+					break;
+				case 20:
+					object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_LANTERN));
+					apply_magic(i_ptr, 0, FALSE, FALSE, FALSE);
+					i_ptr->number = 1;
+					i_ptr->pval = rand_range(4, 8) * 600;
+					break;
+				default: /* type 8-13 - Middle Class is default */
+					object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
+					apply_magic(i_ptr, 0, FALSE, FALSE, FALSE);
+					i_ptr->number = (byte)rand_range(3, 6);
+					i_ptr->pval = rand_range(5, 8) * 500;
+					break;
+			}
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			(void)inven_carry(i_ptr);
+		}
+
+		/* Force Automata and Steam Mecha to equip tin chassis parts */
+		if (automata)
+		{
+			i_ptr = &object_type_body;
+			object_prep(i_ptr, lookup_kind(TV_MECHA_TORSO, SV_MECHA_TORSO_TIN));
+			i_ptr->number = 1;
+			i_ptr->pval = 1;
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			object_copy(&inventory[INVEN_BODY], i_ptr);
+
+			object_prep(i_ptr, lookup_kind(TV_MECHA_HEAD, SV_MECHA_HEAD_TIN));
+			i_ptr->number = 1;
+			i_ptr->pval = 1;
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			object_copy(&inventory[INVEN_HEAD], i_ptr);
+
+			object_prep(i_ptr, lookup_kind(TV_MECHA_ARMS, SV_MECHA_ARMS_TIN));
+			i_ptr->number = 1;
+			i_ptr->pval = 1;
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			object_copy(&inventory[INVEN_HANDS], i_ptr);
+
+			object_prep(i_ptr, lookup_kind(TV_MECHA_FEET, SV_MECHA_FEET_TIN));
+			i_ptr->number = 1;
+			i_ptr->pval = 1;
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			object_copy(&inventory[INVEN_FEET], i_ptr);
+		}
+
+		/* Give the player their class starting equipment */
+		for (i = 0; i < MAX_START_ITEMS; i++)
+		{
+			e_ptr = &(cp_ptr->start_items[i]);
+			i_ptr = &object_type_body;
+
+			if (e_ptr->tval > 0)
+			{
+				int k_idx = lookup_kind(e_ptr->tval, e_ptr->sval);
+				if (!k_idx) continue;
+
+				/* Automata cannot drink tonics; give *Identify* instead */
+				if ((automata) && (e_ptr->tval == TV_TONIC))
+				{
+					object_prep(i_ptr, lookup_kind(TV_MECHANISM,
+						SV_MECHANISM_STAR_IDENTIFY));
+				}
+				else
+				{
+					object_prep(i_ptr, k_idx);
+				}
+
+				i_ptr->pval = e_ptr->pval;
+				i_ptr->number = (byte)rand_range(e_ptr->min, e_ptr->max);
+
+				object_aware(i_ptr);
+				object_known(i_ptr);
+				(void)inven_carry(i_ptr);
+
+				/* Give starting ammo for firearms */
+				if (e_ptr->tval == TV_GUN)
+				{
+					if (i_ptr->ammo_tval == TV_AMMO)
+					{
+						object_prep(i_ptr, lookup_kind(TV_AMMO, SV_AMMO_LIGHT));
+						i_ptr->number = (byte)rand_range(18, 20);
+					}
+					else if (i_ptr->ammo_tval == TV_BULLET)
+					{
+						object_prep(i_ptr, lookup_kind(TV_BULLET, SV_AMMO_NORMAL));
+						i_ptr->number = (byte)rand_range(16, 18);
+					}
+					else if (i_ptr->ammo_tval == TV_SHOT)
+					{
+						object_prep(i_ptr, lookup_kind(TV_SHOT, SV_AMMO_BSHOT));
+						i_ptr->number = (byte)rand_range(14, 16);
+					}
+					i_ptr->ident |= (IDENT_BROKEN);
+					object_aware(i_ptr);
+					object_known(i_ptr);
+					(void)inven_carry(i_ptr);
+				}
+			}
+		}
+
+		/* Prevent allocation of mecha items for non-mecha characters */
+		if (!automata)
+		{
+			for (i = 1; i < z_info->k_max; i++)
+			{
+				object_kind *k_ptr = &k_info[i];
+				if (k_ptr->flags3 & (TR3_MECHA_GEN))
+				{
+					permit_kind_table[i] = FALSE;
+				}
+			}
+		}
+	}
+	return;
+#endif /* CTHANGBANDTK / STEAMBANDTK */
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)) && !defined(STEAMBANDTK)
 
 	int i, tv, sv;
 
@@ -2922,11 +3170,7 @@ static void player_outfit(void)
 	i_ptr = &object_type_body;
 
 	/* Hack -- Give the player some food */
-#if defined(STEAMBANDTK)
-	object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_BISCUIT));
-#else
 	object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
-#endif
 	i_ptr->number = rand_range(3, 7);
 	object_aware(i_ptr);
 	object_known(i_ptr);
@@ -2944,10 +3188,6 @@ static void player_outfit(void)
 #endif
 	i_ptr->number = rand_range(3, 7);
 	i_ptr->pval = rand_range(3, 7) * 500;
-#if defined(STEAMBANDTK)
-	i_ptr->flags_pval2 |= (TR_PVAL_LIGHT);
-	i_ptr->pval2 = 2;
-#endif
 	object_aware(i_ptr);
 	object_known(i_ptr);
 	(void)inven_carry(i_ptr);
@@ -2991,22 +3231,9 @@ static void player_outfit(void)
 			(void)inven_carry(i_ptr);
 		}
 	}
-#elif defined(D11ANGBANDTK) || defined(EYANGBANDTK) || defined(STEAMBANDTK)
+#elif defined(D11ANGBANDTK) || defined(EYANGBANDTK)
 	{
 		const start_item *e_ptr;
-#if defined(STEAMBANDTK)
-		for (i = 0; i < N_SKILLS; i++)
-		{
-			p_ptr->skills[i] = skills[i];
-		}
-		skill_raceinit();
-		skill_classinit();
-		skill_cleanup();
-		p_ptr->update |= (PU_BONUS | PU_HP);
-		update_stuff();
-		p_ptr->chp = p_ptr->mhp;
-		p_ptr->cwp = p_ptr->mwp;
-#endif
 		for (i = 0; i < MAX_START_ITEMS; i++)
 		{
 			int k_idx;

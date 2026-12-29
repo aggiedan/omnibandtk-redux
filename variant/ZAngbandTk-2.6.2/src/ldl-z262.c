@@ -171,7 +171,7 @@ void z262_sound(int num)
 
 	if (snd >= 0)
 	{
-		sound(SNDGRP_EVENT, snd, 0);
+		sound(SNDGRP_EVENT, snd, 0x02);
 	}
 }
 

@@ -272,7 +272,7 @@ extern void sang_tk_do_cmd_skills(void);
 #endif
 #define mp_ptr_spell_type (mp_ptr->spell_book - TV_MAGIC_BOOK)
 #define easy_floor 1
-#define MAX_SHAPE 11
+#define MAX_SHAPE 12
 #define MAX_VALID_R_IDX MAX_R_IDX
 #define CLASS_NAME(i) (cp_name + cp_info[i].name)
 #define PLAYER_TITLE() (cp_text + cp_ptr->title[(p_ptr->lev - 1) / 5])

@@ -1034,17 +1034,7 @@ static void process_world(void)
 	}
 
 	/* Calculate torch radius */
-	p_ptr->update |= (PU_TORCH | PU_MAP_INFO); /* TNB */
-
-	/* TNB: reset g_grid lighting and update g_daytime */
-	{
-		int ty, tx;
-		for (ty = 0; ty < DUNGEON_HGT; ty++)
-			for (tx = 0; tx < DUNGEON_WID; tx++)
-				g_grid[ty][tx].dark = GRID_LITE_DARK;
-		g_daytime = !p_ptr->depth &&
-			((turn % (10L * TOWN_DAWN)) < ((10L * TOWN_DAWN) / 2));
-	}
+	p_ptr->update |= (PU_TORCH);
 
 
 	/*** Process Inventory ***/
@@ -2374,6 +2364,9 @@ static void process_player(void)
 			/* Process the command */
 			process_command();
 		}
+
+		/* Delayed-sound action -- TNB */
+		sound_flush();
 
 		/*** Hack - squelching ***/
 		do_squelch_pile(p_ptr->py, p_ptr->px);

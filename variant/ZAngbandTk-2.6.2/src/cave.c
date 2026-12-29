@@ -1953,6 +1953,12 @@ void note_spot(int y, int x)
 					c_ptr->info |= (CAVE_MARK);
 				}
 			}
+
+			if (c_ptr->info & (CAVE_MARK))
+			{
+				extern void angtk_feat_known(int y, int x);
+				angtk_feat_known(y - min_hgt, x - min_wid); /* TNB */
+			}
 		}
 	}
 

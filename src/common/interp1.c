@@ -70,7 +70,7 @@ cptr *keyword_race;
 cptr *keyword_class;
 #if defined(OANGBANDTK)
 cptr keyword_shape[] = {"Normal", "Mouse", "Ferret", "Hound", "Gazelle",
-	"Lion", "Ent", "Bat", "Werewolf", "Vampire", "Wyrm", NULL};
+	"Lion", "Ent", "Bat", "Werewolf", "Vampire", "Wyrm", "Bear", NULL};
 #endif /* */
 
 ANG_STORAGE_CLASS int inkey_flags = 0;
@@ -3195,7 +3195,8 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 		{
 			static char *subOptions[] = {
 				"library_info", "library_take", "library_return",
-				"steamware_info", "steamware_research", "steamware_install", NULL
+				"steamware_info", "steamware_research", "steamware_install",
+				"quests_list", NULL
 			};
 			int subIdx;
 			extern void ldl_steam_guild_check_rewards(void);
@@ -3337,6 +3338,81 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 				if (objC < 4 || Tcl_GetIntFromObj(interp, objV[3], &pidx) != TCL_OK)
 					return TCL_ERROR;
 				Tcl_SetObjResult(interp, Tcl_NewStringObj(ldl_steam_wetware_install(pidx), -1));
+			}
+			else if (subIdx == 6) /* quests_list */
+			{
+				Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+				int k;
+
+				for (k = 0; k < z_info->q_max; k++)
+				{
+					quest_type *q_ptr = &q_info[k];
+					cptr desc = NULL;
+					cptr status = NULL;
+					cptr color = "White";
+					int mon_idx = 0;
+					int level = (int)q_ptr->base_level;
+
+					if (!q_ptr->type) continue;
+
+					if (q_ptr->type == QUEST_FIXED || q_ptr->type == QUEST_FIXED_U)
+					{
+						if (q_ptr->active_level > 0)
+						{
+							desc = describe_quest(level, 4); /* QMODE_FULL */
+							status = "(fixed)";
+							color = (q_ptr->active_level == p_ptr->depth) ? "TERM_L_GREEN" : "White";
+							mon_idx = (int)q_ptr->mon_idx;
+						}
+						else
+						{
+							char rname[80];
+							monster_desc_race(rname, sizeof(rname), q_ptr->mon_idx);
+							desc = format("Defeated %s (Level %d)", rname, 51 - level);
+							status = "(completed)";
+							color = "TERM_SLATE";
+							mon_idx = (int)q_ptr->mon_idx;
+						}
+					}
+					else if (q_ptr->type == QUEST_GUILD || q_ptr->type == QUEST_UNIQUE || q_ptr->type == QUEST_VAULT)
+					{
+						if (q_ptr->active_level > 0)
+						{
+							desc = describe_quest(level, 4); /* QMODE_FULL */
+							status = "(active)";
+							color = "TERM_L_GREEN";
+							mon_idx = (q_ptr->type == QUEST_VAULT) ? 0 : (int)q_ptr->mon_idx;
+						}
+						else if (q_ptr->reward)
+						{
+							desc = "Collect your reward at the Library!";
+							status = "(unrewarded)";
+							color = "TERM_L_BLUE";
+							mon_idx = (q_ptr->type == QUEST_VAULT) ? 0 : (int)q_ptr->mon_idx;
+						}
+						else
+						{
+							continue;
+						}
+					}
+					else
+					{
+						continue;
+					}
+
+					if (desc && desc[0])
+					{
+						Tcl_Obj *entry = Tcl_NewListObj(0, NULL);
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(k));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewStringObj(desc, -1));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewStringObj(status, -1));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewStringObj(color, -1));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(mon_idx));
+						Tcl_ListObjAppendElement(interp, entry, Tcl_NewIntObj(level));
+						Tcl_ListObjAppendElement(interp, res, entry);
+					}
+				}
+				Tcl_SetObjResult(interp, res);
 			}
 			break;
 		}

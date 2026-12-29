@@ -29,8 +29,8 @@ cptr p_info_flags_sp[32] = {
 	"BOW_SKILL", "XBOW_SKILL", "XXX1", "XXX2",
 	"XXX3", "SWORD_UNSKILL", "POLEARM_UNSKILL", "HAFTED_UNSKILL",
 	"SLING_UNSKILL", "BOW_UNSKILL", "XBOW_UNSKILL", "XXX4",
-	"XXX5", "XXX6", "XXX7", "XXX8",
-	"XXX9", "XXX10", "XXX11", "XXX12",
+	"XXX5", "XXX6", "HARDY", "HUNGRY",
+	"DIVINE", "SHADOW", "WOODEN", "BEARSKIN",
 	"XXX13", "XXX14", "XXX15", "XXX16",
 	"XXX17", "XXX18", "XXX19", "XXX20"
 };
@@ -74,6 +74,6 @@ void o110_sound_bridge(int val)
 
 	if (snd >= 0)
 	{
-		sound(SNDGRP_EVENT, snd, 0);
+		sound(SNDGRP_EVENT, snd, 0x02);
 	}
 }

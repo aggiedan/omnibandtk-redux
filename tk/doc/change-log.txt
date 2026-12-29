@@ -3380,3 +3380,21 @@ LOS lighting after birth/load; enabled icon dark feature across all
 wilderness grass/dirt/mountain/water tiles dim properly out of LOS; marked
 ZAngbandTk-2.4.0 9/9 playtested in docs/PLAYTEST_CHECKLIST.md.
 .stop
+
+.date Mon Dec 28 23:20:00 -0600 2026
+.type feature
+Playtest Pass #8 & #9 fixes, Choose Variant Description Pane & OAngbandTk 9/9
+playtest sign-off: added resizable Choose Variant description pane with
+playtested/untested filter, release dates, gameplay features, and lineage in
+tk/boot.tcl; fixed OAngbandTk IDX_CLASS, town-vault look panel (also
+AngbandTk-2.8.3 and DrangbandTk), LOS/lighting & stray 10-turn process_world()
+wipe, monster health bar tracking, wall shapes (angtk_feat_known across 10
+variants), floor pickup prompts, guarded look cursor (OAngbandTk & DrangbandTk),
+Beorning Bear shapechange (MAX_SHAPE=12, bear tile, Misc icon update, Recall
+description, and racial flag labels), and immediate sound flushing (OAngbandTk,
+FrazbandTk, ZAngbandTk-2.6.2); wired SteambandTk Class/Racial powers windows,
+Knowledge Quests tab, ancestor quest reset, post-quit Character Record fix, and
+toolbar tooltips; fixed DrangbandTk & EyAngbandTk get_string() prompts;
+standardized default delay_factor = 4 across all 18 variants in setting.c;
+marked KAngbandTk and OAngbandTk 9/9 playtested in docs/PLAYTEST_CHECKLIST.md.
+.stop

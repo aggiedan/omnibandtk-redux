@@ -31,6 +31,13 @@
 
 #include "angband.h"
 
+extern void steam_info_begin_cols(cptr cols_spec);
+extern void steam_info_add_row(char key, int ncols, ...);
+extern void steam_info_show(cptr title);
+extern void steam_hide_term_info(void);
+extern void steam_choice_show(cptr title);
+extern void steam_choice_hide(void);
+
 /* 
  * I'm considering redoing this, to better allow skills to get 
  * activateable mutations. I'm thinking _random_ mutations should
@@ -3256,6 +3263,23 @@ void do_cmd_racial_power(void)
 if (!repeat_pull(&i) || i<0 || i>=num) {
 #endif /* ALLOW_REPEAT */
 
+	/* Show racial/mutation powers in Choice window */
+	{
+		int ctr;
+		steam_info_begin_cols("{Ability left}");
+		for (ctr = 0; ctr < num; ctr++)
+		{
+			char letter = (ctr < 26) ? I2A(ctr) : ('0' + ctr - 26);
+			steam_info_add_row(letter, 1,
+				format("%s (Lv %d, Cost %d, Fail %d%%)",
+					power_desc[ctr].name,
+					power_desc[ctr].level,
+					power_desc[ctr].cost,
+					power_desc[ctr].fail));
+		}
+		steam_choice_show("Racial & Mutation Powers");
+	}
+
 	/* Get a spell from the user */
 	while (!flag && get_com(out_val, &choice))
 	{
@@ -3284,6 +3308,8 @@ if (!repeat_pull(&i) || i<0 || i>=num) {
 				else
 					prt("                            Lv Cost Fail                            Lv Cost Fail", y++, x);
 
+				steam_info_begin_cols("{Ability left} {Lv right} {Cost right} {Fail right}");
+
 				while (ctr < num)
 				{
 					/* letter/number for power selection */
@@ -3296,8 +3322,15 @@ if (!repeat_pull(&i) || i<0 || i>=num) {
 
 					sprintf(dummy, " %c) %-23.23s %2d %4d %3d%%", letter, power_desc[ctr].name, power_desc[ctr].level, power_desc[ctr].cost, power_desc[ctr].fail);
 					prt(dummy, y1, x1);
+					steam_info_add_row(letter, 4,
+						power_desc[ctr].name,
+						format("%d", power_desc[ctr].level),
+						format("%d", power_desc[ctr].cost),
+						format("%d%%", power_desc[ctr].fail));
 					ctr++;
 				}
+
+				steam_info_show("Racial & Mutation Powers");
 			}
 
 			/* Hide the list */
@@ -3308,6 +3341,7 @@ if (!repeat_pull(&i) || i<0 || i>=num) {
 
 				/* Restore the screen */
 				screen_load();
+				steam_hide_term_info();
 			}
 
 			/* Redo asking */
@@ -3361,8 +3395,14 @@ if (!repeat_pull(&i) || i<0 || i>=num) {
 	}
 
 
+	steam_choice_hide();
+
 	/* Restore the screen */
-	if (redraw) screen_load();
+	if (redraw)
+	{
+		screen_load();
+		steam_hide_term_info();
+	}
 
 	/* Abort if needed */
 	if (!flag) 

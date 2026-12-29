@@ -287,3 +287,6 @@
   - [ ] **Remove Blind `(char *)` Casts:** Replace blind `(char *)` casts on struct fields with `const char *` / typed inline helpers so `u32b` string-table offset mismatches (like OAngband's `"J"` bug) fail at compile time
   - [ ] **Guard `mapClass` in Tcl Icon Assignment:** Update `tk/config/adamNN-common` to guard `mapClass([angband player class])` with `[info exists ...]` and a safe fallback (supporting combined multiclass strings like `"War/Mag"`)
   - [ ] **Add Smoke-Test Assertion:** Extend `scripts/smoke_test.ps1` to verify `[angband player class]` and `[angband player race]` against `[angband info class_name]` / `race_name`
+- [x] **Choose Variant Window Description Pane (`tk/boot.tcl`):**
+  - [x] Significantly enlarge the Choose Variant window to accommodate a side/bottom description pane alongside the variant list
+  - [x] Display a concise description of each variant when it receives focus/selection or a mouse-over (`<Motion>`/`<Leave>`) event (matching the hover-help pattern used in Options/Birth Options)

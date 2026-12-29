@@ -373,6 +373,13 @@ if {[variant OANGBANDTK]} {
 	for {set i 1} {$i < [assign count character]} {incr i} {
 		assign set character $i $assign
 	}
+	# SHAPE_BEAR (11): Bear/beast icon (use Grizzly bear 1793 if extended adam16, else 754)
+	if {[assign count character] > 11 && [lsearch -exact [icon gettypes] adam] != -1} {
+		set bearIdx [expr {[icon count adam] > 1793 ? 1793 : 754}]
+		if {[icon count adam] > $bearIdx} {
+			assign set character 11 "icon adam $bearIdx"
+		}
+	}
 
 # OANGBANDTK
 }

@@ -1697,7 +1697,7 @@ proc NSChoiceWindow::hook_cth_choice {oop message args} {
 			foreach row $rows {
 				set key [lindex $row 0]
 				set name [string trim [lindex $row 1]]
-				if {$title eq "Racial & Mutation Powers"} {
+				if {$title eq "Racial & Mutation Powers" || $title eq "Class Powers"} {
 					if {[regexp {^(.+?)\s+\(.+\)$} $name -> shortName]} {
 						set name [string trim $shortName]
 					}

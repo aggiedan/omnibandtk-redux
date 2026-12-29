@@ -594,59 +594,32 @@ byte py_pickup(int pickup)
 	/* Mention the objects if player is not picking them up. */
 	if (!pickup)
 	{
-		/* Optionally, display more information about floor items */
-		if (query_floor)
+		/* Display compact information (TNB: never pop up the Floor/Inventory
+		 * modal window just for walking over floor items) */
+		if (floor_num == 1)
 		{
-			/* Scan all marked objects in the grid */
-			(void)scan_floor(floor_list, &floor_num, py, px, 0x03);
+			/* Get the object */
+			o_ptr = &o_list[floor_o_idx];
 
-			/* Save screen */
-			screen_save();
+			/* Describe the object.  Less detail if blind. */
+			if (blind) object_desc(o_name, o_ptr, TRUE, 0);
+			else       object_desc(o_name, o_ptr, TRUE, 3);
 
-			/* Display objects on the floor */
-			show_floor(floor_list, floor_num, FALSE);
+			msg_print(NULL);
 
-			/* Display prompt */
-			prt(format("You %s: ",
-			    (blind ? "feel something on the floor" : "see")), 0, 0);
-			(void)Term_fresh();
-
-			/* Wait for it.  Use key as next command. */
-			p_ptr->command_new = inkey();
-
-			/* Restore screen */
-			screen_load();
+			/* Message */
+			msg_format("You %s %s.", (blind ? "feel" : "see"),
+				o_name);
 		}
 
-		/* Display compact information */
+		/* Several objects */
 		else
 		{
-			/* One object */
-			if (floor_num == 1)
-			{
-				/* Get the object */
-				o_ptr = &o_list[floor_o_idx];
+			msg_print(NULL);
 
-				/* Describe the object.  Less detail if blind. */
-				if (blind) object_desc(o_name, o_ptr, TRUE, 0);
-				else       object_desc(o_name, o_ptr, TRUE, 3);
-
-				msg_print(NULL);
-
-				/* Message */
-				msg_format("You %s %s.", (blind ? "feel" : "see"),
-					o_name);
-			}
-
-			/* Several objects */
-			else
-			{
-				msg_print(NULL);
-
-				/* Message */
-				msg_format("You %s a pile of %d items.",
-					(blind ? "feel" : "see"), floor_num);
-			}
+			/* Message */
+			msg_format("You %s a pile of %d items.",
+				(blind ? "feel" : "see"), floor_num);
 		}
 
 		/* Done */
@@ -678,36 +651,9 @@ byte py_pickup(int pickup)
 		/* Several items */
 		else
 		{
-			/* Optionally, display more information about floor items */
-			if ((query_floor) || (force_display_list))
-			{
-				/* Scan all marked objects in the grid */
-				(void)scan_floor(floor_list, &floor_num, py, px, 0x03);
-
-				/* Save screen */
-				screen_save();
-
-				/* Display objects on the floor */
-				show_floor(floor_list, floor_num, FALSE);
-
-				/* Display prompt */
-				prt("You have no room for the following objects: ", 0, 0);
-				(void)Term_fresh();
-
-				/* Wait for it.  Use key as next command. */
-				p_ptr->command_new = inkey();
-
-				/* Restore screen */
-				screen_load();
-			}
-
-			/* Display compact information */
-			else
-			{
-				/* Message -- not very informative */
-				msg_print(NULL);
-				msg_print("You have no room for any of the items on the floor.");
-			}
+			/* Message -- not very informative */
+			msg_print(NULL);
+			msg_print("You have no room for any of the items on the floor.");
 		}
 
 		/* Done */
@@ -723,49 +669,24 @@ byte py_pickup(int pickup)
 
 		/*
 		 * If not deliberately picking up objects, and if requested or
-		 * potentially unsafe, ask the player to confirm all pickups.
+		 * potentially unsafe, ask the player to confirm pickup in the prompt
+		 * bar (matching AngbandTk-2.9.3) instead of opening the Floor window.
 		 */
 		if (((query_floor) || (!p_ptr->auto_pickup_okay)) && (pickup <= 1))
 		{
-			/* Save screen */
-			screen_save();
-
-			/* Display objects on the floor */
-			show_floor(floor_list, floor_num, FALSE);
-
-			/* Display prompt */
 			if (floor_num == 1)
 			{
-				prt("Press Return to pick up this object: ", 0, 0);
-			}
-			else
-			{
-				prt("Press Return to pick up any of the following objects: ",
-					0, 0);
-			}
-			(void)Term_fresh();
+				char out_val[160];
 
-			/* Get response */
-			ch = inkey();
+				o_ptr = &o_list[floor_o_idx];
+				if (blind) object_desc(o_name, o_ptr, TRUE, 0);
+				else       object_desc(o_name, o_ptr, TRUE, 3);
 
-			/* Restore screen */
-			screen_load();
-
-			/* We don't want to pick up this item */
-			if ((ch != '\r') && (ch != '\n') && (ch != 'g'))
-			{
-				/* Attempt to turn this command into a direction */
-				int dir = target_dir(ch);
-
-				/* We used a movement command */
-				if (dir)
+				strnfmt(out_val, sizeof(out_val), "Pick up %s? ", o_name);
+				if (!get_check(out_val))
 				{
-					/* Save as a new command; move later */
-					p_ptr->command_new = ch;
+					return (objs_picked_up);
 				}
-
-				/* Done */
-				return (objs_picked_up);
 			}
 		}
 

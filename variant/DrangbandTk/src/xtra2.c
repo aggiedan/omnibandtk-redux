@@ -2438,7 +2438,20 @@ void verify_panel(void)
 	}
 
 	/* Hack -- handle town */
-	if (!p_ptr->depth && !p_ptr->new_town) i = (DUNGEON_HGT-SCREEN_HGT)/2;
+	if (!p_ptr->depth && !p_ptr->new_town)
+	{
+#if 1 /* TNB */
+		if (py < SCREEN_HGT)
+		{
+			if (i > g_cave_hgt - SCREEN_HGT) i = g_cave_hgt - SCREEN_HGT;
+			if (i < 0) i = 0;
+		}
+		else
+#endif /* TNB */
+		{
+			i = (DUNGEON_HGT-SCREEN_HGT)/2;
+		}
+	}
 
 	/* New panel row */
 	if (p_ptr->wy != i)
@@ -2463,7 +2476,20 @@ void verify_panel(void)
 	}
 
 	/* Hack -- handle town */
-	if (!p_ptr->depth && !p_ptr->new_town) i = (DUNGEON_WID-SCREEN_WID)/2;
+	if (!p_ptr->depth && !p_ptr->new_town)
+	{
+#if 1 /* TNB */
+		if (px < SCREEN_WID)
+		{
+			if (i > g_cave_wid - SCREEN_WID) i = g_cave_wid - SCREEN_WID;
+			if (i < 0) i = 0;
+		}
+		else
+#endif /* TNB */
+		{
+			i = (DUNGEON_WID-SCREEN_WID)/2;
+		}
+	}
 
 	/* New panel col */
 	if (p_ptr->wx != i)
@@ -3420,6 +3446,9 @@ bool target_set_interactive(int mode)
 	/* Cancel tracking */
 	/* health_track(0); */
 
+
+	/* Ensure panel bounds are current (e.g. after TNB town vault load) */
+	verify_panel();
 
 	/* Prepare the "temp" array */
 	target_set_interactive_prepare(mode);

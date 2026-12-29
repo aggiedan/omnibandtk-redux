@@ -177,6 +177,26 @@ if {[variant ANIMEBANDTK]} {
 ::msgcat::mcset $loc MECHA_GEN "Automata Generator"
 ::msgcat::mcset $loc IMMUNE "Special Immunity"
 
+# OAngband-specific racial special attributes
+::msgcat::mcset $loc SWORD_SKILL "Skilled with Swords"
+::msgcat::mcset $loc POLEARM_SKILL "Skilled with Polearms"
+::msgcat::mcset $loc HAFTED_SKILL "Skilled with Hafted Weapons"
+::msgcat::mcset $loc SLING_SKILL "Skilled with Slings"
+::msgcat::mcset $loc BOW_SKILL "Skilled with Bows"
+::msgcat::mcset $loc XBOW_SKILL "Skilled with Crossbows"
+::msgcat::mcset $loc SWORD_UNSKILL "Unskilled with Swords"
+::msgcat::mcset $loc POLEARM_UNSKILL "Unskilled with Polearms"
+::msgcat::mcset $loc HAFTED_UNSKILL "Unskilled with Hafted Weapons"
+::msgcat::mcset $loc SLING_UNSKILL "Unskilled with Slings"
+::msgcat::mcset $loc BOW_UNSKILL "Unskilled with Bows"
+::msgcat::mcset $loc XBOW_UNSKILL "Unskilled with Crossbows"
+::msgcat::mcset $loc HARDY "Hardy (Resists Black Breath & Wounds)"
+::msgcat::mcset $loc HUNGRY "Fast Metabolism (Hungry)"
+::msgcat::mcset $loc DIVINE "Divine Nature"
+::msgcat::mcset $loc SHADOW "Shadow Nature"
+::msgcat::mcset $loc WOODEN "Wooden Body (Fire Vulnerable)"
+::msgcat::mcset $loc BEARSKIN "Bear Shapechange"
+
 if {[variant ZANGBANDTK]} {
 # Extra racial flags
 ::msgcat::mcset $loc RACE_IM_CUT "Immune Cut"

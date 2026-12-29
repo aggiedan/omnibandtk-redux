@@ -1542,6 +1542,7 @@ void note_spot(int y, int x)
 			{
 				/* Memorize */
 				cave_info[y][x] |= (CAVE_MARK);
+				angtk_feat_known(y, x); /* TNB */
 			}
 		}
 
@@ -1550,6 +1551,7 @@ void note_spot(int y, int x)
 		{
 			/* Memorize */
 			cave_info[y][x] |= (CAVE_MARK);
+			angtk_feat_known(y, x); /* TNB */
 		}
 	}
 }

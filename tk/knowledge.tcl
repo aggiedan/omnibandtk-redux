@@ -40,7 +40,7 @@ proc NSKnowledge::InitModule {} {
 	lappend Priv(hook) artifact
 	lappend Priv(hook) monster
 	lappend Priv(hook) object
-	if {[variant KANGBANDTK]} {
+	if {[variant KANGBANDTK STEAMBANDTK]} {
 		lappend Priv(hook) quest
 	}
 	if {[variant ZANGBANDTK]} {
@@ -914,7 +914,16 @@ proc NSKnowledge::Motion_Member {oop x y} {
 		quest {
 			set q_idx [lindex [Info $oop member,match] $row]
 			if {$q_idx ne ""} {
-				NSRecall::RecallQuest $q_idx
+				if {[variant STEAMBANDTK]} {
+					lassign $q_idx qid qdesc qstatus qcolor qmon qlev
+					if {$qmon > 0} {
+						NSRecall::RecallMonster $qmon
+					} else {
+						NSRecall::SetText [Global recall,oop] [assign set character 0] [Value TERM_L_BLUE] "Quest" $qdesc
+					}
+				} else {
+					NSRecall::RecallQuest $q_idx
+				}
 			}
 		}
 	}
@@ -1998,7 +2007,7 @@ proc NSKnowledge::hook_pet {oop message args} {
 # ZANGBANDTK
 }
 
-if {[variant KANGBANDTK ZANGBANDTK]} {
+if {[variant KANGBANDTK ZANGBANDTK STEAMBANDTK]} {
 
 proc NSKnowledge::quest_number {} {
 
@@ -2055,6 +2064,22 @@ proc NSKnowledge::hook_quest {oop message args} {
 		set_list_member {
 
 			set tree [Info $oop member,tree]
+
+			if {[variant STEAMBANDTK]} {
+				set match {}
+				foreach entry [angband player ldl_steam_building quests_list] {
+					lassign $entry qid qdesc qstatus qcolor qmon qlev
+					set fill [expr {$qcolor eq "White" ? "White" : [Value $qcolor]}]
+					set item [$tree item create]
+					NSList::SetText $tree $item $qdesc
+					NSList::SetTextFill $tree $item $fill
+					NSList::SetTextEx $tree $item 1 $qstatus
+					$tree item lastchild root $item
+					lappend match $entry
+				}
+				Info $oop member,match $match
+				return
+			}
 
 			# Get a list of real, assigned, non-silent, unfinished
 			# quest indexes
@@ -2218,7 +2243,18 @@ proc NSKnowledge::hook_quest {oop message args} {
 		select_member {
 			set row [lindex $args 0]
 			set q_idx [lindex [Info $oop member,match] $row]
-			NSRecall::RecallQuest $q_idx
+			if {[variant STEAMBANDTK]} {
+				if {$q_idx ne ""} {
+					lassign $q_idx qid qdesc qstatus qcolor qmon qlev
+					if {$qmon > 0} {
+						NSRecall::RecallMonster $qmon
+					} else {
+						NSRecall::SetText [Global recall,oop] [assign set character 0] [Value TERM_L_BLUE] "Quest" $qdesc
+					}
+				}
+			} else {
+				NSRecall::RecallQuest $q_idx
+			}
 		}
 	}
 

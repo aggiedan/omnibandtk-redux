@@ -1205,7 +1205,11 @@ void map_info(int y, int x, byte *ap, char *cp)
  */
 void move_cursor_relative(int y, int x)
 {
-	Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x); /* TNB */
+	if (character_generated && (inkey_flags == INKEY_TARGET) && in_bounds(y, x))
+	{
+		Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, y, x); /* TNB */
+		Bind_Track(KEYWORD_TRACK_GRID + 1, 0, y, x); /* TNB */
+	}
 
 	/* Real coordinates convert to screen positions */
 	y -= panel_row_prt;
@@ -1304,6 +1308,7 @@ void note_spot(int y, int x)
 			{
 				/* Memorize */
 				cave_info[y][x] |= (CAVE_MARK);
+				angtk_feat_known(y, x); /* TNB */
 			}
 		}
 
@@ -1312,6 +1317,7 @@ void note_spot(int y, int x)
 		{
 			/* Memorize */
 			cave_info[y][x] |= (CAVE_MARK);
+			angtk_feat_known(y, x); /* TNB */
 		}
 	}
 }
@@ -2757,9 +2763,7 @@ void forget_view(void)
 
 		/* Clear "CAVE_VIEW" and "CAVE_SEEN" flags */
 		fast_cave_info[g] &= ~(CAVE_VIEW | CAVE_SEEN);
-
-		/* Only lite the spot if is on the panel (can change due to resizing */
-		if (!panel_contains(y, x)) continue;
+		g_grid[y][x].dark = GRID_LITE_DARK; /* TNB */
 
 		/* Redraw */
 		lite_spot(y, x);
@@ -2907,6 +2911,12 @@ void update_view(void)
 		/* Clear "CAVE_VIEW" and "CAVE_SEEN" flags */
 		info &= ~(CAVE_VIEW | CAVE_SEEN);
 
+		if (g_grid[GRID_Y(g)][GRID_X(g)].dark == GRID_LITE_TORCH)
+		{
+			angtk_wipe_spot(GRID_Y(g), GRID_X(g));
+		}
+		g_grid[GRID_Y(g)][GRID_X(g)].dark = GRID_LITE_DARK; /* TNB */
+
 		/* Save cave info */
 		fast_cave_info[g] = info;
 	}
@@ -3021,7 +3031,7 @@ void update_view(void)
 						{
 							/* Mark as "CAVE_SEEN" */
 							info |= (CAVE_SEEN);
-
+							angtk_wipe_spot(GRID_Y(g), GRID_X(g)); /* TNB */
 						}
 
 						/* Perma-lit grids */
@@ -3097,7 +3107,7 @@ void update_view(void)
 						{
 							/* Mark as "CAVE_SEEN" */
 							info |= (CAVE_SEEN);
-
+							angtk_wipe_spot(GRID_Y(g), GRID_X(g)); /* TNB */
 						}
 
 						/* Perma-lit grids */

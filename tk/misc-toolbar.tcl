@@ -182,21 +182,34 @@ proc NSMiscToolbar::InitWindow {oop parent} {
 	NewButton $oop -image Image_ButtonFood -popup 1 -hook item \
 		-args [list inventory E -tval TV_FOOD] \
 		-message [mc "Eat an inventory item"]
+	if {[variant STEAMBANDTK]} {
+		set msgPotion [mc "Quaff a tonic in inventory"]
+		set msgScroll [mc "Rig a mechanism in inventory"]
+		set msgRod    [mc "Zap an apparatus in inventory"]
+		set msgWand   [mc "Aim a ray gun in inventory"]
+		set msgStaff  [mc "Use a tool in inventory"]
+	} else {
+		set msgPotion [mc "Drink a potion in inventory"]
+		set msgScroll [mc "Read a scroll in inventory"]
+		set msgRod    [mc "Zap a rod in inventory"]
+		set msgWand   [mc "Aim a wand in inventory"]
+		set msgStaff  [mc "Use a staff in inventory"]
+	}
 	NewButton $oop -image Image_ButtonPotion -popup 1 -hook item \
 		-args [list inventory q -tval TV_POTION] \
-		-message [mc "Drink a potion in inventory"]
+		-message $msgPotion
 	NewButton $oop -image Image_ButtonScroll -popup 1 -hook item \
 		-args [list inventory r -tval TV_SCROLL] \
-		-message [mc "Read a scroll in inventory"]
+		-message $msgScroll
 	NewButton $oop -image Image_ButtonRod -popup 1 -hook item \
 		-args [list inventory z -tval TV_ROD] \
-		-message [mc "Zap a rod in inventory"]
+		-message $msgRod
 	NewButton $oop -image Image_ButtonWand -popup 1 -hook item \
 		-args [list inventory a -tval TV_WAND] \
-		-message [mc "Aim a wand in inventory"]
+		-message $msgWand
 	NewButton $oop -image Image_ButtonStaff -popup 1 -hook item \
 		-args [list inventory u -tval TV_STAFF] \
-		-message [mc "Use a staff in inventory"]
+		-message $msgStaff
 
 	NewButton $oop -image Image_ButtonUp -popup 0 \
 		-command "DoUnderlyingCommand <" \

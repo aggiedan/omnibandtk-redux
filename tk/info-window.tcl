@@ -503,7 +503,7 @@ proc NSInfoWindow::RecallRow {title rowData {cols ""}} {
 		return
 	}
 
-	if {$title eq "Racial & Mutation Powers"} {
+	if {$title eq "Racial & Mutation Powers" || $title eq "Class Powers"} {
 		set desc [string trim [lindex $rowData 1]]
 		if {[regexp {^(.+?)\s+(\(.+\))$} $desc -> pName pMeta]} {
 			NSRecall::SetText $recallOop {icon none 0} White [string trim $pName] $pMeta
