@@ -860,6 +860,24 @@ typedef struct _buildingdata {
 
 extern _buildingdata g_buildingdata;
 
+#elif defined(ZANGBAND_262)
+
+typedef struct {
+	bool inside;
+	char owner_name[80];
+	char owner_race[40];
+	char bldg_name[80];
+	int num_actions;
+	char letters[8];
+	char labels[8][64];
+	char infos[8][32];
+	int actions[8];
+} ldl_z262_bldg_t;
+
+extern ldl_z262_bldg_t g_z262_bldg;
+extern void ldl_bldg_clear(cptr bldg_name, cptr owner_name, cptr owner_race);
+extern void ldl_bldg_add(char letter, cptr label, cptr info, int action);
+
 #endif /* LDL_HAS_BUILDINGS */
 
 /* store.c */

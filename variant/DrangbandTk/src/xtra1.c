@@ -3184,6 +3184,32 @@ void redraw_stuff(void)
         prt_study();
         Bind_Status(KEYWORD_STATUS_STUDY + 1); /* TNB */
     }
+
+#if 1 /* TNB */
+    if (p_ptr->redraw & (PR_TARGET))
+    {
+        bool change = (target_state & TARGET_STATE_CHANGE) != 0;
+
+        p_ptr->redraw &= ~(PR_TARGET);
+
+        if (change || (((target_state & TARGET_STATE_SET) != 0) !=
+            (p_ptr->target_set != 0)))
+        {
+            Bind_Generic(EVENT_TARGET, (p_ptr->target_set ?
+                KEYWORD_TARGET_SET : KEYWORD_TARGET_UNSET) + 1);
+        }
+
+        if (change || (((target_state & TARGET_STATE_VIS) != 0) !=
+            (target_vis != 0)))
+        {
+            Bind_Generic(EVENT_TARGET, KEYWORD_TARGET_VISIBILITY + 1);
+        }
+
+        target_state = 0;
+        if (p_ptr->target_set != 0) target_state |= TARGET_STATE_SET;
+        if (target_vis != 0) target_state |= TARGET_STATE_VIS;
+    }
+#endif /* TNB */
 }
 
 

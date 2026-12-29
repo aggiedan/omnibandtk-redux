@@ -109,7 +109,7 @@ void angtk_view_floor(int y, int x, int info, int torch)
 	else if (info & (CAVE_SEEN))
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
-	else if (info & (CAVE_VIEW))
+	else if ((info & (CAVE_VIEW)) && (torch || (info & (CAVE_GLOW))))
 #endif /* ZANGBANDTK */
 	{
 		/* Only lit by "torch" lite */
@@ -149,7 +149,7 @@ void angtk_view_wall(int y, int x, int info, int torch)
 	else if (info & (CAVE_SEEN))
 #endif /* ANGBANDTK, KANGBANDTK */
 #if defined(ZANGBANDTK)
-	else if (info & (CAVE_VIEW))
+	else if ((info & (CAVE_VIEW)) && (torch || (info & (CAVE_GLOW))))
 #endif /* ZANGBANDTK */
 	{
 		if (torch)
@@ -320,6 +320,28 @@ void get_grid_info(int y, int x, t_grid *gridPtr)
 
 		/* Remember the feature index (for masked icon) */
 		gridPtr->f_idx = feat;
+
+#if defined(ZANGBAND_262)
+		/* Update Tk lighting level on the player's own grid before returning */
+		info = cave_info(y, x);
+		{
+			int torch = (info & (CAVE_LITE | CAVE_MNLT)) ? 1 : 0;
+			if (!(feat & 0x20))
+				angtk_view_floor(y, x, info, torch);
+			else
+				angtk_view_wall(y, x, info, torch);
+		}
+#elif defined(CTHANGBANDTK) || defined(GUMBANDTK)
+		/* Update Tk lighting level on the player's own grid before returning */
+		info = cave_info(y, x);
+		{
+			int torch = (info & CAVE_LITE) ? 1 : 0;
+			if (cave_floor_bold(y, x))
+				angtk_view_floor(y, x, info, torch);
+			else
+				angtk_view_wall(y, x, info, torch);
+		}
+#endif /* ZANGBAND_262 / CTHANGBANDTK */
 
 		/* Done */
 		return;
@@ -770,11 +792,7 @@ void get_display_info(int y, int x, t_display *displayPtr)
 		if (dark == GRID_LITE_TORCH)
 		{
 			/* Calculate distance from py,px */
-#if defined(ZANGBAND_262)
-			dark = MAX(ABS(x - (p_ptr_px - min_wid)), ABS(y - (p_ptr_py - min_hgt))) - 1;
-#else
 			dark = MAX(ABS(x - p_ptr_px), ABS(y - p_ptr_py)) - 1;
-#endif
 
 			/* We may have dark == -1 at py,px */
 			if (dark < 0) dark = 0;

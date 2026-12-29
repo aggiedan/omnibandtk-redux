@@ -3810,3 +3810,33 @@ void store_init(int town_num, int store_num, byte store_type)
 	 */
 	st_ptr->last_visit = -100L * STORE_TURNS;
 }
+
+#if 1 /* TNB */
+char *store_cost(object_type *o_ptr)
+{
+	s32b x;
+	const owner_type *ot_ptr;
+
+	if (storedata.store_num == STORE_HOME) return "0";
+	if (!f_ptr || !st_ptr) return format("%ld", (long) object_value(o_ptr));
+
+	ot_ptr = &owners[f_ptr->data[0]][st_ptr->owner];
+
+	if (o_ptr->ident & (IDENT_FIXED))
+	{
+		x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
+		return format("%ld F", (long) x);
+	}
+	else if (auto_haggle)
+	{
+		x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
+		if (!noneedtobargain(x)) x += x / 10;
+		return format("%ld", (long) x);
+	}
+	else
+	{
+		x = price_item(o_ptr, ot_ptr->max_inflate, FALSE);
+		return format("%ld", (long) x);
+	}
+}
+#endif /* TNB */

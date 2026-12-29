@@ -1681,6 +1681,74 @@ void do_cmd_query_symbol(void)
  */
 bool research_mon(void)
 {
+#if 1 /* TNB */
+	bool okay;
+	char buf[20] = "";
+	int m, r_idx;
+	monster_race *r_ptr;
+
+	/* Get an r_info[] index from the user */
+	angtk_eval("angband_display", "choosemonster", "show", "-r_idx",
+		"-unique", NULL);
+	okay = get_string("Choose a monster race to research: ", buf, 5);
+	angtk_eval("angband_display", "choosemonster", "hide", NULL);
+
+	/* User cancelled */
+	if (!okay) return (FALSE);
+
+	/* Convert */
+	r_idx = atoi(buf);
+
+	/* Invalid */
+	if ((r_idx <= 0) || (r_idx >= max_r_idx)) return (FALSE);
+
+	/* Access the monster race */
+	r_ptr = &r_info[r_idx];
+
+	/* Hack -- Maximal info */
+	r_ptr->r_ignore = MAX_UCHAR;
+
+	/* Observe "maximal" attacks */
+	for (m = 0; m < 4; m++)
+	{
+		if (r_ptr->blow[m].effect || r_ptr->blow[m].method)
+		{
+			r_ptr->r_blows[m] = MAX_UCHAR;
+		}
+	}
+
+	/* Hack -- maximal drops */
+	r_ptr->r_drop_gold = r_ptr->r_drop_item =
+		(((r_ptr->flags1 & (RF1_DROP_4D2)) ? 8 : 0) +
+		((r_ptr->flags1 & (RF1_DROP_3D2)) ? 6 : 0) +
+		((r_ptr->flags1 & (RF1_DROP_2D2)) ? 4 : 0) +
+		((r_ptr->flags1 & (RF1_DROP_1D2)) ? 2 : 0) +
+		((r_ptr->flags1 & (RF1_DROP_90)) ? 1 : 0) +
+		((r_ptr->flags1 & (RF1_DROP_60)) ? 1 : 0));
+
+	if (r_ptr->flags1 & (RF1_ONLY_GOLD)) r_ptr->r_drop_item = 0;
+	if (r_ptr->flags1 & (RF1_ONLY_ITEM)) r_ptr->r_drop_gold = 0;
+
+	/* Hack -- observe many spells */
+	r_ptr->r_cast_inate = MAX_UCHAR;
+	r_ptr->r_cast_spell = MAX_UCHAR;
+
+	/* Hack -- know all the flags */
+	r_ptr->r_flags1 = r_ptr->flags1;
+	r_ptr->r_flags2 = r_ptr->flags2;
+	r_ptr->r_flags3 = r_ptr->flags3;
+	r_ptr->r_flags4 = r_ptr->flags4;
+	r_ptr->r_flags5 = r_ptr->flags5;
+	r_ptr->r_flags6 = r_ptr->flags6;
+
+	/* Display monster memory */
+	angtk_eval("angband_display", "displayinfo", "show", "monster",
+		format("%d", r_idx), NULL);
+	any_more(NULL);
+	angtk_eval("angband_display", "displayinfo", "hide", NULL);
+
+	return (TRUE);
+#else /* TNB */
 	int i, n, r_idx;
 	char sym, query;
 	char buf[128];
@@ -1865,5 +1933,6 @@ bool research_mon(void)
 	screen_load();
 
 	return (!notpicked);
+#endif /* TNB */
 }
 

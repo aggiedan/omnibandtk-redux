@@ -2561,3 +2561,17 @@ void store_init(int which)
 		object_wipe(&st_ptr->stock[k]);
 	}
 }
+
+#if 1 /* TNB */
+char *store_cost(object_type *o_ptr)
+{
+	s32b x;
+
+	if (storedata.store_num == STORE_HOME) return "0";
+
+	x = price_item(o_ptr, FALSE);
+	if (x > 5) return format("%ld", (long)((x + 9) / 10));
+	else if (x > 0) return format("%ld for 1", (long)(10 / x));
+	return "0";
+}
+#endif /* TNB */

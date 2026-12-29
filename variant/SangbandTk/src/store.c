@@ -4596,3 +4596,29 @@ void process_world_aux_home(void)
 		}
 	}
 }
+
+#if 1 /* TNB */
+char *store_cost(object_type *o_ptr)
+{
+	s32b x;
+	int markup = 0;
+
+	if (storedata.store_num == STORE_HOME) return "0";
+
+	if (!(o_ptr->ident & (IDENT_FIXED)))
+	{
+		markup = price_markup(object_value(o_ptr));
+	}
+
+	if (!markup || never_haggle)
+	{
+		x = price_item(o_ptr, ot_ptr->min_inflate, FALSE, markup);
+	}
+	else
+	{
+		x = price_item(o_ptr, ot_ptr->max_inflate, FALSE, markup);
+	}
+
+	return format("%ld", (long) x);
+}
+#endif /* TNB */

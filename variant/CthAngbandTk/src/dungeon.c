@@ -3247,7 +3247,7 @@ static void dungeon(void)
 
 
 	/* Cancel the target */
-	target_who = 0;
+	target_set_monster(0);
 
 	/* Cancel the health bar */
 	health_track(0);
@@ -3986,7 +3986,7 @@ void play_game(bool new_game)
 
 
 		/* Cancel the target */
-		target_who = 0;
+		target_set_monster(0);
 
 		/* Cancel the health bar */
 		health_track(0);

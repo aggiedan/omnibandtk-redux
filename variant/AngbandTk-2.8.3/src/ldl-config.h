@@ -12,3 +12,5 @@
 #define LDL_HAS_VERIFY_MANA   0
 
 #endif /* _INCLUDE_LDL_CONFIG_H_ */
+
+#define LDL_CUSTOM_STORE_COST 1

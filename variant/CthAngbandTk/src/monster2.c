@@ -673,7 +673,7 @@ void delete_monster_idx(int i,bool visibly)
 
 
 	/* Hack -- remove target monster */
-	if (i == target_who) target_who = 0;
+	if (i == target_who) target_set_monster(0);
 
 	/* Hack -- remove tracked monster */
 	if (i == health_who) health_track(0);
@@ -954,7 +954,7 @@ void wipe_m_list(void)
 	num_repro = 0;
 
 	/* Hack -- no more target */
-	target_who = 0;
+	target_set_monster(0);
 
 	/* Hack -- no more tracking */
 	health_track(0);

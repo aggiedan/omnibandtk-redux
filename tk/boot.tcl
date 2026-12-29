@@ -419,6 +419,7 @@ proc Boot::VariantTested {name} {
 		OAngbandTk
 		SteambandTk
 		ZAngbandTk-2.4.0
+		ZAngbandTk-2.6.2
 	}} {
 		return 1
 	}
@@ -464,9 +465,9 @@ proc Boot::FilterVariants {win lb} {
 	set i 0
 	foreach tested $Priv(variant,tested) {
 		if {$tested} {
-			$lb itemconfigure $i -foreground Black
+			$lb itemconfigure $i -foreground White -selectforeground White
 		} else {
-			$lb itemconfigure $i -foreground "#666666"
+			$lb itemconfigure $i -foreground "#808080" -selectforeground "#CCCCCC"
 		}
 		incr i
 	}
@@ -474,9 +475,9 @@ proc Boot::FilterVariants {win lb} {
 	# Update header message
 	set untestedCount [expr {$total - $testedCount}]
 	if {$Priv(showUntested)} {
-		$win.message configure -text "Welcome to OmnibandTk Redux v0.4.0-beta. Showing all $total installed variants ($testedCount playtested, $untestedCount untested). Hover or select any variant to view its details."
+		$win.message configure -text "Welcome to OmnibandTk Redux v0.4.1-beta. Showing all $total installed variants ($testedCount playtested, $untestedCount untested). Hover or select any variant to view its details."
 	} else {
-		$win.message configure -text "Welcome to OmnibandTk Redux v0.4.0-beta. Showing $testedCount playtested variants ($untestedCount untested hidden). Hover or select any variant to view its details."
+		$win.message configure -text "Welcome to OmnibandTk Redux v0.4.1-beta. Showing $testedCount playtested variants ($untestedCount untested hidden). Hover or select any variant to view its details."
 	}
 
 	# Restore selection or default to row 0
@@ -582,7 +583,7 @@ proc Boot::ChooseVariant {} {
 
 	set win .chooseVariant
 	toplevel $win
-	wm title $win "OmnibandTk Redux v0.4.0-beta - Choose Variant"
+	wm title $win "OmnibandTk Redux v0.4.1-beta - Choose Variant"
 	wm protocol $win WM_DELETE_WINDOW "set Boot::Priv(button) cancel"
 
 	# Set the window icon on Win32
@@ -612,40 +613,43 @@ proc Boot::ChooseVariant {} {
 	frame $body -borderwidth 0
 
 	set frameList $body.frameList
-	frame $frameList -borderwidth 1 -relief sunken
+	frame $frameList -borderwidth 1 -relief sunken -background Black
 	set lb $frameList.listbox
 	listbox $lb -width 24 -height 18 \
 		-yscrollcommand "$frameList.yscroll set" \
-		-borderwidth 0 -highlightthickness 0 -background White \
-		-exportselection 0 \
+		-borderwidth 0 -highlightthickness 0 \
+		-background Black -foreground White \
+		-selectbackground "#0044AA" -selectforeground White \
+		-activestyle none -exportselection 0 \
 		-listvariable ::Boot::Priv(variant,label)
 	scrollbar $frameList.yscroll -orient vertical -command "$lb yview"
 	pack $lb -side left -fill both -expand yes
 	pack $frameList.yscroll -side left -fill y
 
 	set frameDesc $body.frameDesc
-	frame $frameDesc -borderwidth 1 -relief sunken -background White
+	frame $frameDesc -borderwidth 1 -relief sunken -background Black
 	set txt $frameDesc.text
 	text $txt -width 46 -height 18 -wrap word \
-		-padx 10 -pady 8 -borderwidth 0 -highlightthickness 0 \
-		-background White -foreground Black -cursor arrow \
+		-padx 12 -pady 10 -borderwidth 0 -highlightthickness 0 \
+		-background Black -foreground White -cursor arrow \
 		-yscrollcommand "$frameDesc.yscroll set"
 	scrollbar $frameDesc.yscroll -orient vertical -command "$txt yview"
 	pack $txt -side left -fill both -expand yes
 	pack $frameDesc.yscroll -side left -fill y
 
-	# Description pane text styles
-	set baseFont [font actual [$txt cget -font]]
+	# Description pane text styles (matching NSBirth Race/Class dark panes)
+	set baseFont [font actual [$lb cget -font]]
 	array set fOpts $baseFont
 	set family $fOpts(-family)
 	set size $fOpts(-size)
-	set titleSize [expr {$size > 0 ? $size + 2 : $size - 2}]
-	$txt tag configure title -font [list $family $titleSize bold] -foreground "#1a3a6b"
-	$txt tag configure meta -font [list $family $size italic] -foreground "#555555"
-	$txt tag configure statusOk -font [list $family $size bold] -foreground "#1b6e2d"
-	$txt tag configure statusUntested -font [list $family $size bold] -foreground "#b35900"
-	$txt tag configure label -font [list $family $size bold] -foreground "#333333"
-	$txt tag configure body -font [list $family $size] -foreground "#111111"
+	set titleSize [expr {$size > 0 ? $size + 5 : $size - 5}]
+	set subHeadSize [expr {$size > 0 ? $size + 1 : $size - 1}]
+	$txt tag configure title -font [list $family $titleSize bold] -foreground White
+	$txt tag configure meta -font [list $family $size italic] -foreground "#B8C4D8"
+	$txt tag configure statusOk -font [list $family $size bold] -foreground "#66FF66"
+	$txt tag configure statusUntested -font [list $family $size bold] -foreground "#FFCC44"
+	$txt tag configure label -font [list $family $subHeadSize bold] -foreground White
+	$txt tag configure body -font [list $family $size] -foreground "#EAEAEA"
 	$txt configure -state disabled
 
 	grid $frameList -row 0 -column 0 -sticky nsew

@@ -174,15 +174,29 @@ bool target_set_location(int y, int x)
 	target_who = -1;
 	target_row = y;
 	target_col = x;
+	p_ptr->redraw |= (PR_TARGET);
+	target_state |= TARGET_STATE_CHANGE;
+	target_vis = TRUE;
 	return TRUE;
 }
 
 bool target_set_monster(int m_idx)
 {
-	if (m_idx <= 0 || m_idx >= m_max) return FALSE;
-	target_who = m_idx;
-	target_row = m_list[m_idx].fy;
-	target_col = m_list[m_idx].fx;
-	return TRUE;
+	if (m_idx > 0 && m_idx < m_max)
+	{
+		target_who = m_idx;
+		target_row = m_list[m_idx].fy;
+		target_col = m_list[m_idx].fx;
+	}
+	else
+	{
+		target_who = 0;
+		target_row = 0;
+		target_col = 0;
+	}
+	p_ptr->redraw |= (PR_TARGET);
+	target_state |= TARGET_STATE_CHANGE;
+	target_vis = (target_who != 0);
+	return (target_who != 0);
 }
 

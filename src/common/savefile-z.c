@@ -651,6 +651,37 @@ static void rd_item(object_type *o_ptr)
 {
 	char buf[128];
 
+#if defined(ZANGBAND_262)
+	s32b tmp32s;
+
+	/* k_idx(2) iy(2) ix(2) tval(1) sval(1) pval(2) discount(1) number(1) weight(2)
+	 * timeout(2) to_h(2) to_d(2) to_a(2) ac(2) dd(1) ds(1) ident(1) marked(1)
+	 * flags1..3(12) held_m_idx(2) feeling(1) = 43 bytes */
+	strip_bytes(43);
+
+	/* Inscription */
+	rd_string(buf, 128);
+#if defined(FRAZBANDTK)
+	if (buf[0]) strip_bytes(2);
+#endif
+
+	/* xtra_name */
+	rd_string(buf, 128);
+#if defined(FRAZBANDTK)
+	if (buf[0]) strip_bytes(2);
+
+	/* spell_list */
+	rd_string(buf, 128);
+	if (buf[0]) strip_bytes(2);
+#endif
+
+	/* Python object length */
+	rd_s32b(&tmp32s);
+	if (tmp32s > 0) strip_bytes(tmp32s);
+
+	/* cost(4) activate(1) kn_flags1..3(12) = 17 bytes */
+	strip_bytes(17);
+#else /* !ZANGBAND_262 */
 	/* Kind */
 	strip_bytes(2);
 
@@ -694,6 +725,7 @@ static void rd_item(object_type *o_ptr)
 		rd_s32b(&tmp32s);
 		strip_bytes(tmp32s);
 	}
+#endif /* ZANGBAND_262 */
 }
 
 static void rd_monster(monster_type *m_ptr)
@@ -754,11 +786,16 @@ static errr rd_store(int town_number, int store_number)
 	rd_byte(&num);
 	strip_bytes(4);
 
+#if defined(ZANGBAND_262)
+	/* x(2) y(2) type(1) last_visit(4) */
+	strip_bytes(9);
+#else
 	if (!z_older_than(2, 1, 3))
 	{
 		/* Read last visit */
 		strip_bytes(4);
 	}
+#endif
 
 	/* Read the items */
 	for (j = 0; j < num; j++)
@@ -975,8 +1012,18 @@ static void rd_extra(void)
 	/* Turn of last "feeling" */
 	strip_bytes(4);
 
+#if defined(FRAZBANDTK)
+	/* Level flags */
+	strip_bytes(4);
+#endif
+
 	/* Current turn */
 	rd_u32b(&s_info->turn);
+
+#if defined(ZANGBAND_262)
+	/* detected(1) detecty(2) detectx(2) */
+	strip_bytes(5);
+#endif
 }
 
 static errr rd_inventory(void)
@@ -1039,6 +1086,7 @@ static errr rd_dungeon(void)
 
 	/* Header info */
 	rd_s16b(&s_info->depth);
+	return (0);
 
 	/* Read the base level */
 	if (!z_older_than(2, 2, 2))
@@ -1515,8 +1563,11 @@ static errr rd_savefile_new_aux(void)
 	/* Read the extra stuff */
 	rd_extra();
 
-	/* All character metadata needed by angtk_savefile_info() is now populated */
-	return (0);
+	/* Dead players have no dungeon section; metadata is complete */
+	if (s_info->is_dead)
+	{
+		return (0);
+	}
 
 	/* Read the player_hp array */
 	rd_u16b(&tmp16u);
@@ -1525,7 +1576,7 @@ static errr rd_savefile_new_aux(void)
 	if (tmp16u > PY_MAX_LEVEL)
 	{
 		dbwin("Too many (%u) hitpoint entries!\n", tmp16u);
-		return (25);
+		return (0);
 	}
 
 	/* Read the player_hp array */
@@ -1534,19 +1585,69 @@ static errr rd_savefile_new_aux(void)
 		strip_bytes(2);
 	}
 
+#if defined(FRAZBANDTK)
+	/* New magic spell data (1224 bytes) */
+	strip_bytes(1224);
+#endif
+
 	/* Read spell info */
 	strip_bytes(24);
 
 	strip_bytes(64);
 
+#if defined(FRAZBANDTK)
+	{
+		s16b sl_num;
+		char sl_buf[128];
 
-	/* Read the inventory */
+		rd_s16b(&sl_num);
+		for (i = 1; i < sl_num; i++)
+		{
+			rd_string(sl_buf, 128);
+			rd_string(sl_buf, 128);
+			strip_bytes(2);
+		}
+		/* big_luck(2) small_luck(2) */
+		strip_bytes(4);
+	}
+#endif
+
+	/* Read the inventory (gracefully keep rd_extra metadata if variant format diverges) */
 	if (rd_inventory())
 	{
 		dbwin("Unable to read inventory\n");
-		return (21);
+		return (0);
 	}
 
+#if defined(ZANGBAND_262)
+	/* Read towns and their stores */
+	rd_u16b(&tmp16u);
+	town_count = tmp16u;
+	for (i = 1; i < town_count; i++)
+	{
+		byte numstores;
+		char tbuf[128];
+
+		/* seed(4) */
+		strip_bytes(4);
+		rd_byte(&numstores);
+		/* type(2) pop(1) gates_x[4](4) gates_y[4](4) x(1) y(1) = 13 bytes */
+		strip_bytes(13);
+		rd_string(tbuf, 128);
+
+		for (j = 0; j < numstores; j++)
+		{
+			if (rd_store(i, j)) return (0);
+		}
+	}
+
+	/* Pet command settings: pet_follow_distance(2) open_doors(1) pickup_items(1) */
+	strip_bytes(4);
+
+	/* Read dungeon header for current depth (s_info->depth) */
+	(void) rd_dungeon();
+	return (0);
+#else /* !ZANGBAND_262 */
 	/* Read number of towns */
 	if (!z_older_than(2,1,3))
 	{
@@ -1571,7 +1672,7 @@ static errr rd_savefile_new_aux(void)
 				/* Read the info into the empty town 5 (R'Lyeh) */
 				if (rd_store(5, i)) {
 					dbwin("Error reading store data\n");
-					return (22);
+					return (0);
 				}
 			}
 		}
@@ -1581,7 +1682,7 @@ static errr rd_savefile_new_aux(void)
 			{
 				if (rd_store(i, j)) {
 					dbwin("Error reading store data\n");
-					return (22);
+					return (0);
 				}
 			}
 		}
@@ -1596,28 +1697,11 @@ static errr rd_savefile_new_aux(void)
 	{
 		strip_bytes(3);
 	}
-	
-	/* I'm not dead yet... */
-	if (!s_info->is_dead)
-	{
-		/* Dead players have no dungeon */
-		if (rd_dungeon())
-		{
-			dbwin("Error reading dungeon data\n");
-			return (34);
-		}
 
-		/* Read the ghost info */
-		rd_ghost();
-
-		if (!z_older_than(2, 2, 4))
-		{
-			s32b tmp32s;
-
-			rd_s32b(&tmp32s);
-			strip_bytes(tmp32s);
-		}
-	}
+	/* Read dungeon header for current depth (s_info->depth) */
+	(void) rd_dungeon();
+	return (0);
+#endif /* ZANGBAND_262 */
 
 	/* Save the checksum */
 	n_v_check = v_check;

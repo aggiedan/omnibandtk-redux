@@ -2,6 +2,7 @@
 /* Purpose: OmnibandTk compatibility helpers for Zangband 2.6.2 */
 
 #include "angband.h"
+#include "tnb.h"
 #include "sound.h"
 
 static cave_type ldl_dummy_cave = {0};
@@ -228,6 +229,9 @@ void target_set_location(int y, int x)
 	p_ptr->target_row = y;
 	p_ptr->target_col = x;
 	p_ptr->target_set = TRUE;
+	p_ptr->redraw |= (PR_TARGET);
+	target_state |= TARGET_STATE_CHANGE;
+	target_vis = TRUE;
 }
 
 void target_set_monster(int m_idx)
@@ -243,4 +247,7 @@ void target_set_monster(int m_idx)
 	{
 		p_ptr->target_set = FALSE;
 	}
+	p_ptr->redraw |= (PR_TARGET);
+	target_state |= TARGET_STATE_CHANGE;
+	target_vis = (p_ptr->target_who != 0);
 }

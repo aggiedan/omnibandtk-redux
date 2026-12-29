@@ -5,6 +5,20 @@ In-game changelogs are also available under **Help → Changes** in each variant
 
 ## [Unreleased]
 
+## [v0.4.1-beta] — 2026-12-29
+
+### Playtest Pass #10 Fixes (ZAngbandTk-2.6.2 9/9 Sign-Off, Native Z262 Buildings, Store Pricing, Targeting & Lighting Parity)
+- **ZAngbandTk-2.6.2 9/9 Playtest Sign-Off:** Marked all 9 playtest categories (`L`/`B`/`T`/`G`/`D`/`C`/`U`/`S`/`X`) complete for **ZAngbandTk-2.6.2** (`2.6.2r4`) in `docs/PLAYTEST_CHECKLIST.md` and `tk/boot.tcl` (all 4 Tier 1 Core baselines + both Tier 2 classic checkpoints + `SteambandTk` = **7/18 variants** now 9/9 playtested).
+- **Native ZAngband-2.6.2 & FrazbandTk Town Buildings & Monster Research (`src/common/tnb.h`, `interp1.c`, `interp2.c`, `bldg.c`, `fields.c`, `cmd3.c`):** Added `ZANGBAND_262` `objcmd_building` (`ldl_bldg_clear`/`ldl_bldg_add`), wired all 10 special town building actions (Library, Inn, Healer, Casino, Weaponmaster, Recharge/Identify, Weapon/Armour Enchant, Mutate, Buy Map) to native Tk building windows, and ported native `choosemonster`/`displayinfo` `research_mon()` for both `ZAngbandTk-2.6.2` and `FrazbandTk`.
+- **Authentic Shopkeeper Asking Prices Across 10 Variants (`store.c`, `ldl-config.h`):** Enabled `LDL_CUSTOM_STORE_COST 1` and implemented variant-authentic `price_item()`-based `store_cost()` across `AngbandTk-2.8.3`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `FrazbandTk`, `GumbandTk`, `PsiAngbandTk`, `SangbandTk`, `SteambandTk`, and `ZAngbandTk-2.6.2` (replacing the raw `object_value()` fallback).
+- **Targeting (`*`), Look (`l`), Target Indicator (`PR_TARGET`), Recall Tracking & Ammo Animation (13 Variants):**
+  - Switched `target_set_prepare()` / `target_set_interactive_prepare()` in `xtra2.c` from the hidden `80×24` dummy panel to `py ± MAX_SIGHT` / `px ± MAX_SIGHT` across 13 variants so nearby visible monsters are always targetable.
+  - Wired `PR_TARGET` / `EVENT_TARGET` (`<Target-set>`/`<Target-unset>`/`<Target-visibility>`) across all 13 remaining variants for full 18-variant parity.
+  - Added `Bind_Track(KEYWORD_TRACK_GRID + 1, ...)` in `cave.c:move_cursor_relative()` for `ZAngbandTk-2.6.2` and `FrazbandTk`, and wired `angtk_effect_ammo`/`angtk_effect_clear` into `do_cmd_fire()`/`do_cmd_throw()` (`cmd2.c`) for `AnimebandTk`.
+- **Savefile Picker Parsing & Depth (`src/common/savefile.c`, `src/common/savefile-z.c`):** Fixed `DrangbandTk` `angtk_savefile_info` parsing (`rd_messages`/`rd_extra`/`rd_item`) and restored `rd_dungeon()` current-depth reading with `ZANGBAND_262` and `FRAZBANDTK` format support across ZAngband-family variants.
+- **Player-Tile Lighting & Darkness Scroll Fix (`src/common/icon1.c`, `cave.c`, `dungeon.c`):** Fixed unlit player tile on load/level entry across `ZAngbandTk-2.6.2`, `FrazbandTk`, `CthAngbandTk`, and `GumbandTk`, and fixed Scroll of Darkness / torchlight step-3 updates in `ZAngbandTk-2.6.2` and `FrazbandTk`.
+- **Choose Variant Dark Theme & Release Prep (`tk/boot.tcl`, `tk/about.tcl`, `tk/doc/about.html`, `variant/*/version.txt`):** Restyled the Choose Variant launcher to a dark theme matching `NSBirth`, added dedicated About entries for `EasybandTk` and `PsiAngbandTk`, and synchronized/advanced `variant/*/version.txt` across all 18 variants.
+
 ### Playtest Pass #9 Fixes (OAngbandTk 9/9 Sign-Off, Choose Variant Description Pane, SteambandTk Polish & Cross-Variant Fixes)
 - **Choose Variant Description Pane & Playtested Filter (`tk/boot.tcl`, `PROJECT_PLAN.md`):**
   - Expanded the `Boot::ChooseVariant` launcher into a resizable side-by-side layout with a clean left variant list (no `Tk` suffix, no `rN` release suffix, untested variants dimmed in grey) and a read-only right description pane updating on hover and selection.

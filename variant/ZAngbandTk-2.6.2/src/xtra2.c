@@ -2106,11 +2106,18 @@ static void target_set_prepare(int mode)
 	/* Reset "temp" array */
 	temp_n = 0;
 
+#if 1 /* TNB */
+	for (y = p_ptr->py - MAX_SIGHT; y <= p_ptr->py + MAX_SIGHT; y++)
+	{
+		for (x = p_ptr->px - MAX_SIGHT; x <= p_ptr->px + MAX_SIGHT; x++)
+		{
+#else /* TNB */
 	/* Scan the current panel */
 	for (y = panel_row_min; y <= panel_row_max; y++)
 	{
 		for (x = panel_col_min; x <= panel_col_max; x++)
 		{
+#endif /* TNB */
 			cave_type *c_ptr;
 
 			if (!in_bounds2(y, x)) continue;
@@ -2748,7 +2755,7 @@ bool target_set(int mode)
 	Term_get_size(&wid, &hgt);
 
 	/* Cancel target */
-	p_ptr->target_who = 0;
+	target_set_monster(0);
 
 
 	/* Cancel tracking */
@@ -2816,9 +2823,7 @@ bool target_set(int mode)
 					if (target_able(c_ptr->m_idx))
 					{
 						health_track(c_ptr->m_idx);
-						p_ptr->target_who = c_ptr->m_idx;
-						p_ptr->target_row = y;
-						p_ptr->target_col = x;
+						target_set_monster(c_ptr->m_idx);
 						done = TRUE;
 					}
 					else
@@ -3028,9 +3033,7 @@ bool target_set(int mode)
 				case '5':
 				case '0':
 				{
-					p_ptr->target_who = -1;
-					p_ptr->target_row = y;
-					p_ptr->target_col = x;
+					target_set_location(y, x);
 					done = TRUE;
 					break;
 				}

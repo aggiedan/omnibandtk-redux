@@ -1796,6 +1796,7 @@ void move_cursor_relative(int row, int col)
 	if (character_generated && (inkey_flags == INKEY_TARGET) && in_bounds2(row, col))
 	{
 		Bind_Cursor(KEYWORD_CURSOR_SHOW + 1, row - min_hgt, col - min_wid);
+		Bind_Track(KEYWORD_TRACK_GRID + 1, row - min_hgt, col - min_wid, 0);
 	}
 
 	/* Real coordinates convert to screen positions */
@@ -3771,12 +3772,23 @@ void update_view(void)
 	/* Torch-lit grid */
 	if (0 < radius)
 	{
-		/* Mark as "CAVE_LITE" and "CAVE_VIEW" */
-		info |= (CAVE_LITE | CAVE_VIEW);
+		if (!(info & (CAVE_LITE)))
+		{
+			/* Mark as "CAVE_LITE" and force redraw */
+			info |= (CAVE_LITE);
+			info &= ~(CAVE_TEMP);
+		}
+		/* Mark as "CAVE_VIEW" */
+		info |= (CAVE_VIEW);
+	}
+	else if (info & (CAVE_LITE))
+	{
+		/* Clear torch lite and force redraw */
+		info &= ~(CAVE_LITE | CAVE_TEMP);
 	}
 
 	/* Perma-lit grid */
-	else if (info & (CAVE_GLOW | CAVE_MNLT))
+	if (info & (CAVE_GLOW | CAVE_MNLT))
 	{
 		/* Mark as "CAVE_VIEW" */
 		info |= (CAVE_VIEW);
@@ -4079,6 +4091,11 @@ void update_view(void)
 				/* Redraw */
 				lite_spot(y, x);
 			}
+		}
+		else if (!(info & CAVE_TEMP))
+		{
+			/* Grid lost torch/monster light while remaining in view: redraw dark */
+			lite_spot(y, x);
 		}
 	}
 

@@ -2,7 +2,7 @@
 
 A preservation and modernization project reviving **Tim Baker's OmnibandTk** multi-variant Tcl/Tk graphical frontend—built upon the archived **angbandplus-omnibandtk** distribution—for modern Windows (and eventually Linux/macOS) systems.
 
-## Current Release: `v0.4.0-beta` (Phase 3 — 15 Playable Variants & Modular LDLBorg)
+## Current Release: `v0.4.1-beta` (Phase 3 — 18 Playable Variants, 7 Playtested & Cross-Variant Hardening)
 
 * **Modernized Tcl/Tk 8.6.18 Runtime:** Migrated from Tcl/Tk 8.5.7 to **Tcl/Tk 8.6.18** and **zlib 1.4**, including `CONST86`/Stubs C compatibility, `msgcat` 1.6 support, and a pure-Tcl 8.6 `TclZip` implementation using built-in `zlib` (removing the legacy `tclzip.dll` binary dependency).
 * **Cross-Platform SDL3 Audio:** Integrated **SDL3 3.4.22** and **SDL3_mixer 3.2.6** (`sound-sdl3.dll` and `music-sdl3.dll`) with built-in WAV, MP3, OGG/Vorbis, FLAC, and MIDI decoding, replacing proprietary BASS completely.
@@ -29,6 +29,7 @@ A preservation and modernization project reviving **Tim Baker's OmnibandTk** mul
 * **Verified Features:**
   * Boots natively on Windows 11 with 16x16/32x32 tiles, isometric/canvas widgets, HTML help (`Tkhtml 3.0`), tree lists (`TkTreeCtrl 2.2.9`), and persistent window layouts.
   * Full character lifecycle: creation, dungeon exploration, tombstone screen, zipped character record dumps (`TclZip`), and Hall of Fame.
+  * **Dark-Themed Choose Variant Launcher:** Side-by-side variant picker with gameplay summaries, upstream release dates, lineage notes, and a playtested/untested filter (**7/18 variants 9/9 playtest verified**: `AngbandTk-2.8.3`, `AngbandTk-2.9.3`, `KAngbandTk`, `OAngbandTk`, `SteambandTk`, `ZAngbandTk-2.4.0`, and `ZAngbandTk-2.6.2`).
   * Modular **LDLBorg** (`borg.dll`) automation across all 18 variants (alongside classic `apw292` APWBorg on `AngbandTk-2.9.3`) with optional local-AI-assisted evolution tooling (`scripts/borg-evolve.ps1`, `scripts/borg-meta.ps1`).
 
 See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—currently in **Phase 3 (Variant Collection Expansion & Long-Term Playtesting)**, followed by Phase 4 (**Era-Selectable Angband Versions** vs. **64-bit native builds / Tcl 9 readiness**). See [`CHANGELOG.md`](CHANGELOG.md) for a full history of changes, [`docs/VARIANT_PORTING.md`](docs/VARIANT_PORTING.md) for upgrading existing variants or porting new ones, and [`docs/PORTING_WORKFLOW_REMINDERS.md`](docs/PORTING_WORKFLOW_REMINDERS.md) for the quick-start porting workflow.

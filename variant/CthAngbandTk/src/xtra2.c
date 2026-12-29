@@ -3240,12 +3240,24 @@ static void target_set_prepare(int mode)
 	/* Reset "temp" array */
 	temp_n = 0;
 
+#if 1 /* TNB */
+	for (y = py - MAX_SIGHT; y <= py + MAX_SIGHT; y++)
+	{
+		for (x = px - MAX_SIGHT; x <= px + MAX_SIGHT; x++)
+		{
+			cave_type *c_ptr;
+
+			if (!in_bounds(y, x)) continue;
+
+			c_ptr = &cave[y][x];
+#else /* TNB */
 	/* Scan the current panel */
 	for (y = panel_row_min; y <= panel_row_max; y++)
 	{
 		for (x = panel_col_min; x <= panel_col_max; x++)
 		{
 			cave_type *c_ptr = &cave[y][x];
+#endif /* TNB */
 
 			/* Require line of sight, unless "look" is "expanded" */
 			if (!expand_look && !player_has_los_bold(y, x)) continue;
@@ -3688,7 +3700,7 @@ bool target_set(int mode)
 
 
 	/* Cancel target */
-	target_who = 0;
+	target_set_monster(0);
 
 
 	/* Cancel tracking */
@@ -3752,9 +3764,7 @@ bool target_set(int mode)
 					if (target_able(c_ptr->m_idx))
 					{
 						health_track(c_ptr->m_idx);
-						target_who = c_ptr->m_idx;
-						target_row = y;
-						target_col = x;
+						target_set_monster(c_ptr->m_idx);
 						done = TRUE;
 					}
 					else
@@ -3855,9 +3865,7 @@ bool target_set(int mode)
 				case '5':
 				case '0':
 				{
-					target_who = -1;
-					target_row = y;
-					target_col = x;
+					target_set_location(y, x);
 					done = TRUE;
 					break;
 				}

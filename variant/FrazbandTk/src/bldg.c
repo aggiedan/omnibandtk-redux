@@ -13,6 +13,7 @@
  */
 
 #include "angband.h"
+#include "tnb.h" /* TNB */
 
 
 void have_nightmare(int r_idx)
@@ -388,6 +389,7 @@ static void building_prt_gold(void)
 
 	sprintf(tmp_str, "%9ld", (long)p_ptr->au);
 	prt(tmp_str, 23, 55);
+	Bind_Generic(EVENT_PY, KEYWORD_PY_GOLD + 1); /* TNB */
 }
 
 
@@ -421,6 +423,7 @@ static void display_build(const field_type *f_ptr, const store_type *b_ptr)
 	
 	
 	/* Display building-specific information */
+	ldl_bldg_clear(build_name, owner_name, race_name); /* TNB */
 	field_hook(&area(p_ptr->py, p_ptr->px)->fld_idx,
 		 FIELD_ACT_STORE_ACT1, (vptr) &factor);
 		 
@@ -428,6 +431,8 @@ static void display_build(const field_type *f_ptr, const store_type *b_ptr)
 		 
 	/* Show your gold */
 	building_prt_gold();
+
+	angtk_eval("angband_display", "building", "show", NULL); /* TNB */
 }
 
 
@@ -2386,7 +2391,9 @@ void do_cmd_bldg(field_type *f_ptr)
 		building_prt_gold();
 	
 		/* Get a command */
+		inkey_flags = (INKEY_CMD); /* TNB */
 		request_command(FALSE);
+		inkey_flags = 0; /* TNB */
 
 		/* Process the command */
 		leave_build = build_process_command(f_ptr, b_ptr);
@@ -2400,6 +2407,10 @@ void do_cmd_bldg(field_type *f_ptr)
 		/* Handle stuff */
 		handle_stuff();
 	}
+
+	/* Hide building window -- TNB */
+	g_z262_bldg.inside = FALSE;
+	angtk_eval("angband_display", "building", "hide", NULL);
 
 	/* Free turn XXX XXX XXX */
 	p_ptr->energy_use = 0;

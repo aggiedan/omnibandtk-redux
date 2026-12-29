@@ -3236,7 +3236,7 @@ static void dungeon(void)
 
 
 	/* Cancel the target */
-	p_ptr->target_who = 0;
+	target_set_monster(0);
 
 	/* Cancel the health bar */
 	health_track(0);
@@ -3353,7 +3353,8 @@ static void dungeon(void)
 	/* TNB: reset g_grid lighting, update g_daytime, and refresh map cache */
 	{
 		int ty, tx;
-		p_ptr->update |= (PU_MAP_INFO);
+		forget_view();
+		p_ptr->update |= (PU_MAP_INFO | PU_VIEW);
 		for (ty = 0; ty < MAX_HGT; ty++)
 		{
 			for (tx = 0; tx < MAX_WID; tx++)
@@ -3915,7 +3916,7 @@ void play_game(bool new_game)
 
 
 		/* Cancel the target */
-		p_ptr->target_who = 0;
+		target_set_monster(0);
 
 		/* Cancel the health bar */
 		health_track(0);

@@ -3398,3 +3398,35 @@ toolbar tooltips; fixed DrangbandTk & EyAngbandTk get_string() prompts;
 standardized default delay_factor = 4 across all 18 variants in setting.c;
 marked KAngbandTk and OAngbandTk 9/9 playtested in docs/PLAYTEST_CHECKLIST.md.
 .stop
+
+.date Tue Dec 29 12:30:00 -0600 2026
+.type feature
+Playtest Pass #10 fixes & ZAngbandTk-2.6.2 9/9 playtest sign-off: switched
+target/look scanning in xtra2.c from the hidden 80x24 dummy panel to py/px +/-
+MAX_SIGHT across 13 variants; fixed DrangbandTk savefile_info parsing in
+savefile.c and restored current depth reading for ZAngband-family variants
+(ZAngbandTk-2.6.2, FrazbandTk, ZAngbandTk-2.4.0, DiscbandTk) in savefile-z.c;
+fixed player-tile lighting on load/level entry and Scroll of Darkness torchlight
+persistence in icon1.c and ZAngbandTk-2.6.2/FrazbandTk cave.c/dungeon.c; wired
+PR_TARGET / EVENT_TARGET target indicator across all 13 remaining variants (full
+18-variant parity), Recall Window grid tracking on look/target for
+ZAngbandTk-2.6.2 and FrazbandTk, and AnimebandTk ammo/throw animations; added
+native Tk special town building dialogs (bldg.c/fields.c/interp2.c) and native
+research_mon() (cmd3.c) for ZAngbandTk-2.6.2 and FrazbandTk; enabled authentic
+price_item()-based store_cost() across all 10 variants previously using base
+object_value(); restyled Choose Variant launcher to dark theme; marked
+ZAngbandTk-2.6.2 9/9 playtested in docs/PLAYTEST_CHECKLIST.md and tk/boot.tcl.
+.stop
+
+.date Tue Dec 29 12:35:00 -0600 2026
+.type feature
+OmnibandTk Redux v0.4.1-beta release: 18 playable variants (added
+AngbandTk-2.8.3 2.8.3r2, EasybandTk 2.3.0r2, and PsiAngbandTk 1.3.0r2 since
+v0.4.0-beta, plus side-by-side versioned naming for AngbandTk-2.9.3 and
+ZAngbandTk-2.6.2), capability-based frontend refactor (ldl-config.h), tileset
+remapping across 11 Phase-3 ports, 18/18 deep lifecycle smoke tests, 10 rounds
+of structured playtest fixes with 7 variants 9/9 playtest verified
+(AngbandTk-2.8.3, AngbandTk-2.9.3, KAngbandTk, OAngbandTk, SteambandTk,
+ZAngbandTk-2.4.0, ZAngbandTk-2.6.2), advanced TK release numbers across all 18
+variants, and dark-themed Choose Variant launcher with descriptions and filter.
+.stop

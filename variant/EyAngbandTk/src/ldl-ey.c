@@ -94,4 +94,7 @@ void target_set_location(int y, int x)
 	p_ptr->target_who = 0;
 	p_ptr->target_row = y;
 	p_ptr->target_col = x;
+	p_ptr->redraw |= (PR_TARGET);
+	target_state |= TARGET_STATE_CHANGE;
+	target_vis = TRUE;
 }

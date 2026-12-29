@@ -63,6 +63,7 @@
 
 - [x] Automated headless smoke tests & hook auditing (`scripts/smoke_test.ps1 -All` + `scripts/import_variant.py --audit-hooks`)
 - [x] 15-variant collection & modular LDLBorg milestone → tag **`v0.4.0-beta`**
+- [x] 18-variant collection, capability refactor, tileset parity, deep smoke tests & 7-variant playtest checkpoint (`AngbandTk-2.8.3`, `AngbandTk-2.9.3`, `KAngbandTk`, `OAngbandTk`, `SteambandTk`, `ZAngbandTk-2.4.0`, `ZAngbandTk-2.6.2`) → tag **`v0.4.1-beta`**
 
 ---
 
@@ -290,3 +291,6 @@
 - [x] **Choose Variant Window Description Pane (`tk/boot.tcl`):**
   - [x] Significantly enlarge the Choose Variant window to accommodate a side/bottom description pane alongside the variant list
   - [x] Display a concise description of each variant when it receives focus/selection or a mouse-over (`<Motion>`/`<Leave>`) event (matching the hover-help pattern used in Options/Birth Options)
+- [ ] **Targeting Projection-Path & Blast-Radius Preview (`PROJECT_HINT` / `angtk_project_hint`):**
+  - [ ] **Tier 1 — Line-of-Fire Path Preview (All Variants):** Revive and generalize Tim Baker's `#ifdef PROJECT_HINT` overlay in `src/common/widget.c` (with a toggleable Tk option) to highlight the live `rad = 0` projection path from the player to the target cursor during `*` targeting / `get_aim_dir()`, showing clear vs. blocked shots with zero per-spell plumbing
+  - [ ] **Tier 2 — Blast-Radius Preview:** Wire `angtk_project_hint(1, rad, flg)` into ball/beam spells, wands, rods, staves, activations, and racial/class powers across frozen legacy variants to preview affected AoE tiles live while aiming

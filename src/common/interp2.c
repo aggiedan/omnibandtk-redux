@@ -425,7 +425,120 @@ objcmd_building(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CO
 	return TCL_OK;
 }
 
-#endif /* ZANGBANDTK */
+#elif defined(ZANGBAND_262)
+
+ldl_z262_bldg_t g_z262_bldg = {0};
+
+void ldl_bldg_clear(cptr bldg_name, cptr owner_name, cptr owner_race)
+{
+	g_z262_bldg.inside = TRUE;
+	strncpy(g_z262_bldg.bldg_name, bldg_name ? bldg_name : "", sizeof(g_z262_bldg.bldg_name) - 1);
+	g_z262_bldg.bldg_name[sizeof(g_z262_bldg.bldg_name) - 1] = '\0';
+	strncpy(g_z262_bldg.owner_name, owner_name ? owner_name : "", sizeof(g_z262_bldg.owner_name) - 1);
+	g_z262_bldg.owner_name[sizeof(g_z262_bldg.owner_name) - 1] = '\0';
+	strncpy(g_z262_bldg.owner_race, owner_race ? owner_race : "", sizeof(g_z262_bldg.owner_race) - 1);
+	g_z262_bldg.owner_race[sizeof(g_z262_bldg.owner_race) - 1] = '\0';
+	g_z262_bldg.num_actions = 0;
+}
+
+void ldl_bldg_add(char letter, cptr label, cptr info, int action)
+{
+	int n = g_z262_bldg.num_actions;
+	if (n >= 8) return;
+	g_z262_bldg.letters[n] = letter;
+	strncpy(g_z262_bldg.labels[n], label ? label : "", sizeof(g_z262_bldg.labels[n]) - 1);
+	g_z262_bldg.labels[n][sizeof(g_z262_bldg.labels[n]) - 1] = '\0';
+	strncpy(g_z262_bldg.infos[n], info ? info : "", sizeof(g_z262_bldg.infos[n]) - 1);
+	g_z262_bldg.infos[n][sizeof(g_z262_bldg.infos[n]) - 1] = '\0';
+	g_z262_bldg.actions[n] = action;
+	g_z262_bldg.num_actions = n + 1;
+}
+
+int
+objcmd_building(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
+{
+	CommandInfo *infoCmd = (CommandInfo *) clientData;
+	int objC = objc - infoCmd->depth;
+	Tcl_Obj *CONST *objV = objv + infoCmd->depth;
+
+	static CONST char *cmdOptions[] = {"ownername", "ownerrace", "buildingname",
+		"actions", "index", NULL};
+	enum {IDX_OWNERNAME, IDX_OWNERRACE, IDX_BUILDINGNAME,
+		IDX_ACTIONS, IDX_INDEX} option;
+
+	int i;
+	Tcl_Obj *listObjPtr;
+
+	if (objC < 2)
+	{
+		Tcl_WrongNumArgs(interp, infoCmd->depth + 1, objv, "option ?arg ...?");
+		return TCL_ERROR;
+	}
+
+	if (Tcl_GetIndexFromObj(interp, objV[1], cmdOptions, "option", 0,
+		(int *) &option) != TCL_OK)
+	{
+		return TCL_ERROR;
+	}
+
+	if (!g_z262_bldg.inside)
+	{
+		StaticResult(interp, "character isn't inside a building");
+		return TCL_ERROR;
+	}
+
+	switch (option)
+	{
+		case IDX_OWNERNAME:
+			ExtToUtf_SetResult(interp, g_z262_bldg.owner_name);
+			break;
+
+		case IDX_OWNERRACE:
+			ExtToUtf_SetResult(interp, g_z262_bldg.owner_race);
+			break;
+
+		case IDX_BUILDINGNAME:
+			ExtToUtf_SetResult(interp, g_z262_bldg.bldg_name);
+			break;
+
+		case IDX_ACTIONS:
+		{
+			Tcl_Obj *elemObjv[8];
+			int elemObjc;
+
+			listObjPtr = Tcl_NewListObj(0, NULL);
+			for (i = 0; i < g_z262_bldg.num_actions; i++)
+			{
+				elemObjc = 0;
+
+				elemObjv[elemObjc++] = Tcl_NewStringObj("char", -1);
+				elemObjv[elemObjc++] = Tcl_NewStringObj(&g_z262_bldg.letters[i], 1);
+
+				elemObjv[elemObjc++] = Tcl_NewStringObj("label", -1);
+				elemObjv[elemObjc++] = ExtToUtf_NewStringObj(g_z262_bldg.labels[i], -1);
+
+				elemObjv[elemObjc++] = Tcl_NewStringObj("info", -1);
+				elemObjv[elemObjc++] = ExtToUtf_NewStringObj(g_z262_bldg.infos[i], -1);
+
+				elemObjv[elemObjc++] = Tcl_NewStringObj("action", -1);
+				elemObjv[elemObjc++] = Tcl_NewIntObj(g_z262_bldg.actions[i]);
+
+				Tcl_ListObjAppendElement(interp, listObjPtr,
+					Tcl_NewListObj(elemObjc, elemObjv));
+			}
+			Tcl_SetObjResult(interp, listObjPtr);
+			break;
+		}
+
+		case IDX_INDEX:
+			IntResult(interp, 0);
+			break;
+	}
+
+	return TCL_OK;
+}
+
+#endif /* LDL_HAS_BUILDINGS / ZANGBAND_262 */
 
 /*
  *--------------------------------------------------------------

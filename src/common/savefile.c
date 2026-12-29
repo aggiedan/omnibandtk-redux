@@ -304,6 +304,11 @@ static void rd_item(object_type *o_ptr)
 
 	strip_bytes(4);
 
+#if defined(DRANGBANDTK)
+	/* name3 (s32b) */
+	strip_bytes(4);
+#endif
+
 	strip_bytes(6);
 
 	strip_bytes(2);
@@ -584,6 +589,10 @@ static errr rd_extra(void)
 	strip_bytes(8);
 	strip_bytes(4);	/* Old "food_digested" / "protection" */
 	strip_bytes(46);
+#if defined(DRANGBANDTK)
+	/* rng_lev_bonus(2), wep_skills[SKILL_MAX](2*SKILL_MAX), new_town(1), temp_invis(2), nasty_pois(1), drang_reserved[34](34) */
+	strip_bytes(40 + 2 * SKILL_MAX);
+#endif
 #if defined(OANGBANDTK)
 	if (!o_older_than(0, 3, 5, 0))
 	{
@@ -602,6 +611,10 @@ static errr rd_extra(void)
 
 #if defined(ANGBANDTK) || defined(KANGBANDTK)
 	strip_bytes(8);
+#if defined(DRANGBANDTK)
+	/* ethereal_lock is s16b (2 bytes) instead of 1 byte */
+	strip_bytes(1);
+#endif
 #endif
 #if defined(OANGBANDTK)
 	if (!o_older_than(0, 3, 5, 0))
@@ -715,7 +728,7 @@ static void rd_messages(void)
 		/* Read the message */
 		rd_string(buf, 128);
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)) && !defined(DRANGBANDTK)
 		/* Read the message type */
 		if (!older_than(2, 9, 1, 0))
 			rd_u16b(&tmp16u);

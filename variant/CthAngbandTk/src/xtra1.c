@@ -3735,6 +3735,32 @@ void redraw_stuff(void)
 		prt_study();
 	}
 
+#if 1 /* TNB */
+	if (p_ptr->redraw & (PR_TARGET))
+	{
+		bool change = (target_state & TARGET_STATE_CHANGE) != 0;
+
+		p_ptr->redraw &= ~(PR_TARGET);
+
+		if (change || (((target_state & TARGET_STATE_SET) != 0) !=
+			(target_who != 0)))
+		{
+			Bind_Generic(EVENT_TARGET, (target_who ?
+				KEYWORD_TARGET_SET : KEYWORD_TARGET_UNSET) + 1);
+		}
+
+		if (change || (((target_state & TARGET_STATE_VIS) != 0) !=
+			(target_vis != 0)))
+		{
+			Bind_Generic(EVENT_TARGET, KEYWORD_TARGET_VISIBILITY + 1);
+		}
+
+		target_state = 0;
+		if (target_who != 0) target_state |= TARGET_STATE_SET;
+		if (target_vis != 0) target_state |= TARGET_STATE_VIS;
+	}
+#endif /* TNB */
+
 	{ /* TNB -- live position, stats, and status bar updates */
 		static int last_py = -1, last_px = -1;
 		static int last_chp = -1, last_mhp = -1, last_csp = -1, last_msp = -1;

@@ -6505,9 +6505,9 @@ static CommandInit commandInit[] = {
 		{1, "floor", 0, 0, (char *) NULL, objcmd_floor, (ClientData) 0},
 		{1, "system", 0, 0, (char *) NULL, objcmd_system, (ClientData) 0},
 		{1, "keycount", 0, 0, (char *) NULL, objcmd_keycount, (ClientData) 0},
-#if LDL_HAS_BUILDINGS
+#if LDL_HAS_BUILDINGS || defined(ZANGBAND_262)
 		{1, "building", 0, 0, (char *) NULL, objcmd_building, (ClientData) 0},
-#endif /* LDL_HAS_BUILDINGS */
+#endif /* LDL_HAS_BUILDINGS || ZANGBAND_262 */
 #if defined(ZANGBANDTK)
 		{1, "mindcraft", 0, 0, (char *) NULL, objcmd_mindcraft, (ClientData) 0},
 		{1, "power", 0, 0, (char *) NULL, objcmd_power, (ClientData) 0},

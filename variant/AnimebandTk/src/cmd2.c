@@ -2599,26 +2599,26 @@ void do_cmd_fire(void)
 		if (!cave_floor_bold(ny, nx)) break;
 
 		/* Advance */
-		x = nx;
-		y = ny;
-
-		/* Only do visuals if the player can "see" the missile */
-		if (panel_contains(y, x) && player_can_see_bold(y, x))
 		{
-			/* Visual effects */
-			print_rel(missile_char, missile_attr, y, x);
-			move_cursor_relative(y, x);
-			if (fresh_before) Term_fresh();
-			Term_xtra(TERM_XTRA_DELAY, msec);
-			lite_spot(y, x);
-			if (fresh_before) Term_fresh();
-		}
+			int oy = y, ox = x;
+			x = nx;
+			y = ny;
 
-		/* Delay anyway for consistency */
-		else
-		{
-			/* Pause anyway, for consistancy */
-			Term_xtra(TERM_XTRA_DELAY, msec);
+			/* Only do visuals if the player can "see" the missile */
+			if (player_can_see_bold(y, x))
+			{
+				int mdir = motion_dir(oy, ox, y, x);
+				angtk_effect_ammo(y, x, i_ptr, mdir);
+				if (fresh_before) Term_fresh();
+				Term_xtra(TERM_XTRA_DELAY, msec);
+				angtk_effect_clear(y, x);
+				if (fresh_before) Term_fresh();
+			}
+			else
+			{
+				/* Pause anyway, for consistancy */
+				Term_xtra(TERM_XTRA_DELAY, msec);
+			}
 		}
 
 		/* Handle monster */
@@ -2904,26 +2904,26 @@ void do_cmd_throw(void)
 		if (!cave_floor_bold(ny, nx)) break;
 
 		/* Advance */
-		x = nx;
-		y = ny;
-
-		/* Only do visuals if the player can "see" the missile */
-		if (panel_contains(y, x) && player_can_see_bold(y, x))
 		{
-			/* Visual effects */
-			print_rel(missile_char, missile_attr, y, x);
-			move_cursor_relative(y, x);
-			if (fresh_before) Term_fresh();
-			Term_xtra(TERM_XTRA_DELAY, msec);
-			lite_spot(y, x);
-			if (fresh_before) Term_fresh();
-		}
+			int oy = y, ox = x;
+			x = nx;
+			y = ny;
 
-		/* Delay anyway for consistency */
-		else
-		{
-			/* Pause anyway, for consistancy */
-			Term_xtra(TERM_XTRA_DELAY, msec);
+			/* Only do visuals if the player can "see" the missile */
+			if (player_can_see_bold(y, x))
+			{
+				int mdir = motion_dir(oy, ox, y, x);
+				angtk_effect_ammo(y, x, i_ptr, mdir);
+				if (fresh_before) Term_fresh();
+				Term_xtra(TERM_XTRA_DELAY, msec);
+				angtk_effect_clear(y, x);
+				if (fresh_before) Term_fresh();
+			}
+			else
+			{
+				/* Pause anyway, for consistancy */
+				Term_xtra(TERM_XTRA_DELAY, msec);
+			}
 		}
 
 		/* Handle monster */
@@ -3199,26 +3199,26 @@ void do_cmd_shuriken_bunshin(void)
 		if (!cave_floor_bold(ny, nx)) break;
 
 		/* Advance */
-		x = nx;
-		y = ny;
-
-		/* Only do visuals if the player can "see" the missile */
-		if (panel_contains(y, x) && player_can_see_bold(y, x))
 		{
-			/* Visual effects */
-			print_rel(missile_char, missile_attr, y, x);
-			move_cursor_relative(y, x);
-			if (fresh_before) Term_fresh();
-			Term_xtra(TERM_XTRA_DELAY, msec);
-			lite_spot(y, x);
-			if (fresh_before) Term_fresh();
-		}
+			int oy = y, ox = x;
+			x = nx;
+			y = ny;
 
-		/* Delay anyway for consistency */
-		else
-		{
-			/* Pause anyway, for consistancy */
-			Term_xtra(TERM_XTRA_DELAY, msec);
+			/* Only do visuals if the player can "see" the missile */
+			if (player_can_see_bold(y, x))
+			{
+				int mdir = motion_dir(oy, ox, y, x);
+				angtk_effect_ammo(y, x, i_ptr, mdir);
+				if (fresh_before) Term_fresh();
+				Term_xtra(TERM_XTRA_DELAY, msec);
+				angtk_effect_clear(y, x);
+				if (fresh_before) Term_fresh();
+			}
+			else
+			{
+				/* Pause anyway, for consistancy */
+				Term_xtra(TERM_XTRA_DELAY, msec);
+			}
 		}
 
 		/* Handle monster */

@@ -3552,3 +3552,29 @@ void store_init(int which)
 }
 
 
+
+#if 1 /* TNB */
+char *store_cost(object_type *o_ptr)
+{
+	s32b x;
+
+	if (storedata.store_num == STORE_HOME) return "0";
+
+	if (o_ptr->ident & (IDENT_FIXED))
+	{
+		x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
+		return format("%ld F", (long) x);
+	}
+	else if (auto_haggle)
+	{
+		x = price_item(o_ptr, ot_ptr->min_inflate, FALSE);
+		if (!noneedtobargain(x)) x += x / 10;
+		return format("%ld", (long) x);
+	}
+	else
+	{
+		x = price_item(o_ptr, ot_ptr->max_inflate, FALSE);
+		return format("%ld", (long) x);
+	}
+}
+#endif /* TNB */

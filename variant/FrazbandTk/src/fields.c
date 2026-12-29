@@ -11,6 +11,7 @@
  */
 
 #include "angband.h"
+extern void ldl_bldg_add(char letter, cptr label, cptr info, int action); /* TNB */
 
 /*
  * Find the connection to the cave array for the field
@@ -3592,6 +3593,7 @@ bool field_action_weaponmaster1(field_type *f_ptr, vptr input)
 
 	sprintf(tmp_str, " E) Examine Weapons (%dgp)", f_ptr->data[1] * factor);
 	c_put_str(TERM_YELLOW, tmp_str, 19, 35);
+	ldl_bldg_add('E', "Examine Weapons", format(" (%dgp)", f_ptr->data[1] * factor), 21); /* TNB */
 
 	/* Done */
 	return (FALSE);
@@ -3641,6 +3643,8 @@ bool field_action_recharge1(field_type *f_ptr, vptr input)
 	sprintf(tmp_str, " I) Identify Items (%dgp)",
 	f_ptr->data[2] * factor);
 	c_put_str(TERM_YELLOW, tmp_str, 19, 35);
+	ldl_bldg_add('R', "Recharge Items", "", 25); /* TNB */
+	ldl_bldg_add('I', "Identify Items", format(" (%dgp)", f_ptr->data[2] * factor), 26); /* TNB */
 	
 	/* Done */
 	return (FALSE);
@@ -3702,6 +3706,7 @@ bool field_action_weaponplus1(field_type *f_ptr, vptr input)
 
 	sprintf(tmp_str, " E) Enchant Weapons (%dgp)", f_ptr->data[1] * factor);
 	c_put_str(TERM_YELLOW, tmp_str, 19, 35);
+	ldl_bldg_add('E', "Enchant Weapons", format(" (%dgp)", f_ptr->data[1] * factor), 23); /* TNB */
 	
 	/* Done */
 	return (FALSE);
@@ -3743,6 +3748,7 @@ bool field_action_armourplus1(field_type *f_ptr, vptr input)
 
 	sprintf(tmp_str, " E) Enchant Armour (%dgp)", f_ptr->data[1] * factor);
 	c_put_str(TERM_YELLOW, tmp_str, 19, 35);
+	ldl_bldg_add('E', "Enchant Armour", format(" (%dgp)", f_ptr->data[1] * factor), 24); /* TNB */
 
 	/* Done */
 	return (FALSE);
@@ -3785,6 +3791,7 @@ bool field_action_mutate1(field_type *f_ptr, vptr input)
 	sprintf(tmp_str, " E) Expose yourself to raw chaos (%dgp)",
 		 f_ptr->data[1] * factor * (count_mutations() + 1));
 	c_put_str(TERM_YELLOW, tmp_str, 19, 30);
+	ldl_bldg_add('E', "Expose yourself to raw chaos", format(" (%dgp)", f_ptr->data[1] * factor * (count_mutations() + 1)), 29); /* TNB */
 
 	/* Done */
 	return (FALSE);
@@ -3848,6 +3855,7 @@ bool field_action_buymap1(field_type *f_ptr, vptr input)
 
 	sprintf(tmp_str, " E) Examine Map (%dgp)", f_ptr->data[1] * factor);
 	c_put_str(TERM_YELLOW, tmp_str, 19, 35);
+	ldl_bldg_add('E', "Examine Map", format(" (%dgp)", f_ptr->data[1] * factor), 2); /* TNB */
 
 	/* Done */
 	return (FALSE);
@@ -3900,6 +3908,7 @@ bool field_action_library1(field_type *f_ptr, vptr input)
 
 	sprintf(tmp_str, " R) Read about monsters (%dgp)", f_ptr->data[1] * factor);
 	c_put_str(TERM_YELLOW, tmp_str, 19, 35);
+	ldl_bldg_add('R', "Read about monsters", format(" (%dgp)", f_ptr->data[1] * factor), 20); /* TNB */
 
 	/* Done */
 	return (FALSE);
@@ -3962,6 +3971,11 @@ bool field_action_casino1(field_type *f_ptr, vptr nothing)
 	
 	sprintf(tmp_str, " D) Dice slots");
 	c_put_str(TERM_YELLOW, tmp_str, 20, 35);
+	ldl_bldg_add('H', "Help", "", 13); /* TNB */
+	ldl_bldg_add('I', "In Between", "", 12); /* TNB */
+	ldl_bldg_add('C', "Craps", "", 14); /* TNB */
+	ldl_bldg_add('S', "Spin the wheel", "", 15); /* TNB */
+	ldl_bldg_add('D', "Dice slots", "", 16); /* TNB */
 
 	/* Done */
 	return (FALSE);
@@ -4049,6 +4063,8 @@ bool field_action_inn1(field_type *f_ptr, vptr input)
 	
 	sprintf(tmp_str, " R) Rest (%dgp)", f_ptr->data[1] * factor / 20);
 	c_put_str(TERM_YELLOW, tmp_str, 19, 35);
+	ldl_bldg_add('E', "Eat", format(" (%dgp)", f_ptr->data[1] * factor / 100), 18); /* TNB */
+	ldl_bldg_add('R', "Rest", format(" (%dgp)", f_ptr->data[1] * factor / 20), 17); /* TNB */
 
 	/* Done */
 	return (FALSE);
@@ -4114,6 +4130,7 @@ bool field_action_healer1(field_type *f_ptr, vptr input)
 
 	sprintf(tmp_str, " R) Restore Stats (%dgp)", f_ptr->data[1] * factor);
 	c_put_str(TERM_YELLOW, tmp_str, 18, 35);
+	ldl_bldg_add('R', "Restore Stats", format(" (%dgp)", f_ptr->data[1] * factor), 29); /* TNB */
 
 	/* Done */
 	return (FALSE);

@@ -2770,6 +2770,10 @@ void target_set_monster(int m_idx)
 		p_ptr->target_row = 0;
 		p_ptr->target_col = 0;
 	}
+
+	p_ptr->redraw |= (PR_TARGET);
+	target_state |= TARGET_STATE_CHANGE;
+	target_vis = (p_ptr->target_set != 0);
 }
 
 
@@ -2797,6 +2801,10 @@ void target_set_location(int y, int x)
 		p_ptr->target_row = 0;
 		p_ptr->target_col = 0;
 	}
+
+	p_ptr->redraw |= (PR_TARGET);
+	target_state |= TARGET_STATE_CHANGE;
+	target_vis = (p_ptr->target_set != 0);
 }
 
 
@@ -3004,11 +3012,19 @@ static void target_set_interactive_prepare(int mode)
 	/* Reset "temp" array */
 	temp_n = 0;
 
+#if 1 /* TNB */
+	for (y = p_ptr->py - MAX_SIGHT; y <= p_ptr->py + MAX_SIGHT; y++)
+	{
+		for (x = p_ptr->px - MAX_SIGHT; x <= p_ptr->px + MAX_SIGHT; x++)
+		{
+			if (!in_bounds(y, x)) continue;
+#else /* TNB */
 	/* Scan the current panel */
 	for (y = p_ptr->wy; y < p_ptr->wy + SCREEN_HGT; y++)
 	{
 		for (x = p_ptr->wx; x < p_ptr->wx + SCREEN_WID; x++)
 		{
+#endif /* TNB */
 			/* Require line of sight, unless "look" is "expanded" */
 			if (!expand_look && !player_has_los_bold(y, x)) continue;
 
