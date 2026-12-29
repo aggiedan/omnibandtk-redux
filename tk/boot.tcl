@@ -415,6 +415,7 @@ proc Boot::VariantTested {name} {
 	if {$name in {
 		AngbandTk-2.8.3
 		AngbandTk-2.9.3
+		D11AngbandTk
 		KAngbandTk
 		OAngbandTk
 		SteambandTk

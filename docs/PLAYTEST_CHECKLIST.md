@@ -72,7 +72,7 @@ Run each variant through the following 10 checks (~5–10 minutes per variant). 
 | **GumbandTk** | `2.3.2r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | 7 magic realms, psyche stat, reload save without pre-2.1.1 upgrade modal hang |
 | **DrangbandTk** | `2.9.9r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | 10 dragon races, breath weapons (`U`), 6 ring equipment slots in Equipment window |
 | **PsiAngbandTk** | `1.3.0r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Psionicist class, Psionic Foci, trap kits, Bookstore building, force walls |
-| **D11AngbandTk** | `1.1.0r2` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Drow/Drider racial powers, Quick Spells, backpack artifact, `MAX_CLASS` birth list |
+| **D11AngbandTk** | `1.1.0r3` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Drow/Drider racial powers, Quick Spells, backpack artifact, `MAX_CLASS` birth list |
 | **EasybandTk** | `2.3.0r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | `PowPlayer` / `Snip` races, auto-squelch options, beginner-friendly town/dungeon |
 | **DiscbandTk** | `0.0.5r2` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Discworld races/classes, Ankh-Morpork town & wilderness atop `ZAngbandTk-2.4.0` |
 

@@ -49,7 +49,7 @@
 | **AngbandTk-2.8.3** | `2.8.3r2` | Angband `2.8.3` | Side-by-side classic Vanilla Angband `2.8.3` checkpoint & 2.8.x drop-in baseline (`58/58` hooks, `ldl283`) |
 | **AnimebandTk** | `0.6.1r4` | Angband `2.9.3` (`AngbandPlus`) | Anime-themed variant, custom races/classes/items |
 | **CthAngbandTk** | `4.1.0r4` | ZAngband (`AngbandPlus`) | Lovecraftian skill-based engine, 27 skills, 13 templates, Skills tab |
-| **D11AngbandTk** | `1.1.0r2` | Angband `2.9.3` (`AngbandPlus`) | Underdark theme, Drow/Drider powers, Quick Spells, backpack artifact |
+| **D11AngbandTk** | `1.1.0r3` | Angband `2.9.3` (`AngbandPlus`) | Underdark theme, Drow/Drider powers, Quick Spells, backpack artifact (**9/9 playtest verified**) |
 | **DiscbandTk** | `0.0.5r2` | ZAngband `2.4.0` (`lspace.org`) | Discworld-themed variant ported atop `ZAngbandTk-2.4.0` |
 | **DrangbandTk** | `2.9.9r2` | Angband `2.9.x` (`ArchiveRL`/`AngbandPlus`) | 10 playable dragon races, breath weapons, 6 ring slots, `58/58` hooks |
 | **EasybandTk** | `2.3.0r2` | Angband `2.9.2` | Beginner-friendly variant, `PowPlayer`/`Snip` races, auto-squelch, `58/58` hooks, `ldl230` |

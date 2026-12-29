@@ -6,7 +6,7 @@
 
 ## Easiest Wins (Start Here)
 
-- [x] **1. D11AngbandTk (`1.1.0r2`)**
+- [x] **1. D11AngbandTk (`1.1.0r3`)**
   - Built directly on `Angband 2.9.3` (already 9/9 verified) with minimal engine/UI divergence.
   - **Watchpoints:** Drow/Drider racial powers, Quick Spells, backpack artifact, `MAX_CLASS` birth list.
 - [ ] **2. DiscbandTk (`0.0.5r2`)**

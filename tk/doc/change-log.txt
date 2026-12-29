@@ -3430,3 +3430,23 @@ of structured playtest fixes with 7 variants 9/9 playtest verified
 ZAngbandTk-2.4.0, ZAngbandTk-2.6.2), advanced TK release numbers across all 18
 variants, and dark-themed Choose Variant launcher with descriptions and filter.
 .stop
+
+.date Tue Dec 29 16:40:00 -0600 2026
+.type feature
+Playtest Pass #11 fixes & D11AngbandTk 9/9 playtest sign-off (8/18 variants
+verified): restored stripped trailing spaces in D11AngbandTk p_hist.txt; wired
+D11AngbandTk Drow/Drider Powers (U) and Attribute Training (^T) to the native
+Tk Choice Window with Info Window table toggle and Recall hover details;
+masked D11AngbandTk savefile picker version 2.9.3 -> 1.1.0; un-gated and
+renamed cth_choice -> custom_choice across all variants; added hover-to-recall
+across Book Window (tk/book-window.tcl), Info Window (tk/info-window.tcl), and
+Mindcraft Window (tk/mindcraft-window.tcl); audited process_command() across
+all 18 variants and added missing variant-specific commands to the Main Window
+Action menu for AnimebandTk, D11AngbandTk, DrangbandTk, EyAngbandTk,
+PsiAngbandTk, SangbandTk, and SteambandTk; added %W wipe on <IconCfg> in
+tk/widget.tcl for immediate live tileset repaints; added default adventurer
+character sprite in tk/config/original32.cfg; fixed Hall of Fame record
+matching in tk/record.tcl for >31-char death causes and >15-char names; marked
+D11AngbandTk (1.1.0r3) 9/9 playtested in docs/PLAYTEST_CHECKLIST.md and
+tk/boot.tcl.
+.stop
