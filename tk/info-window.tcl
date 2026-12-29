@@ -167,6 +167,7 @@ proc NSInfoWindow::InitWindow {oop} {
 	Info $oop rows {}
 	Info $oop title ""
 	Info $oop mode plain
+	Info $oop hover -1
 
 	set frame $win.frameList
 	set tree [NSList::New $frame -font magic]
@@ -180,6 +181,9 @@ proc NSInfoWindow::InitWindow {oop} {
 
 	NSList::OnInvoke $tree \
 		"NSInfoWindow::Invoke $oop %r"
+
+	bind $tree <Motion> "NSInfoWindow::Motion_Row $oop %x %y"
+	bind $tree <Leave> "NSInfoWindow::Leave_Row $oop"
 
 	Info $oop tree $tree
 
@@ -389,7 +393,7 @@ proc NSInfoWindow::LoadShamanHelp {} {
 # NSInfoWindow::RowColor --
 #
 #	Return a display color for a structured CthAngband row (used by both
-#	NSInfoWindow and NSChoiceWindow::hook_cth_choice).
+#	NSInfoWindow and NSChoiceWindow::hook_custom_choice).
 
 proc NSInfoWindow::RowColor {title rowData} {
 
@@ -403,6 +407,14 @@ proc NSInfoWindow::RowColor {title rowData} {
 			"furious"      { return [Value TERM_L_RED] }
 			"too powerful" { return [Value TERM_SLATE] }
 			"no pact"      { return [Value TERM_SLATE] }
+		}
+	} elseif {$title eq "Drow Powers"} {
+		if {$last eq "useable"} {
+			return [Value TERM_L_GREEN]
+		} elseif {[string match "regenerating*" $last]} {
+			return [Value TERM_L_BLUE]
+		} elseif {$last eq "difficult"} {
+			return [Value TERM_L_RED]
 		}
 	} elseif {$last eq "too hard"} {
 		return [Value TERM_SLATE]
@@ -503,6 +515,16 @@ proc NSInfoWindow::RecallRow {title rowData {cols ""}} {
 		return
 	}
 
+	if {$title eq "Drow Powers"} {
+		set pName [lindex $rowData 1]
+		set lev [lindex $rowData 2]
+		set fail [lindex $rowData 3]
+		set status [string trim [lindex $rowData 4]]
+		set body "Level ${lev}  Fail ${fail}\nStatus: ${status}"
+		NSRecall::SetText $recallOop {icon none 0} [RowColor $title $rowData] $pName $body
+		return
+	}
+
 	if {$title eq "Racial & Mutation Powers" || $title eq "Class Powers"} {
 		set desc [string trim [lindex $rowData 1]]
 		if {[regexp {^(.+?)\s+(\(.+\))$} $desc -> pName pMeta]} {
@@ -528,6 +550,44 @@ proc NSInfoWindow::SelectionChanged {oop tree count select deselect} {
 	if {![llength $rowData]} return
 
 	RecallRow [Info $oop title] $rowData
+
+	return
+}
+
+proc NSInfoWindow::Motion_Row {oop x y} {
+
+	if {[Info $oop mode] ne "columns"} return
+	set tree [Info $oop tree]
+	set id [$tree identify $x $y]
+	if {![llength $id] || [lindex $id 0] ne "item"} {
+		Info $oop hover -1
+		return
+	}
+	set row [NSList::Item2Row $tree [lindex $id 1]]
+	if {$row == [Info $oop hover]} return
+	Info $oop hover $row
+
+	set rowData [lindex [Info $oop rows] $row]
+	if {[llength $rowData]} {
+		RecallRow [Info $oop title] $rowData
+	}
+
+	return
+}
+
+proc NSInfoWindow::Leave_Row {oop} {
+
+	Info $oop hover -1
+	if {[Info $oop mode] ne "columns"} return
+	set tree [Info $oop tree]
+	set sel [$tree selection get]
+	if {[llength $sel]} {
+		set row [NSList::Item2Row $tree [lindex $sel 0]]
+		set rowData [lindex [Info $oop rows] $row]
+		if {[llength $rowData]} {
+			RecallRow [Info $oop title] $rowData
+		}
+	}
 
 	return
 }

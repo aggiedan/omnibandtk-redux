@@ -95,14 +95,14 @@ proc angband_display {window action args} {
 
 		switch -- $window {
 
-			cth_choice {
+			custom_choice {
 				if {[Value choicewindow,show]} {
 					if {[info exists ::Global(choice,oop)]} {
-						NSChoiceWindow::Choose [Global choice,oop] cth_choice 0
+						NSChoiceWindow::Choose [Global choice,oop] custom_choice 0
 					}
 				} elseif {[Value recall,show]} {
 					if {[info exists ::Global(recall,oop)]} {
-						NSRecall::Choose [Global recall,oop] cth_choice 0
+						NSRecall::Choose [Global recall,oop] custom_choice 0
 					}
 				}
 				return
@@ -355,18 +355,18 @@ if {[Global borg,active]} return
 				}
 			}
 
-			cth_choice {
+			custom_choice {
 if {[Global borg,active]} return
-				Global cth_choice,title [lindex $args 0]
-				Global cth_choice,rows [lindex $args 1]
-				Global cth_choice,cols [lindex $args 2]
+				Global custom_choice,title [lindex $args 0]
+				Global custom_choice,rows [lindex $args 1]
+				Global custom_choice,cols [lindex $args 2]
 				if {[Value choicewindow,show]} {
 					if {[info exists ::Global(choice,oop)]} {
-						NSChoiceWindow::Choose [Global choice,oop] cth_choice 1
+						NSChoiceWindow::Choose [Global choice,oop] custom_choice 1
 					}
 				} elseif {[Value recall,show]} {
 					if {[info exists ::Global(recall,oop)]} {
-						NSRecall::Choose [Global recall,oop] cth_choice 1
+						NSRecall::Choose [Global recall,oop] custom_choice 1
 					}
 				}
 				return

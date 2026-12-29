@@ -1067,6 +1067,9 @@ proc NSChooseGame::SetList {oop {all 0}} {
 		set name [lindex $elem 0]
 		set path [lindex $elem 1]
 		set version [lindex $elem 2]
+		if {[variant D11ANGBANDTK] && $version eq "2.9.3"} {
+			set version "1.1.0"
+		}
 		set other [lindex $elem 3]
 
 		set item [$tree item create]

@@ -131,7 +131,12 @@ if 0 {
 		qebind $widget <IconCfg> {
 #			%W configure -gwidth [icon width] -gheight [icon height] \
 #				-style [icon style]
+			%W wipe
 			%W center {*}[angband player position]
+		}
+	} else {
+		qebind $widget <IconCfg> {
+			%W wipe
 		}
 	}
 

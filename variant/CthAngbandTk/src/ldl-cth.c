@@ -620,13 +620,13 @@ void cth_choice_show(cptr title)
 	if (!cth_info_active) return;
 	if (Tcl_DStringLength(&cth_info_cols_ds) > 0)
 	{
-		angtk_eval("angband_display", "cth_choice", "show", (char *)title,
+		angtk_eval("angband_display", "custom_choice", "show", (char *)title,
 			Tcl_DStringValue(&cth_info_ds),
 			Tcl_DStringValue(&cth_info_cols_ds), NULL);
 	}
 	else
 	{
-		angtk_eval("angband_display", "cth_choice", "show", (char *)title,
+		angtk_eval("angband_display", "custom_choice", "show", (char *)title,
 			Tcl_DStringValue(&cth_info_ds), NULL);
 	}
 	Tcl_DStringFree(&cth_info_ds);
@@ -636,5 +636,5 @@ void cth_choice_show(cptr title)
 
 void cth_choice_hide(void)
 {
-	angtk_eval("angband_display", "cth_choice", "hide", NULL);
+	angtk_eval("angband_display", "custom_choice", "hide", NULL);
 }

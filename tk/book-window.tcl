@@ -74,9 +74,11 @@ proc NSBookWindow::CloseModule {} {
 proc NSBookWindow::NSBookWindow {oop} {
 
 	Info $oop book,current -1
+	Info $oop book,hover -1
 	Info $oop book,match {}
 	Info $oop book,request 0
 	Info $oop spell,current -1
+	Info $oop spell,hover -1
 	Info $oop spell,match {}
 
 	InitWindow $oop
@@ -214,6 +216,10 @@ proc NSBookWindow::InitWindow {oop} {
 	NSList::OnSelection $treeB \
 		"NSBookWindow::SelectionChanged_Book $oop %T %c %S %D"
 
+	# Populate the Recall Window on mouse hover over book icons
+	bind $treeB <Motion> "NSBookWindow::Motion_Book $oop %x %y"
+	bind $treeB <Leave> "NSBookWindow::Info $oop book,hover -1"
+
 	Info $oop book,tree $treeB
 
 	#
@@ -249,6 +255,10 @@ proc NSBookWindow::InitWindow {oop} {
 	# Double-click to select spell
 	NSList::OnInvoke $treeS \
 		"NSBookWindow::Invoke_Spell $oop %r"
+
+	# Populate the Recall Window on mouse hover over spell rows
+	bind $treeS <Motion> "NSBookWindow::Motion_Spell $oop %x %y"
+	bind $treeS <Leave> "NSBookWindow::Leave_Spell $oop"
 
 	Info $oop spell,tree $treeS
 
@@ -572,10 +582,35 @@ proc NSBookWindow::SelectionChanged_Book {oop tree count select deselect} {
 
 	set bookNum [lindex [Info $oop book,match] $row]
 	Info $oop book,current $bookNum
+	Info $oop spell,hover -1
 
 	NSRecall::RecallObjectKind $bookNum
 
 	SetList_Spell $oop $bookNum
+
+	return
+}
+
+# NSBookWindow::Motion_Book --
+#
+#	Populate the Recall Window when hovering over a book icon.
+#
+proc NSBookWindow::Motion_Book {oop x y} {
+
+	set tree [Info $oop book,tree]
+	set id [$tree identify $x $y]
+	if {![llength $id] || [lindex $id 0] ne "item"} {
+		Info $oop book,hover -1
+		return
+	}
+	set row [NSList::Item2Row $tree [lindex $id 1]]
+	if {$row == [Info $oop book,hover]} return
+	Info $oop book,hover $row
+
+	set bookNum [lindex [Info $oop book,match] $row]
+	if {$bookNum ne ""} {
+		NSRecall::RecallObjectKind $bookNum
+	}
 
 	return
 }
@@ -610,6 +645,50 @@ proc NSBookWindow::SelectionChanged_Spell {oop tree count select deselect} {
 	Info $oop spell,current $row
 
 	NSRecall::RecallSpell $bookNum $spellIndex
+
+	return
+}
+
+# NSBookWindow::Motion_Spell --
+#
+#	Populate the Recall Window when hovering over a spell row.
+#
+proc NSBookWindow::Motion_Spell {oop x y} {
+
+	set tree [Info $oop spell,tree]
+	set id [$tree identify $x $y]
+	if {![llength $id] || [lindex $id 0] ne "item"} {
+		Info $oop spell,hover -1
+		return
+	}
+	set row [NSList::Item2Row $tree [lindex $id 1]]
+	if {$row == [Info $oop spell,hover]} return
+	Info $oop spell,hover $row
+
+	set bookNum [Info $oop book,current]
+	set spellIndex [lindex [Info $oop spell,match] $row]
+	if {$bookNum >= 0 && $spellIndex ne ""} {
+		NSRecall::RecallSpell $bookNum $spellIndex
+	}
+
+	return
+}
+
+# NSBookWindow::Leave_Spell --
+#
+#	Restore the selected spell in the Recall Window when leaving the spell list.
+#
+proc NSBookWindow::Leave_Spell {oop} {
+
+	Info $oop spell,hover -1
+	set row [Info $oop spell,current]
+	if {$row >= 0} {
+		set bookNum [Info $oop book,current]
+		set spellIndex [lindex [Info $oop spell,match] $row]
+		if {$bookNum >= 0 && $spellIndex ne ""} {
+			NSRecall::RecallSpell $bookNum $spellIndex
+		}
+	}
 
 	return
 }

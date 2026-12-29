@@ -2271,7 +2271,7 @@ proc NSRecall::ContentChanged {oop} {
 
 proc NSRecall::Choose {oop what show args} {
 
-	if {[lsearch -exact [list cmd_pet cth_choice ele_attack item mindcraft power spell] \
+	if {[lsearch -exact [list cmd_pet custom_choice ele_attack item mindcraft power spell] \
 		$what] == -1} return
 
 	if {!$show} {
@@ -2283,8 +2283,8 @@ proc NSRecall::Choose {oop what show args} {
 		cmd_pet {
 			SetHook $oop hook_cmd_pet
 		}
-		cth_choice {
-			SetHook $oop hook_cth_choice
+		custom_choice {
+			SetHook $oop hook_custom_choice
 		}
 		ele_attack {
 			SetHook $oop hook_ele_attack
@@ -2727,7 +2727,9 @@ proc NSRecall::PopupSelect_CmdPet {menu x y} {
 	return
 }
 
-proc NSRecall::hook_cth_choice {oop message args} {
+} ;# variant KANGBANDTK ZANGBANDTK
+
+proc NSRecall::hook_custom_choice {oop message args} {
 
 	switch -- $message {
 
@@ -2744,8 +2746,8 @@ proc NSRecall::hook_cth_choice {oop message args} {
 		set_list {
 
 			set textBox [Info $oop text]
-			set title [Global cth_choice,title]
-			set rows [Global cth_choice,rows]
+			set title [Global custom_choice,title]
+			set rows [Global custom_choice,rows]
 			set match {}
 
 			NSModule::LoadIfNeeded NSInfoWindow
@@ -2781,6 +2783,8 @@ proc NSRecall::hook_cth_choice {oop message args} {
 
 	return
 }
+
+if {[variant KANGBANDTK ZANGBANDTK]} {
 
 proc NSRecall::hook_mindcraft {oop message args} {
 

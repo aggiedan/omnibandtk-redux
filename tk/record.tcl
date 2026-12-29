@@ -1020,6 +1020,16 @@ proc NSRecord::MatchRecordsToScores {scoreList} {
 					[string is integer -strict $scoreArray($name)] &&
 					(51 - $recordArray($name)) == $scoreArray($name)} continue
 
+				# scores.raw truncates 'how' to 31 chars (char how[32]) and
+				# 'who' to 15 chars (char who[16]), while score.txt stores the
+				# full untruncated string. Match when scores.raw is a prefix.
+				if {$name eq "how" && [string length $scoreArray($name)] >= 31 &&
+					[string equal -length [string length $scoreArray($name)] \
+						$recordArray($name) $scoreArray($name)]} continue
+				if {$name eq "who" && [string length $scoreArray($name)] >= 15 &&
+					[string equal -length [string length $scoreArray($name)] \
+						$recordArray($name) $scoreArray($name)]} continue
+
 				# Compare the fields
 				if {$recordArray($name) ne $scoreArray($name)} {
 

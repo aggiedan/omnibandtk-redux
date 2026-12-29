@@ -11,6 +11,7 @@
 /* Purpose: Additions for the special D11-Angband Version */
 
 #include "angband.h"
+#include <tcl.h> /* TNB */
 #include "tnb.h" /* TNB */
 
 
@@ -145,13 +146,29 @@ extern int train_attribute(void)
 		/* Save the screen */
 		screen_save();
 
-		/* Show Attributes on Screen */
-		for (i = 0; i < 6; i++)
-			c_put_str(TERM_GREEN, attribs1[i], (i + 1), 30);
+		/* Show Attributes in Choice Window (TNB) */
+		{
+			Tcl_DString rows_ds;
+			char keybuf[2];
+			Tcl_DStringInit(&rows_ds);
+			for (i = 0; i < 6; i++)
+			{
+				c_put_str(TERM_GREEN, attribs1[i], (i + 1), 30);
+				keybuf[0] = 'a' + i;
+				keybuf[1] = '\0';
+				Tcl_DStringStartSublist(&rows_ds);
+				Tcl_DStringAppendElement(&rows_ds, keybuf);
+				Tcl_DStringAppendElement(&rows_ds, attribs2[i]);
+				Tcl_DStringEndSublist(&rows_ds);
+			}
+			angtk_eval("angband_display", "custom_choice", "show",
+				"Train Attribute", Tcl_DStringValue(&rows_ds), NULL);
+			Tcl_DStringFree(&rows_ds);
+		}
 
 		/* Ask, which attribute should be trained */
 		c_put_str(TERM_WHITE, "Which attribute do you want to train? (a-f):", 0, 0);
-		prompt_print("Train attribute (a:STR b:INT c:WIS d:DEX e:CON f:CHR, ESC): "); /* TNB */
+		prompt_print("Train which attribute? (a-f, ESC): "); /* TNB */
 
 		/* Key-Loop. do not end, as long as the key is not between a - f or ESC */
 		while (TRUE)
@@ -162,6 +179,9 @@ extern int train_attribute(void)
 			else
 			    break;
 		}
+
+		/* Hide Choice Window (TNB) */
+		angtk_eval("angband_display", "custom_choice", "hide", NULL);
 
 		/* Reload the screen */
 		screen_load();
@@ -335,44 +355,105 @@ void do_cmd_use_drowpower(void)
 		return;
 	}
 
-	/* Dump the Special Powers Choice List on the Screen */
-	c_put_str(TERM_WHITE, " Special Drow Power        Lv Fail Status       ", 1, 20);
-	for (i = 0; i < 6; i++)
+	/* Dump the Special Powers Choice List on the Screen & Tk Choice Window */
 	{
-		if (ab_level[i] > p_ptr->lev)
+		Tcl_DString rows_ds;
+		char keybuf[2], namebuf[70], levbuf[16], failbuf[16], statbuf[32];
+		bool info_shown = FALSE;
+		cptr cols_spec = "Power:left Level:right Fail:right Status:left";
+
+		Tcl_DStringInit(&rows_ds);
+		c_put_str(TERM_WHITE, " Special Drow Power        Lv Fail Status       ", 1, 20);
+		for (i = 0; i < 6; i++)
 		{
-			col = TERM_L_RED;
-			status =     "difficult   ";
-		}
-		else
-			if (p_ptr->ab_turn_count[i] >= ab_turns[i])
+			cptr raw_name = abilities[i];
+			size_t len;
+
+			if (ab_level[i] > p_ptr->lev)
 			{
-				col = TERM_L_GREEN;
-				status = "useable     ";
+				col = TERM_L_RED;
+				status =     "difficult   ";
+				strcpy(statbuf, "difficult");
 			}
 			else
+				if (p_ptr->ab_turn_count[i] >= ab_turns[i])
+				{
+					col = TERM_L_GREEN;
+					status = "useable     ";
+					strcpy(statbuf, "useable");
+				}
+				else
+				{
+					col = TERM_L_BLUE;
+					status = "regenerating";
+					sprintf(statbuf, "regenerating (%dt)",
+						(int)(ab_turns[i] - p_ptr->ab_turn_count[i]));
+				}
+
+			/* Create Text row and print */
+			sprintf(buf, "%s %2d  %2d%% %s ", abilities[i], ab_level[i], ab_fail[i], status);
+			c_put_str(col, buf, (i + 2), 20);
+
+			/* Strip leading " a) " and trailing spaces for Tk Choice/Info display */
+			if (strlen(raw_name) > 4 && raw_name[2] == ')')
+				raw_name += 4;
+			strncpy(namebuf, raw_name, sizeof(namebuf) - 1);
+			namebuf[sizeof(namebuf) - 1] = '\0';
+			len = strlen(namebuf);
+			while (len > 0 && namebuf[len - 1] == ' ')
+				namebuf[--len] = '\0';
+
+			keybuf[0] = 'a' + i;
+			keybuf[1] = '\0';
+			sprintf(levbuf, "%d", (int)ab_level[i]);
+			sprintf(failbuf, "%d%%", (int)ab_fail[i]);
+
+			Tcl_DStringStartSublist(&rows_ds);
+			Tcl_DStringAppendElement(&rows_ds, keybuf);
+			Tcl_DStringAppendElement(&rows_ds, namebuf);
+			Tcl_DStringAppendElement(&rows_ds, levbuf);
+			Tcl_DStringAppendElement(&rows_ds, failbuf);
+			Tcl_DStringAppendElement(&rows_ds, statbuf);
+			Tcl_DStringEndSublist(&rows_ds);
+		}
+
+		/* Show Drow Powers in the Choice Window (TNB) */
+		angtk_eval("angband_display", "custom_choice", "show",
+			"Drow Powers", Tcl_DStringValue(&rows_ds), (char *)cols_spec, NULL);
+
+		/* Ask, which Power should be used */
+		c_put_str(TERM_WHITE, "Which Power do you want to use? (a-f):", 0, 0);
+		prompt_print("Use which Drow Power? (a-f, * to list, ESC): "); /* TNB */
+
+		/* Key-Loop. do not end, as long as the key is not between a - f or ESC */
+		while (TRUE)
+		{
+			in = inkey(); /* Wait for keypress */
+			if (in == '*' || in == '?')
 			{
-				col = TERM_L_BLUE;
-				status = "regenerating";
+				if (!info_shown)
+				{
+					angtk_eval("angband_display", "info", "show",
+						"Drow Powers", Tcl_DStringValue(&rows_ds), (char *)cols_spec, NULL);
+					info_shown = TRUE;
+				}
+				else
+				{
+					angtk_eval("angband_display", "info", "hide", NULL);
+					info_shown = FALSE;
+				}
+				continue;
 			}
+			if ((in < 'a' || in > 'f' || in == '\0') && in != ESCAPE)
+				continue;
+			else
+			    break;
+		}
 
-		/* Create Text row and print */
-		sprintf(buf, "%s %2d  %2d%% %s ", abilities[i], ab_level[i], ab_fail[i], status);
-		c_put_str(col, buf, (i + 2), 20);
-	}
-
-	/* Ask, which Power should be used */
-	c_put_str(TERM_WHITE, "Which Power do you want to use? (a-f):", 0, 0);
-	prompt_print("Drow Power (a:CureLW b:DimDoor c:Traps/Doors d:Monsters e:CurePois f:Teleport): "); /* TNB */
-
-	/* Key-Loop. do not end, as long as the key is not between a - f or ESC*/
-	while (TRUE)
-	{
-		in = inkey(); /* Wait for keypress */
-		if ((in < 'a' || in > 'f' || in == '\0') && in != ESCAPE)
-			continue;
-		else
-		    break;
+		if (info_shown)
+			angtk_eval("angband_display", "info", "hide", NULL);
+		angtk_eval("angband_display", "custom_choice", "hide", NULL);
+		Tcl_DStringFree(&rows_ds);
 	}
 
 	/* Erase the Term */

@@ -1667,7 +1667,9 @@ proc NSChoiceWindow::hook_cmd_pet {oop message args} {
 	return
 }
 
-proc NSChoiceWindow::hook_cth_choice {oop message args} {
+} ;# variant KANGBANDTK ZANGBANDTK
+
+proc NSChoiceWindow::hook_custom_choice {oop message args} {
 
 	switch -- $message {
 
@@ -1682,14 +1684,14 @@ proc NSChoiceWindow::hook_cth_choice {oop message args} {
 		}
 
 		title {
-			return [Global cth_choice,title]
+			return [Global custom_choice,title]
 		}
 
 		set_list {
 
 			set textBox [Info $oop text]
-			set title [Global cth_choice,title]
-			set rows [Global cth_choice,rows]
+			set title [Global custom_choice,title]
+			set rows [Global custom_choice,rows]
 
 			NSModule::LoadIfNeeded NSInfoWindow
 
@@ -1728,14 +1730,16 @@ proc NSChoiceWindow::hook_cth_choice {oop message args} {
 		highlight {
 			if {![Info $oop choosing]} return
 			lassign $args idx key
-			set rowData [lindex [Global cth_choice,rows] $idx]
+			set rowData [lindex [Global custom_choice,rows] $idx]
 			NSModule::LoadIfNeeded NSInfoWindow
-			NSInfoWindow::RecallRow [Global cth_choice,title] $rowData [Global cth_choice,cols]
+			NSInfoWindow::RecallRow [Global custom_choice,title] $rowData [Global custom_choice,cols]
 		}
 	}
 
 	return
 }
+
+if {[variant KANGBANDTK ZANGBANDTK]} {
 
 proc NSChoiceWindow::hook_mindcraft {oop message args} {
 
@@ -2082,7 +2086,7 @@ proc NSChoiceWindow::hook_spell {oop message args} {
 
 proc NSChoiceWindow::Choose {oop what show args} {
 
-	if {[lsearch -exact [list cmd_pet cth_choice ele_attack item mindcraft power spell] \
+	if {[lsearch -exact [list cmd_pet custom_choice ele_attack item mindcraft power spell] \
 		$what] == -1} return
 
 	Info $oop choosing $show
@@ -2098,8 +2102,8 @@ proc NSChoiceWindow::Choose {oop what show args} {
 		cmd_pet {
 			SetHook $oop hook_cmd_pet
 		}
-		cth_choice {
-			SetHook $oop hook_cth_choice
+		custom_choice {
+			SetHook $oop hook_custom_choice
 		}
 		ele_attack {
 			SetHook $oop hook_ele_attack

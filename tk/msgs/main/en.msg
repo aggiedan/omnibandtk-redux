@@ -49,6 +49,22 @@ set loc en
 ::msgcat::mcset $loc "End Shapechange"
 ::msgcat::mcset $loc Pets
 ::msgcat::mcset $loc "Use Power"
+::msgcat::mcset $loc "Drow Powers"
+::msgcat::mcset $loc "Train Attribute"
+::msgcat::mcset $loc "Limit Break"
+::msgcat::mcset $loc "Transform / Mimic"
+::msgcat::mcset $loc "Mecha Options"
+::msgcat::mcset $loc Talk
+::msgcat::mcset $loc Cook
+::msgcat::mcset $loc "Offer to RNG"
+::msgcat::mcset $loc "Place Trap"
+::msgcat::mcset $loc Skills
+::msgcat::mcset $loc "Utility Talents"
+::msgcat::mcset $loc "Warrior Talents"
+::msgcat::mcset $loc Shapechange
+::msgcat::mcset $loc "Switch Weapon"
+::msgcat::mcset $loc "Spend Skill Points"
+::msgcat::mcset $loc "Class Powers"
 
 # Action -> Alter menu
 ::msgcat::mcset $loc Alter

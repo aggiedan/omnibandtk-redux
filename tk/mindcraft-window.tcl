@@ -73,6 +73,9 @@ proc NSMindcraftWindow::CloseModule {} {
 
 proc NSMindcraftWindow::NSMindcraftWindow {oop} {
 
+	Info $oop match {}
+	Info $oop hover -1
+
 	InitWindow $oop
 
 	set win [Info $oop win]
@@ -211,8 +214,14 @@ proc NSMindcraftWindow::InitWindow {oop} {
 	$tree style layout s0 eTxt1 -padx {6 0}
 	$tree style layout s0 eTxt -padx {0 6}
 
+	NSList::OnSelection $tree \
+		"NSMindcraftWindow::SelectionChanged $oop %T %c %S %D"
+
 	NSList::OnInvoke $tree \
 		"NSMindcraftWindow::Invoke $oop %r"
+
+	bind $tree <Motion> "NSMindcraftWindow::Motion_Power $oop %x %y"
+	bind $tree <Leave> "NSMindcraftWindow::Leave_Power $oop"
 
 	Info $oop tree $tree
 
@@ -395,6 +404,8 @@ proc NSMindcraftWindow::SetList {oop} {
 
 	# Get a list of Mindcraft indexes
 	set powerList [angband mindcraft get]
+	set match {}
+	Info $oop hover -1
 
 	# Check each power
 	foreach power $powerList {
@@ -405,6 +416,8 @@ proc NSMindcraftWindow::SetList {oop} {
 		# Can't use this power
 		if {!$attrib(okay)} continue
 
+		lappend match $power
+
 		# Append power to the list
 		set item [NSList::NewItem $tree]
 		$tree item element configure $item 0 eTxt1 -text "$attrib(char)\) "
@@ -413,6 +426,56 @@ proc NSMindcraftWindow::SetList {oop} {
 		NSList::SetTextEx $tree $item 2 $attrib(mana)
 		NSList::SetTextEx $tree $item 3 $attrib(fail)
 		NSList::SetTextEx $tree $item 4 $attrib(comment)
+	}
+
+	Info $oop match $match
+
+	return
+}
+
+proc NSMindcraftWindow::SelectionChanged {oop tree count select deselect} {
+
+	if {!$count} return
+	set row [NSList::Item2Row $tree [lindex $select 0]]
+	set power [lindex [Info $oop match] $row]
+	if {$power ne ""} {
+		NSRecall::RecallMindcraft $power
+	}
+
+	return
+}
+
+proc NSMindcraftWindow::Motion_Power {oop x y} {
+
+	set tree [Info $oop tree]
+	set id [$tree identify $x $y]
+	if {![llength $id] || [lindex $id 0] ne "item"} {
+		Info $oop hover -1
+		return
+	}
+	set row [NSList::Item2Row $tree [lindex $id 1]]
+	if {$row == [Info $oop hover]} return
+	Info $oop hover $row
+
+	set power [lindex [Info $oop match] $row]
+	if {$power ne ""} {
+		NSRecall::RecallMindcraft $power
+	}
+
+	return
+}
+
+proc NSMindcraftWindow::Leave_Power {oop} {
+
+	Info $oop hover -1
+	set tree [Info $oop tree]
+	set sel [$tree selection get]
+	if {[llength $sel]} {
+		set row [NSList::Item2Row $tree [lindex $sel 0]]
+		set power [lindex [Info $oop match] $row]
+		if {$power ne ""} {
+			NSRecall::RecallMindcraft $power
+		}
 	}
 
 	return

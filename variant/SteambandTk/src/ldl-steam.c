@@ -189,7 +189,7 @@ void ldl_steam_abilities(int out[8])
 
 /*
  * Structured info / Choice-window helpers for Steamband power lists
- * (mirrors CthAngbandTk's ldl-cth.c cth_choice / info bridge).
+ * (mirrors CthAngbandTk's ldl-cth.c custom_choice / info bridge).
  */
 static Tcl_DString steam_info_ds;
 static Tcl_DString steam_info_cols_ds;
@@ -261,13 +261,13 @@ void steam_choice_show(cptr title)
 	if (!steam_info_active) return;
 	if (Tcl_DStringLength(&steam_info_cols_ds) > 0)
 	{
-		angtk_eval("angband_display", "cth_choice", "show", (char *)title,
+		angtk_eval("angband_display", "custom_choice", "show", (char *)title,
 			Tcl_DStringValue(&steam_info_ds),
 			Tcl_DStringValue(&steam_info_cols_ds), NULL);
 	}
 	else
 	{
-		angtk_eval("angband_display", "cth_choice", "show", (char *)title,
+		angtk_eval("angband_display", "custom_choice", "show", (char *)title,
 			Tcl_DStringValue(&steam_info_ds), NULL);
 	}
 	Tcl_DStringFree(&steam_info_ds);
@@ -277,5 +277,5 @@ void steam_choice_show(cptr title)
 
 void steam_choice_hide(void)
 {
-	angtk_eval("angband_display", "cth_choice", "hide", NULL);
+	angtk_eval("angband_display", "custom_choice", "hide", NULL);
 }

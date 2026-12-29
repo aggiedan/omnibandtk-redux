@@ -868,6 +868,49 @@ proc NSMainWindow::InitMenus {oop} {
 	lappend entries [list -type command -label [mc Note] -identifier E_ACTION_NOTE]
 	lappend entries [list -type command -label [mc Repeat] -identifier E_ACTION_REPEAT]
 	lappend entries [list -type command -label [mc Target] -identifier E_ACTION_TARGET]
+	if {[variant ANIMEBANDTK]} {
+		lappend entries [list -type separator]
+		lappend entries [list -type command -label [mc "Use Power"] -identifier E_ACTION_POWER]
+		lappend entries [list -type command -label [mc "Limit Break"] -identifier E_ACTION_LIMIT_BREAK]
+		lappend entries [list -type command -label [mc "Transform / Mimic"] -identifier E_ACTION_TRANSFORM]
+		lappend entries [list -type command -label [mc "Mecha Options"] -identifier E_ACTION_MECHA]
+		lappend entries [list -type command -label [mc Talk] -identifier E_ACTION_TALK]
+		lappend entries [list -type command -label [mc Cook] -identifier E_ACTION_COOK]
+	}
+	if {[variant D11ANGBANDTK]} {
+		lappend entries [list -type separator]
+		lappend entries [list -type command -label [mc "Drow Powers"] -identifier E_ACTION_POWER]
+		lappend entries [list -type command -label [mc "Train Attribute"] -identifier E_ACTION_TRAIN]
+	}
+	if {[variant DRANGBANDTK]} {
+		lappend entries [list -type separator]
+		lappend entries [list -type command -label [mc "Use Power"] -identifier E_ACTION_POWER]
+		lappend entries [list -type command -label [mc "Offer to RNG"] -identifier E_ACTION_RNG_OFFER]
+	}
+	if {[variant EYANGBANDTK]} {
+		lappend entries [list -type separator]
+		lappend entries [list -type command -label [mc "Use Power"] -identifier E_ACTION_POWER]
+		lappend entries [list -type command -label [mc "Place Trap"] -identifier E_ACTION_PLACE_TRAP]
+	}
+	if {[variant PSIANGBANDTK]} {
+		lappend entries [list -type separator]
+		lappend entries [list -type command -label [mc "Use Power"] -identifier E_ACTION_POWER]
+	}
+	if {[variant SANGBANDTK]} {
+		lappend entries [list -type separator]
+		lappend entries [list -type command -label [mc Skills] -identifier E_ACTION_SKILLS]
+		lappend entries [list -type command -label [mc "Utility Talents"] -identifier E_ACTION_TALENT_UTIL]
+		lappend entries [list -type command -label [mc "Warrior Talents"] -identifier E_ACTION_TALENT_WAR]
+		lappend entries [list -type command -label [mc Shapechange] -identifier E_ACTION_SHAPE]
+		lappend entries [list -type command -label [mc "Switch Weapon"] -identifier E_ACTION_WEAPON_SWITCH]
+	}
+	if {[variant STEAMBANDTK]} {
+		lappend entries [list -type separator]
+		lappend entries [list -type command -label [mc "Spend Skill Points"] -identifier E_ACTION_SPEND_SKILLS]
+		lappend entries [list -type command -label [mc "Class Powers"] -identifier E_ACTION_CLASS_POWER]
+		lappend entries [list -type command -label [mc "Use Power"] -identifier E_ACTION_POWER]
+		lappend entries [list -type command -label [mc Pets] -identifier E_ACTION_PETS]
+	}
 	if {[variant KANGBANDTK]} {
 		lappend entries [list -type separator]
 		lappend entries [list -type command -label [mc Pets] -identifier E_ACTION_PETS]
@@ -1202,11 +1245,28 @@ proc NSMainWindow::MenuInvoke {oop menuId ident} {
 			if {[variant KANGBANDTK]} {
 				DoUnderlyingCommand $
 			}
+			if {[variant STEAMBANDTK]} {
+				DoUnderlyingCommand P
+			}
 			if {[variant ZANGBANDTK]} {
 				DoUnderlyingCommand p
 			}
 		}
 		E_ACTION_POWER {DoUnderlyingCommand U}
+		E_ACTION_TRAIN {DoUnderlyingCommand ^t}
+		E_ACTION_LIMIT_BREAK {DoUnderlyingCommand p}
+		E_ACTION_TRANSFORM {DoUnderlyingCommand O}
+		E_ACTION_MECHA {DoUnderlyingCommand x}
+		E_ACTION_TALK {DoUnderlyingCommand ^t}
+		E_ACTION_COOK {DoUnderlyingCommand ^h}
+		E_ACTION_RNG_OFFER {DoUnderlyingCommand O}
+		E_ACTION_PLACE_TRAP {DoUnderlyingCommand p}
+		E_ACTION_SKILLS {DoUnderlyingCommand $}
+		E_ACTION_TALENT_UTIL {DoUnderlyingCommand \[}
+		E_ACTION_TALENT_WAR {DoUnderlyingCommand p}
+		E_ACTION_WEAPON_SWITCH {DoUnderlyingCommand |}
+		E_ACTION_SPEND_SKILLS {DoUnderlyingCommand G}
+		E_ACTION_CLASS_POWER {DoUnderlyingCommand p}
 		E_ACTION_REPEAT {
 			if {[variant ANGBANDTK KANGBANDTK]} {
 				DoUnderlyingCommand ^V
@@ -2305,6 +2365,49 @@ proc NSMainWindow::SynchMenuAccel {oop force} {
 
 	if {[variant KANGBANDTK]} {
 		lappend data E_ACTION_PETS $
+	}
+
+	if {[variant ANIMEBANDTK]} {
+		lappend data E_ACTION_POWER U
+		lappend data E_ACTION_LIMIT_BREAK p
+		lappend data E_ACTION_TRANSFORM O
+		lappend data E_ACTION_MECHA x
+		lappend data E_ACTION_TALK ^T
+		lappend data E_ACTION_COOK ^H
+	}
+
+	if {[variant D11ANGBANDTK]} {
+		lappend data E_ACTION_POWER U
+		lappend data E_ACTION_TRAIN ^T
+	}
+
+	if {[variant DRANGBANDTK]} {
+		lappend data E_ACTION_POWER U
+		lappend data E_ACTION_RNG_OFFER O
+	}
+
+	if {[variant EYANGBANDTK]} {
+		lappend data E_ACTION_POWER U
+		lappend data E_ACTION_PLACE_TRAP p
+	}
+
+	if {[variant PSIANGBANDTK]} {
+		lappend data E_ACTION_POWER U
+	}
+
+	if {[variant SANGBANDTK]} {
+		lappend data E_ACTION_SKILLS $
+		lappend data E_ACTION_TALENT_UTIL \[
+		lappend data E_ACTION_TALENT_WAR p
+		lappend data E_ACTION_SHAPE \]
+		lappend data E_ACTION_WEAPON_SWITCH |
+	}
+
+	if {[variant STEAMBANDTK]} {
+		lappend data E_ACTION_SPEND_SKILLS G
+		lappend data E_ACTION_CLASS_POWER p
+		lappend data E_ACTION_POWER U
+		lappend data E_ACTION_PETS P
 	}
 
 	if {[variant OANGBANDTK]} {
