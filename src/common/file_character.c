@@ -19,10 +19,25 @@ extern cptr likert(int x, int y);
 
 /*01234567890123456789012345678901234567890123456789012345678901234567890123456789*/
 static char *s_layout[] = {
-#if defined(ANGBANDTK)
+#if defined(ANIMEBANDTK)
+ "  [AnimebandTk %vers Character Dump]                                            ",
+#elif defined(D11ANGBANDTK)
+ "  [D11AngbandTk %vers Character Dump]                                           ",
+#elif defined(DRANGBANDTK)
+ "  [DrangbandTk %vers Character Dump]                                            ",
+#elif defined(EASYBANDTK)
+ "  [EasybandTk %vers Character Dump]                                             ",
+#elif defined(EYANGBANDTK)
+ "  [EyAngbandTk %vers Character Dump]                                            ",
+#elif defined(PSIANGBANDTK)
+ "  [PsiAngbandTk %vers Character Dump]                                           ",
+#elif defined(SANGBANDTK)
+ "  [SangbandTk %vers Character Dump]                                             ",
+#elif defined(STEAMBANDTK)
+ "  [SteambandTk %vers Character Dump]                                            ",
+#elif defined(ANGBANDTK)
  "  [AngbandTk %vers Character Dump]                                              ",
-#endif /* */
-#if defined(KANGBANDTK)
+#elif defined(KANGBANDTK)
  "  [KAngbandTk %vers Character Dump]                                             ",
 #endif /* */
  "                                                                                ",
@@ -94,6 +109,12 @@ NULL
 static char *s_layout[] = {
 #if defined(CTHANGBANDTK)
  "  [CthAngbandTk %vers Character Dump]                                           ",
+#elif defined(DISCBANDTK)
+ "  [DiscbandTk %vers Character Dump]                                             ",
+#elif defined(FRAZBANDTK)
+ "  [FrazbandTk %vers Character Dump]                                             ",
+#elif defined(GUMBANDTK)
+ "  [GumbandTk %vers Character Dump]                                              ",
 #else
  "  [ZAngbandTk %vers Character Dump]                                             ",
 #endif
@@ -549,7 +570,11 @@ errr file_character(cptr name, bool full)
 	line[i] = NULL;
 	s_buffer = line;
 
-#if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(CTHANGBANDTK)
+#if defined(D11ANGBANDTK)
+	(void) strcpy(version, "1.1.0");
+#elif defined(DISCBANDTK)
+	(void) strcpy(version, "0.0.5");
+#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(CTHANGBANDTK)
 	(void) sprintf(version, "%d.%d.%d", VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
 #elif defined(FRAZBANDTK)
 	(void) sprintf(version, "%d.%d.%d", NEW_VER_MAJOR, NEW_VER_MINOR, NEW_VER_PATCH);

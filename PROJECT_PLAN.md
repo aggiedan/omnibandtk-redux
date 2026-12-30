@@ -50,7 +50,7 @@
 | **AnimebandTk** | `0.6.1r4` | Angband `2.9.3` (`AngbandPlus`) | Anime-themed variant, custom races/classes/items |
 | **CthAngbandTk** | `4.1.0r4` | ZAngband (`AngbandPlus`) | Lovecraftian skill-based engine, 27 skills, 13 templates, Skills tab |
 | **D11AngbandTk** | `1.1.0r3` | Angband `2.9.3` (`AngbandPlus`) | Underdark theme, Drow/Drider powers, Quick Spells, backpack artifact (**9/9 playtest verified**) |
-| **DiscbandTk** | `0.0.5r2` | ZAngband `2.4.0` (`lspace.org`) | Discworld-themed variant ported atop `ZAngbandTk-2.4.0` |
+| **DiscbandTk** | `0.0.5r3` | ZAngband `2.4.0` (`lspace.org`) | Discworld-themed variant ported atop `ZAngbandTk-2.4.0` (**9/9 playtest verified**) |
 | **DrangbandTk** | `2.9.9r2` | Angband `2.9.x` (`ArchiveRL`/`AngbandPlus`) | 10 playable dragon races, breath weapons, 6 ring slots, `58/58` hooks |
 | **EasybandTk** | `2.3.0r2` | Angband `2.9.2` | Beginner-friendly variant, `PowPlayer`/`Snip` races, auto-squelch, `58/58` hooks, `ldl230` |
 | **EyAngbandTk** | `0.5.2r2` | Angband `2.9.x` (`AngbandPlus`) | Revamped magic, traps, alchemy, `INVEN_MUSIC` slot, `*-ey.c` adapters |
@@ -59,7 +59,7 @@
 | **PsiAngbandTk** | `1.3.0r2` | Angband `2.9.2` (`ArchiveRL`) | Psionicist class, Psionic Foci, trap kits, Bookstore, force walls, `58/58` hooks, `ldl130` |
 | **SangbandTk** | `1.0.2r2` | Angband `3.0.x` (`AngbandPlus`) | Classless 36-skill / 65-talent system, `58/58` hooks *(classless 3.0.x outlier; `Angband 3.0.9b` is the true 3.0.x anchor)* |
 | **SteambandTk** | `0.4.1r3` | Angband `2.9.x` (`AngbandPlus`) | Victorian steampunk, 25 races, 225 skills, 18 new `TV_*`, `*-steam.c` (**9/9 playtest verified**) |
-| **ZAngbandTk-2.4.0** | `2.4.0r7` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint |
+| **ZAngbandTk-2.4.0** | `2.4.0r8` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint |
 
 - [x] Automated headless smoke tests & hook auditing (`scripts/smoke_test.ps1 -All` + `scripts/import_variant.py --audit-hooks`)
 - [x] 15-variant collection & modular LDLBorg milestone → tag **`v0.4.0-beta`**
@@ -294,3 +294,13 @@
 - [ ] **Targeting Projection-Path & Blast-Radius Preview (`PROJECT_HINT` / `angtk_project_hint`):**
   - [ ] **Tier 1 — Line-of-Fire Path Preview (All Variants):** Revive and generalize Tim Baker's `#ifdef PROJECT_HINT` overlay in `src/common/widget.c` (with a toggleable Tk option) to highlight the live `rad = 0` projection path from the player to the target cursor during `*` targeting / `get_aim_dir()`, showing clear vs. blocked shots with zero per-spell plumbing
   - [ ] **Tier 2 — Blast-Radius Preview:** Wire `angtk_project_hint(1, rad, flg)` into ball/beam spells, wands, rods, staves, activations, and racial/class powers across frozen legacy variants to preview affected AoE tiles live while aiming
+- [ ] **Birth Architecture & Post-Birth Smoke-Test Hardening (`src/common/birth-tnb.c`, `ldl-config.h`, `scripts/smoke_test.ps1`):**
+  - [ ] **Delegate Birth Logic via `LDL_CUSTOM_BIRTH_LOGIC`:** Allow new (and refactored) variants to keep upstream `birth.c` compiled (with only the terminal UI loop `#if 0`'d) and call their pure `player_wipe`/`get_stats`/`get_extra`/`get_ahw`/`get_history`/`get_money`/`player_outfit`/`init_quests` functions from `birth-tnb.c`, eliminating `#ifdef` drift
+  - [ ] **Replace Silent `#else` Fallthroughs in `birth-tnb.c`:** Gate shared `birth-tnb.c` paths behind explicit `ldl-config.h` capability macros (`LDL_HAS_START_ITEMS`, `LDL_CUSTOM_GET_MONEY`, etc.) so new ports fail at compile time rather than silently inheriting vanilla Angband/ZAngband defaults
+  - [ ] **Post-Birth Smoke-Test Invariants (`scripts/smoke_test.ps1 -Deep`):** Assert non-empty history, non-zero HP/SP/gold, non-zero fuel (`pval > 0` or `timeout > 0`) on starting light sources, expected starting food/gear, and `choose-game.tcl` savefile display version matching `version.txt`
+- [ ] **Optional Upstream Birth UI & Feature Parity (Deferred from 18-Variant `birth-tnb.c` Audit):**
+  - [ ] **`FrazbandTk`:** Expose `USE_NEW_MAGIC` (`choose_magic_system()`, `TV_SPELLBOOK`, `get_player_start_spells()`), `difficulty_level` selection (currently `50`), and `ironman_moria` quest loading (`qm_info.txt` / `q_moria_info.txt`) in the Tk birth wizard
+  - [ ] **`AnimebandTk`:** Expose `p_ptr->pgroove` (Groove selection) and `p_ptr->what_game_type` in the Tk birth wizard (currently defaults to `G_FIRE` / `0`)
+  - [ ] **`SangbandTk`:** Port Sangband's full racial `bg[]` history charts, randomized mean-reverting HP rolls (`get_extra()`), and full `player_wipe(TRUE)` cave/seed reset
+  - [ ] **`EyAngbandTk`:** Support EyAngband's 6–15 / 55-point point-based birth screen, deterministic average HP when `!adult_random_hp`, auto-wield of starting gear, and `!adult_retain_squelch` reset
+  - [ ] **`CthAngbandTk`:** Add upstream starting skill random bonuses (`+rand_int(10/5/3)`) in `cth_init_starting_skills()` and randomized starting spellbook selection when multiple arcane skills are > 0

@@ -9,7 +9,7 @@
 - [x] **1. D11AngbandTk (`1.1.0r3`)**
   - Built directly on `Angband 2.9.3` (already 9/9 verified) with minimal engine/UI divergence.
   - **Watchpoints:** Drow/Drider racial powers, Quick Spells, backpack artifact, `MAX_CLASS` birth list.
-- [ ] **2. DiscbandTk (`0.0.5r2`)**
+- [x] **2. DiscbandTk (`0.0.5r3`)**
   - Built directly on `ZAngbandTk-2.4.0` (already 9/9 verified); already received the Z240 LOS/wilderness and savefile-depth fixes (#52, #77, #79).
   - **Watchpoints:** Discworld races/classes, Ankh-Morpork town & wilderness.
 - [ ] **3. EasybandTk (`2.3.0r2`)**

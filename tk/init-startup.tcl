@@ -404,7 +404,38 @@ proc NewGame {} {
 # Results:
 #	What happened.
 
+proc NSInitStartup::HasSavefiles {} {
+
+	foreach file [glob -nocomplain -directory [Path lib save] -tails *] {
+		set path [Path lib save $file]
+		if {[file isfile $path] && ([file size $path] >= 5000)} {
+			return 1
+		}
+	}
+
+	return 0
+}
+
+proc NSInitStartup::UpdateOpenButton {} {
+
+	if {![winfo exists .opengame]} return
+
+	if {[HasSavefiles]} {
+		.opengame configure -state normal
+		NSUtils::SetDefaultButton . .opengame
+		focus .opengame
+	} else {
+		.opengame configure -state disabled
+		NSUtils::SetDefaultButton . .newgame
+		focus .newgame
+	}
+
+	return
+}
+
 proc OpenGame {} {
+
+	if {[.opengame cget -state] eq "disabled"} return
 
 	# Hack -- Update the button
 	update
@@ -418,8 +449,9 @@ proc OpenGame {} {
 NSModule::RebootModule NSChooseGame
 #	NSChooseGame::InitModule
 
-	# Hack -- Enable the "Open" button again
-	.opengame configure -state normal
+	# Re-evaluate whether "Open" should be enabled (e.g. if all savefiles
+	# were deleted inside the chooser)
+	NSInitStartup::UpdateOpenButton
 
 	return
 }
@@ -669,8 +701,6 @@ if 1 {
 	pack .quit \
 		-side top -expand no -pady 0 -padx 20
 }
-	NSUtils::SetDefaultButton . .opengame
-
 	# KeyPress bindings
 	bind . <KeyPress-n> \
 		"NSUtils::InvokeButton .newgame"
@@ -685,8 +715,8 @@ if 1 {
 	bind . <KeyPress-Escape> \
 		"NSUtils::InvokeButton .quit"
 
-	# Focus on Open Button
-	focus .opengame
+	# Enable Open and focus it only when savefiles exist; otherwise focus New
+	NSInitStartup::UpdateOpenButton
 
 	return
 }

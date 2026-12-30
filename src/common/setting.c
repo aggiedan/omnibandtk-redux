@@ -666,6 +666,16 @@ void settings_init(void)
 			setting.data = (void *) v283_real[i].var;
 			Setting_Add(g_setting, &setting);
 		}
+		setting.name = "birth_maximize";
+		setting.desc = "Maximize advantages and disadvantages";
+		setting.proc = SettingProc_bool;
+		setting.data = (void *) &p_ptr_maximize;
+		Setting_Add(g_setting, &setting);
+		setting.name = "birth_preserve";
+		setting.desc = "Preserve artifacts";
+		setting.proc = SettingProc_bool;
+		setting.data = (void *) &p_ptr_preserve;
+		Setting_Add(g_setting, &setting);
 	}
 #elif LDL_OPT_STYLE == LDL_OPT_STYLE_OP_PTR
 	for (i = 0; i < OPT_MAX; i++)

@@ -13,7 +13,7 @@ A preservation and modernization project reviving **Tim Baker's OmnibandTk** mul
   * **AnimebandTk 0.6.1r4** (`angband.dll` — Ernest Huang's anime-themed Angband `2.9.3` variant, archived via `AngbandPlus`)
   * **CthAngbandTk 4.1.0r4** (`angband.dll` — Dean Anderson's Lovecraftian skill-based variant with 27 skills, 13 templates, 4 arcane schools, shaman spirit UI/banners, and Skills progress-bar tab, archived via `AngbandPlus`)
   * **D11AngbandTk 1.1.0r3** (`angband.dll` — Stefan "Dunkelelf" Jurisch's Underdark-themed Angband `2.9.3` variant with Drow/Drider powers, attribute training, customizable Word of Recall depth, Quick Spells, and backpack storage artifact, archived via `AngbandPlus`)
-  * **DiscbandTk 0.0.5r2** (`angband.dll` — Joel Kleitman's Discworld-themed Zangband `2.4.0` variant, archived via `lspace.org/games/discband/`)
+  * **DiscbandTk 0.0.5r3** (`angband.dll` — Joel Kleitman's Discworld-themed Zangband `2.4.0` variant, archived via `lspace.org/games/discband/`)
   * **DrangbandTk 2.9.9r2** (`angband.dll` — Aaron Mandelbaum, Tom Morton, and Dr. Andrew White's dragon-themed Angband variant featuring 10 playable dragon races with breath weapons and 6 ring slots, Pixie/Yeek races, weapon skills, and monster mana, archived via `ArchiveRL` and `AngbandPlus`)
   * **EasybandTk 2.3.0r2** (`angband.dll` — Andres Zanzani's beginner-friendly Angband `2.9.2`-based variant featuring the `PowPlayer` and `Snip` races, auto-squelch, Blood of Life, and quick Identify/Cure commands)
   * **EyAngbandTk 0.5.2r2** (`angband.dll` — Eytan Zweig's revamped magic, traps, alchemy, and races Angband variant, archived via `AngbandPlus`)
@@ -24,12 +24,12 @@ A preservation and modernization project reviving **Tim Baker's OmnibandTk** mul
   * **PsiAngbandTk 1.3.0r2** (`angband.dll` — Aram Harrow, Matthias Kurzke, Jonathan Ellis, and Mawende's psionics-focused Angband `2.9.2` variant featuring the `Psionicist` class, Psionic Foci, monster trap kits, Bookstore, force walls, and metapsionics, archived via `ArchiveRL`)
   * **SangbandTk 1.0.2r2** (`angband.dll` — Leon Marrick's Skills Angband variant featuring classless 36-skill / 65-talent progression, 14 races including Giant, Ent, Drúedain, and Beorning, 4 magic realms, forging/alchemy/essence infusion, oaths, and quests, archived via `AngbandPlus`)
   * **SteambandTk 0.4.1r3** (`angband.dll` — Courtney Campbell's Victorian steampunk variant featuring 25 races including Automaton and Steam-Mecha, 9 classes, 225 skills, firearms, tonics, mechanisms, steamware, and wound points, archived via `AngbandPlus`)
-  * **ZAngbandTk-2.4.0 2.4.0r7** (`angband.dll` — classic side-by-side Zangband `2.4.0` checkpoint)
+  * **ZAngbandTk-2.4.0 2.4.0r8** (`angband.dll` — classic side-by-side Zangband `2.4.0` checkpoint)
   * **ZAngbandTk-2.6.2 2.6.2r4** (`angband.dll` — side-by-side Zangband `2.6.2` with fields engine and fractal scrolling wilderness)
 * **Verified Features:**
   * Boots natively on Windows 11 with 16x16/32x32 tiles, isometric/canvas widgets, HTML help (`Tkhtml 3.0`), tree lists (`TkTreeCtrl 2.2.9`), and persistent window layouts.
   * Full character lifecycle: creation, dungeon exploration, tombstone screen, zipped character record dumps (`TclZip`), and Hall of Fame.
-  * **Dark-Themed Choose Variant Launcher:** Side-by-side variant picker with gameplay summaries, upstream release dates, lineage notes, and a playtested/untested filter (**8/18 variants 9/9 playtest verified**: `AngbandTk-2.8.3`, `AngbandTk-2.9.3`, `D11AngbandTk`, `KAngbandTk`, `OAngbandTk`, `SteambandTk`, `ZAngbandTk-2.4.0`, and `ZAngbandTk-2.6.2`).
+  * **Dark-Themed Choose Variant Launcher:** Side-by-side variant picker with gameplay summaries, upstream release dates, lineage notes, and a playtested/untested filter (**9/18 variants 9/9 playtest verified**: `AngbandTk-2.8.3`, `AngbandTk-2.9.3`, `D11AngbandTk`, `DiscbandTk`, `KAngbandTk`, `OAngbandTk`, `SteambandTk`, `ZAngbandTk-2.4.0`, and `ZAngbandTk-2.6.2`).
   * Modular **LDLBorg** (`borg.dll`) automation across all 18 variants (alongside classic `apw292` APWBorg on `AngbandTk-2.9.3`) with optional local-AI-assisted evolution tooling (`scripts/borg-evolve.ps1`, `scripts/borg-meta.ps1`).
 
 See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the full roadmap—currently in **Phase 3 (Variant Collection Expansion & Long-Term Playtesting)**, followed by Phase 4 (**Era-Selectable Angband Versions** vs. **64-bit native builds / Tcl 9 readiness**). See [`CHANGELOG.md`](CHANGELOG.md) for a full history of changes, [`docs/VARIANT_PORTING.md`](docs/VARIANT_PORTING.md) for upgrading existing variants or porting new ones, and [`docs/PORTING_WORKFLOW_REMINDERS.md`](docs/PORTING_WORKFLOW_REMINDERS.md) for the quick-start porting workflow.

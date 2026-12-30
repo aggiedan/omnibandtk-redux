@@ -3450,3 +3450,25 @@ matching in tk/record.tcl for >31-char death causes and >15-char names; marked
 D11AngbandTk (1.1.0r3) 9/9 playtested in docs/PLAYTEST_CHECKLIST.md and
 tk/boot.tcl.
 .stop
+
+.date Wed Dec 30 00:15:00 -0600 2026
+.type feature
+Playtest Pass #12 fixes & DiscbandTk 9/9 playtest sign-off (9/18 variants
+verified): completed full 18-variant audit of src/common/birth-tnb.c against
+upstream birth.c and fixed 13 variants (AngbandTk-2.8.3/2.9.3, AnimebandTk,
+CthAngbandTk, EasybandTk, EyAngbandTk, FrazbandTk, GumbandTk, KAngbandTk,
+OAngbandTk, SangbandTk, SteambandTk, ZAngbandTk-2.6.2) covering starting
+equipment, torch fuel, stat/HP/money formulas, history charts, and quest/option
+resets; backported ZAngband 2.6.2 Mindcrafter fixes (SV_DAGGER starting weapon
+and Neural Blast L1 / Precognition L2 swap) to DiscbandTk and ZAngbandTk-2.4.0;
+fixed DiscbandTk monster/object tileset assignments (73 renamed objects plus
+Watch officers, Escaped magic book, Ultimate beholder, Elf, Ent, Mattock,
+Incandescent Light, Scroll of Mundanity, Skeleton, Corpse, T-shirt) and penguin
+sound effects; masked DiscbandTk savefile picker version 2.4.0 -> 0.0.5;
+fixed character dump headers for all 18 variants in src/common/file_character.c;
+disabled startup Open button when no savefiles exist (tk/init-startup.tcl),
+auto-selected Living/Dead/Backup initial tab in tk/choose-game.tcl, and styled
+active ttk::notebook tabs bold in tk/library/tabs-tile.tcl; marked DiscbandTk
+(0.0.5r3) 9/9 playtested in docs/PLAYTEST_CHECKLIST.md,
+docs/TIER3_PLAYTEST_ORDER.md, and tk/boot.tcl.
+.stop

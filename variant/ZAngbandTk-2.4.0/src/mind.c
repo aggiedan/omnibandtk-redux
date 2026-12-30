@@ -19,10 +19,10 @@
 
 mindcraft_power mindcraft_powers[MAX_MINDCRAFT_POWERS] = {
 	/* Level gained,  cost,  %fail,  name */
-	{1, 1, 15, "Precognition"}
-	, /* Det. monsters/traps */
-	{2, 1, 20, "Neural Blast"}
+	{1, 1, 15, "Neural Blast"}
 	, /* ~MM */
+	{2, 1, 20, "Precognition"}
+	, /* Det. monsters/traps */
 	{3, 2, 25, "Minor Displacement"}
 	, /* Phase door */
 	{7, 6, 35, "Major Displacement"}
@@ -55,9 +55,9 @@ void mindcraft_info(char *p, int power)
 	switch (power)
 	{
 		case 0:
+			sprintf(p, " dam %dd%d", 3 + ((plev - 1) / 4), 3 + plev / 15);
 			break;
 		case 1:
-			sprintf(p, " dam %dd%d", 3 + ((plev - 1) / 4), 3 + plev / 15);
 			break;
 		case 2:
 			sprintf(p, " range %d", (plev < 25 ? 10 : plev + 2));
@@ -388,7 +388,19 @@ static bool cast_mindcrafter_spell(int spell)
 	/* spell code */
 	switch (spell)
 	{
-		case 0: /* Precog */
+		case 0:
+			/* Mindblast */
+			if (!get_aim_dir(&dir))
+				return FALSE;
+
+			if (randint(100) < plev * 2)
+				fire_beam(GF_PSI, dir, damroll(3 + ((plev - 1) / 4),
+						(3 + plev / 15)));
+			else
+				fire_ball(GF_PSI, dir, damroll(3 + ((plev - 1) / 4),
+						(3 + plev / 15)), 0);
+			break;
+		case 1: /* Precog */
 			if (plev > 44)
 				wiz_lite();
 			else if (plev > 19)
@@ -415,18 +427,6 @@ static bool cast_mindcrafter_spell(int spell)
 
 			if (!b)
 				msg_print("You feel safe.");
-			break;
-		case 1:
-			/* Mindblast */
-			if (!get_aim_dir(&dir))
-				return FALSE;
-
-			if (randint(100) < plev * 2)
-				fire_beam(GF_PSI, dir, damroll(3 + ((plev - 1) / 4),
-						(3 + plev / 15)));
-			else
-				fire_ball(GF_PSI, dir, damroll(3 + ((plev - 1) / 4),
-						(3 + plev / 15)), 0);
 			break;
 		case 2:
 			/* Minor displace */

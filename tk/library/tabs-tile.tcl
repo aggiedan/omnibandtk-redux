@@ -35,7 +35,12 @@ proc NSTabs::NSTabs {oop parent} {
 	destroy $parent.xyz
 	Info $oop font $font
 
+	array set fontSpec [font actual $font]
+	set fontSpec(-weight) bold
+	set boldFont [array get fontSpec]
+
 	ttk::style configure TNotebook.Tab -font $font
+	ttk::style map TNotebook.Tab -font [list selected $boldFont]
 
 	InitDisplay $oop
 

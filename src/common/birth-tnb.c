@@ -244,6 +244,36 @@ static hist_type h_info[] =
 	{"Shaman.  ", 99, 23, 62, 65},
 	{"Clan Chief.  ", 100, 23, 62, 80},
 
+#if defined(GUMBANDTK)
+	{"You are the illegitimate and unacknowledged child ", 10, 24, 25, 25},
+	{"You are the illegitimate but acknowledged child ",   20, 24, 25, 35},
+	{"You are one of several children ",                   95, 24, 25, 45},
+	{"You are the first child ",                          100, 24, 25, 50},
+
+	{"of a Melnibonean commoner.  ",		       25, 25, 3, 30},
+	{"of a Melnibonean soldier.  ",			       50, 25, 3, 50},
+	{"of a Melnibonean priest.  ",			       65, 25, 3, 65},
+	{"of a Melnibonean Dragonmaster.  ",		       85, 25, 3, 70},
+	{"of a Melnibonean noble.  ",			      100, 25, 3, 100},
+
+	{"You were the smallest kitten in the litter.  ",   25, 30, 31, 40},
+	{"You were just one of a large number of kittens in the litter.  ", 95, 30, 31, 50},
+	{"You were the largest kitten in the litter.  ",   100, 30, 31, 60},
+
+	{"Your fur is entirely white.",                     40, 31,  0, 30},
+	{"Your fur is creamy and orange striped",           50, 31, 32, 40},
+	{"Your fur is creamy and black striped",            60, 31, 32, 50},
+	{"Your fur is light gray and striped dark gray",    70, 31, 32, 60},
+	{"Your fur is gray and black striped",              80, 31, 32, 70},
+	{"Your fur is a solid steel-gray",                  90, 31, 32, 80},
+	{"Your fur is entirely black",                     100, 31, 32, 90},
+
+	{", with a white chest and paws.",                  30, 32, 0,  30},
+	{", with white paws.",                              70, 32, 0,  50},
+	{", with a white chest.",                           90, 32, 0,  75},
+	{".",                                              100, 32, 0, 100},
+#endif /* GUMBANDTK */
+
 	{"You have dark brown eyes, ", 20, 50, 51, 50},
 	{"You have brown eyes, ", 60, 50, 51, 50},
 	{"You have hazel eyes, ", 70, 50, 51, 50},
@@ -1035,6 +1065,25 @@ static void get_stats(void)
 	}
 
 	/* Roll and verify some stats */
+#if defined(EYANGBANDTK)
+	j = 0;
+	while ((j < 42) || (j > 54))
+	{
+		for (j = i = 0; i < 18; i++)
+		{
+			dice[i] = randint(3 + i % 3);
+			j += dice[i];
+		}
+	}
+
+	for (i = 0; i < A_MAX; i++)
+	{
+		j = 2 + dice[3 * i] + dice[3 * i + 1] + dice[3 * i + 2];
+		birth_ptr->stat_use[i] = modify_stat_value((byte)j, cp_ptr->c_adj[i]);
+		p_ptr->stat_birth[i] = p_ptr->stat_cur[i] = p_ptr->stat_max[i] = birth_ptr->stat_use[i];
+	}
+	return;
+#endif
 	while (TRUE)
 	{
 		/* Roll some dice */
@@ -1072,6 +1121,9 @@ static void get_stats(void)
 		{
 			/* Start fully healed */
 			p_ptr->stat_cur[i] = p_ptr->stat_max[i];
+#if defined(SANGBANDTK)
+			p_ptr->stat_birth[i] = p_ptr->stat_cur[i];
+#endif
 
 			/* Efficiency -- Apply the racial/class bonuses */
 			birth_ptr->stat_use[i] = modify_stat_value(p_ptr->stat_max[i],
@@ -1113,10 +1165,35 @@ static void get_extra(void)
 #if defined(CTHANGBANDTK)
 	{
 		extern void cth_init_starting_skills(int race);
+		int lastroll;
 		cth_init_starting_skills(p_ptr->prace);
+		p_ptr->expfact = rp_ptr->r_exp;
+		p_ptr->hitdie = rp_ptr->r_mhp;
+		p_ptr->mhp = p_ptr->hitdie / 2;
+
+		/* Fill all 100 entries of player_hp[0..99] (upstream cthangband-4.1.0 birth.c:1679-1709) */
+		player_hp[0] = p_ptr->hitdie;
+		lastroll = p_ptr->hitdie;
+		for (i = 1; i < 100; i++)
+		{
+			player_hp[i] = lastroll;
+			lastroll--;
+			if (lastroll < 1) lastroll = p_ptr->hitdie;
+		}
+		for (i = 1; i < 100; i++)
+		{
+			j = randint(99);
+			lastroll = player_hp[i];
+			player_hp[i] = player_hp[j];
+			player_hp[j] = lastroll;
+		}
+		for (i = 1; i < 100; i++)
+		{
+			player_hp[i] = player_hp[i - 1] + player_hp[i];
+		}
+		(void)min_value; (void)max_value;
+		return;
 	}
-	p_ptr->expfact = rp_ptr->r_exp;
-	p_ptr->hitdie = rp_ptr->r_mhp;
 #elif defined(SANGBANDTK)
 	p_ptr->power = 1;
 	p_ptr->hitdie = rp_ptr->r_mhp;
@@ -1161,6 +1238,18 @@ static void get_extra(void)
 	/* Hitdice */
 	p_ptr->hitdie = rp_ptr->r_mhp + cp_ptr->c_mhp;
 #endif /* CTHANGBANDTK */
+
+#if defined(ANIMEBANDTK)
+	/* Animeband-specific player fields (upstream AnimebandTk birth.c:301-323) */
+	p_ptr->c_meter = 0;
+	p_ptr->m_meter = cp_ptr->c_mmt;
+	p_ptr->mstudent = cp_ptr->mstudent;
+	p_ptr->c_alcohol = 0;
+	p_ptr->max_powers = 0;
+	strcpy(p_ptr->temp_mecha_name, "Mecha");
+	strcpy(p_ptr->temp_mecha_gun_name, "machine gun");
+	p_ptr->l_break = rp_ptr->r_rlb;
+#endif
 
 	/* Initial hitpoints */
 	p_ptr->mhp = p_ptr->hitdie;
@@ -1232,6 +1321,11 @@ static void get_extra(void)
 		/* Acceptable */
 		break;
 	}
+
+#if defined(EASYBANDTK)
+	/* Initialize average level rating (upstream easyband-2.3.0 birth.c:290) */
+	avg_rating = 100;
+#endif
 
 #ifdef SHOW_LIFE_RATE
 
@@ -1548,7 +1642,11 @@ static void get_history(void)
 	buf[0] = '\0';
 
 	/* Initial social class */
+#if defined(STEAMBANDTK)
+	social_class = randint(24);
+#else
 	social_class = randint(4);
+#endif
 
 #if defined(DRANGBANDTK)
 	switch (p_ptr->prace)
@@ -1706,7 +1804,13 @@ static void get_history(void)
 	/* Starting place */
 	switch (p_ptr->prace)
 	{
-#if !defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK)
+		case RACE_GREAT:
+			{
+				chart = 67;
+				break;
+			}
+#else
 		case RACE_AMBERITE:
 			{
 				chart = 67;
@@ -1826,6 +1930,9 @@ static void get_history(void)
 				break;
 			}
 		case RACE_ZOMBIE:
+#if defined(ZANGBAND_262)
+		case RACE_GHOUL:
+#endif
 			{
 				chart = 107;
 				break;
@@ -1845,7 +1952,13 @@ static void get_history(void)
 				chart = 124;
 				break;
 			}
-#if !defined(CTHANGBANDTK)
+#if defined(CTHANGBANDTK)
+		case RACE_BROO:
+			{
+				chart = 129;
+				break;
+			}
+#else
 		case RACE_BEASTMAN:
 			{
 				chart = 129;
@@ -1860,6 +1973,9 @@ static void get_history(void)
 			}
 	}
 
+#endif /* GUMBANDTK / ZANGBANDTK */
+
+#if defined(ZANGBANDTK)
 	/* Process the history */
 	while (chart)
 	{
@@ -1882,7 +1998,6 @@ static void get_history(void)
 		/* Enter the next chart */
 		chart = h_info[i].next;
 	}
-
 #endif /* Z */
 
 
@@ -1962,21 +2077,39 @@ static void get_history(void)
 static void get_ahw(void)
 {
 	/* Calculate the age */
+#if defined(SANGBANDTK)
+	p_ptr->age = rand_range(rp_ptr->b_age, rp_ptr->b_age + rp_ptr->m_age);
+#else
 	p_ptr->age = rp_ptr->b_age + randint(rp_ptr->m_age);
+#endif
 
 	/* Calculate the height/weight for males */
 	if (p_ptr->psex == SEX_MALE)
 	{
 		p_ptr->ht = Rand_normal(rp_ptr->m_b_ht, rp_ptr->m_m_ht);
+#if defined(SANGBANDTK)
+		p_ptr->wt = Rand_normal((int)((long)p_ptr->ht * p_ptr->ht * rp_ptr->m_b_wt /
+			((long)rp_ptr->m_b_ht * rp_ptr->m_b_ht)), rp_ptr->m_m_wt);
+#else
 		p_ptr->wt = Rand_normal(rp_ptr->m_b_wt, rp_ptr->m_m_wt);
+#endif
 	}
 
 	/* Calculate the height/weight for females */
 	else if (p_ptr->psex == SEX_FEMALE)
 	{
 		p_ptr->ht = Rand_normal(rp_ptr->f_b_ht, rp_ptr->f_m_ht);
+#if defined(SANGBANDTK)
+		p_ptr->wt = Rand_normal((int)((long)p_ptr->ht * p_ptr->ht * rp_ptr->f_b_wt /
+			((long)rp_ptr->f_b_ht * rp_ptr->f_b_ht)), rp_ptr->f_m_wt);
+#else
 		p_ptr->wt = Rand_normal(rp_ptr->f_b_wt, rp_ptr->f_m_wt);
+#endif
 	}
+#if defined(EYANGBANDTK)
+	p_ptr->ht_birth = p_ptr->ht;
+	p_ptr->wt_birth = p_ptr->wt;
+#endif
 }
 
 #endif /* A, K, O */
@@ -1988,6 +2121,23 @@ static void get_ahw(void)
  */
 static void get_ahw(void)
 {
+#if defined(CTHANGBANDTK)
+	/* Calculate the age and calendar dates (upstream cthangband-4.1.0 birth.c:1985-2001) */
+	p_ptr->age = rp_ptr->b_age + randint(rp_ptr->m_age);
+	p_ptr->birthday = randint(365);
+	p_ptr->startdate = randint(365);
+
+	if (p_ptr->psex == SEX_MALE)
+	{
+		p_ptr->ht = randnor(rp_ptr->m_b_ht, rp_ptr->m_m_ht);
+		p_ptr->wt = randnor(rp_ptr->m_b_wt, rp_ptr->m_m_wt);
+	}
+	else if (p_ptr->psex == SEX_FEMALE)
+	{
+		p_ptr->ht = randnor(rp_ptr->f_b_ht, rp_ptr->f_m_ht);
+		p_ptr->wt = randnor(rp_ptr->f_b_wt, rp_ptr->f_m_wt);
+	}
+#else
 	int h_percent;
 
 	/* Calculate the age */
@@ -2012,6 +2162,7 @@ static void get_ahw(void)
 			randnor((int) (rp_ptr->f_b_wt) * h_percent / 100,
 			(int) (rp_ptr->f_m_wt) * h_percent / 300);
 	}
+#endif
 }
 
 #endif /* ZANGBANDTK */
@@ -2022,6 +2173,47 @@ static void get_ahw(void)
 static void get_money(void)
 {
 	int i, gold;
+
+#if defined(SANGBANDTK)
+	/* Upstream sangband-1.0.2 birth.c:740-768 */
+	gold = (p_ptr->sc * 5) + rand_range(100, 150);
+	for (i = 0; i < A_MAX; i++)
+	{
+		if (i == A_CHR)
+		{
+			if (birth_ptr->stat_use[A_CHR] > 18)
+				gold += 20 * (birth_ptr->stat_use[A_CHR] - 18);
+		}
+		else
+		{
+			if (birth_ptr->stat_use[i] > 18)
+				gold -= 20 * (birth_ptr->stat_use[i] - 18);
+		}
+	}
+	if (gold < 75) gold = 75;
+	p_ptr->au_birth = p_ptr->au = gold;
+	return;
+#endif
+
+#if defined(EYANGBANDTK)
+	/* Upstream eyangband-0.5.2 birth.c:344-375 */
+	gold = (p_ptr->sc * 3) + randint(50) + (adult_start_kit ? 50 : 100);
+	for (i = 0; i < A_MAX; i++)
+	{
+		if (birth_ptr->stat_use[i] >= 19) gold -= 150;
+		else if (birth_ptr->stat_use[i] >= 17) gold -= 100;
+		else if (birth_ptr->stat_use[i] > 15) gold -= 75;
+		else gold -= (birth_ptr->stat_use[i] - 5) * 5;
+	}
+	if (!adult_start_kit)
+	{
+		if (gold < 50) gold = 50;
+	}
+	else if (gold < 0) gold = 0;
+	if (adult_easy_mode) gold += 200;
+	p_ptr->au_birth = p_ptr->au = gold;
+	return;
+#endif
 
 	if (p_ptr_point_based)
 	{
@@ -2037,6 +2229,9 @@ static void get_money(void)
 		/* Gold is inversely proportional to cost */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)
 		p_ptr->au = (100 * (48 - cost)) + 100;
+#if defined(ZANGBAND_262)
+		if (p_ptr->au > 600) p_ptr->au = 600;
+#endif
 #endif
 #if defined(OANGBANDTK)
 		p_ptr->au = (50 * (48 - cost)) + 100;
@@ -2055,6 +2250,7 @@ static void get_money(void)
 	/* Social Class determines starting gold */
 	gold = (p_ptr->sc * 6) + randint(100) + 300;
 
+#if !defined(STEAMBANDTK)
 	/* Process the stats */
 	for (i = 0; i < 6; i++)
 	{
@@ -2068,6 +2264,7 @@ static void get_money(void)
 		else
 			gold -= (birth_ptr->stat_use[i] - 8) * 10;
 	}
+#endif /* !STEAMBANDTK */
 
 	/* Minimum 100 gold */
 	if (gold < 100)
@@ -2079,6 +2276,14 @@ static void get_money(void)
 	if (p_ptr->psex == SEX_FEMALE)
 		gold += 50; /* restored in OAngband */
 #endif /* */
+
+#if defined(EASYBANDTK)
+	/* Upstream easyband-2.3.0 birth.c:493-494 */
+	if (p_ptr->psex == SEX_FEMALE)
+		gold = gold * 2;
+	if (gold > 500)
+		gold = 500;
+#endif
 
 	/* Save the gold */
 	p_ptr->au = gold;
@@ -2101,6 +2306,12 @@ static void player_wipe(void)
 
 	/* Wipe the player */
 	(void) WIPE(p_ptr, player_type);
+
+#if defined(ANGBANDTK283) || defined(DRANGBANDTK)
+	/* Default maximize and preserve to TRUE on fresh birth */
+	p_ptr_maximize = TRUE;
+	p_ptr_preserve = TRUE;
+#endif
 
 #if defined(FRAZBANDTK)
 	mutate_seed = (u32b)time(NULL);
@@ -2128,7 +2339,34 @@ static void player_wipe(void)
 	}
 
 #if defined(CTHANGBANDTK)
-	/* Quests initialized by Cthangband quest.c */
+	/* Initialise dungeon guardian quests (upstream cthangband-4.1.0 birth.c:2070-2104) */
+	total_weight = 0;
+	for (i = 0; i < MAX_QUESTS; i++)
+	{
+		q_list[i].level = 0;
+		q_list[i].r_idx = 0;
+		q_list[i].cur_num = 0;
+		q_list[i].max_num = 0;
+	}
+	for (i = 0; i < MAX_CAVES; i++)
+	{
+		int j = i * 2;
+		if (dun_defs[i].first_guardian > 0)
+		{
+			q_list[j].level = dun_defs[i].first_level;
+			q_list[j].r_idx = dun_defs[i].first_guardian;
+			q_list[j].dungeon = i;
+			q_list[j].max_num = 1;
+		}
+		j++;
+		if (dun_defs[i].second_guardian > 0)
+		{
+			q_list[j].level = dun_defs[i].second_level;
+			q_list[j].r_idx = dun_defs[i].second_guardian;
+			q_list[j].dungeon = i;
+			q_list[j].max_num = 1;
+		}
+	}
 #elif defined(GUMBANDTK)
 	initialise_quests();
 #else
@@ -2172,11 +2410,39 @@ static void player_wipe(void)
 	{
 		artifact_type *a_ptr = &a_info[i];
 #if defined(EYANGBANDTK)
-		a_ptr->status = 0;
+		a_ptr->status &= ~(A_STATUS_CREATED | A_STATUS_AWARE | A_STATUS_KNOWN | A_STATUS_LOST);
 #else
 		ART_CURNUM(a_ptr) = 0;
 #endif
 	}
+
+#if defined(EYANGBANDTK)
+	/* Reset EyAngband quests and alchemy knowledge (upstream eyangband-0.5.2 birth.c:399-439) */
+	for (i = 0; i < z_info->q_max; i++)
+	{
+		quest_type *q_ptr = &q_info[i];
+		if ((q_ptr->type == QUEST_FIXED) || (q_ptr->type == QUEST_FIXED_U))
+		{
+			q_ptr->active_level = q_ptr->base_level;
+			q_ptr->cur_num = 0;
+		}
+		else
+		{
+			q_ptr->type = 0;
+			q_ptr->mon_idx = 0;
+			q_ptr->base_level = 0;
+			q_ptr->active_level = 0;
+			q_ptr->cur_num = 0;
+			q_ptr->max_num = 0;
+			q_ptr->reward = 0;
+		}
+	}
+	p_ptr->cur_quest = 0;
+	for (i = 0; i < SV_POTION_MAX; i++)
+	{
+		potion_alch[i].known1 = potion_alch[i].known2 = FALSE;
+	}
+#endif /* EYANGBANDTK */
 
 #if (defined(ANGBANDTK) || defined(OANGBANDTK)) && !defined(EYANGBANDTK) && !defined(STEAMBANDTK) && !defined(SANGBANDTK)
 
@@ -2322,7 +2588,7 @@ static void player_wipe(void)
 		r_ptr->cur_num = 0;
 
 #if defined(EYANGBANDTK)
-		r_ptr->cur_unique = 0;
+		r_ptr->cur_unique = r_ptr->max_unique;
 		lr_list[i].r_pkills = 0;
 #else
 		/* Hack -- Reset the max counter */
@@ -2347,6 +2613,10 @@ static void player_wipe(void)
 		u_info[i].depth = -1;
 		lu_list[i].r_pkills = 0;
 	}
+	for (i = 0; i < (SV_BOOK_MAX * MAX_BOOK_SPELLS); i++)
+	{
+		p_ptr->spell_order[i][0] = p_ptr->spell_order[i][1] = 99;
+	}
 #endif
 
 #if (defined(ANGBANDTK) || defined(KANGBANDTK)) && !defined(EYANGBANDTK)
@@ -2356,6 +2626,41 @@ static void player_wipe(void)
 
 	/* Hack -- Well fed player */
 	p_ptr->food = PY_FOOD_FULL - 1;
+
+#if defined(OANGBANDTK)
+	/* Clear Specialty Abilities (upstream OAngband birth.c:563-564) */
+	for (i = 0; i < MAX_SPECIALTIES; i++)
+		p_ptr->specialty_order[i] = SP_NO_SPECIALTY;
+#endif
+
+#if defined(SANGBANDTK)
+	/* Reset Sangband quests and player/theft state (upstream sangband-1.0.2 birth.c:802-863) */
+	for (i = 0; i < z_info->q_max; i++)
+	{
+		quest_type *q_ptr = &q_info[i];
+		if (q_ptr->type == QUEST_FIXED)
+		{
+			q_ptr->active_level = q_ptr->base_level;
+			q_ptr->cur_num = 0;
+		}
+		else
+		{
+			q_ptr->type = 0;
+			q_ptr->r_idx = 0;
+			q_ptr->base_level = 0;
+			q_ptr->active_level = 0;
+			q_ptr->cur_num = 0;
+			q_ptr->max_num = 0;
+			q_ptr->reward = 0;
+		}
+	}
+	p_ptr->luck = 100;
+	num_recent_thefts = 0;
+	p_ptr->character_type = ironman_play ? PCHAR_IRONMAN : PCHAR_NORMAL;
+	op_ptr->opt[OPT_beginner_play] = FALSE;
+	p_ptr->noscore = 0;
+	p_ptr->deaths = 0;
+#endif /* SANGBANDTK */
 
 #if defined(STEAMBANDTK)
 	p_ptr->pet_follow_distance = PET_FOLLOW_DIST;
@@ -2383,8 +2688,10 @@ static void player_wipe(void)
 	memset(spell_learned, 0, sizeof(spell_learned));
 	memset(spell_worked, 0, sizeof(spell_worked));
 	memset(spell_forgotten, 0, sizeof(spell_forgotten));
-	for (i = 0; i < 64; i++)
-		spell_order[i] = 99;
+	for (i = 0; i < 128; i++)
+		spell_order[i] = 255;
+	cheat_skll = FALSE;
+	cheat_wzrd = FALSE;
 #elif defined(ZANGBAND_262)
 	p_ptr->spell_learned1 = p_ptr->spell_learned2 = 0L;
 	p_ptr->spell_worked1 = p_ptr->spell_worked2 = 0L;
@@ -2411,6 +2718,9 @@ static void player_wipe(void)
 	cheat_xtra = FALSE;
 	cheat_know = FALSE;
 	cheat_live = FALSE;
+#if defined(FRAZBANDTK)
+	cheat_muta = FALSE;
+#endif
 
 	/* Assume no winning game */
 #if defined(ZANGBAND_262)
@@ -2664,7 +2974,7 @@ static const byte player_init[MAX_CLASS][3][2] =
 
 	{
 		/* Mindcrafter */
-		{TV_SWORD, SV_SMALL_SWORD},
+		{TV_SWORD, SV_DAGGER},
 		{TV_POTION, SV_POTION_RESTORE_MANA},
 		{TV_SOFT_ARMOR, SV_SOFT_LEATHER_ARMOR},
 	},
@@ -2831,21 +3141,59 @@ static void player_outfit(void)
 	wildx = town_defs[0].x;
 	wildy = town_defs[0].y;
 	p_ptr->ritual = MAX_TOWNS + 1;
+	p_ptr->energy = 1050;
+	if (skill_set[SKILL_THAUMATURGY].value > 0)
+		hack_chaos_feature = TRUE;
+	if (skill_set[SKILL_SHAMAN].value > 0)
+		spirits[rand_int(2)].pact = TRUE;
 
-	/* Give the player some food */
-	object_prep(q_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
-	q_ptr->number = (byte) rand_range(3, 7);
+	/* Give the player some food (or Satisfy Hunger scrolls for undead/golems) */
+	switch (p_ptr->prace)
+	{
+		case RACE_GOLEM:
+		case RACE_SKELETON:
+		case RACE_ZOMBIE:
+		case RACE_VAMPIRE:
+		case RACE_SPECTRE:
+			object_prep(q_ptr, lookup_kind(TV_SCROLL, SV_SCROLL_SATISFY_HUNGER));
+			q_ptr->number = (byte) rand_range(2, 5);
+			q_ptr->ident |= IDENT_STOREB;
+			break;
+		default:
+			object_prep(q_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
+			q_ptr->number = (byte) rand_range(3, 7);
+			break;
+	}
 	object_aware(q_ptr);
 	object_known(q_ptr);
 	(void) inven_carry(q_ptr, FALSE);
 
-	/* Give the player some torches */
-	object_prep(q_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
-	q_ptr->number = (byte) rand_range(3, 7);
-	q_ptr->pval = rand_range(3, 7) * 500;
-	object_aware(q_ptr);
-	object_known(q_ptr);
-	(void) inven_carry(q_ptr, FALSE);
+	/* Give the player light (or Scrolls of Light + Darkness for Vampires) */
+	if (p_ptr->prace == RACE_VAMPIRE)
+	{
+		object_prep(q_ptr, lookup_kind(TV_SCROLL, SV_SCROLL_LIGHT));
+		q_ptr->number = (byte) rand_range(3, 7);
+		q_ptr->ident |= IDENT_STOREB;
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		(void) inven_carry(q_ptr, FALSE);
+
+		object_prep(q_ptr, lookup_kind(TV_SCROLL, SV_SCROLL_DARKNESS));
+		q_ptr->number = (byte) rand_range(2, 5);
+		q_ptr->ident |= IDENT_STOREB;
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		(void) inven_carry(q_ptr, FALSE);
+	}
+	else
+	{
+		object_prep(q_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
+		q_ptr->number = (byte) rand_range(3, 7);
+		q_ptr->pval = rand_range(3, 7) * 500;
+		object_aware(q_ptr);
+		object_known(q_ptr);
+		(void) inven_carry(q_ptr, FALSE);
+	}
 
 	/* Give spellcasters a starting spellbook matching their arcane skill */
 	if (skill_set[SKILL_MANA].value > 0)
@@ -2945,6 +3293,10 @@ static void player_outfit(void)
 
 		/* Wonderland Mode treats social_class_type as "middle" (type 4) */
 		if (p_ptr->wonderland) social_class_type = 4;
+
+		/* Old Ones start with no equipment (upstream steamband-0.4.1 birth.c:1787) */
+		if (p_ptr->prace != RACE_OLD_ONE)
+		{
 
 		/* Get local object */
 		i_ptr = &object_type_body;
@@ -3143,6 +3495,8 @@ static void player_outfit(void)
 			}
 		}
 
+		} /* p_ptr->prace != RACE_OLD_ONE */
+
 		/* Prevent allocation of mecha items for non-mecha characters */
 		if (!automata)
 		{
@@ -3170,8 +3524,124 @@ static void player_outfit(void)
 	i_ptr = &object_type_body;
 
 	/* Hack -- Give the player some food */
+#if defined(EYANGBANDTK)
+	{
+		static const start_item ey_start_kit[5] = {
+			{TV_LITE, SV_LANTERN, 1, 1},
+			{TV_FLASK, SV_FLASK_LANTERN, 5, 5},
+			{TV_CLOAK, SV_CLOAK, 1, 1},
+			{TV_SCROLL, SV_SCROLL_PHASE_DOOR, 1, 1},
+			{TV_POTION, SV_POTION_CURE_LIGHT, 1, 1}
+		};
+		static const int ey_w_choice[18][2] = {
+			{TV_SWORD, SV_DAGGER}, {TV_SWORD, SV_SHORT_SWORD}, {TV_SWORD, SV_BROAD_SWORD},
+			{TV_BLUNT, SV_CLUB}, {TV_BLUNT, SV_MACE}, {TV_BLUNT, SV_QUARTERSTAFF},
+			{TV_POLEARM, SV_HATCHET}, {TV_POLEARM, SV_SHORTSPEAR}, {TV_POLEARM, SV_LONGSPEAR},
+			{TV_SWORD, SV_LONG_SWORD}, {TV_SWORD, SV_BASTARD_SWORD}, {TV_SWORD, SV_TWO_HANDED_SWORD},
+			{TV_BLUNT, SV_BULLWHIP}, {TV_BLUNT, SV_MORNING_STAR}, {TV_BLUNT, SV_FLAIL},
+			{TV_POLEARM, SV_AWL_PIKE}, {TV_POLEARM, SV_BROAD_AXE}, {TV_POLEARM, SV_GLAIVE}
+		};
+		const start_item *e_ptr;
+
+		/* Food */
+		object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
+		i_ptr->number = (byte)rand_range(4, 7);
+		object_aware(i_ptr);
+		object_known(i_ptr);
+		(void)inven_carry(i_ptr);
+
+		/* Light / start kit */
+		if (adult_start_kit)
+		{
+			for (i = 0; i < 5; i++)
+			{
+				e_ptr = &ey_start_kit[i];
+				i_ptr = &object_type_body;
+				if (e_ptr->tval)
+				{
+					object_prep(i_ptr, lookup_kind(e_ptr->tval, e_ptr->sval));
+					if ((e_ptr->tval == TV_LITE) && (e_ptr->sval == SV_LANTERN))
+						i_ptr->timeout = 5000;
+					i_ptr->number = (byte)rand_range(e_ptr->min, e_ptr->max);
+					object_aware(i_ptr);
+					object_known(i_ptr);
+					(void)inven_carry(i_ptr);
+				}
+			}
+		}
+		else
+		{
+			i_ptr = &object_type_body;
+			object_prep(i_ptr, lookup_kind(TV_LITE, SV_TORCH));
+			i_ptr->number = (byte)rand_range(4, 7);
+			i_ptr->timeout = rand_range(4, 6) * 500;
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			(void)inven_carry(i_ptr);
+		}
+
+		/* Starting weapon */
+		if (!(cp_ptr->flags & CF_WEAPON_NONE))
+		{
+			int wtval = 0, wsval = 0, best_dam = 0, cur_dam;
+			int last = (cp_ptr->flags & CF_WEAPON_GOOD) ? 17 : 8;
+			for (i = 0; i < last; i++)
+			{
+				if ((cp_ptr->flags & CF_BLESS_WEAPON) && (ey_w_choice[i][0] != TV_BLUNT))
+					continue;
+				i_ptr = &object_type_body;
+				object_prep(i_ptr, lookup_kind(ey_w_choice[i][0], ey_w_choice[i][1]));
+				i_ptr->pfx_idx = rp_ptr->prefix;
+				if (adj_str_hold[p_stat(A_STR)] < object_weight(i_ptr) / 10)
+					continue;
+				cur_dam = (object_ds(i_ptr) + 1) * object_dd(i_ptr) * calc_blows(i_ptr, TRUE);
+				if (cur_dam > best_dam)
+				{
+					best_dam = cur_dam;
+					wtval = ey_w_choice[i][0];
+					wsval = ey_w_choice[i][1];
+				}
+			}
+			if (wtval)
+			{
+				i_ptr = &object_type_body;
+				object_prep(i_ptr, lookup_kind(wtval, wsval));
+				i_ptr->pfx_idx = rp_ptr->prefix;
+				object_aware(i_ptr);
+				object_known(i_ptr);
+				(void)inven_carry(i_ptr);
+			}
+		}
+
+		/* Class starting items */
+		for (i = 0; i < MAX_START_ITEMS; i++)
+		{
+			int k_idx;
+			e_ptr = &(cp_ptr->start_items[i]);
+			if (e_ptr->tval <= 0) continue;
+			k_idx = lookup_kind(e_ptr->tval, e_ptr->sval);
+			if (!k_idx) continue;
+			i_ptr = &object_type_body;
+			object_prep(i_ptr, k_idx);
+			i_ptr->number = (byte)rand_range(e_ptr->min, e_ptr->max);
+			i_ptr->origin_nature = ORIGIN_BIRTH;
+			object_aware(i_ptr);
+			object_known(i_ptr);
+			(void)inven_carry(i_ptr);
+		}
+		(void)tv; (void)sv;
+		return;
+	}
+#endif /* EYANGBANDTK */
 	object_prep(i_ptr, lookup_kind(TV_FOOD, SV_FOOD_RATION));
+#if defined(EASYBANDTK)
+	if (birth_ironman && birth_no_stores)
+		i_ptr->number = (byte)rand_range(5, 10);
+	else
+		i_ptr->number = (byte)rand_range(3, 7);
+#else
 	i_ptr->number = rand_range(3, 7);
+#endif
 	object_aware(i_ptr);
 	object_known(i_ptr);
 	(void)inven_carry(i_ptr);
@@ -3186,8 +3656,19 @@ static void player_outfit(void)
 #else
 	object_prep(i_ptr, lookup_kind(TV_LITE, SV_LITE_TORCH));
 #endif
+#if defined(EASYBANDTK)
+	if (birth_ironman && birth_no_stores)
+		i_ptr->number = (byte)rand_range(5, 10);
+	else
+		i_ptr->number = (byte)rand_range(3, 7);
+#else
 	i_ptr->number = rand_range(3, 7);
+#endif
+#if defined(SANGBANDTK)
+	i_ptr->pval = rand_range(4, 7) * 500;
+#else
 	i_ptr->pval = rand_range(3, 7) * 500;
+#endif
 	object_aware(i_ptr);
 	object_known(i_ptr);
 	(void)inven_carry(i_ptr);
@@ -3211,6 +3692,15 @@ static void player_outfit(void)
 			object_prep(i_ptr, lookup_kind(TV_SWORD, SV_MAGIC_KNIGHT_SWORD));
 			i_ptr->number = 1;
 			i_ptr->pval = 1;
+			switch (p_ptr->pgroove)
+			{
+				case G_FIRE:  i_ptr->name2 = EGO_BRAND_FIRE; break;
+				case G_WATER: i_ptr->name2 = EGO_BRAND_ACID; break;
+				case G_WIND:  i_ptr->name2 = EGO_BRAND_COLD; break;
+				case G_METAL: i_ptr->name2 = EGO_BRAND_ELEC; break;
+				case G_DRUNK: i_ptr->name2 = EGO_BRAND_POIS; break;
+				case G_SAND:  i_ptr->name2 = EGO_ATTACKS;    break;
+			}
 			object_aware(i_ptr);
 			object_known(i_ptr);
 			object_copy(&inventory[INVEN_WIELD], i_ptr);
@@ -3231,7 +3721,11 @@ static void player_outfit(void)
 			(void)inven_carry(i_ptr);
 		}
 	}
-#elif defined(D11ANGBANDTK) || defined(EYANGBANDTK)
+#elif defined(D11ANGBANDTK) || defined(EYANGBANDTK) || defined(KANGBANDTK) || \
+	defined(OANGBANDTK) || \
+	(defined(ANGBANDTK) && !defined(ANGBANDTK283) && !defined(DRANGBANDTK) && \
+	!defined(EASYBANDTK) && !defined(PSIANGBANDTK) && !defined(SANGBANDTK) && \
+	!defined(STEAMBANDTK))
 	{
 		const start_item *e_ptr;
 		for (i = 0; i < MAX_START_ITEMS; i++)
@@ -3253,6 +3747,8 @@ static void player_outfit(void)
 	{
 		bool large = ((p_ptr->prace == RACE_HALF_TROLL) ||
 			(p_ptr->prace == RACE_GIANT) || (p_ptr->prace == RACE_ENT));
+		p_ptr->exp = 3;
+		p_ptr->barehand = S_KARATE;
 		p_ptr->food_bloated = (!large ? PY_FOOD_MAX : PY_FOOD_MAX * 2);
 		p_ptr->food_full = (!large ? PY_FOOD_FULL : PY_FOOD_FULL * 2);
 		p_ptr->food_hungry = (!large ? PY_FOOD_ALERT : PY_FOOD_ALERT * 2);
@@ -3282,18 +3778,6 @@ static void player_outfit(void)
 	}
 #endif /* ANIMEBANDTK */
 
-#if defined(OANGBANDTK)
-	/* Hack - Rangers start off with some arrows. -LM- */
-	if (p_ptr->pclass == CLASS_RANGER)
-	{
-		object_prep(i_ptr, lookup_kind(TV_ARROW, SV_AMMO_NORMAL));
-		i_ptr->number = 25;
-		object_aware(i_ptr);
-		object_known(i_ptr);
-		(void)inven_carry(i_ptr);
-	}
-#endif
-
 #endif /* ANGBANDTK, KANGBANDTK */
 
 #if LDL_HAS_Z_SUBSYSTEMS
@@ -3313,6 +3797,9 @@ static void player_outfit(void)
 		case RACE_GOLEM:
 		case RACE_SKELETON:
 		case RACE_ZOMBIE:
+#if defined(ZANGBAND_262)
+		case RACE_GHOUL:
+#endif
 		case RACE_VAMPIRE:
 		case RACE_SPECTRE:
 			{
@@ -3640,7 +4127,90 @@ void player_birth(void)
 
 static void init_quests(int num_random)
 {
-#if defined(CTHANGBANDTK) || defined(GUMBANDTK)
+#if defined(CTHANGBANDTK)
+	/* Generate random quests (upstream cthangband-4.1.0 birth.c:2118-2180, 2566-2637) */
+	int i, j;
+	(void) num_random;
+	MAX_Q_IDX = randint(20) + 10 + (2 * MAX_CAVES);
+	if (MAX_Q_IDX > MAX_QUESTS) MAX_Q_IDX = MAX_QUESTS;
+	for (i = (MAX_CAVES * 2); i < MAX_Q_IDX; i++)
+	{
+		bool same_level;
+		int tries = 0;
+		do
+		{
+			same_level = FALSE;
+			do
+			{
+				int r_idx = 0, tmp = rand_range(1, 10);
+				switch (tmp)
+				{
+					case 1:  r_idx = rand_range(181, 220); break;
+					case 2:  r_idx = rand_range(221, 260); break;
+					case 3:  r_idx = rand_range(261, 300); break;
+					case 4:  r_idx = rand_range(301, 340); break;
+					case 5:  r_idx = rand_range(341, 380); break;
+					case 6:  r_idx = rand_range(381, 420); break;
+					case 7:  r_idx = rand_range(421, 460); break;
+					case 8:  r_idx = rand_range(461, 500); break;
+					case 9:  r_idx = rand_range(501, 530); break;
+					case 10: r_idx = rand_range(531, 560); break;
+					default: r_idx = rand_range(87, 573);  break;
+				}
+				if (r_info[r_idx].flags2 & RF2_MULTIPLY) r_idx = 0;
+				for (j = 2; j < i && r_idx; j++)
+				{
+					if (q_list[j].r_idx == r_idx) r_idx = 0;
+				}
+				q_list[i].r_idx = r_idx;
+			} while (!q_list[i].r_idx);
+
+			q_list[i].level = r_info[q_list[i].r_idx].level;
+			q_list[i].level -= rand_range(2, 3 + (q_list[i].level / 6));
+			if (q_list[i].level < 2) q_list[i].level = 2;
+
+			for (j = 2; j < i; j++)
+			{
+				if (q_list[i].level == q_list[j].level)
+				{
+					same_level = TRUE;
+					break;
+				}
+			}
+			if (++tries > 200) break;
+		} while (same_level);
+
+		if (r_info[q_list[i].r_idx].flags1 & RF1_UNIQUE)
+			r_info[q_list[i].r_idx].flags1 |= RF1_ALWAYS_GUARD;
+
+		tries = 0;
+		j = rand_range(1, MAX_CAVES) - 1;
+		while (((q_list[i].level <= dun_defs[j].offset) ||
+			(q_list[i].level >= dun_defs[j].max_level + dun_defs[j].offset) ||
+			(q_list[i].level == dun_defs[j].first_level + dun_defs[j].offset) ||
+			(q_list[i].level == dun_defs[j].second_level + dun_defs[j].offset)) &&
+			(++tries < 200))
+		{
+			j = rand_range(1, MAX_CAVES) - 1;
+		}
+		q_list[i].dungeon = j;
+		q_list[i].level -= dun_defs[j].offset;
+		if (q_list[i].level < 1) q_list[i].level = 1;
+
+		if ((r_info[q_list[i].r_idx].flags1 & RF1_UNIQUE) ||
+			(r_info[q_list[i].r_idx].flags2 & RF2_MULTIPLY))
+		{
+			q_list[i].max_num = 1;
+		}
+		else
+		{
+			int num = (r_info[q_list[i].r_idx].flags1 & RF1_FRIENDS) ? 10 : 5;
+			num += rand_range(1, (q_list[i].level / 3) + 5);
+			q_list[i].max_num = num;
+		}
+	}
+	return;
+#elif defined(GUMBANDTK)
 	(void) num_random;
 	return;
 #else
@@ -3672,12 +4242,34 @@ static void init_quests(int num_random)
 
 		for (j = 0; j < MAX_TRIES; j++)
 		{
+#if defined(ZANGBAND_262)
+			/*
+			 * Random monster out of depth
+			 * (depending on level + number of quests)
+			 */
+			int level = q_ptr->level + 6 +
+				randint1(q_ptr->level * num_random / 200 + 1) +
+				randint1(q_ptr->level * num_random / 200 + 1);
+			r_idx = get_mon_num(level);
+			r_ptr = &r_info[r_idx];
+
+			/* Look at the monster - only "hard" monsters for quests */
+			if (r_ptr->flags1 & (RF1_NEVER_MOVE | RF1_FRIENDS)) continue;
+#if defined(FRAZBANDTK)
+			if ((r_ptr->flags7 & RF7_FRIENDLY) ||
+				r_ptr->default_group > GP_MAX_HOSTILE) continue;
+			if (r_ptr->flags7 & RF7_SPOWER) continue;
+			if (r_ptr->flags2 & RF2_UNKILLABLE) continue;
+#endif
+#else
 			/*
 			 * Random monster 5 - 10 levels out of depth
 			 * (depending on level)
 			 */
 			r_idx =
-				get_mon_num(q_ptr->level + 4 + randint(q_ptr->level / 10));			r_ptr = &r_info[r_idx];
+				get_mon_num(q_ptr->level + 4 + randint(q_ptr->level / 10));
+			r_ptr = &r_info[r_idx];
+#endif
 
 			/* Save the index if the monster is deeper than out current monster */
 			if (!q_ptr->r_idx || (r_info[r_idx].level >
@@ -4053,7 +4645,22 @@ objcmd_birth_done_options(ClientData clientData, Tcl_Interp *interp, int objc, T
 #elif defined(SANGBANDTK)
 	/* Sangband handles birth/cheat options directly */
 	(void)i;
-#elif defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
+#elif defined(OANGBANDTK)
+
+	/* Set adult options from birth options */
+	for (i = OPT_BIRTH; i < OPT_CHEAT; i++)
+	{
+		op_ptr->opt[OPT_ADULT + (i - OPT_BIRTH)] = op_ptr->opt[i];
+	}
+
+	/* Clear cheat and score options on fresh birth (upstream OAngband birth.c:1800-1812) */
+	for (i = OPT_CHEAT; i < OPT_ADULT; i++)
+	{
+		op_ptr->opt[i] = FALSE;
+		op_ptr->opt[OPT_SCORE + (i - OPT_CHEAT)] = FALSE;
+	}
+
+#elif defined(ANGBANDTK) || defined(KANGBANDTK)
 
 	/* Set adult options from birth options */
 	for (i = OPT_BIRTH; i < OPT_CHEAT; i++)

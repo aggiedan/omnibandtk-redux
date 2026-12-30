@@ -580,6 +580,37 @@ proc NSChooseGame::ModalLoop {oop} {
 	# Are there any files?
 	if {[llength $savefileInfo]} {
 
+		# Choose initial tab: Living if any living savefiles exist,
+		# else Dead if any dead savefiles exist, else Backup.
+		set hasLiving 0
+		set hasBackup 0
+		set hasDead 0
+		foreach elem $savefileInfo {
+			lassign $elem name path version other dead
+			if {[string match *.bkp $path]} {
+				set hasBackup 1
+			} elseif {$dead} {
+				set hasDead 1
+			} else {
+				set hasLiving 1
+			}
+		}
+		if {$hasLiving} {
+			set initPage living
+		} elseif {$hasDead} {
+			set initPage dead
+		} elseif {$hasBackup} {
+			set initPage backup
+		} else {
+			set initPage living
+		}
+		set tabsId [Info $oop tabsId]
+		set tabIdx [lsearch -exact $Priv(page) $initPage]
+		set tabId [NSTabs::GetNthId $tabsId $tabIdx]
+		NSTabs::Info $tabsId current $tabId
+		NSTabs::Bigger $tabsId $tabId
+		Info $oop page $initPage
+
 		# Set the list, with all files so we can get the max item width
 		SetList $oop 1
 
@@ -614,8 +645,11 @@ proc NSChooseGame::ModalLoop {oop} {
 	NSProgressDialog::Close $progId
 
 set frameList [winfo parent $tree]
-set tab0 [NSTabs::GetNthId [Info $oop tabsId] 0]
-place $frameList -x [winfo x $tab0] -y [winfo y $tab0]
+set activeTab [NSTabs::Info [Info $oop tabsId] current]
+if {$activeTab eq ""} {
+	set activeTab [NSTabs::GetNthId [Info $oop tabsId] 0]
+}
+place $frameList -x [winfo x $activeTab] -y [winfo y $activeTab]
 update
 foreach tab [NSTabs::Info [Info $oop tabsId] id] {
 	$tab configure -height [winfo reqheight $frameList] \
@@ -1069,6 +1103,8 @@ proc NSChooseGame::SetList {oop {all 0}} {
 		set version [lindex $elem 2]
 		if {[variant D11ANGBANDTK] && $version eq "2.9.3"} {
 			set version "1.1.0"
+		} elseif {[variant DISCBANDTK] && $version eq "2.4.0"} {
+			set version "0.0.5"
 		}
 		set other [lindex $elem 3]
 
