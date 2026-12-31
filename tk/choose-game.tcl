@@ -1105,6 +1105,8 @@ proc NSChooseGame::SetList {oop {all 0}} {
 			set version "1.1.0"
 		} elseif {[variant DISCBANDTK] && $version eq "2.4.0"} {
 			set version "0.0.5"
+		} elseif {[variant EASYBANDTK] && ($version eq "2.9.3" || $version eq "2.9.2")} {
+			set version "2.3.0"
 		}
 		set other [lindex $elem 3]
 

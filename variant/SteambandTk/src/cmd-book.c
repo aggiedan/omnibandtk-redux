@@ -1577,6 +1577,37 @@ static bool item_tester_hook_book(const object_type *o_ptr)
  * Some code taken from Oangband 0.4.1 
  *
  */
+#if 1 /* TNB */
+
+void do_cmd_browse(void)
+{
+	msg_print(NULL);
+
+	/* Prompt for a command */
+	prompt_print("(Browsing) Command:");
+
+	angtk_eval("angband_display", "book", "show", NULL);
+
+	/* Hack -- Get a new command */
+	inkey_book = 0;
+	inkey_flags = (INKEY_CMD);
+	p_ptr->command_new = inkey();
+	inkey_flags = 0;
+
+	angtk_eval("angband_display", "book", "hide", NULL);
+
+	msg_print(NULL);
+
+	/* Hack -- Process "Escape" */
+	if (p_ptr->command_new == ESCAPE)
+	{
+		/* Reset stuff */
+		p_ptr->command_new = 0;
+	}
+}
+
+#else /* TNB */
+
 void do_cmd_browse(void)
 {
 	int item;
@@ -1626,6 +1657,8 @@ void do_cmd_browse(void)
 		p_ptr->command_new = 0;
 	}
 }
+
+#endif /* TNB */
 
 /* 
  * This function is called from do_cast, and pre-

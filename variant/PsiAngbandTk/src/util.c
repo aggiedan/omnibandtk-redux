@@ -2315,15 +2315,17 @@ static void msg_flush(int x)
 	/* TNB */
 	sound_flush();
 
-	/* Auto-flush for borg / automated runs */
-	if (inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL)
+	/* Auto-flush for auto_more or borg / automated runs */
+	if (auto_more || inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL)
 	{
 		prompt_erase();
 		Term_erase(0, 0, 255);
 		return;
 	}
 
+	g_prompt_attr = a;
 	prompt_append(" -more-");
+	g_prompt_attr = TERM_WHITE;
 
 	/* Pause for response */
 	Term_putstr(x, 0, -1, a, "-more-");
@@ -2403,6 +2405,8 @@ static void msg_print_aux(u16b type, cptr msg)
 	}
 
 
+	if (!msg) prompt_erase(); /* TNB */
+
 	/* No message */
 	if (!msg) return;
 
@@ -2418,6 +2422,7 @@ static void msg_print_aux(u16b type, cptr msg)
 	p_ptr->window |= (PW_MESSAGE);
 
 
+#if 0 /* BUG -- TNB */
 	/* Handle "auto_more" */
 	if (auto_more)
 	{
@@ -2427,6 +2432,7 @@ static void msg_print_aux(u16b type, cptr msg)
 		/* Done */
 		return;
 	}
+#endif /* BUG -- TNB */
 
 
 	/* Copy it */
@@ -2467,6 +2473,9 @@ static void msg_print_aux(u16b type, cptr msg)
 
 		/* Display part of the message */
 		Term_putstr(0, 0, split, color, t);
+		g_prompt_attr = color;
+		prompt_print(t);
+		g_prompt_attr = TERM_WHITE;
 
 		/* Flush it */
 		msg_flush(split + 1);
@@ -2485,9 +2494,18 @@ static void msg_print_aux(u16b type, cptr msg)
 	Term_putstr(message_column, 0, n, color, t);
 	/* TNB */
 	g_prompt_attr = color;
-	if (message_column == 0) prompt_print(t);
-	else prompt_append(t);
+	if (message_column == 0)
+	{
+		prompt_print(t);
+	}
+	else
+	{
+		prompt_append(" ");
+		prompt_append(t);
+	}
+	g_prompt_attr = TERM_WHITE;
 	sound_flush();
+	Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_MESSAGE + 1);
 
 	/* Remember the message */
 	msg_flag = TRUE;

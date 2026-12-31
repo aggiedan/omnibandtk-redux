@@ -2527,15 +2527,17 @@ static void msg_flush(int x)
 {
 	byte a = TERM_L_BLUE;
 
+	/* Auto-clear -more- prompts when auto_more or Borg is active */
+	if (auto_more
 #ifdef ALLOW_BORG
-	/* Auto-clear -more- prompts when Borg is active or in automated Borg mode */
-	if (inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL)
+		|| inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL
+#endif
+	)
 	{
 		Term_erase(0, 0, 255);
 		prompt_erase();
 		return;
 	}
-#endif
 
 	if ((skip_msgs == FALSE))
 	{
@@ -2638,6 +2640,8 @@ static void msg_print_aux(u16b type, cptr msg)
 	}
 
 
+	if (!msg) prompt_erase(); /* TNB */
+
 	/* No message */
 	if (!msg) return;
 
@@ -2653,6 +2657,7 @@ static void msg_print_aux(u16b type, cptr msg)
 	p_ptr->window |= (PW_MESSAGE);
 
 
+#if 0 /* BUG -- TNB */
 	/* Handle "auto_more" */
 	if (auto_more)
 	{
@@ -2662,6 +2667,7 @@ static void msg_print_aux(u16b type, cptr msg)
 		/* Done */
 		return;
 	}
+#endif /* BUG -- TNB */
 
 
 	/* Copy it */

@@ -2659,7 +2659,7 @@ void do_cmd_fire(void)
 
 
 		/* The player can see the (on screen) missile */
-		if (panel_contains(y, x) && player_can_see_bold(y, x))
+		if (player_can_see_bold(y, x))
 		{
 			/* Draw, Hilite, Fresh, Pause, Erase */
 #ifdef TNB
@@ -2972,7 +2972,7 @@ void do_cmd_throw(void)
 
 
 		/* The player can see the (on screen) missile */
-		if (panel_contains(y, x) && player_can_see_bold(y, x))
+		if (player_can_see_bold(y, x))
 		{
 			/* Draw, Hilite, Fresh, Pause, Erase */
 #ifdef TNB

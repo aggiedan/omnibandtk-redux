@@ -3472,3 +3472,21 @@ active ttk::notebook tabs bold in tk/library/tabs-tile.tcl; marked DiscbandTk
 (0.0.5r3) 9/9 playtested in docs/PLAYTEST_CHECKLIST.md,
 docs/TIER3_PLAYTEST_ORDER.md, and tk/boot.tcl.
 .stop
+
+
+.date Wed Dec 30 19:20:00 -0600 2026
+.type feature
+Playtest Pass #13 fixes & EasybandTk 9/9 playtest sign-off (10/18 variants
+verified): masked EasybandTk savefile picker version 2.9.3/2.9.2 -> 2.3.0 in
+tk/choose-game.tcl; fixed upstream Easyband py_pickup() missing else branch
+when carry_query_flag is off and reset per-item query flags in cmd1.c; fixed
+message-line spacing (prompt_append(" ")), auto_more in msg_flush(), dynamic
+ldl_mw flush width, and prompt_erase() across 7 variants (EasybandTk,
+AnimebandTk, DrangbandTk, EyAngbandTk, GumbandTk, PsiAngbandTk, SteambandTk);
+disabled legacy 80x24 ASCII-panel "(offscreen)" monster tags in monster_desc()
+across 9 variants; removed legacy panel_contains() gates from spell bolt/blast
+and missile visual effects across 7 variants; wired native Tk Book Window
+browsing (do_cmd_browse) across 9 variants; marked EasybandTk (2.3.0r3) 9/9
+playtested in docs/PLAYTEST_CHECKLIST.md, docs/TIER3_PLAYTEST_ORDER.md,
+tk/boot.tcl, README.md, and PROJECT_PLAN.md.
+.stop

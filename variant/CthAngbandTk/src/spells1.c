@@ -5622,7 +5622,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 		if (!blind && !(flg & (PROJECT_HIDE)))
 		{
 			/* Only do visuals if the player can "see" the bolt */
-			if (player_has_los_bold(y9, x9) && panel_contains(y9, x9))
+			if (player_has_los_bold(y9, x9))
 			{
 #ifdef TNB
 				int t;
@@ -5837,8 +5837,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				x = gx[i];
 
 				/* The player can see it */
-				if (player_has_los_bold(y, x) &&
-				    panel_contains(y, x))
+				if (player_has_los_bold(y, x))
 				{
 					drawn = TRUE;
 #ifdef TNB
@@ -5881,8 +5880,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 				x = gx[i];
 
 				/* Erase if needed */
-				if (player_has_los_bold(y, x) &&
-				    panel_contains(y, x))
+				if (player_has_los_bold(y, x))
 				{
 #ifdef TNB
 					angtk_effect_clear(y, x);

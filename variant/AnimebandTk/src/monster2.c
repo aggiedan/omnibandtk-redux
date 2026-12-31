@@ -784,12 +784,14 @@ void monster_desc(char *desc, const monster_type *m_ptr, int mode)
 			strcat(desc, "'s");
 		}
 
+#if 0 /* TNB */
 		/* Mention "offscreen" monsters XXX XXX */
 		if (!panel_contains(m_ptr->fy, m_ptr->fx))
 		{
 			/* Append special notation */
 			strcat(desc, " (offscreen)");
 		}
+#endif /* TNB */
 	}
 }
 

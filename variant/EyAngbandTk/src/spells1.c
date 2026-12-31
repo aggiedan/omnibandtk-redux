@@ -4156,7 +4156,7 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
 		if (!blind && !(flg & (PROJECT_HIDE)))
 		{
 			/* Only do visuals if the player can "see" the bolt */
-			if (panel_contains(y, x) && player_has_los_bold(y, x))
+			if (player_has_los_bold(y, x))
 			{
 				u16b p;
 

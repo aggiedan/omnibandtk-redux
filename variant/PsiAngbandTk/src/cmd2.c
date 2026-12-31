@@ -2571,7 +2571,7 @@ void do_cmd_fire(void)
 		y = ny;
 
 		/* Only do visuals if the player can "see" the missile */
-		if (panel_contains(y, x) && player_can_see_bold(y, x))
+		if (player_can_see_bold(y, x))
 		{
 			/* Visual effects */
 			angtk_effect_ammo(y, x, i_ptr, dir); /* TNB */
@@ -2856,7 +2856,7 @@ void do_cmd_throw(void)
 		y = ny;
 
 		/* Only do visuals if the player can "see" the missile */
-		if (panel_contains(y, x) && player_can_see_bold(y, x))
+		if (player_can_see_bold(y, x))
 		{
 			/* Visual effects */
 			angtk_effect_object(y, x, i_ptr); /* TNB */

@@ -417,6 +417,7 @@ proc Boot::VariantTested {name} {
 		AngbandTk-2.9.3
 		D11AngbandTk
 		DiscbandTk
+		EasybandTk
 		KAngbandTk
 		OAngbandTk
 		SteambandTk

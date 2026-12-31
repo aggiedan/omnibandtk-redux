@@ -2271,15 +2271,17 @@ static void msg_flush(int x)
 {
 	byte a = TERM_L_BLUE;
 
+	/* Auto-clear -more- prompts when auto_more or Borg is active */
+	if (auto_more
 #ifdef ALLOW_BORG
-	/* Auto-clear -more- prompts when Borg is active or in automated Borg mode */
-	if (inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL)
+		|| inkey_hack != NULL || getenv("LDLBORG_AUTO") != NULL
+#endif
+	)
 	{
 		Term_erase(0, 0, 255);
 		prompt_erase(); /* TNB */
 		return;
 	}
-#endif
 
 	/* Pause for response */
 	Term_putstr(x, 0, -1, a, "-more-");
@@ -2358,6 +2360,8 @@ static void msg_print_aux(u16b type, cptr msg)
 		message_column = 0;
 	}
 
+	if (!msg) prompt_erase(); /* TNB */
+
 	/* No message */
 	if (!msg) return;
 
@@ -2371,6 +2375,7 @@ static void msg_print_aux(u16b type, cptr msg)
 	/* Window stuff */
 	p_ptr->window |= (PW_MESSAGE);
 
+#if 0 /* BUG -- TNB */
 	/* Handle "auto_more" */
 	if (auto_more)
 	{
@@ -2380,6 +2385,7 @@ static void msg_print_aux(u16b type, cptr msg)
 		/* Done */
 		return;
 	}
+#endif /* BUG -- TNB */
 
 	/* Copy it */
 	my_strcpy(buf, msg, sizeof(buf));
@@ -2415,6 +2421,9 @@ static void msg_print_aux(u16b type, cptr msg)
 
 		/* Display part of the message */
 		Term_putstr(0, 0, split, color, t);
+		g_prompt_attr = color; /* TNB */
+		prompt_print(t); /* TNB */
+		g_prompt_attr = TERM_WHITE; /* TNB */
 
 		/* Flush it */
 		msg_flush(split + 1);
@@ -2431,6 +2440,19 @@ static void msg_print_aux(u16b type, cptr msg)
 
 	/* Display the tail of the message */
 	Term_putstr(message_column, 0, n, color, t);
+	g_prompt_attr = color; /* TNB */
+	if (message_column)
+	{
+		prompt_append(" "); /* TNB */
+		prompt_append(t); /* TNB */
+	}
+	else
+	{
+		prompt_print(t); /* TNB */
+	}
+	g_prompt_attr = TERM_WHITE; /* TNB */
+	sound_flush(); /* TNB */
+	Bind_Generic(EVENT_TRACK, KEYWORD_TRACK_MESSAGE + 1);
 
 	/* Remember the message */
 	msg_flag = TRUE;
@@ -2452,11 +2474,6 @@ void message(u16b message_type, s16b extra, cptr msg)
 	if (extra != -1) sound(message_type);
 
 	msg_print_aux(message_type, msg);
-	if (msg && msg[0])
-	{
-		prompt_print(msg); /* TNB */
-		sound_flush(); /* TNB */
-	}
 }
 
 /*

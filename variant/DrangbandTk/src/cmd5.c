@@ -217,6 +217,44 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known)
 
 
 
+#if 1 /* TNB */
+
+void do_cmd_browse(void)
+{
+    /* Warriors are illiterate */
+    if (!mp_ptr->spell_book)
+    {
+        msg_print("You cannot read books!");
+        return;
+    }
+
+    msg_print(NULL);
+
+    /* Prompt for a command */
+    prompt_print("(Browsing) Command:");
+
+    angtk_eval("angband_display", "book", "show", NULL);
+
+    /* Hack -- Get a new command */
+    inkey_book = 0;
+    inkey_flags = (INKEY_CMD);
+    p_ptr->command_new = inkey();
+    inkey_flags = 0;
+
+    angtk_eval("angband_display", "book", "hide", NULL);
+
+    msg_print(NULL);
+
+    /* Hack -- Process "Escape" */
+    if (p_ptr->command_new == ESCAPE)
+    {
+        /* Reset stuff */
+        p_ptr->command_new = 0;
+    }
+}
+
+#else /* TNB */
+
 /*
  * Peruse the spells/prayers in a Book
  *
@@ -332,6 +370,8 @@ void do_cmd_browse(void)
         p_ptr->command_new = 0;
     }
 }
+
+#endif /* TNB */
 
 
 

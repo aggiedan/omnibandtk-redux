@@ -662,6 +662,47 @@ static int get_spell(int *sn, cptr prompt, int tval, int sval)
  * Note that browsing is allowed while confused or blind,
  * and in the dark, primarily to allow browsing in stores.
  */
+#if 1 /* TNB */
+
+void do_cmd_browse(void)
+{
+	/* Forbid illiterates to read spellbooks. */
+	if (!mp_ptr->spell_book)
+	{
+		/* Warriors will eventually learn to pseudo-probe monsters. */
+		if (check_ability(SP_PROBE)) warrior_probe_desc();
+
+		else msg_print("You cannot read books!");
+		return;
+	}
+
+	msg_print(NULL);
+
+	/* Prompt for a command */
+	prompt_print("(Browsing) Command:");
+
+	angtk_eval("angband_display", "book", "show", NULL);
+
+	/* Hack -- Get a new command */
+	inkey_book = 0;
+	inkey_flags = (INKEY_CMD);
+	p_ptr->command_new = inkey();
+	inkey_flags = 0;
+
+	angtk_eval("angband_display", "book", "hide", NULL);
+
+	msg_print(NULL);
+
+	/* Hack -- Process "Escape" */
+	if (p_ptr->command_new == ESCAPE)
+	{
+		/* Reset stuff */
+		p_ptr->command_new = 0;
+	}
+}
+
+#else /* TNB */
+
 void do_cmd_browse(void)
 {
 	int item, spell, lines;
@@ -778,6 +819,8 @@ void do_cmd_browse(void)
 	/* Load screen */
 	screen_load();
 }
+
+#endif /* TNB */
 
 
 

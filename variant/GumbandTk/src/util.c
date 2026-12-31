@@ -2274,7 +2274,7 @@ void msg_print(cptr msg)
 	n = (msg ? strlen(msg) : 0);
 
 	/* Hack -- flush when requested or needed */
-	if (p && (!msg || ((p + n) > 72)))
+	if (p && (!msg || ((p + n) > ldl_mw)))
 	{
 		/* Flush */
 		msg_flush(p);
@@ -2286,6 +2286,7 @@ void msg_print(cptr msg)
 		p = 0;
 	}
 
+	if (!msg) prompt_erase(); /* TNB */
 
 	/* No message */
 	if (!msg) return;
@@ -2353,7 +2354,10 @@ void msg_print(cptr msg)
 	Term_putstr(p, 0, n, TERM_WHITE, t);
 	g_prompt_attr = TERM_WHITE; /* TNB */
 	if (p)
+	{
+		prompt_append(" ");
 		prompt_append(t);
+	}
 	else
 		prompt_print(t);
 	sound_flush(); /* TNB */

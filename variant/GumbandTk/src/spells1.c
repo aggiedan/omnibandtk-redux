@@ -5317,7 +5317,7 @@ bool project(int who, bool pet_attack, int rad, int y, int x, int dam, int typ, 
 		if (!blind && !(flg & (PROJECT_HIDE)))
 		{
 			/* Only do visuals if the player can "see" the bolt */
-			if (panel_contains(y, x) && player_has_los_bold(y, x))
+			if (player_has_los_bold(y, x))
 			{
 				u16b p;
 
@@ -5466,7 +5466,7 @@ bool project(int who, bool pet_attack, int rad, int y, int x, int dam, int typ, 
 				x = gx[i];
 
 				/* Only do visuals if the player can "see" the blast */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
 					u16b p;
 
@@ -5518,7 +5518,7 @@ bool project(int who, bool pet_attack, int rad, int y, int x, int dam, int typ, 
 #endif
 
 				/* Hack -- Erase if needed */
-				if (panel_contains(y, x) && player_has_los_bold(y, x))
+				if (player_has_los_bold(y, x))
 				{
 					lite_spot(y, x);
 				}

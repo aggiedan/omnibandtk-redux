@@ -12,7 +12,7 @@
 - [x] **2. DiscbandTk (`0.0.5r3`)**
   - Built directly on `ZAngbandTk-2.4.0` (already 9/9 verified); already received the Z240 LOS/wilderness and savefile-depth fixes (#52, #77, #79).
   - **Watchpoints:** Discworld races/classes, Ankh-Morpork town & wilderness.
-- [ ] **3. EasybandTk (`2.3.0r2`)**
+- [x] **3. EasybandTk (`2.3.0r3`)**
   - Standard `Angband 2.9.2` loop; already received almost every Angband-family fix (#6, #7, #14, #15, #17, #29, #30, #41, #42, #45, #46, #75, #80, #83).
   - **Watchpoints:** `PowPlayer`/`Snip` birth, auto-squelch options, beginner-friendly town/dungeon.
 - [ ] **4. FrazbandTk (`0.4.1r2`)**

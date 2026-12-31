@@ -262,6 +262,44 @@ static int get_spell(int *sn, cptr prompt, int sval, bool known, bool realm_2)
  * Note that browsing is allowed while confused or blind,
  * and in the dark, primarily to allow browsing in stores.
  */
+#if 1 /* TNB */
+
+void do_cmd_browse(void)
+{
+	/* Warriors are illiterate */
+	if (!(p_ptr->realm1 || p_ptr->realm2))
+	{
+		msg_print("You cannot read books!");
+		return;
+	}
+
+	msg_print(NULL);
+
+	/* Prompt for a command */
+	prompt_print("(Browsing) Command:");
+
+	angtk_eval("angband_display", "book", "show", NULL);
+
+	/* Hack -- Get a new command */
+	inkey_book = 0;
+	inkey_flags = (INKEY_CMD);
+	command_new = inkey();
+	inkey_flags = 0;
+
+	angtk_eval("angband_display", "book", "hide", NULL);
+
+	msg_print(NULL);
+
+	/* Hack -- Process "Escape" */
+	if (command_new == ESCAPE)
+	{
+		/* Reset stuff */
+		command_new = 0;
+	}
+}
+
+#else /* TNB */
+
 void do_cmd_browse(void)
 {
 	int		item, sval;
@@ -354,6 +392,7 @@ void do_cmd_browse(void)
 	Term_load();
 }
 
+#endif /* TNB */
 
 /*
  * Study a book to gain a new spell/prayer

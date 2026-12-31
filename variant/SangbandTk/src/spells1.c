@@ -7428,7 +7428,7 @@ bool project(int who, int rad, int y0, int x0, int y1, int x1, int dam,
 			x = gx[i];
 
 			/* Only do visuals if the player can "see" the blast */
-			if (panel_contains(y, x) && player_has_los_bold(y, x))
+			if (player_has_los_bold(y, x))
 			{
 				u16b p;
 
@@ -7494,7 +7494,7 @@ bool project(int who, int rad, int y0, int x0, int y1, int x1, int dam,
 			x = gx[i];
 
 			/* Hack -- Erase if needed */
-			if (panel_contains(y, x) && player_has_los_bold(y, x))
+			if (player_has_los_bold(y, x))
 			{
 				lite_spot(y, x);
 			}

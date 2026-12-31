@@ -52,7 +52,7 @@
 | **D11AngbandTk** | `1.1.0r3` | Angband `2.9.3` (`AngbandPlus`) | Underdark theme, Drow/Drider powers, Quick Spells, backpack artifact (**9/9 playtest verified**) |
 | **DiscbandTk** | `0.0.5r3` | ZAngband `2.4.0` (`lspace.org`) | Discworld-themed variant ported atop `ZAngbandTk-2.4.0` (**9/9 playtest verified**) |
 | **DrangbandTk** | `2.9.9r2` | Angband `2.9.x` (`ArchiveRL`/`AngbandPlus`) | 10 playable dragon races, breath weapons, 6 ring slots, `58/58` hooks |
-| **EasybandTk** | `2.3.0r2` | Angband `2.9.2` | Beginner-friendly variant, `PowPlayer`/`Snip` races, auto-squelch, `58/58` hooks, `ldl230` |
+| **EasybandTk** | `2.3.0r3` | Angband `2.9.2` | Beginner-friendly variant, `PowPlayer`/`Snip` races, auto-squelch, `58/58` hooks, `ldl230` (**9/9 playtest verified**) |
 | **EyAngbandTk** | `0.5.2r2` | Angband `2.9.x` (`AngbandPlus`) | Revamped magic, traps, alchemy, `INVEN_MUSIC` slot, `*-ey.c` adapters |
 | **FrazbandTk** | `0.4.1r2` | ZAngband `2.6.2` (`ArchiveRL`) | New magic system, Wizardry realm, difficulty levels, improved AI |
 | **GumbandTk** | `2.3.2r2` | ZAngband (`AngbandPlus`) | 23 races, 14 classes, 7 magic realms, psyche, `58/58` hooks |

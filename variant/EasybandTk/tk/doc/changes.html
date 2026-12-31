@@ -12,6 +12,28 @@ of EasybandTk to the next, in reverse-chronological order (most recent
 versions first).
 
 <h1>
+<a name="230r3">
+EasybandTk 2.3.0r3 (OmnibandTk Redux v0.4.1-beta, 2026)
+</a>
+</h1>
+
+<h3>Playtest Pass #13 (9/9 Verified)</h3>
+<ul>
+<li>
+Fixed upstream Easyband <code>py_pickup()</code> bug in <code>cmd1.c</code> where disabling <em>Prompt before picking things up</em> prevented picking up floor items (missing <code>else</code> branch + per-item query flag reset).
+</li>
+<li>
+Masked savefile picker display version <code>2.9.3</code>/<code>2.9.2</code> &rarr; <code>2.3.0</code> in <code>tk/choose-game.tcl</code> without changing the binary savefile format.
+</li>
+<li>
+Fixed message-line sentence spacing (<code>prompt_append(" ")</code>), moved <code>auto_more</code> into <code>msg_flush()</code>, updated flush width to <code>ldl_mw</code>, and added <code>prompt_erase()</code> on <code>msg_print(NULL)</code>.
+</li>
+<li>
+Disabled legacy ASCII-panel <code>(offscreen)</code> monster tags in <code>monster_desc()</code>, removed <code>panel_contains()</code> from spell/missile visuals so Magic Missile and projectiles animate reliably in town and dungeon, and wired the native Tk Book Window into <code>do_cmd_browse()</code>.
+</li>
+</ul>
+
+<h1>
 <a name="230r2">
 EasybandTk 2.3.0r2 (OmnibandTk Redux v0.4.1-beta, 2026)
 </a>

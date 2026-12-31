@@ -841,6 +841,10 @@ void py_pickup(int pickup)
 			continue;
 		}
 
+		/* Reset per-object query flags */
+		pickup_query = FALSE;
+		heavy = FALSE;
+
 		/* Query before picking up */
 		if (carry_query_flag) pickup_query = TRUE;
 
@@ -994,7 +998,12 @@ void py_pickup(int pickup)
 						delete_object_idx(this_o_idx);
 						}
 					}
-				}
+		else
+		{
+			/* Pick up the object */
+			py_pickup_aux(this_o_idx);
+		}
+	}
 
 #ifdef ALLOW_EASY_FLOOR
 
