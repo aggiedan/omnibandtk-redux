@@ -213,10 +213,53 @@ bool object_squelch_p(object_type *o_ptr)
 {
 #ifdef TNB_SQUELCH
 	object_kind *k_ptr;
+	byte feel = FEEL_NONE;
+
 	if (!o_ptr || !o_ptr->k_idx) return FALSE;
+	if (!can_player_destroy_object(o_ptr)) return FALSE;
+
 	k_ptr = &k_info[o_ptr->k_idx];
+	if (k_ptr->squelch == SQUELCH_NONE) return FALSE;
 	if (k_ptr->squelch == SQUELCH_ALL) return TRUE;
-	if (k_ptr->squelch == SQUELCH_CURSED && (o_ptr->ident & IDENT_CURSED)) return TRUE;
+
+	if (o_ptr->tval >= TV_SHOT && o_ptr->tval <= TV_HARD_ARMOR)
+	{
+		if (object_known_p(o_ptr))
+		{
+			if (broken_p(o_ptr) || cursed_p(o_ptr)) feel = FEEL_CURSED;
+			else if (ego_item_p(o_ptr)) feel = FEEL_EXCELLENT;
+			else if (o_ptr->to_h > 0 || o_ptr->to_d > 0 || o_ptr->to_a > 0) feel = FEEL_GOOD;
+			else feel = FEEL_AVERAGE;
+		}
+		else if (o_ptr->ident & IDENT_SENSE)
+		{
+			feel = o_ptr->feeling;
+		}
+	}
+	else if (object_known_p(o_ptr))
+	{
+		feel = FEEL_AVERAGE;
+	}
+
+	switch (feel)
+	{
+		case FEEL_BROKEN:
+		case FEEL_TERRIBLE:
+		case FEEL_WORTHLESS:
+		case FEEL_CURSED:
+		case FEEL_BAD:
+		case FEEL_TAINTED:
+			return (k_ptr->squelch >= SQUELCH_CURSED);
+		case FEEL_UNCURSED:
+		case FEEL_AVERAGE:
+			return (k_ptr->squelch >= SQUELCH_AVERAGE);
+		case FEEL_GOOD:
+			return (k_ptr->squelch >= SQUELCH_GOOD);
+		case FEEL_EXCELLENT:
+			return (k_ptr->squelch >= SQUELCH_EXCELLENT);
+		default:
+			break;
+	}
 #else
 	(void)o_ptr;
 #endif

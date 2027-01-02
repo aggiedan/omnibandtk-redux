@@ -28,14 +28,17 @@ TARGET_LINK_LIBRARIES (borg_ldl293k
 INSTALL (
 	TARGETS borg_ldl293k
 	RUNTIME DESTINATION variant/KAngbandTk/borg/ldl293k
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl
 	DESTINATION variant/KAngbandTk/borg/ldl293k
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	DIRECTORY data
 	DESTINATION variant/KAngbandTk/borg/ldl293k
+	COMPONENT DevBorgs
 )

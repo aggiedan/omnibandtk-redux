@@ -46,24 +46,25 @@
 
 | Variant | Version | Baseline / Source | Highlights |
 | :--- | :--- | :--- | :--- |
-| **AngbandTk-2.8.3** | `2.8.3r2` | Angband `2.8.3` | Side-by-side classic Vanilla Angband `2.8.3` checkpoint & 2.8.x drop-in baseline (`58/58` hooks, `ldl283`) |
-| **AnimebandTk** | `0.6.1r4` | Angband `2.9.3` (`AngbandPlus`) | Anime-themed variant, custom races/classes/items |
-| **CthAngbandTk** | `4.1.0r4` | ZAngband (`AngbandPlus`) | Lovecraftian skill-based engine, 27 skills, 13 templates, Skills tab |
+| **AngbandTk-2.8.3** | `2.8.3r3` | Angband `2.8.3` | Side-by-side classic Vanilla Angband `2.8.3` checkpoint & 2.8.x drop-in baseline (`58/58` hooks, `ldl283`) (**9/9 playtest verified**) |
+| **AnimebandTk** | `0.6.1r5` | Angband `2.9.3` (`AngbandPlus`) | Anime-themed variant, custom races/classes/items |
+| **CthAngbandTk** | `4.1.0r5` | ZAngband (`AngbandPlus`) | Lovecraftian skill-based engine, 27 skills, 13 templates, Skills tab |
 | **D11AngbandTk** | `1.1.0r3` | Angband `2.9.3` (`AngbandPlus`) | Underdark theme, Drow/Drider powers, Quick Spells, backpack artifact (**9/9 playtest verified**) |
 | **DiscbandTk** | `0.0.5r3` | ZAngband `2.4.0` (`lspace.org`) | Discworld-themed variant ported atop `ZAngbandTk-2.4.0` (**9/9 playtest verified**) |
-| **DrangbandTk** | `2.9.9r2` | Angband `2.9.x` (`ArchiveRL`/`AngbandPlus`) | 10 playable dragon races, breath weapons, 6 ring slots, `58/58` hooks |
-| **EasybandTk** | `2.3.0r3` | Angband `2.9.2` | Beginner-friendly variant, `PowPlayer`/`Snip` races, auto-squelch, `58/58` hooks, `ldl230` (**9/9 playtest verified**) |
-| **EyAngbandTk** | `0.5.2r2` | Angband `2.9.x` (`AngbandPlus`) | Revamped magic, traps, alchemy, `INVEN_MUSIC` slot, `*-ey.c` adapters |
-| **FrazbandTk** | `0.4.1r2` | ZAngband `2.6.2` (`ArchiveRL`) | New magic system, Wizardry realm, difficulty levels, improved AI |
-| **GumbandTk** | `2.3.2r2` | ZAngband (`AngbandPlus`) | 23 races, 14 classes, 7 magic realms, psyche, `58/58` hooks |
-| **PsiAngbandTk** | `1.3.0r2` | Angband `2.9.2` (`ArchiveRL`) | Psionicist class, Psionic Foci, trap kits, Bookstore, force walls, `58/58` hooks, `ldl130` |
-| **SangbandTk** | `1.0.2r2` | Angband `3.0.x` (`AngbandPlus`) | Classless 36-skill / 65-talent system, `58/58` hooks *(classless 3.0.x outlier; `Angband 3.0.9b` is the true 3.0.x anchor)* |
-| **SteambandTk** | `0.4.1r3` | Angband `2.9.x` (`AngbandPlus`) | Victorian steampunk, 25 races, 225 skills, 18 new `TV_*`, `*-steam.c` (**9/9 playtest verified**) |
-| **ZAngbandTk-2.4.0** | `2.4.0r8` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint |
+| **DrangbandTk** | `2.9.9r3` | Angband `2.9.x` (`ArchiveRL`/`AngbandPlus`) | 10 playable dragon races, breath weapons, 6 ring slots, `58/58` hooks |
+| **EasybandTk** | `2.3.0r3` | Angband `2.9.2` | Beginner-friendly variant, `PowPlayer`/`Snip` races, auto-squelch, `58/58` hooks (**9/9 playtest verified**) |
+| **EyAngbandTk** | `0.5.2r3` | Angband `2.9.x` (`AngbandPlus`) | Revamped magic, traps, alchemy, `INVEN_MUSIC` slot, `*-ey.c` adapters |
+| **FrazbandTk** | `0.4.1r3` | ZAngband `2.6.2` (`ArchiveRL`) | Native Tk New Magic system, Wizardry & Morphism realms, difficulty levels, improved AI (**9/9 playtest verified**) |
+| **GumbandTk** | `2.3.2r3` | ZAngband (`AngbandPlus`) | 23 races, 14 classes, 7 magic realms, psyche, `58/58` hooks |
+| **PsiAngbandTk** | `1.3.0r3` | Angband `2.9.2` (`ArchiveRL`) | Psionicist class, Psionic Foci, trap kits, Bookstore, force walls, `58/58` hooks |
+| **SangbandTk** | `1.0.2r3` | Angband `3.0.x` (`AngbandPlus`) | Classless 36-skill / 65-talent system, `58/58` hooks *(classless 3.0.x outlier; `Angband 3.0.9b` is the true 3.0.x anchor)* |
+| **SteambandTk** | `0.4.1r4` | Angband `2.9.x` (`AngbandPlus`) | Victorian steampunk, 25 races, 225 skills, 18 new `TV_*`, `*-steam.c` (**9/9 playtest verified**) |
+| **ZAngbandTk-2.4.0** | `2.4.0r8` | ZAngband `2.4.0` | Side-by-side classic ZAngband `2.4.0` checkpoint (**9/9 playtest verified**) |
 
 - [x] Automated headless smoke tests & hook auditing (`scripts/smoke_test.ps1 -All` + `scripts/import_variant.py --audit-hooks`)
 - [x] 15-variant collection & modular LDLBorg milestone → tag **`v0.4.0-beta`**
 - [x] 18-variant collection, capability refactor, tileset parity, deep smoke tests & 7-variant playtest checkpoint (`AngbandTk-2.8.3`, `AngbandTk-2.9.3`, `KAngbandTk`, `OAngbandTk`, `SteambandTk`, `ZAngbandTk-2.4.0`, `ZAngbandTk-2.6.2`) → tag **`v0.4.1-beta`**
+- [x] Playtest Passes #11–#14 (11/18 playtested: `+ D11AngbandTk`, `DiscbandTk`, `EasybandTk`, `FrazbandTk`), 18-variant `birth-tnb.c` audit, native Frazband New Magic & Z262 Squelch, Assign ASCII, and clean `DevBorgs` release packaging → tag **`v0.4.2-beta`**
 
 ---
 
@@ -80,8 +81,8 @@
    - [x] Remap copied vanilla `*-assign` tilesets across all 11 divergent Phase-3 ports (`SteambandTk`, `SangbandTk`, `EyAngbandTk`, `EasybandTk`, `GumbandTk`, `AnimebandTk`, `DiscbandTk`, `DrangbandTk`, `PsiAngbandTk`, `FrazbandTk`, `D11AngbandTk`) and verify `AngbandTk-2.8.3` (`0` drifted/stale) + 18/18 smoke tests PASS
 3. **Deepen Automated Verification (`scripts/smoke_test.ps1`):**
    - [x] Upgrade headless smoke tests from startup/exit-only to a full **birth → move/step → character dump → save → `savefile_info` → reload** cycle per variant (`.\scripts\smoke_test.ps1 -All -Deep`, verified 18/18 PASS alongside 18/18 fast startup PASS), catching and fixing 20+ real gameplay/save/reload bugs across all 18 variants (including missing `mode` arg in `fd_make()` across 10 variants, `EyAngbandTk` town vault & sound table OOB crashes, `ZAngbandTk`/`FrazbandTk`/`GumbandTk` `validate_bg()` & home dump crashes, `KAngbandTk` duplicate checksum, `GumbandTk` reload hang, and `OAngbandTk`/`D11AngbandTk`/`SangbandTk`/`SteambandTk`/`EasybandTk`/`PsiAngbandTk` birth/flavor/equipment bugs)
-4. **Structured Playtest Pass Across All 18 Variants:**
-   - [ ] Playtest all lightly tested `r1`/`r2` Phase-3 ports (`AngbandTk-2.8.3`, `D11AngbandTk`, `DiscbandTk`, `DrangbandTk`, `EasybandTk`, `EyAngbandTk`, `FrazbandTk`, `GumbandTk`, `PsiAngbandTk`, `SangbandTk`, `SteambandTk`) covering birth/point-buy, town/stores, dungeon transitions (`g_cave_hgt`/`wid`), spells/skills/powers, save/load, and death/tombstone
+4. **Structured Playtest Pass Across All 18 Variants (11/18 Complete):**
+   - [ ] Playtest remaining 7 Tier 3 Phase-3 ports (`AnimebandTk`, `CthAngbandTk`, `DrangbandTk`, `EyAngbandTk`, `GumbandTk`, `PsiAngbandTk`, `SangbandTk`) covering birth/point-buy, town/stores, dungeon transitions (`g_cave_hgt`/`wid`), spells/skills/powers, save/load, and death/tombstone
    - [ ] Tag stabilized 18-variant checkpoint → **`v0.5.0-beta`** before resuming Wave 1 / Wave 2 ports
 
 ---
@@ -299,7 +300,7 @@
   - [ ] **Replace Silent `#else` Fallthroughs in `birth-tnb.c`:** Gate shared `birth-tnb.c` paths behind explicit `ldl-config.h` capability macros (`LDL_HAS_START_ITEMS`, `LDL_CUSTOM_GET_MONEY`, etc.) so new ports fail at compile time rather than silently inheriting vanilla Angband/ZAngband defaults
   - [ ] **Post-Birth Smoke-Test Invariants (`scripts/smoke_test.ps1 -Deep`):** Assert non-empty history, non-zero HP/SP/gold, non-zero fuel (`pval > 0` or `timeout > 0`) on starting light sources, expected starting food/gear, and `choose-game.tcl` savefile display version matching `version.txt`
 - [ ] **Optional Upstream Birth UI & Feature Parity (Deferred from 18-Variant `birth-tnb.c` Audit):**
-  - [ ] **`FrazbandTk`:** Expose `USE_NEW_MAGIC` (`choose_magic_system()`, `TV_SPELLBOOK`, `get_player_start_spells()`), `difficulty_level` selection (currently `50`), and `ironman_moria` quest loading (`qm_info.txt` / `q_moria_info.txt`) in the Tk birth wizard
+  - [ ] **`FrazbandTk`:** Expose `difficulty_level` selection (currently `50`) and `ironman_moria` quest loading (`qm_info.txt` / `q_moria_info.txt`) in the Tk birth wizard *(`USE_NEW_MAGIC` / `TV_SPELLBOOK` / `get_player_start_spells()` completed in `v0.4.2-beta`)*
   - [ ] **`AnimebandTk`:** Expose `p_ptr->pgroove` (Groove selection) and `p_ptr->what_game_type` in the Tk birth wizard (currently defaults to `G_FIRE` / `0`)
   - [ ] **`SangbandTk`:** Port Sangband's full racial `bg[]` history charts, randomized mean-reverting HP rolls (`get_extra()`), and full `player_wipe(TRUE)` cave/seed reset
   - [ ] **`EyAngbandTk`:** Support EyAngband's 6–15 / 55-point point-based birth screen, deterministic average HP when `!adult_random_hp`, auto-wield of starting gear, and `!adult_retain_squelch` reset

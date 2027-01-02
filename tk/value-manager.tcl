@@ -449,7 +449,7 @@ if 0 {
 	# the Knowledge Window.
 	Manage know_unseen_artifacts 0
 
-	if {[variant ANGBANDTK CTHANGBANDTK] || [file exists [Path borg borg.tcl]]} {
+	if {[variant ANGBANDTK] || [file exists [Path borg borg.tcl]]} {
 		Manage borg,prefix ""
 	}
 

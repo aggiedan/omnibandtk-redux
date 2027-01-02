@@ -64,11 +64,12 @@ void light_dark_block(blk_ptr block_ptr, int x, int y)
 			}
 			else
 			{
-				/* Darken "boring" features */
+				/* Darken "boring" features (keep permanent fields like shop doors lit) */
 				if (!(((c_ptr->feat >= FEAT_OPEN) &&
 				    (c_ptr->feat <= FEAT_MORE)) ||
 				    ((c_ptr->feat >= FEAT_CLOSED) &&
-					(c_ptr->feat <= FEAT_PERM_SOLID))))
+					(c_ptr->feat <= FEAT_PERM_SOLID))) &&
+				    !fields_have_flags(c_ptr->fld_idx, FIELD_INFO_PERM))
 				{
 					/* Forget the grid */
 					c_ptr->info &= ~(CAVE_GLOW | CAVE_MARK);
@@ -1060,6 +1061,12 @@ void change_level(int level)
 				{
 					/* overlay town on wilderness */
 					overlay_town(y, x, w_town, block_ptr);
+
+					/* Re-apply day/night lighting now that town fields exist */
+					if (p_ptr->depth == 0)
+					{
+						light_dark_block(block_ptr, x, y);
+					}
 				}
 			}
 		}

@@ -1342,7 +1342,10 @@ if 1 {
 			eval $cmd $oop $Plugin($plugin,args)
 		}
 		E_TOWN_NUMBER {
-			set message "Town Number: [struct set player_type 0 town_num]"
+			if {[catch {struct set player_type 0 town_num} townNum]} {
+				set townNum "N/A"
+			}
+			set message "Town Number: $townNum"
 			tk_messageBox -parent $win -title "Town Number" -message $message
 		}
 		E_PLOT {
@@ -3911,7 +3914,7 @@ proc NSVaultEditor::SetLetters {oop theList} {
 		set feat2iconbg($feat) {none 0}
 	}
 
-	if {[variant ANGBANDTK OANGBANDTK]} {
+	if {[variant ANGBANDTK OANGBANDTK] || ![llength $theList]} {
 		set theList {}
 		foreach feat [angband f_info find] {
 			lappend theList . $feat "" 0
@@ -3927,10 +3930,13 @@ proc NSVaultEditor::SetLetters {oop theList} {
 			set name [GetFeatureName $oop $feat]
 
 			# Handle mimic
-			set mimic [struct set feature_type $feat mimic]
+			if {[catch {struct set feature_type $feat mimic} mimic]} {
+				set mimic $feat
+			}
 
 			# Foreground
 			set assign [assign set feature $mimic]
+			set assignType ""
 			scan $assign {%s %s %d} assignType iconType iconIndex
 			switch -- $assignType {
 				alternate {
@@ -3944,7 +3950,7 @@ proc NSVaultEditor::SetLetters {oop theList} {
 					set icon {none 0}
 				}
 				default {
-					error "can't use assignment type \"$assignType\""
+					set icon {none 0}
 				}
 			}
 
@@ -3956,6 +3962,7 @@ proc NSVaultEditor::SetLetters {oop theList} {
 				set assignBG "icon none 0"
 				set icon {none 0}
 			} else {
+				set assignType ""
 				scan $assignbg {%s %s %d} assignType iconType iconIndex
 				switch -- $assignType {
 					alternate {
@@ -3969,7 +3976,7 @@ proc NSVaultEditor::SetLetters {oop theList} {
 						set iconBG {none 0}
 					}
 					default {
-						error "can't use assignment type \"$assignType\""
+						set iconBG {none 0}
 					}
 				}
 			}
@@ -4295,6 +4302,8 @@ proc NSVaultEditor::SetFeatureList {oop} {
 	set tree [Info $oop feature,tree]
 
 	NSList::Clear $tree
+
+	if {![info exists row2feat]} return
 
 	set itemList {}
 	foreach f_idx $row2feat ass $row2ass assbg $row2assbg name $row2name {
@@ -4682,7 +4691,13 @@ proc NSVaultEditor::ReadTPref {} {
 
 	variable TPref
 
+	set TPref(list,letter) {}
+	set TPref(list,feat) {}
+
 	set path [Path lib edit t_pref.txt]
+	if {![file exists $path]} {
+		return
+	}
 	set fileId [open $path]
 	set lines [split [read $fileId] \n]
 	close $fileId
@@ -4716,7 +4731,13 @@ proc NSVaultEditor::ReadQPref {} {
 
 	variable QPref
 
+	set QPref(list,letter) {}
+	set QPref(list,feat) {}
+
 	set path [Path lib edit q_pref.txt]
+	if {![file exists $path]} {
+		return
+	}
 	set fileId [open $path]
 	set lines [split [read $fileId] \n]
 	close $fileId

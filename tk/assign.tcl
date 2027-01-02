@@ -541,6 +541,9 @@ proc NSAssign::InitMenus {oop} {
 	lappend entries [list -type command -label [mc "Find Again"] \
 		-accelerator g -underline 6 -identifier E_FIND_AGAIN]
 	lappend entries [list -type separator]
+	lappend entries [list -type command -label [mc "Use ASCII"] \
+		-underline 4 -identifier E_USE_ASCII]
+	lappend entries [list -type separator]
 	lappend entries [list -type command -label [mc Close] \
 		-underline 0 -accelerator $mod+W -identifier E_CLOSE]
 
@@ -624,6 +627,8 @@ proc NSAssign::InitMenus {oop} {
 
 	set MenuString(M_SOUND) \
 		"Contains commands for using sounds."
+	set MenuString(E_USE_ASCII) \
+		"Assigns the original ASCII character and color to the selected item(s)."
 
 	return
 }
@@ -643,6 +648,13 @@ proc NSAssign::MenuSetup {oop mbarId} {
 	variable Priv
 
 	lappend identList E_FIND E_FIND_AGAIN E_CLOSE
+
+	set hook [Info $oop hook]
+	if {[lsearch -exact {object monster feature} $hook] != -1 &&
+		[lsearch -exact [icon gettypes] ascii] != -1 &&
+		[llength [[Info $oop member,tree] selection get]] > 0} {
+		lappend identList E_USE_ASCII
+	}
 
 	foreach hook $Priv(hook) {
 		lappend identList E_HOOK_$hook
@@ -770,6 +782,7 @@ proc NSAssign::MenuInvoke {oop menuId ident} {
 		}
 		E_FIND {Find $oop 0}
 		E_FIND_AGAIN {Find $oop 1}
+		E_USE_ASCII {AssignAscii $oop}
 		E_CLOSE {Close $oop}
 
 		E_ASSIGN_* {
@@ -777,6 +790,73 @@ proc NSAssign::MenuInvoke {oop menuId ident} {
 			set display [string tolower $display]
 			SetDisplay $oop $display
 		}
+	}
+
+	return
+}
+
+# NSAssign::AssignAscii --
+#
+#	Assign the native ASCII character and color to the currently selected
+#	object(s), monster(s), or feature(s).
+#
+# Arguments:
+#	oop					NSAssign object ID
+#
+# Results:
+#	Updates icon assignments and refreshes the member list.
+
+proc NSAssign::AssignAscii {oop} {
+
+	set hook [Info $oop hook]
+	if {[lsearch -exact {object monster feature} $hook] == -1} return
+	if {[lsearch -exact [icon gettypes] ascii] == -1} return
+
+	set treeM [Info $oop member,tree]
+	set match [Info $oop member,match]
+	set count 0
+
+	foreach item [$treeM selection get] {
+		set row [NSList::Item2Row $treeM $item]
+		set index [lindex $match $row]
+
+		switch -- $hook {
+			object {
+				set d_char [angband k_info set $index d_char]
+				set d_attr [expr {[angband k_info set $index d_attr] & 0x0F}]
+				set ascii [expr {$d_attr + 48}]
+			}
+			monster {
+				set d_char [angband r_info set $index d_char]
+				set d_attr [expr {[angband r_info set $index d_attr] & 0x0F}]
+				if {[angband r_info info $index unique]} {
+					set ascii [expr {$d_attr + 32}]
+				} else {
+					set ascii [expr {$d_attr + 16}]
+				}
+			}
+			feature {
+				set d_char [angband f_info set $index d_char]
+				set d_attr [expr {[angband f_info set $index d_attr] & 0x0F}]
+				set ascii [expr {$d_attr + 48}]
+			}
+		}
+
+		set iconIndex [icon ascii index ascii $d_char]
+		set assign "icon ascii $iconIndex $ascii"
+		assign set $hook $index $assign
+
+		switch -- $hook {
+			object { set displayAssign [angband k_info info $index icon] }
+			monster { set displayAssign [angband r_info info $index icon] }
+			feature { set displayAssign [assign set feature $index] }
+		}
+		NSList::SetIcon $treeM "root child $row" $displayAssign
+		incr count
+	}
+
+	if {$count} {
+		StatusBar $oop "Assigned ASCII to $count things." 1
 	}
 
 	return
@@ -2761,6 +2841,20 @@ proc NSAssign::hook_feature {oop message args} {
 	# ZANGBANDTK
 	}
 
+	# Variants without feature_type.mimic (ZANGBAND_262 / FrazbandTk) use
+	# their own f_info table rather than ZAngband 2.4.0's hardcoded list.
+	set hasMimic [expr {![catch {struct set feature_type 1 mimic}]}]
+	if {!$hasMimic} {
+		set feat_name {}
+		set max_f_idx [angband f_info max]
+		for {set i 0} {$i < $max_f_idx} {incr i} {
+			lappend feat_name [angband f_info info $i name]
+		}
+		set hiddenFeats {48 57 58 59 61 62 63}
+	} else {
+		set hiddenFeats {}
+	}
+
 	set showAll 0
 
 	switch -- $message {
@@ -2826,8 +2920,14 @@ if 0 {
 			foreach name $feat_name {
 
 				# This is a real feature
+				if {$hasMimic} {
+					set mimic [struct set feature_type $f_idx mimic]
+				} else {
+					set mimic $f_idx
+				}
 				if {$showAll || ([string length $name] &&
-					($f_idx == [struct set feature_type $f_idx mimic]))} {
+					($f_idx == $mimic) &&
+					[lsearch -exact $hiddenFeats $f_idx] == -1)} {
 
 					# Get the icon assigned to that feature
 					set icon [assign set feature $f_idx]
@@ -2974,8 +3074,14 @@ if 0 {
 		member_list {
 			set f_idx 0
 			foreach name $feat_name {
+				if {$hasMimic} {
+					set mimic [struct set feature_type $f_idx mimic]
+				} else {
+					set mimic $f_idx
+				}
 				if {$showAll || ([string length $name] &&
-					($f_idx == [struct set feature_type $f_idx mimic]))} {
+					($f_idx == $mimic) &&
+					[lsearch -exact $hiddenFeats $f_idx] == -1)} {
 					lappend match $f_idx
 				}
 				incr f_idx

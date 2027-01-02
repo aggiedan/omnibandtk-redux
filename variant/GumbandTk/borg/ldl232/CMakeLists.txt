@@ -31,14 +31,17 @@ TARGET_LINK_LIBRARIES (borg_ldl232
 INSTALL (
 	TARGETS borg_ldl232
 	RUNTIME DESTINATION variant/GumbandTk/borg/ldl232
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl
 	DESTINATION variant/GumbandTk/borg/ldl232
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	DIRECTORY data
 	DESTINATION variant/GumbandTk/borg/ldl232
+	COMPONENT DevBorgs
 )

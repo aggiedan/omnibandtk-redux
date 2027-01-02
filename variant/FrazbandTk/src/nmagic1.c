@@ -955,6 +955,14 @@ int get_spell_from_grand_list(int *sn, cptr prompt, bool known, bool lists,
 		/* If we have no spells, we can't get a choice */
 		if (!num) return FALSE;
 
+#if 1 /* TNB */
+		{
+			extern int fraz_pick_from_grand_list(cptr prompt, int num, int num_lists,
+				cptr *spell_names, const int *spell_nums);
+			result = fraz_pick_from_grand_list(prompt, num, num_lists,
+				spell_name, spell_nums);
+		}
+#else
 		/* Prepare */
 		screen_save();
 		Term_clear();
@@ -975,6 +983,7 @@ int get_spell_from_grand_list(int *sn, cptr prompt, bool known, bool lists,
 		result = get_player_sort_choice_long(num_lists, spell_name, num, 0, 50, 
 					SPELL_SELECTION_ROW, NULL, FALSE, 
 					spell_list_hook, delete_list_hook);
+#endif
 
 		/* Housekeeping */
 		for (i=num_fixed_lists; i<num_lists; ++i)
@@ -989,7 +998,9 @@ int get_spell_from_grand_list(int *sn, cptr prompt, bool known, bool lists,
 					string_free(spell_name[i]);
 		}
 
+#if 0 /* TNB */
 		screen_load();
+#endif
 		p_ptr->notice |= (PN_COMBINE | PN_REORDER);
 		p_ptr->redraw |= (PR_EQUIPPY);
 		p_ptr->window |= (PW_INVEN);

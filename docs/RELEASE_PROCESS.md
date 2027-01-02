@@ -100,42 +100,19 @@ Run `git grep -n "<prev-version>" -- tk/ src/ README.md PROJECT_PLAN.md` to catc
 
 ## Step 5 — Package Clean Release Zip into `dist/`
 
-Always stage from a **fresh** `cmake --install` prefix (never zip `install-out/` directly) so the maintainer's local savefiles, high scores, and window layouts in `install-out/` are preserved and never leak into the public archive.
+Always stage from a **fresh** `cmake --install` prefix (never zip `install-out/` directly) using `scripts/package-release.ps1`. The script:
+1. Installs only the default `Unspecified` CMake component (`cmake --install build-out --component Unspecified --prefix <stage>`), which **excludes `COMPONENT DevBorgs`** so that only `AngbandTk-2.8.3` (`ldl283`) and `AngbandTk-2.9.3` (`apw292`, `ldl293`) ship with `borg/`. All other variants' LDLBorgs stay in local dev builds and `install-out/` only.
+2. Copies `README.md`, `CHANGELOG.md`, and `LICENSE.md` into the release root.
+3. Sanitizes the stage (removes stray savefiles, cached `geometry`/`savefile` configs, and `ReadOnly` attributes).
+4. Verifies the Borg shipping policy (fails if any variant other than `AngbandTk-2.8.3` or `AngbandTk-2.9.3` has a `borg/` folder, or if either of those two is missing it).
+5. Packages the clean tree into `dist/OmnibandTk.Redux.X.Y.Z-beta.zip` and removes the temporary staging directory.
 
 ```powershell
-$ver   = "0.4.1-beta"  # set to X.Y.Z-beta
-$stage = Join-Path $env:TEMP "omnibandtk-release-$ver"
-$zip   = "dist\OmnibandTk.Redux.$ver.zip"
+# Package from an already-built build-out (Step 3):
+.\scripts\package-release.ps1 -Version "X.Y.Z-beta"
 
-if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-$env:PATH = "C:\msys64\mingw32\bin;" + $env:PATH
-cmake --install build-out --prefix $stage
-
-# Include top-level project docs in the release root
-Copy-Item README.md, CHANGELOG.md, LICENSE.md -Destination $stage -Force
-
-# Sanitize: remove any stray savefiles, cached configs, or ReadOnly attributes
-Get-ChildItem "$stage\variant\*\lib\save" -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -notin @('delete.me', '.gitkeep') } |
-    Remove-Item -Force
-Get-ChildItem "$stage\variant\*\tk\config" -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -in @('geometry', 'savefile') } |
-    Remove-Item -Force
-Get-ChildItem $stage -Recurse -File |
-    Where-Object { $_.IsReadOnly } |
-    ForEach-Object { $_.IsReadOnly = $false }
-
-# Build compressed zip in gitignored dist/
-New-Item -ItemType Directory -Path dist -Force | Out-Null
-if (Test-Path $zip) { Remove-Item $zip -Force }
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::CreateFromDirectory(
-    $stage,
-    (Join-Path (Get-Location) $zip),
-    [System.IO.Compression.CompressionLevel]::Optimal,
-    $false
-)
-Remove-Item $stage -Recurse -Force
+# Or reconfigure, build, and package in one step:
+.\scripts\package-release.ps1 -Version "X.Y.Z-beta" -Build
 ```
 
 Verify the zip exists in `dist/`, contains all expected variants, and `git status` remains clean (`dist/` is gitignored).

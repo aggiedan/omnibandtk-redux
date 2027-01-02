@@ -28,14 +28,17 @@ TARGET_LINK_LIBRARIES (borg_ldl240
 INSTALL (
 	TARGETS borg_ldl240
 	RUNTIME DESTINATION variant/ZAngbandTk-2.4.0/borg/ldl240
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl
 	DESTINATION variant/ZAngbandTk-2.4.0/borg/ldl240
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	DIRECTORY data
 	DESTINATION variant/ZAngbandTk-2.4.0/borg/ldl240
+	COMPONENT DevBorgs
 )

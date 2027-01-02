@@ -55,6 +55,7 @@ if {[variant CTHANGBANDTK]} {
 }
 if {[variant FRAZBANDTK]} {
 	set Detail(Wizardry) [mc D_Wizardry]
+	set Detail(Morphism) [mc D_Morphism]
 }
 
 # ZANGBANDTK
@@ -133,11 +134,9 @@ proc NSBirth::InitModule {} {
 	# Read a dead-character's save file
 	if {[info exists ::AngbandPriv(load,win)]} {
 		wm withdraw $::AngbandPriv(load,win)
-
-	# Creating a new character
-	} else {
-		wm withdraw .
 	}
+	wm withdraw .
+	WindowBringToFront $win
 
 	# The Birth Options Window will be loaded if needed
 	NSModule::AddModule NSBirthOptions [CPathTk birth-options.tcl]
@@ -256,6 +255,14 @@ proc NSBirth::NSBirth {oop} {
 		Info $oop hard_quests 0
 		Info $oop request,realm1 ""
 		Info $oop request,realm2 ""
+		if {[variant FRAZBANDTK]} {
+			Info $oop magic_system "new"
+			Info $oop fraz_god ""
+			Info $oop fraz_preset_idx -1
+			Info $oop fraz_use_custom 0
+			Info $oop fraz_custom_actions {}
+			Info $oop fraz_custom_targets {}
+		}
 		Info $oop autoroll [Setting autoroller]
 		Info $oop pointbased [Setting point_based]
 		Info $oop maximize [Setting maximize_mode]
@@ -298,7 +305,11 @@ proc NSBirth::NSBirth {oop} {
 		set screenList [list Gender Race Class Plot AutoRoll Points]
 	}
 	if {[variant ZANGBANDTK]} {
-		set screenList [list Gender Race Class Realm1 Realm2 AutoRoll Points]
+		if {[variant FRAZBANDTK]} {
+			set screenList [list Gender Race Class MagicSystem NewMagic Realm1 Realm2 AutoRoll Points]
+		} else {
+			set screenList [list Gender Race Class Realm1 Realm2 AutoRoll Points]
+		}
 	}
 
 	# Get busy
@@ -327,6 +338,13 @@ proc NSBirth::NSBirth {oop} {
 		set minx [expr {($minx < [winfo width $win]) ? [winfo width $win] : $minx}]
 		set miny [expr {($miny < [winfo height $win]) ? [winfo height $win] : $miny}]
 		pack forget {*}[winfo children $win.content]
+	}
+	if {[variant FRAZBANDTK]} {
+		if {$minx < 820} { set minx 820 }
+		if {$miny < 460} { set miny 460 }
+	} else {
+		if {$minx < 620} { set minx 620 }
+		if {$miny < 440} { set miny 440 }
 	}
 	$win configure -width $minx -height $miny
 	if {$minx > 40} {
@@ -1067,7 +1085,11 @@ proc NSBirth::SelectionChanged {oop tree count select deselect} {
 	set value [lindex [Info $oop value] $row]
 
 	regsub -all " " $detail * detail
-	set string $Detail($detail)
+	if {[info exists Detail($detail)]} {
+		set string $Detail($detail)
+	} else {
+		set string ""
+	}
 	# Translate < and > to &lt; and &gt;
 	regsub -all < $string {\&lt;} string
 	regsub -all > $string {\&gt;} string
@@ -1561,6 +1583,392 @@ proc NSBirth::InitScreen_Plot {oop} {
 }
 
 if {[variant ZANGBANDTK]} {
+
+# NSBirth::InitScreen_MagicSystem --
+#
+#	FrazbandTk: choose between New Magic (Frazband) and Old Magic (ZAngband 7-Realm).
+
+proc NSBirth::InitScreen_MagicSystem {oop} {
+
+	variable Detail
+
+	if {![Info $oop createOnly]} {
+		if {[Info $oop class] eq "High-Mage"} {
+			Info $oop magic_system "old"
+			birth fraz_magic system old
+			return 1
+		}
+		if {![birth fraz_magic has_magic]} {
+			Info $oop magic_system "new"
+			return 1
+		}
+	}
+
+	set Detail(FrazNewMagic) "Frazband's custom magic system. Choose action and target affinities (via class presets or custom point allocation), collect individual Spell Scrolls in the dungeon or town, record them in your Home library (r), study them (G), and write up to 7 spells into blank Spell Books (W)."
+	set Detail(FrazOldMagic) "Classic ZAngband 7-realm magic system. Choose one or two spell realms (Life, Sorcery, Nature, Chaos, Death, Trump, Arcane) and cast directly from standard realm spellbooks."
+
+	set win [Info $oop win]
+	$win.prompt configure -text [mc "Choose your character's magic system"]
+	$win.info configure -text [mc "Frazband supports both its custom spell-scroll magic system and classic ZAngband 7-realm spellbooks."]
+
+	SetupList $oop
+	set tree [Info $oop tree]
+	Info $oop list,what magic_system
+
+	if {[Info $oop createOnly]} return
+
+	InfoListAppend $oop "New Magic" FrazNewMagic "new"
+	InfoListAppend $oop "Old Magic" FrazOldMagic "old"
+
+	set row [expr {[Info $oop magic_system] eq "old" ? 1 : 0}]
+	NSList::Activate $tree "root child $row"
+	return 0
+}
+
+# NSBirth::InitScreen_NewMagic --
+#
+#	FrazbandTk: choose patron god (if needed) and magic preset or custom affinities.
+
+proc NSBirth::InitScreen_NewMagic {oop} {
+
+	set win [Info $oop win]
+	set frame $win.content.newmagic
+
+	if {[Info $oop createOnly]} {
+		frame $frame -borderwidth 0
+		return 0
+	}
+
+	if {[Info $oop magic_system] ne "new" || ![birth fraz_magic has_magic]} {
+		return 1
+	}
+
+	set needsGod [birth fraz_magic needs_god]
+	set gods [birth fraz_magic gods]
+	if {$needsGod && [llength $gods] > 0} {
+		set curGod [Info $oop fraz_god]
+		set found 0
+		foreach pair $gods {
+			if {[lindex $pair 0] eq $curGod} { set found 1; break }
+		}
+		if {!$found} {
+			Info $oop fraz_god [lindex [lindex $gods 0] 0]
+		}
+		birth fraz_magic set_god [Info $oop fraz_god]
+	}
+
+	set presets [birth fraz_magic presets]
+	lassign [birth fraz_magic budget] actPts minActs tgtPts minTgts
+	lassign [birth fraz_magic names] actNames tgtNames
+
+	if {[llength $presets] == 0 && $actPts == 0 && $tgtPts == 0} {
+		Info $oop fraz_preset_idx -1
+		Info $oop fraz_use_custom 0
+		birth fraz_magic apply_default
+		return 1
+	}
+
+	$win.prompt configure -text [mc "Choose your character's magic affinities"]
+	$win.info configure -text [mc "Select a class preset on the left, or choose Custom Allocation to distribute your free Action and Target points."]
+
+	# Rebuild the NewMagic content frame cleanly for the current class
+	foreach child [winfo children $frame] {
+		destroy $child
+	}
+
+	set body [frame $frame.body -borderwidth 0]
+	pack $body -side top -fill both -expand yes
+
+	set bg [Value listBG]
+	set hi [Value listHilite]
+	set hdrColor [Value TERM_L_BLUE]
+
+	# Left: preset list (black background matching Birth list)
+	set lf [frame $body.left -borderwidth 0]
+	pack $lf -side left -fill y -padx {0 10}
+	label $lf.lbl -text "Magic Style:" -anchor w
+	pack $lf.lbl -side top -fill x
+	set lb [listbox $lf.lb -width 22 -height 12 -exportselection 0 \
+		-background $bg -foreground White \
+		-selectbackground $hi -selectforeground White \
+		-highlightthickness 0 -borderwidth 1 -relief sunken]
+	pack $lb -side top -fill both -expand yes
+
+	set presetEntries {}
+	foreach p $presets {
+		$lb insert end [lindex $p 1]
+		lappend presetEntries $p
+	}
+	if {$actPts > 0 || $tgtPts > 0} {
+		$lb insert end "Custom Allocation"
+	}
+
+	# Right: description + Action & Target scores (black panes matching Birth/Store look)
+	set rf [frame $body.right -borderwidth 0]
+	pack $rf -side left -fill both -expand yes
+
+	::tk::label $rf.desc -text "" -anchor nw -justify left -height 2 -wraplength 600 \
+		-background $bg -foreground White -relief sunken -borderwidth 1 -padx 6 -pady 4
+	pack $rf.desc -side top -fill x -pady {0 6}
+	bind $rf.desc <Configure> {if {%w > 24} {%W configure -wraplength [expr {%w - 16}]}}
+
+	set cols [frame $rf.cols -borderwidth 0]
+	pack $cols -side top -fill both -expand yes
+
+	# Actions column (5 rows)
+	set af [::tk::frame $cols.act -borderwidth 1 -relief sunken -background $bg -padx 8 -pady 6]
+	pack $af -side left -fill y -padx {0 8}
+	::tk::label $af.hdr -text "Actions" -anchor w -background $bg -foreground $hdrColor
+	grid $af.hdr -row 0 -column 0 -columnspan 4 -sticky w -pady {0 4}
+	bind $af.hdr <Enter> [list NSBirth::FrazShowTip %W "Actions" "What your magic does (create, destroy, alter, control, or divine). Combined with Target scores to determine spell power."]
+	bind $af.hdr <Leave> [list NSBirth::FrazHideTip]
+
+	# Targets column (2 sub-columns x 5 rows so all 9 targets always fit)
+	set tf [::tk::frame $cols.tgt -borderwidth 1 -relief sunken -background $bg -padx 8 -pady 6]
+	pack $tf -side left -fill both -expand yes
+	::tk::label $tf.hdr -text "Targets" -anchor w -background $bg -foreground $hdrColor
+	grid $tf.hdr -row 0 -column 0 -columnspan 9 -sticky w -pady {0 4}
+	bind $tf.hdr <Enter> [list NSBirth::FrazShowTip %W "Targets" "What your magic affects (mind, body, life, nature, magic, energy, matter, exotic substances, or reality). Combined with Action scores to determine spell power."]
+	bind $tf.hdr <Leave> [list NSBirth::FrazHideTip]
+	grid columnconfigure $tf 4 -minsize 14
+
+	Info $oop fraz_presets_data $presetEntries
+	Info $oop fraz_act_names $actNames
+	Info $oop fraz_tgt_names $tgtNames
+	Info $oop fraz_act_pts $actPts
+	Info $oop fraz_min_acts $minActs
+	Info $oop fraz_tgt_pts $tgtPts
+	Info $oop fraz_min_tgts $minTgts
+	Info $oop fraz_custom_actions $minActs
+	Info $oop fraz_custom_targets $minTgts
+	Info $oop fraz_ui_lb $lb
+	Info $oop fraz_ui_desc $rf.desc
+	Info $oop fraz_ui_af $af
+	Info $oop fraz_ui_tf $tf
+
+	set actTips {
+		"Creates or enhances its target - often used for powerful attacking spells like fireballs."
+		"Annihilates or lessens its target - typically aggressive, plus utility like curse removal."
+		"Instantly changes its target without creating or destroying it - teleportation, buffs, and hindrances."
+		"Makes its target behave in a specific way - essential for charming, fear, and summoning."
+		"Reveals information about the target - detection, sensing, and identification spells."
+	}
+	set tgtTips {
+		"Affects the minds of creatures - useful for mental control, confusion, and enhancing performance."
+		"Directly impacts physical bodies - essential for teleportation, haste, and summoning."
+		"Works on life energy - core priestly healing, protection, and life-draining magic."
+		"Affects the natural world - versatile elemental and wilderness spells for offense and defense."
+		"Affects other forms of magic - useful for identification, detection, and arcane creation."
+		"Channels pure energy (fire, cold, lightning, light) - strong offensive and defensive spells."
+		"Shapes and creates physical matter - acid, poison, and resculpting dungeon walls."
+		"Manipulates exotic forces such as nether, chaos, and demonic energies."
+		"Rare, high-end magic that detects, alters, or tears reality itself - detection to void attacks."
+	}
+
+	for {set i 0} {$i < [llength $actNames]} {incr i} {
+		set aName [lindex $actNames $i]
+		set aTip [lindex $actTips $i]
+		::tk::label $af.n$i -text $aName -anchor w -width 13 -background $bg -foreground White
+		button $af.m$i -text "-" -width 2 -command [list NSBirth::FrazAdjustScore $oop action $i -1]
+		::tk::label $af.v$i -text "0" -width 2 -anchor center -background $bg -foreground White
+		button $af.p$i -text "+" -width 2 -command [list NSBirth::FrazAdjustScore $oop action $i 1]
+		grid $af.n$i -row [expr {$i + 1}] -column 0 -sticky w -padx {0 4} -pady 1
+		grid $af.m$i -row [expr {$i + 1}] -column 1 -sticky w -pady 1
+		grid $af.v$i -row [expr {$i + 1}] -column 2 -sticky w -padx 2 -pady 1
+		grid $af.p$i -row [expr {$i + 1}] -column 3 -sticky w -pady 1
+		foreach w [list $af.n$i $af.v$i] {
+			bind $w <Enter> [list NSBirth::FrazShowTip %W $aName $aTip]
+			bind $w <Leave> [list NSBirth::FrazHideTip]
+		}
+	}
+	for {set j 0} {$j < [llength $tgtNames]} {incr j} {
+		set tRow [expr {($j % 5) + 1}]
+		set tCol [expr {($j / 5) * 5}]
+		set tName [lindex $tgtNames $j]
+		set tTip [lindex $tgtTips $j]
+		::tk::label $tf.n$j -text $tName -anchor w -width 13 -background $bg -foreground White
+		button $tf.m$j -text "-" -width 2 -command [list NSBirth::FrazAdjustScore $oop target $j -1]
+		::tk::label $tf.v$j -text "0" -width 2 -anchor center -background $bg -foreground White
+		button $tf.p$j -text "+" -width 2 -command [list NSBirth::FrazAdjustScore $oop target $j 1]
+		grid $tf.n$j -row $tRow -column $tCol -sticky w -padx {0 4} -pady 1
+		grid $tf.m$j -row $tRow -column [expr {$tCol + 1}] -sticky w -pady 1
+		grid $tf.v$j -row $tRow -column [expr {$tCol + 2}] -sticky w -padx 2 -pady 1
+		grid $tf.p$j -row $tRow -column [expr {$tCol + 3}] -sticky w -pady 1
+		foreach w [list $tf.n$j $tf.v$j] {
+			bind $w <Enter> [list NSBirth::FrazShowTip %W $tName $tTip]
+			bind $w <Leave> [list NSBirth::FrazHideTip]
+		}
+	}
+	bind $frame <Destroy> [list NSBirth::FrazHideTip]
+
+	bind $lb <<ListboxSelect>> [list NSBirth::FrazSelectPresetRow $oop]
+
+	# Default selection: first preset (or Custom if no presets)
+	$lb selection clear 0 end
+	$lb selection set 0
+	$lb activate 0
+	FrazSelectPresetRow $oop
+
+	pack $frame -expand yes -fill both
+	return 0
+}
+
+proc NSBirth::FrazShowTip {widget title text} {
+	FrazHideTip
+	if {$text eq "" || ![winfo exists $widget]} return
+	set tip .frazbirth_tip
+	toplevel $tip
+	wm overrideredirect $tip 1
+	catch {wm attributes $tip -topmost 1}
+	set bg [Value listBG]
+	set hdr [Value TERM_L_BLUE]
+	set f [::tk::frame $tip.f -background $bg -borderwidth 1 -relief solid -padx 6 -pady 4]
+	pack $f -fill both -expand yes
+	::tk::label $f.t -text $title -anchor w -background $bg -foreground $hdr -font [Value font,system]
+	::tk::label $f.b -text $text -anchor w -justify left -wraplength 280 -background $bg -foreground White -font [Value font,system]
+	pack $f.t -side top -fill x
+	pack $f.b -side top -fill x -pady {2 0}
+	set x [expr {[winfo rootx $widget] + 12}]
+	set y [expr {[winfo rooty $widget] + [winfo height $widget] + 4}]
+	wm geometry $tip "+${x}+${y}"
+}
+
+proc NSBirth::FrazHideTip {} {
+	if {[winfo exists .frazbirth_tip]} {
+		destroy .frazbirth_tip
+	}
+}
+
+proc NSBirth::FrazSelectGod {oop cb gods} {
+	set sel [$cb current]
+	if {$sel < 0 || $sel >= [llength $gods]} return
+	set gid [lindex [lindex $gods $sel] 0]
+	Info $oop fraz_god $gid
+	birth fraz_magic set_god $gid
+	# Refresh budget in case god changed minimum target scores
+	lassign [birth fraz_magic budget] actPts minActs tgtPts minTgts
+	Info $oop fraz_act_pts $actPts
+	Info $oop fraz_min_acts $minActs
+	Info $oop fraz_tgt_pts $tgtPts
+	Info $oop fraz_min_tgts $minTgts
+	Info $oop fraz_custom_actions $minActs
+	Info $oop fraz_custom_targets $minTgts
+	FrazUpdateScoresUI $oop
+}
+
+proc NSBirth::FrazSelectPresetRow {oop} {
+	set lb [Info $oop fraz_ui_lb]
+	set sel [$lb curselection]
+	if {![llength $sel]} return
+	set row [lindex $sel 0]
+	set presets [Info $oop fraz_presets_data]
+	if {$row < [llength $presets]} {
+		set p [lindex $presets $row]
+		Info $oop fraz_use_custom 0
+		Info $oop fraz_preset_idx [lindex $p 0]
+		[Info $oop fraz_ui_desc] configure -text [lindex $p 2]
+	} else {
+		Info $oop fraz_use_custom 1
+		Info $oop fraz_preset_idx -1
+		[Info $oop fraz_ui_desc] configure -text "Distribute your free Action and Target points using + and -."
+	}
+	FrazUpdateScoresUI $oop
+}
+
+proc NSBirth::FrazAdjustScore {oop kind idx delta} {
+	if {![Info $oop fraz_use_custom]} return
+	if {$kind eq "action"} {
+		set scores [Info $oop fraz_custom_actions]
+		set mins [Info $oop fraz_min_acts]
+		set budget [Info $oop fraz_act_pts]
+	} else {
+		set scores [Info $oop fraz_custom_targets]
+		set mins [Info $oop fraz_min_tgts]
+		set budget [Info $oop fraz_tgt_pts]
+	}
+	set spent 0
+	for {set i 0} {$i < [llength $scores]} {incr i} {
+		incr spent [expr {[lindex $scores $i] - [lindex $mins $i]}]
+	}
+	set rem [expr {$budget - $spent}]
+	set cur [lindex $scores $idx]
+	set minVal [lindex $mins $idx]
+	if {$delta > 0 && $rem <= 0} return
+	if {$delta < 0 && $cur <= $minVal} return
+	set scores [lreplace $scores $idx $idx [expr {$cur + $delta}]]
+	if {$kind eq "action"} {
+		Info $oop fraz_custom_actions $scores
+	} else {
+		Info $oop fraz_custom_targets $scores
+	}
+	FrazUpdateScoresUI $oop
+}
+
+proc NSBirth::FrazUpdateScoresUI {oop} {
+	set af [Info $oop fraz_ui_af]
+	set tf [Info $oop fraz_ui_tf]
+	set custom [Info $oop fraz_use_custom]
+	set presets [Info $oop fraz_presets_data]
+	set actNames [Info $oop fraz_act_names]
+	set tgtNames [Info $oop fraz_tgt_names]
+
+	if {$custom} {
+		set acts [Info $oop fraz_custom_actions]
+		set tgts [Info $oop fraz_custom_targets]
+		set minA [Info $oop fraz_min_acts]
+		set minT [Info $oop fraz_min_tgts]
+		set spentA 0
+		for {set i 0} {$i < [llength $acts]} {incr i} {
+			incr spentA [expr {[lindex $acts $i] - [lindex $minA $i]}]
+		}
+		set remA [expr {[Info $oop fraz_act_pts] - $spentA}]
+		set spentT 0
+		for {set j 0} {$j < [llength $tgts]} {incr j} {
+			incr spentT [expr {[lindex $tgts $j] - [lindex $minT $j]}]
+		}
+		set remT [expr {[Info $oop fraz_tgt_pts] - $spentT}]
+		$af.hdr configure -text "Actions (Free: $remA)"
+		$tf.hdr configure -text "Targets (Free: $remT)"
+	} else {
+		set pidx [Info $oop fraz_preset_idx]
+		set acts [Info $oop fraz_min_acts]
+		set tgts [Info $oop fraz_min_tgts]
+		foreach p $presets {
+			if {[lindex $p 0] == $pidx} {
+				set acts [lindex $p 3]
+				set tgts [lindex $p 4]
+				break
+			}
+		}
+		$af.hdr configure -text "Actions"
+		$tf.hdr configure -text "Targets"
+	}
+
+	for {set i 0} {$i < [llength $actNames]} {incr i} {
+		$af.v$i configure -text [lindex $acts $i]
+		if {$custom} {
+			grid $af.m$i
+			grid $af.p$i
+			$af.m$i configure -state normal
+			$af.p$i configure -state normal
+		} else {
+			grid remove $af.m$i
+			grid remove $af.p$i
+		}
+	}
+	for {set j 0} {$j < [llength $tgtNames]} {incr j} {
+		$tf.v$j configure -text [lindex $tgts $j]
+		if {$custom} {
+			grid $tf.m$j
+			grid $tf.p$j
+			$tf.m$j configure -state normal
+			$tf.p$j configure -state normal
+		} else {
+			grid remove $tf.m$j
+			grid remove $tf.p$j
+		}
+	}
+}
 
 # NSBirth::InitScreen_Realm1 --
 #
@@ -2523,7 +2931,11 @@ proc NSBirth::BirthHack {oop} {
 		set screenList [list Gender Race Class Plot Options AutoRoll RollOne]
 	}
 	if {[variant ZANGBANDTK]} {
-		set screenList [list Gender Race Class Realm1 Realm2 Options AutoRoll RollOne]
+		if {[variant FRAZBANDTK]} {
+			set screenList [list Gender Race Class MagicSystem NewMagic Realm1 Realm2 Options AutoRoll RollOne]
+		} else {
+			set screenList [list Gender Race Class Realm1 Realm2 Options AutoRoll RollOne]
+		}
 	}
 
 	foreach screen $screenList {
@@ -2548,9 +2960,45 @@ proc NSBirth::BirthHack {oop} {
 		# KANGBANDTK
 		}
 		if {[variant ZANGBANDTK]} {
-			switch -- $screen {
-				Realm1 {birth realm1 [Info $oop realm1]}
-				Realm2 {birth realm2 [Info $oop realm2]}
+			if {[variant FRAZBANDTK]} {
+				set frazSys [Info $oop magic_system]
+				if {[Info $oop class] eq "High-Mage"} {
+					set frazSys "old"
+				}
+				switch -- $screen {
+					MagicSystem {
+						birth fraz_magic system $frazSys
+					}
+					NewMagic {
+						if {$frazSys eq "new" && ![Info $oop createOnly]} {
+							if {[birth fraz_magic needs_god] && [Info $oop fraz_god] ne ""} {
+								birth fraz_magic set_god [Info $oop fraz_god]
+							}
+							if {[Info $oop fraz_use_custom]} {
+								birth fraz_magic apply_custom [Info $oop fraz_custom_actions] [Info $oop fraz_custom_targets]
+							} elseif {[Info $oop fraz_preset_idx] >= 0} {
+								birth fraz_magic apply_preset [Info $oop fraz_preset_idx]
+							} else {
+								birth fraz_magic apply_default
+							}
+						}
+					}
+					Realm1 {
+						if {$frazSys eq "old"} {
+							birth realm1 [Info $oop realm1]
+						}
+					}
+					Realm2 {
+						if {$frazSys eq "old"} {
+							birth realm2 [Info $oop realm2]
+						}
+					}
+				}
+			} else {
+				switch -- $screen {
+					Realm1 {birth realm1 [Info $oop realm1]}
+					Realm2 {birth realm2 [Info $oop realm2]}
+				}
 			}
 		# ZANGBANDTK
 		}
@@ -2777,7 +3225,29 @@ proc NSBirth::Next {oop} {
 
 			Gender {set nextScreen Race}
 			Race {set nextScreen Class}
-			Class {set nextScreen Realm1}
+			Class {
+				if {[variant FRAZBANDTK]} {
+					set nextScreen MagicSystem
+				} else {
+					set nextScreen Realm1
+				}
+			}
+			MagicSystem {
+				if {[Info $oop magic_system] eq "new"} {
+					set nextScreen NewMagic
+				} else {
+					set nextScreen Realm1
+				}
+			}
+			NewMagic {
+				if {[Info $oop pointbased]} {
+					set nextScreen Points
+				} elseif {[Info $oop autoroll]} {
+					set nextScreen AutoRoll
+				} else {
+					set nextScreen RollOne
+				}
+			}
 			Realm1 {set nextScreen Realm2}
 			Realm2 {
 				# Note: pointbased > autoroll
@@ -2902,10 +3372,30 @@ proc NSBirth::Back {oop} {
 
 			Race {set prevScreen Gender}
 			Class {set prevScreen Race}
-			Realm1 {set prevScreen Class}
+			MagicSystem {set prevScreen Class}
+			NewMagic {set prevScreen MagicSystem}
+			Realm1 {
+				if {[variant FRAZBANDTK]} {
+					set prevScreen MagicSystem
+				} else {
+					set prevScreen Class
+				}
+			}
 			Realm2 {set prevScreen Realm1}
-			AutoRoll {set prevScreen Realm2}
-			Points {set prevScreen Realm2}
+			AutoRoll {
+				if {[variant FRAZBANDTK] && [Info $oop magic_system] eq "new"} {
+					set prevScreen NewMagic
+				} else {
+					set prevScreen Realm2
+				}
+			}
+			Points {
+				if {[variant FRAZBANDTK] && [Info $oop magic_system] eq "new"} {
+					set prevScreen NewMagic
+				} else {
+					set prevScreen Realm2
+				}
+			}
 			RollOne {set prevScreen AutoRoll}
 		}
 	# ZANGBANDTK

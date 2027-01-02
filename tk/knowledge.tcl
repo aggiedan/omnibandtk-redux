@@ -1215,11 +1215,12 @@ proc NSKnowledge::hook_artifact_aux {oop {findSpec ""} {_cave ""} {_caveFlag ""}
 
 	set caveFlag 0
 
-	if {[variant ANGBANDTK KANGBANDTK ZANGBANDTK]} {
-		set match [angband a_info find -field cur_num != 0 {*}$findSpec]
-	}
-	if {[variant OANGBANDTK]} {
+	if {[variant EYANGBANDTK]} {
+		set match [angband a_info find -field status != 0 {*}$findSpec]
+	} elseif {[variant OANGBANDTK]} {
 		set match [angband a_info find -field creat_stat != 0 {*}$findSpec]
+	} elseif {[variant ANGBANDTK KANGBANDTK ZANGBANDTK]} {
+		set match [angband a_info find -field cur_num != 0 {*}$findSpec]
 	}
 
 	# Default to all (created) artifacts being "okay"
@@ -1229,24 +1230,32 @@ proc NSKnowledge::hook_artifact_aux {oop {findSpec ""} {_cave ""} {_caveFlag ""}
 	}
 
 	# Find any artifacts in the cave
-	foreach o_idx [angband o_list find -field name1 != 0] {
+	set artField name1
+	if {[variant EYANGBANDTK]} {
+		set artField a_idx
+	} elseif {[variant SANGBANDTK]} {
+		set artField artifact_index
+	}
+	if {![catch {angband o_list find -field $artField != 0} floorArts]} {
+		foreach o_idx $floorArts {
 
-		set a_idx [angband o_list set $o_idx name1]
+			set a_idx [angband o_list set $o_idx $artField]
 
-		# Option: Display unseen artifacts
-		if {[Value know_unseen_artifacts]} {
+			# Option: Display unseen artifacts
+			if {[Value know_unseen_artifacts]} {
 
-			# Nothing
+				# Nothing
 
-		} else {
+			} else {
 
-			# Unknown artifacts are not "okay"
-			if {![angband o_list info $o_idx known]} {
-				set okay($a_idx) 0
+				# Unknown artifacts are not "okay"
+				if {![angband o_list info $o_idx known]} {
+					set okay($a_idx) 0
+				}
 			}
-		}
 
-		set cave2($a_idx) 1
+			set cave2($a_idx) 1
+		}
 	}
 
 	set result {}

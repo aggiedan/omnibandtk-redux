@@ -515,6 +515,24 @@ proc NSInfoWindow::RecallRow {title rowData {cols ""}} {
 		return
 	}
 
+	if {$title eq "Spellbook"} {
+		set sName [lindex $rowData 1]
+		set lev [lindex $rowData 2]
+		set sp [lindex $rowData 3]
+		set fail [lindex $rowData 4]
+		set info [string trim [lindex $rowData 5]]
+		set desc [string trim [lindex $rowData 6]]
+		set body "Level ${lev}  Mana ${sp}  Fail ${fail}"
+		if {$info ne ""} {
+			append body "  (${info})"
+		}
+		if {$desc ne ""} {
+			append body "\n${desc}"
+		}
+		NSRecall::SetText $recallOop {icon none 0} White $sName $body
+		return
+	}
+
 	if {$title eq "Drow Powers"} {
 		set pName [lindex $rowData 1]
 		set lev [lindex $rowData 2]

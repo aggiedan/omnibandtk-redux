@@ -1645,6 +1645,21 @@ static bool wr_savefile_new(void)
 	/* Write the "encoded checksum" */
 	wr_u32b(x_stamp);
 
+#ifdef TNB_SQUELCH
+	/* Write k_info[].squelch trailer (after checksums for backwards compat) */
+	{
+		int i;
+		fputc('S', fff);
+		fputc('Q', fff);
+		fputc((max_k_idx >> 8) & 0xFF, fff);
+		fputc(max_k_idx & 0xFF, fff);
+		for (i = 0; i < max_k_idx; i++)
+		{
+			fputc(k_info[i].squelch, fff);
+		}
+	}
+#endif /* TNB_SQUELCH */
+
 
 	/* Error in save */
 	if (ferror(fff) || (fflush(fff) == EOF)) return FALSE;

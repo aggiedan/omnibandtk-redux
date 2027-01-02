@@ -418,6 +418,7 @@ proc Boot::VariantTested {name} {
 		D11AngbandTk
 		DiscbandTk
 		EasybandTk
+		FrazbandTk
 		KAngbandTk
 		OAngbandTk
 		SteambandTk
@@ -478,9 +479,9 @@ proc Boot::FilterVariants {win lb} {
 	# Update header message
 	set untestedCount [expr {$total - $testedCount}]
 	if {$Priv(showUntested)} {
-		$win.message configure -text "Welcome to OmnibandTk Redux v0.4.1-beta. Showing all $total installed variants ($testedCount playtested, $untestedCount untested). Hover or select any variant to view its details."
+		$win.message configure -text "Welcome to OmnibandTk Redux v0.4.2-beta. Showing all $total installed variants ($testedCount playtested, $untestedCount untested). Hover or select any variant to view its details."
 	} else {
-		$win.message configure -text "Welcome to OmnibandTk Redux v0.4.1-beta. Showing $testedCount playtested variants ($untestedCount untested hidden). Hover or select any variant to view its details."
+		$win.message configure -text "Welcome to OmnibandTk Redux v0.4.2-beta. Showing $testedCount playtested variants ($untestedCount untested hidden). Hover or select any variant to view its details."
 	}
 
 	# Restore selection or default to row 0
@@ -586,7 +587,7 @@ proc Boot::ChooseVariant {} {
 
 	set win .chooseVariant
 	toplevel $win
-	wm title $win "OmnibandTk Redux v0.4.1-beta - Choose Variant"
+	wm title $win "OmnibandTk Redux v0.4.2-beta - Choose Variant"
 	wm protocol $win WM_DELETE_WINDOW "set Boot::Priv(button) cancel"
 
 	# Set the window icon on Win32

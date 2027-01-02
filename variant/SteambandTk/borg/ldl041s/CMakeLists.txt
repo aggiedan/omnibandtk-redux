@@ -29,14 +29,17 @@ TARGET_LINK_LIBRARIES (borg_ldl041s
 INSTALL (
 	TARGETS borg_ldl041s
 	RUNTIME DESTINATION variant/SteambandTk/borg/ldl041s
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl
 	DESTINATION variant/SteambandTk/borg/ldl041s
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	DIRECTORY data
 	DESTINATION variant/SteambandTk/borg/ldl041s
+	COMPONENT DevBorgs
 )

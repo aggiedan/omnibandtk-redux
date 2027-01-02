@@ -30,14 +30,17 @@ TARGET_LINK_LIBRARIES (borg_ldl410
 INSTALL (
 	TARGETS borg_ldl410
 	RUNTIME DESTINATION variant/CthAngbandTk/borg/ldl410
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl
 	DESTINATION variant/CthAngbandTk/borg/ldl410
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	DIRECTORY data
 	DESTINATION variant/CthAngbandTk/borg/ldl410
+	COMPONENT DevBorgs
 )

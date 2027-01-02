@@ -10,6 +10,10 @@
 # included in all such copies.
 #
 
+if {[variant FRAZBANDTK]} {
+	Source fraz-spell.tcl
+}
+
 # angband_close_game --
 #
 #	Called by Angband when the game is about to exit.

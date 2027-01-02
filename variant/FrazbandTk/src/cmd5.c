@@ -316,6 +316,27 @@ static int get_spell_new(int *sn, cptr prompt, const object_type *o_ptr, bool kn
 	(void)strnfmt(out_val, 78, "(%^ss %c-%c, *=List, ESC=exit) %^s which %s? ",
 		p, I2A(0), I2A(num - 1), prompt, p);
 
+#if 1 /* TNB */
+	{
+		extern void fraz_info_begin_cols(cptr cols_spec);
+		extern void fraz_info_add_row(char key, int ncols, ...);
+		extern void fraz_choice_show(cptr title);
+		int k;
+		fraz_info_begin_cols("{Name w 0} {Lv e 0} {SP e 0} {Fail e 0} {Info w 0}");
+		for (k = 0; k < num; k++)
+		{
+			int sp = spells[k];
+			char lv[16], spc[16], fl[16], inf[32];
+			strnfmt(lv, sizeof(lv), "%d", calculate_spell_level(sp));
+			strnfmt(spc, sizeof(spc), "%d", calculate_mana(sp));
+			strnfmt(fl, sizeof(fl), "%d%%", spell_chance_new(sp));
+			spell_info_new(inf, sp);
+			fraz_info_add_row(I2A(k), 6, new_spell_name[sp], lv, spc, fl, inf,
+				new_spell_desc[sp] ? new_spell_desc[sp] : "");
+		}
+		fraz_choice_show("Spellbook");
+	}
+#else
 	/* List automatically if requested */
 	if (auto_lists)
 	{
@@ -323,6 +344,7 @@ static int get_spell_new(int *sn, cptr prompt, const object_type *o_ptr, bool kn
 		screen_save();
 		print_spells_new(spells, num, 1, 20);
 	}
+#endif
 
 	/* Get a spell from the user */
 	while (!flag && get_com(out_val, &choice))
@@ -336,11 +358,33 @@ static int get_spell_new(int *sn, cptr prompt, const object_type *o_ptr, bool kn
 				/* Show list */
 				redraw = TRUE;
 
+#if 1 /* TNB */
+				{
+					extern void fraz_info_begin_cols(cptr cols_spec);
+					extern void fraz_info_add_row(char key, int ncols, ...);
+					extern void fraz_info_show(cptr title);
+					int k;
+					fraz_info_begin_cols("{Name w 0} {Lv e 0} {SP e 0} {Fail e 0} {Info w 0}");
+					for (k = 0; k < num; k++)
+					{
+						int sp = spells[k];
+						char lv[16], spc[16], fl[16], inf[32];
+						strnfmt(lv, sizeof(lv), "%d", calculate_spell_level(sp));
+						strnfmt(spc, sizeof(spc), "%d", calculate_mana(sp));
+						strnfmt(fl, sizeof(fl), "%d%%", spell_chance_new(sp));
+						spell_info_new(inf, sp);
+						fraz_info_add_row(I2A(k), 6, new_spell_name[sp], lv, spc, fl, inf,
+							new_spell_desc[sp] ? new_spell_desc[sp] : "");
+					}
+					fraz_info_show("Spellbook");
+				}
+#else
 				/* Save the screen */
 				screen_save();
 
 				/* Display a list of spells */
 				print_spells_new(spells, num, 1, 20);
+#endif
 			}
 
 			/* Hide the list */
@@ -349,8 +393,15 @@ static int get_spell_new(int *sn, cptr prompt, const object_type *o_ptr, bool kn
 				/* Hide list */
 				redraw = FALSE;
 
+#if 1 /* TNB */
+				{
+					extern void fraz_info_hide(void);
+					fraz_info_hide();
+				}
+#else
 				/* Restore the screen */
 				screen_load();
+#endif
 			}
 
 			/* Redo asking */
@@ -406,7 +457,16 @@ static int get_spell_new(int *sn, cptr prompt, const object_type *o_ptr, bool kn
 
 
 	/* Restore the screen */
+#if 1 /* TNB */
+	{
+		extern void fraz_choice_hide(void);
+		extern void fraz_info_hide(void);
+		fraz_choice_hide();
+		if (redraw) fraz_info_hide();
+	}
+#else
 	if (redraw) screen_load();
+#endif
 
 
 	/* Show choices */
@@ -484,6 +544,32 @@ void do_cmd_browse_aux_new(const object_type *o_ptr)
 		spells[spell] = spell_number(string[spell * 2],string[(spell * 2) + 1]);
 	}
 
+#if 1 /* TNB */
+	{
+		extern void fraz_info_begin_cols(cptr cols_spec);
+		extern void fraz_info_add_row(char key, int ncols, ...);
+		extern void fraz_info_show(cptr title);
+		extern void fraz_info_hide(void);
+		int k;
+		fraz_info_begin_cols("{Name w 0} {Lv e 0} {SP e 0} {Fail e 0} {Info w 0}");
+		for (k = 0; k < num; k++)
+		{
+			int sp = spells[k];
+			char lv[16], spc[16], fl[16], inf[32];
+			strnfmt(lv, sizeof(lv), "%d", calculate_spell_level(sp));
+			strnfmt(spc, sizeof(spc), "%d", calculate_mana(sp));
+			strnfmt(fl, sizeof(fl), "%d%%", spell_chance_new(sp));
+			spell_info_new(inf, sp);
+			fraz_info_add_row(I2A(k), 6, new_spell_name[sp], lv, spc, fl, inf,
+				new_spell_desc[sp] ? new_spell_desc[sp] : "");
+		}
+		fraz_info_show("Spellbook");
+		prompt_print("[Press any key to continue]");
+		(void)inkey();
+		prompt_erase();
+		fraz_info_hide();
+	}
+#else
 	/* Save the screen */
 	screen_save();
 
@@ -501,6 +587,7 @@ void do_cmd_browse_aux_new(const object_type *o_ptr)
 
 	/* Restore the screen */
 	screen_load();
+#endif
 }
 #endif /* USE_NEW_MAGIC */
 

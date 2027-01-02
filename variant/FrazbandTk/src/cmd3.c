@@ -588,7 +588,11 @@ void do_cmd_destroy(void)
 	/* Verify unless quantity given */
 	if (!force)
 	{
-		if (!(auto_destroy && (object_value(o_ptr) < 1)))
+		if (!((auto_destroy && (object_value(o_ptr) < 1))
+#ifdef TNB_SQUELCH
+			|| object_squelch_p(o_ptr)
+#endif /* TNB_SQUELCH */
+			))
 		{
 			/* Make a verification */
 			sprintf(out_val, "Really destroy %s? ", o_name);

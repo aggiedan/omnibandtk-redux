@@ -4,6 +4,10 @@
 #include "angband.h"
 #include "tnb.h"
 #include "sound.h"
+#include <tcl.h>
+#include <stdarg.h>
+
+extern Tcl_Interp *g_interp;
 
 static cave_type ldl_dummy_cave = {0};
 
@@ -213,10 +217,53 @@ bool object_squelch_p(object_type *o_ptr)
 {
 #ifdef TNB_SQUELCH
 	object_kind *k_ptr;
+	byte feel = FEEL_NONE;
+
 	if (!o_ptr || !o_ptr->k_idx) return FALSE;
+	if (!can_player_destroy_object(o_ptr)) return FALSE;
+
 	k_ptr = &k_info[o_ptr->k_idx];
+	if (k_ptr->squelch == SQUELCH_NONE) return FALSE;
 	if (k_ptr->squelch == SQUELCH_ALL) return TRUE;
-	if (k_ptr->squelch == SQUELCH_CURSED && (o_ptr->ident & IDENT_CURSED)) return TRUE;
+
+	if (o_ptr->tval >= TV_SHOT && o_ptr->tval <= TV_HARD_ARMOR)
+	{
+		if (object_known_p(o_ptr))
+		{
+			if (broken_p(o_ptr) || cursed_p(o_ptr)) feel = FEEL_CURSED;
+			else if (ego_item_p(o_ptr)) feel = FEEL_EXCELLENT;
+			else if (o_ptr->to_h > 0 || o_ptr->to_d > 0 || o_ptr->to_a > 0) feel = FEEL_GOOD;
+			else feel = FEEL_AVERAGE;
+		}
+		else if (o_ptr->ident & IDENT_SENSE)
+		{
+			feel = o_ptr->feeling;
+		}
+	}
+	else if (object_known_p(o_ptr))
+	{
+		feel = FEEL_AVERAGE;
+	}
+
+	switch (feel)
+	{
+		case FEEL_BROKEN:
+		case FEEL_TERRIBLE:
+		case FEEL_WORTHLESS:
+		case FEEL_CURSED:
+		case FEEL_BAD:
+		case FEEL_TAINTED:
+			return (k_ptr->squelch >= SQUELCH_CURSED);
+		case FEEL_UNCURSED:
+		case FEEL_AVERAGE:
+			return (k_ptr->squelch >= SQUELCH_AVERAGE);
+		case FEEL_GOOD:
+			return (k_ptr->squelch >= SQUELCH_GOOD);
+		case FEEL_EXCELLENT:
+			return (k_ptr->squelch >= SQUELCH_EXCELLENT);
+		default:
+			break;
+	}
 #else
 	(void)o_ptr;
 #endif
@@ -251,3 +298,198 @@ void target_set_monster(int m_idx)
 	target_state |= TARGET_STATE_CHANGE;
 	target_vis = (p_ptr->target_who != 0);
 }
+
+#ifdef FRAZBANDTK
+/*
+ * TNB: Structured Info Window / Choice Window bridge for Frazband New Magic
+ * (mirrors SteambandTk's ldl-steam.c / CthAngbandTk's ldl-cth.c bridge).
+ */
+static Tcl_DString fraz_info_ds;
+static Tcl_DString fraz_info_cols_ds;
+static int fraz_info_active = 0;
+
+void fraz_info_begin_cols(cptr cols_spec)
+{
+	if (fraz_info_active)
+	{
+		Tcl_DStringFree(&fraz_info_ds);
+		Tcl_DStringFree(&fraz_info_cols_ds);
+	}
+	Tcl_DStringInit(&fraz_info_ds);
+	Tcl_DStringInit(&fraz_info_cols_ds);
+	if (cols_spec && cols_spec[0])
+		Tcl_DStringAppend(&fraz_info_cols_ds, cols_spec, -1);
+	fraz_info_active = 1;
+}
+
+void fraz_info_add_row(char key, int ncols, ...)
+{
+	va_list ap;
+	char keybuf[2];
+	int i;
+
+	if (!fraz_info_active) return;
+
+	keybuf[0] = key;
+	keybuf[1] = '\0';
+
+	Tcl_DStringStartSublist(&fraz_info_ds);
+	Tcl_DStringAppendElement(&fraz_info_ds, keybuf);
+	va_start(ap, ncols);
+	for (i = 0; i < ncols; i++)
+	{
+		cptr val = va_arg(ap, cptr);
+		Tcl_DStringAppendElement(&fraz_info_ds, val ? val : "");
+	}
+	va_end(ap);
+	Tcl_DStringEndSublist(&fraz_info_ds);
+}
+
+void fraz_info_show(cptr title)
+{
+	if (!fraz_info_active) return;
+	if (Tcl_DStringLength(&fraz_info_cols_ds) > 0)
+	{
+		angtk_eval("angband_display", "info", "show", (char *)title,
+			Tcl_DStringValue(&fraz_info_ds),
+			Tcl_DStringValue(&fraz_info_cols_ds), NULL);
+	}
+	else
+	{
+		angtk_eval("angband_display", "info", "show", (char *)title,
+			Tcl_DStringValue(&fraz_info_ds), NULL);
+	}
+	Tcl_DStringFree(&fraz_info_ds);
+	Tcl_DStringFree(&fraz_info_cols_ds);
+	fraz_info_active = 0;
+}
+
+void fraz_info_hide(void)
+{
+	angtk_eval("angband_display", "info", "hide", NULL);
+}
+
+void fraz_choice_show(cptr title)
+{
+	if (!fraz_info_active) return;
+	if (Tcl_DStringLength(&fraz_info_cols_ds) > 0)
+	{
+		angtk_eval("angband_display", "custom_choice", "show", (char *)title,
+			Tcl_DStringValue(&fraz_info_ds),
+			Tcl_DStringValue(&fraz_info_cols_ds), NULL);
+	}
+	else
+	{
+		angtk_eval("angband_display", "custom_choice", "show", (char *)title,
+			Tcl_DStringValue(&fraz_info_ds), NULL);
+	}
+	Tcl_DStringFree(&fraz_info_ds);
+	Tcl_DStringFree(&fraz_info_cols_ds);
+	fraz_info_active = 0;
+}
+
+void fraz_choice_hide(void)
+{
+	angtk_eval("angband_display", "custom_choice", "hide", NULL);
+}
+
+#ifdef USE_NEW_MAGIC
+/*
+ * TNB: Native Tk modal picker for Frazband's get_spell_from_grand_list().
+ * Displays unlimited spells / saved lists with live search, columns
+ * (Name, Level, Mana, Fail%, Info), and full spell description preview.
+ * Returns selected index 0..num-1, or -1 if cancelled.
+ */
+int fraz_pick_from_grand_list(cptr prompt, int num, int num_lists,
+	cptr *spell_names, const int *spell_nums)
+{
+	Tcl_DString ds;
+	Tcl_Obj *cmdObj[4];
+	int i, res = -1;
+
+	Tcl_DStringInit(&ds);
+
+	for (i = 0; i < num; i++)
+	{
+		char idxbuf[16], levbuf[16], manabuf[16], failbuf[16];
+		char infobuf[32];
+		cptr desc = "";
+		char descbuf[512];
+
+		strnfmt(idxbuf, sizeof(idxbuf), "%d", i);
+		levbuf[0] = manabuf[0] = failbuf[0] = infobuf[0] = '\0';
+
+		if (i < num_lists)
+		{
+			cptr list_str = NULL;
+			int sp_idx = spell_nums[i];
+			strnfmt(infobuf, sizeof(infobuf), "[Spell List]");
+			if (sp_idx < 0 && (-sp_idx) < spell_list_num)
+				list_str = spell_list_str[-sp_idx];
+			else if (sp_idx > 0)
+				list_str = quarky_str(sp_idx);
+
+			descbuf[0] = '\0';
+			if (list_str)
+			{
+				int k, nsp = (int)strlen(list_str) / 2;
+				for (k = 0; k < nsp; k++)
+				{
+					int sp = spell_number(list_str[k * 2], list_str[k * 2 + 1]);
+					if (sp > 0 && sp < MAX_SPELLS_CURRENT)
+					{
+						if (k > 0) strncat(descbuf, ", ", sizeof(descbuf) - strlen(descbuf) - 1);
+						strncat(descbuf, new_spell_name[sp], sizeof(descbuf) - strlen(descbuf) - 1);
+					}
+				}
+			}
+			desc = descbuf[0] ? descbuf : "Saved spell list.";
+		}
+		else
+		{
+			int sp = spell_nums[i];
+			if (sp > 0 && sp < MAX_SPELLS_CURRENT)
+			{
+				strnfmt(levbuf, sizeof(levbuf), "%d", calculate_spell_level(sp));
+				strnfmt(manabuf, sizeof(manabuf), "%d", calculate_mana(sp));
+				strnfmt(failbuf, sizeof(failbuf), "%d%%", spell_chance_new(sp));
+				spell_info_new(infobuf, sp);
+				desc = new_spell_desc[sp] ? new_spell_desc[sp] : "";
+			}
+		}
+
+		Tcl_DStringStartSublist(&ds);
+		Tcl_DStringAppendElement(&ds, idxbuf);
+		Tcl_DStringAppendElement(&ds, spell_names[i] ? spell_names[i] : "");
+		Tcl_DStringAppendElement(&ds, levbuf);
+		Tcl_DStringAppendElement(&ds, manabuf);
+		Tcl_DStringAppendElement(&ds, failbuf);
+		Tcl_DStringAppendElement(&ds, infobuf);
+		Tcl_DStringAppendElement(&ds, desc);
+		Tcl_DStringEndSublist(&ds);
+	}
+
+	cmdObj[0] = Tcl_NewStringObj("NSFrazSpell::Pick", -1);
+	cmdObj[1] = Tcl_NewStringObj(prompt ? prompt : "Select", -1);
+	cmdObj[2] = Tcl_NewStringObj(Tcl_DStringValue(&ds), Tcl_DStringLength(&ds));
+	for (i = 0; i < 3; i++) Tcl_IncrRefCount(cmdObj[i]);
+
+	if (Tcl_EvalObjv(g_interp, 3, cmdObj, TCL_EVAL_GLOBAL) == TCL_OK)
+	{
+		if (Tcl_GetIntFromObj(g_interp, Tcl_GetObjResult(g_interp), &res) != TCL_OK)
+			res = -1;
+	}
+	else
+	{
+		Tcl_BackgroundError(g_interp);
+		res = -1;
+	}
+
+	for (i = 0; i < 3; i++) Tcl_DecrRefCount(cmdObj[i]);
+	Tcl_DStringFree(&ds);
+
+	if (res < 0 || res >= num) return -1;
+	return res;
+}
+#endif /* USE_NEW_MAGIC */
+#endif /* FRAZBANDTK */

@@ -279,7 +279,7 @@ proc NSBirthOptions::InitWindow {oop} {
 
 	set frame $win.frame
 	set tree [NSList::New $frame -checkbutton yes]
-	$tree configure -width 400 -height 200
+	$tree configure -width 480 -height 260
 
 	NSList::OnSelection $tree \
 		"NSBirthOptions::SelectionChanged $oop %T %c %S %D"

@@ -1532,6 +1532,9 @@ proc NSMiscCanvas::Equippy {oop} {
 			set char [struct info inventory $index char]
 			set attr [struct info inventory $index attr]
 			set name [lindex [angband info term_attr] $attr]
+			if {$name eq ""} {
+				set name TERM_WHITE
+			}
 			$canvas itemconfigure $slot -text $char -fill [Value $name] \
 				-state normal
 

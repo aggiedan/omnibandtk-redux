@@ -256,8 +256,8 @@ Before scaffolding a fresh modular borg for a variant — especially when adding
 3. **`scripts/borg-loop.ps1`:** Ensure `<VariantTk>` is mapped to its CMake library target in `$variantTargetMap`.
 
 ### C. Modular Borg Directory Layout (`variant/<VariantTk>/borg/`)
-* `borg.tcl`, `msgs/`, `CMakeLists.txt` — standard Tk Borg Options window (copy from `variant/CthAngbandTk/borg/`).
-* `ldl<ver>/CMakeLists.txt` — builds `borg_ldl<ver>` (`OUTPUT_NAME borg`, `PREFIX ""`), linked against `<variant>_library`, installing `borg.dll`, `borg.info`, `borg.prf`, `borg.tcl`, and `data/`.
+* `borg.tcl`, `msgs/`, `CMakeLists.txt` — standard Tk Borg Options window (copy from `variant/CthAngbandTk/borg/`). Tag every `INSTALL(...)` rule in `borg/CMakeLists.txt` and `borg/ldl<ver>/CMakeLists.txt` with `COMPONENT DevBorgs` so `scripts/package-release.ps1` keeps non-Angband LDLBorgs out of public release archives while normal `cmake --install build-out` still installs them for local dev testing.
+* `ldl<ver>/CMakeLists.txt` — builds `borg_ldl<ver>` (`OUTPUT_NAME borg`, `PREFIX ""`), linked against `<variant>_library`, installing `borg.dll`, `borg.info`, `borg.prf`, `borg.tcl`, and `data/` (with `COMPONENT DevBorgs`).
 * `ldl<ver>/borg.info` — Author & Description (auto-discovered by `NSBorg` and `scripts/borg-ui.ps1`).
 * `ldl<ver>/borg.prf` — tunable thresholds and flags (`heal_hp_pct`, `escape_hp_pct`, `borg_plays_risky`, etc.).
 * `ldl<ver>/evo-anchors.json` — maps shared directives `D01`–`D13` in `scripts/borg-evo/directives.md` to this borg's C function names and declares its `action_keys`.

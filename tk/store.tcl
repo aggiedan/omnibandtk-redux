@@ -220,6 +220,29 @@ proc NSStore::InitWindow {oop} {
 		-menucommand "NSStore::Win98MenuCmd_Sell $oop"]
 [NSToolbar::GetTool $toolId $id2] configure -hovermenu yes -onlymenu yes -menuhidecmd "NSStore::PopupHide $oop"
 
+	if {[variant FRAZBANDTK]} {
+		set idFrazRec [NSToolbar::AddTool $toolId \
+			-command "DoCommandIfAllowed r" -label [mc "Record (r)"] -showlabel yes \
+			-showimage no -heightlabel 16 -hasmenu yes \
+			-menucommand "NSStore::Win98MenuCmd_FrazMagic $oop r TV_SPELL_SCROLL"]
+		[NSToolbar::GetTool $toolId $idFrazRec] configure -hovermenu yes -onlymenu yes -menuhidecmd "NSStore::PopupHide $oop"
+		set idFrazStudy [NSToolbar::AddTool $toolId \
+			-command "DoCommandIfAllowed G" -label [mc "Study (G)"] -showlabel yes \
+			-showimage no -heightlabel 16]
+		set idFrazWrite [NSToolbar::AddTool $toolId \
+			-command "DoCommandIfAllowed W" -label [mc "Write (W)"] -showlabel yes \
+			-showimage no -heightlabel 16 -hasmenu yes \
+			-menucommand "NSStore::Win98MenuCmd_FrazMagic $oop W TV_SPELLBOOK"]
+		[NSToolbar::GetTool $toolId $idFrazWrite] configure -hovermenu yes -onlymenu yes -menuhidecmd "NSStore::PopupHide $oop"
+		set idFrazList [NSToolbar::AddTool $toolId \
+			-command "DoCommandIfAllowed S" -label [mc "List (S)"] -showlabel yes \
+			-showimage no -heightlabel 16]
+		Info $oop toolbar,frazRecId $idFrazRec
+		Info $oop toolbar,frazStudyId $idFrazStudy
+		Info $oop toolbar,frazWriteId $idFrazWrite
+		Info $oop toolbar,frazListId $idFrazList
+	}
+
 	set id3 [NSToolbar::AddTool $toolId \
 		-command "DoCommandIfAllowed \033" -label [mc "Leave"] -showlabel yes \
 		-showimage no -heightlabel 16]
@@ -554,6 +577,19 @@ proc NSStore::Synch {oop} {
 		set state normal
 	}
 	[NSToolbar::GetTool $toolbarId $id] configure -state $state
+
+	if {[variant FRAZBANDTK]} {
+		set isHomeNew [expr {[angband store ishome] && [angband player is_new_magic]}]
+		set cmdOk [expr {$isHomeNew && [angband inkey_flags] eq "INKEY_CMD"}]
+		set itemOk [expr {$isHomeNew && ([angband inkey_flags] eq "INKEY_CMD" || [angband inkey_flags] eq "INKEY_ITEM")}]
+		set recState [expr {$itemOk && [llength [angband inventory find -tval TV_SPELL_SCROLL]] > 0 ? "normal" : "disabled"}]
+		set writeState [expr {$itemOk && [llength [angband inventory find -tval TV_SPELLBOOK]] > 0 ? "normal" : "disabled"}]
+		set btnState [expr {$cmdOk ? "normal" : "disabled"}]
+		[NSToolbar::GetTool $toolbarId [Info $oop toolbar,frazRecId]] configure -state $recState
+		[NSToolbar::GetTool $toolbarId [Info $oop toolbar,frazStudyId]] configure -state $btnState
+		[NSToolbar::GetTool $toolbarId [Info $oop toolbar,frazWriteId]] configure -state $writeState
+		[NSToolbar::GetTool $toolbarId [Info $oop toolbar,frazListId]] configure -state $btnState
+	}
 
 	return
 }
@@ -1110,6 +1146,87 @@ proc NSStore::Win98MenuCmd_Buy {oop button} {
 	return [Info $oop popup,win]
 }
 
+proc NSStore::Win98MenuCmd_FrazMagic {oop cmd tval button} {
+
+	variable MenuString
+
+	set canvas [$button info canvas]
+	set x [winfo rootx $canvas]
+	set y [expr {[winfo rooty $canvas] + [winfo height $canvas] - 1}]
+
+	set tree [Info $oop popup,tree]
+	$tree item delete all
+
+	[Info $oop popup,win].frame configure -background [Value listBG]
+	$tree configure -background [Value listBG] -font [Value font,knowledge]
+	set fill [list [Value listHilite] {selected focus} [Value listInactive] {selected}]
+	$tree element configure eSel -fill $fill
+
+	set doMenu 0
+	set doItem 0
+	set charCmd ""
+	if {[angband inkey_flags] eq "INKEY_CMD"} {
+		set charCmd $cmd
+		set doMenu 1
+	} elseif {[angband inkey_flags] eq "INKEY_ITEM" &&
+		[angband inkey_other] eq "inventory"} {
+		set charCmd ""
+		set doMenu 1
+		set doItem 1
+	}
+	if {$doMenu} {
+		foreach index [angband inventory find -tval $tval] {
+			angband inventory info $index attrib
+			set charItem $attrib(char)
+			set color [default_tval_to_attr $attrib(tval)]
+			set keypress $charCmd$charItem
+			PopupNewItem $oop $charItem $attrib(name) $color \
+				inventory $index $keypress
+		}
+	}
+
+	if {[angband inkey_flags] eq "INKEY_ITEM"} {
+		if {[$tree item count visible]} {
+			PopupNewSeparator $oop
+		}
+		set item [$tree item create -parent root]
+		$tree item style set $item COL sCancel
+		Info $oop popup,cancel $doItem
+	}
+
+	if {$cmd eq "r"} {
+		set MenuString(MENU_TOOLBAR,home) "Record this spell scroll."
+	} else {
+		set MenuString(MENU_TOOLBAR,home) "Write spells into this book."
+	}
+
+	Info $oop toolbar,mode sell
+	Info $oop toolbar,where inventory
+
+	if {![$tree item count visible]} {
+		set item [$tree item create -parent root]
+		$tree item style set $item COL sCancel
+		Info $oop popup,cancel 0
+	}
+
+	scan [$tree item bbox end] "%d %d %d %d" left top right bottom
+	$tree configure -width $right -height $bottom
+	update idletasks
+
+	wm geometry [Info $oop popup,win] +$x+$y
+
+	wm transient [Info $oop popup,win] [Info $oop win]
+	wm deiconify [Info $oop popup,win]
+	raise [Info $oop popup,win]
+
+	Info $oop popup,posted $button
+
+	NSUtils::GrabSave [Info $oop win]
+	focus $tree
+
+	return [Info $oop popup,win]
+}
+
 # NSStore::Win98MenuCmd_Sell --
 #
 #	Description
@@ -1274,6 +1391,87 @@ proc NSStore::Win98MenuCmd_Sell {oop button} {
 	Info $oop popup,posted $button
 
 	# Set a grab on the Store Window and claim the focus
+	NSUtils::GrabSave [Info $oop win]
+	focus $tree
+
+	return [Info $oop popup,win]
+}
+
+proc NSStore::Win98MenuCmd_FrazMagic {oop cmd tval button} {
+
+	variable MenuString
+
+	set canvas [$button info canvas]
+	set x [winfo rootx $canvas]
+	set y [expr {[winfo rooty $canvas] + [winfo height $canvas] - 1}]
+
+	set tree [Info $oop popup,tree]
+	$tree item delete all
+
+	[Info $oop popup,win].frame configure -background [Value listBG]
+	$tree configure -background [Value listBG] -font [Value font,knowledge]
+	set fill [list [Value listHilite] {selected focus} [Value listInactive] {selected}]
+	$tree element configure eSel -fill $fill
+
+	set doMenu 0
+	set doItem 0
+	set charCmd ""
+	if {[angband inkey_flags] eq "INKEY_CMD"} {
+		set charCmd $cmd
+		set doMenu 1
+	} elseif {[angband inkey_flags] eq "INKEY_ITEM" &&
+		[angband inkey_other] eq "inventory"} {
+		set charCmd ""
+		set doMenu 1
+		set doItem 1
+	}
+	if {$doMenu} {
+		foreach index [angband inventory find -tval $tval] {
+			angband inventory info $index attrib
+			set charItem $attrib(char)
+			set color [default_tval_to_attr $attrib(tval)]
+			set keypress $charCmd$charItem
+			PopupNewItem $oop $charItem $attrib(name) $color \
+				inventory $index $keypress
+		}
+	}
+
+	if {[angband inkey_flags] eq "INKEY_ITEM"} {
+		if {[$tree item count visible]} {
+			PopupNewSeparator $oop
+		}
+		set item [$tree item create -parent root]
+		$tree item style set $item COL sCancel
+		Info $oop popup,cancel $doItem
+	}
+
+	if {$cmd eq "r"} {
+		set MenuString(MENU_TOOLBAR,home) "Record this spell scroll."
+	} else {
+		set MenuString(MENU_TOOLBAR,home) "Write spells into this book."
+	}
+
+	Info $oop toolbar,mode sell
+	Info $oop toolbar,where inventory
+
+	if {![$tree item count visible]} {
+		set item [$tree item create -parent root]
+		$tree item style set $item COL sCancel
+		Info $oop popup,cancel 0
+	}
+
+	scan [$tree item bbox end] "%d %d %d %d" left top right bottom
+	$tree configure -width $right -height $bottom
+	update idletasks
+
+	wm geometry [Info $oop popup,win] +$x+$y
+
+	wm transient [Info $oop popup,win] [Info $oop win]
+	wm deiconify [Info $oop popup,win]
+	raise [Info $oop popup,win]
+
+	Info $oop popup,posted $button
+
 	NSUtils::GrabSave [Info $oop win]
 	focus $tree
 

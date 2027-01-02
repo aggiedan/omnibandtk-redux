@@ -2317,7 +2317,7 @@ static void player_wipe(void)
 	mutate_seed = (u32b)time(NULL);
 	unmutate_seed = (u32b)time(NULL) + 1;
 	difficulty_level = 50;
-	old_magic_user = TRUE;
+	old_magic_user = FALSE;
 	stair_usage = 1;
 	action_usage = 5 * STAIR_MOVE_RATIO;
 #endif /* FRAZBANDTK */
@@ -3909,6 +3909,15 @@ static void player_outfit(void)
 		sv = player_init[p_ptr->pclass][i][1];
 
 		/* Hack to initialize spellbooks */
+#if defined(FRAZBANDTK)
+		if (!old_magic_user)
+		{
+			if (tv == TV_SORCERY_BOOK || tv == TV_DEATH_BOOK ||
+				tv == TV_NATURE_BOOK)
+				tv = TV_SPELLBOOK;
+		}
+		else
+#endif
 		if (tv == TV_SORCERY_BOOK)
 			tv = TV_LIFE_BOOK + p_ptr->realm1 - 1;
 		else if (tv == TV_DEATH_BOOK)
@@ -3943,6 +3952,14 @@ static void player_outfit(void)
 		object_known(q_ptr);
 		(void) inven_carry(q_ptr);
 	}
+
+#if defined(FRAZBANDTK)
+	if (!old_magic_user)
+	{
+		extern void fraz_give_start_spells(void);
+		fraz_give_start_spells();
+	}
+#endif
 
 #endif /* ZANGBANDTK */
 }
@@ -5531,6 +5548,244 @@ objcmd_birth_realm2(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj
 	return TCL_OK;
 }
 
+#if defined(FRAZBANDTK)
+extern int fraz_num_mag_actions(void);
+extern int fraz_num_avail_mag_targets(void);
+extern cptr fraz_mag_action_name(int i);
+extern cptr fraz_mag_target_name(int i);
+extern bool fraz_class_has_magic(int pclass);
+extern bool fraz_class_needs_god(int pclass);
+extern int fraz_get_compatible_gods(int prace, int *god_ids, cptr *names, int max_gods);
+extern bool fraz_get_magic_presets(int *first_out, int *last_out);
+extern bool fraz_get_preset_info(int idx, cptr *name, cptr *desc1, cptr *desc2,
+	int *actions, int *targets);
+extern void fraz_get_magic_budget(int *action_pts, int *min_actions,
+	int *target_pts, int *min_targets);
+extern void fraz_apply_magic_scores(const int *actions, const int *targets);
+extern void fraz_apply_default_magic(void);
+
+/*
+ * (birth) fraz_magic $subcmd ?args...?
+ */
+int
+objcmd_birth_fraz_magic(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
+{
+	CommandInfo *infoCmd = (CommandInfo *) clientData;
+	int objC = objc - infoCmd->depth;
+	Tcl_Obj *CONST *objV = objv + infoCmd->depth;
+
+	static char *subcmds[] = {
+		"has_magic", "needs_god", "gods", "set_god", "system",
+		"names", "presets", "budget", "apply_preset", "apply_custom",
+		"apply_default", NULL
+	};
+	int idx;
+
+	if (objC < 2)
+	{
+		Tcl_WrongNumArgs(interp, infoCmd->depth + 1, objv, "subcommand ?args?");
+		return TCL_ERROR;
+	}
+	if (Tcl_GetIndexFromObj(interp, objV[1], subcmds, "subcommand", 0, &idx) != TCL_OK)
+		return TCL_ERROR;
+
+	switch (idx)
+	{
+		case 0: /* has_magic */
+			IntResult(interp, fraz_class_has_magic(p_ptr->pclass) ? 1 : 0);
+			return TCL_OK;
+
+		case 1: /* needs_god */
+			IntResult(interp, fraz_class_needs_god(p_ptr->pclass) ? 1 : 0);
+			return TCL_OK;
+
+		case 2: /* gods */
+		{
+			int gids[32];
+			cptr names[32];
+			int n = fraz_get_compatible_gods(p_ptr->prace, gids, names, 32);
+			int i;
+			Tcl_Obj *listObj = Tcl_NewListObj(0, NULL);
+			for (i = 0; i < n; i++)
+			{
+				Tcl_Obj *pair = Tcl_NewListObj(0, NULL);
+				Tcl_ListObjAppendElement(interp, pair, Tcl_NewIntObj(gids[i]));
+				Tcl_ListObjAppendElement(interp, pair, Tcl_NewStringObj(names[i], -1));
+				Tcl_ListObjAppendElement(interp, listObj, pair);
+			}
+			Tcl_SetObjResult(interp, listObj);
+			return TCL_OK;
+		}
+
+		case 3: /* set_god <id> */
+		{
+			int gid;
+			if (objC < 3 || Tcl_GetIntFromObj(interp, objV[2], &gid) != TCL_OK)
+				return TCL_ERROR;
+			p_ptr->chaos_patron = gid;
+			return TCL_OK;
+		}
+
+		case 4: /* system ?new|old? */
+		{
+			if (objC >= 3)
+			{
+				cptr val = Tcl_GetStringFromObj(objV[2], NULL);
+				if (streq(val, "old"))
+				{
+					old_magic_user = TRUE;
+				}
+				else
+				{
+					old_magic_user = FALSE;
+					p_ptr->realm1 = 0;
+					p_ptr->realm2 = 0;
+					if (birth_ptr->stage == BIRTH_REALM_1 ||
+						birth_ptr->stage == BIRTH_REALM_2)
+					{
+						birth_ptr->stage = BIRTH_GENERATE;
+					}
+				}
+			}
+			Tcl_SetObjResult(interp, Tcl_NewStringObj(old_magic_user ? "old" : "new", -1));
+			return TCL_OK;
+		}
+
+		case 5: /* names */
+		{
+			int i, na = fraz_num_mag_actions(), nt = fraz_num_avail_mag_targets();
+			Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+			Tcl_Obj *aList = Tcl_NewListObj(0, NULL);
+			Tcl_Obj *tList = Tcl_NewListObj(0, NULL);
+			for (i = 0; i < na; i++)
+				Tcl_ListObjAppendElement(interp, aList, Tcl_NewStringObj(fraz_mag_action_name(i), -1));
+			for (i = 0; i < nt; i++)
+				Tcl_ListObjAppendElement(interp, tList, Tcl_NewStringObj(fraz_mag_target_name(i), -1));
+			Tcl_ListObjAppendElement(interp, res, aList);
+			Tcl_ListObjAppendElement(interp, res, tList);
+			Tcl_SetObjResult(interp, res);
+			return TCL_OK;
+		}
+
+		case 6: /* presets */
+		{
+			int first_p = 0, last_p = -1, p, i;
+			int na = fraz_num_mag_actions(), nt = fraz_num_avail_mag_targets();
+			Tcl_Obj *listObj = Tcl_NewListObj(0, NULL);
+			if (fraz_get_magic_presets(&first_p, &last_p))
+			{
+				for (p = first_p; p <= last_p; p++)
+				{
+					cptr name, d1, d2;
+					int acts[16], tgts[32];
+					char desc[256];
+					Tcl_Obj *item, *aList, *tList;
+
+					if (!fraz_get_preset_info(p, &name, &d1, &d2, acts, tgts))
+						continue;
+					if (d1 && d1[0])
+						strnfmt(desc, sizeof(desc), "%s %s", d1, d2 ? d2 : "");
+					else
+						strnfmt(desc, sizeof(desc), "%s", d2 ? d2 : "");
+
+					item = Tcl_NewListObj(0, NULL);
+					Tcl_ListObjAppendElement(interp, item, Tcl_NewIntObj(p));
+					Tcl_ListObjAppendElement(interp, item, Tcl_NewStringObj(name, -1));
+					Tcl_ListObjAppendElement(interp, item, Tcl_NewStringObj(desc, -1));
+					aList = Tcl_NewListObj(0, NULL);
+					for (i = 0; i < na; i++)
+						Tcl_ListObjAppendElement(interp, aList, Tcl_NewIntObj(acts[i]));
+					tList = Tcl_NewListObj(0, NULL);
+					for (i = 0; i < nt; i++)
+						Tcl_ListObjAppendElement(interp, tList, Tcl_NewIntObj(tgts[i]));
+					Tcl_ListObjAppendElement(interp, item, aList);
+					Tcl_ListObjAppendElement(interp, item, tList);
+					Tcl_ListObjAppendElement(interp, listObj, item);
+				}
+			}
+			Tcl_SetObjResult(interp, listObj);
+			return TCL_OK;
+		}
+
+		case 7: /* budget */
+		{
+			int ap = 0, tp = 0, i;
+			int min_a[16], min_t[32];
+			int na = fraz_num_mag_actions(), nt = fraz_num_avail_mag_targets();
+			Tcl_Obj *res = Tcl_NewListObj(0, NULL);
+			Tcl_Obj *aList = Tcl_NewListObj(0, NULL);
+			Tcl_Obj *tList = Tcl_NewListObj(0, NULL);
+			fraz_get_magic_budget(&ap, min_a, &tp, min_t);
+			Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj(ap));
+			for (i = 0; i < na; i++)
+				Tcl_ListObjAppendElement(interp, aList, Tcl_NewIntObj(min_a[i]));
+			Tcl_ListObjAppendElement(interp, res, aList);
+			Tcl_ListObjAppendElement(interp, res, Tcl_NewIntObj(tp));
+			for (i = 0; i < nt; i++)
+				Tcl_ListObjAppendElement(interp, tList, Tcl_NewIntObj(min_t[i]));
+			Tcl_ListObjAppendElement(interp, res, tList);
+			Tcl_SetObjResult(interp, res);
+			return TCL_OK;
+		}
+
+		case 8: /* apply_preset <idx> */
+		{
+			int pidx;
+			int acts[16], tgts[32];
+			if (objC < 3 || Tcl_GetIntFromObj(interp, objV[2], &pidx) != TCL_OK)
+				return TCL_ERROR;
+			if (!fraz_get_preset_info(pidx, NULL, NULL, NULL, acts, tgts))
+			{
+				Tcl_SetResult(interp, "invalid magic preset index", TCL_STATIC);
+				return TCL_ERROR;
+			}
+			old_magic_user = FALSE;
+			p_ptr->realm1 = 0;
+			p_ptr->realm2 = 0;
+			fraz_apply_magic_scores(acts, tgts);
+			if (birth_ptr->stage == BIRTH_REALM_1 || birth_ptr->stage == BIRTH_REALM_2)
+				birth_ptr->stage = BIRTH_GENERATE;
+			return TCL_OK;
+		}
+
+		case 9: /* apply_custom <actionList> <targetList> */
+		{
+			int na = fraz_num_mag_actions(), nt = fraz_num_avail_mag_targets();
+			int ac = 0, tc = 0, i;
+			Tcl_Obj **av = NULL, **tv = NULL;
+			int acts[16], tgts[32];
+			if (objC < 4) return TCL_ERROR;
+			if (Tcl_ListObjGetElements(interp, objV[2], &ac, &av) != TCL_OK) return TCL_ERROR;
+			if (Tcl_ListObjGetElements(interp, objV[3], &tc, &tv) != TCL_OK) return TCL_ERROR;
+			if (ac < na || tc < nt) return TCL_ERROR;
+			for (i = 0; i < na; i++)
+				if (Tcl_GetIntFromObj(interp, av[i], &acts[i]) != TCL_OK) return TCL_ERROR;
+			for (i = 0; i < nt; i++)
+				if (Tcl_GetIntFromObj(interp, tv[i], &tgts[i]) != TCL_OK) return TCL_ERROR;
+			old_magic_user = FALSE;
+			p_ptr->realm1 = 0;
+			p_ptr->realm2 = 0;
+			fraz_apply_magic_scores(acts, tgts);
+			if (birth_ptr->stage == BIRTH_REALM_1 || birth_ptr->stage == BIRTH_REALM_2)
+				birth_ptr->stage = BIRTH_GENERATE;
+			return TCL_OK;
+		}
+
+		case 10: /* apply_default */
+		{
+			old_magic_user = FALSE;
+			p_ptr->realm1 = 0;
+			p_ptr->realm2 = 0;
+			fraz_apply_default_magic();
+			if (birth_ptr->stage == BIRTH_REALM_1 || birth_ptr->stage == BIRTH_REALM_2)
+				birth_ptr->stage = BIRTH_GENERATE;
+			return TCL_OK;
+		}
+	}
+	return TCL_OK;
+}
+#endif /* FRAZBANDTK */
+
 #endif /* ZANGBANDTK */
 
 static CommandInit commandInit[] = {
@@ -5556,6 +5811,9 @@ static CommandInit commandInit[] = {
 		{1, "realm1", 2, 2, "realmName", objcmd_birth_realm1, (ClientData) 0},
 		{1, "realm2", 2, 2, "realmName", objcmd_birth_realm2, (ClientData) 0},
 #endif /* */
+#if defined(FRAZBANDTK)
+		{1, "fraz_magic", 0, 0, "subcmd ?args?", objcmd_birth_fraz_magic, (ClientData) 0},
+#endif
 		{1, "reset", 0, 0, (char *) NULL, objcmd_birth_reset, (ClientData) 0},
 		{1, "save_prev", 0, 0, (char *) NULL, objcmd_birth_save_prev, (ClientData) 0},
 		{1, "stat", 3, 3, "option statName", objcmd_birth_stat, (ClientData) 0},

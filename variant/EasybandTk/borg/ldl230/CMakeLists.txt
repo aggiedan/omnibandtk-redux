@@ -29,14 +29,17 @@ TARGET_LINK_LIBRARIES (borg_ldl230
 INSTALL (
 	TARGETS borg_ldl230
 	RUNTIME DESTINATION variant/EasybandTk/borg/ldl230
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl
 	DESTINATION variant/EasybandTk/borg/ldl230
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	DIRECTORY data
 	DESTINATION variant/EasybandTk/borg/ldl230
+	COMPONENT DevBorgs
 )

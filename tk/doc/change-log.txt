@@ -3490,3 +3490,38 @@ browsing (do_cmd_browse) across 9 variants; marked EasybandTk (2.3.0r3) 9/9
 playtested in docs/PLAYTEST_CHECKLIST.md, docs/TIER3_PLAYTEST_ORDER.md,
 tk/boot.tcl, README.md, and PROJECT_PLAN.md.
 .stop
+
+
+.date Fri Jan 01 21:50:00 -0600 2027
+.type feature
+Playtest Pass #14 fixes & FrazbandTk 9/9 playtest sign-off (11/18 variants
+verified): implemented native Tk support for Frazband's New Magic system
+(MagicSystem & NewMagic birth screens, NSFrazSpell::Pick in tk/fraz-spell.tcl,
+Home library r/G/W/S toolbar, and Choice/Info Window spell casting/browsing
+with Recall hover); added Morphism spell realm description (tk/msgs/birth/en.msg,
+tk/birth.tcl); fixed Frazband graf.prf typo and NSMiscCanvas::Equippy color
+fallback, populated all 9 New Magic Help topics in variant/FrazbandTk/tk/doc/contents
+and fixed #CastingSpells anchor in newmagic.hlp, masked Frazband savefile picker
+version 3.4.1 -> 0.4.1, and cleared upstream test scores from scores.raw;
+wired full Squelch UI context menu/cycling (tk/squelch.tcl) and C/savefile
+persistence for FrazbandTk and ZAngbandTk-2.6.2; fixed ZANGBAND_262 dg32
+open/closed door indices (src/common/const.c), wall styles (dg32*.cfg), and
+night town store-door lighting (wild2.c); fixed Assign Window on ZANGBAND_262
+and added "Use ASCII" assignment across all 18 variants (tk/assign.tcl);
+hardened Vault Editor and removed 68 unused .vlt files across 14 variants;
+fixed Knowledge Artifacts tab for FrazbandTk, ZAngbandTk-2.6.2, EyAngbandTk,
+and SangbandTk; fixed dead-savefile Birth window focus (tk/birth.tcl); added
+DevBorgs CMake component and scripts/package-release.ps1; marked FrazbandTk
+(0.4.1r3) 9/9 playtested in docs/PLAYTEST_CHECKLIST.md,
+docs/TIER3_PLAYTEST_ORDER.md, and tk/boot.tcl.
+.stop
+
+.date Fri Jan 01 21:55:00 -0600 2027
+.type feature
+OmnibandTk Redux v0.4.2-beta release: 18 playable variants, 11/18 variants 9/9
+playtest verified (added D11AngbandTk 1.1.0r3, DiscbandTk 0.0.5r3, EasybandTk
+2.3.0r3, and FrazbandTk 0.4.1r3), full 18-variant birth-tnb.c parity audit,
+native Tk Frazband New Magic system, ZAngband-2.6.2/Frazband Squelch wiring,
+cross-variant Book browsing, hover-to-recall, Action menu parity, Assign ASCII,
+and clean automated release packaging via scripts/package-release.ps1.
+.stop

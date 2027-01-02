@@ -801,6 +801,23 @@ void carry(int pickup)
 			continue;
 		}
 
+#ifdef TNB_SQUELCH
+		/* Auto-destroy squelched items */
+		if (object_squelch_p(o_ptr))
+		{
+			if (!can_player_destroy_object(o_ptr))
+			{
+				msg_format("You cannot auto-destroy %s.", o_name);
+			}
+			else
+			{
+				msg_format("Auto-destroying %s.", o_name);
+				delete_object_idx(this_o_idx);
+				continue;
+			}
+		}
+#endif /* TNB_SQUELCH */
+
 		/* Test for auto-pickup */
 		if (auto_pickup_okay(o_ptr))
 		{

@@ -11,6 +11,51 @@ of FrazbandTk to the next, in reverse-chronological order (most recent
 versions first).
 
 <h1>
+<a name="041r3">
+FrazbandTk 0.4.1r3 (OmnibandTk Redux v0.4.2-beta, 2027)
+</a>
+</h1>
+
+<h3>Playtest Sign-Off &amp; New Features</h3>
+<ul>
+<li>
+Passed full 9/9 playtest verification (<code>L/B/T/G/D/C/U/S/X</code>).
+</li>
+<li>
+Implemented native Tk support for Frazband's <strong>New Magic</strong> system
+(<code>USE_NEW_MAGIC</code>): added Magic System and New Magic birth screens
+(presets, custom Action/Target allocation, Patron God), native Home library
+toolbar actions (<code>r</code>/<code>G</code>/<code>W</code>/<code>S</code>)
+and <code>NSFrazSpell::Pick</code> spell picker, and native Tk Choice/Info
+Window casting and browsing with Recall Window hover descriptions.
+</li>
+<li>
+Wired full native Squelch support (<code>TNB_SQUELCH</code>) across the Tk
+Squelch Window (right-click context menu &amp; double-click cycling), C
+auto-destroy/alchemy, and backward-compatible savefile persistence.
+</li>
+</ul>
+
+<h3>Bug Fixes</h3>
+<ul>
+<li>
+Added missing <strong>Morphism</strong> spell realm description in Old Magic /
+High-Mage birth, fixed upstream <code>IOR[EQU</code> typo in
+<code>lib/pref/graf.prf</code>, populated all 9 New Magic Help topics and fixed
+the <code>#CastingSpells</code> anchor, masked savefile picker display version
+<code>3.4.1</code> &rarr; <code>0.4.1</code>, and cleared pre-existing 2005
+upstream test scores from <code>scores.raw</code>.
+</li>
+<li>
+Fixed David Gervais (<code>dg32</code>/<code>dg32+iso</code>) open/closed door
+indices and wall styles, night-time town store door lighting, Assign Window
+feature listing (plus <strong>Use ASCII</strong>), Knowledge Window
+<strong>Artifacts</strong> tab, Vault Editor guards, and birth-parity fixes
+(Ghoul food/history, quests, and point-buy gold cap).
+</li>
+</ul>
+
+<h1>
 <a name="041r2">
 FrazbandTk 0.4.1r2 (OmnibandTk Redux, 2026)
 </a>

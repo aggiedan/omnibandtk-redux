@@ -1021,6 +1021,11 @@ selection of tools spells in another realm."
 elemental spells, teleportation, detection, and dungeon utility\
 for versatile mages."
 
+::msgcat::mcset $loc D_Morphism\
+"Morphism is Frazband's realm of transformation, summoning, and\
+spatial manipulation, offering a mix of defensive, utility, and\
+offensive spells."
+
 ::msgcat::mcset $loc D_Trump\
 "Trump magic seems an independent source of power, although\
 its supposed association with Chaos magic has been mentioned in\

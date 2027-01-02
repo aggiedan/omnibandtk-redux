@@ -1916,6 +1916,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #if defined(CTHANGBANDTK)
 		"skills", "chi",
 #endif /* CTHANGBANDTK */
+#if defined(FRAZBANDTK)
+		"is_new_magic",
+#endif /* FRAZBANDTK */
 #endif /* ZANGBANDTK */
 #if defined(SANGBANDTK)
 		"skills", "sang_skills",
@@ -1947,6 +1950,9 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #if defined(CTHANGBANDTK)
 		, IDX_SKILLS, IDX_CHI
 #endif /* CTHANGBANDTK */
+#if defined(FRAZBANDTK)
+		, IDX_IS_NEW_MAGIC
+#endif /* FRAZBANDTK */
 #endif /* ZANGBANDTK */
 #if defined(SANGBANDTK)
 		IDX_SKILLS, IDX_SANG_SKILLS
@@ -2640,6 +2646,12 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #endif /* !ZANGBAND_262 */
 			break;
 
+#if defined(FRAZBANDTK)
+		case IDX_IS_NEW_MAGIC: /* is_new_magic */
+			IntResult(interp, old_magic_user ? 0 : 1);
+			break;
+#endif /* FRAZBANDTK */
+
 		case IDX_NEW_SPELLS: /* new_spells */
 #if defined(ANGBANDTK) || defined(KANGBANDTK) || defined(OANGBANDTK)
 			if (!SPELL_BOOK)
@@ -2647,6 +2659,8 @@ objcmd_player(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
 #if defined(ZANGBANDTK)
 #if defined(CTHANGBANDTK)
 			if (FALSE)
+#elif defined(FRAZBANDTK)
+			if (old_magic_user ? !p_ptr->realm1 : (p_ptr->pclass == CLASS_WARRIOR || p_ptr->pclass == CLASS_MINDCRAFTER))
 #else
 			if (!p_ptr->realm1)
 #endif

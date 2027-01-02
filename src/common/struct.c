@@ -117,9 +117,12 @@ t_field struct_artifact_type[] = {
 {FIELD_DESC(flags3, artifact_type), FLD_FLAGS32, EDIT_NO},
 {FIELD_DESC(level, artifact_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(rarity, artifact_type), FLD_INT8U, EDIT_NO},
-#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK) && !defined(SANGBANDTK)
+#if (defined(ANGBANDTK) || defined(KANGBANDTK) || defined(ZANGBANDTK)) && !defined(EYANGBANDTK)
 {FIELD_DESC(cur_num, artifact_type), FLD_INT8U, EDIT_NO},
 {FIELD_DESC(max_num, artifact_type), FLD_INT8U, EDIT_NO},
+#endif
+#if defined(EYANGBANDTK)
+{FIELD_DESC(status, artifact_type), FLD_INT8U, EDIT_NO},
 #endif
 #if defined(OANGBANDTK)
 {FIELD_DESC(creat_stat, artifact_type), FLD_INT8U, EDIT_NO},
@@ -467,6 +470,9 @@ static t_field struct_object_type[] = {
 { FIELD_DESC(name2, object_type), FLD_INT8U, EDIT_NO },
 { FIELD_DESC(xtra1, object_type), FLD_INT8U, EDIT_NO },
 { FIELD_DESC(xtra2, object_type), FLD_INT8U, EDIT_NO },
+#endif
+#if defined(SANGBANDTK)
+{ FIELD_DESC(artifact_index, object_type), FLD_INT8U, EDIT_NO },
 #endif
 { FIELD_DESC(to_h, object_type), FLD_INT16, EDIT_YES, SHRT_MIN, SHRT_MAX },
 { FIELD_DESC(to_d, object_type), FLD_INT16, EDIT_YES, SHRT_MIN, SHRT_MAX },

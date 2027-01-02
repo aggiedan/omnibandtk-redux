@@ -4481,3 +4481,168 @@ void player_birth(void)
 		window_flag[4] |= PW_INVEN;
 }
 #endif /* TNB */
+
+#ifdef USE_NEW_MAGIC
+/*
+ * TNB: Exported Frazband New Magic birth helpers for src/common/birth-tnb.c
+ */
+int fraz_num_mag_actions(void)
+{
+	return NUM_MAG_ACTIONS;
+}
+
+int fraz_num_avail_mag_targets(void)
+{
+	return NUM_AVAIL_MAG_TARGETS;
+}
+
+cptr fraz_mag_action_name(int i)
+{
+	if (i < 0 || i >= NUM_MAG_ACTIONS) return "";
+	return magic_action_names[i];
+}
+
+cptr fraz_mag_target_name(int i)
+{
+	if (i < 0 || i >= NUM_AVAIL_MAG_TARGETS) return "";
+	return magic_target_names[i];
+}
+
+bool fraz_class_has_magic(int pclass)
+{
+	return (pclass != CLASS_WARRIOR && pclass != CLASS_MINDCRAFTER &&
+		pclass != CLASS_HIGH_MAGE);
+}
+
+bool fraz_class_needs_god(int pclass)
+{
+	return (pclass == CLASS_PRIEST || pclass == CLASS_PALADIN);
+}
+
+int fraz_get_compatible_gods(int prace, int *god_ids, cptr *names, int max_gods)
+{
+	int i, num = 0;
+	for (i = 0; i < MAX_GOD && num < max_gods; i++)
+	{
+		if (god_race_compatible(i, prace))
+		{
+			if (god_ids) god_ids[num] = i;
+			if (names) names[num] = god_names[i];
+			num++;
+		}
+	}
+	return num;
+}
+
+bool fraz_get_magic_presets(int *first_out, int *last_out)
+{
+	return get_ok_presets(first_out, last_out);
+}
+
+bool fraz_get_preset_info(int idx, cptr *name, cptr *desc1, cptr *desc2,
+	int *actions, int *targets)
+{
+	int i;
+	if (idx < 0 || idx >= NUM_PRESETS) return FALSE;
+	if (name) *name = spellcasters[idx].name;
+	if (desc1) *desc1 = spellcasters[idx].desc1;
+	if (desc2) *desc2 = spellcasters[idx].desc2;
+	if (actions)
+	{
+		for (i = 0; i < NUM_MAG_ACTIONS; i++)
+			actions[i] = spellcasters[idx].actions[i];
+	}
+	if (targets)
+	{
+		for (i = 0; i < NUM_AVAIL_MAG_TARGETS; i++)
+			targets[i] = spellcasters[idx].targets[i];
+	}
+	return TRUE;
+}
+
+void fraz_get_magic_budget(int *action_pts, int *min_actions,
+	int *target_pts, int *min_targets)
+{
+	int local_act[NUM_MAG_ACTIONS];
+	int local_tgt[NUM_MAG_TARGETS];
+	int ap = 0, tp = 0, i;
+
+	for (i = 0; i < NUM_MAG_ACTIONS; i++) local_act[i] = 0;
+	for (i = 0; i < NUM_MAG_TARGETS; i++) local_tgt[i] = 0;
+
+	if (fraz_class_has_magic(p_ptr->pclass))
+	{
+		ap = calculate_starting_magic_actions(local_act);
+		tp = calculate_starting_magic_areas(local_tgt);
+	}
+
+	if (action_pts) *action_pts = ap;
+	if (target_pts) *target_pts = tp;
+	if (min_actions)
+	{
+		for (i = 0; i < NUM_MAG_ACTIONS; i++)
+			min_actions[i] = local_act[i];
+	}
+	if (min_targets)
+	{
+		for (i = 0; i < NUM_AVAIL_MAG_TARGETS; i++)
+			min_targets[i] = local_tgt[i];
+	}
+}
+
+void fraz_apply_magic_scores(const int *actions, const int *targets)
+{
+	int i, j;
+	int full_targets[NUM_MAG_TARGETS];
+
+	if (!fraz_class_has_magic(p_ptr->pclass)) return;
+
+	/* Seed hidden/derived targets beyond NUM_AVAIL_MAG_TARGETS from class minimums */
+	(void) calculate_starting_magic_areas(full_targets);
+	for (j = 0; j < NUM_AVAIL_MAG_TARGETS; j++)
+	{
+		full_targets[j] = targets[j];
+	}
+
+	for (i = 0; i < NUM_MAG_ACTIONS; i++)
+	{
+		for (j = 0; j < NUM_MAG_TARGETS; j++)
+		{
+			p_ptr->magic_fields[i][j] = calculate_magic_field(actions[i], full_targets[j]);
+		}
+	}
+}
+
+void fraz_apply_default_magic(void)
+{
+	int first_p, last_p;
+	int min_act[NUM_MAG_ACTIONS];
+	int min_tgt[NUM_MAG_TARGETS];
+
+	if (!fraz_class_has_magic(p_ptr->pclass)) return;
+
+	if (fraz_class_needs_god(p_ptr->pclass))
+	{
+		int gids[MAX_GOD];
+		int n = fraz_get_compatible_gods(p_ptr->prace, gids, NULL, MAX_GOD);
+		if (n > 0) p_ptr->chaos_patron = gids[0];
+	}
+
+	if (get_ok_presets(&first_p, &last_p))
+	{
+		fraz_apply_magic_scores(spellcasters[first_p].actions,
+			spellcasters[first_p].targets);
+	}
+	else
+	{
+		(void) calculate_starting_magic_actions(min_act);
+		(void) calculate_starting_magic_areas(min_tgt);
+		fraz_apply_magic_scores(min_act, min_tgt);
+	}
+}
+
+void fraz_give_start_spells(void)
+{
+	get_player_start_spells();
+}
+#endif /* USE_NEW_MAGIC */

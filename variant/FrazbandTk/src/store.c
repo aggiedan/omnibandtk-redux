@@ -3417,7 +3417,11 @@ static void store_process_command(int *store_top, bool home)
 		/* Record spell scrolls */
 		case 'r':
 		{
-			if (home) (void) do_cmd_record_magic();
+			if (home)
+			{
+				(void) do_cmd_record_magic();
+				display_inventory(*store_top); /* TNB */
+			}
 			else msg_print("That command does not work in stores.");
 			break;
 		}
@@ -3425,7 +3429,11 @@ static void store_process_command(int *store_top, bool home)
 		/* Write in books */
 		case 'W':
 		{
-			if (home) (void) do_cmd_write_magic();
+			if (home)
+			{
+				(void) do_cmd_write_magic();
+				display_inventory(*store_top); /* TNB */
+			}
 			else msg_print("That command does not work in stores.");
 			break;
 		}
@@ -3433,7 +3441,11 @@ static void store_process_command(int *store_top, bool home)
 		/* Create a permanent spell list */
 		case 'S':
 		{
-			if (home) (void) do_cmd_create_spell_list();
+			if (home)
+			{
+				(void) do_cmd_create_spell_list();
+				display_inventory(*store_top); /* TNB */
+			}
 			else msg_print("That command does not work in stores.");
 			break;
 		}
@@ -3441,7 +3453,11 @@ static void store_process_command(int *store_top, bool home)
 		/* Study new spells */
 		case 'G':
 		{
-			if (home) do_cmd_study_new();
+			if (home)
+			{
+				do_cmd_study_new();
+				display_inventory(*store_top); /* TNB */
+			}
 			else msg_print("That command does not work in stores.");
 			break;
 		}

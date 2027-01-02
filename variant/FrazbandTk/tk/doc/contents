@@ -157,7 +157,15 @@
 .stop
 
 .book "Frazband New Magic System" @z,newmagic.hlp
-.page "Frazband New Magic System" @z,newmagic.txt
+.page "The New Frazband Magic System" @z,newmagic.txt
+.page "Magic Actions" @z,newmagic.txt#MagicActions
+.page "Magic Targets" @z,newmagic.txt#MagicTargets
+.page "Class Spell Abilities" @z,newmagic.txt#ClassSpellAbil
+.page "The Gods (not implemented)" @z,newmagic.txt#TheGods
+.page "Using Spells" @z,newmagic.txt#CastingSpells
+.page "Spell Types" @z,newmagic.txt#SpellTypes
+.page "If you're confused..." @z,newmagic.txt#Hints
+.page "Help System Commands" @z,helpinfo.txt
 .stop
 
 .book "Zangband Magic System" @z,magic.hlp

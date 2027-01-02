@@ -29,14 +29,17 @@ TARGET_LINK_LIBRARIES (borg_ldl130
 INSTALL (
 	TARGETS borg_ldl130
 	RUNTIME DESTINATION variant/PsiAngbandTk/borg/ldl130
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl
 	DESTINATION variant/PsiAngbandTk/borg/ldl130
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	DIRECTORY data
 	DESTINATION variant/PsiAngbandTk/borg/ldl130
+	COMPONENT DevBorgs
 )

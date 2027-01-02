@@ -264,6 +264,10 @@ proc NSSquelch::InitWindow {oop} {
 	NSList::OnSelection $tree \
 		"NSSquelch::SelectionChanged_Group $oop %T %c %S %D"
 
+	# Right-click context menu on group list
+	bind $tree <ButtonPress-3> \
+		"NSSquelch::ContextMenu $oop group %x %y %X %Y"
+
 	Info $oop group,tree $tree
 
 	#
@@ -280,7 +284,20 @@ proc NSSquelch::InitWindow {oop} {
 	NSList::OnSelection $tree \
 		"NSSquelch::SelectionChanged_Member $oop %T %c %S %D"
 
+	# Double-click (or Return) cycles squelch mode
+	NSList::OnInvoke $tree \
+		"NSSquelch::CycleMode $oop %r"
+
+	# Right-click context menu on member list
+	bind $tree <ButtonPress-3> \
+		"NSSquelch::ContextMenu $oop member %x %y %X %Y"
+
 	Info $oop member,tree $tree
+
+	# Popup context menu
+	set menu $win.context
+	menu $menu -tearoff 0
+	Info $oop contextMenu $menu
 
 	#
 	# Statusbar
@@ -555,21 +572,7 @@ proc NSSquelch::MenuInvoke {oop menuId ident} {
 
 		E_MODE_* {
 			set mode [Info $oop radio,mode]
-			set selGroup [Info $oop group,current]
-			set treeM [Info $oop member,tree]
-			if {[llength $selGroup] == 1} {
-				foreach row [Info $oop member,current] {
-					set k_idx [lindex [Info $oop member,match] $row]
-					angband k_info set $k_idx squelch $mode
-					NSList::SetTextEx $treeM "root child $row" 1 $mode
-				}
-			} else {
-				foreach row $selGroup {
-					foreach k_idx [CallHook $oop member_list $row] {
-						angband k_info set $k_idx squelch $mode
-					}
-				}
-			}
+			ApplyMode $oop $mode
 		}
 
 		E_SELECT_ALL {
@@ -583,6 +586,142 @@ proc NSSquelch::MenuInvoke {oop menuId ident} {
 			}
 		}
 	}
+
+	return
+}
+
+# NSSquelch::ValidModes --
+#
+#	Return the list of valid squelch modes for the active page.
+
+proc NSSquelch::ValidModes {oop} {
+
+	switch -- [Info $oop page] {
+		page_armor -
+		page_weapon {
+			if {[variant OANGBANDTK]} {
+				return {none cursed average good all}
+			}
+			return {none cursed average good excellent all}
+		}
+		default {
+			return {none all}
+		}
+	}
+}
+
+# NSSquelch::ApplyMode --
+#
+#	Apply a squelch mode to the selected member(s) or group(s).
+
+proc NSSquelch::ApplyMode {oop mode {target ""}} {
+
+	set selGroup [Info $oop group,current]
+	set treeM [Info $oop member,tree]
+	if {$target eq "group" || [llength $selGroup] > 1} {
+		foreach row $selGroup {
+			foreach k_idx [CallHook $oop member_list $row] {
+				angband k_info set $k_idx squelch $mode
+			}
+		}
+		# Refresh visible member list if a single group is selected
+		if {[llength $selGroup] == 1} {
+			set row 0
+			foreach k_idx [Info $oop member,match] {
+				NSList::SetTextEx $treeM "root child $row" 1 $mode
+				incr row
+			}
+		}
+	} elseif {[llength $selGroup] == 1} {
+		foreach row [Info $oop member,current] {
+			set k_idx [lindex [Info $oop member,match] $row]
+			angband k_info set $k_idx squelch $mode
+			NSList::SetTextEx $treeM "root child $row" 1 $mode
+		}
+	}
+
+	return
+}
+
+# NSSquelch::CycleMode --
+#
+#	Cycle the squelch mode of the double-clicked (or selected) member(s).
+
+proc NSSquelch::CycleMode {oop row} {
+
+	set match [Info $oop member,match]
+	if {$row < 0 || $row >= [llength $match]} return
+
+	set modes [ValidModes $oop]
+	set k_idx [lindex $match $row]
+	set cur [angband k_info set $k_idx squelch]
+	set idx [lsearch -exact $modes $cur]
+	set next [lindex $modes [expr {($idx + 1) % [llength $modes]}]]
+
+	ApplyMode $oop $next member
+
+	return
+}
+
+# NSSquelch::ContextMenu --
+#
+#	Pop up a right-click menu to set squelch mode for the clicked/selected
+#	member(s) or group(s).
+
+proc NSSquelch::ContextMenu {oop which x y rootX rootY} {
+
+	if {$which eq "group"} {
+		set tree [Info $oop group,tree]
+	} else {
+		set tree [Info $oop member,tree]
+	}
+
+	# Select the clicked item if it is not already selected
+	set id [$tree identify $x $y]
+	if {[llength $id] >= 2 && [lindex $id 0] eq "item"} {
+		set item [lindex $id 1]
+		if {[lsearch -exact [$tree selection get] $item] == -1} {
+			$tree selection modify $item all
+		}
+	}
+
+	if {$which eq "group"} {
+		if {![llength [Info $oop group,current]]} return
+	} else {
+		if {![llength [Info $oop member,current]]} return
+	}
+
+	set menu [Info $oop contextMenu]
+	$menu delete 0 end
+
+	# Determine current radio value if a single member is selected
+	Info $oop radio,mode ""
+	if {$which eq "member" && [llength [Info $oop member,current]] == 1} {
+		set row [lindex [Info $oop member,current] 0]
+		set k_idx [lindex [Info $oop member,match] $row]
+		Info $oop radio,mode [angband k_info set $k_idx squelch]
+	}
+
+	array set modeLabels {
+		none None
+		cursed Cursed
+		average Average
+		good Good
+		excellent Excellent
+		all All
+	}
+
+	foreach mode [ValidModes $oop] {
+		$menu add radiobutton -label [mc $modeLabels($mode)] \
+			-variable ::NSSquelch($oop,radio,mode) -value $mode \
+			-command [list NSSquelch::ApplyMode $oop $mode $which]
+	}
+
+	$menu add separator
+	$menu add command -label [mc "Select All"] \
+		-command [list NSList::SelectAll $tree]
+
+	tk_popup $menu $rootX $rootY
 
 	return
 }

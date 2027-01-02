@@ -29,14 +29,17 @@ TARGET_LINK_LIBRARIES (borg_ldl061
 INSTALL (
 	TARGETS borg_ldl061
 	RUNTIME DESTINATION variant/AnimebandTk/borg/ldl061
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	FILES borg.info borg.prf borg.tcl
 	DESTINATION variant/AnimebandTk/borg/ldl061
+	COMPONENT DevBorgs
 )
 
 INSTALL (
 	DIRECTORY data
 	DESTINATION variant/AnimebandTk/borg/ldl061
+	COMPONENT DevBorgs
 )

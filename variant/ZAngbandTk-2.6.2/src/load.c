@@ -3214,6 +3214,29 @@ static errr rd_savefile_new_aux(void)
 
 #endif
 
+#ifdef TNB_SQUELCH
+	/* Read optional k_info[].squelch trailer if present */
+	{
+		int c1 = fgetc(fff);
+		int c2 = (c1 != EOF) ? fgetc(fff) : EOF;
+		if (c1 == 'S' && c2 == 'Q')
+		{
+			int hi = fgetc(fff);
+			int lo = fgetc(fff);
+			if (hi != EOF && lo != EOF)
+			{
+				int i, count = (hi << 8) | lo;
+				for (i = 0; i < count; i++)
+				{
+					int b = fgetc(fff);
+					if (b == EOF) break;
+					if (i < max_k_idx) k_info[i].squelch = (byte)b;
+				}
+			}
+		}
+	}
+#endif /* TNB_SQUELCH */
+
 	/* Success */
 	return (0);
 }

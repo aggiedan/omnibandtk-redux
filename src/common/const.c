@@ -138,9 +138,7 @@ static ConstType s_const_init[] = {
 	CONST_INT(FEAT_BROKEN),
 	CONST_INT(FEAT_LESS),
 	CONST_INT(FEAT_MORE),
-#if defined(ZANGBAND_262)
-	{"FEAT_DOOR_HEAD", CONST_TYPE_INT, (ClientData) FEAT_OPEN},
-#elif defined(EYANGBANDTK)
+#if defined(ZANGBAND_262) || defined(EYANGBANDTK)
 	{"FEAT_DOOR_HEAD", CONST_TYPE_INT, (ClientData) FEAT_CLOSED},
 #else
 	CONST_INT(FEAT_DOOR_HEAD),
